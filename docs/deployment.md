@@ -1,6 +1,8 @@
 # Deployment
 
-Current public site: **http://5.181.134.236/**. Source repository: **https://github.com/fpetrov/Actor** (public).
+Current public site: **http://185.114.157.174/**. Source repository: **https://github.com/fpetrov/Actor** (public).
+
+On 2026-11-26 the new VPS started the published RC1 Linux Control Plane and Unity Dedicated Server builds from `bdc3131` on Ubuntu 24.04.5 LTS x86-64. Both release archive hashes matched the October receipt below. The new host started with a fresh SQLite database. The released macOS client needs `--api-url http://185.114.157.174` at launch. A public Sandbox session on this host passed all 13 movement checks over UDP, and a Social Deduction session accepted and released the Broadcast observer through the private operator endpoint.
 
 The published limited test prerelease [v0.10.0-rc.1](https://github.com/fpetrov/Actor/releases/tag/v0.10.0-rc.1) and production activation `20261023T005254Z-bdc3131` use artifact source **`bdc3131d29efee193a2e1f3d31f0e9640110abd9`**: **Game 0.10.0 / admission 4 / Arena 0.7.0 / local Runtime 0.8.0 / Core 1.0.0**; both Standard packages remain **0.1.0**. All seven published assets passed anonymous HTTPS download/hash/size verification. At 2026-10-23 00:54:24 UTC, the production aliases and full Control Plane/server/web file inventories matched the reviewed rollout artifacts, health was healthy, both services were active, admission was open and no rooms existed. The [filtered RC1 publication/deployment receipt](release-validation/deployment/activation-broadcast-rc1.json) records this scope and successful main CI runs. Later documentation commits do not change the artifact source.
 
@@ -24,12 +26,24 @@ Production is Ubuntu 24.04 x86-64. nginx is installed as a system package; the .
 | UDP 7777–7781 | Five direct Unity gameplay ports |
 | Existing TCP 22 | SSH administration |
 
+### Maintainer access
+
+Use your assigned SSH login and its matching private key. On first connection, the VPS ED25519 host fingerprint is `SHA256:19W/jYFPDinUOH37vrhyGe8veCil+TuH+rR2UcmXNpc`. To check the services and your deployment permissions, replace `LOGIN` and the key path below.
+
+```sh
+ssh -o IdentitiesOnly=yes -i /path/to/your/private-key LOGIN@185.114.157.174
+systemctl is-active actor-control-plane nginx
+sudo -n id -u
+```
+
+The two service checks should print `active`, and the sudo check should print `0`. For an authorized release, run `scripts/deploy-vps.sh 185.114.157.174 LOGIN /path/to/your/private-key` from the checkout containing the prepared builds. The script uses noninteractive sudo for installation under a personal admin login. Players and agents join through the public lobby with a room code.
+
 The existing VPS firewall was inspected and left unchanged (UFW inactive, no nftables rules). Public HTTP and actual UDP client connections were verified. Kestrel is not publicly bound; internal callbacks are not proxied. Do not proxy gameplay UDP through nginx.
 
 ## Interactive presentation
 
 The buildless presentation lives in `presentation/` and is available at
-**http://5.181.134.236/presentation/**. `scripts/build-web.sh` includes only its
+**http://185.114.157.174/presentation/**. `scripts/build-web.sh` includes only its
 runtime HTML/CSS/JS, credits and assets in `build/web/presentation/`; research
 notes and verification screenshots remain in Git and outside the served bundle.
 Relative asset paths support both the subdirectory URL and local preview.

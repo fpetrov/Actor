@@ -5,7 +5,7 @@
   "admission_protocol": "4",
   "operator_forward_url": "http://127.0.0.1:56251",
   "ssh": {
-    "host": "5.181.134.236",
+    "host": "185.114.157.174",
     "user": "root",
     "port": 22,
     "identity_file": "~/.ssh/agents-arena",

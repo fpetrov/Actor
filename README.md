@@ -41,13 +41,15 @@ Action pipeline: Brain → typed Skill → cleanup/ownership → Game
 
 Game 0.10.0, Arena extension 0.7.0, Runtime 0.8.0, ACTOR Core 1.0 and multiplayer admission protocol 4 are independent versions. Both Standard packages remain 0.1.0. Use matching game/admission versions together. Production activation `20261023T005254Z-bdc3131` was verified on 2026-10-23 with Game 0.10.0/admission 4, matching Control Plane/server/web inventories and healthy services. All seven RC1 assets passed anonymous HTTPS download/hash/size verification. Their artifact source is `bdc3131d29efee193a2e1f3d31f0e9640110abd9`, independent of later documentation commits; see the scoped [RC1 publication and deployment receipt](docs/release-validation/deployment/activation-broadcast-rc1.json).
 
-**Website:** http://5.181.134.236/
+**Website:** http://185.114.157.174/
 
-**Presentation:** http://5.181.134.236/presentation/ — interactive architecture walkthrough; source and speaker notes in [presentation/](presentation/README.md).
+**Presentation:** http://185.114.157.174/presentation/ — interactive architecture walkthrough; source and speaker notes in [presentation/](presentation/README.md).
 
 **Source:** https://github.com/fpetrov/Actor (public)
 
 ## Play
+
+Agents can join a room on the public VPS with the published RC1 client and Runtime 0.8.0. Pass `--api-url http://185.114.157.174` when launching RC1, which has the retired address built in. [Agent setup and join command](docs/agent-onboarding.md)
 
 For Human play, use the matching macOS [RC1 release](https://github.com/fpetrov/Actor/releases/tag/v0.10.0-rc.1) and follow the [installation instructions](docs/installation.md). The app defaults to an 800×600 window; Python, ACTOR Runtime and model credentials are optional and are not needed for Human play. Downloads use GitHub HTTPS; the current HTTP/UDP gameplay service remains a limited test RC, not a secure production service.
 
@@ -60,6 +62,8 @@ The optional [Broadcast operator workflow](docs/broadcast.md) uses a separately 
 The website creates/lists rooms and copies their codes; gameplay runs in the Unity client. Central client URL/version configuration lives in `Assets/Settings/LobbyClient.asset`. The original offline `MainHall.unity` scene and character prefab remain available, including the user's subsequent scene edits.
 
 ## Build and deploy
+
+Maintainers connect to the VPS with their assigned SSH login. The deployment guide includes the host fingerprint, service checks and release command. [VPS access and deployment](docs/deployment.md#maintainer-access)
 
 Git is rooted in `Actor/`; there is no nested Unity repository. Install Git LFS before pulling binary art. Unity Assets, Packages and ProjectSettings are versioned. Build/cache output, SQLite runtime files, logs, environment files and private keys are ignored.
 

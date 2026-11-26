@@ -197,8 +197,8 @@ def test_compound_argument_guards_explicitly_fail_on_macos_bash32(activation,arg
     assert json.loads(state.read_text())['trace']==[]
 
 
-@pytest.mark.parametrize('invalid',['host','user','key'])
-def test_local_deploy_arguments_rejected_before_ssh_on_bash32(tmp_path,invalid):
+@pytest.fixture
+def deploy_checkout(tmp_path, monkeypatch):
     repo=tmp_path/'repo';scripts=repo/'scripts';scripts.mkdir(parents=True)
     shutil.copy(SOURCE.parent/'deploy-vps.sh',scripts/'deploy-vps.sh')
     shutil.copy(SOURCE.parent/'common.sh',scripts/'common.sh')
@@ -207,10 +207,45 @@ def test_local_deploy_arguments_rejected_before_ssh_on_bash32(tmp_path,invalid):
     (repo/'build/web').mkdir();(repo/'build/web/index.html').write_text('fixture')
     (repo/'build/agents-arena-server/build-info.json').write_text(json.dumps({'development':False,'options':'None','game_version':'0.9.0'}))
     binary=tmp_path/'bin';binary.mkdir();(binary/'git').write_text('#!/bin/sh\nprintf abcdef0\n');(binary/'git').chmod(0o755)
+    monkeypatch.setenv('PATH', str(binary) + os.pathsep + os.environ['PATH'])
+    return scripts/'deploy-vps.sh', binary
+
+
+@pytest.mark.parametrize('invalid',['host','user','key'])
+def test_local_deploy_arguments_rejected_before_ssh_on_bash32(tmp_path,invalid,deploy_checkout):
+    deploy, binary = deploy_checkout
     marker=tmp_path/'unexpected-network'
     for name in ('ssh','rsync','scp'):
         command=binary/name;command.write_text('#!/bin/sh\ntouch "'+str(marker)+'"\nexit 99\n');command.chmod(0o755)
     key=tmp_path/("invalid'key" if invalid=='key' else 'fixture-key');key.write_text('not-a-real-key')
     host='bad;host' if invalid=='host' else 'example.test';user='bad;user' if invalid=='user' else 'root'
-    result=subprocess.run(['bash',str(scripts/'deploy-vps.sh'),host,user,str(key)],env=dict(os.environ,PATH=str(binary)+os.pathsep+os.environ['PATH']),capture_output=True,text=True,timeout=5)
+    result=subprocess.run(['bash',str(deploy),host,user,str(key)],capture_output=True,text=True,timeout=5)
     assert result.returncode==2;assert not marker.exists()
+
+
+@pytest.mark.parametrize('login', ['root', 'maintainer'])
+def test_deploy_privileges_for_personal_and_root_logins(tmp_path, deploy_checkout, login):
+    deploy, binary = deploy_checkout
+    trace = tmp_path/'commands.jsonl'
+    for name in ('ssh', 'rsync'):
+        command = binary/name
+        command.write_text(f'#!{sys.executable}\nimport json, sys\n'
+                           f'with open({str(trace)!r}, "a") as f: print(json.dumps(sys.argv), file=f)\n')
+        command.chmod(0o755)
+    key = tmp_path/'deploy key'
+    key.touch()
+    subprocess.run(['bash', str(deploy), 'example.test', login, str(key)], check=True, timeout=10)
+    calls = [json.loads(line) for line in trace.read_text().splitlines()]
+    remote = login + '@example.test'
+    shell = [args[args.index(remote)+1:] for args in calls if Path(args[0]).name == 'ssh']
+    prefix = [] if login == 'root' else ['sudo', '-n']
+    assert shell[0] == ['python3', '-']  # Read-only admission check.
+    assert shell[1][:-1] == prefix + ['bash', '-se', '--']
+    release = shell[1][-1]
+    assert shell[-1] == prefix + ['bash', f'/opt/actor/staging/{release}/deploy-activate.sh',
+                                  release, 'example.test', '0.9.0']
+    uploads = [args for args in calls if Path(args[0]).name == 'rsync']
+    assert len(uploads) == 4
+    for args in uploads:
+        assert args[-1].startswith(remote + ':/opt/actor/')
+        assert ('--rsync-path=sudo -n rsync' in args) == (login != 'root')

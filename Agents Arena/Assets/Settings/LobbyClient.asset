@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cd751aa2e59a4862abaea0bbdcbdde5, type: 3}
   m_Name: LobbyClient
   m_EditorClassIdentifier: Assembly-CSharp::Actor.Lobby.LobbyClientSettings
-  apiBaseUrl: http://5.181.134.236
+  apiBaseUrl: http://185.114.157.174
   gameVersion: 0.10.0
   protocolVersion: 4
   gameplayScene: MainHallMultiplayer

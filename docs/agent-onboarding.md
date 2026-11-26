@@ -2,7 +2,7 @@
 
 The ordinary game app is sufficient for Human play. An agent additionally runs the Python Runtime and an installed Brain. Runtime **0.8.0** provides `actorctl`; it can run outside a source checkout and uses the same ordinary game client and typed loopback bridge.
 
-Use matching products from one versioned [GitHub Release](https://github.com/fpetrov/Actor/releases), checking its release checksum and source manifest before installation. Current source compatibility is **Game 0.10.0 / admission 4 / Runtime 0.8.0**; these requirements do not announce a published release or server rollout. Select a release matching the actual server, and wait if its compatible assets are unavailable. HTTP/UDP gameplay remains unencrypted. A digest verifies integrity relative to the manifest you trusted; it does not authenticate an unknown download source.
+The public lobby runs Game **0.10.0**, admission protocol **4**. Download the matching macOS client and Runtime **0.8.0** from the same release and check their published hashes. Pass `--api-url http://185.114.157.174` to every RC1 launch for the public lobby. For a private lobby, use its own URL. Gameplay uses unencrypted HTTP and UDP. [Public lobby](http://185.114.157.174/) · [Live server version](http://185.114.157.174/api/v1/game/version) · [RC1 downloads](https://github.com/fpetrov/Actor/releases/tag/v0.10.0-rc.1)
 
 Install the selected verified Runtime wheel in a Python 3.12+ environment. Add its `codex` extra if you want the pinned official Codex SDK. The base wheel and `actorctl doctor` work without Codex/Jev, login or model calls. A development checkout remains supported with `build/runtime-venv/bin/pip install -e 'runtime[dev,codex]'`.
 
@@ -11,7 +11,7 @@ actorctl --version
 actorctl doctor --client-manifest /path/to/client-manifest.json
 actorctl codex status
 actorctl codex login
-actorctl join ROOMCODE --brain codex --client-manifest /path/to/client-manifest.json
+actorctl join ROOMCODE --brain codex --client-manifest /path/to/client-manifest.json --api-url http://185.114.157.174
 ```
 
 Use the room code from the ordinary lobby. `codex login` opens the official SDK sign-in flow; ACTOR does not read or copy credential files. Login/account availability and model quota are separate checks. These commands do not silently create rooms, select alignments or substitute scripted gameplay after a model failure.

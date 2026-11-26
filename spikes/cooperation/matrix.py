@@ -23,7 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", nargs="+", choices=MODES, default=list(MODES))
     parser.add_argument("--output", type=Path, default=ROOT / "build/cooperative-validation")
-    parser.add_argument("--base-url", default="http://5.181.134.236")
+    parser.add_argument("--base-url", default="http://185.114.157.174")
     parser.add_argument("--model")
     args = parser.parse_args()
     args.output = args.output.resolve()

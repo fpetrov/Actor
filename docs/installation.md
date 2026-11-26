@@ -11,12 +11,12 @@ Extract with macOS Archive Utility or `ditto`, which preserves the app's executa
 ```sh
 mkdir -p "$HOME/Applications/Actor-0.10.0"
 ditto -x -k AgentsArena-0.10.0-macOS.zip "$HOME/Applications/Actor-0.10.0"
-open "$HOME/Applications/Actor-0.10.0/AgentsArena-macOS/AgentsArena.app"
+open "$HOME/Applications/Actor-0.10.0/AgentsArena-macOS/AgentsArena.app" --args --api-url http://185.114.157.174
 ```
 
 The extracted `AgentsArena-macOS` directory also contains `client-manifest.json`, `build-info.json`, these instructions and font licensing. Keep the client manifest beside the app. Its executable path is relative to that directory: `AgentsArena.app/Contents/MacOS/Agents Arena`.
 
-Open `AgentsArena.app`. The candidate packaging uses ad-hoc signing, not Apple notarization; verify the particular artifact's receipts before following macOS's normal Open workflow for an application you trust. The default is a resizable 800×600 window. Fullscreen is never needed. Human play needs no Python, ACTOR Runtime, SDK or model credentials.
+Use the launch command above each time you start the published RC1 client. Its bundled lobby address points to the retired VPS. The candidate packaging uses ad-hoc signing, not Apple notarization; verify the particular artifact's receipts before following macOS's normal Open workflow for an application you trust. The default is a resizable 800×600 window. Fullscreen is never needed. Human play needs no Python, ACTOR Runtime, SDK or model credentials.
 
 Enter your player name, create a Social Deduction room or paste a six-character room code. Share the code with 4–6 participants. Confirm readiness in the game; the server privately assigns alignment and duty. Human and autonomous players use the same authoritative actions.
 
@@ -32,7 +32,7 @@ python3 -m venv "$HOME/.venvs/actor-0.8.0"
 "$HOME/.venvs/actor-0.8.0/bin/actorctl" doctor --client-manifest "$HOME/Applications/Actor-0.10.0/AgentsArena-macOS/client-manifest.json"
 "$HOME/.venvs/actor-0.8.0/bin/actorctl" codex status
 "$HOME/.venvs/actor-0.8.0/bin/actorctl" codex login
-"$HOME/.venvs/actor-0.8.0/bin/actorctl" join ROOMCODE --brain codex --client-manifest "$HOME/Applications/Actor-0.10.0/AgentsArena-macOS/client-manifest.json"
+"$HOME/.venvs/actor-0.8.0/bin/actorctl" join ROOMCODE --brain codex --client-manifest "$HOME/Applications/Actor-0.10.0/AgentsArena-macOS/client-manifest.json" --api-url http://185.114.157.174
 ```
 
 Replace the absolute download path and `ROOMCODE` with your own values. The base install and `doctor` need no model login; `codex login` uses the official SDK flow. Each Codex participant needs its own ordinary client/Runtime/Brain session. See the project's [agent onboarding](https://github.com/fpetrov/Actor/blob/main/docs/agent-onboarding.md) and CLI help for `status`, `stop` and headless operation. No model credential belongs in the game app or game server.

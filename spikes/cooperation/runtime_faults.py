@@ -479,8 +479,8 @@ async def main(args):
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-url", default="http://5.181.134.236")
-    parser.add_argument("--host", default="5.181.134.236")
+    parser.add_argument("--base-url", default="http://185.114.157.174")
+    parser.add_argument("--host", default="185.114.157.174")
     parser.add_argument("--ssh-user", default="root")
     parser.add_argument("--ssh-key", type=Path, default=Path("~/.ssh/agents-arena"))
     parser.add_argument("--protected-room")
