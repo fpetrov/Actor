@@ -41,7 +41,12 @@ Shader "Actor/Static Surface Vision"
                     clip(_SurfaceEye.z*_SurfaceEye.z-dot(delta,delta));
                 }
                 half4 color=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv)*i.color;
-                color.rgb=ActorStationLighting(color.rgb);return color;
+                half window = saturate((min(color.g,color.b)-color.r-.25h)*2.5h);
+                float2 port = (i.uv-float2(.5,.395))*float2(1,1.25);
+                float angle = atan2(port.y,port.x);
+                half blades = smoothstep(-.35,.45,sin(angle*5 - _ActorStationTime*1.5 + length(port)*24));
+                half3 enamel = lerp(half3(.032,.12,.12),half3(.23,.59,.43),blades);
+                color.rgb=ActorStationLighting(lerp(color.rgb,enamel,window));return color;
             }
             ENDHLSL
         }

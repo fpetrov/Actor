@@ -1,0 +1,123 @@
+// Registrations use map-native pixels: positive X east, positive Y south.
+// Both donor cels look up the physical surface at the actual camera heading.
+bool insideTurn() { return _FordTurnSize.x > 0 && _FordTurnPose.z > 0; }
+
+struct TurnPixel
+{
+    half4 ink;
+    half4 site;
+    int flags;
+};
+
+int2 turnAddress(int2 texel,int page)
+{
+    int2 grid=int2(_FordTurnLayout.zw);
+    int tile=0;
+    if (all(texel>=0) && all(texel<int2(_FordTurnSize.xy+2*_FordTurnSize.z)))
+    {
+        int idx=(page*grid.y+texel.y/8)*grid.x+texel.x/8;
+        int3 bytes=int3(round(LOAD_TEXTURE2D(_FordTurnIndex,int2(idx&1023,idx>>10)).rgb*255));
+        tile=bytes.x+(bytes.y<<8)+(bytes.z<<16);
+    }
+    return int2((tile&127)*8+(texel.x&7),(tile>>7)*8+(texel.y&7));
+}
+
+float2 sourceTexel(float2 target,int page,float2 change)
+{
+    float2 guess=target;
+    // Opaque surfaces and their narrow transparent apron both carry registration.
+    // The second sample corrects the first estimate on a sloping roof or wheel.
+    [unroll] for (int i=0;i<2;i++)
+    {
+        float4 site=LOAD_TEXTURE2D(_FordTurnSite,turnAddress(int2(floor(guess)),page));
+        if (site.a<=0 && site.b<.49) break;
+        float2 ground=round(site.rg*255)-128;
+        float2 displacement=float2(change.x*ground.x-change.y*ground.y,
+                                   change.y*ground.x+change.x*ground.y);
+        guess=target-displacement;
+    }
+    return guess;
+}
+
+TurnPixel turnSample(int2 texel,int page)
+{
+    TurnPixel stamp=(TurnPixel)0;
+    int2 address=turnAddress(texel,page);
+    stamp.site=LOAD_TEXTURE2D(_FordTurnSite,address);
+    stamp.flags=int(round(stamp.site.b*255)) & 7;
+    int rail=stamp.flags>>1;
+    if ((_FordTurnSize.w>0 && rail!=int(_FordTurnSize.w)) || (_FordTurnSize.w<0 && rail!=0))
+        return stamp;
+    stamp.ink=LOAD_TEXTURE2D(_FordTurnInk,address);
+    return stamp;
+}
+
+void addTurnSample(inout TurnPixel total,inout half strongest,TurnPixel s,half weight)
+{
+    half coverage=weight*s.ink.a;
+    total.ink+=half4(s.ink.rgb,1)*coverage;
+    // One actual surface supplies both its ground registration and its material ID.
+    if (coverage>strongest)
+    {
+        total.site=s.site;
+        total.flags=s.flags;
+        strongest=coverage;
+    }
+}
+
+TurnPixel sampleTurnCel(float2 target,int page,float2 change,float2 filterWidth)
+{
+    float2 src=sourceTexel(target,page,change)-.5;
+    int2 texel=int2(floor(src));
+    float2 w=saturate((frac(src)-.5)/filterWidth+.5);
+    // Box-filter just the footprint of a display pixel at a painted texel edge.
+    // Interior texels keep their solid original colour at every zoom.
+    TurnPixel pixel=(TurnPixel)0;
+    half strongest=0;
+    if(w.x<1 && w.y<1) addTurnSample(pixel,strongest,turnSample(texel,page),(1-w.x)*(1-w.y));
+    if(w.x>0 && w.y<1) addTurnSample(pixel,strongest,turnSample(texel+int2(1,0),page),w.x*(1-w.y));
+    if(w.x<1 && w.y>0) addTurnSample(pixel,strongest,turnSample(texel+int2(0,1),page),(1-w.x)*w.y);
+    if(w.x>0 && w.y>0) addTurnSample(pixel,strongest,turnSample(texel+int2(1,1),page),w.x*w.y);
+    return pixel;
+}
+
+TurnPixel turnPixel(float2 uv,int2 offset,int phaseOffset)
+{
+    float2 native=float2(uv.x,1-uv.y)*_MainTex_TexelSize.zw;
+    float2 cell=native/_FordTurnSize.xy;
+    int phase=int(floor(cell.y))/2+phaseOffset;
+    if (phase<0 || phase>=int(round(_MainTex_TexelSize.w/(2*_FordTurnSize.y)))) return (TurnPixel)0;
+    float2 padded=_FordTurnSize.xy+2*_FordTurnSize.z;
+    float2 target=frac(cell)*padded+offset;
+    float2 filterWidth=max(.0001,min(1,fwidth(native)*padded/_FordTurnSize.xy)*_FordTurnPose.w);
+    int direction=_FordFootSign<0 ? -1 : 1;
+    int baseTick=int(_FordTurnPose.x);
+    float t=_FordTurnPose.y;
+    int pageA=phase*128+((direction*baseTick)&127);
+    int pageB=phase*128+((direction*(baseTick+1))&127);
+    float2 orientation=float2(1,direction);
+    TurnPixel a=sampleTurnCel(target,pageA,_FordTurnDelta.xy*orientation,filterWidth);
+    TurnPixel b=sampleTurnCel(target,pageB,_FordTurnDelta.zw*orientation,filterWidth);
+    TurnPixel result=a;
+    float contributionA=(1-t)*a.ink.a, contributionB=t*b.ink.a;
+    if(contributionB>contributionA) {result.site=b.site;result.flags=b.flags;}
+    // Mix corresponding colours after motion compensation. At a disocclusion
+    // take the nearer physical surface; interpolation cannot make two walls.
+    if (a.ink.a>.98 && b.ink.a>.98)
+    {
+        float2 localDelta=(a.site.rg-b.site.rg)*255;
+        float depthDelta=dot(localDelta,float2(_FordViewAxes.y*direction,_FordViewAxes.x));
+        if(abs(depthDelta)>4)
+        {
+            float nearerB=step(depthDelta,0);
+            t=lerp(t,nearerB,smoothstep(0,.28,min(t,1-t)));
+            if(t>.5) { result.site=b.site;result.flags=b.flags; }
+            else { result.site=a.site;result.flags=a.flags; }
+        }
+    }
+    half4 pigment=lerp(a.ink,b.ink,t);
+    result.ink=half4(pigment.rgb/max(.0001,pigment.a),pigment.a);
+    return result;
+}
+
+half4 turnInk(TurnPixel pixel) { return pixel.ink; }

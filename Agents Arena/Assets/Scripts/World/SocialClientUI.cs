@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Actor.Networking;
+using Actor.Presentation;
 using Actor.UI;
 using AgentsArena.ActorProtocol.V1;
 using Google.Protobuf;
@@ -20,11 +22,22 @@ namespace Actor.World
         private NetworkCooperation communication;
         private VisualElement hud, toolbar, actionSheet, actionList, meeting, meetingRoster, meetingMain, ballot, candidateGrid, result, death, waiting, work;
         private Label title, assignment, progress, countdown, cooldown, meetingTitle, meetingTime, voteStatus, workTime;
-        private Button ready, messages, confirm, skip, meetingMessages;
+        private Label inactiveHeading, inactiveBody;
+        private Button actionsButton, ready, messages, confirm, skip, meetingMessages;
         private CommunicationPanel chat;
         private VisualElement chatSheet;
-        private string waitingSignature = "", workSignature = "";
-        private string actionSignature = "", meetingSignature = "", summarySignature = "", selection, shownMeeting = "";
+        private ScrollView rosterScroll;
+        private VisualElement taskTrack, taskFill;
+        private AtmosphericArtCatalog crewArt;
+        private SocialWaitingPlayersObservation renderedWaiting;
+        private SocialMeetingObservation renderedMeeting;
+        private readonly Dictionary<string, (Button button, Label mark)> ballotChoices = new();
+        private string renderedSelection;
+        private bool renderedCanVote;
+        private SocialOwnTaskWorkObservation renderedWork;
+        private bool renderedSettled;
+        private TaskInstrument instrument;
+        private string actionSignature = "", summarySignature = "", selection, shownMeeting = "";
         private string feedbackSignature = "";
         private bool detailsOpen, chatOpen, votePending, meetingChat;
         private SocialPhase shownPhase;
@@ -34,6 +47,10 @@ namespace Actor.World
         private void Build()
         {
             if (ArenaUI.HudLayer == null) return;
+            crewArt = AtmosphericArtCatalog.Load();
+            renderedWork = null; instrument = null; workTime = null;
+            renderedWaiting = null; renderedMeeting = null;
+            actionSignature = summarySignature = "";
             hud = ArenaUI.Panel("", "hud social-hud", ArenaUI.HudLayer);
             hud.Clear(); // The compact card has its own two rows, not an empty panel heading.
             var identityRow = ArenaUI.Element("social-hud-row", hud);
@@ -43,9 +60,11 @@ namespace Actor.World
             progress = ArenaUI.Text("", "social-hud-metric", metricsRow);
             countdown = ArenaUI.Text("", "social-hud-metric social-hud-clock", metricsRow);
             cooldown = ArenaUI.Text("", "social-hud-metric social-hud-cooldown", metricsRow);
+            taskTrack = ArenaUI.Element("shift-progress", hud);
+            taskFill = ArenaUI.Element("shift-progress-fill", taskTrack);
             toolbar = ArenaUI.Element("hud-actions", ArenaUI.HudLayer);
             ready = ArenaUI.Button("Ready", () => owner.Submit(new SocialReadyCommand { Context = owner.Context(), Ready = !owner.Own.Ready }), "primary", toolbar);
-            ArenaUI.Button("E · Actions", () => { detailsOpen = !detailsOpen; chatOpen = false; }, "", toolbar);
+            actionsButton = ArenaUI.Button("E · Actions", () => { detailsOpen = !detailsOpen; chatOpen = false; }, "", toolbar);
             messages = ArenaUI.Button("T · Chat", () => { chatOpen = !chatOpen; detailsOpen = false; }, "", toolbar);
             ArenaUI.Button("Rules", ShowRules, "quiet", toolbar);
             actionSheet = ArenaUI.Panel("Tasks & nearby actions", "action-sheet", ArenaUI.ScreenLayer);
@@ -54,17 +73,17 @@ namespace Actor.World
             var scroll = new ScrollView(); scroll.style.flexGrow = 1; scroll.style.minHeight = 0;
             actionSheet.Add(scroll); actionList = scroll.contentContainer;
             chatSheet = ArenaUI.Panel("Communications", "action-sheet", ArenaUI.ScreenLayer);
-            ArenaUI.Text("Messages are player claims. Receipts describe transport only.", "muted", chatSheet);
+
             chat = new CommunicationPanel(communication, chatSheet, true);
-            meeting = ArenaUI.Panel("", "full-screen", ArenaUI.ScreenLayer);
+            meeting = ArenaUI.Element("panel full-screen meeting-screen", ArenaUI.ScreenLayer);
             var heading = ArenaUI.Element("row spaced", meeting);
             meetingTitle = ArenaUI.Text("", "heading grow", heading); meetingTime = ArenaUI.Text("", "eyebrow", heading);
             meetingMessages = ArenaUI.Button("Messages", () => meetingChat = !meetingChat, "quiet", heading);
-            ArenaUI.Text("Separate what you saw from what someone told you. Alignment stays private.", "muted", meeting);
+
             var columns = ArenaUI.Element("meeting-columns", meeting);
             // Six rows fit at the default 800x600 scale. Keep a real scroll
             // viewport for larger accessibility scales and smaller windows.
-            var rosterScroll = new ScrollView(ScrollViewMode.Vertical);
+            rosterScroll = new ScrollView(ScrollViewMode.Vertical);
             rosterScroll.AddToClassList("meeting-roster");
             columns.Add(rosterScroll);
             meetingRoster = rosterScroll.contentContainer;
@@ -74,12 +93,12 @@ namespace Actor.World
             candidateGrid = ArenaUI.Element("candidate-grid", candidates);
             var footer = ArenaUI.Element("ballot-footer row", ballot);
             voteStatus = ArenaUI.Text("Select a participant or Skip.", "muted grow", footer);
-            skip = ArenaUI.Button("Skip", () => { selection = ""; meetingSignature = ""; }, "quiet gap", footer);
+            skip = ArenaUI.Button("Skip", () => selection = "", "quiet gap", footer);
             confirm = ArenaUI.Button("Confirm ballot", ConfirmVote, "primary", footer);
-            result = ArenaUI.Panel("Expedition complete", "full-screen", ArenaUI.ScreenLayer);
-            death = ArenaUI.Panel("You are out of play", "death", ArenaUI.ScreenLayer);
-            ArenaUI.Text("Your movement and actions have stopped. Your team's result will appear here when the match ends.", "body", death);
-            ArenaUI.Button("Wait for result", () => ArenaUI.Toast("Waiting for the authoritative team result."), "primary", death);
+            result = ArenaUI.Panel("Expedition complete", "full-screen debrief", ArenaUI.ScreenLayer);
+            death = ArenaUI.Panel("", "death", ArenaUI.ScreenLayer);
+            inactiveHeading = death.Q<Label>();
+            inactiveBody = ArenaUI.Text("", "body", death);
             ArenaUI.Button("Return to rooms", Leave, "quiet", death);
             waiting = ArenaUI.Element("social-hud-roster", hud);
             owner.PermittedEvent += OnEvent;
@@ -98,15 +117,22 @@ namespace Actor.World
             }
             if (shownPhase != vm.Phase)
             {
-                shownPhase = vm.Phase; actionSignature = meetingSignature = ""; meetingChat = vm.Phase == SocialPhase.Discussion;
+                shownPhase = vm.Phase; actionSignature = ""; renderedMeeting = null; meetingChat = vm.Phase == SocialPhase.Discussion;
                 if (vm.Meeting || vm.Terminal || !vm.Alive) { chatOpen = detailsOpen = false; ArenaUI.CloseModal(); }
+                SettleIn(vm.Terminal ? result : vm.Meeting ? meeting : hud);
             }
             if (shownMeeting != owner.Meeting.MeetingId)
-            { shownMeeting = owner.Meeting.MeetingId; selection = null; votePending = false; meetingSignature = ""; }
+            { shownMeeting = owner.Meeting.MeetingId; selection = null; votePending = false; renderedMeeting = null; }
             bool boarding = vm.Phase == SocialPhase.WaitingForPlayers;
-            title.text = boarding ? "Waiting" : vm.Phase == SocialPhase.Exploration ? "Explore" : "Preparing";
+            bool spectator = owner.Own.Life == SocialLife.Spectator;
+            title.text = boarding ? "Boarding" : spectator ? "Observing" : vm.Phase == SocialPhase.Exploration ? "Explore" : "Preparing";
+            ArenaUI.Show(assignment, !boarding && !spectator);
+            ArenaUI.Show(actionsButton, vm.Phase == SocialPhase.Exploration);
             title.tooltip = vm.Heading; assignment.text = vm.Assignment; assignment.tooltip = vm.Assignment;
-            progress.text = boarding ? SeatRange() + " seats" : "Tasks " + owner.State.CrewTasksCompleted + "/" + owner.State.TaskThreshold;
+            progress.text = boarding ? SeatRange() + " crew" : "Tasks " + owner.State.CrewTasksCompleted + "/" + owner.State.TaskThreshold;
+            ArenaUI.Show(taskTrack, vm.Phase == SocialPhase.Exploration && owner.State.TaskThreshold > 0);
+            if (owner.State.TaskThreshold > 0)
+                taskFill.style.width = Length.Percent(100 * Mathf.Clamp01((float)owner.State.CrewTasksCompleted / owner.State.TaskThreshold));
             countdown.text = boarding ? owner.Waiting.ReadyCount + "/" + owner.Waiting.Players.Count + " ready" : vm.Countdown;
             bool showCooldown = owner.Emergency.Active || owner.Own.Alignment == SocialAlignment.Impostor && vm.Human;
             cooldown.text = owner.Emergency.Active ? "LIFE SUPPORT · " + SocialViewModel.Seconds(owner.Emergency.EndsAtUnixMs, Now) + "s" : vm.Cooldown;
@@ -124,7 +150,14 @@ namespace Actor.World
             ArenaUI.Show(actionSheet, detailsOpen && vm.Human && vm.Alive && vm.Phase == SocialPhase.Exploration);
             ArenaUI.Show(chatSheet, chatOpen && vm.Human && vm.Alive && !vm.Meeting && !vm.Terminal);
             ArenaUI.Show(meeting, vm.Meeting); ArenaUI.Show(result, vm.Terminal);
-            ArenaUI.Show(death, !vm.Alive && !vm.Meeting && !vm.Terminal);
+            bool inactive = !vm.Alive && !vm.Meeting && !vm.Terminal && owner.Own.Life != SocialLife.Unspecified;
+            ArenaUI.Show(death, inactive);
+            if (inactive)
+            {
+                inactiveHeading.text = spectator ? "Expedition in progress" : "You are out of play";
+                inactiveBody.text = spectator ? "The crew has already departed. Stay for the result or join another room."
+                    : "Your shift has ended. You can stay for the crew’s debrief.";
+            }
             messages.text = "T · Chat" + (chat.Unread > 0 ? " (" + chat.Unread + ")" : "");
             chat.Tick(vm.Meeting && meetingChat || chatOpen, vm.Human && vm.Alive);
             if (vm.Meeting)
@@ -133,22 +166,30 @@ namespace Actor.World
                 meetingTitle.text = vm.Heading; meetingTime.text = vm.Countdown;
                 ArenaUI.Show(meetingMessages, vm.Phase == SocialPhase.Voting);
                 meetingMessages.text = meetingChat ? "Back to ballot" : "Messages" + (chat.Unread > 0 ? " (" + chat.Unread + ")" : "");
-                ArenaUI.Show(meetingRoster, meetingChat);
+                ArenaUI.Show(rosterScroll, meetingChat);
                 ArenaUI.Show(chat.Root, meetingChat);
                 RenderMeeting(vm);
             }
             else { if (chat.Root.parent != chatSheet) chatSheet.Add(chat.Root); ArenaUI.Show(chat.Root, true); }
             if (vm.Terminal) RenderSummary();
             if (detailsOpen && vm.Alive) { RenderActions(); RenderWork(); }
-            if (vm.Phase == SocialPhase.WaitingForPlayers) RenderWaiting(); else { waiting.Clear(); waitingSignature = ""; }
+            if (boarding) RenderWaiting();
+            else if (renderedWaiting != null) { waiting.Clear(); renderedWaiting = null; }
             if (!vm.Human || !vm.Alive || ArenaUI.InputCaptured || Keyboard.current == null || !Application.isFocused) return;
             if (Keyboard.current.tKey.wasPressedThisFrame && !vm.Meeting) { chatOpen = !chatOpen; detailsOpen = false; }
             if (Keyboard.current.eKey.wasPressedThisFrame && vm.Phase == SocialPhase.Exploration) { detailsOpen = !detailsOpen; chatOpen = false; }
             if (Keyboard.current.escapeKey.wasPressedThisFrame) { detailsOpen = chatOpen = false; }
         }
+        private static void SettleIn(VisualElement panel)
+        {
+            if (ArenaUI.ReducedMotion) return;
+            panel.experimental.animation.Start(0f, 1f, 180, (view, t) =>
+                view.style.translate = new Translate(0, ArenaUI.ReducedMotion ? 0 : 7 * (1 - t), 0));
+        }
         private void RenderWaiting()
         {
-            string next = owner.Waiting.ToString(); if (next == waitingSignature) return; waitingSignature = next;
+            if (ReferenceEquals(renderedWaiting, owner.Waiting)) return;
+            renderedWaiting = owner.Waiting;
             waiting.Clear();
             foreach (var player in owner.Waiting.Players.Take(6))
             {
@@ -176,16 +217,27 @@ namespace Actor.World
                 : Now < state.NotBeforeUnixMs ? "Sampling / settling · ready in " + SocialViewModel.Seconds(state.NotBeforeUnixMs, Now) + "s"
                 : "Choose before the timer expires · " + SocialViewModel.Seconds(state.DeadlineUnixMs, Now) + "s";
             if (workTime != null) workTime.text = remaining;
-            string next = state.ToString() + "|" + (Now >= state.NotBeforeUnixMs);
-            if (next == workSignature) return; workSignature = next; work.Clear(); workTime = null;
+            bool settled = Now >= state.NotBeforeUnixMs;
+            if (ReferenceEquals(renderedWork, state) && renderedSettled == settled)
+            {
+                instrument?.SetClock(Now);
+                return;
+            }
+            renderedWork = state; renderedSettled = settled;
+            work.Clear(); workTime = null; instrument = null;
             if (state.WorkId.Length == 0) return;
-            ArenaUI.Text(TaskTitle(owner.Tasks.Tasks.FirstOrDefault(t => t.TaskId == state.TaskId)), "heading", work);
+            var task = owner.Tasks.Tasks.FirstOrDefault(t => t.TaskId == state.TaskId);
+            ArenaUI.Text(TaskTitle(task), "heading", work);
+            instrument = new TaskInstrument(state, task?.WorkDurationMs ?? 0);
+            work.Add(instrument);
+            instrument.SetClock(Now);
             workTime = ArenaUI.Text(remaining, "muted", work);
             if (state.Mechanic == SocialTaskMechanic.MaintenanceHold)
-                ArenaUI.Text("Stay beside the terminal until server completion. Moving away cancels physical work.", "body", work);
+                ArenaUI.Text("Hold position beside the terminal until the gauge fills.", "body", work);
             else
             {
-                ArenaUI.Text("Step " + state.StepIndex + " / " + state.StepCount, "muted", work);
+                if (state.StepCount > 1)
+                    ArenaUI.Text("Step " + state.StepIndex + " / " + state.StepCount, "muted", work);
                 SocialTaskChoice[] choices;
                 if (state.Mechanic == SocialTaskMechanic.CircuitCalibration)
                 {
@@ -202,7 +254,7 @@ namespace Actor.World
                     ArenaUI.Button(choice.ToString(), () => owner.Submit(new SocialTaskStepCommand { Context = owner.Context(), WorkId = state.WorkId, StepRevision = state.StepRevision, Choice = choice }), "grow", row)
                         .SetEnabled(Now >= state.NotBeforeUnixMs && (state.Mechanic != SocialTaskMechanic.SensorObservation || state.SampleBReady));
             }
-            ArenaUI.Text("Server validates timing, position and this exact step. Starting is not completion.", "muted", work);
+
         }
         private static string RoomName(string id) => id switch { "main-hall" => "Main Hall", "engineering" => "Engineering", "security" => "Security", "reactor" => "Reactor", "storage" => "Storage", _ => id.Replace('-', ' ') };
         private static string TaskTitle(SocialTask task) => task == null ? "Current station work" : (task.Mechanic switch
@@ -211,6 +263,8 @@ namespace Actor.World
         { SocialTaskMechanic.CircuitCalibration => task.StepCount + " interlocked circuit selections", SocialTaskMechanic.SensorObservation => "Compare two samples " + task.SampleDelayMs / 1000f + "s apart", _ => "Remain beside the panel for " + task.WorkDurationMs / 1000f + "s" };
         private static string Feedback(string code) => code switch
         {
+            "ready_updated" => "Readiness updated.", "task_step_completed" => "Contact accepted.",
+            "vote_recorded" => "Ballot recorded.", "meeting_started" => "Crew assembly called.",
             "out_of_range" => "Move closer to interact.", "not_visible" => "That target is no longer in sight.",
             "kill_cooldown" => "Eliminate is still cooling down.", "work_started" => "Work started. Stay near the panel.",
             "work_completed" => "Station work complete.", "task_completed" => "Station work complete.",
@@ -230,21 +284,11 @@ namespace Actor.World
             string next = owner.Tasks.ServerRevision + "|" + owner.Own.ServerRevision + "|" + owner.ActiveWorkId + "|" + owner.Emergency.ServerRevision + "|" + (owner.Own.KillReadyAtUnixMs <= Now)
                 + "|" + string.Join("|", world.Interactables.Select(t => t.EntityId + (Distance(t.X, t.Y) <= t.Radius))) + "|" + string.Join("|", world.Bodies.Select(b => b.BodyId + (Distance(b.X, b.Y) <= owner.State.BodyReportDistance))) + "|" + string.Join("|", world.Actors.Select(a => a.ActorId + (Distance(a.X, a.Y) <= owner.State.KillDistance)));
             if (next == actionSignature) return; actionSignature = next; actionList.Clear();
-            foreach (var task in owner.Tasks.Tasks)
-            {
-                var row = ArenaUI.Element("participant", actionList);
-                ArenaUI.Text(TaskTitle(task), "body", row);
-                ArenaUI.Text(task.Completed ? "✓ Complete" : TaskInstruction(task), "muted", row);
-                if (!task.Completed)
-                {
-                    var button = ArenaUI.Button("Work at terminal", () => owner.Submit(new SocialWorkTaskCommand { Context = owner.Context(), TaskId = task.TaskId }), "", row);
-                    button.SetEnabled(world.Interactables.Any(t => t.EntityId == task.TerminalEntityId && Distance(t.X, t.Y) <= t.Radius) && owner.ActiveWorkId.Length == 0);
-                }
-            }
             if (owner.ActiveWorkId.Length > 0)
                 ArenaUI.Button("Cancel current work", () => owner.Submit(new SocialCancelWorkCommand { Context = owner.Context(), WorkId = owner.ActiveWorkId }), "quiet", actionList);
             foreach (var terminal in world.Interactables)
             {
+                if (Distance(terminal.X, terminal.Y) > terminal.Radius) continue;
                 if (terminal.Kind == "meeting") ArenaUI.Button("Call meeting · console", () => owner.Submit(new SocialCallMeetingCommand { Context = owner.Context() }), "", actionList);
                 if (terminal.Kind != "life-support") continue;
                 if (owner.Emergency.Active && owner.Own.Alignment == SocialAlignment.Crew)
@@ -257,37 +301,95 @@ namespace Actor.World
             if (owner.Own.Alignment == SocialAlignment.Impostor)
                 foreach (var actor in world.Actors)
                     ArenaUI.Button("Eliminate nearby · " + actor.DisplayName, () => owner.Submit(new SocialKillCommand { Context = owner.Context(), TargetActorId = actor.ActorId }), "danger", actionList).SetEnabled(Distance(actor.X, actor.Y) <= owner.State.KillDistance && owner.Own.KillReadyAtUnixMs <= Now);
-            ArenaUI.Text("Approach the physical terminal, body or player. The server checks range, sight and cooldown.", "muted", actionList);
+            if (owner.ActiveWorkId.Length > 0) return;
+            var nearby = world.Interactables.Where(t => Distance(t.X, t.Y) <= t.Radius)
+                .Select(t => t.EntityId).ToHashSet();
+            bool canStartWork = false;
+            foreach (var task in owner.Tasks.Tasks.OrderByDescending(t => !t.Completed && nearby.Contains(t.TerminalEntityId)))
+            {
+                var row = ArenaUI.Element("participant task-row", actionList);
+                ArenaUI.Text(TaskTitle(task), "task-name", row);
+                ArenaUI.Text(task.Completed ? "✓ Complete" : TaskInstruction(task), "muted", row);
+                if (task.Completed || !nearby.Contains(task.TerminalEntityId)) continue;
+                canStartWork = true;
+                ArenaUI.Button("Work at terminal", () => owner.Submit(new SocialWorkTaskCommand { Context = owner.Context(), TaskId = task.TaskId }), "primary", row);
+            }
+            if (!canStartWork && owner.Tasks.Tasks.Any(task => !task.Completed))
+                ArenaUI.Text("Approach a terminal to begin work.", "muted", actionList);
         }
         private void RenderMeeting(SocialViewModel vm)
         {
             bool voting = vm.Phase == SocialPhase.Voting;
-            ArenaUI.Show(ballot, voting && !meetingChat || vm.Phase == SocialPhase.VoteResolution);
-            string next = owner.Meeting.PhaseRevision + "|" + owner.Meeting.OwnBallotSubmitted + "|" + selection + "|" + votePending + "|" + owner.Meeting.Resolution
-                + "|" + string.Join("|", owner.Meeting.Participants.Select(p => p.ActorId + p.Life));
-            if (next != meetingSignature)
+            if (owner.Meeting.OwnBallotSubmitted)
             {
-                meetingSignature = next; meetingRoster.Clear(); candidateGrid.Clear();
+                selection = owner.Meeting.OwnSkip ? "" : owner.Meeting.OwnCandidateActorId;
+                votePending = false;
+            }
+            ArenaUI.Show(ballot, voting && !meetingChat || vm.Phase == SocialPhase.VoteResolution);
+            bool canVote = vm.Human && vm.Alive && !owner.Meeting.OwnBallotSubmitted && !votePending;
+            bool rebuild = !ReferenceEquals(renderedMeeting, owner.Meeting) || renderedCanVote != canVote;
+            if (rebuild)
+            {
+                renderedMeeting = owner.Meeting;
+                renderedCanVote = canVote;
+                meetingRoster.Clear(); candidateGrid.Clear(); ballotChoices.Clear();
                 foreach (var person in owner.Meeting.Participants)
                 {
-                    var row = ArenaUI.Element("participant", meetingRoster);
-                    ArenaUI.Text(person.DisplayName, "body", row).tooltip = person.DisplayName;
-                    ArenaUI.Text(person.Life.ToString(), "muted", row);
+                    var row = ArenaUI.Element("participant row", meetingRoster);
+                    AddCrewMark(row, person.ActorId);
+                    var member = ArenaUI.Element("grow", row);
+                    ArenaUI.Text(person.DisplayName, "body", member).tooltip = person.DisplayName;
+                    ArenaUI.Text(person.Life.ToString(), "muted", member);
                     if (!voting) continue;
-                    var candidate = ArenaUI.Button(person.DisplayName + "\n" + person.Life, () => { selection = person.ActorId; meetingSignature = ""; }, "candidate" + (selection == person.ActorId ? " selected" : ""), candidateGrid);
+                    var candidate = ArenaUI.Button("", () => selection = person.ActorId, "candidate", candidateGrid);
+                    AddCrewMark(candidate, person.ActorId);
+                    var entry = ArenaUI.Element("grow", candidate);
+                    entry.pickingMode = PickingMode.Ignore;
+                    ArenaUI.Text(person.DisplayName, "ballot-name", entry).pickingMode = PickingMode.Ignore;
+                    ArenaUI.Text(person.Life.ToString(), "ballot-life", entry).pickingMode = PickingMode.Ignore;
+                    var mark = ArenaUI.Text("", "ballot-mark", candidate);
+                    mark.pickingMode = PickingMode.Ignore;
+                    ballotChoices[person.ActorId] = (candidate,mark);
                     candidate.tooltip = person.DisplayName;
-                    candidate.SetEnabled(vm.Human && vm.Alive && person.Life == SocialLife.Alive && !owner.Meeting.OwnBallotSubmitted && !votePending);
+                    candidate.SetEnabled(canVote && person.Life == SocialLife.Alive);
                 }
                 if (owner.Meeting.Resolution.Length > 0)
                 {
-                    ArenaUI.Text(owner.Meeting.Resolution == "ejected" ? Name(owner.Meeting.EjectedActorId) + " was ejected. Alignment remains private." : "No one was ejected.", "heading", candidateGrid);
-                    foreach (var tally in owner.Meeting.Result) ArenaUI.Text((tally.CandidateActorId.Length == 0 ? "Skip" : Name(tally.CandidateActorId)) + " · " + tally.Votes, "body", candidateGrid);
+                    var tallySheet = ArenaUI.Element("tally-sheet", candidateGrid);
+                    ArenaUI.Text(owner.Meeting.Resolution == "ejected" ? Name(owner.Meeting.EjectedActorId) + " was ejected." : "No one was ejected.", "heading", tallySheet);
+                    foreach (var tally in owner.Meeting.Result)
+                    {
+                        var row = ArenaUI.Element("row tally-row", tallySheet);
+                        ArenaUI.Text(tally.CandidateActorId.Length == 0 ? "Skip" : Name(tally.CandidateActorId), "grow ballot-name", row);
+                        ArenaUI.Text(tally.Votes + (tally.Votes == 1 ? " vote" : " votes"), "tally-count", row);
+                    }
                 }
             }
-            skip.SetEnabled(voting && vm.Human && vm.Alive && !owner.Meeting.OwnBallotSubmitted && !votePending);
+            if (rebuild || renderedSelection != selection)
+            {
+                renderedSelection = selection;
+                foreach (var choice in ballotChoices)
+                {
+                    bool selected = choice.Key == selection;
+                    choice.Value.button.EnableInClassList("selected", selected);
+                    choice.Value.mark.text = selected ? "●" : "○";
+                }
+            }
+            ArenaUI.Show(confirm.parent, voting);
+            skip.SetEnabled(voting && canVote);
             skip.EnableInClassList("selected", selection == "");
             voteStatus.text = owner.Meeting.OwnBallotSubmitted ? "Your ballot is final." : votePending ? "Submitting ballot…" : selection == null ? "Select a participant or Skip." : "Selected: " + (selection.Length == 0 ? "Skip" : Name(selection));
-            confirm.SetEnabled(voting && vm.Human && vm.Alive && selection != null && !owner.Meeting.OwnBallotSubmitted && !votePending);
+            confirm.SetEnabled(voting && canVote && selection != null);
+        }
+        private void AddCrewMark(VisualElement parent, string actorId)
+        {
+            // Roster packets disclose no costume. Reuse a stitch only after the client has seen it.
+            if (crewArt == null || !SocialAvatarArt.TryCosmetic(actorId, out int index)
+                || index < 0 || index >= crewArt.identityMarks.Length) return;
+            var patch = ArenaUI.Element("crew-stitch", parent);
+            patch.pickingMode = PickingMode.Ignore;
+            patch.style.backgroundImage = new StyleBackground(crewArt.identityMarks[index]);
+            patch.style.unityBackgroundImageTintColor = SocialAvatarArt.Fabric(index);
         }
         private string Name(string actor) => owner.Meeting.Participants.FirstOrDefault(p => p.ActorId == actor)?.DisplayName ?? communication.DisplayName(actor);
         private void ConfirmVote()
@@ -307,9 +409,17 @@ namespace Actor.World
             bool noWinner = summary.WinningSide == SocialAlignment.Unspecified;
             ArenaUI.Text(noWinner ? "Expedition ended · no winner" : summary.WinningSide + " victory", "title", result);
             ArenaUI.Text(Feedback(summary.WinReason) + " · " + summary.DurationMs / 1000 + "s", "muted", result);
-            var scroll = new ScrollView(); result.Add(scroll);
+            var scroll = new ScrollView(); scroll.style.flexGrow = 1; result.Add(scroll);
             foreach (var player in summary.Players)
-                ArenaUI.Text(player.DisplayName + " · " + player.Alignment + " / " + player.Duty + "\n" + (noWinner ? "No team result" : player.TeamWon ? "Team won" : "Team lost") + " · " + (player.Survived ? "Survived" : player.Life.ToString()), "result-row", scroll);
+            {
+                var row = ArenaUI.Element("row tally-row", scroll);
+                var identity = ArenaUI.Element("grow", row);
+                ArenaUI.Text(player.DisplayName, "ballot-name", identity).tooltip = player.DisplayName;
+                ArenaUI.Text(SocialViewModel.AssignmentLabel(player.Alignment,player.Duty), "ballot-life", identity);
+                var outcome = ArenaUI.Element("crew-outcome", row);
+                ArenaUI.Text(noWinner ? "No team result" : player.TeamWon ? "Team won" : "Team lost", "tally-count", outcome);
+                ArenaUI.Text(player.Survived ? "Survived" : player.Life.ToString(), "ballot-life", outcome);
+            }
             ArenaUI.Text(summary.Kills + " eliminations · " + summary.BodyReports + " reports · " + summary.Meetings + " meetings · " + summary.Votes + " ballots", "muted", result);
             var actions = ArenaUI.Element("row", result);
             ArenaUI.Button("New expedition", () => { FindAnyObjectByType<Actor.Lobby.LobbyMenuView>()?.RequestFreshRound(); }, "primary grow gap", actions);

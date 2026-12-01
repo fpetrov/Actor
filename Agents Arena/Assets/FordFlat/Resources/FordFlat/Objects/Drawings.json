@@ -1,0 +1,582 @@
+{
+  "pixelsPerUnit": 32,
+  "views": [
+    {
+      "name": "Fence",
+      "texture": "Fence",
+      "width": 64,
+      "height": 75,
+      "pivotX": 32.0,
+      "pivotY": 47,
+      "footprint": [
+        -20.8,
+        -8.8,
+        20.8,
+        -3.4
+      ],
+      "groundPatches": [
+        [
+          -20,
+          -8.8,
+          20,
+          -6,
+          false
+        ],
+        [
+          -20.8,
+          -8.8,
+          -15.2,
+          -3.4,
+          true
+        ],
+        [
+          -2.8,
+          -8.8,
+          2.8,
+          -3.4,
+          true
+        ],
+        [
+          15.2,
+          -8.8,
+          20.8,
+          -3.4,
+          true
+        ]
+      ],
+      "sourceWidth": 60,
+      "sourceHeight": 27,
+      "frontX": 2,
+      "frontY": 20,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Cart",
+      "texture": "Cart",
+      "width": 77,
+      "height": 94,
+      "pivotX": 38.5,
+      "pivotY": 61,
+      "footprint": [
+        -25,
+        -28,
+        26,
+        -2.4
+      ],
+      "groundPatches": [
+        [
+          -25,
+          -28,
+          9,
+          -2.4,
+          false
+        ],
+        [
+          8,
+          -15.9,
+          26,
+          -13.6,
+          false
+        ],
+        [
+          8,
+          -6.2,
+          26,
+          -4,
+          false
+        ]
+      ],
+      "sourceWidth": 65,
+      "sourceHeight": 43,
+      "frontX": 6,
+      "frontY": 18,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Sawhorse",
+      "texture": "Sawhorse",
+      "width": 58,
+      "height": 79,
+      "pivotX": 29.0,
+      "pivotY": 48,
+      "footprint": [
+        -16,
+        -19.4,
+        16,
+        -2.1
+      ],
+      "groundPatches": [
+        [
+          -16,
+          -19.4,
+          16,
+          -2.1,
+          false
+        ]
+      ],
+      "sourceWidth": 48,
+      "sourceHeight": 38,
+      "frontX": 5,
+      "frontY": 10,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Boulder",
+      "texture": "Boulder",
+      "width": 63,
+      "height": 73,
+      "pivotX": 31.5,
+      "pivotY": 41,
+      "footprint": [
+        -17.8,
+        -27.2,
+        18.6,
+        0.3
+      ],
+      "groundPatches": [
+        [
+          -15.2,
+          -27.2,
+          14.6,
+          0.3,
+          true
+        ],
+        [
+          -17.8,
+          -10.4,
+          -5.2,
+          -1,
+          true
+        ],
+        [
+          5,
+          -12.2,
+          18.6,
+          -2.4,
+          true
+        ]
+      ],
+      "sourceWidth": 55,
+      "sourceHeight": 34,
+      "frontX": 4,
+      "frontY": 7,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Woodpile",
+      "texture": "Woodpile",
+      "width": 82,
+      "height": 89,
+      "pivotX": 41.0,
+      "pivotY": 49,
+      "footprint": [
+        -21,
+        -30.6,
+        22,
+        -3.1
+      ],
+      "groundPatches": [
+        [
+          -21,
+          -30.6,
+          22,
+          -3.1,
+          false
+        ]
+      ],
+      "sourceWidth": 54,
+      "sourceHeight": 33,
+      "frontX": 14,
+      "frontY": 16,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "FallenTrunk",
+      "texture": "FallenTrunk",
+      "width": 70,
+      "height": 78,
+      "pivotX": 35.0,
+      "pivotY": 42,
+      "footprint": [
+        -24.4,
+        -18.8,
+        24.8,
+        -1.8
+      ],
+      "groundPatches": [
+        [
+          -24.4,
+          -18.8,
+          24.8,
+          -1.8,
+          true
+        ]
+      ],
+      "sourceWidth": 66,
+      "sourceHeight": 33,
+      "frontX": 2,
+      "frontY": 9,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "BarleySheaf",
+      "texture": "BarleySheaf",
+      "width": 69,
+      "height": 74,
+      "pivotX": 34.5,
+      "pivotY": 48,
+      "footprint": [
+        -10.6,
+        -24.2,
+        10.6,
+        -3.8
+      ],
+      "groundPatches": [
+        [
+          -10.6,
+          -24.2,
+          10.6,
+          -3.8,
+          true
+        ]
+      ],
+      "sourceWidth": 65,
+      "sourceHeight": 40,
+      "frontX": 2,
+      "frontY": 8,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Supplies",
+      "texture": "Supplies",
+      "width": 49,
+      "height": 58,
+      "pivotX": 24.5,
+      "pivotY": 33,
+      "footprint": [
+        -15.7,
+        -16.7,
+        13.8,
+        -0.4
+      ],
+      "groundPatches": [
+        [
+          -15.7,
+          -11.3,
+          -4.8,
+          -0.4,
+          true
+        ],
+        [
+          -3.2,
+          -8.8,
+          7.8,
+          -0.7,
+          true
+        ],
+        [
+          2.3,
+          -16.7,
+          13.8,
+          -6.3,
+          true
+        ]
+      ],
+      "sourceWidth": 45,
+      "sourceHeight": 23,
+      "frontX": 2,
+      "frontY": 10,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Rowboat",
+      "texture": "Rowboat",
+      "width": 69,
+      "height": 73,
+      "pivotX": 34.5,
+      "pivotY": 42,
+      "footprint": [
+        -14,
+        -29.3,
+        11.4,
+        -7.5
+      ],
+      "groundPatches": [
+        [
+          -14,
+          -29.3,
+          0.5,
+          -17.4,
+          true
+        ],
+        [
+          -10,
+          -26,
+          6,
+          -11.1,
+          true
+        ],
+        [
+          -4,
+          -21,
+          11.4,
+          -7.5,
+          true
+        ]
+      ],
+      "sourceWidth": 65,
+      "sourceHeight": 40,
+      "frontX": 2,
+      "frontY": 2,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "LampPost",
+      "texture": "LampPost",
+      "width": 36,
+      "height": 65,
+      "pivotX": 18.0,
+      "pivotY": 55,
+      "footprint": [
+        -3.1,
+        -7,
+        -1.2,
+        -5.2
+      ],
+      "groundPatches": [
+        [
+          -3.1,
+          -7,
+          -1.2,
+          -5.2,
+          false
+        ]
+      ],
+      "sourceWidth": 32,
+      "sourceHeight": 50,
+      "frontX": 2,
+      "frontY": 5,
+      "phases": 9,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Footbridge",
+      "texture": "Footbridge",
+      "width": 186,
+      "height": 198,
+      "pivotX": 93.0,
+      "pivotY": 105,
+      "footprint": [
+        -76,
+        -48.5,
+        75,
+        -4.7
+      ],
+      "groundPatches": [
+        [
+          -65.5,
+          -48.5,
+          66,
+          -46,
+          false
+        ],
+        [
+          -76,
+          -47.2,
+          -60,
+          -43,
+          false
+        ],
+        [
+          59,
+          -47.2,
+          75,
+          -43,
+          false
+        ],
+        [
+          -65.5,
+          -10.2,
+          66,
+          -7.7,
+          false
+        ],
+        [
+          -76,
+          -8.9,
+          -60,
+          -4.7,
+          false
+        ],
+        [
+          59,
+          -8.9,
+          75,
+          -4.7,
+          false
+        ]
+      ],
+      "northRailBounds": [
+        -76,
+        -48.5,
+        75,
+        -43
+      ],
+      "southRailBounds": [
+        -76,
+        -10.2,
+        75,
+        -4.7
+      ],
+      "sourceWidth": 158,
+      "sourceHeight": 58,
+      "frontX": 14,
+      "frontY": 47,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "RepairBridge",
+      "texture": "RepairBridge",
+      "width": 186,
+      "height": 198,
+      "pivotX": 93.0,
+      "pivotY": 105,
+      "footprint": [
+        -76,
+        -48.5,
+        75,
+        -4.7
+      ],
+      "groundPatches": [
+        [
+          -65.5,
+          -48.5,
+          66,
+          -46,
+          false
+        ],
+        [
+          -76,
+          -47.2,
+          -60,
+          -43,
+          false
+        ],
+        [
+          59,
+          -47.2,
+          75,
+          -43,
+          false
+        ],
+        [
+          -65.5,
+          -10.2,
+          66,
+          -7.7,
+          false
+        ],
+        [
+          -76,
+          -8.9,
+          -60,
+          -4.7,
+          false
+        ],
+        [
+          59,
+          -8.9,
+          75,
+          -4.7,
+          false
+        ]
+      ],
+      "northRailBounds": [
+        -76,
+        -48.5,
+        75,
+        -43
+      ],
+      "southRailBounds": [
+        -76,
+        -10.2,
+        75,
+        -4.7
+      ],
+      "sourceWidth": 158,
+      "sourceHeight": 58,
+      "frontX": 14,
+      "frontY": 47,
+      "phases": 2,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "GraveMarker",
+      "texture": "GraveMarker",
+      "width": 69,
+      "height": 60,
+      "pivotX": 34.5,
+      "pivotY": 42,
+      "footprint": [
+        -9.5,
+        -13,
+        8.5,
+        -7
+      ],
+      "groundPatches": [
+        [
+          -9.5,
+          -13,
+          8.5,
+          -7,
+          false
+        ]
+      ],
+      "sourceWidth": 65,
+      "sourceHeight": 40,
+      "frontX": 2,
+      "frontY": 2,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    },
+    {
+      "name": "Well",
+      "texture": "Well",
+      "width": 75,
+      "height": 92,
+      "pivotX": 37.5,
+      "pivotY": 55,
+      "footprint": [
+        -17.25,
+        -34.6,
+        16.2,
+        -1.4
+      ],
+      "groundPatches": [
+        [
+          -17.25,
+          -34.6,
+          16.2,
+          -1.4,
+          true
+        ]
+      ],
+      "sourceWidth": 55,
+      "sourceHeight": 46,
+      "frontX": 10,
+      "frontY": 9,
+      "phases": 1,
+      "secondsPerPhase": 0.15
+    }
+  ]
+}

@@ -18,7 +18,12 @@ namespace Actor.Editor
             AtmosphericArtImporter.Prepare();
             var art=AtmosphericArtCatalog.Load();if(art==null)throw new InvalidOperationException("Atmospheric catalog not imported.");
             foreach(var root in SceneManager.GetActiveScene().GetRootGameObjects())
+            {
                 foreach(var renderer in root.GetComponentsInChildren<SpriteRenderer>(true))renderer.enabled=false;
+                foreach(var entity in root.GetComponentsInChildren<WorldEntity>(true))
+                    foreach(var light in entity.GetComponentsInChildren<UnityEngine.Rendering.Universal.Light2D>(true))
+                        light.enabled=false;
+            }
             var presentation=new GameObject("Original Atmospheric Environment");presentation.transform.SetParent(world,false);
             var parent=presentation.transform;
             Image(parent,"Original Floor Union",art.floor,new Vector2(2.55f,-2.925f),art.paletteMaterial,-100);
@@ -41,10 +46,11 @@ namespace Actor.Editor
                     }
                 }
             }
+            var glass = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Atmospheric/InstrumentGlass.mat");
             foreach(var terminal in UnityEngine.Object.FindObjectsByType<SocialTerminal2D>(FindObjectsSortMode.None))
             {
                 int index=terminal.Kind=="meeting"?0:terminal.Kind=="life-support"?4:terminal.RoomId=="security"?2:terminal.RoomId=="storage"?3:1;
-                var renderer=Image(parent,"Original "+terminal.EntityId,art.terminals[index],terminal.transform.position,art.paletteMaterial,-3);
+                var renderer=Image(parent,"Original "+terminal.EntityId,art.terminals[index],terminal.transform.position,glass,-3);
                 renderer.transform.localScale=Vector3.one*.72f;
             }
             if(art.landmarks==null||art.landmarks.Length!=3)throw new InvalidOperationException("Expected exactly three immutable wall landmarks.");

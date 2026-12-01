@@ -32,7 +32,7 @@ namespace Actor.UI
         private double started;
         private int sampleWidth, sampleHeight;
         private string samplePhase;
-        private bool pending;
+        private bool pending, capturePhases, phaseCaptured;
         [Serializable] private sealed class PresentationFrame
         {
             public string screenshot, phase, audio_status;
@@ -77,6 +77,7 @@ namespace Actor.UI
             var evidence = root.AddComponent<RenderedUIEvidence>(); evidence.directory = Path.GetFullPath(args[index + 1]);
             Directory.CreateDirectory(evidence.directory); evidence.started = Time.realtimeSinceStartupAsDouble;
             evidence.capturePresentations = args.Contains("--ui-capture-presentations");
+            evidence.capturePhases = args.Contains("--ui-capture-phases");
             evidence.captureAudio = evidence.capturePresentations && args.Contains("--ui-capture-audio-metrics");
             if (args.Contains("--ui-capture-initial")) evidence.StartCoroutine(evidence.Initial());
         }
@@ -88,11 +89,17 @@ namespace Actor.UI
             if (sampleWidth != Screen.width || sampleHeight != Screen.height || samplePhase != phase)
             {
                 sampleWidth = Screen.width; sampleHeight = Screen.height; samplePhase = phase;
+                phaseCaptured = false;
                 intervals.Clear(); focused = 0; started = Time.realtimeSinceStartupAsDouble;
             }
             if (Time.realtimeSinceStartupAsDouble - started > 2 && intervals.Count < 36000)
             { intervals.Add(Time.unscaledDeltaTime * 1000); if (Application.isFocused) ++focused; }
-            if (!pending && Application.isFocused && Keyboard.current?.f12Key.wasPressedThisFrame == true) StartCoroutine(Capture());
+            bool phaseDue = capturePhases && !phaseCaptured && Time.realtimeSinceStartupAsDouble - started > .55;
+            if (!pending && (phaseDue || Application.isFocused && Keyboard.current?.f12Key.wasPressedThisFrame == true))
+            {
+                phaseCaptured = true;
+                StartCoroutine(Capture());
+            }
         }
         private IEnumerator Capture()
         {

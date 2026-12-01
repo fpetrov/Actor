@@ -1,0 +1,1380 @@
+fileFormatVersion: 2
+guid: 44ed38d770035212941f4a0034eb0ef5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3166582396290317276
+    second: LightSources_0
+  - first:
+      213: 6939164393968354228
+    second: LightSources_1
+  - first:
+      213: -2715709665044943435
+    second: LightSources_2
+  - first:
+      213: 2811232228826236917
+    second: LightSources_3
+  - first:
+      213: 1100286467238759847
+    second: LightSources_4
+  - first:
+      213: 742248724797814867
+    second: LightSources_5
+  - first:
+      213: 7780083332913738851
+    second: LightSources_6
+  - first:
+      213: -7023221133165677116
+    second: LightSources_7
+  - first:
+      213: 5399706591206297894
+    second: LightSources_8
+  - first:
+      213: 4957486544387159602
+    second: LightSources_9
+  - first:
+      213: 6497606536740194974
+    second: LightSources_10
+  - first:
+      213: -249726433261014590
+    second: LightSources_11
+  - first:
+      213: 6725447553530623753
+    second: LightSources_12
+  - first:
+      213: 6387084617772526367
+    second: LightSources_13
+  - first:
+      213: 7090330796408792326
+    second: LightSources_14
+  - first:
+      213: -7210365975327851000
+    second: LightSources_15
+  - first:
+      213: -3778390621557452010
+    second: LightSources_16
+  - first:
+      213: -5719097494716006270
+    second: LightSources_17
+  - first:
+      213: -8620489841951956334
+    second: LightSources_18
+  - first:
+      213: 4282854074390028512
+    second: LightSources_19
+  - first:
+      213: 3831559866443235471
+    second: LightSources_20
+  - first:
+      213: -2436984743291990247
+    second: LightSources_21
+  - first:
+      213: 3121228406215635177
+    second: LightSources_22
+  - first:
+      213: 769358300680721280
+    second: LightSources_23
+  - first:
+      213: 5022154718229389754
+    second: LightSources_24
+  - first:
+      213: 7342957228442117632
+    second: LightSources_25
+  - first:
+      213: 8518250708002107078
+    second: LightSources_26
+  - first:
+      213: 5853116085358905833
+    second: LightSources_27
+  - first:
+      213: -6620076305874527683
+    second: LightSources_28
+  - first:
+      213: 8240474635079347775
+    second: LightSources_29
+  - first:
+      213: -2547848920229662083
+    second: LightSources_30
+  - first:
+      213: -6779855936232122264
+    second: LightSources_31
+  - first:
+      213: -5265585509478942368
+    second: LightSources_32
+  - first:
+      213: -6384342086478938313
+    second: LightSources_33
+  - first:
+      213: 324913277995829119
+    second: LightSources_34
+  - first:
+      213: -8919593865191569131
+    second: LightSources_35
+  - first:
+      213: -8451405542025129251
+    second: LightSources_36
+  - first:
+      213: 3911270328940414762
+    second: LightSources_37
+  - first:
+      213: 5229934792980741870
+    second: LightSources_38
+  - first:
+      213: 4474633857427362200
+    second: LightSources_39
+  - first:
+      213: -1911562660652659674
+    second: LightSources_40
+  - first:
+      213: 7099500115412563449
+    second: LightSources_41
+  - first:
+      213: 6526947404397931502
+    second: LightSources_42
+  - first:
+      213: -4153820796551725235
+    second: LightSources_43
+  - first:
+      213: 2044537016212314842
+    second: LightSources_44
+  - first:
+      213: 6216851833959065224
+    second: LightSources_45
+  - first:
+      213: -1753962890933696828
+    second: LightSources_46
+  - first:
+      213: -5973021340348573571
+    second: LightSources_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 0
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LightSources_0
+      rect:
+        serializedVersion: 2
+        x: 833
+        y: 1245
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4244c1d761a0e04d0800000000000000
+      internalID: -3166582396290317276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_1
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 1245
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b3c584404ddc4060800000000000000
+      internalID: 6939164393968354228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_2
+      rect:
+        serializedVersion: 2
+        x: 1578
+        y: 1229
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bda6e5b27cdf4ad0800000000000000
+      internalID: -2715709665044943435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_3
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 1217
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f7415c41d0830720800000000000000
+      internalID: 2811232228826236917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_4
+      rect:
+        serializedVersion: 2
+        x: 1434
+        y: 1097
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ad8fee56b0054f00800000000000000
+      internalID: 1100286467238759847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_5
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 1036
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3587f88584ffc4a00800000000000000
+      internalID: 742248724797814867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_6
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 1036
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 364b245129868fb60800000000000000
+      internalID: 7780083332913738851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_7
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 1012
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c5b4aa0791888e90800000000000000
+      internalID: -7023221133165677116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_8
+      rect:
+        serializedVersion: 2
+        x: 1740
+        y: 948
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 621df2c298c9fea40800000000000000
+      internalID: 5399706591206297894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_9
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 898
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 236b9f80fb78cc440800000000000000
+      internalID: 4957486544387159602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_10
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 843
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9ac7a828b22c2a50800000000000000
+      internalID: 6497606536740194974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_11
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 842
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c1b37ec12bc88cf0800000000000000
+      internalID: -249726433261014590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_12
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 841
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90776bfbae6955d50800000000000000
+      internalID: 6725447553530623753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_13
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 807
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1b61b0ae9b73a850800000000000000
+      internalID: 6387084617772526367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_14
+      rect:
+        serializedVersion: 2
+        x: 1455
+        y: 768
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60565fb0b4ae56260800000000000000
+      internalID: 7090330796408792326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_15
+      rect:
+        serializedVersion: 2
+        x: 1510
+        y: 768
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80e350cf852afeb90800000000000000
+      internalID: -7210365975327851000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_16
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 742
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 613966b9fb5709bc0800000000000000
+      internalID: -3778390621557452010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_17
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 742
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28040af212fa1a0b0800000000000000
+      internalID: -5719097494716006270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_18
+      rect:
+        serializedVersion: 2
+        x: 1202
+        y: 741
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 292279c792edd5880800000000000000
+      internalID: -8620489841951956334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_19
+      rect:
+        serializedVersion: 2
+        x: 1521
+        y: 732
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e02ad0d611cf6b30800000000000000
+      internalID: 4282854074390028512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_20
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 722
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f800ef6e56f6c2530800000000000000
+      internalID: 3831559866443235471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_21
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 692
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91fc805a9471e2ed0800000000000000
+      internalID: -2436984743291990247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_22
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 690
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e0775fc2b4d05b20800000000000000
+      internalID: 3121228406215635177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_23
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 684
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08392195c4f4daa00800000000000000
+      internalID: 769358300680721280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_24
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 674
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab16d139b1742b540800000000000000
+      internalID: 5022154718229389754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_25
+      rect:
+        serializedVersion: 2
+        x: 1299
+        y: 680
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 006ed22d1bc67e560800000000000000
+      internalID: 7342957228442117632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_26
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 664
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ce6f2623e7e63670800000000000000
+      internalID: 8518250708002107078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_27
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 582
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e941f881127a3150800000000000000
+      internalID: 5853116085358905833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_28
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 582
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3a5e5aaca3c024a0800000000000000
+      internalID: -6620076305874527683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_29
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 549
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3e658c450c0c5270800000000000000
+      internalID: 8240474635079347775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_30
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 548
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d723958f7e834acd0800000000000000
+      internalID: -2547848920229662083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_31
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 547
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8689f8c72fc19e1a0800000000000000
+      internalID: -6779855936232122264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_32
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 507
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 069301d90e1ece6b0800000000000000
+      internalID: -5265585509478942368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_33
+      rect:
+        serializedVersion: 2
+        x: 1486
+        y: 425
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73fb8d2b2b24667a0800000000000000
+      internalID: -6384342086478938313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_34
+      rect:
+        serializedVersion: 2
+        x: 1592
+        y: 438
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f77cfb5a7e2528400800000000000000
+      internalID: 324913277995829119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_35
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 413
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 519c08c33ac373480800000000000000
+      internalID: -8919593865191569131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_36
+      rect:
+        serializedVersion: 2
+        x: 1631
+        y: 411
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd213dedf6396ba80800000000000000
+      internalID: -8451405542025129251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_37
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 369
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a27c40134af974630800000000000000
+      internalID: 3911270328940414762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_38
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 368
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeeb21e1cf5749840800000000000000
+      internalID: 5229934792980741870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_39
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 367
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 891d4e329c7191e30800000000000000
+      internalID: 4474633857427362200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_40
+      rect:
+        serializedVersion: 2
+        x: 1682
+        y: 362
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62cc5e553e3c875e0800000000000000
+      internalID: -1911562660652659674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_41
+      rect:
+        serializedVersion: 2
+        x: 1699
+        y: 361
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f5b20e7dbd768260800000000000000
+      internalID: 7099500115412563449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_42
+      rect:
+        serializedVersion: 2
+        x: 1748
+        y: 360
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eebebc24510649a50800000000000000
+      internalID: 6526947404397931502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_43
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 335
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4f77e05ef9aa56c0800000000000000
+      internalID: -4153820796551725235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_44
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 297
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adad8757597af5c10800000000000000
+      internalID: 2044537016212314842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_45
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 293
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 886ad500ec1b64650800000000000000
+      internalID: 6216851833959065224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_46
+      rect:
+        serializedVersion: 2
+        x: 1097
+        y: 194
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c60ea82b0ca8a7e0800000000000000
+      internalID: -1753962890933696828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LightSources_47
+      rect:
+        serializedVersion: 2
+        x: 1115
+        y: 194
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7812b4ccb09b1da0800000000000000
+      internalID: -5973021340348573571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LightSources_0: -3166582396290317276
+      LightSources_1: 6939164393968354228
+      LightSources_10: 6497606536740194974
+      LightSources_11: -249726433261014590
+      LightSources_12: 6725447553530623753
+      LightSources_13: 6387084617772526367
+      LightSources_14: 7090330796408792326
+      LightSources_15: -7210365975327851000
+      LightSources_16: -3778390621557452010
+      LightSources_17: -5719097494716006270
+      LightSources_18: -8620489841951956334
+      LightSources_19: 4282854074390028512
+      LightSources_2: -2715709665044943435
+      LightSources_20: 3831559866443235471
+      LightSources_21: -2436984743291990247
+      LightSources_22: 3121228406215635177
+      LightSources_23: 769358300680721280
+      LightSources_24: 5022154718229389754
+      LightSources_25: 7342957228442117632
+      LightSources_26: 8518250708002107078
+      LightSources_27: 5853116085358905833
+      LightSources_28: -6620076305874527683
+      LightSources_29: 8240474635079347775
+      LightSources_3: 2811232228826236917
+      LightSources_30: -2547848920229662083
+      LightSources_31: -6779855936232122264
+      LightSources_32: -5265585509478942368
+      LightSources_33: -6384342086478938313
+      LightSources_34: 324913277995829119
+      LightSources_35: -8919593865191569131
+      LightSources_36: -8451405542025129251
+      LightSources_37: 3911270328940414762
+      LightSources_38: 5229934792980741870
+      LightSources_39: 4474633857427362200
+      LightSources_4: 1100286467238759847
+      LightSources_40: -1911562660652659674
+      LightSources_41: 7099500115412563449
+      LightSources_42: 6526947404397931502
+      LightSources_43: -4153820796551725235
+      LightSources_44: 2044537016212314842
+      LightSources_45: 6216851833959065224
+      LightSources_46: -1753962890933696828
+      LightSources_47: -5973021340348573571
+      LightSources_5: 742248724797814867
+      LightSources_6: 7780083332913738851
+      LightSources_7: -7023221133165677116
+      LightSources_8: 5399706591206297894
+      LightSources_9: 4957486544387159602
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

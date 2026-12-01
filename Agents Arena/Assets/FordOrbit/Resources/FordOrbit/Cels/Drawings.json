@@ -1,0 +1,69 @@
+{
+  "pixelsPerUnit": 26,
+  "views": [
+    {
+      "name": "Wayfarers Inn",
+      "texture": "Wayfarers-Inn",
+      "width": 144,
+      "height": 155,
+      "pivotX": 72,
+      "pivotY": 105
+    },
+    {
+      "name": "Dyers House",
+      "texture": "Dyers-House",
+      "width": 128,
+      "height": 133,
+      "pivotX": 64,
+      "pivotY": 90
+    },
+    {
+      "name": "Woodcutters Shed",
+      "texture": "Woodcutters-Shed",
+      "width": 96,
+      "height": 98,
+      "pivotX": 48,
+      "pivotY": 69
+    },
+    {
+      "name": "Market Cart",
+      "texture": "Market-Cart",
+      "width": 96,
+      "height": 69,
+      "pivotX": 48,
+      "pivotY": 39
+    },
+    {
+      "name": "Ford Well",
+      "texture": "Ford-Well",
+      "width": 48,
+      "height": 65,
+      "pivotX": 24,
+      "pivotY": 51
+    },
+    {
+      "name": "Inn yard fence",
+      "texture": "Inn-yard-fence",
+      "width": 192,
+      "height": 150,
+      "pivotX": 96,
+      "pivotY": 83
+    },
+    {
+      "name": "Coppice fence",
+      "texture": "Coppice-fence",
+      "width": 188,
+      "height": 146,
+      "pivotX": 94,
+      "pivotY": 80
+    },
+    {
+      "name": "Reeve's bridge",
+      "texture": "Reeves-bridge",
+      "width": 180,
+      "height": 158,
+      "pivotX": 90,
+      "pivotY": 76
+    }
+  ]
+}

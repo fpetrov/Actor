@@ -1,5 +1,5 @@
 """Checks generated production content, not a snapshot of the drawing implementation."""
-import hashlib, json, math, struct, unittest, wave
+import hashlib, json, math, re, struct, unittest, wave
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from PIL import Image
@@ -19,18 +19,44 @@ class AssetTests(unittest.TestCase):
             im=Image.open(OUT/f'surveyor-{direction}.png').convert('RGBA')
             self.assertEqual(im.size,(1920,350))
             frames=[im.crop((i*240,0,(i+1)*240,350)) for i in range(8)]
-            self.assertGreaterEqual(len({f.tobytes() for f in frames}),5)
+            self.assertEqual(len({f.tobytes() for f in frames}),8)
             for f in frames:
                 self.assertIsNone(f.crop((0,0,15,350)).getbbox())
                 self.assertIsNone(f.crop((225,0,240,350)).getbbox())
                 self.assertGreater(sum(1 for r,g,b,a in f.getdata() if a>200 and r>100 and b>100 and g<4),1000)
+    def test_idle_clips_reference_their_own_sliced_sheets_and_loop_at_rest(self):
+        for direction in ('Down','Up','Left','Right','DownRight','UpRight'):
+            sheet = OUT / f'surveyor-idle-{direction.lower()}.png'
+            with Image.open(sheet) as im:
+                self.assertEqual(im.size, (1920,350))
+                poses = [im.crop((i*240,0,(i+1)*240,350)).tobytes() for i in range(8)]
+                self.assertGreaterEqual(len(set(poses)), 5, direction)
+            meta = sheet.with_suffix('.png.meta').read_text()
+            guid = re.search(r'^guid: (\w+)$', meta, re.M)[1]
+            ids = re.findall(r'^      internalID: (-?\d+)', meta, re.M)
+            self.assertEqual(len(set(ids)), 8, direction)
+            clip = (OUT.parent/'Animation'/f'Idle_{direction}.anim').read_text()
+            keys = re.findall(r'value: \{fileID: (-?\d+), guid: (\w+)', clip)
+            self.assertEqual(keys, [(i,guid) for i in ids+[ids[0]]], direction)
+            times = [float(t) for t in re.findall(r'^    - time: ([\d.]+)', clip, re.M)]
+            self.assertEqual(times, sorted(set(times)))
+            self.assertLess(times[7]-times[6], .15)
+            self.assertIn('m_LoopTime: 1', clip)
+    def test_instrument_glass_mask_survives_export_and_is_used_by_six_terminals(self):
+        for name in ['reactor','terminal-meeting','terminal-task','terminal-records','terminal-storage','terminal-life-support']:
+            with Image.open(OUT/(name+'.png')) as im:
+                self.assertGreater(sum(1 for r,g,b,a in im.convert('RGBA').getdata()
+                                       if a>245 and min(g,b)-r>125),12,name)
+        guid = re.search(r'^guid: (\w+)$',(OUT.parent/'InstrumentGlass.mat.meta').read_text(),re.M)[1]
+        scene = (ROOT/'Agents Arena/Assets/Scenes/SocialDeduction.unity').read_text()
+        self.assertEqual(scene.count(f'fileID: 2100000, guid: {guid}'), 6)
     def test_corpse_has_three_original_shapes_and_is_wider_than_tall(self):
         frames=[Image.open(OUT/f'fold-{i}.png').convert('RGBA') for i in range(3)]
         self.assertEqual(len({f.tobytes() for f in frames}),3)
         for f in frames:
             self.assertEqual(f.size,(240,150)); self.assertGreater(f.getbbox()[2]-f.getbbox()[0],f.getbbox()[3]-f.getbbox()[1])
     def test_all_svg_sources_are_self_contained_editable_vectors(self):
-        files=list((ART/'source').glob('*.svg')); self.assertEqual(len(files),28)
+        files=list((ART/'source').glob('*.svg')); self.assertEqual(len(files),34)
         for f in files:
             root=ET.fromstring(f.read_text())
             self.assertFalse(any(e.tag.endswith(('image','script','foreignObject')) for e in root.iter()))

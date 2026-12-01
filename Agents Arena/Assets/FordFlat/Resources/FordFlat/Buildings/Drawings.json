@@ -1,0 +1,212 @@
+{
+  "pixelsPerUnit": 32,
+  "views": [
+    {
+      "name": "Bakehouse",
+      "texture": "Bakehouse",
+      "width": 190,
+      "height": 223,
+      "pivotX": 95,
+      "pivotY": 136,
+      "phases": 9,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 142,
+      "sourceHeight": 136,
+      "frontX": 24,
+      "frontY": 0,
+      "footprint": [
+        -42.0,
+        -74,
+        52.0,
+        -8
+      ],
+      "clip": "Bake",
+      "emission": "Bakehouse-Emission",
+      "lightFoot": "Bakehouse-LightFoot"
+    },
+    {
+      "name": "Belfry",
+      "texture": "Belfry",
+      "width": 80,
+      "height": 109,
+      "pivotX": 40,
+      "pivotY": 74,
+      "phases": 9,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 76,
+      "sourceHeight": 73,
+      "frontX": 2,
+      "frontY": 1,
+      "footprint": [
+        -23.0,
+        -31,
+        23.0,
+        -3
+      ],
+      "clip": "Ring",
+      "emission": "Belfry-Emission",
+      "lightFoot": "Belfry-LightFoot"
+    },
+    {
+      "name": "Carpentry",
+      "texture": "Carpentry",
+      "width": 200,
+      "height": 229,
+      "pivotX": 100,
+      "pivotY": 133,
+      "phases": 1,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 147,
+      "sourceHeight": 112,
+      "frontX": 27,
+      "frontY": 21,
+      "footprint": [
+        -55.5,
+        -78,
+        55.5,
+        -8
+      ],
+      "clip": "Still",
+      "emission": "Carpentry-Emission",
+      "lightFoot": "Carpentry-LightFoot"
+    },
+    {
+      "name": "FerryHouse",
+      "texture": "FerryHouse",
+      "width": 172,
+      "height": 192,
+      "pivotX": 86,
+      "pivotY": 113,
+      "phases": 2,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 131,
+      "sourceHeight": 102,
+      "frontX": 21,
+      "frontY": 11,
+      "footprint": [
+        -44.5,
+        -66,
+        44.5,
+        -8
+      ],
+      "clip": "Structure",
+      "emission": "FerryHouse-Emission",
+      "lightFoot": "FerryHouse-LightFoot"
+    },
+    {
+      "name": "Granary",
+      "texture": "Granary",
+      "width": 172,
+      "height": 204,
+      "pivotX": 86,
+      "pivotY": 119,
+      "phases": 1,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 120,
+      "sourceHeight": 112,
+      "frontX": 26,
+      "frontY": 7,
+      "footprint": [
+        -40.0,
+        -72,
+        41.0,
+        -16
+      ],
+      "clip": "Still",
+      "emission": "Granary-Emission",
+      "lightFoot": "Granary-LightFoot"
+    },
+    {
+      "name": "HerbCottage",
+      "texture": "HerbCottage",
+      "width": 184,
+      "height": 212,
+      "pivotX": 92,
+      "pivotY": 128,
+      "phases": 2,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 135,
+      "sourceHeight": 112,
+      "frontX": 25,
+      "frontY": 16,
+      "footprint": [
+        -49.5,
+        -72,
+        49.5,
+        -9
+      ],
+      "clip": "Structure",
+      "emission": "HerbCottage-Emission",
+      "lightFoot": "HerbCottage-LightFoot"
+    },
+    {
+      "name": "OilHouse",
+      "texture": "OilHouse",
+      "width": 154,
+      "height": 185,
+      "pivotX": 77,
+      "pivotY": 115,
+      "phases": 1,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 121,
+      "sourceHeight": 103,
+      "frontX": 17,
+      "frontY": 12,
+      "footprint": [
+        -32.5,
+        -60,
+        42.5,
+        -8
+      ],
+      "clip": "Still",
+      "emission": "OilHouse-Emission",
+      "lightFoot": "OilHouse-LightFoot"
+    },
+    {
+      "name": "Shrine",
+      "texture": "Shrine",
+      "width": 86,
+      "height": 122,
+      "pivotX": 43,
+      "pivotY": 92,
+      "phases": 2,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 86,
+      "sourceHeight": 92,
+      "frontX": 0,
+      "frontY": 0,
+      "footprint": [
+        -19.0,
+        -37,
+        19.0,
+        -9
+      ],
+      "clip": "Structure",
+      "emission": "Shrine-Emission",
+      "lightFoot": "Shrine-LightFoot"
+    },
+    {
+      "name": "Watermill",
+      "texture": "Watermill",
+      "width": 184,
+      "height": 241,
+      "pivotX": 92,
+      "pivotY": 154,
+      "phases": 9,
+      "secondsPerPhase": 0.14,
+      "sourceWidth": 154,
+      "sourceHeight": 135,
+      "frontX": 15,
+      "frontY": 19,
+      "footprint": [
+        -41.0,
+        -67,
+        49.0,
+        -9
+      ],
+      "clip": "Turn",
+      "emission": "Watermill-Emission",
+      "lightFoot": "Watermill-LightFoot"
+    }
+  ]
+}

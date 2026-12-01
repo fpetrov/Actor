@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib, io, json, math, struct, wave
 from pathlib import Path
 import cairosvg
+from observatory import deck_engravings, terminal, dial
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT/'art/atmospheric/source'
 OUT = ROOT/'Agents Arena/Assets/Art/Atmospheric/Generated'
@@ -27,22 +28,38 @@ def export(name,text):
     (SOURCE/f'{name}.svg').write_text(text)
     cairosvg.svg2png(bytestring=text.encode(),write_to=str(OUT/f'{name}.png'))
 
-def surveyor(direction,frame=0,skin='#E000E0'):
+def surveyor(direction,frame=0,skin='#E000E0',idle=False):
     # Mask R=B, G=0 identifies only the fabric in the palette shader.
     phase=frame*math.tau/8; stride=math.sin(phase); lift=abs(math.sin(phase))*3
-    x=120; side=direction in ('Left','Right'); back=direction in ('Up','UpRight')
+    if idle:
+        stride=0
+        lift=(0,1,3,4,3,2,1,0)[frame]
+    blink=(1,1,1,1,1,.70,.10,.75)[frame] if idle else 1
+    side=direction in ('Left','Right'); back=direction in ('Up','UpRight')
     lean=4 if direction in ('Right','DownRight','UpRight') else -4 if direction=='Left' else 0
     b=ellipse(120,338,65,9,'#171F2938')
-    for foot,step in ((96,stride),(144,-stride)):
-        b+=rect(foot-17,310+step*7,34,25,TOKENS['ink'],11)
-        b+=rect(foot-14,325+step*7,29,7,'#43535A',3)
+    # The returning foot lifts while the planted one rolls onto its toe.
+    for foot,step,phase_sign in ((96,stride,1),(144,-stride,-1)):
+        toe=0 if idle else max(0,math.cos(phase)*phase_sign)
+        offset=step*10-toe*7
+        b+=rect(foot-17+step*7,305+offset,34,29-toe*4,TOKENS['ink'],11)
+        b+=rect(foot-14+step*7,325+offset-toe*4,29,7,'#43535A',3)
     b+=f'<g transform="translate({lean} {-lift})">'
     b+=path('M78 172 Q120 147 162 172 L199 307 Q164 331 120 319 Q75 330 41 307 Z',skin,TOKENS['ink'],6)
+    hem=round(stride*8,2)
+    b+=path(f'M61 225 Q103 243 150 221 L{177+hem} 300 Q145 319 99 313 L{48+hem} 303 Z','#C000C0')
     b+=path('M85 177 L68 294 Q89 305 109 301 L110 187 Z','#A000A0')
     b+=path('M136 184 L154 300 L180 302 L156 179 Z','#C000C0')
     b+=path('M120 186 L120 310','none','#FF00FF',3)
     b+=path('M73 192 L55 261 L69 274 L88 208 Z','#26343D')
     b+=path('M167 192 L185 261 L171 274 L152 208 Z','#26343D')
+    # A brass survey harness, wrapped receiver lead and clasp remain neutral across palettes.
+    b+=path('M78 184 Q114 220 164 244 L160 253 Q109 231 72 195 Z','#625945',TOKENS['ink'],2)
+    b+=rect(134,231,17,15,'#d5ad71',3)+rect(138,235,9,7,TOKENS['ink'],1)
+    hand=round(stride*7,2)
+    b+=rect(55,259+hand,20,24,'#45585a',7)+rect(162,259-hand,20,24,'#45585a',7)
+    b+=path('M73 259 L96 264 L92 290 L67 284 Z','#937853',TOKENS['ink'],3)
+    b+=path('M75 264 L91 267 L82 273 Z','#dec192')
     b+=ellipse(120,143,73,80,TOKENS['ink'])
     b+=path('M58 148 Q58 71 121 63 Q181 72 183 148 L162 186 Q124 211 76 182 Z','#34444B')
     b+=path('M68 141 Q70 87 121 82 Q169 86 172 145 L156 175 Q123 196 83 174 Z',TOKENS['void'])
@@ -55,9 +72,16 @@ def surveyor(direction,frame=0,skin='#E000E0'):
         left=102+eye_shift; right=137+eye_shift
         if direction=='Left': left,right=81,108
         if direction=='Right': left,right=132,158
-        b+=ellipse(left,144,7 if side else 9,13,TOKENS['paper'])
-        b+=ellipse(right,144,5 if side else 9,13,TOKENS['paper'])
+        b+=ellipse(left,144,7 if side else 9,13*blink,TOKENS['paper'])
+        b+=ellipse(right,144,5 if side else 9,13*blink,TOKENS['paper'])
         b+=path('M79 181 Q121 201 162 181','none',TOKENS['edge'],3)
+    b+=path('M68 124 Q75 86 105 79 M139 82 Q155 90 164 104','none','#75827a',3)
+    ear=167 if direction=='Left' else 72
+    b+=ellipse(ear,153,10,16,'#8e795b')+ellipse(ear,153,6,11,'#45524e')
+    b+=path(f'M{ear} 164 q-6 32 8 41','none','#b59970',3)
+    if back:
+        b+=path('M88 201 Q119 213 147 201 L150 253 Q117 268 87 251 Z','#556863',TOKENS['ink'],4)
+        b+=rect(102,211,35,28,'#293d3d',4)+path('M108 221 H129 M108 228 H125','none','#ceb994',3)
     b+=path('M54 305 Q77 315 101 311 M140 312 Q164 317 187 306','none','#FF00FF',3)
     return b+'</g>'
 
@@ -65,20 +89,28 @@ def characters():
     for direction in DIRECTIONS:
         body=''.join(f'<g transform="translate({i*240} 0)">{surveyor(direction,i)}</g>' for i in range(8))
         export('surveyor-'+direction.lower(),svg(1920,350,body))
+        still=''.join(f'<g transform="translate({i*240} 0)">{surveyor(direction,i,idle=True)}</g>' for i in range(8))
+        export('surveyor-idle-'+direction.lower(),svg(1920,350,still))
     # A whole-body fold has authored intermediate shapes; it is never a rotated standing sprite.
     for index in range(3):
         b=ellipse(120,122,99,15,'#171F2938')
         if index==0:
             b+=path('M47 120 Q52 55 101 35 Q143 32 164 70 L205 125 Q162 143 116 131 Z','#E000E0',TOKENS['ink'],5)
+            b+=path('M73 90 Q108 113 166 105','none','#897252',6)+rect(119,104,15,8,'#d4b17b',2)
             b+=ellipse(112,56,42,44,TOKENS['ink'])+ellipse(105,58,7,9,TOKENS['paper'])+ellipse(127,58,7,9,TOKENS['paper'])
+            b+=ellipse(78,65,7,10,'#ac9065')+path('M78 75 q-7 13 11 18','none','#baa17e',2)
         elif index==1:
             b+=path('M30 123 Q64 61 122 78 L201 116 L212 131 Q143 143 94 130 Z','#E000E0',TOKENS['ink'],5)
+            b+=path('M104 82 Q123 105 145 126','none','#897252',6)+rect(126,106,13,8,'#d4b17b',2)
             b+=ellipse(78,88,42,33,TOKENS['ink'])+path('M58 91 L70 93 M79 94 L91 95','none',TOKENS['paper'],3)
+            b+=ellipse(47,99,7,8,'#ac9065')
         else:
             b+=path('M26 121 Q59 91 104 91 L194 108 L217 127 Q168 144 116 130 Q68 143 26 121 Z','#E000E0',TOKENS['ink'],5)
             b+=path('M111 98 L136 127 M142 105 L171 130','none','#B000B0',7)
             b+=ellipse(63,107,39,26,TOKENS['ink'])+path('M44 108 L54 110 M66 112 L76 112','none',TOKENS['paper'],3)
             b+=rect(183,117,32,15,TOKENS['ink'],6)
+            b+=path('M113 100 q15 17 30 25','none','#897252',5)+rect(129,114,12,8,'#d4b17b',2)
+            b+=ellipse(35,114,6,6,'#ac9065')+path('M33 119 q4 7 13 8','none','#baa17e',2)
         export(f'fold-{index}',svg(240,150,b))
     for i in range(6):
         # Small visible cosmetic stitches, unrelated to permission, duty or alignment.
@@ -115,20 +147,18 @@ def environment():
     for x,y,w,h,c in [(6.44,3.77,2.1,1.45,'lilac'),(5.34,-6.83,1.8,1.4,'clay'),(0,-8.8,2.3,1.5,'sage')]:
         px=(x-x0)*scale; py=(ymax-y)*scale
         b+=f'<rect x="{px-w*50}" y="{py-h*50}" width="{w*100}" height="{h*100}" rx="15" fill="none" stroke="{TOKENS[c]}" stroke-width="3" opacity=".65"/>'
+    b+=deck_engravings(layout)
     export('station-floor',svg(1410,1865,b+'</g>'))
     # Strip can be stretched along the true union boundary, never across doorways.
-    export('wall',svg(160,48,rect(0,4,160,40,'#171F292C',4)+rect(0,3,160,31,TOKENS['ink'],4)+rect(0,3,160,20,TOKENS['edge'],4)+rect(0,3,160,8,TOKENS['muted'],3)+rect(8,27,144,3,'#405159',1)))
-    for kind,accent in [('meeting','gold'),('task','sage'),('records','lilac'),('storage','clay'),('life-support','sage')]:
-        b=ellipse(48,59,36,9,'#171F2938')
-        b+=path('M17 24 L27 12 L69 12 L79 24 L79 55 Q48 67 17 55 Z',TOKENS['ink'])
-        b+=path('M17 24 L27 12 L69 12 L79 24 L69 43 L27 43 Z',TOKENS['edge'])
-        b+=path('M26 24 L32 18 L65 18 L71 24 L64 35 L32 35 Z',TOKENS['void'])
-        b+=rect(34,22,27,8,TOKENS[accent],2)
-        b+=rect(31,44,11,4,TOKENS['paper'],1)+rect(53,44,11,4,TOKENS[accent],1)
-        if kind=='meeting': b+=ellipse(48,25,7,4,TOKENS['gold'])
-        if kind=='records': b+=path('M37 22 L57 22 M37 26 L53 26','none',TOKENS['paper'],1)
-        if kind=='life-support': b+=path('M36 26 L42 26 L46 20 L50 30 L54 25 L61 25','none',TOKENS['paper'],1.5)
-        export('terminal-'+kind,svg(96,72,b))
+    hull=rect(0,4,160,40,'#171F292C',4)+rect(0,3,160,31,TOKENS['ink'],4)
+    hull+=rect(0,3,160,20,'#697774',4)+rect(0,3,160,6,'#b6c0af',3)
+    hull+=path('M0 21 H52 l5 -4 h47 l6 4 h50','none','#3b4c4a',2)
+    hull+=rect(6,26,148,3,'#927859',1)+rect(24,11,21,3,'#a0aaa0',1)
+    for x in (5,151):
+        hull+=rect(x,7,4,17,'#455954',1)+ellipse(x+2,11,1.25,1.25,'#d5bb8e')
+    export('wall',svg(160,48,hull))
+    for kind in ('meeting','task','records','storage','life-support'):
+        export('terminal-'+kind,svg(96,72,terminal(kind)))
     b=ellipse(80,165,70,20,'#171F2940')
     b+=path('M18 67 L38 46 L122 46 L142 67 L142 148 L121 172 L39 172 L18 148 Z',TOKENS['ink'])
     b+=path('M18 67 L38 46 L122 46 L142 67 L120 89 L40 89 Z',TOKENS['edge'])
@@ -136,8 +166,18 @@ def environment():
     b+=ellipse(80,73,43,24,TOKENS['sage'])+ellipse(80,73,31,16,TOKENS['ink'])+ellipse(80,73,23,11,TOKENS['gold'])
     b+=path('M30 100 L30 141 M130 100 L130 141','none',TOKENS['sage'],7)
     b+=path('M55 116 L105 116 M55 126 L105 126','none',TOKENS['edge'],3)
+    # Glazed coolant window seals a moving impeller under a bolted bronze flange.
+    b+=rect(49,99,62,45,'#101f24',8)+rect(54,104,52,34,'#00FFFF',5)
+    b+=path('M62 108 V134 M98 108 V134','none','#486057',2)
+    for cx in (43,117):
+        for cy in (94,150):
+            b+=ellipse(cx,cy,3,3,'#d1b07b')
+    b+=path('M52 72 Q78 46 107 68 M52 76 Q75 92 103 78','none','#dec089',2)
     export('reactor',svg(160,200,b))
-    export('service-light',svg(64,16,rect(0,0,64,16,TOKENS['ink'],5)+rect(7,5,50,6,TOKENS['gold'],3)))
+    light=rect(0,0,64,16,TOKENS['ink'],5)+rect(5,3,54,10,'#917851',4)+rect(8,5,48,6,'#f6d89b',2)
+    for x in (19,41):
+        light+=rect(x,3,3,10,'#695f4d',1)
+    export('service-light',svg(64,16,light))
     return hashlib.sha256(json.dumps(layout,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 def landmark_art():

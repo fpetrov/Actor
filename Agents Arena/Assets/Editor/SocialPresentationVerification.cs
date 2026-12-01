@@ -42,7 +42,7 @@ namespace Actor.Editor
         public static void ValidateProductionShaders(bool requireSupported=false)
         {
             bool graphics=SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Null;
-            foreach(string filename in new[]{"AtmosphericPalette","StaticSurface","StationFog","StationBackdrop","StationGlow"})
+            foreach(string filename in new[]{"AtmosphericPalette","StaticSurface","InstrumentGlass","StationFog","StationBackdrop","StationGlow"})
             {
                 var shader=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Art/Atmospheric/"+filename+".shader");
                 if(shader==null)throw new InvalidOperationException("Missing production shader: "+filename);
@@ -62,6 +62,11 @@ namespace Actor.Editor
         [MenuItem("Actor/Render Static Social World")]
         public static void RenderWorld()
         {
+            // A fresh batch Editor may start with a single empty untitled scene.
+            var initial = SceneManager.GetActiveScene();
+            if (Application.isBatchMode && SceneManager.sceneCount == 1 && initial.isLoaded
+                && !initial.isDirty && string.IsNullOrEmpty(initial.path) && initial.rootCount == 0)
+                EditorSceneManager.OpenScene(SocialWorldBuilder.SocialScene,OpenSceneMode.Single);
             string directory=Path.GetFullPath("../build/social-world");Directory.CreateDirectory(directory);
             string imagePath=Path.Combine(directory,"presentation.png");
             if(File.Exists(imagePath))File.Delete(imagePath);
@@ -93,6 +98,9 @@ namespace Actor.Editor
                 var art=AtmosphericArtCatalog.Load();
                 var originals=GameObject.Find("Original Atmospheric Environment");
                 var sprites=UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
+                foreach (var light in UnityEngine.Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+                    if (light.isActiveAndEnabled && light.GetComponentInParent<Actor.World.WorldEntity>() != null)
+                        throw new InvalidOperationException("A legacy world prop still lights the Social deck: " + light.name);
                 var enabled=sprites.Where(r=>r.enabled&&r.gameObject.activeInHierarchy&&r.sprite!=null).ToArray();
                 report.enabled_sprite_count=enabled.Length;
                 report.atmospheric_art_active=art!=null&&originals!=null&&originals.activeInHierarchy&&enabled.Any(r=>r.sprite==art.floor);

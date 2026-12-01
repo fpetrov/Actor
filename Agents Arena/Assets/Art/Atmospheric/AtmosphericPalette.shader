@@ -22,8 +22,9 @@ Shader "Actor/Atmospheric Palette"
             {
                 half4 c=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv);
                 // Magenta is a dedicated editable fabric mask, never an identity signal.
-                half mask=step(c.g,.025h)*step(.08h,c.r)*step(.08h,c.b)*step(abs(c.r-c.b),.06h);
-                c.rgb=lerp(c.rgb,_SkinColor.rgb*c.r,mask);
+                // Remove only the magenta contribution, including partially filtered hem pixels.
+                half fabric = max(0.h, min(c.r,c.b) - c.g);
+                c.rgb += fabric * (_SkinColor.rgb - half3(1,0,1));
                 c.rgb=ActorStationLighting(c.rgb);
                 return c*i.color;
             }

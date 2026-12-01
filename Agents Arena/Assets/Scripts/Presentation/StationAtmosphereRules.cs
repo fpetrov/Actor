@@ -5,7 +5,8 @@ namespace Actor.Presentation
     // Presentation envelopes only. This class cannot enlarge permitted sight.
     internal static class StationAtmosphereRules
     {
-        internal const float FeatherPixels = 12;
+        internal const float FeatherPixels = 52;
+        internal const int MaximumFeatherPixels = 72;
         internal const int LampCount = 10;
 
         internal static bool SamePublicMatch(string current, string source)
@@ -14,13 +15,13 @@ namespace Actor.Presentation
         internal static float FeatherWorldWidth(float pixels, float orthographicSize, int pixelHeight)
         {
             if (!float.IsFinite(pixels) || !float.IsFinite(orthographicSize) || orthographicSize <= 0 || pixelHeight <= 0) return 0;
-            float width = 2 * orthographicSize / pixelHeight * Math.Clamp(pixels, 1, 16);
+            float width = 2 * orthographicSize / pixelHeight * Math.Clamp(pixels, 1, MaximumFeatherPixels);
             return float.IsFinite(width) ? width : 0;
         }
 
         // Fraction from the current eye to its already permitted ray endpoint.
         // Only the added inner feather is tapered; this cannot move the opaque
-        // boundary. At wall contact a 12px band must not cover almost the whole
+        // boundary. At wall contact the penumbra must not cover almost the whole
         // short ray back to the eye.
         internal static float InwardFeatherInsetFraction(float width, float distance)
         {

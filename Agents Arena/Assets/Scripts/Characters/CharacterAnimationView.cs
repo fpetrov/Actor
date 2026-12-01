@@ -12,6 +12,8 @@ namespace Actor.Characters
         private FacingDirection currentFacing = (FacingDirection)(-1);
         private bool currentWalking;
         private ICharacterMotionState motionState;
+        internal bool RespectReducedIdleMotion { get; set; }
+        private bool idleWasHeld;
 
         public void SetMotionState(ICharacterMotionState state) => motionState = state;
 
@@ -29,7 +31,11 @@ namespace Actor.Characters
             if (facing == FacingDirection.UpLeft) facing = FacingDirection.UpRight;
             if (facing == FacingDirection.DownLeft) facing = FacingDirection.DownRight;
             bool walking = motion.IsMoving;
-            if (facing != currentFacing || walking != currentWalking)
+            bool holdIdle = false;
+#if !UNITY_SERVER
+            holdIdle = RespectReducedIdleMotion && !walking && Actor.UI.ArenaUI.ReducedMotion;
+#endif
+            if (facing != currentFacing || walking != currentWalking || (holdIdle && !idleWasHeld))
             {
                 int state = Animator.StringToHash("Base Layer." + (walking ? "Walk_" : "Idle_") + facing);
                 float phase = walking && currentWalking && currentState != 0
@@ -39,7 +45,8 @@ namespace Actor.Characters
                 currentFacing = facing;
                 currentWalking = walking;
             }
-            animator.speed = walking ? Mathf.Clamp(motion.Velocity.magnitude / motion.MaxSpeed, 0.25f, 1f) : 1f;
+            idleWasHeld = holdIdle;
+            animator.speed = walking ? Mathf.Clamp(motion.Velocity.magnitude / motion.MaxSpeed, 0.25f, 1f) : holdIdle ? 0f : 1f;
         }
     }
 }

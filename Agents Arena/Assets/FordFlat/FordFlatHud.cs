@@ -1,0 +1,596 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Actor.Presentation
+{
+    public sealed partial class FordVillage
+    {
+        private const string HearthArt = "FordFlat/Hearth/";
+        private const int BeltSlots = 5, PocketWidth = 38, PocketPitch = 42, BeltWidth = PocketPitch * 4 + PocketWidth;
+        private static readonly Color32 HudInk = new(40, 33, 39, 255);
+        private static readonly Color32 HudPanelBase = new(48, 40, 44, 249);
+        private static readonly Color32 HudLeather = new(78, 58, 55, 255);
+        private static readonly Color32 HudRim = new(112, 84, 70, 255);
+        private static readonly Color32 HudPaper = new(239, 222, 188, 255);
+        private static readonly Color32 HudMuted = new(193, 173, 151, 255);
+        private static readonly Color32 HudGold = new(223, 173, 107, 255);
+        private static readonly Color32 HudJade = new(169, 204, 168, 255);
+        private static readonly Color32 HudSocket = new(55, 46, 48, 255);
+        private static readonly string[] WindNames = { "С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ" };
+        // Tiny punch-stamped numerals belong on the welt, clear of both the item and its stack count.
+        private static readonly int[] PocketStamps = { 0b010_110_010_010_111, 0b110_001_010_100_111,
+            0b110_001_010_001_110, 0b101_101_111_001_001, 0b111_100_110_001_110 };
+
+        [Serializable] private sealed class HearthAlphabet { public string alphabet; public int[] widths; }
+        private static HearthAlphabet lettering;
+        private static Texture2D letterAtlas;
+        private static readonly Dictionary<char, int> glyphs = new();
+        private bool hudHelp, hudDragged;
+        private int hudPointerSlot = -1, hudClosedOn = -1, guideLeaf;
+        private string tipName, tipDescription;
+        private readonly struct HearthAction
+        {
+            public readonly string key, art, title;
+            public HearthAction(string key,string art,string title) { this.key=key; this.art=art; this.title=title; }
+        }
+        private readonly HearthAction[] hearthActions = new HearthAction[8];
+        [Serializable] private sealed class Fitting { public string name; public int x,y,w,h; }
+        [Serializable] private sealed class FittingSheet { public Fitting[] cuts; }
+        private static readonly Dictionary<string,Fitting> fittings = new();
+        private static Texture2D fittingsInk;
+        private static readonly string[] FaceFittings = {"Face0","Face1","Face2","Face3","Face4","Face5","Face6"};
+        private static readonly string[] GearFittings = {"","Oil","Bread","Bandage","Flour","Crossbow","Bolt","Snare","WispSalt"};
+        private Vector2 hudPress;
+        private float pocketFocus = -1, pocketHighlight, runeImprint;
+        private Resident hudTraveller;
+        private bool HudConsumesInput => hudHelp || hudClosedOn == Time.frameCount;
+
+        // The letterforms and world props both use their original integer grid. Very small
+        // editor previews may use a reduced canvas; standalone's minimum window fits at 1x.
+        private static float HudScale => Mathf.Clamp(Mathf.Floor(Mathf.Min(Screen.width / 620f, Screen.height / 360f)), 1, 4);
+        private static Rect BeltBounds(float w, float h) => new(Mathf.Floor((w - BeltWidth) * .5f), h - 57, BeltWidth, PocketWidth);
+        private static Rect PocketBounds(Rect belt, int slot) => new(belt.x + slot * PocketPitch, belt.y, PocketWidth, PocketWidth);
+        private static Rect HelpTab(float w) => new(w - 41, 7, 32, 42);
+        private static Rect HelpWindow(float w, float h)
+        {
+            float width = Mathf.Min(482, w - 16);
+            return new Rect(Mathf.Floor((w - width) * .5f), Mathf.Floor((h - 254) * .5f), width, 254);
+        }
+        private static int PocketUnder(Rect belt, Vector2 pointer)
+        {
+            for (int i = 0; i < BeltSlots; i++) if (PocketBounds(belt, i).Contains(pointer)) return i;
+            return -1;
+        }
+        private void ForgetHudPress() { hudPointerSlot = -1; hudDragged = false; }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) ForgetHudPress();
+        }
+
+        private void UpdateFlatHudInput()
+        {
+            int charged = wolfForm ? 3 : runeCount;
+            if (hudTraveller != localResident)
+            {
+                hudTraveller = localResident;
+                runeImprint = charged;
+                pocketFocus = ActiveSlot;
+                pocketHighlight = ActiveSlot >= 0 ? 1 : 0;
+                ForgetHudPress();
+            }
+            runeImprint = Mathf.MoveTowards(runeImprint, charged, Time.unscaledDeltaTime * 4.5f);
+            var key = Keyboard.current;
+            var mouse = Mouse.current;
+            float scale = HudScale, w = Screen.width / scale, h = Screen.height / scale;
+            if (CraftOpen) { hudHelp = false; ForgetHudPress(); return; }
+            var pointer = mouse == null ? new Vector2(-1000, -1000) : mouse.position.ReadValue() / scale;
+            pointer.y = h - pointer.y;
+            bool press = mouse?.leftButton.wasPressedThisFrame == true;
+            bool helpClick = press && (hudHelp ? !HelpWindow(w,h).Contains(pointer) || HelpCloseRect(HelpWindow(w,h)).Contains(pointer) : HelpTab(w).Contains(pointer));
+            if (key?.f1Key.wasPressedThisFrame == true || (hudHelp && key?.escapeKey.wasPressedThisFrame == true) || helpClick)
+            {
+                hudHelp = !hudHelp;
+                hudClosedOn = Time.frameCount;
+                ForgetHudPress();
+                return;
+            }
+            if (hudHelp)
+            {
+                if (key?.leftArrowKey.wasPressedThisFrame==true) guideLeaf=(guideLeaf+2)%3;
+                if (key?.rightArrowKey.wasPressedThisFrame==true) guideLeaf=(guideLeaf+1)%3;
+                if (press)
+                    for (int i=0;i<3;i++) if (LeafTab(HelpWindow(w,h),i).Contains(pointer)) guideLeaf=i;
+                ForgetHudPress();
+                return;
+            }
+            if (key?.f2Key.wasPressedThisFrame == true || WatchFinished || !ResidentCanAct(localResident)) { ForgetHudPress(); return; }
+            if (key != null)
+            {
+                for (int i = 0; i < BeltSlots; i++)
+                    if (key[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) { SelectItemSlot(i); ForgetHudPress(); }
+            }
+            var belt = BeltBounds(w,h);
+            int slot = PocketUnder(belt,pointer);
+            if (press && slot >= 0) { hudPointerSlot = slot; hudPress = pointer; hudDragged = false; }
+            if (hudPointerSlot >= 0 && (pointer - hudPress).sqrMagnitude >= 16)
+                hudDragged = true;
+            if (hudPointerSlot >= 0 && mouse?.leftButton.wasReleasedThisFrame == true)
+            {
+                if (hudDragged)
+                {
+                    if (slot >= 0 && slot != hudPointerSlot) MoveItemSlot(hudPointerSlot,slot);
+                    else if (!new Rect(belt.x-8,belt.y-5,belt.width+16,belt.height+10).Contains(pointer)) DropItemSlot(hudPointerSlot);
+                }
+                else if (slot == hudPointerSlot) SelectItemSlot(slot);
+                ForgetHudPress();
+            }
+            else if (hudPointerSlot >= 0 && mouse?.leftButton.isPressed != true) ForgetHudPress();
+
+            float blend = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 19);
+            if (ActiveSlot >= 0)
+            {
+                if (pocketFocus < 0 || pocketHighlight < .03f) pocketFocus = ActiveSlot;
+                pocketFocus = Mathf.Lerp(pocketFocus, ActiveSlot, blend);
+            }
+            pocketHighlight = Mathf.Lerp(pocketHighlight, ActiveSlot >= 0 ? 1 : 0, blend);
+        }
+
+        private static void LoadLettering()
+        {
+            if (letterAtlas) return;
+            letterAtlas = Resources.Load<Texture2D>(HearthArt + "Lettering");
+            lettering = JsonUtility.FromJson<HearthAlphabet>(Resources.Load<TextAsset>(HearthArt + "LetteringMetrics").text);
+            glyphs.Clear();
+            for (int i = 0; i < lettering.alphabet.Length; i++) glyphs[lettering.alphabet[i]] = i;
+        }
+        private static int Glyph(char c) => glyphs.TryGetValue(c, out int i) ? i : glyphs['?'];
+        private static float LetterScale(int size) => Mathf.Max(1, Mathf.Round(size / 16f));
+        private static float HudMeasure(string text, int size = 16)
+        {
+            if (string.IsNullOrEmpty(text)) return 0;
+            LoadLettering();
+            int width = 0;
+            foreach (char c in text) width += lettering.widths[Glyph(c)];
+            return width * LetterScale(size);
+        }
+        private static void HudText(float x, float y, string text, Color color, int size = 16)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            LoadLettering();
+            x = Mathf.Round(x); y = Mathf.Round(y);
+            Color last = GUI.color;
+            GUI.color = HudPigment(color);
+            float magnify = LetterScale(size);
+            float cell = 16f / letterAtlas.height;
+            foreach (char c in text)
+            {
+                int index = Glyph(c);
+                if (c != ' ')
+                {
+                    var uv = new Rect((index % 16) / 16f, 1 - (index / 16 + 1) * cell, 1f / 16, cell);
+                    GUI.DrawTextureWithTexCoords(new Rect(x, y, 16*magnify, 16*magnify),letterAtlas,uv);
+                }
+                x += lettering.widths[index] * magnify;
+            }
+            GUI.color = last;
+        }
+        private static void HudCenter(float x,float y,string text,Color color) => HudText(x-HudMeasure(text)/2,y,text,color);
+        private static Color HudPigment(Color color) => QualitySettings.activeColorSpace==ColorSpace.Linear ? color.linear : color;
+        private static void HudFill(Rect area, Color color)
+        {
+            Color last = GUI.color; GUI.color = HudPigment(color);
+            GUI.DrawTexture(area, Texture2D.whiteTexture); GUI.color = last;
+        }
+        private static void Bar(float x,float y,float w,float h,Color color) => HudFill(new Rect(x,y,w,h),color);
+        private static void HudPanel(Rect area)
+        {
+            // Cut corners echo the hardware on the village's chest lids and lamp bases.
+            float x=area.x, y=area.y, w=area.width, h=area.height;
+            Bar(x+2,y,w-4,h,HudInk); Bar(x,y+2,w,h-4,HudInk);
+            Bar(x+2,y+2,w-4,h-4,HudPanelBase);
+            Bar(x+3,y+1,w-6,1,HudRim); Bar(x+1,y+3,1,h-6,HudLeather);
+            Bar(x+w-2,y+3,1,h-6,HudLeather); Bar(x+3,y+h-3,w-6,1,HudLeather);
+        }
+        private static void Rivet(float x,float y)
+        {
+            Bar(x,y,2,2,HudLeather); Bar(x,y,1,1,HudGold);
+        }
+        private static void Diamond(float x,float y,Color color)
+        {
+            Bar(x-1,y-2,2,6,color); Bar(x-2,y-1,4,4,color); Bar(x-3,y,6,2,color);
+        }
+        private static void LoadFittings()
+        {
+            if (fittingsInk) return;
+            bool linear=QualitySettings.activeColorSpace==ColorSpace.Linear;
+            fittingsInk=Resources.Load<Texture2D>(HearthArt+(linear?"FittingsLinear":"Fittings"));
+            var sheet=JsonUtility.FromJson<FittingSheet>(Resources.Load<TextAsset>(HearthArt+"FittingsCuts").text);
+            fittings.Clear();
+            foreach (var cut in sheet.cuts) fittings[cut.name]=cut;
+        }
+        private static void DrawFitting(string key,float x,float y,int scale=1)
+        {
+            LoadFittings();
+            if (string.IsNullOrEmpty(key) || !fittings.TryGetValue(key,out var cut)) return;
+            float w=fittingsInk.width,h=fittingsInk.height;
+            var ink=new Rect(cut.x/w,1-(cut.y+cut.h)/h,cut.w/w,cut.h/h);
+            GUI.DrawTextureWithTexCoords(new Rect(Mathf.Round(x),Mathf.Round(y),cut.w*scale,cut.h*scale),fittingsInk,ink);
+        }
+        private static string GearName(FordItem id) => GearFittings[(int)id];
+        private static void HudIcon(float x,float y,FordItem id,int zoom=1) => DrawFitting(GearName(id),x,y,zoom);
+        private static string FitInk(string value,float width)
+        {
+            if (string.IsNullOrEmpty(value) || HudMeasure(value)<=width) return value;
+            LoadLettering();
+            float room = width-HudMeasure("…"), used=0;
+            int last=0;
+            while (last<value.Length && used+lettering.widths[Glyph(value[last])]<=room) used+=lettering.widths[Glyph(value[last++])];
+            return value.Substring(0,last)+"…";
+        }
+
+        private void DrawFlatHud()
+        {
+            if (!Application.isPlaying || wildMap == null || Event.current.type != EventType.Repaint) return;
+            float scale = HudScale, w = Screen.width/scale, h = Screen.height/scale;
+            var matrix = GUI.matrix; var tint = GUI.color;
+            GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1)); GUI.color=Color.white;
+            try
+            {
+                var mouse = Mouse.current;
+                var pointer=mouse==null ? new Vector2(-1000,-1000) : mouse.position.ReadValue()/scale;
+                pointer.y=h-pointer.y;
+                tipName=tipDescription=null;
+                if (CraftOpen) { DrawCraftGame(w,h); return; }
+                DrawWindRose(w,pointer);
+                DrawDuty(w,h,pointer);
+                DrawBelt(w,h,pointer);
+                if (!WatchFinished) DrawVillageActions(w,h,pointer);
+                if (hudHelp) DrawHearthGuide(w,h); else DrawHoverNote(w,h,pointer);
+            }
+            finally { GUI.matrix=matrix; GUI.color=tint; }
+        }
+
+        // Map y grows south; camera yaw rotates this painted page in the same direction as its actors.
+        private static float CompassDeviation(float yaw, Vector2 mapOffset) =>
+            Mathf.DeltaAngle(-yaw, Mathf.Atan2(mapOffset.x,-mapOffset.y)*Mathf.Rad2Deg);
+
+        private void DrawWindRose(float w,Vector2 pointer)
+        {
+            int middle = Mathf.FloorToInt(w/2);
+            const int half=69, top=6, span=26;
+            var plate=new Rect(middle-88,top,177,29);
+            DrawFitting("Compass",plate.x,plate.y);
+            float headingDegrees=-viewAngle;
+            for (int tick=0; tick<32; tick++)
+            {
+                float delta=Mathf.DeltaAngle(headingDegrees,tick*11.25f);
+                if (Mathf.Abs(delta)>90) continue;
+                float x=Mathf.Round(middle+delta/90*half);
+                bool major=(tick&3)==0;
+                Bar(x,top+span-(major?8:6),1,major?3:2,major ? HudMuted : HudRim);
+                if (major && Mathf.Abs(delta)<81) HudCenter(x,top+5,WindNames[tick/4],tick==0?HudGold:HudPaper);
+            }
+            void Marker(Vector2 target, Color color,int y,bool bell)
+            {
+                var d=target-feet;
+                if (d.sqrMagnitude<.001f) return;
+                float delta=CompassDeviation(viewAngle,d);
+                int x=Mathf.RoundToInt(middle+Mathf.Clamp(delta/90f,-1,1)*half);
+                if (Mathf.Abs(delta)>90)
+                {
+                    int s=delta<0 ? -1 : 1;
+                    Bar(x,y-1,1,3,color); Bar(x+s,y,1,1,color);
+                    Bar(x-2*s,y-2,1,5,color);
+                }
+                else if (bell) { Bar(x-2,y-1,5,2,color); Bar(x-1,y-3,3,2,color); Bar(x,y+1,1,1,color); }
+                else { Diamond(x,y,color); Bar(x-1,y,2,1,HudInk); }
+            }
+            if (!CraftOpen && !wolfForm) Marker(CraftWaypoint,HudGold,top+span-4,false);
+            bool signal=CraftBellSignal(out Vector2 signalPoint,out string signalLabel);
+            if (signal) Marker(signalPoint,HudJade,top+span+3,true);
+            if (plate.Contains(pointer)) Hover("Ветровая роза",signal ? signalLabel+" · "+CraftDestination : "Золотая метка — "+CraftDestination);
+        }
+        private void DrawDuty(float w,float h,Vector2 pointer)
+        {
+            DrawFitting(FaceFittings[wolfForm?6:profession],8,6);
+            if (new Rect(8,6,49,42).Contains(pointer))
+                Hover(wolfForm?"Волчий облик":CraftRole,wolfForm?"До рассвета":CraftTitle+" · "+CraftDestination);
+            float cx=w-70, cy=26;
+            DrawFitting("Dial",cx-18,cy-20);
+            float turn=timeOfDay*2*Mathf.PI;
+            float sx=Mathf.Round(cx+Mathf.Sin(turn)*7),sy=Mathf.Round(cy+Mathf.Cos(turn)*7);
+            MoonIcon(sx-4,sy-4,MoonIsUp);
+            if (new Rect(cx-18,cy-20,36,39).Contains(pointer)) Hover(DayCaption(),"Солнечный круг");
+            var book=HelpTab(w);
+            DrawFitting("Book",book.x+2,book.y);
+            KeyCap(book.center.x,book.y+25,"F1");
+            if (book.Contains(pointer)) Hover("Путевая книжка","F1   Ремесло, снаряжение и управление");
+            if (WatchFinished)
+            {
+                float wide=Mathf.Min(w-20,Mathf.Max(192,HudMeasure(watchResult)+28));
+                float x=Mathf.Floor((w-wide)/2), y=Mathf.Max(68,Mathf.Floor(h*.23f));
+                HudPanel(new Rect(x,y,wide,59));
+                HudCenter(w/2,y+5,WatchCaption,HudGold); HudCenter(w/2,y+22,FitInk(watchResult,wide-14),HudPaper);
+                HudCenter(w/2,y+39,"F3   Новый дозор",HudMuted);
+            }
+            else if (WatchRunning)
+            {
+                float x=w-81,y=50;
+                DrawFitting(carriesWolfMark?"Rune":"Book",x,y);
+                string progress=carriesWolfMark ? $"{runeCount}/3" : $"{watchJobs}/2";
+                Tag(x+23,y+3,progress,HudGold);
+                if (new Rect(x,y,70,27).Contains(pointer)) Hover(WatchCaption,WatchObjective);
+            }
+            if (secondTraveller!=null)
+            {
+                var p=new Rect(57,13,28,27);
+                DrawFitting("Focus",p.x+3,p.y);
+                KeyCap(p.center.x,p.y+16,"F2");
+                if (p.Contains(pointer)) Hover(SecondTravellerSummary,"F2   Сменить героя");
+            }
+        }
+        private string DayCaption() => timeOfDay < .24f || timeOfDay >= .78f ? "Ночь" :
+            timeOfDay < .34f ? "Рассвет" : timeOfDay < .64f ? "День" : "Сумерки";
+        private static void MoonIcon(float x,float y,bool night)
+        {
+            if (night)
+            {
+                Bar(x+2,y,4,1,HudPaper); Bar(x+1,y+1,3,1,HudPaper); Bar(x,y+2,3,4,HudPaper);
+                Bar(x+1,y+6,4,2,HudPaper); Bar(x+3,y+8,4,1,HudMuted); Bar(x+5,y+6,3,1,HudPaper);
+                Bar(x+8,y+4,1,2,HudPaper); Bar(x+7,y+5,1,1,HudPaper);
+            }
+            else
+            {
+                Diamond(x+5,y+4,HudGold); Bar(x+4,y-2,1,2,HudMuted); Bar(x+4,y+8,1,2,HudMuted);
+                Bar(x-1,y+4,2,1,HudMuted); Bar(x+9,y+4,2,1,HudMuted);
+            }
+        }
+        private static void Tag(float x,float y,string text,Color color)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            float width=HudMeasure(text)+12;
+            Bar(x,y+1,width,16,HudPanelBase); Bar(x+1,y,width-2,18,HudPanelBase);
+            HudText(x+6,y+1,text,color);
+        }
+        private static void FloatingCaption(float mid,float y,string text,Color color,float max)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            string fitted=FitInk(text,max-16);
+            Tag(Mathf.Round(mid-(HudMeasure(fitted)+12)/2),y,fitted,color);
+        }
+
+        private void DrawBelt(float w,float h,Vector2 pointer)
+        {
+            var belt=BeltBounds(w,h);
+            int hover=PocketUnder(belt,pointer);
+            float x=belt.x, y=belt.y;
+            DrawFitting("Belt",x-8,y+8);
+            for (int i=0;i<BeltSlots;i++)
+            {
+                var p=PocketBounds(belt,i); bool lifted=hudDragged && hudPointerSlot==i;
+                DrawFitting("Pocket",p.x,y);
+                if (!lifted)
+                {
+                    HudIcon(p.x+9,y+9,ItemAt(i));
+                    if (CountAt(i)>1)
+                    {
+                        string n=CountAt(i).ToString(); float nw=HudMeasure(n);
+                        Bar(p.xMax-nw-7,y+22,nw+2,11,HudInk); HudText(p.xMax-nw-6,y+20,n,HudPaper);
+                    }
+                }
+                Bar(p.x+3,y+4,7,8,HudInk); Bar(p.x+4,y+5,5,6,HudLeather);
+                for (int bit=0;bit<15;bit++)
+                    if ((PocketStamps[i] & (1<<(14-bit)))!=0) Bar(p.x+5+bit%3,y+5+bit/3,1,1,i==ActiveSlot?HudGold:HudPaper);
+            }
+            if (pocketHighlight>.02f && pocketFocus>=0)
+            {
+                float focusX=Mathf.Round(x+PocketPitch*pocketFocus);
+                var highlight=(Color)HudGold; highlight.a=pocketHighlight;
+                for(int side=0;side<2;side++)
+                {
+                    float a=focusX+side*(PocketWidth-7);
+                    Bar(a,y-1,7,2,highlight); Bar(a,y+PocketWidth-1,7,2,highlight);
+                    Bar(focusX+side*(PocketWidth-1),y+1,1,5,highlight);
+                    Bar(focusX+side*(PocketWidth-1),y+PocketWidth-6,1,5,highlight);
+                }
+            }
+            if (carriesWolfMark) DrawSeal(belt,pointer);
+            if (hudDragged && hudPointerSlot>=0 && ItemAt(hudPointerSlot)!=FordItem.None)
+            {
+                HudIcon(pointer.x-10,pointer.y-10,ItemAt(hudPointerSlot));
+                if (hover<0) Hover("Положить на землю",null);
+            }
+            else if (hover>=0)
+                Hover(ItemAt(hover)==FordItem.None ? "Пустой карман" : ItemName(ItemAt(hover)),
+                    ItemAt(hover)==FordItem.None ? null : ItemVerb(ItemAt(hover))+" · "+(ActiveSlot==hover ? "Нажмите, чтобы убрать" : "Нажмите, чтобы взять"));
+            DrawConditions(w,belt,pointer);
+        }
+        private void DrawSeal(Rect belt,Vector2 pointer)
+        {
+            var stone=new Rect(belt.x-69,belt.y+5,58,31);
+            DrawFitting("Seal",stone.x,stone.y);
+            for(int i=0;i<3;i++)
+            {
+                float x=stone.x+6+i*16, y=stone.y+4;
+                float charge=Mathf.Clamp01(runeImprint-i);
+                Color ink=Color.Lerp(new Color32(160,145,123,255),HudJade,charge);
+                Bar(x+5,y+4,1,12,ink);
+                if(i==0 || i==2) { Bar(x+6,y+8,1,1,ink);Bar(x+7,y+7,1,1,ink); Bar(x+8,y+6,1,1,ink); }
+                if(i==1 || i==2) { Bar(x+4,y+11,1,1,ink);Bar(x+3,y+10,1,1,ink); Bar(x+2,y+9,1,1,ink); }
+                Bar(x+2,y+20,8,1,HudRim);
+                if (charge>0) Bar(x+2,y+20,Mathf.CeilToInt(8*charge),1,HudJade);
+            }
+            if (!stone.Contains(pointer)) return;
+            string hint=runeCount==3 ? (MoonIsUp?"T   Принять облик":"Печать наполнена до темноты") :
+                !wolfForm && closestCharged>=0 ? Bearing(wildMap.sites[closestCharged].Point-feet)+" · "+wildMap.sites[closestCharged].zone : null;
+            Hover(wolfForm?"Волчий облик":$"Рунная печать   {runeCount}/3",hint);
+        }
+        private void DrawConditions(float w,Rect belt,Vector2 pointer)
+        {
+            for(int i=0;i<SatchelStatusCount;i++)
+            {
+                SatchelStatus(i,out string label,out float left,out float duration,out FordItem icon);
+                var p=new Rect(belt.xMax+12, belt.y+5-27*i, 48,24);
+                HudPanel(p); HudIcon(p.x+1,p.y+1,icon);
+                HudText(p.x+22,p.y+3,Mathf.CeilToInt(left).ToString(),HudJade);
+                Bar(p.x+5,p.y+20,38,1,HudRim);
+                Bar(p.x+5,p.y+20,Mathf.Ceil(38*Mathf.Clamp01(left/Mathf.Max(.01f,duration))),1,HudJade);
+                if (p.Contains(pointer)) Hover(label,Mathf.CeilToInt(left)+" секунд");
+            }
+        }
+        private static void KeyCap(float center,float y,string key)
+        {
+            bool space=key=="Space";
+            float width=space ? 18 : Mathf.Max(12,HudMeasure(key)+5);
+            float x=Mathf.Round(center-width/2);
+            Bar(x+1,y,width-2,13,HudInk); Bar(x,y+1,width,10,HudInk);
+            Bar(x+1,y+12,width-2,1,HudRim);
+            if (space)
+            {
+                Bar(x+3,y+5,1,4,HudPaper); Bar(x+14,y+5,1,4,HudPaper); Bar(x+3,y+8,12,1,HudPaper);
+            }
+            else HudCenter(center,y-1,key,HudPaper);
+        }
+        private void Hover(string title,string description) { tipName=title; tipDescription=description; }
+        private void DrawHoverNote(float w,float h,Vector2 pointer)
+        {
+            if (string.IsNullOrEmpty(tipName)) return;
+            float span=Mathf.Min(w-16,Mathf.Max(HudMeasure(tipName),HudMeasure(tipDescription))+18);
+            float tall=string.IsNullOrEmpty(tipDescription)?23:41;
+            float x=Mathf.Round(Mathf.Clamp(pointer.x-span/2,8,w-8-span));
+            float y=pointer.y>h/2?pointer.y-tall-12:pointer.y+17;
+            HudPanel(new Rect(x,Mathf.Round(y),span,tall));
+            HudText(x+8,y+4,FitInk(tipName,span-15),HudPaper);
+            HudText(x+8,y+21,FitInk(tipDescription,span-15),HudMuted);
+        }
+        private void DrawVillageActions(float w,float h,Vector2 pointer)
+        {
+            int count=0;
+            void Offer(string key,string art,string title)
+            {
+                if (count<hearthActions.Length) hearthActions[count++]=new HearthAction(key,art,title);
+            }
+            var item=ItemAt(ActiveSlot);
+            if (ResidentCanAct(localResident))
+            {
+                var loose=NearestLooseItem();
+                if (CanPocketNearest(loose)) Offer("Z",GearName(loose.kind),"Поднять · "+ItemName(loose.kind));
+                if (CraftNear && !CraftOnCooldown && !wolfForm) Offer("G",FaceFittings[profession],CraftTitle);
+                if (item!=FordItem.None && !wolfForm)
+                {
+                    bool targeted=UseRadius(item)>0;
+                    var focus=Owner(localResident).focus;
+                    if (CanUseHeldItemNow)
+                        Offer("X",GearName(item),ItemVerb(item)+(targeted?" · "+TradespersonName(focus):""));
+                    if (CanCycleItemTarget) Offer("V","Focus","Сменить цель");
+                }
+                if (nearestTorch!=null) Offer("F","Flame",nearestTorch.lit?"Потушить факел":"Зажечь факел");
+                if (carriesWolfMark && !wolfForm && nearbyStone>=0 && runeCount<3) Offer("Space","Rune","Снять руну");
+                if (carriesWolfMark && !wolfForm && runeCount==3 && MoonIsUp) Offer("T","Face6","Принять волчий облик");
+                if (WolfPreyNear()!=null) Offer("Space","Fang","Напасть вблизи");
+                if (HurtVillagerNear()!=null) Offer("R","Bandage","Перевязать раненого");
+            }
+            float y=BeltBounds(w,h).y-32, left=Mathf.Round((w-count*37)/2);
+            for (int i=0;i<count;i++)
+            {
+                var act=hearthActions[i]; float x=left+i*37;
+                HudPanel(new Rect(x+1,y+1,32,23));
+                if (act.art.StartsWith("Face",StringComparison.Ordinal))
+                {
+                    var face=fittings[act.art]; float fw=fittingsInk.width,fh=fittingsInk.height;
+                    // The stamped tool on each portrait also identifies its worksite.
+                    GUI.DrawTextureWithTexCoords(new Rect(x+7,y+3,20,19),fittingsInk,
+                        new Rect((face.x+27)/fw,1-(face.y+37)/fh,21/fw,21/fh));
+                }
+                else DrawFitting(act.art,x+7,y+2);
+                KeyCap(x+28,y+14,act.key);
+                if (new Rect(x,y,36,29).Contains(pointer)) Hover(act.title,act.key=="Space"?"Пробел":act.key);
+            }
+            string recent=CraftNotice ?? (Time.timeSinceLevelLoad<messageUntil ? runeMessage : null);
+            // Result notes are momentary. Ongoing instructions live beside their own illustrated controls.
+            if (!string.IsNullOrEmpty(recent))
+                FloatingCaption(w/2,y-19,recent,HudGold,w-24);
+        }
+        private static Rect HelpCloseRect(Rect p) => new(p.xMax-43,p.y+10,34,21);
+        private static Rect LeafTab(Rect p,int i) => new(p.x+p.width/2+10+i*55,p.y+13,53,21);
+        private static readonly Color32 FolioPaper = new(204,178,140,255), FolioInk = new(63,46,47,255), FolioRust = new(119,72,56,255);
+        private void DrawHearthGuide(float w,float h)
+        {
+            HudFill(new Rect(0,0,w,h),new Color32(26,22,28,140));
+            var p=HelpWindow(w,h); float spine=Mathf.Floor(p.center.x);
+            HudPanel(p);
+            Bar(p.x+6,p.y+5,p.width-12,p.height-12,FolioPaper);
+            Bar(p.x+6,p.y+6,p.width-12,1,HudPaper); Bar(p.x+7,p.yMax-9,p.width-14,1,FolioRule);
+            Bar(spine-3,p.y+5,6,p.height-12,new Color32(171,139,109,255));
+            Bar(spine-1,p.y+4,2,p.height-10,new Color32(118,89,71,255));
+            DrawFitting(FaceFittings[wolfForm?6:profession],p.x+16,p.y+13);
+            HudText(p.x+72,p.y+20,wolfForm?"Волчий облик":CraftRole,FolioInk);
+            HudText(p.x+72,p.y+36,"Книга дозора",FolioRust);
+            Bar(p.x+17,p.y+63,p.width/2-34,1,FolioRule);
+            HudText(p.x+17,p.y+75,CraftTitle,FolioInk);
+            HudText(p.x+17,p.y+96,CraftDestination,FolioRust);
+            string direction=Bearing(CraftWaypoint-feet);
+            HudText(p.x+17,p.y+115,"На компасе · "+direction,FolioInk);
+            HudText(p.x+17,p.y+144,carriesWolfMark?$"Руны   {runeCount}/3":DayCaption(),FolioInk);
+            float maxLeft=p.width/2-32;
+            if (WatchRunning || WatchFinished)
+            {
+                HudText(p.x+17,p.y+171,FitInk(WatchCaption,maxLeft),FolioRust);
+                DrawWrapped(p.x+17,p.y+190,WatchObjective,maxLeft,FolioInk);
+            }
+            else DrawWrapped(p.x+17,p.y+171,"G у места работы открывает ремесло.",maxLeft,FolioInk);
+            string[] pages={"Дозор","Сумка","Вдвоём"};
+            for (int i=0;i<3;i++)
+            {
+                var t=LeafTab(p,i);
+                if (guideLeaf==i) {Bar(t.x,t.y,t.width,t.height,FolioRust); HudCenter(t.center.x,t.y+3,pages[i],HudPaper);}
+                else HudCenter(t.center.x,t.y+3,pages[i],FolioInk);
+            }
+            var close=HelpCloseRect(p); HudText(close.x+5,close.y+5,"Esc",FolioRust);
+            float textX=spine+16, y=p.y+50;
+            void Row(string key,string verb)
+            {
+                HudText(textX,y,key,FolioRust); HudText(textX,y+15,verb,FolioInk); y+=37;
+            }
+            if (guideLeaf==0)
+            {
+                Row("WASD  ·  Q / E","Шагать · Повернуть карту");
+                Row("Tab  ·  G","Сменить ремесло · Работать");
+                Row("F  ·  Пробел  ·  T","Факел · Руна · Облик");
+                Row("F3","Начать ночной дозор");
+                Row("N  ·  P","В прогулке — время и погода");
+            }
+            else if (guideLeaf==1)
+            {
+                Row("1–5","Взять в руки · Убрать");
+                Row("Мышь","Тянуть в карман или на землю");
+                Row("Z  ·  B","Поднять · Бросить одну вещь");
+                Row("V  ·  X","Выбрать цель · Применить");
+                Row("R","Перевязать раненого рядом");
+            }
+            else
+            {
+                Row("F2  ·  IJKL","Сменить героя · Вести второго");
+                Row("H  ·  U  ·  O","Карман · Поднять · Применить");
+                Row("Y  ·  ,","Выбрать цель · Бросить вещь");
+                Row("F3","Вместе вести ночной дозор");
+                Row("Shift + F3","Один из двоих станет волком");
+            }
+        }
+        private static readonly Color32 FolioRule = new(158,119,86,255);
+        private static void DrawWrapped(float x,float y,string text,float max,Color color)
+        {
+            string line="";
+            foreach (string word in (text??"").Split(' '))
+            {
+                string candidate=line.Length==0?word:line+" "+word;
+                if (line.Length>0 && HudMeasure(candidate)>max) { HudText(x,y,line,color);y+=15;line=word; }
+                else line=candidate;
+            }
+            HudText(x,y,line,color);
+        }
+    }
+}

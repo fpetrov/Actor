@@ -42,15 +42,22 @@ namespace Actor.Lobby
         {
             var layer = ArenaUI.ScreenLayer; if (layer == null) return;
             root = ArenaUI.Element("lobby-backdrop", layer);
-            var shell = ArenaUI.Panel("", "lobby-shell", root);
-            ArenaUI.Text("ACTOR  /  AGENTS ARENA", "eyebrow", shell);
-            ArenaUI.Text("A quiet station. Hidden intentions.", "title", shell);
-            ArenaUI.Text("Meet, work, investigate — or deceive. Human and autonomous players share the same world.", "muted", shell);
+            var shell = ArenaUI.Element("lobby-shell", root);
+            var mast = ArenaUI.Element("observatory-mast", shell);
+            var artwork = ArenaUI.Element("observatory-print", mast);
+            artwork.pickingMode = PickingMode.Ignore;
+            artwork.style.backgroundImage = Resources.Load<Texture2D>("UI/Observatory");
+            var fade = ArenaUI.Element("observatory-print-edge", artwork);
+            fade.pickingMode = PickingMode.Ignore;
+            fade.generateVisualContent += DrawPrintEdge;
+            var caption = ArenaUI.Element("observatory-caption", mast);
+            ArenaUI.Text("Agents Arena", "observatory-title", caption);
+            ArenaUI.Text("Social deduction aboard an orbital observatory.", "observatory-subtitle", caption);
             var scroll = new ScrollView(); shell.Add(scroll);
             var columns = ArenaUI.Element("lobby-columns", scroll);
             var browse = ArenaUI.Element("lobby-column", columns);
             var title = ArenaUI.Element("row spaced", browse);
-            ArenaUI.Text("Find an expedition", "heading grow", title);
+            ArenaUI.Text("Expeditions", "heading grow", title);
             refresh = ArenaUI.Button("Refresh", () => RefreshRequested?.Invoke(), "quiet", title);
             recovery = ArenaUI.Element("participant", browse);
             ArenaUI.Text("Connection interrupted", "body", recovery);
@@ -58,9 +65,9 @@ namespace Actor.Lobby
             resume = ArenaUI.Button("Reconnect", () => ResumeRequested?.Invoke(), "primary", recovery);
             var rooms = new ScrollView(); rooms.AddToClassList("room-list"); browse.Add(rooms); roomList = rooms.contentContainer;
             roomCode = ArenaUI.Field("Room code", DirectRoomCode, v => DirectRoomCode = v.ToUpperInvariant(), 6, browse);
-            join = ArenaUI.Button("Join room", () => JoinRequested?.Invoke(DirectRoomCode), "primary", browse);
+            join = ArenaUI.Button("Join by code", () => JoinRequested?.Invoke(DirectRoomCode), "", browse);
             var setup = ArenaUI.Element("lobby-column", columns);
-            ArenaUI.Text("Your seat", "heading", setup);
+            ArenaUI.Text("Crew manifest", "heading", setup);
             name = ArenaUI.Field("Player name", PlayerName, v => PlayerName = v, 24, setup);
             roomName = ArenaUI.Field("Room name", NewRoomName, v => NewRoomName = v, 48, setup);
             mode = new DropdownField("Mode", new System.Collections.Generic.List<string> { "Social Deduction · 4–6", "Sandbox / Investigation" }, GameMode == "SocialDeduction" ? 0 : 1);
@@ -76,6 +83,20 @@ namespace Actor.Lobby
             var actions = ArenaUI.Element("connection-tools", connection);
             ArenaUI.Button("Help", ArenaUI.Tutorial, "quiet", actions);
             ArenaUI.Button("Menu", OpenMenu, "quiet", actions);
+        }
+        private static void DrawPrintEdge(MeshGenerationContext context)
+        {
+            var rect = context.visualElement.contentRect;
+            if (rect.width <= 0 || rect.height <= 0) return;
+            var ink = new Color32(6,42,36,255);
+            var clear = new Color32(6,42,36,0);
+            var mesh = context.Allocate(4,6);
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0,0,Vertex.nearZ), tint = ink });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(rect.width,0,Vertex.nearZ), tint = clear });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(rect.width,rect.height,Vertex.nearZ), tint = clear });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0,rect.height,Vertex.nearZ), tint = ink });
+            mesh.SetNextIndex(0); mesh.SetNextIndex(1); mesh.SetNextIndex(2);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(3); mesh.SetNextIndex(0);
         }
         private void OpenMenu()
         {
@@ -96,14 +117,14 @@ namespace Actor.Lobby
             ArenaUI.Show(recovery, ResumeAvailable || ResumeBusy);
             resume.text = ResumeBusy ? "Reconnecting…" : "Try reconnect · credential " + ResumeCredentialSeconds + "s";
             resume.SetEnabled(ResumeAvailable && !ResumeBusy && !Busy);
-            create.SetEnabled(!Busy && !ResumeBusy); join.SetEnabled(!Busy && !ResumeBusy); refresh.SetEnabled(!Busy);
+            create.SetEnabled(!Busy && !ResumeBusy); join.SetEnabled(!Busy && !ResumeBusy && DirectRoomCode?.Length == 6); refresh.SetEnabled(!Busy);
             name.SetEnabled(!Busy && !ResumeBusy); roomCode.SetEnabled(!Busy && !ResumeBusy);
             roomName.SetEnabled(!Busy && !ResumeBusy); mode.SetEnabled(!Busy && !ResumeBusy);
             string signature = Busy + "|" + ResumeBusy + "|" + string.Join("|", Array.ConvertAll(Rooms ?? Array.Empty<LobbyInfo>(), r => r.roomCode + r.status + r.currentPlayers + r.displayName));
             if (signature != roomSignature)
             {
                 roomSignature = signature; roomList.Clear();
-                if (Rooms == null || Rooms.Length == 0) ArenaUI.Text("No expeditions yet. Create a room to begin.", "muted", roomList);
+                if (Rooms == null || Rooms.Length == 0) ArenaUI.Text("No open expeditions.", "muted", roomList);
                 foreach (var room in Rooms ?? Array.Empty<LobbyInfo>())
                 {
                     var row = ArenaUI.Element("room-card row", roomList);

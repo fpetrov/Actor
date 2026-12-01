@@ -30,28 +30,37 @@ Shader "Actor/Station Fog"
             }
             half4 Frag(Varyings i):SV_Target
             {
-                half original = saturate(i.alpha);
-                // B/C of every outside annulus triangle are exactly alpha1.
-                // Noise affects only the added INWARD feather, never this seal.
-                float wave = ActorMistNoise(i.world * 3.1 + float2(_ActorStationTime * .07, -_ActorStationTime * .04));
-                half feather = smoothstep(0.0h, 1.0h, saturate(original + (half)(wave - .5) * .30h * original * (1.0h-original)));
-                half alpha = original >= 1.0h ? 1.0h : feather;
-                half3 color = ActorStationBackdrop(i.world);
-                // A dim fixed floor silhouette makes the veil feel translucent
-                // without revealing the scene behind it. This is the existing
-                // public station-floor PNG, never a rendered gameplay texture.
-                float2 deckUV=(i.world-float2(2.55,-2.925))/float2(14.1,18.65)+.5;
-                half4 deck=SAMPLE_TEXTURE2D(_DeckPlan,sampler_DeckPlan,saturate(deckUV));
-                half inside=(half)(step(0.0,deckUV.x)*step(deckUV.x,1.0)*step(0.0,deckUV.y)*step(deckUV.y,1.0));
-                // Linear-space floor tint is deliberately low: the previous
-                // values became a conspicuous grey map after sRGB conversion.
-                color=lerp(color,deck.rgb*half3(.04h,.0475h,.0575h),saturate(_DeckPlanStrength)*deck.a*inside);
-                // A very restrained silver-blue lip supplies depth, entirely
-                // inside permitted geometry; it never reveals a hidden sprite.
-                color += half3(.032h, .044h, .052h) * (4.0h * original * (1.0h-original));
-                // Fog-only exposure; the visible orbital backdrop retains its
-                // own palette. RGB changes never reduce the opaque alpha seal.
-                return half4(color * .75h, alpha);
+                float edge = saturate(i.alpha);
+                float2 world = i.world;
+                float2 tide = float2(.026, -.016) * _ActorStationTime;
+                float2 flow = world * .66 + tide;
+                float broad = ActorMistNoise(flow);
+                float warp = ActorMistNoise(float2(-flow.y,flow.x) + 4.7);
+                float2 filament = float2(world.x + .72 * world.y, world.y - .42 * world.x);
+                float eddy = ActorMistNoise(filament * float2(1.55,2.4) + float2(2.1*warp,-2.5*broad) - tide*.55);
+                float density = saturate(broad * .48 + eddy * .52);
+                // A veil of variable thickness rolls inward from the permitted boundary.
+                float reach = lerp(.63, 1.0, smoothstep(.25,.78,eddy));
+                float distorted = saturate(edge / reach);
+                half alpha = edge >= 1 ? 1 : smoothstep(0, 1, distorted);
+                float2 uv = (world - float2(2.55,-2.925)) / float2(14.1,18.65) + .5;
+                half4 chart = SAMPLE_TEXTURE2D(_DeckPlan,sampler_DeckPlan,saturate(uv));
+                float inChart = all(uv >= 0) && all(uv <= 1) ? chart.a : 0;
+                half3 ink = lerp(half3(.004,.010,.020),half3(.027,.061,.059),density);
+                half3 space = ActorStationBackdrop(world);
+                half3 color = lerp(space * .78h, ink, .65h);
+                // Limit engraving strokes to a subpixel width even where the field flattens.
+                float band = (eddy + broad * .48) * 5.5;
+                float distanceToLine = abs(frac(band + .5) - .5);
+                float aa = max(.0001, fwidth(band));
+                half contour = 1 - smoothstep(0, 1.15 * aa, distanceToLine);
+                color += half3(.008,.016,.014) * contour * smoothstep(.30,.70,warp);
+                half paper = dot(chart.rgb, half3(.21,.72,.07));
+                color += half3(.007,.012,.009) * inChart * _DeckPlanStrength * paper;
+                half fringe = 4 * distorted * (1 - distorted);
+                float vapor = smoothstep(.30,.82,eddy);
+                color += lerp(half3(.018,.042,.051),half3(.075,.12,.099),vapor) * fringe;
+                return half4(color, alpha);
             }
             ENDHLSL
         }

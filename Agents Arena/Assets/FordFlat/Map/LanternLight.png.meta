@@ -1,0 +1,704 @@
+fileFormatVersion: 2
+guid: 8c253e8ed8c7574dbd0ad8a9c6b7d4d6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -9025842603636583137
+    second: LanternLight_0
+  - first:
+      213: -8863358500253479133
+    second: LanternLight_1
+  - first:
+      213: 6050491912098369620
+    second: LanternLight_2
+  - first:
+      213: 8784508501364417405
+    second: LanternLight_3
+  - first:
+      213: -5489974833780749314
+    second: LanternLight_4
+  - first:
+      213: -1060356684022541040
+    second: LanternLight_5
+  - first:
+      213: -1053772756852432863
+    second: LanternLight_6
+  - first:
+      213: 2682971401148517747
+    second: LanternLight_7
+  - first:
+      213: -8837598316962681284
+    second: LanternLight_8
+  - first:
+      213: -3752617519409159235
+    second: LanternLight_9
+  - first:
+      213: 2975265454046452968
+    second: LanternLight_10
+  - first:
+      213: 151701175726107635
+    second: LanternLight_11
+  - first:
+      213: 4557354202409762088
+    second: LanternLight_12
+  - first:
+      213: 7545653356634573828
+    second: LanternLight_13
+  - first:
+      213: -3336646560216926301
+    second: LanternLight_14
+  - first:
+      213: -3192121656178417618
+    second: LanternLight_15
+  - first:
+      213: -3511332559277678939
+    second: LanternLight_16
+  - first:
+      213: -867551198996465536
+    second: LanternLight_17
+  - first:
+      213: 8227516593587930407
+    second: LanternLight_18
+  - first:
+      213: -1052190303994054717
+    second: LanternLight_19
+  - first:
+      213: -6005433226653676822
+    second: LanternLight_20
+  - first:
+      213: 6743377028435762410
+    second: LanternLight_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LanternLight_0
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 1178
+        width: 127
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1597a319f3cdb280800000000000000
+      internalID: -9025842603636583137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_1
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 973
+        width: 129
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32fc37377660ff480800000000000000
+      internalID: -8863358500253479133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_2
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 1058
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4505ff0565aa7f350800000000000000
+      internalID: 6050491912098369620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_3
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 859
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d73a93e80f7d8e970800000000000000
+      internalID: 8784508501364417405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_4
+      rect:
+        serializedVersion: 2
+        x: 1691
+        y: 909
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efb0aaec9f0bfc3b0800000000000000
+      internalID: -5489974833780749314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_5
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 768
+        width: 132
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01510a1c63bd841f0800000000000000
+      internalID: -1060356684022541040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_6
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 683
+        width: 139
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 120a3d1c24f3061f0800000000000000
+      internalID: -1053772756852432863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_7
+      rect:
+        serializedVersion: 2
+        x: 1431
+        y: 693
+        width: 146
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37d4dfb3644db3520800000000000000
+      internalID: 2682971401148517747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_8
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 635
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3e69d1872b8a5580800000000000000
+      internalID: -8837598316962681284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_9
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 651
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db3a5b19f360cebc0800000000000000
+      internalID: -3752617519409159235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_10
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 645
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ec1ee4ba244a4920800000000000000
+      internalID: 2975265454046452968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_11
+      rect:
+        serializedVersion: 2
+        x: 1250
+        y: 641
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fbe9236a63fa1200800000000000000
+      internalID: 151701175726107635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_12
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 488
+        width: 97
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82d744e4089fe3f30800000000000000
+      internalID: 4557354202409762088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_13
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 468
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40c0070dfbb87b860800000000000000
+      internalID: 7545653356634573828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_14
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 532
+        width: 97
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a7bd3db1a9d1b1d0800000000000000
+      internalID: -3336646560216926301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_15
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 308
+        width: 97
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2067ab244e43b3d0800000000000000
+      internalID: -3192121656178417618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_16
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 296
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ae9df324ad354fc0800000000000000
+      internalID: -3511332559277678939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_17
+      rect:
+        serializedVersion: 2
+        x: 1582
+        y: 372
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 088f95fe7c6d5f3f0800000000000000
+      internalID: -867551198996465536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_18
+      rect:
+        serializedVersion: 2
+        x: 1674
+        y: 301
+        width: 97
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 725c07820c20e2270800000000000000
+      internalID: 8227516593587930407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_19
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 258
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c7f2564e7ed561f0800000000000000
+      internalID: -1052190303994054717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_20
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 254
+        width: 105
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeacafa6c4a68aca0800000000000000
+      internalID: -6005433226653676822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LanternLight_21
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 144
+        width: 97
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aec517eeda9459d50800000000000000
+      internalID: 6743377028435762410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LanternLight_0: -9025842603636583137
+      LanternLight_1: -8863358500253479133
+      LanternLight_10: 2975265454046452968
+      LanternLight_11: 151701175726107635
+      LanternLight_12: 4557354202409762088
+      LanternLight_13: 7545653356634573828
+      LanternLight_14: -3336646560216926301
+      LanternLight_15: -3192121656178417618
+      LanternLight_16: -3511332559277678939
+      LanternLight_17: -867551198996465536
+      LanternLight_18: 8227516593587930407
+      LanternLight_19: -1052190303994054717
+      LanternLight_2: 6050491912098369620
+      LanternLight_20: -6005433226653676822
+      LanternLight_21: 6743377028435762410
+      LanternLight_3: 8784508501364417405
+      LanternLight_4: -5489974833780749314
+      LanternLight_5: -1060356684022541040
+      LanternLight_6: -1053772756852432863
+      LanternLight_7: 2682971401148517747
+      LanternLight_8: -8837598316962681284
+      LanternLight_9: -3752617519409159235
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

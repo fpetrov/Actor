@@ -13,7 +13,7 @@ namespace Actor.World
     public sealed class SocialFogRenderer : MonoBehaviour
     {
         [SerializeField] private float radius = 3.5f;
-        [SerializeField, Range(1, 16)] private float featherPixels = StationAtmosphereRules.FeatherPixels;
+        [SerializeField, Range(1, StationAtmosphereRules.MaximumFeatherPixels)] private float featherPixels = StationAtmosphereRules.FeatherPixels;
 #if !UNITY_SERVER
         private const int Rays = 192;
         private readonly Vector3[] vertices = new Vector3[(Rays + 1) * 3];

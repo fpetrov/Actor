@@ -1,6 +1,9 @@
 {
   "dependencies": {
     "com.actor.contracts": "file:../../shared/com.actor.contracts",
+    "com.actor.sdk": "file:../../packages/com.actor.sdk",
+    "com.actor.transport.grpc": "file:../../packages/com.actor.transport.grpc",
+    "com.cysharp.yetanotherhttphandler": "https://github.com/Cysharp/YetAnotherHttpHandler.git?path=src/YetAnotherHttpHandler#1.11.6",
     "com.unity.2d.animation": "16.0.1",
     "com.unity.2d.aseprite": "6.0.0",
     "com.unity.2d.psdimporter": "15.0.1",
@@ -17,11 +20,11 @@
     "com.unity.netcode.gameobjects": "2.13.3",
     "com.unity.pipeline": "0.8.0-exp.1",
     "com.unity.render-pipelines.universal": "17.6.0",
-    "com.unity.sdk.linux-arm64": "1.1.0",
-    "com.unity.sdk.linux-x86_64": "1.1.0",
+    "com.unity.sdk.linux-arm64": "1.1.1",
+    "com.unity.sdk.linux-x86_64": "1.1.1",
     "com.unity.test-framework": "1.8.0",
     "com.unity.timeline": "6.6.0",
-    "com.unity.toolchain.macos-arm64-linux": "1.1.0",
+    "com.unity.toolchain.macos-arm64-linux": "1.1.1",
     "com.unity.transport": "6.6.0",
     "com.unity.ugui": "2.6.0",
     "com.unity.visualscripting": "1.9.12",
@@ -60,9 +63,6 @@
     "com.unity.modules.vehicles": "1.0.0",
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0",
-    "com.actor.sdk": "file:../../packages/com.actor.sdk",
-    "com.actor.transport.grpc": "file:../../packages/com.actor.transport.grpc",
-    "com.cysharp.yetanotherhttphandler": "https://github.com/Cysharp/YetAnotherHttpHandler.git?path=src/YetAnotherHttpHandler#1.11.6"
+    "com.unity.modules.xr": "1.0.0"
   }
 }

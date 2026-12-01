@@ -12537,7 +12537,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf25cc7df6c624dd0ad9ad608a1abb28, type: 2}
+  - {fileID: 2100000, guid: 4e080e8b69c541a88070ef2e9f76ca6a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17519,7 +17519,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf25cc7df6c624dd0ad9ad608a1abb28, type: 2}
+  - {fileID: 2100000, guid: 4e080e8b69c541a88070ef2e9f76ca6a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19378,7 +19378,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf25cc7df6c624dd0ad9ad608a1abb28, type: 2}
+  - {fileID: 2100000, guid: 4e080e8b69c541a88070ef2e9f76ca6a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24565,7 +24565,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf25cc7df6c624dd0ad9ad608a1abb28, type: 2}
+  - {fileID: 2100000, guid: 4e080e8b69c541a88070ef2e9f76ca6a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26037,7 +26037,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf25cc7df6c624dd0ad9ad608a1abb28, type: 2}
+  - {fileID: 2100000, guid: 4e080e8b69c541a88070ef2e9f76ca6a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26474,6 +26474,10 @@ PrefabInstance:
       value: Crystal
       objectReference: {fileID: 0}
     - target: {fileID: 3948287939769620323, guid: d506fa479e6664e26847dc11cfe2b862, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3948287939769620323, guid: d506fa479e6664e26847dc11cfe2b862, type: 3}
       propertyPath: m_LightVolumeEnabled
       value: 1
       objectReference: {fileID: 0}
@@ -26616,7 +26620,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf25cc7df6c624dd0ad9ad608a1abb28, type: 2}
+  - {fileID: 2100000, guid: 4e080e8b69c541a88070ef2e9f76ca6a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

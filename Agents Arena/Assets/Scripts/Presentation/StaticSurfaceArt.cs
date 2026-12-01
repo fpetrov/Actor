@@ -15,7 +15,7 @@ namespace Actor.Presentation
         private SpriteRenderer view;
 #if !UNITY_SERVER
         private readonly RaycastHit2D[] hits = new RaycastHit2D[128];
-        private readonly MaterialPropertyBlock block = new();
+        private MaterialPropertyBlock block;
         private System.Func<float,float,bool> clearQuery;
         private Vector2 eye;
         public void Configure(Vector2 start,Vector2 end,Vector2 normal)
@@ -27,6 +27,7 @@ namespace Actor.Presentation
             clearQuery=Clear;
             if(Application.isBatchMode||SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null
                 ||GetComponentInParent<NetworkObject>()!=null){view.enabled=false;enabled=false;return;}
+            block=new MaterialPropertyBlock();
             view.enabled=false;
         }
         private void LateUpdate()

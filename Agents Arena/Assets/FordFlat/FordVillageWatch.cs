@@ -1,0 +1,292 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Actor.Presentation
+{
+    public sealed partial class FordVillage
+    {
+        private enum Vigil { Free, OnWatch, VillageWins, WolfWins }
+        private Vigil vigil;
+        private string watchResult;
+        private int watchJobs, watchDay, hunterRunes, hunterWaypoint;
+        private bool hunterIsWolf, hunterMoving;
+        private Resident watchHunter, rivalTraveller;
+        private Drawing hunterCivilian;
+        private Vector2 hunterDestination, hunterDirection;
+        private float hunterRepath, hunterStrike, hunterTransform, hunterGait;
+        private readonly List<Vector2> hunterPath = new();
+        private static bool replayWatch, replayPair, replayDuel;
+        private static int replayJob, replayOtherJob;
+
+        private bool WatchRunning => vigil == Vigil.OnWatch;
+        private bool WatchFinished => vigil == Vigil.VillageWins || vigil == Vigil.WolfWins;
+        private bool IsWatchHunter(Resident person) => person != null && person == watchHunter;
+        private string WatchCaption => vigil switch
+        {
+            Vigil.OnWatch => "Ночной дозор · день " + watchDay,
+            Vigil.VillageWins => "Деревня устояла",
+            Vigil.WolfWins => "Волчья ночь",
+            _ => ""
+        };
+        private string WatchObjective => WatchFinished ? watchResult + " · F3 — снова" : !WatchRunning ? "" :
+            (rivalTraveller == localResident ? "Сними 3 руны. Раненый должен не дожить до утра." :
+            "Заказы " + watchJobs + "/2 · до утра спаси раненых. Или дважды останови волка.");
+
+        private void ResumeWatch()
+        {
+            if (!replayWatch) return;
+            replayWatch = false;
+            profession = replayJob;
+            if (replayPair)
+            {
+                AddSecondTraveller();
+                otherPose.job = replayOtherJob;
+            }
+            BeginWatch(replayDuel);
+        }
+
+        private void ReplayWatch(bool duel)
+        {
+            replayPair = secondTraveller != null;
+            replayDuel = duel;
+            replayJob = profession; replayOtherJob = otherPose.job;
+            replayWatch = true;
+#if UNITY_EDITOR
+            if (Application.isEditor)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(gameObject.scene.path,
+                    new LoadSceneParameters(LoadSceneMode.Single));
+                return;
+            }
+#endif
+            SceneManager.LoadScene(gameObject.scene.buildIndex);
+        }
+
+        private void BeginWatch(bool duel)
+        {
+            vigil = Vigil.OnWatch;
+            watchJobs = 0;
+            watchDay = 1;
+            // A new watch starts in daylight, even if called after exploring the valley at night.
+            timeOfDay = .30f;
+            wolfForm = carriesWolfMark = otherPose.marked = otherPose.wolf = false;
+            runeCount = otherPose.runes = 0;
+            morph = otherPose.morph = 0;
+            action = null;
+            if (duel && secondTraveller != null)
+            {
+                rivalTraveller = weather.Next(2) == 0 ? localResident : secondTraveller;
+                carriesWolfMark = rivalTraveller == localResident;
+                otherPose.marked = rivalTraveller == secondTraveller;
+            }
+            else
+            {
+                var eligible = residents.FindAll(r => r != localResident && r != secondTraveller && !ResidentFallen(r) && r.usual != null);
+                if (eligible.Count == 0) { vigil = Vigil.Free; return; }
+                watchHunter = eligible[weather.Next(eligible.Count)];
+                hunterCivilian = watchHunter.role;
+                hunterDirection = Vector2.up;
+                hunterRepath = hunterStrike = 0;
+                hunterRunes = 0;
+                hunterIsWolf = false;
+            }
+            TellRunes("Дозор начался · два заказа и вся деревня живой к рассвету", Time.timeSinceLevelLoad);
+        }
+
+        private void RecordWatchCraft()
+        {
+            if (WatchRunning && localResident != rivalTraveller) watchJobs = Mathf.Min(2, watchJobs + 1);
+        }
+
+        private void EndWatch(Vigil outcome, string result)
+        {
+            vigil = outcome;
+            watchResult = result;
+            hunterMoving = false;
+            action = null;
+            TellRunes(result, Time.timeSinceLevelLoad);
+        }
+
+        private void CheckWatchVictory()
+        {
+            var enemy = rivalTraveller ?? watchHunter;
+            if (WatchRunning && enemy != null && WolfRepels(enemy) >= 2)
+                EndWatch(Vigil.VillageWins, "Дозор дважды остановил оборотня");
+        }
+
+        private void ResolveWatchDawn()
+        {
+            SatchelDawn();
+            if (!WatchRunning) return;
+            var enemy = rivalTraveller ?? watchHunter;
+            if (residents.Exists(r => r != enemy && ResidentFallen(r)))
+                EndWatch(Vigil.WolfWins, "К рассвету в деревне остались неперевязанные раны");
+            else if (watchJobs == 2)
+                EndWatch(Vigil.VillageWins, "Заказы готовы, все жители пережили ночь");
+            else
+            {
+                watchDay++;
+                if (watchHunter != null)
+                {
+                    watchHunter.role = hunterCivilian;
+                    watchHunter.winter = library[hunterCivilian.name + "Winter"];
+                    hunterIsWolf = false;
+                    hunterRunes = 0;
+                    hunterRepath = 0;
+                    hunterPath.Clear();
+                }
+                TellRunes("Рассвет · дозор продолжается до готовности двух заказов", Time.timeSinceLevelLoad);
+            }
+        }
+
+        private void StepWatchHunter(float time, float dt)
+        {
+            var hunter = watchHunter;
+            hunterMoving = false;
+            if (!ResidentCanAct(hunter)) return;
+            if (!hunterIsWolf && hunterRunes >= 3 && MoonIsUp)
+            {
+                hunterIsWolf = true;
+                hunterTransform = time;
+                hunterRepath = 0;
+                hunterPath.Clear();
+            }
+            string facing = FacingFire(ToScreen(hunterDirection));
+            if (hunterIsWolf && time-hunterTransform < hunterCivilian.Find("Transform").length)
+            {
+                SetDrawing(hunter.figure, hunterCivilian.Find("Transform").At(time-hunterTransform));
+                PoseFigure(hunter.figure,hunter.at);
+                return;
+            }
+
+            bool traveling = false;
+            Vector2 destination = hunter.at;
+            if (hunterIsWolf)
+            {
+                // A lit hearth gives a rescuer room to bandage a victim.
+                Resident quarry = null;
+                float best = float.PositiveInfinity;
+                foreach (var person in residents)
+                {
+                    if (person == hunter || ResidentFallen(person) || IsWoundedResident(person) || HeatAt(person.at) != null) continue;
+                    float distance = (person.at-hunter.at).sqrMagnitude;
+                    if (distance >= best) continue;
+                    best = distance; quarry = person;
+                }
+                if (quarry != null)
+                {
+                    destination = quarry.at;
+                    traveling = best > 18*18;
+                    if (best <= 22*22 && time >= hunterStrike && OpenSegment(hunter.at, destination) && WoundResident(quarry))
+                    {
+                        hunterDirection = (destination-hunter.at).normalized;
+                        hunterStrike = time + 12;
+                        TellRunes("В темноте раздался крик · рану нужно перевязать до рассвета", time);
+                    }
+                }
+            }
+            else if (hunterRunes < 3)
+            {
+                int nearest = -1;
+                float best = float.PositiveInfinity;
+                for (int i=0; i<stones.Count; i++)
+                {
+                    if (stones[i].phase != StonePhase.Charged) continue;
+                    float d = (wildMap.sites[i].Point-hunter.at).sqrMagnitude;
+                    if (d >= best) continue;
+                    best=d; nearest=i;
+                }
+                if (nearest >= 0)
+                {
+                    destination = wildMap.sites[nearest].Point;
+                    traveling = best > 29*29;
+                    if (!traveling)
+                    {
+                        stones[nearest].phase = StonePhase.Spent;
+                        stones[nearest].since = time;
+                        hunterRunes++;
+                        hunterRepath = 0;
+                    }
+                }
+            }
+            if (traveling) MoveHunter(destination, time, dt);
+            var body = hunterIsWolf ? library["Wolf"] : hunterCivilian;
+            hunter.role = body;
+            hunter.winter = library[body.name + "Winter"];
+            facing = hunter.facing = FacingFire(ToScreen(hunterDirection));
+            bool lunging = hunterIsWolf && time < hunterStrike - 12 + .55f;
+            var gait = lunging ? "Lunge" : hunterMoving ? (hunterIsWolf ? "Run" : "Walk") : "Idle";
+            SetDrawing(hunter.figure, body.Find(gait + facing).At(lunging ? time-(hunterStrike-12) : hunterMoving ? hunterGait : time));
+            PoseFigure(hunter.figure, hunter.at);
+        }
+
+        private void MoveHunter(Vector2 target, float time, float dt)
+        {
+            Vector2 at = watchHunter.at, next;
+            if ((target-at).sqrMagnitude < 90*90 && OpenSegment(at,target)) next = target;
+            else
+            {
+                if (time >= hunterRepath && (hunterWaypoint >= hunterPath.Count || (target-hunterDestination).sqrMagnitude > 18*18))
+                {
+                    PlanHunterRoute(at,target);
+                    hunterRepath = time + .55f;
+                }
+                if (hunterWaypoint >= hunterPath.Count) return;
+                next = hunterPath[hunterWaypoint];
+            }
+            float speed = (hunterIsWolf ? 90f : 68f) * ResidentMovementScale(watchHunter);
+            Vector2 moved = WalkOnPaths(at, Vector2.ClampMagnitude(next-at,speed*Mathf.Min(.1f,dt)));
+            if ((next-moved).sqrMagnitude < 1) hunterWaypoint++;
+            else if ((moved-at).sqrMagnitude < .001f) hunterWaypoint = hunterPath.Count;
+            if (moved == at) return;
+            hunterDirection = (moved-at).normalized;
+            hunterGait += Vector2.Distance(at,moved)/(hunterIsWolf ? 94 : 78);
+            watchHunter.at = moved;
+            hunterMoving = true;
+        }
+
+        private void PlanHunterRoute(Vector2 from, Vector2 to)
+        {
+            hunterDestination = to; hunterWaypoint = 0; hunterPath.Clear();
+            // Join the shared trail network from doorways and from between grid points.
+            int start = Node(from), sx = start%trailWidth, sy = start/trailWidth;
+            float nearest = float.PositiveInfinity;
+            int anchor = -1;
+            for (int dy=-3;dy<=3;dy++)
+                for (int dx=-3;dx<=3;dx++)
+                {
+                    if (!OpenNode(sx+dx,sy+dy)) continue;
+                    int node = sx+dx + (sy+dy)*trailWidth;
+                    Vector2 point = TrailPoint(node);
+                    float d = (from-point).sqrMagnitude;
+                    if (d >= nearest || !OpenSegment(from,point)) continue;
+                    anchor = node; nearest = d;
+                }
+            if (anchor < 0) return;
+            int goal = Node(to), head = 0, tail = 1, best = anchor;
+            float bestDistance = (TrailPoint(anchor)-to).sqrMagnitude;
+            queue[0]=anchor; parentNode[anchor]=-1; visited[anchor]=++searchId;
+            while (head < tail)
+            {
+                int cur=queue[head++], x=cur%trailWidth, y=cur/trailWidth;
+                if (cur==goal || (TrailPoint(cur)-to).sqrMagnitude<9*9) { best=cur; break; }
+                foreach (var step in TrailSteps)
+                {
+                    int nx=x+step.x, ny=y+step.y;
+                    if (!OpenNode(nx,ny) || (step.x!=0 && step.y!=0 && (!OpenNode(nx,y)||!OpenNode(x,ny)))) continue;
+                    int n=nx+ny*trailWidth;
+                    if (visited[n]==searchId) continue;
+                    visited[n]=searchId;
+                    Vector2 p=TrailPoint(n);
+                    if (AltarBlocks(p) || CraftBridgeGap(p)) continue;
+                    queue[tail++]=n; parentNode[n]=cur;
+                    float d=(p-to).sqrMagnitude;
+                    if (d<bestDistance) { bestDistance=d; best=n; }
+                }
+            }
+            for (int n=best;n>=0;n=parentNode[n]) hunterPath.Add(TrailPoint(n));
+            hunterPath.Reverse();
+        }
+    }
+}

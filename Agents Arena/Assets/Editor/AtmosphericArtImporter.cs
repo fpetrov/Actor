@@ -63,15 +63,18 @@ namespace Actor.Editor
             var replacements=new List<KeyValuePair<AnimationClip,AnimationClip>>();
             foreach(string direction in Directions)
             {
-                Sprite[] sprites=AssetDatabase.LoadAllAssetsAtPath(Art+"surveyor-"+direction.ToLowerInvariant()+".png").OfType<Sprite>().OrderBy(s=>s.name,StringComparer.Ordinal).ToArray();
-                if(sprites.Length!=8)throw new InvalidOperationException("Expected eight surveyor poses for "+direction);
                 foreach(bool walk in new[]{false,true})
                 {
+                    string sheet = Art + (walk ? "surveyor-" : "surveyor-idle-") + direction.ToLowerInvariant() + ".png";
+                    var sprites = AssetDatabase.LoadAllAssetsAtPath(sheet).OfType<Sprite>().OrderBy(s => s.name, StringComparer.Ordinal).ToArray();
+                    if (sprites.Length != 8) throw new InvalidOperationException("Expected eight poses in " + sheet);
                     string name=(walk?"Walk_":"Idle_")+direction,path="Assets/Art/Atmospheric/Animation/"+name+".anim";
                     var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-                    if(clip==null){clip=new AnimationClip{name=name};AssetDatabase.CreateAsset(clip,path);}clip.frameRate=10;
-                    var keys=walk?sprites.Select((sprite,i)=>new ObjectReferenceKeyframe{time=i*.1f,value=sprite}).ToList():new List<ObjectReferenceKeyframe>{new(){time=0,value=sprites[0]}};
-                    keys.Add(new ObjectReferenceKeyframe{time=walk?.8f:1,value=sprites[0]});
+                    if(clip==null){clip=new AnimationClip{name=name};AssetDatabase.CreateAsset(clip,path);}
+                    clip.frameRate = walk ? 10 : 30;
+                    float[] times = walk ? new[]{0f,.1f,.2f,.3f,.4f,.5f,.6f,.7f} : new[]{0f,.6f,1.2f,1.8f,2.4f,3.0f,92f/30,95f/30};
+                    var keys=sprites.Select((sprite,i)=>new ObjectReferenceKeyframe{time=times[i],value=sprite}).ToList();
+                    keys.Add(new ObjectReferenceKeyframe{time=walk?.8f:98f/30,value=sprites[0]});
                     AnimationUtility.SetObjectReferenceCurve(clip,new EditorCurveBinding{path="",type=typeof(SpriteRenderer),propertyName="m_Sprite"},keys.ToArray());
                     var settings=AnimationUtility.GetAnimationClipSettings(clip);settings.loopTime=true;AnimationUtility.SetAnimationClipSettings(clip,settings);EditorUtility.SetDirty(clip);
                     var old=original.animationClips.FirstOrDefault(x=>x.name==name);if(old==null)throw new InvalidOperationException("Missing original animation "+name);
@@ -81,7 +84,7 @@ namespace Actor.Editor
             controller.ApplyOverrides(replacements);catalog.characterController=controller;
             EditorUtility.SetDirty(material);EditorUtility.SetDirty(controller);EditorUtility.SetDirty(catalog);AssetDatabase.SaveAssets();
             ApplyPrefabCosmetics(catalog);
-            Debug.Log("ACTOR Atmospheric art: 6 directions / 48 frames, 3 fold poses, 6 cosmetic marks, 11 original cues; original controller/prefab untouched.");
+            Debug.Log("ACTOR Atmospheric art prepared with six walk cycles, six idle cycles, three fold poses and eleven cues.");
         }
         private static void ApplyPrefabCosmetics(AtmosphericArtCatalog catalog)
         {

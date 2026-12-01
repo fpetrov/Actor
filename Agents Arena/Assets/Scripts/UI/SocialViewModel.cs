@@ -18,12 +18,15 @@ namespace Actor.UI
             Meeting = Phase is SocialPhase.Discussion or SocialPhase.Voting or SocialPhase.VoteResolution;
             Terminal = Phase == SocialPhase.GameOver;
             Heading = Phase switch { SocialPhase.WaitingForPlayers => "Boarding the station", SocialPhase.Exploration => "Explore the station", SocialPhase.Discussion => "What did you observe?", SocialPhase.Voting => "Choose your ballot", SocialPhase.VoteResolution => "Ballot result", SocialPhase.GameOver => "Expedition complete", _ => "Preparing the expedition" };
-            Assignment = !Human ? "ACTOR Runtime · " + own.Life : own.Assigned ? own.Alignment + " / " + own.Duty + " · " + own.Life : "Your assignment is private · waiting";
+            Assignment = !Human ? "ACTOR Runtime · " + own.Life : own.Assigned ? AssignmentLabel(own.Alignment,own.Duty) : "Awaiting assignment";
             Progress = "Crew work  " + state.CrewTasksCompleted + " / " + state.TaskThreshold;
             long end = state.PhaseEndsAtUnixMs > 0 ? state.PhaseEndsAtUnixMs : state.EndsAtUnixMs;
-            Countdown = end > 0 ? Seconds(end, now) + "s remaining" : "4–6 players · everyone confirms readiness";
+            long remaining = Seconds(end, now);
+            Countdown = end > 0 ? $"{remaining / 60}:{remaining % 60:00} left" : "Waiting for crew";
             Cooldown = own.Alignment == SocialAlignment.Impostor && Human ? "Eliminate · " + (own.KillReadyAtUnixMs <= now ? "ready" : Seconds(own.KillReadyAtUnixMs, now) + "s") : "Stay observant. Messages are claims.";
         }
+        public static string AssignmentLabel(SocialAlignment alignment, CrewRole duty) =>
+            duty is CrewRole.Engineer or CrewRole.Sheriff ? alignment + " · " + duty : alignment.ToString();
         public static long Seconds(long end, long now) => Math.Max(0, (end - now + 999) / 1000);
     }
 }

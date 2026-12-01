@@ -1,0 +1,663 @@
+{
+  "origin": "top-left, positive y down",
+  "bearing": "camera yaw, 0 faces world +Z",
+  "cellOrder": "left-to-right, top row first",
+  "objects": {
+    "Wayfarers-Inn": {
+      "image": "Wayfarers-Inn.png",
+      "pixelsPerUnit": 35.348,
+      "pivotInEachCell": [
+        94,
+        140
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            188,
+            204
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            188,
+            0,
+            188,
+            204
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            376,
+            0,
+            188,
+            204
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            564,
+            0,
+            188,
+            204
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            204,
+            188,
+            204
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            188,
+            204,
+            188,
+            204
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            376,
+            204,
+            188,
+            204
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            564,
+            204,
+            188,
+            204
+          ]
+        }
+      ]
+    },
+    "Dyers-House": {
+      "image": "Dyers-House.png",
+      "pixelsPerUnit": 39.3852,
+      "pivotInEachCell": [
+        93,
+        132
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            186,
+            194
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            186,
+            0,
+            186,
+            194
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            372,
+            0,
+            186,
+            194
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            558,
+            0,
+            186,
+            194
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            194,
+            186,
+            194
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            186,
+            194,
+            186,
+            194
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            372,
+            194,
+            186,
+            194
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            558,
+            194,
+            186,
+            194
+          ]
+        }
+      ]
+    },
+    "Woodcutters-Shed": {
+      "image": "Woodcutters-Shed.png",
+      "pixelsPerUnit": 60.9949,
+      "pivotInEachCell": [
+        106,
+        157
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            212,
+            220
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            212,
+            0,
+            212,
+            220
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            424,
+            0,
+            212,
+            220
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            636,
+            0,
+            212,
+            220
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            220,
+            212,
+            220
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            212,
+            220,
+            212,
+            220
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            424,
+            220,
+            212,
+            220
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            636,
+            220,
+            212,
+            220
+          ]
+        }
+      ]
+    },
+    "Market-Cart": {
+      "image": "Market-Cart.png",
+      "pixelsPerUnit": 63.3527,
+      "pivotInEachCell": [
+        112,
+        88
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            224,
+            156
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            224,
+            0,
+            224,
+            156
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            448,
+            0,
+            224,
+            156
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            672,
+            0,
+            224,
+            156
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            156,
+            224,
+            156
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            224,
+            156,
+            224,
+            156
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            448,
+            156,
+            224,
+            156
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            672,
+            156,
+            224,
+            156
+          ]
+        }
+      ]
+    },
+    "Ford-Well": {
+      "image": "Ford-Well.png",
+      "pixelsPerUnit": 93.4106,
+      "pivotInEachCell": [
+        79,
+        173
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            158,
+            214
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            158,
+            0,
+            158,
+            214
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            316,
+            0,
+            158,
+            214
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            474,
+            0,
+            158,
+            214
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            214,
+            158,
+            214
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            158,
+            214,
+            158,
+            214
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            316,
+            214,
+            158,
+            214
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            474,
+            214,
+            158,
+            214
+          ]
+        }
+      ]
+    },
+    "Inn-yard-fence": {
+      "image": "Inn-yard-fence.png",
+      "pixelsPerUnit": 61.4991,
+      "pivotInEachCell": [
+        222,
+        190
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            444,
+            343
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            444,
+            0,
+            444,
+            343
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            888,
+            0,
+            444,
+            343
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            1332,
+            0,
+            444,
+            343
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            343,
+            444,
+            343
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            444,
+            343,
+            444,
+            343
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            888,
+            343,
+            444,
+            343
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            1332,
+            343,
+            444,
+            343
+          ]
+        }
+      ]
+    },
+    "Coppice-fence": {
+      "image": "Coppice-fence.png",
+      "pixelsPerUnit": 62.7613,
+      "pivotInEachCell": [
+        220,
+        187
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            440,
+            340
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            440,
+            0,
+            440,
+            340
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            880,
+            0,
+            440,
+            340
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            1320,
+            0,
+            440,
+            340
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            340,
+            440,
+            340
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            440,
+            340,
+            440,
+            340
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            880,
+            340,
+            440,
+            340
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            1320,
+            340,
+            440,
+            340
+          ]
+        }
+      ]
+    },
+    "Reeve's-bridge": {
+      "image": "Reeves-bridge.png",
+      "pixelsPerUnit": 35.0352,
+      "pivotInEachCell": [
+        118,
+        99
+      ],
+      "frames": [
+        {
+          "bearing": 0,
+          "rect": [
+            0,
+            0,
+            236,
+            206
+          ]
+        },
+        {
+          "bearing": 45,
+          "rect": [
+            236,
+            0,
+            236,
+            206
+          ]
+        },
+        {
+          "bearing": 90,
+          "rect": [
+            472,
+            0,
+            236,
+            206
+          ]
+        },
+        {
+          "bearing": 135,
+          "rect": [
+            708,
+            0,
+            236,
+            206
+          ]
+        },
+        {
+          "bearing": 180,
+          "rect": [
+            0,
+            206,
+            236,
+            206
+          ]
+        },
+        {
+          "bearing": 225,
+          "rect": [
+            236,
+            206,
+            236,
+            206
+          ]
+        },
+        {
+          "bearing": 270,
+          "rect": [
+            472,
+            206,
+            236,
+            206
+          ]
+        },
+        {
+          "bearing": 315,
+          "rect": [
+            708,
+            206,
+            236,
+            206
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -46,7 +46,7 @@ public sealed class StationAtmosphereTests
         float width=StationAtmosphereRules.FeatherWorldWidth(12,3.4f,720);
         Assert.InRange(width,.1133f,.1134f);
         Assert.Equal(width/2,StationAtmosphereRules.FeatherWorldWidth(12,3.4f,1440));
-        Assert.Equal(StationAtmosphereRules.FeatherWorldWidth(16,3.4f,720),
+        Assert.Equal(StationAtmosphereRules.FeatherWorldWidth(StationAtmosphereRules.MaximumFeatherPixels,3.4f,720),
             StationAtmosphereRules.FeatherWorldWidth(1000,3.4f,720));
         Assert.Equal(0,StationAtmosphereRules.FeatherWorldWidth(float.NaN,3.4f,720));
         Assert.Equal(0,StationAtmosphereRules.FeatherWorldWidth(12,float.PositiveInfinity,720));
