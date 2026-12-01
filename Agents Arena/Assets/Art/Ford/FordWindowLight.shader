@@ -227,7 +227,15 @@ Shader "Actor/Ford/Window Light"
                 bool turning=insideTurn();
                 TurnPixel pixelTurn=(TurnPixel)0;
                 half4 ink;
-                if (turning) { pixelTurn=turnPixel(i.uv,int2(0,0),0); ink=turnInk(pixelTurn); }
+                if (turning)
+                {
+                    int coverage=turnCoverage(i.uv);
+                    int part=1<<max(0,int(_FordTurnSize.w));
+                    if ((coverage & part)==0) discard;
+                    if (_FordInkPass==2 && i.color.a==1 && (coverage & (part<<3))==0) discard;
+                    pixelTurn=turnPixel(i.uv,int2(0,0),0);
+                    ink=turnInk(pixelTurn);
+                }
                 else ink=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv);
                 // The bridge artwork includes the railings. Only their independently
                 // depth-tested passes may paint these pixels above the walkable deck.

@@ -286,7 +286,7 @@ class TurnInk:
         self.size=(v['height']+32,v['width']+32)
         self.rows,self.cols=tuple((n+7)//8 for n in self.size)
         self.phases=v['phases']
-        packed=np.asarray(Image.open(folder/(name+'-TurnIndex.png')))[::-1].reshape(-1,3)
+        packed=np.asarray(Image.open(folder/(name+'-TurnIndex.png')).convert('RGB'))[::-1].reshape(-1,3)
         self.index=packed@np.array([1,256,65536])
         self.ink=np.asarray(Image.open(folder/(name+'-TurnInk.png')))[::-1,:,3]
 

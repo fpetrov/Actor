@@ -9,6 +9,7 @@ namespace Actor.Presentation
         private struct ViewPiece
         {
             public SpriteRenderer ink;
+            public Transform transform;
             public Vector2 root, attachment;
             public float bias;
         }
@@ -47,23 +48,25 @@ namespace Actor.Presentation
                 props.SetVector("_FordPaintOrigin", new Vector4(at.x/map.pixelsPerUnit,-at.y/map.pixelsPerUnit,1,0));
                 ink.SetPropertyBlock(props);
             }
-            var piece = new ViewPiece { ink = ink, root = root, attachment = at - root, bias = order - root.y };
+            var piece = new ViewPiece { ink = ink, transform = ink.transform, root = root, attachment = at - root, bias = order - root.y };
             standingScenery.Add(piece);
             PoseScenery(piece);
         }
 
         private void PoseScenery(ViewPiece p)
         {
-            p.ink.transform.SetLocalPositionAndRotation(World(p.root + FromScreen(p.attachment)) + DepthOffset(ViewDepth(p.root,p.bias)), upright);
-            p.ink.sortingOrder = ViewDepth(p.root, p.bias);
+            int order = ViewDepth(p.root, p.bias);
+            p.transform.SetLocalPositionAndRotation(World(p.root + FromScreen(p.attachment)) + DepthOffset(order), upright);
+            p.ink.sortingOrder = order;
         }
 
         private static Vector3 DepthOffset(int order) => Vector3.back * ((order-3200)*.001f);
 
         private void PoseFigure(SpriteRenderer ink, Vector2 groundPoint, float lift = 0, int bias = 0)
         {
-            ink.transform.SetLocalPositionAndRotation(World(groundPoint + FromScreen(Vector2.down * lift)) + DepthOffset(ViewDepth(groundPoint,bias)), upright);
-            ink.sortingOrder = ViewDepth(groundPoint, bias);
+            int order = ViewDepth(groundPoint, bias);
+            ink.transform.SetLocalPositionAndRotation(World(groundPoint + FromScreen(Vector2.down * lift)) + DepthOffset(order), upright);
+            ink.sortingOrder = order;
         }
 
         private void UpdateView(float dt, Keyboard keys)

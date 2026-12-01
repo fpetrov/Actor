@@ -9,32 +9,57 @@ struct TurnPixel
     int flags;
 };
 
+float4 turnEntry(int2 texel,int page)
+{
+    if (any(texel<0) || any(texel>=int2(_FordTurnSize.xy+2*_FordTurnSize.z)))
+        return float4(0,0,0,56.0/255.0); // transparent tile, including both rails
+    int2 grid=int2(_FordTurnLayout.zw);
+    int idx=(page*grid.y+texel.y/8)*grid.x+texel.x/8;
+    return LOAD_TEXTURE2D(_FordTurnIndex,int2(idx&1023,idx>>10));
+}
+
 int2 turnAddress(int2 texel,int page)
 {
-    int2 grid=int2(_FordTurnLayout.zw);
-    int tile=0;
-    if (all(texel>=0) && all(texel<int2(_FordTurnSize.xy+2*_FordTurnSize.z)))
-    {
-        int idx=(page*grid.y+texel.y/8)*grid.x+texel.x/8;
-        int3 bytes=int3(round(LOAD_TEXTURE2D(_FordTurnIndex,int2(idx&1023,idx>>10)).rgb*255));
-        tile=bytes.x+(bytes.y<<8)+(bytes.z<<16);
-    }
+    int3 bytes=int3(round(turnEntry(texel,page).rgb*255));
+    int tile=bytes.x+(bytes.y<<8)+(bytes.z<<16);
     return int2((tile&127)*8+(texel.x&7),(tile>>7)*8+(texel.y&7));
+}
+
+int2 turnPages(int phase)
+{
+    int direction=_FordFootSign<0 ? -1 : 1;
+    int tick=int(_FordTurnPose.x);
+    return phase*128+(direction*int2(tick,tick+1)&127);
+}
+
+// Each flag conservatively covers both inverse warps, filtering, and (for
+// facades) leaf sway. It only skips paint the original pass would discard.
+int turnCoverage(float2 uv)
+{
+    float2 cell=float2(uv.x,1-uv.y)*_MainTex_TexelSize.zw/_FordTurnSize.xy;
+    int2 texel=int2(floor(frac(cell)*(_FordTurnSize.xy+2*_FordTurnSize.z)));
+    int2 pages=turnPages(int(floor(cell.y))/2);
+    int a=int(round(turnEntry(texel,pages.x).a*255));
+    int b=int(round(turnEntry(texel,pages.y).a*255));
+    return a|b;
 }
 
 float2 sourceTexel(float2 target,int page,float2 change)
 {
+    if (all(change==0)) return target;
     float2 guess=target;
     // Opaque surfaces and their narrow transparent apron both carry registration.
     // The second sample corrects the first estimate on a sloping roof or wheel.
     [unroll] for (int i=0;i<2;i++)
     {
-        float4 site=LOAD_TEXTURE2D(_FordTurnSite,turnAddress(int2(floor(guess)),page));
+        int2 texel=int2(floor(guess));
+        float4 site=LOAD_TEXTURE2D(_FordTurnSite,turnAddress(texel,page));
         if (site.a<=0 && site.b<.49) break;
         float2 ground=round(site.rg*255)-128;
         float2 displacement=float2(change.x*ground.x-change.y*ground.y,
                                    change.y*ground.x+change.x*ground.y);
         guess=target-displacement;
+        if (all(int2(floor(guess))==texel)) break;
     }
     return guess;
 }
@@ -91,13 +116,16 @@ TurnPixel turnPixel(float2 uv,int2 offset,int phaseOffset)
     float2 target=frac(cell)*padded+offset;
     float2 filterWidth=max(.0001,min(1,fwidth(native)*padded/_FordTurnSize.xy)*_FordTurnPose.w);
     int direction=_FordFootSign<0 ? -1 : 1;
-    int baseTick=int(_FordTurnPose.x);
     float t=_FordTurnPose.y;
-    int pageA=phase*128+((direction*baseTick)&127);
-    int pageB=phase*128+((direction*(baseTick+1))&127);
+    int2 pages=turnPages(phase);
     float2 orientation=float2(1,direction);
-    TurnPixel a=sampleTurnCel(target,pageA,_FordTurnDelta.xy*orientation,filterWidth);
-    TurnPixel b=sampleTurnCel(target,pageB,_FordTurnDelta.zw*orientation,filterWidth);
+    TurnPixel a=sampleTurnCel(target,pages.x,_FordTurnDelta.xy*orientation,filterWidth);
+    if (t==0)
+    {
+        a.ink.rgb/=max(.0001,a.ink.a);
+        return a;
+    }
+    TurnPixel b=sampleTurnCel(target,pages.y,_FordTurnDelta.zw*orientation,filterWidth);
     TurnPixel result=a;
     float contributionA=(1-t)*a.ink.a, contributionB=t*b.ink.a;
     if(contributionB>contributionA) {result.site=b.site;result.flags=b.flags;}

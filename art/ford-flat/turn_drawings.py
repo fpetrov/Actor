@@ -3,6 +3,8 @@
 A page is a pair of matching 8x8 ink/registration tiles. Identical tiles share
 storage across angles and animation phases. Unity samples these lossless pages
 directly, without decompressing or uploading textures when the camera turns.
+The index RGB identifies the tile. Its alpha holds conservative coverage flags
+for the painted layer and the bridge rails during a continuous turn.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -15,6 +17,7 @@ from scipy.ndimage import distance_transform_edt
 
 from draw_buildings import OUT, original, PROFILES, timber, lightfoot, special_buildings, emissions
 from export_drawings import texture_meta
+from turn_coverage import encode
 
 STEPS, TILE, PAD = 128, 8, 16
 BANK_COLS, INDEX_WIDTH = 128, 1024
@@ -138,11 +141,7 @@ def bake(job):
     bank=bank.reshape(bank_rows,BANK_COLS,8,8,8).transpose(0,2,1,3,4).reshape(bank_rows*8,BANK_COLS*8,8)
     save_texture(folder/(p['name']+'-TurnInk.png'),bank[:,:,:4],False)
     save_texture(folder/(p['name']+'-TurnSite.png'),bank[:,:,4:],True)
-    ids = table.ravel()
-    words = np.zeros(((ids.size+INDEX_WIDTH-1)//INDEX_WIDTH*INDEX_WIDTH,3),'u1')
-    for channel in range(3):
-        words[:ids.size,channel]=ids>>(8*channel)
-    save_texture(folder/(p['name']+'-TurnIndex.png'),words.reshape(-1,INDEX_WIDTH,3),True)
+    save_texture(folder/(p['name']+'-TurnIndex.png'),encode(p,table,bank,INDEX_WIDTH),True)
     print(f"{p['name']}: {p['phases']*120} turn drawings, {len(tiles)} unique tiles",flush=True)
 
 
