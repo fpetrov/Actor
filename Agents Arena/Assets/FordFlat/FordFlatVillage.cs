@@ -62,6 +62,18 @@ namespace Actor.Presentation
         public float CameraAngle { get; private set; }
         public int DrawingCount => plates.Count;
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private int previousFrameRate;
+
+        private void OnEnable()
+        {
+            previousFrameRate = Application.targetFrameRate;
+            Application.targetFrameRate = 60;
+        }
+
+        private void OnDisable() => Application.targetFrameRate = previousFrameRate;
+#endif
+
         public bool TryGetFrame(string asset, int bearing, out Sprite sprite)
         {
             sprite = null;
@@ -144,14 +156,15 @@ namespace Actor.Presentation
         private Sprite[] Slice(Plate p, Texture2D atlas, string title)
         {
             if (!atlas) throw new InvalidOperationException("Missing eight-bearing atlas for " + title);
-            int expectedWidth = 4*p.width, expectedHeight = 2*p.height*p.phases;
-            if (p.phases < 1 || atlas.width != expectedWidth || atlas.height != expectedHeight)
-                throw new InvalidOperationException($"{title}: atlas is {atlas.width}×{atlas.height}, drawing manifest requires {expectedWidth}×{expectedHeight}.");
+            int columns = atlas.width == 8 * p.width ? 8 : 4;
+            int rowsPerPhase = 8 / columns;
+            if (p.phases < 1 || atlas.width != columns * p.width || atlas.height != rowsPerPhase * p.height * p.phases)
+                throw new InvalidOperationException($"{title}: atlas {atlas.width}×{atlas.height} cannot hold {p.phases} sets of eight {p.width}×{p.height} cels.");
             var sprites = new Sprite[8*p.phases];
             Vector2 pivot = new(p.pivotX/p.width, 1 - p.pivotY/p.height);
             for (int i = 0; i < sprites.Length; i++)
             {
-                Rect bounds = new(i%4*p.width, atlas.height-(i/4+1)*p.height, p.width, p.height);
+                Rect bounds = new(i%columns*p.width, atlas.height-(i/columns+1)*p.height, p.width, p.height);
                 var sprite = Sprite.Create(atlas, bounds, pivot, ppu, 0, SpriteMeshType.FullRect);
                 sprite.name = title + " " + (i%8*45) + "° · " + i/8;
                 sprites[i] = sprite;
@@ -336,6 +349,7 @@ namespace Actor.Presentation
             material.SetTexture("_FordTurnIndex", p.turnIndex);
             int railId = rail ? (texture == p.northRail[0].texture ? 1 : 2) : deck ? -1 : 0;
             material.SetVector("_FordTurnSize", new Vector4(p.width,p.height,pad,railId));
+            material.SetVector("_FordAtlasPhases", new Vector4(texture.width / (8f * p.width), p.phases, 0, 0));
             material.SetVector("_FordTurnLayout", new Vector4((p.width*.5f-p.pivotX)/ppu,
                 (p.pivotY-p.height*.5f)/ppu, Mathf.CeilToInt((p.width+2*pad)/8f), Mathf.CeilToInt((p.height+2*pad)/8f)));
             // Select the drawn glass in the currently displayed image, including gable windows.

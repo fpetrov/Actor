@@ -45,7 +45,7 @@ namespace Actor.Presentation
         private void UpdateWaitingMenu(FordNetSession s)
         {
             float scale=HudScale;
-            HandleOnlineMenu(s,Screen.width/scale,Screen.height/scale,Keyboard.current,Mouse.current);
+            HandleOnlineMenu(s,HudSurface.width/scale,HudSurface.height/scale,Keyboard.current,Mouse.current);
             ForgetHudPress();
         }
         private int NetLocalPeer => net ? net.LocalPeer : 0;

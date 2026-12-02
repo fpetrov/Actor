@@ -262,6 +262,9 @@ namespace Actor.Presentation
 
         private Vector2 ReadNetworkDirection()
         {
+#if UNITY_ANDROID || UNITY_EDITOR
+            if(mobileTouch!=null && mobileTouch.Stick!=Vector2.zero) return FromScreen(mobileTouch.Stick);
+#endif
             var key=Keyboard.current;
             if(key==null) return Vector2.zero;
             int x=(key.dKey.isPressed || key.rightArrowKey.isPressed ? 1 : 0)-(key.aKey.isPressed || key.leftArrowKey.isPressed ? 1 : 0);

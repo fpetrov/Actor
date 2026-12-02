@@ -8,19 +8,21 @@ namespace Actor.Presentation
         private Texture2D workInstruments, workbenches;
         
         private const int BoardWidth=466, BoardHeight=198;
-        private static readonly Rect WorkHelpButton=new(386,11,32,25), WorkCloseButton=new(430,11,26,25);
+        private static Rect WorkHelpButton => MobileTouchActive ? new Rect(380,5,36,36) : new Rect(386,11,32,25);
+        private static Rect WorkCloseButton => MobileTouchActive ? new Rect(424,5,36,36) : new Rect(430,11,26,25);
+        private static float WorkAreaHeight(float height) => MobileTouchActive ? height-52 : height;
         private static readonly Color32 WorkPlank = new(109,77,62,255), WorkHoney = new(183,132,80,255),
             WorkBronze = new(143,106,74,255), WorkRiver = new(96,131,132,255), WorkCarve = new(65,49,52,255);
         private static readonly int[] ToolCells = { 0,1,2,5,6,7 };
 
         private float WorkPanelScale(float width,float height) =>
-            Mathf.Min(1,Mathf.Min((width-12)/BoardWidth,(height-12)/(BoardHeight+(work.workHelp ? 35 : 0))));
+            Mathf.Min(1,Mathf.Min((width-12)/BoardWidth,(WorkAreaHeight(height)-12)/(BoardHeight+(work.workHelp && !MobileTouchActive ? 35 : 0))));
 
         private int WorkPanelButton()
         {
-            float width=Screen.width/HudScale, height=Screen.height/HudScale, scale=WorkPanelScale(width,height);
-            var p=Mouse.current.position.ReadValue()/HudScale; p.y=height-p.y;
-            p=(p-new Vector2(Mathf.Round((width-BoardWidth*scale)/2),Mathf.Round((height-(BoardHeight+(work.workHelp?35:0))*scale)/2)))/scale;
+            float width=HudSurface.width/HudScale, height=HudSurface.height/HudScale, scale=WorkPanelScale(width,height);
+            var p=HudPoint(Mouse.current.position.ReadValue(),HudScale);
+            p=(p-new Vector2(Mathf.Round((width-BoardWidth*scale)/2),Mathf.Round((WorkAreaHeight(height)-(BoardHeight+(work.workHelp && !MobileTouchActive?35:0))*scale)/2)))/scale;
             return WorkCloseButton.Contains(p) ? 2 : WorkHelpButton.Contains(p) ? 1 : 0;
         }
 
@@ -34,16 +36,20 @@ namespace Actor.Presentation
         {
             if (work.bench == null) return;
             if (!workInstruments) { workInstruments=WorkshopTexture("Workshop"); workbenches=WorkshopTexture("Workbenches"); }
-            int h=BoardHeight+(work.workHelp ? 35 : 0);
+            int h=BoardHeight+(work.workHelp && !MobileTouchActive ? 35 : 0);
             var oldMatrix=GUI.matrix;
             float scale=WorkPanelScale(width,height);
             GUI.matrix=oldMatrix * Matrix4x4.TRS(new Vector3(Mathf.Round((width-BoardWidth*scale)/2),
-                Mathf.Round((height-h*scale)/2),0),Quaternion.identity,new Vector3(scale,scale,1));
+                Mathf.Round((WorkAreaHeight(height)-h*scale)/2),0),Quaternion.identity,new Vector3(scale,scale,1));
             HudPanel(new Rect(0,0,BoardWidth,h));
             WorkInk(ToolCells[work.bench.trade],12,6,1,Color.white);
             HudText(49,16,WorkTitles[work.bench.trade],HudPaper);
             DrawYield();
-            WorkKey(WorkHelpButton.x,14,"?"); WorkKey(WorkCloseButton.x,14,"Esc");
+            if (MobileTouchActive)
+            {
+                LobbyButton(WorkHelpButton,"?"); LobbyButton(WorkCloseButton,"×");
+            }
+            else { WorkKey(WorkHelpButton.x,14,"?"); WorkKey(WorkCloseButton.x,14,"Esc"); }
             GUI.BeginGroup(new Rect(13,43,440,112));
             GUI.DrawTextureWithTexCoords(new Rect(0,0,440,112),workbenches,new Rect(0,(5-work.bench.trade)/6f,1,1/6f),true);
             switch (work.bench.trade)
@@ -62,8 +68,10 @@ namespace Actor.Presentation
                 HudText(440-hw,94,work.workHint,HudGold,12);
             }
             GUI.EndGroup();
-            DrawWorkKeys();
-            if (work.workHelp)
+            if (MobileTouchActive)
+                HudText(17,167,work.workHelp ? WorkBenefit() : Instructions[work.bench.trade],HudPaper);
+            else DrawWorkKeys();
+            if (work.workHelp && !MobileTouchActive)
             {
                 HudFill(new Rect(14,190,BoardWidth-28,1),WorkPlank);
                 HudText(16,194,Instructions[work.bench.trade],HudPaper);
@@ -256,7 +264,7 @@ namespace Actor.Presentation
                 int x=29+i*91;
                 HudFill(new Rect(x+33,0,2,10),WorkBronze);
                 WorkInk(6,x,lit ? 10 : 6,2,lit ? new Color(1,.99f,.82f) : new Color(.76f,.73f,.72f));
-                WorkKey(x+21,81,i==0 ? "A" : i==1 ? "S" : "D");
+                WorkKey(x+21,81,MobileTouchActive ? (i+1).ToString() : i==0 ? "A" : i==1 ? "S" : "D");
                 if (lit) { HudFill(new Rect(x+5,38,3,13),HudGold); HudFill(new Rect(x+57,38,3,13),HudGold); }
             }
             WorkInk(12,306,0,3,Color.white);

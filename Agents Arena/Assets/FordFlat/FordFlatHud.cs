@@ -29,13 +29,16 @@ namespace Actor.Presentation
         private static readonly Dictionary<char, int> glyphs = new();
         private bool hudHelp, hudDragged;
         private int hudPointerSlot = -1, hudClosedOn = -1, guideLeaf;
+        private float pocketPressedAt;
+        private bool InspectingPocket => MobileTouchActive && hudPointerSlot>=0 && !hudDragged &&
+            Time.unscaledTime-pocketPressedAt>=.34f;
         private string tipName, tipDescription;
         private readonly struct HearthAction
         {
             public readonly string key, art, title;
             public HearthAction(string key,string art,string title) { this.key=key; this.art=art; this.title=title; }
         }
-        private readonly HearthAction[] hearthActions = new HearthAction[8];
+        private readonly HearthAction[] hearthActions = new HearthAction[12];
         [Serializable] private sealed class Fitting { public string name; public int x,y,w,h; }
         [Serializable] private sealed class FittingSheet { public Fitting[] cuts; }
         private static readonly Dictionary<string,Fitting> fittings = new();
@@ -49,7 +52,25 @@ namespace Actor.Presentation
 
         // The letterforms and world props both use their original integer grid. Very small
         // editor previews may use a reduced canvas; standalone's minimum window fits at 1x.
-        private static float HudScale => Mathf.Clamp(Mathf.Floor(Mathf.Min(Screen.width / 620f, Screen.height / 360f)), 1, 4);
+        private static Rect HudSurface
+        {
+            get
+            {
+                var bounds=new Rect(0,0,Screen.width,Screen.height);
+                if (!MobileTouchActive) return bounds;
+                var safe=Screen.safeArea;
+                return safe.width>0 && safe.height>0 ? safe : bounds;
+            }
+        }
+        // Screen and the Input System use the lower-left origin. The painted HUD starts at the top.
+        private static Vector2 HudPoint(Vector2 screen,float scale) => HudPointOn(HudSurface,screen,scale);
+        private static Vector2 HudPointOn(Rect safe,Vector2 screen,float scale) =>
+            new Vector2(screen.x-safe.xMin,safe.yMax-screen.y)/scale;
+        private static float PhoneHudScale(Rect safe) =>
+            Mathf.Max(.1f,Mathf.Min(5f,Mathf.Min(safe.width/560f,safe.height/310f)));
+        private static float HudScale => MobileTouchActive
+            ? PhoneHudScale(HudSurface)
+            : Mathf.Clamp(Mathf.Floor(Mathf.Min(Screen.width / 620f, Screen.height / 360f)), 1, 4);
         private static Rect BeltBounds(float w, float h) => new(Mathf.Floor((w - BeltWidth) * .5f), h - 57, BeltWidth, PocketWidth);
         private static Rect PocketBounds(Rect belt, int slot) => new(belt.x + slot * PocketPitch, belt.y, PocketWidth, PocketWidth);
         private static Rect HelpTab(float w) => new(w - 41, 7, 32, 42);
@@ -67,7 +88,15 @@ namespace Actor.Presentation
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused) { ForgetHudPress(); CloseCouncilDraft(); }
+            if (!focused)
+            {
+#if UNITY_ANDROID || UNITY_EDITOR
+                mobileTouch?.Clear();
+#endif
+                ForgetHudPress();
+                // Android reports lost focus while showing our native input sheet.
+                if (phoneKeyboard==null) CloseCouncilDraft();
+            }
         }
 
         private void UpdateFlatHudInput()
@@ -84,12 +113,11 @@ namespace Actor.Presentation
             runeImprint = Mathf.MoveTowards(runeImprint, charged, Time.unscaledDeltaTime * 4.5f);
             var key = Keyboard.current;
             var mouse = Mouse.current;
-            float scale = HudScale, w = Screen.width / scale, h = Screen.height / scale;
+            float scale = HudScale, w = HudSurface.width / scale, h = HudSurface.height / scale;
             if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { ForgetHudPress(); return; }
             if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { hudHelp=false; ForgetHudPress(); return; }
             if (CraftOpen) { hudHelp = false; ForgetHudPress(); return; }
-            var pointer = mouse == null ? new Vector2(-1000, -1000) : mouse.position.ReadValue() / scale;
-            pointer.y = h - pointer.y;
+            var pointer = mouse == null ? new Vector2(-1000, -1000) : HudPoint(mouse.position.ReadValue(),scale);
             bool press = mouse?.leftButton.wasPressedThisFrame == true;
             bool helpClick = press && (hudHelp ? !HelpWindow(w,h).Contains(pointer) || HelpCloseRect(HelpWindow(w,h)).Contains(pointer) : HelpTab(w).Contains(pointer));
             if (key?.f1Key.wasPressedThisFrame == true || (hudHelp && key?.escapeKey.wasPressedThisFrame == true) || helpClick)
@@ -116,8 +144,8 @@ namespace Actor.Presentation
             }
             var belt = BeltBounds(w,h);
             int slot = PocketUnder(belt,pointer);
-            if (press && slot >= 0) { hudPointerSlot = slot; hudPress = pointer; hudDragged = false; }
-            if (hudPointerSlot >= 0 && (pointer - hudPress).sqrMagnitude >= 16)
+            if (press && slot >= 0) { hudPointerSlot = slot; hudPress = pointer; pocketPressedAt=Time.unscaledTime; hudDragged = false; }
+            if (hudPointerSlot >= 0 && (pointer - hudPress).sqrMagnitude >= (MobileTouchActive ? 49 : 16))
                 hudDragged = true;
             if (hudPointerSlot >= 0 && mouse?.leftButton.wasReleasedThisFrame == true)
             {
@@ -126,7 +154,7 @@ namespace Actor.Presentation
                     if (slot >= 0 && slot != hudPointerSlot) MoveItemSlot(hudPointerSlot,slot);
                     else if (!new Rect(belt.x-8,belt.y-5,belt.width+16,belt.height+10).Contains(pointer)) DropItemSlot(hudPointerSlot);
                 }
-                else if (slot == hudPointerSlot) SelectItemSlot(slot);
+                else if (slot == hudPointerSlot && !InspectingPocket) SelectItemSlot(slot);
                 ForgetHudPress();
             }
             else if (hudPointerSlot >= 0 && mouse?.leftButton.isPressed != true) ForgetHudPress();
@@ -236,20 +264,20 @@ namespace Actor.Presentation
         private void DrawFlatHud()
         {
             if (!Application.isPlaying || wildMap == null || Event.current.type != EventType.Repaint) return;
-            float scale = HudScale, w = Screen.width/scale, h = Screen.height/scale;
+            float scale = HudScale, w = HudSurface.width/scale, h = HudSurface.height/scale;
             var matrix = GUI.matrix; var tint = GUI.color;
-            GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1)); GUI.color=Color.white;
+            var safe=HudSurface;
+            GUI.matrix=Matrix4x4.TRS(new Vector3(safe.xMin,Screen.height-safe.yMax,0),Quaternion.identity,new Vector3(scale,scale,1)); GUI.color=Color.white;
             try
             {
                 var mouse = Mouse.current;
-                var pointer=mouse==null ? new Vector2(-1000,-1000) : mouse.position.ReadValue()/scale;
-                pointer.y=h-pointer.y;
+                var pointer=mouse==null ? new Vector2(-1000,-1000) : HudPoint(mouse.position.ReadValue(),scale);
                 tipName=tipDescription=null;
                 if (OnlineMenuOpen && FordNetSession.Active) { DrawOnlineMenu(w,h,FordNetSession.Active,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (WaitingForOnlineWorld(FordNetSession.Active))
                 {
                     var session=FordNetSession.Active;
-                    var tab=LobbyTab(); HudPanel(tab); HudText(tab.x+4,tab.y+2,"Сеть",HudPaper); KeyCap(tab.xMax-12,tab.y+4,"F4");
+                    DrawLobbyTab();
                     string status=session.IsClientReady ? "Ждём деревню…" : session.Status;
                     FloatingCaption(w/2,h-44,string.IsNullOrEmpty(status)?"Открываем ворота…":status,HudGold,w-24);
                     return;
@@ -258,12 +286,18 @@ namespace Actor.Presentation
                 if (CraftOpen) { DrawCraftGame(w,h); return; }
                 DrawWindRose(w,pointer);
                 DrawDuty(w,h,pointer);
-                if (FordNetSession.Active) { var tab=LobbyTab(); HudPanel(tab); HudText(tab.x+4,tab.y+2,"Сеть",HudPaper); KeyCap(tab.xMax-12,tab.y+4,"F4"); }
+                if (FordNetSession.Active) { DrawLobbyTab(); }
                 DrawBelt(w,h,pointer);
                 if (!WatchFinished) DrawVillageActions(w,h,pointer);
                 if (hudHelp) DrawHearthGuide(w,h); else DrawHoverNote(w,h,pointer);
             }
-            finally { GUI.matrix=matrix; GUI.color=tint; }
+            finally
+            {
+#if UNITY_ANDROID || UNITY_EDITOR
+                if (mobileTouch!=null) DrawMobileControls();
+#endif
+                GUI.matrix=matrix; GUI.color=tint;
+            }
         }
 
         // Map y grows south; camera yaw rotates this painted page in the same direction as its actors.
@@ -412,16 +446,22 @@ namespace Actor.Presentation
                     Bar(focusX+side*(PocketWidth-1),y+PocketWidth-6,1,5,highlight);
                 }
             }
+            if (InspectingPocket && ItemAt(hudPointerSlot)!=FordItem.None)
+            {
+                var item=ItemAt(hudPointerSlot);
+                FloatingCaption(belt.center.x,belt.y-23,ItemName(item)+" · "+ItemVerb(item),HudPaper,belt.width+88);
+            }
             if (carriesWolfMark) DrawSeal(belt,pointer);
             if (hudDragged && hudPointerSlot>=0 && ItemAt(hudPointerSlot)!=FordItem.None)
             {
-                HudIcon(pointer.x-10,pointer.y-10,ItemAt(hudPointerSlot));
+                float iconY=MobileTouchActive ? Mathf.Max(1,pointer.y-34) : pointer.y-10;
+                HudIcon(pointer.x-10,iconY,ItemAt(hudPointerSlot));
                 if (hover<0) Hover("Положить на землю",null);
             }
             else if (hover>=0)
                 Hover(ItemAt(hover)==FordItem.None ? "Пустой карман" : ItemName(ItemAt(hover)),
                     ItemAt(hover)==FordItem.None ? null : ItemVerb(ItemAt(hover))+" · "+(ActiveSlot==hover ? "Нажмите, чтобы убрать" : "Нажмите, чтобы взять"));
-            DrawConditions(w,belt,pointer);
+            if (!InspectingPocket) DrawConditions(w,belt,pointer);
         }
         private void DrawSeal(Rect belt,Vector2 pointer)
         {
@@ -448,7 +488,9 @@ namespace Actor.Presentation
             for(int i=0;i<SatchelStatusCount;i++)
             {
                 SatchelStatus(i,out string label,out float left,out float duration,out FordItem icon);
-                var p=new Rect(belt.xMax+12, belt.y+5-27*i, 48,24);
+                var p=MobileTouchActive
+                    ? new Rect(belt.x+(i%4)*52,belt.y-28-(i/4)*27,48,24)
+                    : new Rect(belt.xMax+12,belt.y+5-27*i,48,24);
                 HudPanel(p); HudIcon(p.x+1,p.y+1,icon);
                 HudText(p.x+22,p.y+3,Mathf.CeilToInt(left).ToString(),HudJade);
                 Bar(p.x+5,p.y+20,38,1,HudRim);
@@ -458,6 +500,7 @@ namespace Actor.Presentation
         }
         private static void KeyCap(float center,float y,string key)
         {
+            if (MobileTouchActive) return;
             bool space=key=="Space";
             float width=space ? 18 : Mathf.Max(12,HudMeasure(key)+5);
             float x=Mathf.Round(center-width/2);
@@ -472,6 +515,7 @@ namespace Actor.Presentation
         private void Hover(string title,string description) { tipName=title; tipDescription=description; }
         private void DrawHoverNote(float w,float h,Vector2 pointer)
         {
+            if (MobileTouchActive) return;
             if (string.IsNullOrEmpty(tipName)) return;
             float span=Mathf.Min(w-16,Mathf.Max(HudMeasure(tipName),HudMeasure(tipDescription))+18);
             float tall=string.IsNullOrEmpty(tipDescription)?23:41;
@@ -486,7 +530,7 @@ namespace Actor.Presentation
             HudText(x+8,y+4,FitInk(tipName,span-15),HudPaper);
             HudText(x+8,y+21,FitInk(tipDescription,span-15),HudMuted);
         }
-        private void DrawVillageActions(float w,float h,Vector2 pointer)
+        private int CollectVillageActions()
         {
             int count=0;
             void Offer(string key,string art,string title)
@@ -514,6 +558,11 @@ namespace Actor.Presentation
                 if (WolfPreyNear()!=null) Offer("Space","Fang","Напасть вблизи");
                 if (HurtVillagerNear()!=null) Offer("R","Bandage","Перевязать раненого");
             }
+            return count;
+        }
+        private void DrawVillageActions(float w,float h,Vector2 pointer)
+        {
+            int count=MobileTouchActive ? 0 : CollectVillageActions();
             float y=BeltBounds(w,h).y-32, left=Mathf.Round((w-count*37)/2);
             for (int i=0;i<count;i++)
             {
@@ -534,10 +583,14 @@ namespace Actor.Presentation
             string recent=CraftNotice ?? (Time.timeSinceLevelLoad<messageUntil ? runeMessage : null);
             // Result notes are momentary. Ongoing instructions live beside their own illustrated controls.
             if (!string.IsNullOrEmpty(recent))
-                FloatingCaption(w/2,y-19,recent,HudGold,w-24);
+            {
+                float noteY=y-19;
+                if (MobileTouchActive) noteY-=27*Mathf.Max(0,Mathf.CeilToInt(SatchelStatusCount/4f)-1);
+                FloatingCaption(w/2,noteY,recent,HudGold,w-24);
+            }
         }
-        private static Rect HelpCloseRect(Rect p) => new(p.xMax-43,p.y+10,34,21);
-        private static Rect LeafTab(Rect p,int i) => new(p.x+p.width/2+10+i*55,p.y+13,53,21);
+        private static Rect HelpCloseRect(Rect p) => new(p.xMax-43,p.y+(MobileTouchActive?7:10),34,MobileTouchActive?34:21);
+        private static Rect LeafTab(Rect p,int i) => new(p.x+p.width/2+10+i*55,p.y+13,53,MobileTouchActive?32:21);
         private static readonly Color32 FolioPaper = new(204,178,140,255), FolioInk = new(63,46,47,255), FolioRust = new(119,72,56,255);
         private void DrawHearthGuide(float w,float h)
         {
@@ -563,19 +616,47 @@ namespace Actor.Presentation
                 HudText(p.x+17,p.y+171,FitInk(WatchCaption,maxLeft),FolioRust);
                 DrawWrapped(p.x+17,p.y+190,WatchObjective,maxLeft,FolioInk);
             }
-            else DrawWrapped(p.x+17,p.y+171,"G у места работы открывает ремесло.",maxLeft,FolioInk);
-            string[] pages={"Дозор","Сумка",NetGuest?"Комната":"Вдвоём"};
+            else DrawWrapped(p.x+17,p.y+171,MobileTouchActive ? "У верстака коснитесь знака ремесла." : "G у места работы открывает ремесло.",maxLeft,FolioInk);
+            string[] pages={"Дозор","Сумка",MobileTouchActive?"Сход":NetGuest?"Комната":"Вдвоём"};
             for (int i=0;i<3;i++)
             {
                 var t=LeafTab(p,i);
                 if (guideLeaf==i) {Bar(t.x,t.y,t.width,t.height,FolioRust); HudCenter(t.center.x,t.y+3,pages[i],HudPaper);}
                 else HudCenter(t.center.x,t.y+3,pages[i],FolioInk);
             }
-            var close=HelpCloseRect(p); HudText(close.x+5,close.y+5,"Esc",FolioRust);
+            var close=HelpCloseRect(p); HudText(close.x+5,close.y+5,MobileTouchActive ? "×" : "Esc",FolioRust);
             float textX=spine+16, y=p.y+50;
             void Row(string key,string verb)
             {
                 HudText(textX,y,key,FolioRust); HudText(textX,y+15,verb,FolioInk); y+=37;
+            }
+            if (MobileTouchActive)
+            {
+                if (guideLeaf==0)
+                {
+                    Row("Круг слева","Вести путника");
+                    Row("Стрелки компаса","Повернуть карту");
+                    Row("Знаки справа","Действия рядом с путником");
+                    Row("Золотая метка","Путь к месту работы");
+                    Row("Колокол","Сход с 14:53 до 18:00");
+                }
+                else if (guideLeaf==1)
+                {
+                    Row("Коснуться кармана","Достать или убрать вещь");
+                    Row("Задержать палец","Осмотреть вещь");
+                    Row("Перетянуть вещь","Переложить в другой карман");
+                    Row("Тянуть за край сумки","Оставить вещь на земле");
+                    Row("Знак руки","Подобрать вещь рядом");
+                }
+                else
+                {
+                    Row("Сеть","Создать комнату или войти");
+                    Row("Код комнаты","Коснуться и скопировать");
+                    Row("Костёр","Коснуться строки для реплики");
+                    Row("Белый камень","Воздержаться от голоса");
+                    Row("Печать","Подтвердить свой голос");
+                }
+                return;
             }
             if (guideLeaf==0)
             {

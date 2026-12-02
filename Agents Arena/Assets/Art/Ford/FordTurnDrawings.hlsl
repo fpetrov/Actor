@@ -38,7 +38,7 @@ int turnCoverage(float2 uv)
 {
     float2 cell=float2(uv.x,1-uv.y)*_MainTex_TexelSize.zw/_FordTurnSize.xy;
     int2 texel=int2(floor(frac(cell)*(_FordTurnSize.xy+2*_FordTurnSize.z)));
-    int2 pages=turnPages(int(floor(cell.y))/2);
+    int2 pages=turnPages(int(floor(cell.y)*_FordAtlasPhases.x));
     int a=int(round(turnEntry(texel,pages.x).a*255));
     int b=int(round(turnEntry(texel,pages.y).a*255));
     return a|b;
@@ -110,8 +110,8 @@ TurnPixel turnPixel(float2 uv,int2 offset,int phaseOffset)
 {
     float2 native=float2(uv.x,1-uv.y)*_MainTex_TexelSize.zw;
     float2 cell=native/_FordTurnSize.xy;
-    int phase=int(floor(cell.y))/2+phaseOffset;
-    if (phase<0 || phase>=int(round(_MainTex_TexelSize.w/(2*_FordTurnSize.y)))) return (TurnPixel)0;
+    int phase=int(floor(cell.y)*_FordAtlasPhases.x)+phaseOffset;
+    if (phase<0 || phase>=int(_FordAtlasPhases.y)) return (TurnPixel)0;
     float2 padded=_FordTurnSize.xy+2*_FordTurnSize.z;
     float2 target=frac(cell)*padded+offset;
     float2 filterWidth=max(.0001,min(1,fwidth(native)*padded/_FordTurnSize.xy)*_FordTurnPose.w);

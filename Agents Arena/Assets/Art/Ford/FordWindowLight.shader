@@ -10,6 +10,7 @@ Shader "Actor/Ford/Window Light"
         [NoScaleOffset] _FordTurnIndex ("Turn tile indices", 2D) = "black" {}
         [HideInInspector] _FordTurnSize ("Native size, padding and rail", Vector) = (0,0,0,0)
         [HideInInspector] _FordTurnLayout ("Frame centre and tile count", Vector) = (0,0,0,0)
+        [HideInInspector] _FordAtlasPhases ("Inverse rows per phase and phase count", Vector) = (.5,1,0,0)
         _FordLight ("Village light", 2D) = "black" {}
         [NoScaleOffset] _FordOwners ("Source indices", 2D) = "black" {}
         [NoScaleOffset] _FordLightFoot ("Map location under painted texel", 2D) = "black" {}
@@ -64,7 +65,7 @@ Shader "Actor/Ford/Window Light"
             float4 _FordPoseAnchor, _FordPoseRect;
             float _FordPoseFlip;
             CBUFFER_START(UnityPerMaterial)
-                float4 _WorldToLight, _FordTurnSize, _FordTurnLayout;
+                float4 _WorldToLight, _FordTurnSize, _FordTurnLayout, _FordAtlasPhases;
                 float4 _FordBend, _FordPaintOrigin, _FordSourceFrame, _FordTrim;
                 float _FordRelief, _FordMirror, _FordGardenOffset, _FordUseCelGlass;
                 float4 _MainTex_TexelSize, _FordCelSources, _FordFootBounds;

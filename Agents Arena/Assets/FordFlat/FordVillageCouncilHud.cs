@@ -21,7 +21,7 @@ namespace Actor.Presentation
         private Vector3 councilTestView;
         private Vector2 councilTestPointer;
 #endif
-        private bool CouncilTyping => councilPen != null || councilTextKeyFrame == Time.frameCount;
+        private bool CouncilTyping => councilPen != null || phoneCouncil || councilTextKeyFrame == Time.frameCount;
 
         private static void DrawCouncilStamp(int stamp, float x, float y)
         {
@@ -59,9 +59,16 @@ namespace Actor.Presentation
         // Cyrillic text independently of the physical keys used to steer the camera.
         private void BeginCouncilDraft(Keyboard keys, string opening="")
         {
-            if (keys==null) return;
+            if (keys==null && !MobileTouchActive) return;
             CloseCouncilDraft();
             councilDraft=opening;
+            if (OpenPhoneKeyboard(opening,"Реплика у костра",CouncilDraftLimit))
+            {
+                phoneCouncil=true;
+                councilTextKeyFrame=Time.frameCount;
+                return;
+            }
+            if (keys==null) return;
             councilPen=keys;
             councilPen.onTextInput+=WriteCouncilCharacter;
             councilTextKeyFrame=Time.frameCount;
@@ -75,6 +82,7 @@ namespace Actor.Presentation
         }
         private void CloseCouncilDraft()
         {
+            if (phoneCouncil) { ClosePhoneKeyboard(); councilTextKeyFrame=Time.frameCount; }
             if (councilPen!=null)
             {
                 councilPen.onTextInput-=WriteCouncilCharacter;
@@ -96,12 +104,12 @@ namespace Actor.Presentation
             return sent;
         }
         private static Rect CouncilBark(float w,float h) =>
-            new(Mathf.Floor((w-Mathf.Min(w-18,472))*.5f), h-67, Mathf.Min(w-18,472), 57);
-        private static Rect CouncilLine(Rect r) => new(r.x+7,r.y+5,r.width-14,22);
+            new(Mathf.Floor((w-Mathf.Min(w-18,472))*.5f), h-(MobileTouchActive?86:67), Mathf.Min(w-18,472), MobileTouchActive?78:57);
+        private static Rect CouncilLine(Rect r) => new(r.x+7,r.y+5,r.width-14,MobileTouchActive?32:22);
         private static Rect CouncilReply(Rect r,int index)
         {
             float width=Mathf.Floor((r.width-20)/3);
-            return new Rect(r.x+7+(width+3)*index,r.y+30,width,20);
+            return new Rect(r.x+7+(width+3)*index,r.y+(MobileTouchActive?41:30),width,MobileTouchActive?32:20);
         }
         private static readonly string[] ReplyLabels={"У брода","Слышал вой","Нет улик"};
         private static readonly string[] ReplyWords={"Я был у брода. Кто шёл за мной?","За мельницей слышался вой.","Сегодня я никого не заподозрил."};
@@ -109,8 +117,7 @@ namespace Actor.Presentation
 
         private bool UpdateCouncilHudInput(Keyboard keys,Mouse mouse,float w,float h,float scale)
         {
-            var pointer=mouse==null ? new Vector2(-1000,-1000) : mouse.position.ReadValue()/scale;
-            pointer.y=h-pointer.y;
+            var pointer=mouse==null ? new Vector2(-1000,-1000) : HudPoint(mouse.position.ReadValue(),scale);
             bool click=mouse?.leftButton.wasPressedThisFrame==true;
 #if UNITY_EDITOR
             councilTestView=new Vector3(w,h,scale);
@@ -133,6 +140,7 @@ namespace Actor.Presentation
                 CloseCouncilDraft(); councilChoice=Uncast; councilWaitForVoice=0;
                 councilHudPhase=councilPhase; councilHudOwner=CouncilLocalSeat;
             }
+            if (PollPhoneKeyboard(true)) return true;
             if (keys?.f2Key.wasPressedThisFrame==true || click && secondTraveller!=null && CouncilIdentity(w).Contains(pointer))
             {
                 CloseCouncilDraft();
@@ -154,7 +162,9 @@ namespace Actor.Presentation
                 }
                 if (enter || click && CouncilLine(bark).Contains(pointer) && councilPen==null)
                 {
-                    BeginCouncilDraft(keys);
+                    if (MobileTouchActive && councilDraft.Length>0 && CouncilSendButton(bark).Contains(pointer))
+                        SendCouncilDraft();
+                    else BeginCouncilDraft(keys,MobileTouchActive ? councilDraft : "");
                     return true;
                 }
                 if (click)
@@ -200,7 +210,8 @@ namespace Actor.Presentation
         private static Rect CouncilSendButton(Rect bark)
         {
             var line=CouncilLine(bark);
-            return new Rect(line.xMax-46,line.y,46,line.height);
+            float width=MobileTouchActive?70:46;
+            return new Rect(line.xMax-width,line.y,width,line.height);
         }
         private static int CouncilColumns(float width,int seats) =>
             Mathf.Min(seats+1,Mathf.Max(2,Mathf.FloorToInt((width-14)/59)));
@@ -208,7 +219,7 @@ namespace Actor.Presentation
         {
             float wide=Mathf.Min(w-16,(seats+1)*69+14);
             int rows=Mathf.CeilToInt((seats+1)/(float)CouncilColumns(wide,seats));
-            float tall=33+rows*52;
+            float tall=(MobileTouchActive?45:33)+rows*52;
             return new Rect(Mathf.Floor((w-wide)*.5f),h-8-tall,wide,tall);
         }
         private static Rect CouncilCard(Rect tray,int seats,int index)
@@ -218,7 +229,7 @@ namespace Actor.Presentation
             float margin=Mathf.Floor((tray.width-columns*pitch)*.5f);
             return new Rect(tray.x+margin+(index%columns)*pitch, tray.y+5+(index/columns)*52,pitch-2,50);
         }
-        private static Rect CouncilCastButton(Rect tray) => new(tray.xMax-117,tray.yMax-24,111,19);
+        private static Rect CouncilCastButton(Rect tray) => new(tray.xMax-117,tray.yMax-(MobileTouchActive?37:24),111,MobileTouchActive?32:19);
 
         private void CouncilHead(CouncilSeat seat,out Vector2 head,out Vector2 sole)
         {
@@ -226,8 +237,8 @@ namespace Actor.Presentation
             var anchor=actor.transform.position;
             var headScreen=villageCamera.WorldToScreenPoint(anchor+villageCamera.transform.up*.94f);
             var footScreen=villageCamera.WorldToScreenPoint(anchor);
-            head=new Vector2(headScreen.x,Screen.height-headScreen.y)/HudScale;
-            sole=new Vector2(footScreen.x,Screen.height-footScreen.y)/HudScale;
+            head=HudPoint(headScreen,HudScale);
+            sole=HudPoint(footScreen,HudScale);
         }
         private CouncilSeat CouncilSeatAt(Vector2 pointer)
         {
@@ -318,24 +329,27 @@ namespace Actor.Presentation
             Bar(line.x,line.y,line.width,line.height,HudSocket);
             Bar(line.x+1,line.y+1,line.width-2,1,HudRim);
             DrawCouncilStamp(4,line.x+3,line.y+1);
-            string words=councilPen!=null ? councilDraft : "Написать у костра";
+            bool composing=councilPen!=null || phoneCouncil || MobileTouchActive && councilDraft.Length>0;
+            string words=composing ? councilDraft : "Написать у костра";
             var send=CouncilSendButton(bark);
             float room=send.x-line.x-28;
-            if (councilPen!=null)
+            if (composing)
                 while(words.Length>0 && HudMeasure(words)>room-4) words=words.Substring(1);
             else words=FitInk(words,room);
-            HudText(line.x+26,line.y+3,words,councilPen!=null?HudPaper:HudMuted);
-            if (councilPen!=null && (Mathf.FloorToInt(Time.unscaledTime*2)&1)==0)
+            HudText(line.x+26,(MobileTouchActive?line.center.y-8:line.y+3),words,composing?HudPaper:HudMuted);
+            if (composing && (Mathf.FloorToInt(Time.unscaledTime*2)&1)==0)
                 Bar(line.x+27+HudMeasure(words),line.y+6,1,11,HudGold);
-            KeyCap(send.center.x,line.y+4,"Enter");
+            if (MobileTouchActive && councilDraft.Length>0)
+                HudCenter(send.center.x,line.center.y-8,"Сказать",HudGold);
+            else KeyCap(send.center.x,line.y+4,"Enter");
             if (line.Contains(pointer))
                 Hover(councilPen!=null?"Отправить реплику":"Написать у костра",councilPen!=null?"Enter   Отправить · Esc   Свернуть":"Щелчок по жителю предложит его имя для схода");
             for(int i=0;i<ReplyWords.Length;i++)
             {
                 var r=CouncilReply(bark,i);
                 Bar(r.x,r.y,r.width,r.height,r.Contains(pointer)?HudLeather:HudSocket);
-                DrawFitting(ReplyIcons[i],r.x+3,r.y);
-                HudText(r.x+25,r.y+1,FitInk(ReplyLabels[i],r.width-26),HudPaper);
+                DrawFitting(ReplyIcons[i],r.x+3,MobileTouchActive?r.center.y-10:r.y);
+                HudText(r.x+25,MobileTouchActive?r.center.y-8:r.y+1,FitInk(ReplyLabels[i],r.width-26),HudPaper);
                 if (r.Contains(pointer)) Hover("Сказать",ReplyWords[i]);
             }
         }
@@ -382,7 +396,8 @@ namespace Actor.Presentation
             Bar(button.x,button.y,button.width,button.height,ready?HudLeather:HudSocket);
             if (ready)
             {
-                HudText(button.x+4,button.y+1,"Подать",HudGold);
+                if (MobileTouchActive) HudCenter(button.center.x,button.center.y-8,"Подать голос",HudGold);
+                else HudText(button.x+4,button.y+1,"Подать",HudGold);
                 KeyCap(button.xMax-26,button.y+2,"Enter");
             }
             else if (me!=null && sealedBallot)
@@ -503,7 +518,7 @@ namespace Actor.Presentation
             }
             var screen=villageCamera.WorldToScreenPoint(World(councilFireAt));
             float fireHeight=Screen.height*1.4f/(2*villageCamera.orthographicSize*HudScale);
-            var basePoint=new Vector2(screen.x,Screen.height-screen.y)/HudScale;
+            var basePoint=HudPoint(screen,HudScale);
             councilFlameBounds=new Rect(basePoint.x-fireHeight*.62f,basePoint.y-fireHeight,
                 fireHeight*1.24f,fireHeight+6);
         }

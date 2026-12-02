@@ -109,6 +109,9 @@ namespace Actor.Presentation
         {
             if (library.Count == 0) CreateVillage(null);
             if (flatView) FordNetSession.EnsureFor(gameObject.scene);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (flatView && !netHeadlessWorld) EnableMobileTouch();
+#endif
         }
 
         private bool netHeadlessWorld;
@@ -258,6 +261,9 @@ namespace Actor.Presentation
 
         private void OnDestroy()
         {
+#if UNITY_ANDROID || UNITY_EDITOR
+            DisableMobileTouch();
+#endif
             if (net) NetForget();
             if (flatView) { DisposeCrafts(); ReleaseHearthInks(); ReleaseCouncilWorld(); }
             foreach (var mesh in solids.Values)
@@ -350,6 +356,9 @@ namespace Actor.Presentation
 
         private void Update()
         {
+#if UNITY_ANDROID || UNITY_EDITOR
+            if (mobileTouch!=null) PollMobileControls();
+#endif
             float time = Time.timeSinceLevelLoad;
             var keys = Keyboard.current;
             float dt = Time.deltaTime;
@@ -485,6 +494,9 @@ namespace Actor.Presentation
                 if (keys.sKey.isPressed || keys.downArrowKey.isPressed) direction.y++;
             }
 
+#if UNITY_ANDROID || UNITY_EDITOR
+            if (keys!=null && mobileTouch!=null && mobileTouch.Stick!=Vector2.zero) direction=mobileTouch.Stick;
+#endif
             PollRunes(time, keys);
             if (AdvanceMorph()) return;
             player.flipX = false;
@@ -503,7 +515,7 @@ namespace Actor.Presentation
             {
                 action = null;
                 worldHeading = FromScreen(direction.normalized);
-                Vector2 delta = worldHeading * (WalkSpeed * Mathf.Min(Time.deltaTime, .1f));
+                Vector2 delta = worldHeading * (Mathf.Clamp01(direction.magnitude) * WalkSpeed * Mathf.Min(Time.deltaTime, .1f));
                 feet = WalkOnPaths(feet, delta);
             }
             heading = FacingFire(ToScreen(worldHeading));

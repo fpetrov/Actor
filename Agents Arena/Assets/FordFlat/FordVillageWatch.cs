@@ -31,11 +31,22 @@ namespace Actor.Presentation
             _ => ""
         };
         private string NextWatchHint => NetGuest && net.LocalPeer!=net.OwnerPeer ? "Ждём хозяина комнаты" :
-            NetGuest && net.Peers.Length<2 ? "Ждём второго путника" : "F3   Новый дозор";
-        private string WatchObjective => WatchFinished ? watchResult + " · " + NextWatchHint : !WatchRunning ? "" :
-            CouncilSpectating ? (NetGuest ? "Наблюдение · F2 — другой житель" : "Наблюдение · F2 — другой житель · F3 — новый дозор") :
-            (rivalTraveller == localResident ? "Сними 3 руны. Раненый должен не дожить до утра." :
-            "Заказы " + watchJobs + "/2 · Спаси раненых. Волка можно изгнать или дважды остановить.");
+            NetGuest && net.Peers.Length<2 ? "Ждём второго путника" : MobileTouchActive ? "Новый дозор" : "F3   Новый дозор";
+        private string WatchObjective
+        {
+            get
+            {
+                if (WatchFinished) return watchResult+" · "+NextWatchHint;
+                if (!WatchRunning) return "";
+                if (CouncilSpectating)
+                {
+                    if (MobileTouchActive) return "Наблюдение · Смените путника, чтобы осмотреть деревню.";
+                    return NetGuest ? "Наблюдение · F2 — другой житель" : "Наблюдение · F2 — другой житель · F3 — новый дозор";
+                }
+                return rivalTraveller==localResident ? "Сними 3 руны. Раненый должен не дожить до утра." :
+                    "Заказы "+watchJobs+"/2 · Спаси раненых. Волка можно изгнать или дважды остановить.";
+            }
+        }
 
         private void ResumeWatch()
         {
