@@ -65,6 +65,7 @@ namespace Actor.Presentation
                 for (int j = 0; j < stones.Count; j++)
                 {
                     if (wildMap.sites[j].zone != districts[i] || stones[j].phase != StonePhase.Dormant ||
+                        (flatView && CouncilReservedForGathering(wildMap.sites[j].Point)) ||
                         Vector2.Distance(feet, wildMap.sites[j].Point) < 20) continue;
                     if (weather.Next(++choices) == 0) first = j;
                 }
@@ -137,6 +138,7 @@ namespace Actor.Presentation
                     stone.phase = StonePhase.Spent;
                     stone.since = time;
                     runeCount++;
+                    RememberCouncilWitness(localResident, CouncilSight.Rune);
                     TellRunes(runeCount == 3 ? (MoonIsUp ? "Печать полна · T — принять облик" : "Печать полна · дождитесь ночи") : "Руна снята с камня", time);
                     FindStones();
                 }
@@ -147,6 +149,7 @@ namespace Actor.Presentation
             else if (runeCount < 3) TellRunes("Для превращения нужны три руны", time);
             else
             {
+                RememberCouncilWitness(localResident, CouncilSight.Change);
                 wolfForm = true;
                 runeCount = 0;
                 action = null;

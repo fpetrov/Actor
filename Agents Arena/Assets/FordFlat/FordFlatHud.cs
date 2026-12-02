@@ -67,7 +67,7 @@ namespace Actor.Presentation
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused) ForgetHudPress();
+            if (!focused) { ForgetHudPress(); CloseCouncilDraft(); }
         }
 
         private void UpdateFlatHudInput()
@@ -85,6 +85,7 @@ namespace Actor.Presentation
             var key = Keyboard.current;
             var mouse = Mouse.current;
             float scale = HudScale, w = Screen.width / scale, h = Screen.height / scale;
+            if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { hudHelp=false; ForgetHudPress(); return; }
             if (CraftOpen) { hudHelp = false; ForgetHudPress(); return; }
             var pointer = mouse == null ? new Vector2(-1000, -1000) : mouse.position.ReadValue() / scale;
             pointer.y = h - pointer.y;
@@ -243,6 +244,7 @@ namespace Actor.Presentation
                 var pointer=mouse==null ? new Vector2(-1000,-1000) : mouse.position.ReadValue()/scale;
                 pointer.y=h-pointer.y;
                 tipName=tipDescription=null;
+                if (CouncilActive) { DrawCouncilHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (CraftOpen) { DrawCraftGame(w,h); return; }
                 DrawWindRose(w,pointer);
                 DrawDuty(w,h,pointer);
@@ -289,6 +291,7 @@ namespace Actor.Presentation
                 else { Diamond(x,y,color); Bar(x-1,y,2,1,HudInk); }
             }
             if (!CraftOpen && !wolfForm) Marker(CraftWaypoint,HudGold,top+span-4,false);
+            if (CouncilBellOpen) Marker(CouncilBellDoor,HudGold,top+span+3,true);
             bool signal=CraftBellSignal(out Vector2 signalPoint,out string signalLabel);
             if (signal) Marker(signalPoint,HudJade,top+span+3,true);
             if (plate.Contains(pointer)) Hover("Ветровая роза",signal ? signalLabel+" · "+CraftDestination : "Золотая метка — "+CraftDestination);
@@ -318,7 +321,8 @@ namespace Actor.Presentation
             }
             else if (WatchRunning)
             {
-                float x=w-81,y=50;
+                DrawCouncilBellDial(w,pointer);
+                float x=w-81,y=78;
                 DrawFitting(carriesWolfMark?"Rune":"Book",x,y);
                 string progress=carriesWolfMark ? $"{runeCount}/3" : $"{watchJobs}/2";
                 Tag(x+23,y+3,progress,HudGold);
@@ -487,6 +491,7 @@ namespace Actor.Presentation
                         Offer("X",GearName(item),ItemVerb(item)+(targeted?" · "+TradespersonName(focus):""));
                     if (CanCycleItemTarget) Offer("V","Focus","Сменить цель");
                 }
+                if (CouncilCanRing) Offer("C","CouncilBell","Созвать сход у костра");
                 if (nearestTorch!=null) Offer("F","Flame",nearestTorch.lit?"Потушить факел":"Зажечь факел");
                 if (carriesWolfMark && !wolfForm && nearbyStone>=0 && runeCount<3) Offer("Space","Rune","Снять руну");
                 if (carriesWolfMark && !wolfForm && runeCount==3 && MoonIsUp) Offer("T","Face6","Принять волчий облик");
@@ -505,6 +510,7 @@ namespace Actor.Presentation
                     GUI.DrawTextureWithTexCoords(new Rect(x+7,y+3,20,19),fittingsInk,
                         new Rect((face.x+27)/fw,1-(face.y+37)/fh,21/fw,21/fh));
                 }
+                else if (act.art=="CouncilBell") DrawCouncilStamp(1,x+7,y+2);
                 else DrawFitting(act.art,x+7,y+2);
                 KeyCap(x+28,y+14,act.key);
                 if (new Rect(x,y,36,29).Contains(pointer)) Hover(act.title,act.key=="Space"?"Пробел":act.key);
@@ -560,7 +566,7 @@ namespace Actor.Presentation
                 Row("WASD  ·  Q / E","Шагать · Повернуть карту");
                 Row("Tab  ·  G","Сменить ремесло · Работать");
                 Row("F  ·  Пробел  ·  T","Факел · Руна · Облик");
-                Row("F3","Начать ночной дозор");
+                Row("F3   ·   C","Дозор · Сход с 14:53 до 18:00");
                 Row("N  ·  P","В прогулке — время и погода");
             }
             else if (guideLeaf==1)

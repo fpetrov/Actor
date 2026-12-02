@@ -164,6 +164,9 @@ namespace Actor.Presentation
                 torches.Sort(CompareTorchDistance);
                 torchLightsDirty = true;
             }
+            bool lightClearing = councilHearth != null && CouncilFireInView();
+            if (lightClearing != councilLightVisible) torchLightsDirty = true;
+            councilLightVisible = lightClearing;
             if (torchLightsDirty)
             {
                 torchCount = 0;
@@ -173,11 +176,30 @@ namespace Actor.Presentation
                     torchLights[torchCount++] = new Vector4(torch.position.x, torch.position.y - 3, 64, torch.offset);
                     if (torchCount == torchLights.Length) break;
                 }
+                if (lightClearing)
+                {
+                    // The permanent hearth shares the village's pixel bands and traveller shadow.
+                    int slot = Mathf.Min(torchCount,torchLights.Length-1);
+                    torchLights[slot] = new Vector4(councilFireAt.x,councilFireAt.y,120,0);
+                    torchCount = slot+1;
+                }
             }
             foreach (var reflection in riverReflections)
                 reflection.color = new Color(1, 1, 1, darkness);
             Vector4 sky = new(ambient.r, ambient.g, ambient.b, darkness);
-            Vector4 observer = new(feet.x, feet.y, animationTime, 0);
+            Vector2 shadowAt = feet;
+            if (flatView && (CouncilSpectating || CouncilClearingOccupied))
+            {
+                var subject = CouncilSpectating ? ObservedSurvivor() : localResident;
+                var figure = CouncilClearingOccupied ? CouncilPortraitFigure(subject) : subject?.figure;
+                if (figure && figure.enabled)
+                {
+                    var point = figure.transform.localPosition;
+                    shadowAt = new Vector2(point.x, -point.y) * map.pixelsPerUnit;
+                }
+                else shadowAt = new Vector2(-map.width, -map.height);
+            }
+            Vector4 observer = new(shadowAt.x, shadowAt.y, animationTime, 0);
             Shader.SetGlobalVector(SkyId, sky);
             Shader.SetGlobalVector(ViewerId, observer);
             if (torchLightsDirty)

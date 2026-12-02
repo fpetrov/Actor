@@ -276,6 +276,7 @@ namespace Actor.Presentation
             var victim=WolfPreyNear();
             Owner(localResident).lungeReady=Time.timeSinceLevelLoad+1.2f;
             if (!WoundResident(victim)) return false;
+            RememberCouncilWitness(localResident, CouncilSight.Attack);
             ItemNotice(TradespersonName(victim)+" ранен · помощь до рассвета");
             return true;
         }
@@ -330,6 +331,7 @@ namespace Actor.Presentation
             {
                 if (!satchelReady) return null;
                 if (IsWoundedResident(localResident)) return "Ранение · нужна повязка до рассвета";
+                if (CouncilSpectating) return "Наблюдение · F2 — следующий житель";
                 if (ResidentFallen(localResident)) return "Погиб на рассвете";
                 if (IsSnaredResident(localResident)) return "Путы держат ноги";
                 var nearest=NearestLooseItem();

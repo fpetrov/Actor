@@ -42,6 +42,7 @@ namespace Actor.Presentation
                 best = d;
                 nearest = torch;
             }
+            if (councilHearth != null && (position-councilFireAt).sqrMagnitude < best) return councilHearth;
             return nearest;
         }
 

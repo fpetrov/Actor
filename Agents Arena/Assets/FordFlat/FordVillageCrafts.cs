@@ -48,7 +48,9 @@ namespace Actor.Presentation
         private float struckAt;
         private readonly int[] pattern = new int[6], cut = new int[6], herbWanted = new int[3], herbIn = new int[3], mortise = new int[4];
         private AudioSource chimes;
-        private AudioClip[] tones;
+        private readonly AudioClip[] tones = new AudioClip[3];
+        private AudioClip councilToll;
+        private int councilStroke = -1;
 
         private bool CraftOpen => bench != null;
         private bool CraftNear => workTarget != null && !wolfForm && !ChangingShape && !CraftOnCooldown && (feet-workTarget.door).sqrMagnitude <= 26*26;
@@ -101,6 +103,7 @@ namespace Actor.Presentation
                 trail[n]=0;
             }
             SetDrawing(bellArt, library["Belfry"].Find("Still").frames[0]);
+            councilToll = Resources.Load<AudioClip>("FordFlat/Hearth/CouncilToll");
             FindWorksite(0);
         }
 
@@ -145,13 +148,7 @@ namespace Actor.Presentation
         private void UpdateCrafts(float time, float dt, Keyboard keys)
         {
             craftTime = time;
-            if (bellArt)
-            {
-                var bell = library["Belfry"];
-                var clip = bell.Find("Ring");
-                float rang = time - (bellUntil - 40);
-                SetDrawing(bellArt, bellUntil > 0 && rang < clip.length * 3 ? clip.At(rang) : bell.Find("Still").frames[0]);
-            }
+            DrawBelfry(time);
             CraftConsumesInput = CraftOpen;
             if (!CraftOpen)
             {
@@ -421,15 +418,48 @@ namespace Actor.Presentation
             FindWorksite(craftTime);
         }
 
+        private void DrawBelfry(float time)
+        {
+            if (!bellArt) return;
+            var bell = library["Belfry"];
+            var swing = bell.Find("Ring");
+            float age = time - (bellUntil - 40);
+            bool rings = bellUntil > 0 && age < swing.length * 3;
+            if (councilPhase == CouncilPhase.Ringing)
+            {
+                age = CouncilElapsed;
+                rings = true;
+                var work = councilCaller?.role.Find("Work");
+                if (work != null)
+                {
+                    SetDrawing(councilCaller.figure, work.At(age));
+                    PoseFigure(councilCaller.figure, councilCaller.at);
+                    var hand = Owner(councilCaller).hand;
+                    if (hand) hand.enabled = false;
+                }
+                // Strike as the bronze reaches the side of its swing. Keep the decay across the cut to the clearing.
+                int stroke = Mathf.FloorToInt((age - swing.times[1]) / swing.length);
+                if (stroke >= 0 && stroke != councilStroke)
+                {
+                    councilStroke = stroke;
+                    if (councilToll) BellAudio().PlayOneShot(councilToll, 1.75f);
+                }
+            }
+            else councilStroke = -1;
+            SetDrawing(bellArt, rings ? swing.At(age) : bell.Find("Still").frames[0]);
+        }
+
+        private AudioSource BellAudio()
+        {
+            if (chimes) return chimes;
+            chimes = gameObject.AddComponent<AudioSource>();
+            chimes.playOnAwake = false;
+            chimes.volume = .26f;
+            return chimes;
+        }
+
         private void PlayChime(int which)
         {
-            if (!chimes)
-            {
-                chimes = gameObject.AddComponent<AudioSource>();
-                chimes.playOnAwake = false;
-                chimes.volume = .26f;
-                tones = new AudioClip[3];
-            }
             if (!tones[which])
             {
                 const int rate = 22050;
@@ -445,12 +475,11 @@ namespace Actor.Presentation
                 tones[which]=AudioClip.Create("Колокол "+(which+1),pcm.Length,1,rate,false);
                 tones[which].SetData(pcm,0);
             }
-            chimes.PlayOneShot(tones[which]);
+            BellAudio().PlayOneShot(tones[which]);
         }
 
         private void DisposeCrafts()
         {
-            if (tones == null) return;
             foreach (var tone in tones) if (tone) Destroy(tone);
         }
     }

@@ -193,6 +193,7 @@ namespace Actor.Presentation
             {
                 PrepareSatchel();
                 PrepareCrafts();
+                PrepareCouncilWorld();
                 ResumeWatch();
             }
             UpdateView(0, null);
@@ -243,7 +244,7 @@ namespace Actor.Presentation
 
         private void OnDestroy()
         {
-            if (flatView) { DisposeCrafts(); ReleaseHearthInks(); }
+            if (flatView) { DisposeCrafts(); ReleaseHearthInks(); ReleaseCouncilWorld(); }
             foreach (var mesh in solids.Values)
                 if (Application.isPlaying) Destroy(mesh); else DestroyImmediate(mesh);
             if (skyMaterial)
@@ -340,6 +341,29 @@ namespace Actor.Presentation
             if (flatView)
             {
                 UpdateFlatHudInput();
+                bool atCouncil = CouncilActive;
+                StepCouncil(dt);
+                if (atCouncil && !CouncilActive) return; // Keep the last ballot input out of the first hunting frame.
+                if (CouncilActive)
+                {
+                    UpdateView(dt, CouncilTyping ? null : keys);
+                    PoseSuspendedVillage();
+                    DrawBelfry(time);
+                    flatView.Pose(viewCos, viewSin, upright);
+                    if (councilPhase == CouncilPhase.Ringing)
+                    {
+                        previousFeet = feet;
+                        UpdateCamera(dt);
+                    }
+                    // The night sky, flame and camera keep moving while play and the village clock are suspended.
+                    UpdateDaylight(0, time, false, false);
+                    UpdateNightSky(dt, time, false);
+                    AnimateScenery(time);
+                    UpdateWildLights(time);
+                    UpdateCouncilWorld(time);
+                    TrackTravellerInk();
+                    return;
+                }
                 if (!HudConsumesInput) UpdateTablePlayers(keys);
                 UpdateCrafts(time, dt, !HudConsumesInput && ResidentCanAct(localResident) && !WatchFinished ? keys : null);
             }
@@ -376,8 +400,33 @@ namespace Actor.Presentation
                 UpdateSatchel(time, dt, worldInput && !WatchFinished);
                 CheckWatchVictory();
                 MarkActiveTraveller(time);
+                UpdateCouncilWorld(time);
             }
             TrackTravellerInk();
+        }
+
+        // Actors and loose objects retain their map positions while time is held at the council.
+        // Their billboards still need the new camera basis each time a player turns Q/E.
+        private void PoseSuspendedVillage()
+        {
+            foreach (var resident in residents)
+            {
+                if (!resident.figure.enabled) continue;
+                PoseFigure(resident.figure,resident.at);
+                DrawItemInHand(resident);
+                resident.breath.enabled=false;
+            }
+            foreach (var item in looseItems)
+                PoseFigure(item.ink,item.at,4+.5f*Mathf.Sin(councilBeganAt*2+item.at.x*.1f));
+            foreach (var animal in fauna)
+                PoseFigure(animal.ink,animal.at,animal.lift,animal.species==Species.Bird && animal.lift>10 ? 160 : 0);
+            foreach (var print in hearthPrints) PoseFootprint(print);
+            foreach (var trap in watchSnares) PoseFigure(trap.ink,trap.at,0,-2);
+            foreach (var dust in dustCircles) PoseFigure(dust.ink,dust.at,0,-3);
+            foreach (var bolt in watchBolts) PoseFlyingBolt(bolt,(councilBeganAt-bolt.fired)/bolt.duration);
+            UpdateAltars(councilBeganAt);
+            if (targetSeal) targetSeal.enabled=false;
+            if (travellerBadge) travellerBadge.enabled=false;
         }
 
         private void AnimateScenery(float time)
@@ -402,7 +451,7 @@ namespace Actor.Presentation
         {
             int x = Mathf.RoundToInt(pixel.x), y = map.height - 1 - Mathf.RoundToInt(pixel.y);
             if (x < 4 || y < 4 || x >= map.width - 4 || y >= map.height - 4) return false;
-            return !(flatView && CraftBridgeGap(pixel)) && !AltarBlocks(pixel) && paths.GetPixel(x - 3, y).r > .5f && paths.GetPixel(x + 3, y).r > .5f &&
+            return !(flatView && (CraftBridgeGap(pixel) || CouncilWorldBlocks(pixel))) && !AltarBlocks(pixel) && paths.GetPixel(x - 3, y).r > .5f && paths.GetPixel(x + 3, y).r > .5f &&
                    paths.GetPixel(x, y - 3).r > .5f && paths.GetPixel(x, y + 3).r > .5f;
         }
 
@@ -476,6 +525,8 @@ namespace Actor.Presentation
                 var velocity = Vector2.ClampMagnitude((feet - previousFeet) / dt, WalkSpeed);
                 lead = Vector2.SmoothDamp(lead, velocity * .32f, ref leadVelocity, .28f, Mathf.Infinity, dt);
                 var centre = PartyCameraTarget(dt);
+                if (flatView && councilPhase == CouncilPhase.Ringing)
+                    centre = CouncilBellDoor + FromScreen(Vector2.down * 22);
                 cameraFocus = Vector2.SmoothDamp(cameraFocus, centre + lead, ref cameraVelocity, .19f, Mathf.Infinity, dt);
             }
             cameraFocus.x = Mathf.Clamp(cameraFocus.x, extentX, map.width - extentX);

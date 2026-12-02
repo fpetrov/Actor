@@ -126,16 +126,29 @@ namespace Actor.Presentation
                 if (age>PrintLife) { RecyclePrint(i); continue; }
                 var shape=print.paw ? (age<.10f ? pawPad : pawPrint) : (age<.10f ? bootHeel : bootPrint);
                 if (print.ink.sprite!=shape) { SetDrawing(print.ink,shape); SetPrintEmission(print.ink); }
-                int depth=ViewDepth(print.at,-2);
-                float rotation=Mathf.Atan2(-print.direction.y,print.direction.x)*Mathf.Rad2Deg-90;
-                print.ink.transform.SetLocalPositionAndRotation(World(print.at)+DepthOffset(depth),Quaternion.Euler(0,0,rotation));
-                print.ink.sortingOrder=depth;
+                PoseFootprint(print);
                 print.ink.flipX=print.rightBoot;
                 bool salt=print.kind==FordItem.WispSalt;
                 var tint=salt ? new Color(.91f,1,.90f) : new Color(.96f,.83f,.63f);
                 tint.a=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,PrintLife,age)))*(salt ? .95f : .73f);
                 print.ink.color=tint;
             }
+        }
+
+        private void PoseFootprint(MarkPrint print)
+        {
+            int depth=ViewDepth(print.at,-2);
+            float angle=Mathf.Atan2(-print.direction.y,print.direction.x)*Mathf.Rad2Deg-90;
+            print.ink.transform.SetLocalPositionAndRotation(World(print.at)+DepthOffset(depth),Quaternion.Euler(0,0,angle));
+            print.ink.sortingOrder=depth;
+        }
+
+        private void PoseFlyingBolt(WatchBolt bolt, float t)
+        {
+            var at=Vector2.Lerp(bolt.start,bolt.end,t);
+            PoseFigure(bolt.ink,at,12+Mathf.Sin(Mathf.Clamp01(t)*Mathf.PI)*2,1);
+            var dir=ToScreen(bolt.end-bolt.start);
+            bolt.ink.transform.localRotation=upright*Quaternion.Euler(0,0,Mathf.Atan2(-dir.y,dir.x)*Mathf.Rad2Deg);
         }
 
         void LayWatchSnare(Vector2 at, Resident owner,float now)
@@ -209,10 +222,7 @@ namespace Actor.Presentation
             {
                 var bolt=watchBolts[i];
                 float t=(now-bolt.fired)/bolt.duration;
-                var at=Vector2.Lerp(bolt.start,bolt.end,t);
-                PoseFigure(bolt.ink,at,12+Mathf.Sin(Mathf.Clamp01(t)*Mathf.PI)*2,1);
-                Vector2 dir=ToScreen(bolt.end-bolt.start);
-                bolt.ink.transform.localRotation=upright*Quaternion.Euler(0,0,Mathf.Atan2(-dir.y,dir.x)*Mathf.Rad2Deg);
+                PoseFlyingBolt(bolt,t);
                 if (t<1) continue;
                 if ((bolt.victim.at-bolt.end).sqrMagnitude<=13*13 && OpenSegment(bolt.start,bolt.victim.at))
                     Restrain(bolt.victim,bolt.shooter,FordItem.Crossbow,now,BoltSeconds);

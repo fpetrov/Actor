@@ -25,9 +25,12 @@ namespace Actor.Presentation
 
         private void TrackTravellerInk()
         {
-            var pose = player.sprite;
-            if (trackedPose == pose && trackedFlip == player.flipX) return;
-            trackedFlip = player.flipX;
+            var focus = flatView && CouncilSpectating ? ObservedSurvivor() : localResident;
+            var figure = flatView && CouncilClearingOccupied ? CouncilPortraitFigure(focus) : focus?.figure;
+            if (!figure) figure = player;
+            var pose = figure.sprite;
+            if (trackedPose == pose && trackedFlip == figure.flipX) return;
+            trackedFlip = figure.flipX;
             Shader.SetGlobalFloat("_FordPoseFlip",trackedFlip ? -1 : 1);
             trackedPose = pose;
             // Aseprite clips use atlas subrects and canvas-space pivots. Track the actual

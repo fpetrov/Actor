@@ -30,8 +30,9 @@ namespace Actor.Presentation
             _ => ""
         };
         private string WatchObjective => WatchFinished ? watchResult + " · F3 — снова" : !WatchRunning ? "" :
+            CouncilSpectating ? "Наблюдение · F2 — другой житель · F3 — новый дозор" :
             (rivalTraveller == localResident ? "Сними 3 руны. Раненый должен не дожить до утра." :
-            "Заказы " + watchJobs + "/2 · до утра спаси раненых. Или дважды останови волка.");
+            "Заказы " + watchJobs + "/2 · Спаси раненых. Волка можно изгнать или дважды остановить.");
 
         private void ResumeWatch()
         {
@@ -68,6 +69,7 @@ namespace Actor.Presentation
             vigil = Vigil.OnWatch;
             watchJobs = 0;
             watchDay = 1;
+            ResetCouncil();
             // A new watch starts in daylight, even if called after exploring the valley at night.
             timeOfDay = .30f;
             wolfForm = carriesWolfMark = otherPose.marked = otherPose.wolf = false;
@@ -118,9 +120,10 @@ namespace Actor.Presentation
         private void ResolveWatchDawn()
         {
             SatchelDawn();
+            CouncilDawn();
             if (!WatchRunning) return;
             var enemy = rivalTraveller ?? watchHunter;
-            if (residents.Exists(r => r != enemy && ResidentFallen(r)))
+            if (residents.Exists(r => r != enemy && ResidentFallen(r) && !councilExiles.Contains(r)))
                 EndWatch(Vigil.WolfWins, "К рассвету в деревне остались неперевязанные раны");
             else if (watchJobs == 2)
                 EndWatch(Vigil.VillageWins, "Заказы готовы, все жители пережили ночь");
@@ -147,6 +150,7 @@ namespace Actor.Presentation
             if (!ResidentCanAct(hunter)) return;
             if (!hunterIsWolf && hunterRunes >= 3 && MoonIsUp)
             {
+                RememberCouncilWitness(hunter, CouncilSight.Change);
                 hunterIsWolf = true;
                 hunterTransform = time;
                 hunterRepath = 0;
@@ -180,6 +184,7 @@ namespace Actor.Presentation
                     traveling = best > 18*18;
                     if (best <= 22*22 && time >= hunterStrike && OpenSegment(hunter.at, destination) && WoundResident(quarry))
                     {
+                        RememberCouncilWitness(hunter, CouncilSight.Attack);
                         hunterDirection = (destination-hunter.at).normalized;
                         hunterStrike = time + 12;
                         TellRunes("В темноте раздался крик · рану нужно перевязать до рассвета", time);
@@ -206,6 +211,7 @@ namespace Actor.Presentation
                         stones[nearest].phase = StonePhase.Spent;
                         stones[nearest].since = time;
                         hunterRunes++;
+                        RememberCouncilWitness(hunter, CouncilSight.Rune);
                         hunterRepath = 0;
                     }
                 }
@@ -279,7 +285,7 @@ namespace Actor.Presentation
                     if (visited[n]==searchId) continue;
                     visited[n]=searchId;
                     Vector2 p=TrailPoint(n);
-                    if (AltarBlocks(p) || CraftBridgeGap(p)) continue;
+                    if (AltarBlocks(p) || CraftBridgeGap(p) || CouncilWorldBlocks(p)) continue;
                     queue[tail++]=n; parentNode[n]=cur;
                     float d=(p-to).sqrMagnitude;
                     if (d<bestDistance) { bestDistance=d; best=n; }
