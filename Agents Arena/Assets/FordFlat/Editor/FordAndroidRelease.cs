@@ -1,6 +1,7 @@
 #if UNITY_EDITOR && UNITY_ANDROID
 using System.IO;
 using UnityEditor;
+using UnityEditor.Android;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -109,6 +110,26 @@ namespace Actor.Presentation.FordFlat.Editor
                     else slot.SetTexture(icon, 0);
                 }
                 PlayerSettings.SetPlatformIcons(target, kind, slots);
+            }
+        }
+    }
+
+    // Unity emits its own legacy fallback when targeting API 26+ with adaptive icons.
+    // Some launchers and file managers still display that density-specific PNG.
+    internal sealed class FordAndroidLauncherArt : IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => 100;
+
+        public void OnPostGenerateGradleAndroidProject(string unityLibrary)
+        {
+            if (!File.Exists(Path.Combine(Application.dataPath, "../.ford-android-build"))) return;
+            string res = Path.Combine(Path.GetDirectoryName(unityLibrary), "launcher/src/main/res");
+            string legacy = Path.Combine(Application.dataPath, "Editor/FordAndroidIcons/legacy");
+            foreach (string art in Directory.GetFiles(legacy, "*.png"))
+            {
+                string target = Path.Combine(res, "mipmap-" + Path.GetFileNameWithoutExtension(art));
+                Directory.CreateDirectory(target);
+                File.Copy(art, Path.Combine(target, "app_icon.png"), true);
             }
         }
     }

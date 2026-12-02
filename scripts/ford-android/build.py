@@ -1,9 +1,12 @@
 """Build and sign an ARM64 APK in an isolated Unity project on macOS."""
 import argparse
+from io import BytesIO
 import json
 import os
 from pathlib import Path
+import re
 import secrets
+import struct
 import subprocess
 import tempfile
 from zipfile import ZipFile
@@ -56,7 +59,13 @@ def stage(project):
     foreground = Image.new("RGBA", background.size)
     foreground.alpha_composite(bell, (96, 96))
     foreground.save(icons / "glyph.png")
-    Image.alpha_composite(background, foreground).save(icons / "bell.png")
+    combined = Image.alpha_composite(background, foreground)
+    combined.save(icons / "bell.png")
+    legacy = icons / "legacy"
+    legacy.mkdir(exist_ok=True)
+    for density, size in (("ldpi", 36), ("mdpi", 48), ("hdpi", 72),
+                          ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+        combined.resize((size, size), Image.Resampling.NEAREST).save(legacy / (density + ".png"))
 
 
 def signing_files(directory, keytool):
@@ -84,7 +93,22 @@ def signing_files(directory, keytool):
     return store, password
 
 
-def verify_package(apk, tools, java):
+def verify_launcher_art(archive, resources, project):
+    def rendered(name, density):
+        section = resources.split("mipmap/" + name + "\n", 1)[1].split("    resource ", 1)[0]
+        path = re.search(r"\(" + density + r"\) \(file\) (\S+\.png)", section).group(1)
+        return Image.open(BytesIO(archive.read(path))).convert("RGBA")
+
+    for art in sorted((project / "Assets/Editor/FordAndroidIcons/legacy").glob("*.png")):
+        if rendered("app_icon", art.stem).tobytes() != Image.open(art).convert("RGBA").tobytes():
+            raise ValueError("The packaged launcher fallback does not match the game artwork: " + art.stem)
+    front = rendered("ic_launcher_foreground", "xxxhdpi")
+    back = rendered("ic_launcher_background", "xxxhdpi")
+    if front.getchannel("A").getextrema() != (0, 255) or back.getchannel("A").getextrema() != (255, 255):
+        raise ValueError("The adaptive launcher foreground or backplate is missing.")
+
+
+def verify_package(apk, tools, java, project):
     subprocess.run([tools / "apksigner", "verify", "--verbose", "--print-certs", apk], env=java, check=True)
     subprocess.run([tools / "zipalign", "-c", "-P", "16", "4", apk], check=True)
     badging = subprocess.check_output([tools / "aapt", "dump", "badging", apk], text=True)
@@ -95,9 +119,23 @@ def verify_package(apk, tools, java):
     if missing or "application-debuggable" in badging:
         raise ValueError(f"Unexpected Android release metadata: missing {missing} or a debuggable application.")
     with ZipFile(apk) as archive:
+        resources = subprocess.check_output([tools / "aapt2", "dump", "resources", apk], text=True)
+        verify_launcher_art(archive, resources, project)
         files = set(archive.namelist())
         if not {"lib/arm64-v8a/libil2cpp.so", "lib/arm64-v8a/libunity.so"} <= files:
             raise ValueError("Missing ARM64 IL2CPP runtime.")
+        for library in (name for name in files if name.endswith(".so")):
+            with archive.open(library) as elf:
+                header = elf.read(64)
+                if header[:6] != b"\x7fELF\x02\x01" or struct.unpack_from("<H", header, 18)[0] != 183:
+                    raise ValueError("Unexpected native architecture in " + library)
+                table = struct.unpack_from("<Q", header, 32)[0]
+                size, count = struct.unpack_from("<HH", header, 54)
+                elf.seek(table)
+                for _ in range(count):
+                    segment = elf.read(size)
+                    if struct.unpack_from("<I", segment)[0] == 1 and struct.unpack_from("<Q", segment, 48)[0] < 16384:
+                        raise ValueError("ELF segment does not support 16 KiB pages: " + library)
         if any(name.endswith((".p12", ".keystore", ".jks", ".pdb")) for name in files):
             raise ValueError("An unexpected signing or debug artifact is in the APK.")
     for line in badging.splitlines():
@@ -127,7 +165,7 @@ def build(project, editor, output, keys):
                         "--v1-signing-enabled", "false", "--v2-signing-enabled", "true",
                         "--v3-signing-enabled", "true", "--v4-signing-enabled", "false",
                         "--out", apk, raw], env=java, check=True)
-        verify_package(apk, tools, java)
+        verify_package(apk, tools, java, project)
         apk.replace(output)
     print("Signed APK:", output, flush=True)
 
