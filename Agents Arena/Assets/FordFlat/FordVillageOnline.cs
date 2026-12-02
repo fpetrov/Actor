@@ -60,6 +60,11 @@ namespace Actor.Presentation
         private bool NetIsHuman(Resident p) => NetPeerOf(p)>0;
         private int NetActorTrade(Resident p) => p!=null && netPoses.TryGetValue(p,out var pose) ? pose.job :
             Mathf.Clamp(Array.IndexOf(Professions,(p!=null && p==watchHunter ? hunterCivilian:p?.role)?.name),0,5);
+        private void NetCivilianArt(Resident person,int trade)
+        {
+            person.role=library[Professions[trade]];
+            person.winter=library[person.role.name+"Winter"];
+        }
         private bool NetActorWolf(Resident p) => p!=null && (p==watchHunter ? hunterIsWolf :
             netPoses.TryGetValue(p,out var pose) && pose.wolf);
         private bool NetMorphing(Resident p) => p!=null && netPoses.TryGetValue(p,out var pose) && (pose.wolf ? pose.morph<1 : pose.morph>0);
@@ -113,23 +118,39 @@ namespace Actor.Presentation
             int id=peer==1 ? netBaseCount : peer<=netBaseCount ? peer-1 : peer;
             NetEnsureResident(id);
             var p=NetResident(id); netSeats.Add(peer,p);
+            if(!WatchRunning && p==watchHunter) { watchHunter=null; hunterIsWolf=hunterMoving=false; }
             netPoses[p]=new TravellerPose {job=(peer-1)%6,heading="South",facing=Vector2.up};
             p.at=DropSpot(flatView.StartAt,new Vector2(peer%3-1,(peer/3)%3-1),8+2*peer);
-            p.role=library[Professions[(peer-1)%6]]; p.winter=library[p.role.name+"Winter"];
-            if (p==localResident) BindNetPose(p,netPoses[p]);
+            NetCivilianArt(p,(peer-1)%6);
+            if(pocketOwners.TryGetValue(p,out var previous) && previous.hand) Destroy(previous.hand.gameObject);
+            pocketOwners.Remove(p);
+            if (p==localResident || !NetIsHuman(localResident)) BindNetPose(p,netPoses[p]);
             SeedTravellerBag(p); netNextState=0;
         }
         private void NetExpire(int peer)
         {
             if (!NetAuthority || !netSeats.TryGetValue(peer,out var p)) return;
+            var pose=netPoses[p];
+            netPoses.Remove(p);
             netSeats.Remove(peer); netLastCommand.Remove(peer); netPacketBudget.Remove(peer); netUrgent.Remove(peer); netNotices.Remove(peer);
             var seat=SeatFor(p); if(seat!=null) seat.isTraveller=false;
             if (p==rivalTraveller && WatchRunning)
             {
-                watchHunter=p; hunterCivilian=library[Professions[NetActorTrade(p)]]; hunterRunes=netPoses[p].runes;
-                hunterIsWolf=netPoses[p].wolf; hunterTransform=Time.timeSinceLevelLoad-5;
-                hunterDirection=netPoses[p].facing; rivalTraveller=null; hunterRepath=0;
+                watchHunter=p; hunterCivilian=library[Professions[pose.job]]; hunterRunes=pose.runes;
+                hunterIsWolf=pose.wolf;
+                hunterTransform=Time.timeSinceLevelLoad-(pose.wolf ? pose.morph : 1-pose.morph)*hunterCivilian.Find("Transform").length;
+                hunterLastLunge=pose.action!=null && pose.action.name.StartsWith("Lunge",StringComparison.Ordinal) ? pose.actionAt : -1000;
+                hunterStrike=Owner(p).lungeReady; hunterGait=pose.gait;
+                hunterDirection=pose.facing; rivalTraveller=null; hunterRepath=0; hunterWaypoint=0; hunterPath.Clear();
             }
+            else
+            {
+                if(p==rivalTraveller) rivalTraveller=null;
+                NetCivilianArt(p,pose.job);
+            }
+            if(p==localResident)
+                foreach(int connected in net.Peers)
+                    if(netSeats.TryGetValue(connected,out var active)) { BindNetPose(active,netPoses[active]); break; }
             netNextState=0;
         }
         private void NetForget()
@@ -192,11 +213,19 @@ namespace Actor.Presentation
             foreach (var cell in bridgeTrail) trail[cell.index]=0;
             SetDrawing(bridgeArt,library["RepairBridge"].Find("Broken").frames[0]);
             ResetCouncil(); ResetSatchelRound(); netNotices.Clear(); watchJobs=0; watchDay=1; watchHunter=null; secondTraveller=null;
+            hunterIsWolf=hunterMoving=false; hunterRunes=hunterWaypoint=0; hunterPath.Clear();
+            hunterLastLunge=hunterTransform=-1000; hunterStrike=hunterGait=hunterRepath=0;
             int[] connected=net.Peers;
             rivalTraveller=netSeats[connected[councilRandom.Next(connected.Length)]];
             foreach(var p in residents)
             {
-                p.at=NetIsHuman(p) ? DropSpot(flatView.StartAt,Vector2.right,NetPeerOf(p)*3) : netHomes[NetResidentId(p)-1];
+                if(NetIsHuman(p)) p.at=DropSpot(flatView.StartAt,Vector2.right,NetPeerOf(p)*3);
+                else
+                {
+                    int home=NetResidentId(p)-1;
+                    p.at=netHomes[home]; NetCivilianArt(p,netHomeTrades[home]);
+                    SetDrawing(p.figure,p.role.Find("IdleSouth").frames[0]);
+                }
                 var a=Owner(p); a.home=a.destination=a.lastStep=p.at;
                 p.figure.color=Color.white; p.figure.enabled=true;
             }
@@ -204,7 +233,7 @@ namespace Actor.Presentation
             {
                 var p=pair.Value; int job=NetActorTrade(p);
                 netPoses[p]=new TravellerPose {job=job,marked=p==rivalTraveller,heading="South",facing=Vector2.up};
-                p.role=library[Professions[job]]; p.winter=library[p.role.name+"Winter"]; SeedTravellerBag(p);
+                NetCivilianArt(p,job); SeedTravellerBag(p);
             }
             if (netPoses.TryGetValue(localResident,out var local)) BindNetPose(localResident,local);
             foreach(var stone in stones) { stone.phase=StonePhase.Dormant; stone.debris=false; if(stone.figure) stone.figure.enabled=false; if(stone.remains) stone.remains.enabled=false; }
@@ -383,7 +412,11 @@ namespace Actor.Presentation
                         SetDrawing(resident.figure,clip.At(Mathf.Clamp(pose.morph*clip.length,0,clip.length-.001f)));
                     }
                     else if(netPoses.TryGetValue(resident,out var pose) && pose.action!=null && time-pose.actionAt<pose.action.length)
-                        SetDrawing(resident.figure,pose.action.At(time-pose.actionAt));
+                    {
+                        var clip=pose.wolf && pose.action.name.StartsWith("Lunge",StringComparison.Ordinal)
+                            ? resident.role.Find("Lunge"+resident.facing) ?? pose.action : pose.action;
+                        SetDrawing(resident.figure,clip.At(time-pose.actionAt));
+                    }
                     DrawItemInHand(resident);
                 }
                 RefreshFocus(false); DrawFocus(time); NetPoseItems(time);

@@ -309,7 +309,8 @@ namespace Actor.Presentation
                 if(!NetIsHuman(resident))
                 {
                     g.moving=g.placed && diff.sqrMagnitude>.0001f;
-                    if(g.moving) g.face=diff.normalized;
+                    if(resident==watchHunter && hunterDirection.sqrMagnitude>.001f) g.face=hunterDirection.normalized;
+                    else if(g.moving) g.face=diff.normalized;
                     else if(!g.placed) g.face=FromScreen(resident.facing switch {
                         "North"=>Vector2.down,"South"=>Vector2.up,"West"=>Vector2.left,_=>Vector2.right});
                 }

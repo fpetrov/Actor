@@ -18,7 +18,7 @@ namespace Actor.Presentation
         public static IEnumerator VerifyOnlineProjection(Action<string> report)
         {
             string path = SceneManager.GetActiveScene().path;
-            for (int suite = 0; suite < 2; suite++)
+            for (int suite = 0; suite < 3; suite++)
             {
                 var serverScene =
                     EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
@@ -38,8 +38,10 @@ namespace Actor.Presentation
                 using var room = new RoomProjectionCheck(server, client, report);
                 if (suite == 0)
                     server.VerifyWorkshopAndVisibility(room, client);
-                else
+                else if (suite == 1)
                     server.VerifyWorldResume(room, client);
+                else
+                    server.VerifyExpiredHunter(room, client);
             }
             static FordVillage VillageIn(Scene scene)
             {
@@ -84,18 +86,24 @@ namespace Actor.Presentation
             }
             private void SetSession(string name, object value) =>
                 typeof(FordNetSession).GetProperty(name).SetValue(session, value);
-            public void DropWorker()
+            public void DropWorker(int peer=1)
             {
-                SetSession(nameof(FordNetSession.Peers), new[] { 2 });
+                SetSession(nameof(FordNetSession.Peers), Array.FindAll(session.Peers, p => p != peer));
                 var signal =
                     typeof(FordNetSession)
                         .GetField(nameof(FordNetSession.PeerLeft), BindingFlags.Instance | BindingFlags.NonPublic);
-                ((Action<int>)signal.GetValue(session)).Invoke(1);
+                ((Action<int>)signal.GetValue(session)).Invoke(peer);
             }
             public void ResumeWorker()
             {
                 SetSession(nameof(FordNetSession.Peers), peers);
                 server.NetJoin(1, "Марта");
+            }
+            public void Admit(int peer)
+            {
+                var connected = new System.Collections.Generic.List<int>(session.Peers) { peer };
+                SetSession(nameof(FordNetSession.Peers), connected.ToArray());
+                server.NetJoin(peer, "Путник");
             }
             public void CheckCompanionRoomTab()
             {
@@ -346,6 +354,100 @@ namespace Actor.Presentation
             room.Check(CouncilSeats.Count == residents.Count && CouncilSeats.FindAll(s => s.isTraveller).Count == 2,
                        "Council includes both humans and " + bots + " NPCs with independent ballots");
         }
+        private void VerifyExpiredHunter(RoomProjectionCheck room, FordVillage client)
+        {
+            room.Admit(3);
+            NetStartWatch();
+            var wolf = netSeats[1];
+            var neighbour = netSeats[2];
+            foreach (var p in netSeats.Values)
+            {
+                var role = netPoses[p];
+                role.marked = p == wolf;
+                netPoses[p] = role;
+            }
+            rivalTraveller = wolf;
+            int wolfId = NetResidentId(wolf);
+            int formerTrade = (netHomeTrades[wolfId - 1] + 2) % 6;
+            float now = Time.timeSinceLevelLoad;
+            timeOfDay = .9f;
+            var pose = netPoses[wolf];
+            pose.job = formerTrade;
+            pose.runes = 2;
+            pose.wolf = true;
+            pose.morph = .45f;
+            pose.facing = Vector2.left;
+            pose.action = library["Wolf"].Find("LungeWest");
+            pose.actionAt = now - 10;
+            netPoses[wolf] = pose;
+            wolf.at = neighbour.at + Vector2.left * 12;
+            Owner(wolf).lungeReady = now + 1.1f;
+            room.DropWorker();
+            room.Check(netSeats.ContainsKey(1) && watchHunter == null && rivalTraveller == wolf,
+                       "Transport loss reserves the human wolf during the reconnect window");
+            room.Admit(1);
+            room.Check(netPoses[wolf].morph == .45f && netPoses[wolf].runes == 2 && NetActorTrade(wolf) == formerTrade,
+                       "A returning wolf resumes its original seat, civilian job, runes and transformation progress");
+            room.DropWorker();
+            NetExpire(1);
+            room.Check(watchHunter == wolf && rivalTraveller == null && hunterRunes == 2 && hunterIsWolf &&
+                       hunterCivilian == library[Professions[formerTrade]], "Expired wolf transfers curse, current form, runes and profession to AI");
+            room.Project(2);
+            var remote = client.NetResident(wolfId);
+            room.Check(client.NetPeerOf(remote) == 0 && client.NetActorWolf(remote) &&
+                       Mathf.Abs(client.netPoses[remote].morph - .45f) < .03f && client.netPoses[remote].action == null,
+                       "AI takeover projects the in-progress transformation without replaying expired human actions");
+            room.Check(hunterStrike >= now + 1 && !netPoses.ContainsKey(wolf),
+                       "AI keeps the existing lunge cooldown and relinquishes the human animation record");
+            hunterTransform = now - 5;
+            hunterStrike = 0;
+            StepWatchHunter(now, .01f);
+            room.Project(2);
+            room.Check(client.netPoses[remote].morph == 1 && client.netPoses[remote].action?.name.StartsWith("Lunge") == true,
+                       "Nearby clients receive the AI wolf's completed form and current attack animation");
+            EndWatch(Vigil.WolfWins, "Проверка дозора");
+            NetStartWatch();
+            neighbour.at = wolf.at + Vector2.right * 12;
+            room.Project(2);
+            int homeTrade = netHomeTrades[wolfId - 1];
+            room.Check(watchHunter == null && !NetActorWolf(wolf) && wolf.role == library[Professions[homeTrade]] &&
+                       NetActorTrade(wolf) == homeTrade && netSeats.ContainsValue(rivalTraveller),
+                       "Rematch returns the former AI hunter to its original civilian art and selects a connected wolf");
+            room.Check(client.NetPeerOf(remote) == 0 && !client.NetActorWolf(remote) && remote.role.name == Professions[homeTrade] &&
+                       client.netPoses[remote].morph == 0 && client.netPoses[remote].action == null,
+                       "The former wolf renders as an ordinary village NPC with no attack or transformation on the new watch");
+            neighbour.at = wolf.at + Vector2.right * 980;
+            room.Project(2);
+            room.Check(!client.netInSight.Contains(remote) && !remote.figure.enabled, "Former hunter uses normal NPC visibility outside observation range");
+            EndWatch(Vigil.VillageWins, "Дозор окончен");
+            Owner(wolf).bag.RestorePocket(2, FordItem.Crossbow, 1);
+            Owner(wolf).lungeReady = now + 10;
+            room.Admit(1);
+            room.Project(1);
+            room.Check(netSeats[1] == wolf && !client.carriesWolfMark && client.runeCount == 0 && !client.wolfForm &&
+                       client.profession == 0 && client.Bag.Total(FordItem.Crossbow) == 0 && client.Owner(remote).lungeReady <= now + .01f,
+                       "A new participant reusing the expired seat receives fresh civilian gear, controls and private state");
+            NetStartWatch();
+            int markedPeer=NetPeerOf(rivalTraveller);
+            room.DropWorker(markedPeer);
+            EndWatch(Vigil.VillageWins,"Дозор окончен");
+            NetExpire(markedPeer);
+            room.Admit(markedPeer);
+            room.Project(markedPeer);
+            room.Check(rivalTraveller==null && !client.carriesWolfMark && !client.wolfForm,
+                       "Lease expiry after a completed watch releases the secret role before another participant takes that seat");
+            NetStartWatch();
+            markedPeer=NetPeerOf(rivalTraveller);
+            var lastHost=rivalTraveller;
+            var lastPose=netPoses[lastHost];
+            lastPose.wolf=true; lastPose.morph=1; netPoses[lastHost]=lastPose;
+            room.DropWorker(markedPeer); NetExpire(markedPeer);
+            EndWatch(Vigil.WolfWins,"Дозор окончен");
+            room.Admit(markedPeer); room.Project(markedPeer);
+            room.Check(watchHunter==null && !client.carriesWolfMark && !client.wolfForm && !NetActorWolf(lastHost),
+                       "Joining an AI hunter's vacant seat between watches restores a civilian before the rematch");
+        }
+
         private void VerifyWorldResume(RoomProjectionCheck room, FordVillage client)
         {
             room.Check(FordNetSession.Active == room.session,

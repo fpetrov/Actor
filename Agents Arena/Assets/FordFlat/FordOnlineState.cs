@@ -28,15 +28,26 @@ namespace Actor.Presentation
             {
                 bool me=p==recipient, visible=NetObservable(recipient,p);
                 var a=Owner(p);
-                bool acted=netPoses.TryGetValue(p,out var pose);
+                netPoses.TryGetValue(p,out var pose);
+                bool wolf=pose.wolf;
+                float transformation=pose.morph, actionAt=pose.actionAt;
+                var actionClip=pose.action;
+                if(p==watchHunter)
+                {
+                    wolf=hunterIsWolf;
+                    float progress=Mathf.Clamp01((t-hunterTransform)/hunterCivilian.Find("Transform").length);
+                    transformation=wolf ? progress : 1-progress;
+                    actionAt=hunterLastLunge;
+                    actionClip=wolf && t-actionAt<.55f ? library["Wolf"].Find("Lunge"+p.facing) : null;
+                }
                 w.Write((byte)NetPeerOf(p)); w.Write((byte)NetActorTrade(p)); NetPoint(w,visible?p.at:Vector2.zero);
-                w.Write((byte)(visible && (p==watchHunter ? hunterIsWolf : pose.wolf) ? 1 : 0));
-                w.Write((byte)Mathf.Clamp(Mathf.RoundToInt((visible?(p==watchHunter?(hunterIsWolf?1:0):pose.morph):0)*255),0,255));
+                w.Write((byte)(visible && wolf ? 1 : 0));
+                w.Write((byte)Mathf.Clamp(Mathf.RoundToInt((visible?transformation:0)*255),0,255));
                 w.Write((byte)((a.wounded && visible?1:0)|(a.lost && visible?2:0)|(councilExiles.Contains(p)?4:0)|(visible?8:0)));
                 w.Write(visible?NetLeft(a.snareEnd,t):0); w.Write(visible?a.snareLength:0); w.Write((byte)(visible?a.restraint:FordItem.None)); w.Write(visible?t-a.hurtAt:0);
                 w.Write((byte)(visible?a.bag.Equipped:FordItem.None));
-                w.Write(visible && acted && pose.action!=null && t-pose.actionAt<pose.action.length ? pose.action.name : "");
-                w.Write(visible?t-pose.actionAt:0);
+                w.Write(visible && actionClip!=null && t-actionAt<actionClip.length ? actionClip.name : "");
+                w.Write(visible && actionClip!=null ? t-actionAt : 0);
                 if(!me) continue;
                 w.Write(p==rivalTraveller); w.Write((byte)pose.runes); w.Write((sbyte)a.bag.Active);
                 for(int slot=0;slot<FordSatchel.Size;slot++) { w.Write((byte)a.bag.Item(slot)); w.Write((byte)a.bag.Count(slot)); }

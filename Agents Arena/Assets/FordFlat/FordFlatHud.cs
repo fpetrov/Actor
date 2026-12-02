@@ -328,9 +328,7 @@ namespace Actor.Presentation
                 float x=Mathf.Floor((w-wide)/2), y=Mathf.Max(68,Mathf.Floor(h*.23f));
                 HudPanel(new Rect(x,y,wide,59));
                 HudCenter(w/2,y+5,WatchCaption,HudGold); HudCenter(w/2,y+22,FitInk(watchResult,wide-14),HudPaper);
-                string nextWatch=NetGuest && net.LocalPeer!=net.OwnerPeer ? "Ждём хозяина комнаты" :
-                    NetGuest && net.Peers.Length<2 ? "Ждём второго путника" : "F3   Новый дозор";
-                HudCenter(w/2,y+39,FitInk(nextWatch,wide-14),HudMuted);
+                HudCenter(w/2,y+39,FitInk(NextWatchHint,wide-14),HudMuted);
             }
             else if (WatchRunning)
             {

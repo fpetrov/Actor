@@ -15,6 +15,7 @@ namespace Actor.Presentation
         private Drawing hunterCivilian;
         private Vector2 hunterDestination, hunterDirection;
         private float hunterRepath, hunterStrike, hunterTransform, hunterGait;
+        private float hunterLastLunge=-1000;
         private readonly List<Vector2> hunterPath = new();
         private static bool replayWatch, replayPair, replayDuel;
         private static int replayJob, replayOtherJob;
@@ -29,8 +30,10 @@ namespace Actor.Presentation
             Vigil.WolfWins => "Волчья ночь",
             _ => ""
         };
-        private string WatchObjective => WatchFinished ? watchResult + " · F3 — снова" : !WatchRunning ? "" :
-            CouncilSpectating ? "Наблюдение · F2 — другой житель · F3 — новый дозор" :
+        private string NextWatchHint => NetGuest && net.LocalPeer!=net.OwnerPeer ? "Ждём хозяина комнаты" :
+            NetGuest && net.Peers.Length<2 ? "Ждём второго путника" : "F3   Новый дозор";
+        private string WatchObjective => WatchFinished ? watchResult + " · " + NextWatchHint : !WatchRunning ? "" :
+            CouncilSpectating ? (NetGuest ? "Наблюдение · F2 — другой житель" : "Наблюдение · F2 — другой житель · F3 — новый дозор") :
             (rivalTraveller == localResident ? "Сними 3 руны. Раненый должен не дожить до утра." :
             "Заказы " + watchJobs + "/2 · Спаси раненых. Волка можно изгнать или дважды остановить.");
 
@@ -97,6 +100,7 @@ namespace Actor.Presentation
                 hunterRepath = hunterStrike = 0;
                 hunterRunes = 0;
                 hunterIsWolf = false;
+                hunterLastLunge=hunterTransform=-1000;
             }
             TellRunes("Дозор начался · два заказа и вся деревня живой к рассвету", Time.timeSinceLevelLoad);
         }
@@ -139,6 +143,7 @@ namespace Actor.Presentation
                 {
                     watchHunter.role = hunterCivilian;
                     watchHunter.winter = library[hunterCivilian.name + "Winter"];
+                    hunterTransform=hunterIsWolf ? Time.timeSinceLevelLoad : -1000;
                     hunterIsWolf = false;
                     hunterRunes = 0;
                     hunterRepath = 0;
@@ -162,9 +167,11 @@ namespace Actor.Presentation
                 hunterPath.Clear();
             }
             string facing = FacingFire(ToScreen(hunterDirection));
-            if (hunterIsWolf && time-hunterTransform < hunterCivilian.Find("Transform").length)
+            var transformClip=hunterCivilian.Find("Transform");
+            if ((hunterIsWolf || NetAuthority) && time-hunterTransform < transformClip.length)
             {
-                SetDrawing(hunter.figure, hunterCivilian.Find("Transform").At(time-hunterTransform));
+                float age=Mathf.Max(0,time-hunterTransform);
+                SetDrawing(hunter.figure,transformClip.At(hunterIsWolf ? age : Mathf.Max(0,transformClip.length-age-.001f)));
                 PoseFigure(hunter.figure,hunter.at);
                 return;
             }
@@ -192,6 +199,7 @@ namespace Actor.Presentation
                         RememberCouncilWitness(hunter, CouncilSight.Attack);
                         hunterDirection = (destination-hunter.at).normalized;
                         hunterStrike = time + 12;
+                        hunterLastLunge = time;
                         TellRunes("В темноте раздался крик · рану нужно перевязать до рассвета", time);
                     }
                 }
@@ -226,9 +234,9 @@ namespace Actor.Presentation
             hunter.role = body;
             hunter.winter = library[body.name + "Winter"];
             facing = hunter.facing = FacingFire(ToScreen(hunterDirection));
-            bool lunging = hunterIsWolf && time < hunterStrike - 12 + .55f;
+            bool lunging = hunterIsWolf && time-hunterLastLunge < .55f;
             var gait = lunging ? "Lunge" : hunterMoving ? (hunterIsWolf ? "Run" : "Walk") : "Idle";
-            SetDrawing(hunter.figure, body.Find(gait + facing).At(lunging ? time-(hunterStrike-12) : hunterMoving ? hunterGait : time));
+            SetDrawing(hunter.figure, body.Find(gait + facing).At(lunging ? time-hunterLastLunge : hunterMoving ? hunterGait : time));
             PoseFigure(hunter.figure, hunter.at);
         }
 
