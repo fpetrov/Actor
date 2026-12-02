@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c2024">
+  <meta name="description" content="Колокол у брода — сетевая игра про оборотня в средневековой деревне. Сборки для Windows и macOS.">
+  <title>Колокол у брода — скачать игру</title>
+  <link rel="icon" href="./art/bell.png" type="image/png">
+  <link rel="preload" href="./art/ford-dusk.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./ford.css">
+  <script src="./ford-scene.js" defer></script>
+</head>
+<body>
+<main class="title-screen">
+  <div class="painting" id="painting">
+    <img class="landscape" id="village" src="./art/ford-dusk.webp" width="1400" height="788" fetchpriority="high" alt="Сумерки у мельницы. Звонарь подходит с фонарём к колоколу на берегу.">
+    <button class="bell-target" id="ring" type="button" aria-label="Позвонить в колокол и зажечь огни в деревне" aria-pressed="false" hidden>
+      <span class="bell-prompt" aria-hidden="true">Позвонить</span>
+    </button>
+  </div>
+  <div class="pennant">
+    <div class="fastenings" aria-hidden="true"></div>
+    <div class="pennant-face">
+      <h1><img src="./art/wordmark.png" width="174" height="66" alt="Колокол у брода"></h1>
+      <p class="party">2–8 игроков по сети</p>
+      <div class="downloads" aria-label="Скачать игру">
+        <a class="game-action" href="/downloads/ford/bell-at-the-ford-windows-x64.zip" download><span class="down-glyph" aria-hidden="true"></span>Скачать для Windows</a>
+        <a class="game-action" href="/downloads/ford/bell-at-the-ford-macos.zip" download><span class="down-glyph" aria-hidden="true"></span>Скачать для macOS</a>
+      </div>
+      <a class="guide-link" id="open-guide" href="#guide">Установка и управление</a>
+    </div>
+  </div>
+  <a class="arena" href="/arena/">Agents Arena <span aria-hidden="true">↗</span></a>
+  <span id="bell-status" role="status" class="sr"></span>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="guide-heading"><h2 id="guide-title">Памятка путника</h2><a id="close-guide" href="#" aria-label="Закрыть памятку">×</a></div>
+  <dl>
+    <dt>Windows x64</dt><dd>Распакуйте ZIP целиком и запустите игру из папки «Bell at the Ford».</dd>
+    <dt>macOS 12 и новее</dt><dd>Для Intel и Apple Silicon. Распакуйте ZIP и перенесите игру в «Программы». При первом запуске может появиться предупреждение о разработчике. <a href="https://support.apple.com/ru-ru/102445">Справка Apple</a></dd>
+    <dt>Играть вместе</dt><dd>Откройте «Сеть» клавишей <kbd>F4</kbd>. Создайте комнату и сообщите её код друзьям. Когда соберётся хотя бы двое, нажмите «Начать дозор».</dd>
+    <dt>В деревне</dt><dd><kbd>WASD</kbd> или стрелки — ходить, <kbd>Q</kbd> и <kbd>E</kbd> — поворачивать камеру, <kbd>F1</kbd> — открыть памятку.</dd>
+    <dt>Обновления</dt><dd>До входа в комнату выберите <kbd>F4</kbd> → «Обновления». <a href="/downloads/ford/SHA256SUMS" download>Контрольные суммы архивов</a></dd>
+  </dl>
+</dialog>
+</body>
+</html>

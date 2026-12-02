@@ -1,5 +1,7 @@
 # Agents Arena website
 
+The Ford game is published at [agents.looksmaxxing.win](https://agents.looksmaxxing.win/). Its title screen, Windows and Mac downloads, and signed update feed have their own [release procedure](../deploy/ford/website-release.md). The room portal documented below is available at [/arena/](https://agents.looksmaxxing.win/arena/).
+
 `frontend/` is a small static room list/create page. It uses same-origin public
 Control Plane endpoints; gameplay runs in the ordinary Unity application. It
 never requests join tickets, resume credentials or model credentials.
