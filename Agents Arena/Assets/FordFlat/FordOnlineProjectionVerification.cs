@@ -1,0 +1,469 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+
+namespace Actor.Presentation
+{
+    public sealed partial class FordVillage
+    {
+        // Exercise real scenes, commands, recipient-specific packets and their regular decoder.
+        // This fixture supplies only the connected peer identities. The native room suite covers sockets and DTLS.
+        public static IEnumerator VerifyOnlineProjection(Action<string> report)
+        {
+            string path = SceneManager.GetActiveScene().path;
+            for (int suite = 0; suite < 2; suite++)
+            {
+                var serverScene =
+                    EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+                for (int frame = 0; frame < 180 && !serverScene.isLoaded; frame++)
+                    yield return null;
+                var server = VillageIn(serverScene);
+                var clientScene =
+                    EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
+                for (int frame = 0; frame < 180 && !clientScene.isLoaded; frame++)
+                    yield return null;
+                var client = VillageIn(clientScene);
+                for (int i = 0; i < 180 && (!server.satchelReady || !client.satchelReady || !FordNetSession.Active);
+                     i++)
+                    yield return null;
+                if (!server.satchelReady || !client.satchelReady || !FordNetSession.Active)
+                    throw new InvalidOperationException("The two Ford scenes failed to initialize");
+                using var room = new RoomProjectionCheck(server, client, report);
+                if (suite == 0)
+                    server.VerifyWorkshopAndVisibility(room, client);
+                else
+                    server.VerifyWorldResume(room, client);
+            }
+            static FordVillage VillageIn(Scene scene)
+            {
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    var village = root.GetComponentInChildren<FordVillage>();
+                    if (village)
+                        return village;
+                }
+                throw new InvalidOperationException("Missing village in " + scene.path);
+            }
+        }
+
+        private sealed class RoomProjectionCheck : IDisposable
+        {
+            public readonly FordNetSession session;
+            private readonly FordVillage server, client;
+            private readonly Action<string> record;
+            private readonly int[] peers = { 1, 2 };
+            private int commandSequence;
+            public int Snapshots { get; private set; }
+
+            public RoomProjectionCheck(FordVillage server, FordVillage client, Action<string> record)
+            {
+                this.server = server;
+                this.client = client;
+                this.record = record;
+                session = FordNetSession.Active;
+                if (session.IsOnline || session.Busy)
+                    throw new InvalidOperationException("Expected an idle test room");
+                SetSession(nameof(FordNetSession.IsAuthority), true);
+                SetSession(nameof(FordNetSession.Peers), peers);
+                SetSession(nameof(FordNetSession.OwnerPeer), 1);
+                server.OnlineFrame(Time.timeSinceLevelLoad, .01f);
+                client.net = session;
+            }
+            public void Check(bool condition, string label)
+            {
+                if (!condition)
+                    throw new InvalidDataException(label);
+                record(label);
+            }
+            private void SetSession(string name, object value) =>
+                typeof(FordNetSession).GetProperty(name).SetValue(session, value);
+            public void DropWorker()
+            {
+                SetSession(nameof(FordNetSession.Peers), new[] { 2 });
+                var signal =
+                    typeof(FordNetSession)
+                        .GetField(nameof(FordNetSession.PeerLeft), BindingFlags.Instance | BindingFlags.NonPublic);
+                ((Action<int>)signal.GetValue(session)).Invoke(1);
+            }
+            public void ResumeWorker()
+            {
+                SetSession(nameof(FordNetSession.Peers), peers);
+                server.NetJoin(1, "Марта");
+            }
+            public void CheckCompanionRoomTab()
+            {
+                var tab = client.LobbyTab();
+                Check(!tab.Overlaps(new Rect(57, 13, 28, 27)),
+                      "The offline companion portrait and the F4 room tab have distinct hit boxes");
+                AsClient(() =>
+                {
+                    // Suppress the directory refresh. The menu still consumes its ordinary mouse input.
+                    SetSession(nameof(FordNetSession.Busy), true);
+                    var mouse = Mouse.current;
+                    var scale = HudScale;
+                    var point = new Vector2(tab.center.x * scale, Screen.height - tab.center.y * scale);
+                    try
+                    {
+                        InputSystem.QueueStateEvent(mouse, new MouseState { position = point, buttons = 1 });
+                        InputSystem.Update();
+                        bool handled = client.HandleOnlineMenu(session, Screen.width / scale, Screen.height / scale,
+                                                              Keyboard.current, mouse);
+                        Check(handled && client.OnlineMenuOpen, "Clicking the moved room tab opens the lobby");
+                    }
+                    finally
+                    {
+                        InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+                        InputSystem.Update();
+                        client.CloseOnlineMenu();
+                        SetSession(nameof(FordNetSession.Busy), false);
+                    }
+                });
+            }
+            public void Craft(int peer, WorkMessage kind, CraftHeld held = 0)
+            {
+                using var stream = new MemoryStream();
+                using var writer = new BinaryWriter(stream);
+                writer.Write(CraftCommand);
+                writer.Write(server.netRound);
+                writer.Write(++commandSequence);
+                writer.Write((byte)kind);
+                if (kind == WorkMessage.Controls)
+                {
+                    writer.Write((byte)0);
+                    writer.Write((byte)held);
+                }
+                var bytes = stream.ToArray();
+                server.NetReceiveCommand(peer, bytes, bytes.Length);
+            }
+            public void AsClient(Action inspect)
+            {
+                SetSession(nameof(FordNetSession.IsAuthority), false);
+                try
+                {
+                    inspect();
+                }
+                finally
+                {
+                    SetSession(nameof(FordNetSession.IsAuthority), true);
+                }
+            }
+            public void Project(int peer)
+            {
+                ++server.netSerial;
+                server.NetSendState(peer);
+                var bytes = server.netBuffer.ToArray();
+                SetSession(nameof(FordNetSession.LocalPeer), peer);
+                AsClient(() => client.NetReceiveState(bytes, bytes.Length));
+                Snapshots++;
+            }
+            public void Dispose()
+            {
+                server.NetForget();
+                client.NetForget();
+                client.netReceived = false;
+                session.SetRoundStarted(false);
+                SetSession(nameof(FordNetSession.IsAuthority), false);
+                SetSession(nameof(FordNetSession.Peers), Array.Empty<int>());
+                SetSession(nameof(FordNetSession.LocalPeer), 0);
+                SetSession(nameof(FordNetSession.OwnerPeer), 0);
+            }
+        }
+        private void StageOfflineCouncil()
+        {
+            BeginWatch(false);
+            feet = CouncilBellDoor;
+            timeOfDay = .66f;
+            if (!TryRingCouncil())
+                throw new InvalidDataException("Failed to stage offline council");
+            for (int i = 0; i < 50 && !CouncilClearingOccupied; i++)
+                StepCouncil(.1f);
+        }
+
+        private void VerifyWorkshopAndVisibility(RoomProjectionCheck room, FordVillage client)
+        {
+            float now = Time.timeSinceLevelLoad;
+            NetStartWatch();
+            int humans = netSeats.Count, bots = residents.Count - humans;
+            room.Check(WatchRunning && humans == 2 && bots > 0 && netSeats.ContainsValue(rivalTraveller),
+                       $"Two humans and {bots} simulated villagers start with one human wolf");
+            var wolf = netSeats[1];
+            var civilian = netSeats[2];
+            var wolfPose = netPoses[wolf];
+            wolfPose.job = 0;
+            wolfPose.marked = true;
+            netPoses[wolf] = wolfPose;
+            var civilianPose = netPoses[civilian];
+            civilianPose.job = 0;
+            civilianPose.marked = false;
+            netPoses[civilian] = civilianPose;
+            rivalTraveller = wolf;
+            var door = worksites.Find(site => site.trade == 0).door;
+            wolf.at = civilian.at = door;
+            feet = localResident.at;
+            room.Craft(1, WorkMessage.Begin);
+            room.Craft(2, WorkMessage.Begin);
+            room.Check(NetCrafting(1) && !NetCrafting(2),
+                       "Concurrent Begin commands at the same door grant exactly one worktable");
+            room.Craft(1, WorkMessage.Controls, CraftHeld.Pour);
+            NetCraftFrame(now, .1f, false);
+            room.Check(netWorkers[1].held == CraftHeld.Pour && netWorkers[1].progress.measure > 0,
+                       "First worker owns the active oil pour");
+            client.net = null;
+            client.BeginWatch(false);
+            client.AddSecondTraveller();
+            client.ChangeTraveller();
+            room.CheckCompanionRoomTab();
+            client.BeginWork(client.worksites[0]);
+            client.net = room.session;
+            room.Project(2);
+            room.Check(
+                client.residents.Count == residents.Count && client.secondTraveller == null &&
+                    client.watchHunter == null && !client.CraftOpen,
+                "First room snapshot cleans a running offline watch, extra debug companion and open workbench");
+            room.Check(!client.CraftOpen,
+                       "Second client receives no puzzle or held-tool state for the occupied bench");
+            client.net = null;
+            client.netReceived = false;
+            client.StageOfflineCouncil();
+            client.net = room.session;
+            room.Project(1);
+            room.Check(!client.CouncilActive && !client.CouncilClearingOccupied && client.CouncilSeats.Count == 0,
+                       "First room snapshot closes an offline council and clears its actors");
+            room.Check(client.CraftOpen && client.work.measure > 0,
+                       "Owning client receives its own unfinished puzzle");
+            room.DropWorker();
+            room.Check(!NetCrafting(1) && !netWorkers.ContainsKey(1) && netSeats.ContainsKey(1),
+                       "Transport leave releases bench and held input immediately, retaining seat during grace");
+            room.Craft(2, WorkMessage.Begin);
+            room.Check(NetCrafting(2), "Second worker can enter immediately during first worker's resume window");
+            room.ResumeWorker();
+            room.Craft(1, WorkMessage.Begin);
+            room.Check(!NetCrafting(1) && NetCrafting(2),
+                       "Restored player cannot take over a replacement worker's puzzle");
+            room.Craft(2, WorkMessage.Close);
+            room.Craft(1, WorkMessage.Begin);
+            room.Check(NetCrafting(1) && netWorkers[1].held == 0 && netWorkers[1].progress.measure == 0,
+                       "After resume, reacquiring the free bench starts with no stale hold or progress");
+            room.Craft(1, WorkMessage.Close);
+            int stone = solidAltars[0];
+            var site = wildMap.sites[stone].Point;
+            var distant = site + new Vector2(1320, 0);
+            wolf.at = site;
+            civilian.at = distant;
+            feet = localResident.at;
+            var target = residents.Find(p => p != wolf && p != civilian);
+            target.at = site + Vector2.right * 20;
+            wolfPose = netPoses[wolf];
+            wolfPose.wolf = true;
+            wolfPose.morph = 1;
+            wolfPose.runes = 2;
+            netPoses[wolf] = wolfPose;
+            Owner(wolf).bag.RestorePocket(0, FordItem.Crossbow, 1);
+            Owner(wolf).bag.RestoreSelection(0);
+            ClearHearthEffects();
+            PlaceMark(wolf, civilian, FordItem.WispSalt, now, 20);
+            LayWatchSnare(site + Vector2.down * 2, wolf, now);
+            SprinkleFlour(site, wolf, now);
+            ShootBolt(wolf, target, now);
+            SpawnItem(FordItem.Bread, 9, site + Vector2.up * 2);
+            SetTorchLit(torches[0], true);
+            stones[stone].phase = StonePhase.Spent;
+            stones[stone].since = now;
+            bool SeesDroppedBread() => client.looseItems.Exists(x => x.kind == FordItem.Bread && x.count == 9);
+            room.Project(2);
+            var remote = client.NetResident(NetResidentId(wolf));
+            room.Check(!client.netInSight.Contains(remote) && !client.NetActorWolf(remote) &&
+                           client.Owner(remote).bag.Equipped == FordItem.None && !client.carriesWolfMark &&
+                           client.runeCount == 0,
+                       "Far civilian never receives the wolf's position, form, curse, rune count or held weapon");
+            room.Check(client.hearthPrints.Count == 0 && client.watchSnares.Count == 0 &&
+                           client.watchBolts.Count == 0 && client.dustCircles.Count == 0 && !SeesDroppedBread(),
+                       "Outside observation radius no paw tracks, traps, bolt endpoints, flour or dropped items " +
+                       "reach client");
+            room.Check(client.stones[stone].phase == StonePhase.Dormant && !client.CraftBellSignal(out _, out _),
+                       "Off-screen rune pickup produces no altar or hint for an ordinary civilian");
+            room.Check(client.fauna.Count == fauna.FindAll(x => NetInRange(civilian.at, x.at)).Count,
+                       "Wildlife projection contains only animals in this recipient's observation radius");
+            Owner(wolf).wounded = true;
+            bellUntil = craftTime + 20;
+            room.Project(2);
+            room.AsClient(() =>
+                          {
+                              bool clue = client.CraftBellSignal(out var point, out var label);
+                              room.Check(clue && label == "Раненый" && point == wolf.at &&
+                                             !client.IsWoundedResident(remote),
+                                         "An active bell grants its distant rescue clue without disclosing the " +
+                                         "wounded actor's identity");
+                          });
+            Owner(wolf).wounded = false;
+            bellUntil = 0;
+            civilian.at = site + Vector2.down * 40;
+            room.Project(2);
+            room.Check(client.NetActorWolf(remote) && client.netInSight.Contains(remote) &&
+                           client.Owner(remote).bag.Equipped == FordItem.Crossbow,
+                       "Approaching reveals the transformed resident in view");
+            room.Check(client.hearthPrints.Count == 1 && client.hearthPrints[0].paw && client.watchBolts.Count == 1 &&
+                           client.dustCircles.Count == 1 && client.watchSnares.Count == 1 && SeesDroppedBread() &&
+                           client.stones[stone].phase == StonePhase.Spent,
+                       "Tracks, both ends of the bolt, drops, trap, dust and the spent altar rehydrate on approach");
+            civilian.at = distant;
+            room.Project(2);
+            room.Check(client.hearthPrints.Count == 0 && client.watchBolts.Count == 0 && !SeesDroppedBread(),
+                       "Distant traces are removed again when leaving the observation region");
+            civilian.at = torches[0].position + Vector2.right * 950;
+            room.Project(2);
+            room.Check(!client.torches[0].lit, "Distant lantern change is not delivered");
+            civilian.at = torches[0].position;
+            room.Project(2);
+            room.Check(client.torches[0].lit, "Approaching restores the current lantern state");
+            wolf.at = distant;
+            room.Project(1);
+            room.Check(client.carriesWolfMark && client.runeCount == 2 &&
+                           client.stones[stone].phase == StonePhase.Spent,
+                       "Wolf privately retains accurate altar guide, runes and form across the whole village");
+            var civilianForm = netPoses[wolf];
+            civilianForm.wolf = false;
+            civilianForm.morph = 0;
+            netPoses[wolf] = civilianForm;
+            wolf.at = civilian.at = CouncilBellDoor;
+            timeOfDay = .67f;
+            feet = localResident.at;
+            WithNetPeer(2, () => room.Check(TryRingCouncil(), "Human can ring the village bell"));
+            councilPhase = CouncilPhase.Voting;
+            SeatFor(wolf).ballot = 4;
+            SeatFor(civilian).ballot = 2;
+            room.Project(2);
+            room.Check(client.SeatFor(remote).ballot != 4 && client.CouncilLocalSeat.ballot == 2 &&
+                           client.SeatFor(remote).votes == 0,
+                       "During voting each client sees its own ballot and a sealed receipt for the other");
+            room.Check(CouncilSeats.Count == residents.Count && CouncilSeats.FindAll(s => s.isTraveller).Count == 2,
+                       "Council includes both humans and " + bots + " NPCs with independent ballots");
+        }
+        private void VerifyWorldResume(RoomProjectionCheck room, FordVillage client)
+        {
+            room.Check(FordNetSession.Active == room.session,
+                       "Entering the Ford scene creates one networking entry point in Play Mode");
+            NetStartWatch();
+            room.Check(netRound == 1 && WatchRunning && !bridgeMended,
+                       "New watch starts authoritative and bridge begins broken");
+            var wolf = netSeats[1];
+            var civilian = netSeats[2];
+            rivalTraveller = wolf;
+            var wolfPose = netPoses[wolf];
+            wolfPose.marked = true;
+            wolfPose.runes = 3;
+            wolfPose.wolf = true;
+            wolfPose.morph = 1;
+            netPoses[wolf] = wolfPose;
+            var civilianPose = netPoses[civilian];
+            civilianPose.marked = false;
+            civilianPose.runes = 0;
+            netPoses[civilian] = civilianPose;
+            civilian.at = wildMap.sites[solidAltars[0]].Point;
+            wolf.at = civilian.at + Vector2.right * 20;
+            float t = Time.timeSinceLevelLoad;
+            timeOfDay = .88f;
+            nightWeather = NightWeather.Blizzard;
+            watchDay = 3;
+            SetTorchLit(torches[0], true);
+            int chosenStone = solidAltars[0];
+            stones[chosenStone].phase = StonePhase.Spent;
+            stones[chosenStone].since = t;
+            LayWatchSnare(civilian.at + Vector2.left * 7, civilian, t);
+            SprinkleFlour(civilian.at + Vector2.right * 8, civilian, t);
+            ShootBolt(civilian, wolf, t);
+            Owner(wolf).bag.RestorePocket(0, FordItem.Crossbow, 1);
+            Owner(wolf).bag.RestoreSelection(0);
+            Owner(civilian).bag.RestorePocket(0, FordItem.WispSalt, 2);
+            Owner(civilian).bag.RestoreSelection(0);
+            PlaceMark(wolf, civilian, FordItem.WispSalt, t, 27);
+            wolf.at = civilian.at + Vector2.right * 950;
+            bridgeMended = true;
+            worksites[0].orders = 2;
+            worksites[0].ready = t + 15;
+            netNotices[1] = ("Секрет оборотня", t + 2);
+            netNotices[2] = ("Личная сумка", t + 2);
+            room.Project(2);
+            var seenWolf = client.NetResident(NetResidentId(wolf));
+            var seenCivilian = client.NetResident(NetResidentId(civilian));
+            room.Check(!client.carriesWolfMark && client.rivalTraveller == null && client.runeCount == 0 &&
+                           client.Owner(seenCivilian).bag.Count(0) == 2 &&
+                           client.Owner(seenCivilian).bag.Equipped == FordItem.WispSalt,
+                       "Civilian receives only own curse/inventory and selected item");
+            room.Check(!client.NetActorWolf(seenWolf) && !seenWolf.figure.enabled &&
+                           client.Owner(seenWolf).bag.Equipped == FordItem.None &&
+                           !client.netInSight.Contains(seenWolf),
+                       "Far wolf has no public position, portrait form, weapon or visible drawing");
+            room.Check(client.runeMessage == "Личная сумка", "Personal action feedback remains private");
+            room.Check(client.timeOfDay == timeOfDay && client.nightWeather == NightWeather.Blizzard &&
+                           client.watchDay == 3,
+                       "Clock, current day and storm state rehydrate");
+            room.Check(client.bridgeMended && client.worksites[0].orders == 2 && client.worksites[0].ready > t + 14,
+                       "Bridge, completed and cooling workshops rehydrate");
+            room.Check(client.torches[0].lit == NetInRange(civilian.at, torches[0].position) &&
+                           client.stones[chosenStone].phase == StonePhase.Spent,
+                       "Torch and spent rune agree after connection");
+            room.Check(client.watchSnares.Count == 1 && client.dustCircles.Count == 1 &&
+                           client.watchBolts.Count == 1 && client.hearthPrints.Count > 0,
+                       "Snare, flour, moving bolt and tracks reconstruct from current authority");
+            room.Check(client.fauna.Count == fauna.FindAll(x => NetInRange(civilian.at, x.at)).Count,
+                       "Live wildlife identities reconstruct without local duplicates");
+            room.Check(client.looseItems.Count == looseItems.FindAll(x => NetInRange(civilian.at, x.at)).Count,
+                       "Dropped tools rehydrate");
+            wolf.at = civilian.at + Vector2.right * 9;
+            room.Project(2);
+            room.Check(client.NetActorWolf(seenWolf) && client.netInSight.Contains(seenWolf) &&
+                           seenWolf.figure.enabled && client.Owner(seenWolf).bag.Equipped == FordItem.Crossbow,
+                       "Nearby visible wolf enters interest with equipped item");
+            ClearHearthEffects();
+            SetTorchLit(torches[0], false);
+            room.Project(2);
+            room.Check(client.hearthPrints.Count == 0 && client.watchBolts.Count == 0 &&
+                           client.dustCircles.Count == 0 && client.watchSnares.Count == 0 && !client.torches[0].lit,
+                       "Expired world effects and quenched torch disappear on all remaining peers");
+            // Reconnect from wolf new scene as owner. Its private fields are restored by wolf complete first
+            // snapshot.
+            client.netReceived = false;
+            room.Project(1);
+            room.Check(client.carriesWolfMark && client.runeCount == 3 && client.wolfForm &&
+                           client.Bag.Equipped == FordItem.Crossbow,
+                       "Fresh owner reconnect restores own three runes, form and selected gear");
+            room.Check(client.Owner(seenCivilian).bag.Equipped == FordItem.WispSalt &&
+                           client.runeMessage == "Секрет оборотня",
+                       "Reconnect shows another villager's public tool and owner's own notice");
+            wolfPose.wolf = false;
+            wolfPose.morph = 0;
+            netPoses[wolf] = wolfPose;
+            netNotices.Clear();
+            civilian.at = torches[0].position;
+            SetTorchLit(torches[0], true);
+            timeOfDay = .9f;
+            for (int i = 0; i < 33; i++)
+                NetAuthorityFrame(t, .1f);
+            room.Check(Owner(civilian).bag.Active == -1, "Authority stows the item after warming at a lit torch");
+            vigil = Vigil.WolfWins;
+            NetStartWatch();
+            room.Check(netRound == 2 && !bridgeMended && worksites[0].orders == 0 && worksites[0].ready == 0 &&
+                           !torches[0].lit && watchDay == 1 && councilBays.Count == 1 && !councilBays[0].bones &&
+                           councilBays[0].exile == null,
+                       "Replay rebuilds progression, cooldowns, unlit fixtures, first day and empty scaffold");
+            room.Check(netPoses[netSeats[1]].runes == 0 && netPoses[netSeats[2]].runes == 0 &&
+                           !netPoses[netSeats[1]].wolf && !netPoses[netSeats[2]].wolf && !Owner(civilian).wounded &&
+                           !Owner(civilian).lost,
+                       "Replay resets transformations, old runes and incapacitation");
+            room.Project(2);
+            room.Check(client.netRound == 2 && !client.bridgeMended && client.timeOfDay == .30f &&
+                           client.councilBays[0].exile == null,
+                       "Connected observer joins the new epoch and applies a clean world snapshot");
+            room.Check(room.Snapshots >= 5, "Repeated full snapshots applied successfully to a separate Unity scene");
+        }
+    }
+}
+#endif

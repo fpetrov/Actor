@@ -13,7 +13,7 @@ namespace Actor.Presentation
         private int lobbyCapacity = 8, lobbyPage;
         private bool OnlineMenuOpen => onlineMenu;
 
-        private static Rect LobbyTab() => new(57,8,59,22);
+        private Rect LobbyTab() => new(secondTraveller==null?57:89,8,59,22);
         private static Rect LobbyPage(float width,float height)
         {
             float w=Mathf.Min(372,width-12), h=Mathf.Min(294,height-10);

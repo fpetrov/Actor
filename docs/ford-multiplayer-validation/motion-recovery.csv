@@ -1,0 +1,9 @@
+topology,imposed_rtt_ms,event,duration_ms,peer,before_prediction_error_px,after_prediction_error_px,before_displayed_frame_displacement_at_event_px
+dedicated_and_two_native_clients,340,buffer_client_to_server,640,1,10.4,0,1.51
+dedicated_and_two_native_clients,340,buffer_client_to_server,640,2,10.4,0,1.51
+dedicated_and_two_native_clients,340,buffer_server_to_client,640,1,0,0,
+dedicated_and_two_native_clients,340,buffer_server_to_client,640,2,0,0,
+dedicated_and_two_native_clients,340,buffer_both_directions,640,1,7.8,0,3.32
+dedicated_and_two_native_clients,340,buffer_both_directions,640,2,7.8,0,3.6
+dedicated_and_two_native_clients,340,drop_client_to_server,640,1,36.4,0,36.4
+dedicated_and_two_native_clients,340,drop_client_to_server,640,2,36.4,0,36.4

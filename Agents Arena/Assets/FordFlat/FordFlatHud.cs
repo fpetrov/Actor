@@ -328,7 +328,9 @@ namespace Actor.Presentation
                 float x=Mathf.Floor((w-wide)/2), y=Mathf.Max(68,Mathf.Floor(h*.23f));
                 HudPanel(new Rect(x,y,wide,59));
                 HudCenter(w/2,y+5,WatchCaption,HudGold); HudCenter(w/2,y+22,FitInk(watchResult,wide-14),HudPaper);
-                HudCenter(w/2,y+39,"F3   Новый дозор",HudMuted);
+                string nextWatch=NetGuest && net.LocalPeer!=net.OwnerPeer ? "Ждём хозяина комнаты" :
+                    NetGuest && net.Peers.Length<2 ? "Ждём второго путника" : "F3   Новый дозор";
+                HudCenter(w/2,y+39,FitInk(nextWatch,wide-14),HudMuted);
             }
             else if (WatchRunning)
             {
@@ -564,7 +566,7 @@ namespace Actor.Presentation
                 DrawWrapped(p.x+17,p.y+190,WatchObjective,maxLeft,FolioInk);
             }
             else DrawWrapped(p.x+17,p.y+171,"G у места работы открывает ремесло.",maxLeft,FolioInk);
-            string[] pages={"Дозор","Сумка","Вдвоём"};
+            string[] pages={"Дозор","Сумка",NetGuest?"Комната":"Вдвоём"};
             for (int i=0;i<3;i++)
             {
                 var t=LeafTab(p,i);
@@ -582,8 +584,16 @@ namespace Actor.Presentation
                 Row("WASD  ·  Q / E","Шагать · Повернуть карту");
                 Row("Tab  ·  G","Сменить ремесло · Работать");
                 Row("F  ·  Пробел  ·  T","Факел · Руна · Облик");
-                Row("F3   ·   C","Дозор · Сход с 14:53 до 18:00");
-                Row("N  ·  P","В прогулке — время и погода");
+                if (NetGuest)
+                {
+                    Row("C","Сход с 14:53 до 18:00");
+                    Row("F4","Открыть комнату");
+                }
+                else
+                {
+                    Row("F3   ·   C","Дозор · Сход с 14:53 до 18:00");
+                    Row("N  ·  P","В прогулке — время и погода");
+                }
             }
             else if (guideLeaf==1)
             {
@@ -592,6 +602,14 @@ namespace Actor.Presentation
                 Row("Z  ·  B","Поднять · Бросить одну вещь");
                 Row("V  ·  X","Выбрать цель · Применить");
                 Row("R","Перевязать раненого рядом");
+            }
+            else if (NetGuest)
+            {
+                Row("F4","Участники и код комнаты");
+                Row("F3","Хозяин начинает дозор");
+                Row("Enter","Говорить у костра");
+                Row("1–9  ·  0","Житель · Воздержаться");
+                Row("Enter","Запечатать свой голос");
             }
             else
             {

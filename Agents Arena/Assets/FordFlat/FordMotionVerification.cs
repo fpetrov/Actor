@@ -16,11 +16,11 @@ namespace Actor.Presentation
             }
             const int round=17;
             var ring=new FordMotion.Input[FordMotion.History];
-            var bytes=new byte[FordMotion.InputHeader+FordMotion.Repeat*2];
-            int Make(int seq,Vector2 direction)
+            var bytes=new byte[FordMotion.InputHeader+FordMotion.RecoveryHistory*2];
+            int Make(int seq,Vector2 direction,int history=FordMotion.Repeat)
             {
                 ring[seq%ring.Length]=new FordMotion.Input{seq=seq,axis=FordMotion.Axis.Of(direction)};
-                return FordMotion.WriteInputs(bytes,ring,seq,round);
+                return FordMotion.WriteInputs(bytes,ring,seq,round,history);
             }
             var inbox=new FordMotion.Inbox();
             int n=Make(1,Vector2.right);
@@ -67,6 +67,7 @@ namespace Actor.Presentation
             track.Push(new FordMotion.Pose{tick=57,at=new Vector2(680,849)});
             track.Sample(54,out var warp);
             Check(warp.at==new Vector2(680,849),"Teleports discard stale interpolation history");
+            var steps=new FordMotion.Axis[FordMotion.MaxStepsPerTick];
             foreach(int loss in new[]{0,5,15})
             {
                 var rng=new System.Random(2026+loss);
@@ -83,13 +84,47 @@ namespace Actor.Presentation
                         if(inbox.Offer(item.data,item.length,round)) packets++;
                         delivery.RemoveAt(k);
                     }
-                    var axis=inbox.Consume();
-                    if(axis.x==127) ticksMoved++;
-                    if(inbox.ack<highestAck || axis.Direction.sqrMagnitude>1.00001f) throw new InvalidOperationException("movement limit");
+                    int run=inbox.ReadTick(steps,78,t/30d);
+                    for(int j=0;j<run;j++)
+                    {
+                        if(steps[j].x==127) ticksMoved++;
+                        if(steps[j].Direction.sqrMagnitude>1.00001f) throw new InvalidOperationException("movement limit");
+                    }
+                    if(inbox.ack<highestAck || ticksMoved>t) throw new InvalidOperationException("elapsed tick budget");
                     highestAck=inbox.ack;
                 }
                 Check(ticksMoved>580 && ticksMoved<=600 && highestAck>=640 && packets>350,
                     $"30 Hz simulation with {loss}% loss, 100–167 ms one-way delays and reordering preserved {ticksMoved}/600 movement ticks and stopped");
+            }
+            var directions=new[]{Vector2.right,Vector2.up,Vector2.left,Vector2.down,Vector2.zero};
+            foreach(int outage in new[]{1,8,19,23})
+            {
+                fresh=new FordMotion.Inbox();
+                var ideal=Vector2.zero; var actual=Vector2.zero; int simulated=0,held=0;
+                for(int tickIndex=1;tickIndex<=70;tickIndex++)
+                {
+                    Vector2 axis=directions[((tickIndex-1)/5)%directions.Length];
+                    ideal+=axis;
+                    n=Make(tickIndex,axis,FordMotion.RecoveryHistory);
+                    bool gap=tickIndex>=10 && tickIndex<10+outage;
+                    if(!gap) fresh.Offer(bytes,n,round,tickIndex/30d);
+                    int run=fresh.ReadTick(steps,78,tickIndex/30d);
+                    simulated+=run;
+                    if(gap) held+=run;
+                    if(run>FordMotion.MaxStepsPerTick || simulated>tickIndex) throw new InvalidOperationException("recovery budget");
+                    for(int j=0;j<run;j++) actual+=steps[j].Direction;
+                }
+                Check(actual==ideal && held==0 && fresh.ack==70,$"After {outage} lost ticks, every turn and stop is recovered within elapsed authority time");
+            }
+            foreach(bool immobilized in new[]{false,true})
+            {
+                fresh=new FordMotion.Inbox(); n=Make(1,Vector2.right); fresh.Offer(bytes,n,round);
+                fresh.ReadTick(steps,78,0);
+                int silence=immobilized ? 17 : 90;
+                for(int t=2;t<=silence;t++) { Make(t,Vector2.right); fresh.ReadTick(steps,immobilized && t==silence ? 0:78,t/30d); }
+                n=Make(silence+1,Vector2.right,FordMotion.RecoveryHistory); fresh.Offer(bytes,n,round);
+                Check(fresh.ReadTick(steps,78,4)==1 && fresh.ack>=silence-2,immobilized ?
+                    "An intervening movement lock discards catch-up credit" : "A long disconnected peer cannot bank old movement");
             }
         }
     }

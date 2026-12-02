@@ -9,6 +9,7 @@ namespace Actor.Presentation
     internal static class FordMotion
     {
         internal const int Hz = 30, Repeat = 4, History = 128, MaxActors = 48;
+        internal const int RecoveryHistory=36, MaxDeferredTicks=24, MaxStepsPerTick=3;
         internal const float Step = 1f / Hz;
         internal const int Header = 20, Row = 12, InputHeader = 10;
         private const byte Version = 2;
@@ -48,9 +49,9 @@ namespace Actor.Presentation
             internal double at;
         }
 
-        internal static int WriteInputs(byte[] data,Input[] ring,int seq,int epoch)
+        internal static int WriteInputs(byte[] data,Input[] ring,int seq,int epoch,int repeat=Repeat)
         {
-            int count=Math.Min(seq,Repeat);
+            int count=Math.Min(seq,Math.Max(1,Math.Min(repeat,RecoveryHistory)));
             data[0]=Version; PutInt(data,1,seq); data[5]=(byte)count; PutInt(data,6,epoch);
             for(int i=0;i<count;i++)
             {
@@ -65,12 +66,14 @@ namespace Actor.Presentation
             internal int ack,latest,guessed;
             private Axis prior;
             internal float residenceMs;
+            private int unspentTicks,quietTicks;
+            private float previousSpeed;
 
             internal bool Offer(byte[] b,int n,int epoch,double now=0)
             {
                 if(b==null || n>b.Length || n<InputHeader+2 || b[0]!=Version || GetInt(b,6)!=epoch) return false;
                 int seq=GetInt(b,1), count=b[5];
-                if(seq<=ack || seq>int.MaxValue-History || count<1 || count>Repeat ||
+                if(seq<=ack || seq>int.MaxValue-History || count<1 || count>RecoveryHistory ||
                     count>seq || n!=InputHeader+count*2 || (latest>0 && seq>latest+History*4)) return false;
                 // A returning client can resume its sequence without receiving free simulation time.
                 if(latest==0) ack=seq-count;
@@ -84,7 +87,30 @@ namespace Actor.Presentation
                 return true;
             }
 
-            internal Axis Consume(double now=0)
+            // Only simulation time that actually elapsed without input may be repaid.
+            // A server-side change of movement permission or speed invalidates that time.
+            internal int ReadTick(Axis[] steps,float speed,double now)
+            {
+                if(speed!=previousSpeed || speed<=0) unspentTicks=0;
+                previousSpeed=speed;
+                if(latest<=ack)
+                {
+                    quietTicks=Math.Min(quietTicks+1,RecoveryHistory);
+                    if(quietTicks>=RecoveryHistory) unspentTicks=0;
+                    else if(latest>0 && speed>0) unspentTicks=Math.Min(MaxDeferredTicks,unspentTicks+1);
+                    return 0;
+                }
+                quietTicks=0;
+                int budget=1+Math.Min(unspentTicks,MaxStepsPerTick-1);
+                int count=0;
+                while(count<budget && latest>ack)
+                    steps[count++]=Consume(now,unspentTicks);
+                unspentTicks=Math.Max(0,unspentTicks-(count-1));
+                if(latest==ack) unspentTicks=0;
+                return count;
+            }
+
+            internal Axis Consume(double now=0,int deferred=0)
             {
                 if(latest<=ack) return default;
                 // Repeated stationary commands need no simulation. Removing them in front
@@ -96,7 +122,7 @@ namespace Actor.Presentation
                     ack++;
                 }
                 // Bound input latency after a stall; discarded inputs never grant extra movement.
-                if(latest-ack>6) ack=latest-3;
+                if(latest-ack>deferred+6) ack=latest-deferred-3;
                 int seq=++ack;
                 var next=ring[seq%History];
                 if(next.seq==seq)

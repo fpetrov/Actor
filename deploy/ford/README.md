@@ -30,6 +30,17 @@ A worker reports membership every two seconds. The broker retires a ready worker
 
 Run `python3 -m unittest discover -s deploy/ford -p 'test_*.py' -v` from the repository root. The suite covers concurrent room isolation and capacity, one-use tickets, reconnect identity, explicit leave and seat reuse, worker credentials, protocol checks, expiry, crashed worker cleanup and port reuse.
 
+To check hidden roles, worktable contention and world-state recovery in Unity Play Mode, run this from the repository root with the project closed in other editors. The two Ford scenes exercise the real gameplay command dispatcher, per-player serializer and decoder with two local test seats. The runner writes one line per passed check to `checks.txt` and exits with a nonzero status on failure.
+
+```sh
+mkdir -p build/ford-online/projection
+"/Applications/Unity/Hub/Editor/6000.6.4f1/Unity.app/Contents/MacOS/Unity" \
+  -batchmode -projectPath "Agents Arena" -buildTarget StandaloneOSX -standaloneBuildSubtarget Player \
+  -executeMethod Actor.Presentation.FordFlat.Editor.FordGuildVerification.Run \
+  -fordOnlineProof "$PWD/build/ford-online/projection" \
+  -logFile "$PWD/build/ford-online/projection/unity.log"
+```
+
 Build the player using `Actor.Presentation.FordFlat.Editor.FordFlatBuild.Build` and `-fordFlatPlayer <absolute path to app>`. Build the Linux worker with `-buildTarget StandaloneLinux64 -standaloneBuildSubtarget Player -executeMethod Actor.Presentation.FordFlat.Editor.FordOnlineBuild.LinuxServer -fordLinuxServer <absolute executable path>`. Both builds use the same Ford scene and protocol. Launch the worker through the broker, which supplies its room-specific arguments and executes it without a graphics device.
 
 The native client verifier launches its own game instances and saves a receipt from each in a new directory. For an ordinary two-player public watch on macOS, run the following from the checkout. Set `--seats 8` to wait for eight participants. Use a separate output directory per run.

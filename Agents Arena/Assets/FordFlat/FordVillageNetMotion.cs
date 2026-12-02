@@ -17,7 +17,8 @@ namespace Actor.Presentation
         private readonly FordMotion.Input[] motionHistory=new FordMotion.Input[FordMotion.History];
         private readonly FordMotion.Inbox[] motionInbox=new FordMotion.Inbox[FordMotion.MaxActors+1];
         private readonly NetGait[] networkGaits=new NetGait[FordMotion.MaxActors+1];
-        private readonly byte[] motionCommand=new byte[FordMotion.InputHeader+FordMotion.Repeat*2];
+        private readonly byte[] motionCommand=new byte[FordMotion.InputHeader+FordMotion.RecoveryHistory*2];
+        private readonly FordMotion.Axis[] motionSteps=new FordMotion.Axis[FordMotion.MaxStepsPerTick];
         private readonly FordMotion.Pose[] authorityPoses=new FordMotion.Pose[FordMotion.MaxActors];
         private readonly int[] lastMotionInterest=new int[FordMotion.MaxActors+1];
         private readonly byte[] motionFrame=new byte[FordMotion.Header+FordMotion.MaxActors*FordMotion.Row];
@@ -34,7 +35,7 @@ namespace Actor.Presentation
             public Vector2 localGround;
         }
         public FordMotionStats OnlineMotionStats { get; private set; }
-        private double lastMotionPacket;
+        private double lastMotionPacket,lastMotionAckTime;
         private bool motionSpawned;
 
         private void NetStopMovement()
@@ -52,7 +53,7 @@ namespace Actor.Presentation
             Array.Clear(motionHistory,0,motionHistory.Length);
             Array.Clear(lastMotionInterest,0,lastMotionInterest.Length);
             serverMotionTick=clientMotionSeq=clientMotionAck=0;
-            lastMotionPacket=motionAccumulator=0;
+            lastMotionPacket=lastMotionAckTime=motionAccumulator=0;
             displayCorrection=Vector2.zero;
             ownMotionId=-1;
             motionSpawned=false;
@@ -151,6 +152,7 @@ namespace Actor.Presentation
             if(ack<clientMotionAck || ack>clientMotionSeq) return;
             if(ack>clientMotionAck)
             {
+                lastMotionAckTime=now;
                 var frame=motionHistory[ack%FordMotion.History];
                 if(frame.seq==ack)
                 {
@@ -179,7 +181,9 @@ namespace Actor.Presentation
                 input.end=rebuilt;
             }
             displayCorrection+=predictedGround-rebuilt;
-            if(displayCorrection.sqrMagnitude>18*18 || allowed<=0) displayCorrection=Vector2.zero;
+            float correctionSize=displayCorrection.sqrMagnitude;
+            if(correctionSize>64*64 || allowed<=0 || correctionSize>.01f && !OpenSegment(rebuilt,rebuilt+displayCorrection))
+                displayCorrection=Vector2.zero;
             predictedGround=rebuilt;
         }
 
@@ -220,7 +224,11 @@ namespace Actor.Presentation
                 int seq=++clientMotionSeq;
                 motionHistory[seq%FordMotion.History]=new FordMotion.Input{
                     seq=seq,axis=input,speed=speed,end=predictedGround,at=Time.realtimeSinceStartupAsDouble};
-                int n=FordMotion.WriteInputs(motionCommand,motionHistory,seq,netRound);
+                // Most datagrams need just four directions. When acknowledgement stalls,
+                // carry the remaining unconfirmed input across a short Wi-Fi interruption.
+                int repeat=lastMotionAckTime>0 && Time.realtimeSinceStartupAsDouble-lastMotionAckTime>.1
+                    ? Math.Max(FordMotion.Repeat,seq-clientMotionAck) : FordMotion.Repeat;
+                int n=FordMotion.WriteInputs(motionCommand,motionHistory,seq,netRound,repeat);
                 session.SendMove(motionCommand,n);
                 stats.sentBytes+=n;
             }
@@ -229,7 +237,9 @@ namespace Actor.Presentation
             Vector2 between=predictedGround;
             if(speed>0 && (input.x!=0 || input.y!=0))
                 between=WalkOnPaths(between,input.Direction*(speed*motionAccumulator));
-            displayCorrection*=Mathf.Exp(-elapsed*18);
+            float remaining=displayCorrection.magnitude;
+            if(remaining>0)
+                displayCorrection=Vector2.MoveTowards(displayCorrection,Vector2.zero,Mathf.Min(remaining*(1-Mathf.Exp(-elapsed*18)),150*elapsed));
             if(displayCorrection.sqrMagnitude<.0001f) displayCorrection=Vector2.zero;
             feet=displayCorrection==Vector2.zero ? between : WalkOnPaths(between,displayCorrection);
             localResident.at=feet;
@@ -268,12 +278,16 @@ namespace Actor.Presentation
                 if(id<1 || id>FordMotion.MaxActors || peer<1 || peer>=motionInbox.Length) continue;
                 var person=NetResident(id);
                 if(person==null) continue;
-                var axis=motionInbox[peer]?.Consume(Time.realtimeSinceStartupAsDouble) ?? default;
                 float speed=NetActorSpeed(person);
+                int steps=motionInbox[peer]?.ReadTick(motionSteps,speed,Time.realtimeSinceStartupAsDouble) ?? 0;
                 var g=Gait(id);
                 Vector2 old=person.at;
-                person.at=AdvanceMap(old,axis,speed);
-                if(axis.x!=0 || axis.y!=0) g.face=axis.Direction;
+                for(int i=0;i<steps;i++)
+                {
+                    var axis=motionSteps[i];
+                    person.at=AdvanceMap(person.at,axis,speed);
+                    if(axis.x!=0 || axis.y!=0) g.face=axis.Direction;
+                }
                 g.moving=(person.at-old).sqrMagnitude>.0001f;
                 person.facing=FacingFire(ToScreen(g.face));
                 // Drops, snares and work actions read the same authoritative heading later
