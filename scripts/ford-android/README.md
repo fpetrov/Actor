@@ -16,4 +16,4 @@ The output is `build/ford-android-release/bell-at-the-ford-android.apk`. The scr
 
 On first release the script creates an encrypted PKCS12 keystore and its random password in `~/.local/share/ford-release/`, with owner-only access. Back up both `android-release.p12` and `android-release.pass` privately. Future releases of an installed package must use that same identity. If moving to another build machine, restore the pair before running the script. Publish only the signed APK.
 
-For a new release, update `FordRelease.VersionName` and increase `PlayerSettings.Android.bundleVersionCode` in `FordAndroidRelease.cs`.
+For a new Android release, set `PlayerSettings.bundleVersion` to the release version and increase `PlayerSettings.Android.bundleVersionCode` in `FordAndroidRelease.cs`.

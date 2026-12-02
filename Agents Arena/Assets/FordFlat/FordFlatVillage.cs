@@ -262,6 +262,13 @@ namespace Actor.Presentation
             paintEdges.Add(surface,edge);
         }
 
+#if UNITY_ANDROID || UNITY_EDITOR
+        internal void UseMobileBackupForEdges(Shader shader)
+        {
+            foreach (var edge in edgeMaterials.Values) edge.shader = shader;
+        }
+#endif
+
         private Material EdgeMaterial(Material material)
         {
             if (!edgeMaterials.TryGetValue(material,out var edge))
@@ -322,6 +329,9 @@ namespace Actor.Presentation
             Texture original = library[p.name].still.texture;
             bool rail = p.atlas != texture;
             bool deck = !rail && p.northRail != null;
+#if UNITY_ANDROID
+            material.EnableKeyword(deck ? "FORD_BRIDGE_DECK" : p.garden ? "FORD_GARDEN" : "FORD_DRAWING");
+#endif
             if (deck)
             {
                 material.SetTexture("_FordNorthRail",p.northRail[0].texture);
@@ -389,7 +399,15 @@ namespace Actor.Presentation
             float tick=CameraAngle*(128f/360);
             int lower=Mathf.FloorToInt(tick);
             float fromKey=Mathf.Abs(Mathf.DeltaAngle(CameraAngle,45*CurrentBearing))*(128f/360);
-            betweenBearings=fromKey>.00001f;
+            bool turning=fromKey>.00001f;
+#if UNITY_ANDROID
+            if (turning != betweenBearings)
+            {
+                if (turning) Shader.EnableKeyword("FORD_CAMERA_TURN");
+                else Shader.DisableKeyword("FORD_CAMERA_TURN");
+            }
+#endif
+            betweenBearings=turning;
             Shader.SetGlobalVector(TurnPoseId,new Vector4(lower,tick-lower,betweenBearings ? 1 : 0,
                 Mathf.SmoothStep(0,1,Mathf.Clamp01(fromKey))));
             float radians=CameraAngle*Mathf.Deg2Rad;
@@ -482,6 +500,9 @@ namespace Actor.Presentation
 
         private void OnDestroy()
         {
+#if UNITY_ANDROID
+            if (betweenBearings) Shader.DisableKeyword("FORD_CAMERA_TURN");
+#endif
             foreach (var sprite in allocated) Destroy(sprite);
             foreach (var material in edgeMaterials.Values) if (material) Destroy(material);
         }

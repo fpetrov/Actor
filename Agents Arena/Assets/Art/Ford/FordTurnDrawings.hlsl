@@ -1,6 +1,48 @@
 // Registrations use map-native pixels: positive X east, positive Y south.
 // Both donor cels look up the physical surface at the actual camera heading.
-bool insideTurn() { return _FordTurnSize.x > 0 && _FordTurnPose.z > 0; }
+bool hasDirectionalArt()
+{
+#if defined(SHADER_API_MOBILE) && !(defined(FORD_DRAWING) || defined(FORD_GARDEN) || defined(FORD_BRIDGE_DECK))
+    return false;
+#else
+    return true;
+#endif
+}
+
+bool insideTurn()
+{
+#if defined(SHADER_API_MOBILE)
+    #if defined(FORD_CAMERA_TURN)
+        return hasDirectionalArt();
+    #else
+        return false;
+    #endif
+#else
+    return _FordTurnSize.x > 0 && _FordTurnPose.z > 0;
+#endif
+}
+
+bool isBridgeDeck()
+{
+#if !defined(SHADER_API_MOBILE)
+    return _FordTurnSize.w < 0;
+#elif defined(FORD_BRIDGE_DECK)
+    return true;
+#else
+    return false;
+#endif
+}
+
+bool isFacadeGarden()
+{
+#if !defined(SHADER_API_MOBILE)
+    return _FordGardenOffset != 0;
+#elif defined(FORD_GARDEN)
+    return true;
+#else
+    return false;
+#endif
+}
 
 struct TurnPixel
 {
@@ -50,7 +92,12 @@ float2 sourceTexel(float2 target,int page,float2 change)
     float2 guess=target;
     // Opaque surfaces and their narrow transparent apron both carry registration.
     // The second sample corrects the first estimate on a sloping roof or wheel.
-    [unroll] for (int i=0;i<2;i++)
+    #if defined(SHADER_API_MOBILE)
+    [loop]
+    #else
+    [unroll]
+    #endif
+    for (int i=0;i<2;i++)
     {
         int2 texel=int2(floor(guess));
         float4 site=LOAD_TEXTURE2D(_FordTurnSite,turnAddress(texel,page));
@@ -99,10 +146,21 @@ TurnPixel sampleTurnCel(float2 target,int page,float2 change,float2 filterWidth)
     // Interior texels keep their solid original colour at every zoom.
     TurnPixel pixel=(TurnPixel)0;
     half strongest=0;
+    #if defined(SHADER_API_MOBILE)
+    // Keep one copy of the page-table lookup and pigment gather on mobile.
+    // The traversal order also determines which physical surface wins tied weights.
+    [loop] for (int tap=0;tap<4;tap++)
+    {
+        int2 at=int2(tap & 1,tap >> 1);
+        float2 weight=lerp(1-w,w,float2(at));
+        if (all(weight>0)) addTurnSample(pixel,strongest,turnSample(texel+at,page),weight.x*weight.y);
+    }
+    #else
     if(w.x<1 && w.y<1) addTurnSample(pixel,strongest,turnSample(texel,page),(1-w.x)*(1-w.y));
     if(w.x>0 && w.y<1) addTurnSample(pixel,strongest,turnSample(texel+int2(1,0),page),w.x*(1-w.y));
     if(w.x<1 && w.y>0) addTurnSample(pixel,strongest,turnSample(texel+int2(0,1),page),(1-w.x)*w.y);
     if(w.x>0 && w.y>0) addTurnSample(pixel,strongest,turnSample(texel+int2(1,1),page),w.x*w.y);
+    #endif
     return pixel;
 }
 
@@ -119,13 +177,28 @@ TurnPixel turnPixel(float2 uv,int2 offset,int phaseOffset)
     float t=_FordTurnPose.y;
     int2 pages=turnPages(phase);
     float2 orientation=float2(1,direction);
+    #if defined(SHADER_API_MOBILE)
+    TurnPixel a=(TurnPixel)0,b=(TurnPixel)0;
+    int donorCount=t==0 ? 1 : 2;
+    [loop] for (int donor=0;donor<donorCount;donor++)
+    {
+        int page=donor==0 ? pages.x : pages.y;
+        float2 delta=donor==0 ? _FordTurnDelta.xy : _FordTurnDelta.zw;
+        TurnPixel pigment=sampleTurnCel(target,page,delta*orientation,filterWidth);
+        if (donor==0) a=pigment;
+        else b=pigment;
+    }
+    #else
     TurnPixel a=sampleTurnCel(target,pages.x,_FordTurnDelta.xy*orientation,filterWidth);
+    #endif
     if (t==0)
     {
         a.ink.rgb/=max(.0001,a.ink.a);
         return a;
     }
+    #if !defined(SHADER_API_MOBILE)
     TurnPixel b=sampleTurnCel(target,pages.y,_FordTurnDelta.zw*orientation,filterWidth);
+    #endif
     TurnPixel result=a;
     float contributionA=(1-t)*a.ink.a, contributionB=t*b.ink.a;
     if(contributionB>contributionA) {result.site=b.site;result.flags=b.flags;}

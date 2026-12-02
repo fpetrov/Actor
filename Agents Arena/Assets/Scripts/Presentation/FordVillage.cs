@@ -110,7 +110,11 @@ namespace Actor.Presentation
             if (library.Count == 0) CreateVillage(null);
             if (flatView) FordNetSession.EnsureFor(gameObject.scene);
 #if UNITY_ANDROID && !UNITY_EDITOR
-            if (flatView && !netHeadlessWorld) EnableMobileTouch();
+            if (flatView && !netHeadlessWorld)
+            {
+                EnableMobileTouch();
+                StartCoroutine(CheckMobileWorldRendering());
+            }
 #endif
         }
 
@@ -252,6 +256,9 @@ namespace Actor.Presentation
                 BindLighting(material, sprite.texture);
                 material.SetFloat("_FordSolidCover", solidSheets.Contains(sprite.texture) ? 1f : 0f);
                 if (flatView) flatView.Configure(material, sprite.texture, solidSheets, walkSurfaces, facades, library);
+#if UNITY_ANDROID || UNITY_EDITOR
+                if (mobileBackupShader) material.shader = mobileBackupShader;
+#endif
                 materials.Add(sprite.texture, material);
             }
             if (renderer.sharedMaterial != material) renderer.sharedMaterial = material;

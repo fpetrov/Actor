@@ -47,6 +47,10 @@ Shader "Actor/Ford/Window Light"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #pragma multi_compile_local_fragment _ FORD_CEL_DEPTH
+            #if defined(SHADER_API_MOBILE)
+                #pragma multi_compile_local _ FORD_DRAWING FORD_GARDEN FORD_BRIDGE_DECK
+                #pragma multi_compile _ FORD_CAMERA_TURN
+            #endif
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
             struct Attributes { float3 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float2 lightUV : TEXCOORD1; float2 paintUV : TEXCOORD2; half4 color : COLOR; float2 localInk:TEXCOORD3; float2 groundUV:TEXCOORD4; };
@@ -87,7 +91,14 @@ Shader "Actor/Ford/Window Light"
                 Varyings o;
                 if (insideTurn())
                     v.positionOS.xy += sign(v.positionOS.xy-_FordTurnLayout.xy)*(_FordTurnSize.z/32);
-                float3 local = UnityFlipSprite(v.positionOS, unity_SpriteProps.xy);
+                float2 flip = unity_SpriteProps.xy;
+                half4 tint = unity_SpriteColor;
+                #if defined(SHADER_API_MOBILE)
+                // SpriteRenderer flip values are signs. A missing per-sprite property
+                // on the unbatched path mustn't collapse the entire quad to its pivot.
+                if (all(flip == 0)) { flip = 1; tint = 1; }
+                #endif
+                float3 local = UnityFlipSprite(v.positionOS, flip);
                 float3 anchor = TransformObjectToWorld(float3(0,0,0));
                 float3 world = TransformObjectToWorld(local);
                 if (_FordBend.x != 0)
@@ -109,7 +120,7 @@ Shader "Actor/Ford/Window Light"
                 o.uv = v.uv;
                 o.lightUV = world.xy * _WorldToLight.xy + _WorldToLight.zw;
                 o.paintUV = (lerp(anchor.xy,_FordPaintOrigin.xy,_FordPaintOrigin.z) + local.xy) * _WorldToLight.xy + _WorldToLight.zw;
-                o.color = unity_SpriteColor * v.color;
+                o.color = tint * v.color;
                 if (_FordRelief>.5)
                 {
                     o.uv=(v.uv+_FordSourceFrame.xy)*_FordSourceFrame.zw;
@@ -240,7 +251,7 @@ Shader "Actor/Ford/Window Light"
                 else ink=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv);
                 // The bridge artwork includes the railings. Only their independently
                 // depth-tested passes may paint these pixels above the walkable deck.
-                if (_FordTurnSize.w < 0)
+                if (isBridgeDeck())
                 {
                     if (turning)
                     {
@@ -254,7 +265,7 @@ Shader "Actor/Ford/Window Light"
                     }
                 }
                 float2 inkUV=i.uv;
-                if (_FordGardenOffset != 0) ink = facadeGarden(i, ink, pixelTurn, inkUV);
+                if (isFacadeGarden()) ink = facadeGarden(i, ink, pixelTurn, inkUV);
                 ink *= i.color;
                 bool joinery=_FordRelief>.5 && i.localInk.x < -1000;
                 if (_FordRelief>.5)
@@ -273,7 +284,7 @@ Shader "Actor/Ford/Window Light"
                 deviceDepth = i.positionCS.z;
                 float surfaceDepth = 0;
                 #endif
-                if (_FordUseLightFoot > .5)
+                if (hasDirectionalArt() && _FordUseLightFoot > .5)
                 {
                     half4 site = turning ? pixelTurn.site : SAMPLE_TEXTURE2D(_FordLightFoot,sampler_FordLightFoot,inkUV);
                     float2 origin = _FordPaintOrigin.xy*float2(32,-32);
@@ -306,7 +317,8 @@ Shader "Actor/Ford/Window Light"
                 half3 color = ink.rgb * _FordSky.rgb;
                 float warmInk = smoothstep(.035, .23, ink.r - ink.b) * smoothstep(.12, .45, ink.r);
                 int glass = (int)round(SAMPLE_TEXTURE2D(_FordOwners, sampler_FordOwners, i.paintUV).a * 255);
-                if (_FordUseCelGlass > .5)
+                bool paintedGlass=hasDirectionalArt() && _FordUseCelGlass > .5;
+                if (paintedGlass)
                 {
                     half mask = turning ? (pixelTurn.flags&1) : SAMPLE_TEXTURE2D(_FordCelGlass, sampler_FordCelGlass, inkUV).a;
                     int a = (int)_FordCelSources.x, b = (int)_FordCelSources.y;
@@ -321,7 +333,7 @@ Shader "Actor/Ford/Window Light"
                     half3 coldGlass = (.026 + grey * .22) * half3(.77, .92, 1.04) * _FordSky.rgb;
                     color = lerp(color, lerp(coldGlass, ink.rgb, lit), warmInk);
                 }
-                if (_FordSurface == 3) color = lerp(color, ink.rgb, warmInk * (_FordUseCelGlass > .5 ? (turning ? (pixelTurn.flags&1) : SAMPLE_TEXTURE2D(_FordCelGlass,sampler_FordCelGlass,inkUV).a) : 1));
+                if (_FordSurface == 3) color = lerp(color, ink.rgb, warmInk * (paintedGlass ? (turning ? (pixelTurn.flags&1) : SAMPLE_TEXTURE2D(_FordCelGlass,sampler_FordCelGlass,inkUV).a) : 1));
 
                 if (_FordSurface == 4) color = lerp(color, ink.rgb, smoothstep(.04,.14,ink.g-ink.r));
                 if (_FordSurface == 5) color = lerp(color, ink.rgb, smoothstep(.14,.38,ink.g-ink.b));
