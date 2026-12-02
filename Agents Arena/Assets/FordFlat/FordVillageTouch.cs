@@ -37,11 +37,20 @@ namespace Actor.Presentation
             else if(laidOutMode>=TouchBench) LayoutWorkButtons(width,height,work.bench.trade);
             mobileTouch.Poll(safe,scale,cancelTouchDrag);
         }
+        private static Rect WorldActionCell(float w,float h,int index)
+            => new(w-65-index%2*61,h-49-index/2*46,57,42);
+
+        private static Rect WorldTurnCell(float w,float h,bool right)
+        {
+            // Reserve both action rows even when only one action is available. The right thumb
+            // can return to the same camera targets while walking between different work sites.
+            var upperAction=WorldActionCell(w,h,right?2:3);
+            return new Rect(upperAction.x+3,upperAction.y-49,51,42);
+        }
         private void LayoutWorldButtons(float w,float h)
         {
-            // The turn controls flank the compass and leave its bearing and waypoint visible.
-            mobileTouch.Add(new Rect(w/2-132,4,42,39),Key.Q,"turnLeft");
-            mobileTouch.Add(new Rect(w/2+90,4,42,39),Key.E,"turnRight");
+            mobileTouch.Add(WorldTurnCell(w,h,false),Key.Q,"turnLeft");
+            mobileTouch.Add(WorldTurnCell(w,h,true),Key.E,"turnRight");
             if(!WatchFinished && !WatchRunning && !wolfForm && !ChangingShape)
                 mobileTouch.Add(new Rect(5,4,50,44),Key.Tab); // Existing profession portrait.
             int count=WatchFinished ? 0 : CollectVillageActions();
@@ -56,7 +65,6 @@ namespace Actor.Presentation
             mobileTouch.LimitPage(pages?(count+perPage-1)/perPage:1);
             int first=pages?mobileTouch.Page*perPage:0;
             int shown=Mathf.Min(count-first,pages?perPage:4);
-            Rect Cell(int i) => new(w-65-(i%2)*61,h-49-(i/2)*46,57,42);
             for(int i=0;i<shown;i++)
             {
                 var a=hearthActions[first+i];
@@ -71,9 +79,9 @@ namespace Actor.Presentation
                     Key.C=>"Созвать", Key.F=>nearestTorch.lit?"Гасить":"Зажечь",
                     Key.T=>"Облик", Key.Space=>a.art=="Rune"?"Руна":"Удар", Key.R=>"Спасти", _=>a.title
                 };
-                mobileTouch.Add(Cell(i),key,a.art,name);
+                mobileTouch.Add(WorldActionCell(w,h,i),key,a.art,name);
             }
-            if(pages) mobileTouch.Add(Cell(3),Key.None,"more","Ещё");
+            if(pages) mobileTouch.Add(WorldActionCell(w,h,3),Key.None,"more","Ещё");
         }
         private readonly struct WorkTouch
         {
@@ -116,9 +124,9 @@ namespace Actor.Presentation
                 var source=laidOutMode>=TouchBench ? new Rect(down?76:1,86,72,42) :
                     compass ? new Rect(184,inkY,42,26) : new Rect(125,inkY,57,42);
                 var painted=rect;
-                if(compass) painted=new Rect(rect.x,rect.y+4,rect.width,26);
+                if(compass) painted=new Rect(Mathf.Round(rect.center.x)-21,Mathf.Round(rect.center.y)-13,42,26);
                 DrawTouchFitting(painted,source);
-                float x=Mathf.Round(rect.center.x), y=Mathf.Round(rect.y+(compass?17:string.IsNullOrEmpty(b.label)?rect.height/2:13)+(down?1:0));
+                float x=Mathf.Round(rect.center.x), y=Mathf.Round(rect.y+(string.IsNullOrEmpty(b.label)?rect.height/2:13)+(down?1:0));
                 DrawTouchStamp(b.glyph,x,y,down?HudGold:HudPaper);
                 if(!string.IsNullOrEmpty(b.label)) HudCenter(x,rect.yMax-16+(down?1:0),b.label,down?HudGold:HudPaper);
             }

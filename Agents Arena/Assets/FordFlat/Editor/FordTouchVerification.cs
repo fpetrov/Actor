@@ -126,7 +126,9 @@ namespace Actor.Presentation.FordFlat.Editor
             Finger(18,openingTab,TouchPhase.Ended); yield return null; yield return null;
             if((bool)Read(village,"OnlineMenuOpen")) Capture("lobby");
             Call(village,"CloseOnlineMenu"); yield return null; yield return null;
-            Vector2 turn=Button(Key.E);
+            Vector2 turn=Button(Key.E), turnBack=Button(Key.Q);
+            Check(turn.x>turnBack.x && turnBack.x>width/2 && turn.y==turnBack.y,"both turn targets are in the right thumb cluster");
+
             Finger(11,stick+Vector2.right*18,TouchPhase.Began);
             Finger(22,turn,TouchPhase.Began);
             for(int i=0;i<5;i++) yield return null;
@@ -140,6 +142,13 @@ namespace Actor.Presentation.FordFlat.Editor
             Finger(22,turn,TouchPhase.Ended);
             yield return null; yield return null;
             Check(((Vector2)Read(input,"Stick")).x>.4f && !Keyboard.current.eKey.isPressed,"lifting camera finger leaves movement held");
+            Finger(23,turnBack,TouchPhase.Began);
+            yield return null; yield return null;
+            Check((int)Read(village,"quarterTurn")==0 && ((Vector2)Read(input,"Stick")).x>.4f && Keyboard.current.qKey.isPressed,
+                "right-hand reverse arrow rotates back 45 degrees while left thumb walks");
+            Finger(23,turnBack,TouchPhase.Ended);
+            yield return null; yield return null;
+            Check(!Keyboard.current.qKey.isPressed && ((Vector2)Read(input,"Stick")).x>.4f,"lifting reverse arrow keeps the left stick active");
             var belt=(Rect)Call(village,"BeltBounds",width,height);
             Vector2 slot=((Rect)Call(village,"PocketBounds",belt,0)).center;
             Finger(33,slot,TouchPhase.Began);
@@ -159,6 +168,7 @@ namespace Actor.Presentation.FordFlat.Editor
             yield return null; yield return null;
             Check((int)Call(village,"CountAt",0)==0,"dragging outside the belt drops the original slot stack");
             Vector2 pickup=Button(Key.Z);
+            Check(Button(Key.E)==turn && Button(Key.Q)==turnBack,"turn target positions stay fixed as a contextual pickup appears");
             Finger(55,pickup,TouchPhase.Began); yield return null; yield return null;
             Finger(55,pickup,TouchPhase.Ended); yield return null; yield return null;
             Check((int)Call(village,"CountAt",0)>0,"context-sensitive pickup recovers the dropped item");

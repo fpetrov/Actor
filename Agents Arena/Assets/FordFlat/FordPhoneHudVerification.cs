@@ -16,7 +16,7 @@ namespace Actor.Presentation
                 if (!pass) throw new InvalidOperationException("Mobile HUD: "+detail);
             }
             Check(MobileTouchActive,"touch controls must be enabled");
-            Rect[] surfaces={new Rect(0,0,800,450),new Rect(80,32,2210,986),
+            Rect[] surfaces={new Rect(0,0,568,320),new Rect(0,0,800,450),new Rect(80,32,2210,986),
                 new Rect(91,19,826,380),new Rect(0,24,1024,744)};
             int layouts=0;
             foreach (var safe in surfaces)
@@ -38,6 +38,19 @@ namespace Actor.Presentation
                         for (int j=0;j<i;j++) Check(!target.Overlaps(buttons[j]),"overlapping targets "+target+" and "+buttons[j]);
                     }
                 }
+                var turnLeft=WorldTurnCell(w,h,false);
+                var turnRight=WorldTurnCell(w,h,true);
+                var thumbControls=new List<Rect>{turnLeft,turnRight};
+                for(int i=0;i<4;i++) thumbControls.Add(WorldActionCell(w,h,i));
+                Group(canvas,thumbControls);
+                Check(turnLeft.xMin>w*.5f && turnRight.xMin>turnLeft.xMax,"turns must sit side-by-side on the right");
+                Check(turnRight.y==turnLeft.y && WorldActionCell(w,h,3).yMin-turnLeft.yMax>=6,"action and rotation rows need a thumb gap");
+                Check(turnLeft.width>=48 && turnLeft.height>=40 && w-turnLeft.xMin<=126,"turn controls must remain reachable");
+                var protectedAreas=new[]{HelpTab(w),BellDial(w),new Rect(w-90,5,40,43),
+                    new Rect(w-81,78,78,28),new Rect(w/2-88,6,177,29),BeltBounds(w,h),new Rect(1,h-112,108,108)};
+                foreach(Rect area in protectedAreas)
+                    foreach(Rect button in thumbControls)
+                        Check(!area.Overlaps(button),"turn/action control overlaps the HUD at "+safe+" / "+area);
                 var fields=new List<Rect>{lobby.Name,lobby.Room,lobby.Code,lobby.Seats,lobby.Create,lobby.Join,
                     lobby.Refresh,lobby.Download,lobby.Close,lobby.Next};
                 for (int i=0;i<lobby.Count;i++) fields.Add(lobby.RoomAt(i));
@@ -90,7 +103,7 @@ namespace Actor.Presentation
                     "IME-composed discussion text and length limit");
             }
             finally { writingField=oldField; lobbyName=name; newRoomName=room; joinCode=code; }
-            return layouts+" surfaces, lobby, five pockets, 2–8 voters, chat, craft, guide and native text normalization";
+            return layouts+" surfaces, right-hand turns and action rows, lobby, five pockets, 2–8 voters, chat, craft, guide and native text normalization";
         }
     }
 }
