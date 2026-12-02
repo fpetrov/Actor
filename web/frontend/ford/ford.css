@@ -39,13 +39,14 @@ a:focus-visible,button:focus-visible { outline:3px solid #ffdda0; outline-offset
 }
 h1 img { display:block; width:100%; height:auto; image-rendering:pixelated; }
 .party { margin-top:12px; color:#d9c8a6; font:13px/1.6 var(--pixel); }
-.downloads { display:grid; gap:8px; margin:clamp(20px,2.1vw,32px) 0 0; }
+.downloads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:clamp(20px,2.1vw,32px) 0 0; }
+.game-action:not(:first-child) .download-prefix,.game-action:not(:first-child) .down-glyph { display:none; }
 .game-action {
   min-height:48px; display:flex; justify-content:center; align-items:center; gap:10px;
   background:#3c3930; border:2px solid #75654d; box-shadow:inset 0 1px #807158,inset 0 -2px #292b25,0 2px #1a1e1c;
   color:var(--cream); text-decoration:none; font:16px/1.3 var(--pixel);
 }
-.game-action:first-child { background:#d6ae74; border-color:#8b6b46; box-shadow:inset 0 2px #f4d29a,inset 0 -2px #b78b57,0 2px #1a1e1c; color:#2b2824; }
+.game-action:first-child { grid-column:1/-1; background:#d6ae74; border-color:#8b6b46; box-shadow:inset 0 2px #f4d29a,inset 0 -2px #b78b57,0 2px #1a1e1c; color:#2b2824; }
 .game-action:hover { background:#514b3d; }
 .game-action:first-child:hover { background:#efd091; }
 .game-action:active { translate:0 1px; }
