@@ -69,6 +69,10 @@ namespace Actor.Presentation
             Vector2 point=m==null ? new Vector2(-1000,-1000) : m.position.ReadValue()/HudScale;
             point.y=h-point.y;
             bool click=m?.leftButton.wasPressedThisFrame==true;
+#if (UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN) && !UNITY_EDITOR && !UNITY_SERVER
+            if (onlineMenu && updatePage)
+                return UpdateInput(LobbyPage(w,h), k?.escapeKey.wasPressedThisFrame==true || k?.f4Key.wasPressedThisFrame==true, click, point, s);
+#endif
             if (k?.f4Key.wasPressedThisFrame==true || !onlineMenu && (WaitingForOnlineWorld(s) || !CouncilActive && !CraftOpen) && click && LobbyTab().Contains(point))
             {
                 if (onlineMenu) CloseOnlineMenu();
@@ -81,6 +85,9 @@ namespace Actor.Presentation
             }
             if (!onlineMenu) return false;
             var p=LobbyPage(w,h);
+#if (UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN) && !UNITY_EDITOR && !UNITY_SERVER
+            if (UpdateInput(p,false,click,point,s)) return true;
+#endif
             bool hit(Rect r)=>click && r.Contains(point);
             if (k?.escapeKey.wasPressedThisFrame==true || hit(new Rect(p.xMax-30,p.y+6,23,20)))
             { CloseOnlineMenu(); return true; }
@@ -158,6 +165,10 @@ namespace Actor.Presentation
         {
             var p=LobbyPage(w,h);
             HudPanel(p);
+#if (UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN) && !UNITY_EDITOR && !UNITY_SERVER
+            if (updatePage) { DrawUpdate(p); return; }
+            if (!s.Busy && string.IsNullOrEmpty(s.RoomCode)) LobbyButton(UpdateTab(p),"Обновления");
+#endif
             HudText(p.x+13,p.y+9,"Комнаты дозора",HudGold);
             LobbyButton(new Rect(p.xMax-30,p.y+6,23,20),"×");
             if (!string.IsNullOrEmpty(s.RoomCode))

@@ -31,6 +31,13 @@ namespace Actor.Presentation.FordFlat.Editor
             FordOrbitMacBuild.BuildScene(Scene, Product, "com.actor.ford.flat", "-fordFlatPlayer", BuildFolder);
         }
 
+        [MenuItem("ACTOR/Ford/Build flat village for Windows x64")]
+        public static void BuildWindows()
+        {
+            FordOrbitMacBuild.BuildScene(Scene, Product, "com.actor.ford.flat", "-fordWindowsPlayer",
+                "../build/ford-windows", BuildTarget.StandaloneWindows64);
+        }
+
         [MenuItem(SecondPlayerMenu, true)]
         private static bool CanOpenSecondPlayer() => !waitingForRoom;
 

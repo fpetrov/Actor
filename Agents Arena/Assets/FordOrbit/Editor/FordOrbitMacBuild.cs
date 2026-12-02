@@ -17,19 +17,25 @@ namespace Actor.Presentation.FordOrbit.Editor
             BuildScene(Scene, "Ford Painted Village", "com.actor.fordorbit.painted", "-fordOrbitPlayer", "../build/ford-cels");
         }
 
-        internal static void BuildScene(string scene, string productName, string bundleId, string argument, string folder)
+        internal static void BuildScene(string scene, string productName, string bundleId, string argument, string folder,
+            BuildTarget platform = BuildTarget.StandaloneOSX)
         {
             var args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, argument);
-            string path = Path.GetFullPath(index >= 0 ? args[index + 1] : Path.Combine(folder, productName + ".app"));
+            if (index >= 0 && index + 1 == args.Length)
+                throw new BuildFailedException("Missing output path after " + argument);
+            string extension = platform == BuildTarget.StandaloneWindows64 ? ".exe" : ".app";
+            string path = Path.GetFullPath(index >= 0 ? args[index + 1] : Path.Combine(folder, productName + extension));
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var target = NamedBuildTarget.Standalone;
             string product = PlayerSettings.productName, identifier = PlayerSettings.GetApplicationIdentifier(target);
+            string version = PlayerSettings.bundleVersion;
             var mode = PlayerSettings.fullScreenMode;
             int width = PlayerSettings.defaultScreenWidth, height = PlayerSettings.defaultScreenHeight;
             try
             {
                 PlayerSettings.productName = productName;
+                if (bundleId == "com.actor.ford.flat") PlayerSettings.bundleVersion = FordRelease.VersionName;
                 PlayerSettings.SetApplicationIdentifier(target, bundleId);
                 PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
                 PlayerSettings.defaultScreenWidth = 1440;
@@ -37,11 +43,11 @@ namespace Actor.Presentation.FordOrbit.Editor
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = new[] { scene }, locationPathName = path,
-                    target = BuildTarget.StandaloneOSX,
+                    target = platform,
                     subtarget = (int)StandaloneBuildSubtarget.Player
                 });
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException(report.summary.result.ToString());
-                if (Application.platform == RuntimePlatform.OSXEditor)
+                if (platform == BuildTarget.StandaloneOSX && Application.platform == RuntimePlatform.OSXEditor)
                 {
                     SignBundle("--force --deep --sign -", path);
                     SignBundle("--verify --deep --strict", path);
@@ -51,6 +57,7 @@ namespace Actor.Presentation.FordOrbit.Editor
             finally
             {
                 PlayerSettings.productName = product;
+                PlayerSettings.bundleVersion = version;
                 PlayerSettings.SetApplicationIdentifier(target, identifier);
                 PlayerSettings.fullScreenMode = mode;
                 PlayerSettings.defaultScreenWidth = width;

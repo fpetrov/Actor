@@ -1,0 +1,276 @@
+// Compiled for both CPU architectures into Contents/Helpers/FordUpdater at release build time.
+#import <AppKit/AppKit.h>
+#import <CommonCrypto/CommonDigest.h>
+#import <fcntl.h>
+#import <mach-o/dyld.h>
+#import <sys/event.h>
+#import <sys/file.h>
+#import <sys/stat.h>
+#import <unistd.h>
+
+// The macOS SDK ships libarchive.tbd without its C headers. These are its public reading APIs.
+struct archive;
+struct archive_entry;
+extern struct archive *archive_read_new(void);
+extern int archive_read_support_filter_none(struct archive *);
+extern int archive_read_support_format_zip_seekable(struct archive *);
+extern int archive_read_open_filename(struct archive *, const char *, size_t);
+extern int archive_read_next_header(struct archive *, struct archive_entry **);
+extern ssize_t archive_read_data(struct archive *, void *, size_t);
+extern int archive_read_free(struct archive *);
+extern const char *archive_entry_pathname_utf8(struct archive_entry *);
+extern const char *archive_entry_symlink(struct archive_entry *);
+extern const char *archive_entry_hardlink(struct archive_entry *);
+extern int archive_entry_is_encrypted(struct archive_entry *);
+extern mode_t archive_entry_filetype(struct archive_entry *);
+extern mode_t archive_entry_perm(struct archive_entry *);
+extern int64_t archive_entry_size(struct archive_entry *);
+enum { ARCHIVE_OK = 0, ARCHIVE_EOF = 1 };
+
+static NSString *const Product = @"Bell at the Ford 2D";
+static NSString *const Identifier = @"com.actor.ford.flat";
+
+static void fail(NSString *reason) {
+    @throw [NSException exceptionWithName:@"FordUpdate" reason:reason userInfo:nil];
+}
+
+static NSString *child(NSString *dir, NSString *name) {
+    return [dir stringByAppendingPathComponent:name];
+}
+
+static BOOL isFord(NSString *bundle) {
+    NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:child(bundle, @"Contents/Info.plist")];
+    return [info[@"CFBundleIdentifier"] isEqual:Identifier] && [info[@"CFBundleExecutable"] isEqual:Product] &&
+        [[NSFileManager defaultManager] isExecutableFileAtPath:child(child(bundle, @"Contents/MacOS"), Product)];
+}
+
+static void copyVerifiedArchive(NSString *source, NSString *dest, NSString *expected) {
+    if (expected.length != CC_SHA256_DIGEST_LENGTH * 2 ||
+        [expected rangeOfCharacterFromSet:[[NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefABCDEF"] invertedSet]].location != NSNotFound)
+        fail(@"Некорректная контрольная сумма обновления.");
+    int input = open(source.fileSystemRepresentation, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    int output = open(dest.fileSystemRepresentation, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+    if (input < 0 || output < 0) fail(@"Не удалось открыть архив обновления.");
+    struct stat st;
+    if (fstat(input, &st) || !S_ISREG(st.st_mode) || st.st_size <= 0 || st.st_size > (3LL << 30))
+        fail(@"Некорректный размер или тип архива.");
+    CC_SHA256_CTX ctx;
+    CC_SHA256_Init(&ctx);
+    unsigned char buffer[65536];
+    ssize_t n;
+    int64_t received = 0;
+    while ((n = read(input, buffer, sizeof(buffer))) > 0) {
+        received += n;
+        if (received > st.st_size) fail(@"Архив изменился во время чтения.");
+        CC_SHA256_Update(&ctx, buffer, (CC_LONG)n);
+        for (ssize_t written = 0; written < n;) {
+            ssize_t k = write(output, buffer + written, (size_t)(n - written));
+            if (k <= 0) fail(@"Недостаточно места для обновления.");
+            written += k;
+        }
+    }
+    close(input);
+    if (close(output) || n < 0 || received != st.st_size) fail(@"Не удалось скопировать обновление.");
+    unsigned char hash[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256_Final(hash, &ctx);
+    NSMutableString *actual = [NSMutableString string];
+    for (size_t i = 0; i < sizeof(hash); ++i) [actual appendFormat:@"%02x", hash[i]];
+    if ([actual caseInsensitiveCompare:expected] != NSOrderedSame) fail(@"Архив не прошёл проверку контрольной суммы.");
+}
+
+// Only ordinary files and directories from this one game bundle can enter the empty stage.
+static NSString *safeEntry(struct archive_entry *entry, NSString *root, NSMutableSet *names) {
+    const char *chars = archive_entry_pathname_utf8(entry);
+    NSString *name = chars ? [NSString stringWithUTF8String:chars] : nil;
+    if (!name.length || name.length > 1024 || [name containsString:@"\\"] || [name containsString:@":"] ||
+        [name rangeOfCharacterFromSet:[NSCharacterSet controlCharacterSet]].location != NSNotFound ||
+        archive_entry_symlink(entry) || archive_entry_hardlink(entry) || archive_entry_is_encrypted(entry))
+        fail(@"В архиве обнаружена недопустимая запись.");
+    mode_t type = archive_entry_filetype(entry);
+    if (type != S_IFREG && type != S_IFDIR) fail(@"Архив содержит ссылку или специальный файл.");
+    if ([name hasSuffix:@"/"]) name = [name substringToIndex:name.length - 1];
+    NSArray *parts = [name componentsSeparatedByString:@"/"];
+    if (![parts.firstObject isEqual:root] || [parts containsObject:@""] || [parts containsObject:@"."] ||
+        [parts containsObject:@".."] || (parts.count == 1 && type != S_IFDIR))
+        fail(@"В архиве обнаружен путь за пределами игры.");
+    NSString *key = name.precomposedStringWithCanonicalMapping.lowercaseString;
+    if ([names containsObject:key]) fail(@"В архиве есть совпадающие имена.");
+    [names addObject:key];
+    return name;
+}
+
+static void extractGame(NSString *zip, NSString *stage, NSString *root) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    struct archive *reader = archive_read_new();
+    if (!reader) fail(@"Не удалось прочитать ZIP.");
+    @try {
+        archive_read_support_filter_none(reader);
+        archive_read_support_format_zip_seekable(reader);
+        if (archive_read_open_filename(reader, zip.fileSystemRepresentation, 65536) != ARCHIVE_OK)
+            fail(@"Повреждённый ZIP.");
+        NSMutableSet *names = [NSMutableSet set];
+        int status;
+        int64_t total = 0;
+        struct archive_entry *entry;
+        while ((status = archive_read_next_header(reader, &entry)) == ARCHIVE_OK) {
+            @autoreleasepool {
+                if (names.count >= 20000) fail(@"Слишком много файлов в архиве.");
+                NSString *name = safeEntry(entry, root, names);
+                NSString *dest = child(stage, name);
+                BOOL directory = archive_entry_filetype(entry) == S_IFDIR;
+                if (![fm createDirectoryAtPath:directory ? dest : dest.stringByDeletingLastPathComponent
+                    withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0755} error:NULL])
+                    fail(@"Не удалось подготовить каталог новой версии.");
+                if (directory) continue;
+                int64_t size = archive_entry_size(entry);
+                if (size < 0 || size > (2LL << 30) || total + size > (6LL << 30)) fail(@"Слишком большой файл в архиве.");
+                total += size;
+                int fd = open(dest.fileSystemRepresentation, O_CREAT | O_EXCL | O_NOFOLLOW | O_WRONLY | O_CLOEXEC, 0600);
+                if (fd < 0) fail(@"Не удалось записать файлы игры.");
+                @try {
+                    char buffer[65536];
+                    int64_t remaining = size;
+                    ssize_t n;
+                    while ((n = archive_read_data(reader, buffer, sizeof(buffer))) > 0) {
+                        remaining -= n;
+                        if (remaining < 0) fail(@"Некорректная длина файла в архиве.");
+                        for (ssize_t written = 0; written < n;) {
+                            ssize_t k = write(fd, buffer + written, (size_t)(n - written));
+                            if (k <= 0) fail(@"Недостаточно места для новой версии.");
+                            written += k;
+                        }
+                    }
+                    if (n < 0 || remaining != 0 || fchmod(fd, archive_entry_perm(entry) & 0111 ? 0755 : 0644))
+                        fail(@"Ошибка при извлечении файла из архива.");
+                } @finally { close(fd); }
+            }
+        }
+        if (status != ARCHIVE_EOF || names.count == 0) fail(@"Архив игры повреждён.");
+    } @finally { archive_read_free(reader); }
+}
+
+static void verifySignature(NSString *bundle) {
+    NSTask *check = [[NSTask alloc] init];
+    check.executableURL = [NSURL fileURLWithPath:@"/usr/bin/codesign"];
+    check.arguments = @[@"--verify", @"--deep", @"--strict", bundle];
+    if (![check launchAndReturnError:NULL]) fail(@"Не удалось вызвать проверку подписи macOS.");
+    [check waitUntilExit];
+    if (check.terminationStatus) fail(@"Файлы приложения не прошли проверку подписи macOS.");
+}
+
+static NSRunningApplication *launch(NSString *bundle, NSArray *args) {
+    NSWorkspaceOpenConfiguration *config = [NSWorkspaceOpenConfiguration configuration];
+    config.arguments = args;
+    config.createsNewApplicationInstance = YES;
+    __block NSRunningApplication *result = nil;
+    __block BOOL done = NO;
+    [NSWorkspace.sharedWorkspace openApplicationAtURL:[NSURL fileURLWithPath:bundle] configuration:config
+        completionHandler:^(NSRunningApplication *app, NSError *error) {
+            dispatch_async(dispatch_get_main_queue(), ^{ result = app; done = YES; });
+        }];
+    while (!done) [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.1]];
+    return result;
+}
+
+static BOOL otherPlayers(NSString *bundle, pid_t owner) {
+    for (NSRunningApplication *app in [NSRunningApplication runningApplicationsWithBundleIdentifier:Identifier])
+        if (app.processIdentifier != owner && [app.bundleURL.path.stringByResolvingSymlinksInPath isEqual:bundle]) return YES;
+    return NO;
+}
+
+static BOOL waitForOwner(pid_t owner) {
+    int queue = kqueue();
+    if (queue < 0) return NO;
+    struct kevent event;
+    EV_SET(&event, (uintptr_t)owner, EVFILT_PROC, EV_ADD | EV_ONESHOT, NOTE_EXIT, 0, NULL);
+    int registered = kevent(queue, &event, 1, NULL, 0, NULL);
+    BOOL exited = registered < 0 && errno == ESRCH;
+    if (registered == 0) {
+        struct timespec deadline = {180, 0};
+        exited = kevent(queue, NULL, 0, &event, 1, &deadline) == 1 && !(event.flags & EV_ERROR);
+    }
+    close(queue);
+    return exited;
+}
+
+static BOOL bootConfirmed(NSRunningApplication *app, NSString *marker) {
+    if (!app) return NO;
+    NSTimeInterval end = NSProcessInfo.processInfo.systemUptime + 90;
+    while (NSProcessInfo.processInfo.systemUptime < end) {
+        struct stat st;
+        if (lstat(marker.fileSystemRepresentation, &st) == 0 && S_ISREG(st.st_mode) && st.st_uid == geteuid()) return YES;
+        if (app.terminated) return NO;
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.2]];
+    }
+    [app terminate];
+    for (int i = 0; i < 20 && !app.terminated; ++i)
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.1]];
+    if (!app.terminated) [app forceTerminate];
+    return NO;
+}
+
+int main(int argc, const char *argv[]) {
+    @autoreleasepool {
+        NSString *stage = nil;
+        BOOL reported = NO, ownerExited = NO, exchanged = NO;
+        NSString *bundle = nil, *candidate = nil;
+        int lock = -1;
+        @try {
+            umask(0077);
+            if (argc != 1) fail(@"Неизвестный режим обновления.");
+            char executable[PATH_MAX], resolved[PATH_MAX];
+            uint32_t length = sizeof(executable);
+            if (_NSGetExecutablePath(executable, &length) != 0 || !realpath(executable, resolved)) fail(@"Не удалось определить папку игры.");
+            bundle = [[NSString stringWithUTF8String:resolved] stringByDeletingLastPathComponent].stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
+            if (!isFord(bundle)) fail(@"Не удалось найти «Колокол у брода» в папке приложения.");
+            if ([bundle.pathComponents containsObject:@"AppTranslocation"]) fail(@"Переместите игру в свою папку «Программы», откройте её оттуда и повторите обновление.");
+            pid_t owner = getppid();
+            if (otherPlayers(bundle, owner)) fail(@"Сначала закройте остальные окна этой копии игры.");
+            lock = open(bundle.fileSystemRepresentation, O_DIRECTORY | O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+            if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB)) fail(@"Обновление этой копии уже выполняется.");
+            NSDictionary *env = NSProcessInfo.processInfo.environment;
+            NSString *nonce = env[@"FORD_UPDATE_NONCE"];
+            NSUUID *id = [[NSUUID alloc] initWithUUIDString:nonce ?: @""];
+            if (!id || ![id.UUIDString.lowercaseString isEqual:nonce]) fail(@"Некорректный идентификатор обновления.");
+            NSString *folder = bundle.stringByDeletingLastPathComponent;
+            NSString *path = child(folder, [@".ford-update-" stringByAppendingString:nonce]);
+            if (mkdir(path.fileSystemRepresentation, 0700)) fail(@"Папка игры недоступна для записи. Переместите приложение в свою папку «Программы», откройте его и повторите.");
+            stage = path;
+            if (![env[@"FORD_UPDATE_ZIP"] isAbsolutePath] || ![env[@"FORD_UPDATE_SHA256"] length]) fail(@"Нет проверенного архива.");
+            NSString *zip = child(stage, @"archive.zip");
+            copyVerifiedArchive(env[@"FORD_UPDATE_ZIP"], zip, env[@"FORD_UPDATE_SHA256"]);
+            NSString *root = [Product stringByAppendingPathExtension:@"app"];
+            candidate = child(stage, root);
+            extractGame(zip, stage, root);
+            unlink(zip.fileSystemRepresentation);
+            if (!isFord(candidate)) fail(@"Архив содержит другое приложение.");
+            verifySignature(candidate);
+            if (otherPlayers(bundle, owner)) fail(@"Сначала закройте остальные окна этой копии игры.");
+            puts("READY");
+            fflush(stdout);
+            reported = YES;
+            if (!waitForOwner(owner)) fail(@"Игра не закрылась, обновление отменено.");
+            ownerExited = YES;
+            if (renamex_np(bundle.fileSystemRepresentation, candidate.fileSystemRepresentation, RENAME_SWAP))
+                fail(@"Файловая система не поддерживает безопасную замену приложения.");
+            exchanged = YES;
+            if (!bootConfirmed(launch(bundle, @[@"--ford-update-launch", nonce]), child(stage, @"launched")))
+                fail(@"Новая версия не подтвердила запуск.");
+            exchanged = NO;  // The confirmed new game is live, the old bundle can now be retired.
+            return 0;
+        } @catch (NSException *err) {
+            if (!reported) { printf("ERROR %s\n", err.reason.UTF8String); fflush(stdout); }
+            else NSLog(@"Ford update: %@", err.reason);
+            if (exchanged && renamex_np(bundle.fileSystemRepresentation, candidate.fileSystemRepresentation, RENAME_SWAP)) {
+                NSLog(@"Previous application retained at %@", candidate);
+                stage = nil;
+            } else if (ownerExited) {
+                launch(bundle, @[@"--ford-update-rolled-back"]);
+            }
+            return 1;
+        } @finally {
+            if (stage) [NSFileManager.defaultManager removeItemAtPath:stage error:NULL];
+            if (lock >= 0) close(lock);
+        }
+    }
+}
