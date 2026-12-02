@@ -1,0 +1,1383 @@
+{
+  "physicalRouteICMP": {
+    "samples": 12,
+    "lossPercent": 0,
+    "roundTripMs": {
+      "min": 340.653,
+      "mean": 341.247,
+      "max": 341.727
+    }
+  },
+  "twoFullNativeClients": {
+    "before": [
+      {
+        "inputToFirstMotionMs": 13.513,
+        "displayFrameP50Ms": 8.332,
+        "displayFrameP95Ms": 9.32,
+        "displayFrameP99Ms": 18.46,
+        "inputAckP50Ms": 403.069,
+        "inputAckP95Ms": 414.132,
+        "inputAckP99Ms": 416.883,
+        "correctionP99Px": 0.0,
+        "correctionMaxPx": 0.0,
+        "inputBytesPerSec": 540.628
+      },
+      {
+        "inputToFirstMotionMs": 16.654,
+        "displayFrameP50Ms": 16.667,
+        "displayFrameP95Ms": 17.573,
+        "displayFrameP99Ms": 17.584,
+        "inputAckP50Ms": 383.326,
+        "inputAckP95Ms": 390.03,
+        "inputAckP99Ms": 394.009,
+        "correctionP99Px": 0.0,
+        "correctionMaxPx": 0.0,
+        "inputBytesPerSec": 539.997
+      }
+    ],
+    "recoveryRelease": [
+      {
+        "inputToFirstMotionMs": 8.332,
+        "displayFrameP50Ms": 8.332,
+        "displayFrameP95Ms": 9.31,
+        "displayFrameP99Ms": 13.066,
+        "inputAckP50Ms": 345.78,
+        "inputAckP95Ms": 366.695,
+        "inputAckP99Ms": 374.754,
+        "transportRttP50Ms": 374.0,
+        "serverInputResidenceP95Ms": 17.0,
+        "serverQueueP95Ticks": 0.0,
+        "correctionP99Px": 0.0,
+        "correctionMaxPx": 0.0,
+        "inputBytesPerSec": 539.996
+      },
+      {
+        "inputToFirstMotionMs": 16.607,
+        "displayFrameP50Ms": 16.667,
+        "displayFrameP95Ms": 17.528,
+        "displayFrameP99Ms": 17.587,
+        "inputAckP50Ms": 366.398,
+        "inputAckP95Ms": 384.63,
+        "inputAckP99Ms": 399.963,
+        "transportRttP50Ms": 383.0,
+        "serverInputResidenceP95Ms": 17.5,
+        "serverQueueP95Ticks": 0.0,
+        "correctionP99Px": 0.0,
+        "correctionMaxPx": 0.0,
+        "inputBytesPerSec": 539.999
+      }
+    ],
+    "shippingRelease": [
+      {
+        "inputToFirstMotionMs": 8.201,
+        "displayFrameP50Ms": 8.332,
+        "displayFrameP95Ms": 9.217,
+        "displayFrameP99Ms": 9.508,
+        "inputAckP50Ms": 342.583,
+        "inputAckP95Ms": 350.546,
+        "inputAckP99Ms": 350.978,
+        "transportRttP50Ms": 363.0,
+        "serverInputResidenceP95Ms": 17.25,
+        "serverQueueP95Ticks": 0.0,
+        "correctionP99Px": 0.0,
+        "correctionMaxPx": 0.0,
+        "inputBytesPerSec": 539.956
+      },
+      {
+        "inputToFirstMotionMs": 16.623,
+        "displayFrameP50Ms": 16.667,
+        "displayFrameP95Ms": 16.723,
+        "displayFrameP99Ms": 17.574,
+        "inputAckP50Ms": 350.392,
+        "inputAckP95Ms": 366.771,
+        "inputAckP99Ms": 399.775,
+        "transportRttP50Ms": 366.0,
+        "serverInputResidenceP95Ms": 17.0,
+        "serverQueueP95Ticks": 0.0,
+        "correctionP99Px": 0.0,
+        "correctionMaxPx": 0.0,
+        "inputBytesPerSec": 539.997
+      }
+    ]
+  },
+  "fullEightAndTwo": {
+    "fullSimultaneousSeconds": 39.89,
+    "workerCpuPercentOneCoreSum": {
+      "min": 33.51,
+      "median": 39.72,
+      "max": 50.69
+    },
+    "workerRssMiBSum": {
+      "min": 335.51,
+      "median": 340.39,
+      "max": 341.01
+    },
+    "hostCpuPercent": {
+      "min": 12.47,
+      "median": 15.04,
+      "max": 18.86
+    },
+    "rooms": [
+      {
+        "players": 8,
+        "observedOtherPlayers": 7,
+        "workerCpuPctOfOneCore": {
+          "min": 17.74,
+          "median": 20.83,
+          "max": 26.63
+        },
+        "workerRssMiB": {
+          "min": 169.32,
+          "median": 171.7,
+          "max": 171.7
+        },
+        "inputToFirstMotionMs": {
+          "min": 16.61,
+          "median": 16.62,
+          "max": 17.6
+        },
+        "displayFrameP95Ms": {
+          "min": 16.79,
+          "median": 17.28,
+          "max": 17.58
+        },
+        "displayFrameP99Ms": {
+          "min": 17.48,
+          "median": 17.58,
+          "max": 17.59
+        },
+        "transportRttP50Ms": {
+          "min": 350.0,
+          "median": 367.0,
+          "max": 373.0
+        },
+        "transportRttP95Ms": {
+          "min": 350.0,
+          "median": 367.0,
+          "max": 373.0
+        },
+        "inputAckP50Ms": {
+          "min": 350.22,
+          "median": 366.57,
+          "max": 367.56
+        },
+        "inputAckP95Ms": {
+          "min": 370.34,
+          "median": 380.3,
+          "max": 387.57
+        },
+        "inputAckP99Ms": {
+          "min": 377.82,
+          "median": 383.46,
+          "max": 391.81
+        },
+        "correctionP95Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionP99Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionMaxPx": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "snapshotGapP95Ms": {
+          "min": 33.82,
+          "median": 34.94,
+          "max": 35.15
+        },
+        "snapshotGapP99Ms": {
+          "min": 49.99,
+          "median": 50.1,
+          "max": 50.15
+        },
+        "remotePlayoutP50Ms": {
+          "min": 38.33,
+          "median": 38.33,
+          "max": 38.33
+        },
+        "remotePlayoutP95Ms": {
+          "min": 38.33,
+          "median": 40.92,
+          "max": 47.02
+        },
+        "clientUnacknowledgedP50Ticks": {
+          "min": 10.0,
+          "median": 10.0,
+          "max": 10.0
+        },
+        "serverInputResidenceP95Ms": {
+          "min": 17.25,
+          "median": 17.88,
+          "max": 33.5
+        },
+        "serverQueueP95Ticks": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 1.0
+        },
+        "inputBytesPerSec": {
+          "min": 539.79,
+          "median": 539.97,
+          "max": 540.0
+        },
+        "snapshotBytesPerSec": {
+          "min": 3476.98,
+          "median": 3478.77,
+          "max": 3480.0
+        },
+        "steps": {
+          "min": 1260,
+          "median": 1260.0,
+          "max": 1260
+        },
+        "inputAcks": {
+          "min": 1235,
+          "median": 1253.0,
+          "max": 1260
+        },
+        "snapshots": {
+          "min": 1259,
+          "median": 1260.0,
+          "max": 1260
+        },
+        "networkSeconds": 23,
+        "ethernetinKbitPerSecond": 315.4,
+        "udpPayloadinKbitPerSecond": 212.32,
+        "inPacketsPerSecond": 306.78,
+        "ethernetoutKbitPerSecond": 1284.0,
+        "udpPayloadoutKbitPerSecond": 1170.35,
+        "outPacketsPerSecond": 338.26
+      },
+      {
+        "players": 2,
+        "observedOtherPlayers": 1,
+        "workerCpuPctOfOneCore": {
+          "min": 15.77,
+          "median": 18.87,
+          "max": 24.85
+        },
+        "workerRssMiB": {
+          "min": 166.19,
+          "median": 168.69,
+          "max": 169.31
+        },
+        "inputToFirstMotionMs": {
+          "min": 16.32,
+          "median": 16.54,
+          "max": 16.75
+        },
+        "displayFrameP95Ms": {
+          "min": 17.18,
+          "median": 17.38,
+          "max": 17.57
+        },
+        "displayFrameP99Ms": {
+          "min": 17.58,
+          "median": 17.59,
+          "max": 17.6
+        },
+        "transportRttP50Ms": {
+          "min": 354.0,
+          "median": 360.5,
+          "max": 367.0
+        },
+        "transportRttP95Ms": {
+          "min": 354.0,
+          "median": 360.5,
+          "max": 367.0
+        },
+        "inputAckP50Ms": {
+          "min": 350.05,
+          "median": 354.34,
+          "max": 358.63
+        },
+        "inputAckP95Ms": {
+          "min": 367.42,
+          "median": 369.51,
+          "max": 371.61
+        },
+        "inputAckP99Ms": {
+          "min": 383.63,
+          "median": 383.71,
+          "max": 383.79
+        },
+        "correctionP95Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionP99Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionMaxPx": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "snapshotGapP95Ms": {
+          "min": 34.63,
+          "median": 34.86,
+          "max": 35.1
+        },
+        "snapshotGapP99Ms": {
+          "min": 49.96,
+          "median": 50.0,
+          "max": 50.04
+        },
+        "remotePlayoutP50Ms": {
+          "min": 38.33,
+          "median": 38.33,
+          "max": 38.33
+        },
+        "remotePlayoutP95Ms": {
+          "min": 38.33,
+          "median": 38.58,
+          "max": 38.83
+        },
+        "clientUnacknowledgedP50Ticks": {
+          "min": 10.0,
+          "median": 10.0,
+          "max": 10.0
+        },
+        "serverInputResidenceP95Ms": {
+          "min": 17.25,
+          "median": 17.38,
+          "max": 17.5
+        },
+        "serverQueueP95Ticks": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "inputBytesPerSec": {
+          "min": 539.86,
+          "median": 539.86,
+          "max": 539.86
+        },
+        "snapshotBytesPerSec": {
+          "min": 2499.14,
+          "median": 2506.15,
+          "max": 2513.16
+        },
+        "steps": {
+          "min": 1800,
+          "median": 1800.0,
+          "max": 1800
+        },
+        "inputAcks": {
+          "min": 1776,
+          "median": 1776.5,
+          "max": 1777
+        },
+        "snapshots": {
+          "min": 1800,
+          "median": 1800.0,
+          "max": 1800
+        },
+        "networkSeconds": 23,
+        "ethernetinKbitPerSecond": 78.92,
+        "udpPayloadinKbitPerSecond": 53.12,
+        "inPacketsPerSecond": 76.78,
+        "ethernetoutKbitPerSecond": 322.38,
+        "udpPayloadoutKbitPerSecond": 293.32,
+        "outPacketsPerSecond": 86.48
+      }
+    ]
+  },
+  "fiveFullPairs": {
+    "fullSimultaneousSeconds": 40.26,
+    "workerCpuPercentOneCoreSum": {
+      "min": 77.19,
+      "median": 88.26,
+      "max": 99.94
+    },
+    "workerRssMiBSum": {
+      "min": 830.69,
+      "median": 843.31,
+      "max": 846.32
+    },
+    "hostCpuPercent": {
+      "min": 20.1,
+      "median": 24.24,
+      "max": 29.04
+    },
+    "rooms": [
+      {
+        "players": 2,
+        "observedOtherPlayers": 1,
+        "workerCpuPctOfOneCore": {
+          "min": 15.81,
+          "median": 17.8,
+          "max": 19.83
+        },
+        "workerRssMiB": {
+          "min": 165.89,
+          "median": 168.39,
+          "max": 168.89
+        },
+        "inputToFirstMotionMs": {
+          "min": 16.71,
+          "median": 16.75,
+          "max": 16.78
+        },
+        "displayFrameP95Ms": {
+          "min": 16.67,
+          "median": 17.0,
+          "max": 17.34
+        },
+        "displayFrameP99Ms": {
+          "min": 17.2,
+          "median": 17.39,
+          "max": 17.58
+        },
+        "transportRttP50Ms": {
+          "min": 367.0,
+          "median": 367.0,
+          "max": 367.0
+        },
+        "transportRttP95Ms": {
+          "min": 367.0,
+          "median": 367.0,
+          "max": 367.0
+        },
+        "inputAckP50Ms": {
+          "min": 366.68,
+          "median": 374.95,
+          "max": 383.23
+        },
+        "inputAckP95Ms": {
+          "min": 388.24,
+          "median": 394.07,
+          "max": 399.91
+        },
+        "inputAckP99Ms": {
+          "min": 418.87,
+          "median": 419.81,
+          "max": 420.74
+        },
+        "correctionP95Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionP99Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionMaxPx": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "snapshotGapP95Ms": {
+          "min": 35.57,
+          "median": 42.75,
+          "max": 49.93
+        },
+        "snapshotGapP99Ms": {
+          "min": 50.3,
+          "median": 58.45,
+          "max": 66.59
+        },
+        "remotePlayoutP50Ms": {
+          "min": 38.33,
+          "median": 38.33,
+          "max": 38.33
+        },
+        "remotePlayoutP95Ms": {
+          "min": 47.96,
+          "median": 48.66,
+          "max": 49.36
+        },
+        "clientUnacknowledgedP50Ticks": {
+          "min": 10.0,
+          "median": 10.5,
+          "max": 11.0
+        },
+        "serverInputResidenceP95Ms": {
+          "min": 33.5,
+          "median": 33.62,
+          "max": 33.75
+        },
+        "serverQueueP95Ticks": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "inputBytesPerSec": {
+          "min": 539.8,
+          "median": 539.81,
+          "max": 539.82
+        },
+        "snapshotBytesPerSec": {
+          "min": 2519.71,
+          "median": 2526.75,
+          "max": 2533.8
+        },
+        "steps": {
+          "min": 1320,
+          "median": 1320.0,
+          "max": 1320
+        },
+        "inputAcks": {
+          "min": 1280,
+          "median": 1282.0,
+          "max": 1284
+        },
+        "snapshots": {
+          "min": 1314,
+          "median": 1314.0,
+          "max": 1314
+        }
+      },
+      {
+        "players": 2,
+        "observedOtherPlayers": 1,
+        "workerCpuPctOfOneCore": {
+          "min": 14.84,
+          "median": 17.79,
+          "max": 20.84
+        },
+        "workerRssMiB": {
+          "min": 166.18,
+          "median": 168.68,
+          "max": 169.31
+        },
+        "inputToFirstMotionMs": {
+          "min": 16.58,
+          "median": 17.02,
+          "max": 17.45
+        },
+        "displayFrameP95Ms": {
+          "min": 17.14,
+          "median": 17.32,
+          "max": 17.5
+        },
+        "displayFrameP99Ms": {
+          "min": 17.57,
+          "median": 17.58,
+          "max": 17.58
+        },
+        "transportRttP50Ms": {
+          "min": 366.0,
+          "median": 366.5,
+          "max": 367.0
+        },
+        "transportRttP95Ms": {
+          "min": 366.0,
+          "median": 366.5,
+          "max": 367.0
+        },
+        "inputAckP50Ms": {
+          "min": 350.37,
+          "median": 358.55,
+          "max": 366.73
+        },
+        "inputAckP95Ms": {
+          "min": 384.01,
+          "median": 388.29,
+          "max": 392.58
+        },
+        "inputAckP99Ms": {
+          "min": 416.69,
+          "median": 416.79,
+          "max": 416.9
+        },
+        "correctionP95Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionP99Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionMaxPx": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "snapshotGapP95Ms": {
+          "min": 35.2,
+          "median": 42.57,
+          "max": 49.95
+        },
+        "snapshotGapP99Ms": {
+          "min": 51.99,
+          "median": 59.3,
+          "max": 66.62
+        },
+        "remotePlayoutP50Ms": {
+          "min": 38.33,
+          "median": 38.33,
+          "max": 38.33
+        },
+        "remotePlayoutP95Ms": {
+          "min": 48.48,
+          "median": 50.2,
+          "max": 51.91
+        },
+        "clientUnacknowledgedP50Ticks": {
+          "min": 10.0,
+          "median": 10.0,
+          "max": 10.0
+        },
+        "serverInputResidenceP95Ms": {
+          "min": 33.75,
+          "median": 33.75,
+          "max": 33.75
+        },
+        "serverQueueP95Ticks": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "inputBytesPerSec": {
+          "min": 539.8,
+          "median": 539.81,
+          "max": 539.81
+        },
+        "snapshotBytesPerSec": {
+          "min": 2475.06,
+          "median": 2492.89,
+          "max": 2510.71
+        },
+        "steps": {
+          "min": 1320,
+          "median": 1320.0,
+          "max": 1320
+        },
+        "inputAcks": {
+          "min": 1271,
+          "median": 1277.5,
+          "max": 1284
+        },
+        "snapshots": {
+          "min": 1316,
+          "median": 1316.0,
+          "max": 1316
+        }
+      },
+      {
+        "players": 2,
+        "observedOtherPlayers": 1,
+        "workerCpuPctOfOneCore": {
+          "min": 14.86,
+          "median": 16.91,
+          "max": 20.76
+        },
+        "workerRssMiB": {
+          "min": 166.3,
+          "median": 168.92,
+          "max": 169.42
+        },
+        "inputToFirstMotionMs": {
+          "min": 16.63,
+          "median": 16.63,
+          "max": 16.63
+        },
+        "displayFrameP95Ms": {
+          "min": 16.71,
+          "median": 16.74,
+          "max": 16.76
+        },
+        "displayFrameP99Ms": {
+          "min": 17.41,
+          "median": 17.49,
+          "max": 17.57
+        },
+        "transportRttP50Ms": {
+          "min": 350.0,
+          "median": 354.0,
+          "max": 358.0
+        },
+        "transportRttP95Ms": {
+          "min": 350.0,
+          "median": 354.0,
+          "max": 358.0
+        },
+        "inputAckP50Ms": {
+          "min": 362.43,
+          "median": 372.81,
+          "max": 383.19
+        },
+        "inputAckP95Ms": {
+          "min": 383.38,
+          "median": 384.71,
+          "max": 386.04
+        },
+        "inputAckP99Ms": {
+          "min": 416.67,
+          "median": 424.98,
+          "max": 433.28
+        },
+        "correctionP95Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionP99Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionMaxPx": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "snapshotGapP95Ms": {
+          "min": 35.05,
+          "median": 42.46,
+          "max": 49.87
+        },
+        "snapshotGapP99Ms": {
+          "min": 50.06,
+          "median": 50.08,
+          "max": 50.1
+        },
+        "remotePlayoutP50Ms": {
+          "min": 38.33,
+          "median": 38.33,
+          "max": 38.33
+        },
+        "remotePlayoutP95Ms": {
+          "min": 45.2,
+          "median": 46.78,
+          "max": 48.36
+        },
+        "clientUnacknowledgedP50Ticks": {
+          "min": 10.0,
+          "median": 10.5,
+          "max": 11.0
+        },
+        "serverInputResidenceP95Ms": {
+          "min": 33.75,
+          "median": 33.75,
+          "max": 33.75
+        },
+        "serverQueueP95Ticks": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "inputBytesPerSec": {
+          "min": 539.8,
+          "median": 539.89,
+          "max": 539.97
+        },
+        "snapshotBytesPerSec": {
+          "min": 2550.06,
+          "median": 2552.11,
+          "max": 2554.15
+        },
+        "steps": {
+          "min": 1320,
+          "median": 1320.0,
+          "max": 1320
+        },
+        "inputAcks": {
+          "min": 1282,
+          "median": 1286.5,
+          "max": 1291
+        },
+        "snapshots": {
+          "min": 1318,
+          "median": 1318.0,
+          "max": 1318
+        }
+      },
+      {
+        "players": 2,
+        "observedOtherPlayers": 1,
+        "workerCpuPctOfOneCore": {
+          "min": 13.86,
+          "median": 17.83,
+          "max": 20.81
+        },
+        "workerRssMiB": {
+          "min": 165.91,
+          "median": 168.41,
+          "max": 169.16
+        },
+        "inputToFirstMotionMs": {
+          "min": 16.66,
+          "median": 16.73,
+          "max": 16.8
+        },
+        "displayFrameP95Ms": {
+          "min": 17.03,
+          "median": 17.27,
+          "max": 17.5
+        },
+        "displayFrameP99Ms": {
+          "min": 17.58,
+          "median": 17.58,
+          "max": 17.58
+        },
+        "transportRttP50Ms": {
+          "min": 360.0,
+          "median": 363.5,
+          "max": 367.0
+        },
+        "transportRttP95Ms": {
+          "min": 360.0,
+          "median": 363.5,
+          "max": 367.0
+        },
+        "inputAckP50Ms": {
+          "min": 361.38,
+          "median": 364.1,
+          "max": 366.83
+        },
+        "inputAckP95Ms": {
+          "min": 399.95,
+          "median": 400.05,
+          "max": 400.15
+        },
+        "inputAckP99Ms": {
+          "min": 417.25,
+          "median": 425.28,
+          "max": 433.3
+        },
+        "correctionP95Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionP99Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionMaxPx": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "snapshotGapP95Ms": {
+          "min": 49.89,
+          "median": 49.92,
+          "max": 49.95
+        },
+        "snapshotGapP99Ms": {
+          "min": 50.96,
+          "median": 51.41,
+          "max": 51.87
+        },
+        "remotePlayoutP50Ms": {
+          "min": 38.33,
+          "median": 38.33,
+          "max": 38.33
+        },
+        "remotePlayoutP95Ms": {
+          "min": 48.61,
+          "median": 48.98,
+          "max": 49.36
+        },
+        "clientUnacknowledgedP50Ticks": {
+          "min": 10.0,
+          "median": 10.0,
+          "max": 10.0
+        },
+        "serverInputResidenceP95Ms": {
+          "min": 33.75,
+          "median": 33.75,
+          "max": 33.75
+        },
+        "serverQueueP95Ticks": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "inputBytesPerSec": {
+          "min": 539.81,
+          "median": 539.9,
+          "max": 540.0
+        },
+        "snapshotBytesPerSec": {
+          "min": 2424.07,
+          "median": 2425.25,
+          "max": 2426.42
+        },
+        "steps": {
+          "min": 1320,
+          "median": 1320.0,
+          "max": 1320
+        },
+        "inputAcks": {
+          "min": 1294,
+          "median": 1295.5,
+          "max": 1297
+        },
+        "snapshots": {
+          "min": 1319,
+          "median": 1319.5,
+          "max": 1320
+        }
+      },
+      {
+        "players": 2,
+        "observedOtherPlayers": 1,
+        "workerCpuPctOfOneCore": {
+          "min": 14.84,
+          "median": 17.8,
+          "max": 21.79
+        },
+        "workerRssMiB": {
+          "min": 166.41,
+          "median": 168.91,
+          "max": 169.54
+        },
+        "inputToFirstMotionMs": {
+          "min": 16.63,
+          "median": 16.63,
+          "max": 16.63
+        },
+        "displayFrameP95Ms": {
+          "min": 16.67,
+          "median": 17.07,
+          "max": 17.47
+        },
+        "displayFrameP99Ms": {
+          "min": 16.82,
+          "median": 17.2,
+          "max": 17.58
+        },
+        "transportRttP50Ms": {
+          "min": 367.0,
+          "median": 367.5,
+          "max": 368.0
+        },
+        "transportRttP95Ms": {
+          "min": 367.0,
+          "median": 367.5,
+          "max": 368.0
+        },
+        "inputAckP50Ms": {
+          "min": 383.3,
+          "median": 383.32,
+          "max": 383.35
+        },
+        "inputAckP95Ms": {
+          "min": 399.96,
+          "median": 400.02,
+          "max": 400.07
+        },
+        "inputAckP99Ms": {
+          "min": 416.65,
+          "median": 417.48,
+          "max": 418.31
+        },
+        "correctionP95Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionP99Px": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "correctionMaxPx": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "snapshotGapP95Ms": {
+          "min": 34.82,
+          "median": 35.02,
+          "max": 35.22
+        },
+        "snapshotGapP99Ms": {
+          "min": 50.07,
+          "median": 58.35,
+          "max": 66.63
+        },
+        "remotePlayoutP50Ms": {
+          "min": 38.33,
+          "median": 38.33,
+          "max": 38.33
+        },
+        "remotePlayoutP95Ms": {
+          "min": 47.15,
+          "median": 47.2,
+          "max": 47.24
+        },
+        "clientUnacknowledgedP50Ticks": {
+          "min": 11.0,
+          "median": 11.0,
+          "max": 11.0
+        },
+        "serverInputResidenceP95Ms": {
+          "min": 33.5,
+          "median": 33.62,
+          "max": 33.75
+        },
+        "serverQueueP95Ticks": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "inputBytesPerSec": {
+          "min": 539.99,
+          "median": 540.0,
+          "max": 540.0
+        },
+        "snapshotBytesPerSec": {
+          "min": 2432.55,
+          "median": 2433.89,
+          "max": 2435.24
+        },
+        "steps": {
+          "min": 1320,
+          "median": 1320.0,
+          "max": 1320
+        },
+        "inputAcks": {
+          "min": 1280,
+          "median": 1283.0,
+          "max": 1286
+        },
+        "snapshots": {
+          "min": 1319,
+          "median": 1319.0,
+          "max": 1319
+        }
+      }
+    ]
+  },
+  "fiveRoomsEightSessionsEach": {
+    "workload": "Five client processes with eight independently admitted Unity Transport DTLS sessions each, full public gameplay workers, without graphical rendering",
+    "wolvesPerRoom": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "genuineSimultaneousSeconds": 297.6,
+    "clients": 40,
+    "largestAck": {
+      "min": 8984,
+      "median": 8986.0,
+      "max": 8987
+    },
+    "distinctMovingActors": {
+      "min": 8,
+      "median": 8.0,
+      "max": 8
+    },
+    "motionCount": {
+      "min": 8995,
+      "median": 8999.0,
+      "max": 9001
+    },
+    "stateCount": {
+      "min": 2246,
+      "median": 2330.0,
+      "max": 2415
+    },
+    "ack50": {
+      "min": 349.83,
+      "median": 383.82,
+      "max": 407.58
+    },
+    "ack95": {
+      "min": 368.64,
+      "median": 407.65,
+      "max": 433.69
+    },
+    "rtt50": {
+      "min": 332.0,
+      "median": 352.0,
+      "max": 386.0
+    },
+    "rtt95": {
+      "min": 332.0,
+      "median": 352.0,
+      "max": 386.0
+    },
+    "firstDay": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "lastDay": {
+      "min": 2,
+      "median": 2.0,
+      "max": 2
+    },
+    "startEpoch": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "endEpoch": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "interruptedFrames": {
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+    },
+    "ownerChanges": {
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+    },
+    "privateChecks": {
+      "min": 280,
+      "median": 281.0,
+      "max": 281
+    },
+    "privateChanges": {
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+    },
+    "maxMotionGapMs": {
+      "min": 310.18,
+      "median": 400.1,
+      "max": 469.05
+    },
+    "repairBarrierMs": {
+      "min": 0.07,
+      "median": 10.33,
+      "max": 21.48
+    },
+    "serverHoldP50": {
+      "min": 16.75,
+      "median": 33.5,
+      "max": 50.0
+    },
+    "serverHoldP95": {
+      "min": 33.5,
+      "median": 51.12,
+      "max": 84.5
+    },
+    "serverQueueP50": {
+      "min": 0.0,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "serverQueueP95": {
+      "min": 0.0,
+      "median": 1.0,
+      "max": 2.0
+    },
+    "unackedP50": {
+      "min": 10.0,
+      "median": 11.0,
+      "max": 11.0
+    },
+    "uploadSpreadP95": {
+      "min": 35.21,
+      "median": 35.37,
+      "max": 36.35
+    },
+    "samples": 294,
+    "workerCpuSumPctOneCore": {
+      "min": 78.31,
+      "median": 92.32,
+      "max": 113.99
+    },
+    "workerRssSumMiB": {
+      "min": 857.53,
+      "median": 858.78,
+      "max": 860.28
+    },
+    "hostBusyCpuPct": {
+      "min": 20.35,
+      "median": 23.62,
+      "max": 29.37
+    },
+    "hostAvailMiB": {
+      "min": 6457.5,
+      "median": 6493.8,
+      "max": 6496.2
+    },
+    "first10sMedianWorkerRssMiB": 857.66,
+    "last10sMedianWorkerRssMiB": 860.15,
+    "totalRssDeltaMiB": 2.49,
+    "allSurvivedNightAndDawn": true,
+    "ethernetinKbitPerSec": 1576.8,
+    "udpinPacketsPerSec": 1533.7,
+    "ethernetoutKbitPerSec": 6400.0,
+    "udpoutPacketsPerSec": 1703.1,
+    "trafficSampleSeconds": 25
+  },
+  "shippingV1FullOccupancySmoke": {
+    "genuineSimultaneousSeconds": 32.9,
+    "clients": 40,
+    "largestAck": {
+      "min": 1038,
+      "median": 1038.0,
+      "max": 1039
+    },
+    "distinctMovingActors": {
+      "min": 8,
+      "median": 8.0,
+      "max": 8
+    },
+    "motionCount": {
+      "min": 1051,
+      "median": 1051.0,
+      "max": 1052
+    },
+    "stateCount": {
+      "min": 265,
+      "median": 349.5,
+      "max": 436
+    },
+    "ack50": {
+      "min": 349.88,
+      "median": 394.14,
+      "max": 399.78
+    },
+    "ack95": {
+      "min": 366.88,
+      "median": 400.86,
+      "max": 416.19
+    },
+    "rtt50": {
+      "min": 333.0,
+      "median": 357.5,
+      "max": 415.0
+    },
+    "rtt95": {
+      "min": 333.0,
+      "median": 357.5,
+      "max": 415.0
+    },
+    "firstDay": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "lastDay": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "startEpoch": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "endEpoch": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "interruptedFrames": {
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+    },
+    "ownerChanges": {
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+    },
+    "privateChecks": {
+      "min": 33,
+      "median": 33.0,
+      "max": 33
+    },
+    "privateChanges": {
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+    },
+    "maxMotionGapMs": {
+      "min": 50.13,
+      "median": 51.27,
+      "max": 55.68
+    },
+    "repairBarrierMs": {
+      "min": 0.06,
+      "median": 0.3,
+      "max": 20.03
+    },
+    "serverHoldP50": {
+      "min": 0.5,
+      "median": 33.75,
+      "max": 50.25
+    },
+    "serverHoldP95": {
+      "min": 17.25,
+      "median": 50.5,
+      "max": 51.0
+    },
+    "serverQueueP50": {
+      "min": 0.0,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "serverQueueP95": {
+      "min": 0.0,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "unackedP50": {
+      "min": 10.0,
+      "median": 11.0,
+      "max": 11.0
+    },
+    "uploadSpreadP95": {
+      "min": 34.24,
+      "median": 36.12,
+      "max": 49.19
+    },
+    "samples": 31,
+    "workerCpuSumPctOneCore": {
+      "min": 81.03,
+      "median": 88.95,
+      "max": 94.1
+    },
+    "workerRssSumMiB": {
+      "min": 858.12,
+      "median": 858.5,
+      "max": 858.5
+    },
+    "hostBusyCpuPct": {
+      "min": 22.92,
+      "median": 30.3,
+      "max": 34.67
+    },
+    "hostAvailMiB": {
+      "min": 6203.9,
+      "median": 6215.0,
+      "max": 6478.7
+    },
+    "first10sMedianWorkerRssMiB": 858.25,
+    "last10sMedianWorkerRssMiB": 858.5,
+    "totalRssDeltaMiB": 0.25,
+    "allSurvivedNightAndDawn": false,
+    "ethernetinKbitPerSec": 1575.9,
+    "udpinPacketsPerSec": 1532.5,
+    "ethernetoutKbitPerSec": 5862.9,
+    "udpoutPacketsPerSec": 1648.7,
+    "trafficSampleSeconds": 25,
+    "wolvesPerRoom": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}

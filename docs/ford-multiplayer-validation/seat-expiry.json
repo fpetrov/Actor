@@ -1,0 +1,104 @@
+{
+  "passed": true,
+  "room": "7UBRLC",
+  "originalNativeProcessWasKilled": true,
+  "originalPidReturnCode": -9,
+  "graceSecondsFromTransportDisconnect": {
+    "0": 46.177,
+    "2": 46.164,
+    "3": 46.17
+  },
+  "events": [
+    {
+      "event": "created",
+      "sinceStartSeconds": 4.22
+    },
+    {
+      "event": "second admitted",
+      "sinceStartSeconds": 4.975
+    },
+    {
+      "event": "3 clients and authority saw visible transformed host and private mark",
+      "sinceStartSeconds": 6.845
+    },
+    {
+      "event": "SIGKILL original wolf process",
+      "sinceStartSeconds": 6.854
+    },
+    {
+      "event": "both witnesses and authority kept missing wolf identity during 35s of grace",
+      "sinceStartSeconds": 49.068
+    },
+    {
+      "event": "authority transferred orphan to AI and two clients observed",
+      "sinceStartSeconds": 60.154
+    },
+    {
+      "event": "autonomous AI hunter moved, lunged, and wounded",
+      "sinceStartSeconds": 60.721
+    },
+    {
+      "event": "shared wolf win after untreated wound",
+      "sinceStartSeconds": 60.909
+    },
+    {
+      "event": "owner 2 opened next watch and both witnesses verified restored NPC",
+      "sinceStartSeconds": 61.095
+    },
+    {
+      "event": "broker reopened admitting after finished second watch",
+      "sinceStartSeconds": 61.285
+    },
+    {
+      "event": "new native client admitted as former peer 1 with fresh civilian body",
+      "sinceStartSeconds": 62.421
+    },
+    {
+      "event": "3rd watch started on all three current clients",
+      "sinceStartSeconds": 62.608
+    }
+  ],
+  "checks": {
+    "advance-dawn": "operator",
+    "anchor": "6",
+    "attack-0": "observed AI directional lunge and wound on resident",
+    "attack-2": "observed AI directional lunge and wound on resident",
+    "attack-3": "observed AI directional lunge and wound on resident",
+    "complete-0": "third watch, fresh three-player roster",
+    "complete-1": "third watch, fresh three-player roster",
+    "complete-2": "third watch, fresh three-player roster",
+    "complete-3": "third watch, fresh three-player roster",
+    "elapsed-0": "46.177",
+    "elapsed-2": "46.164",
+    "elapsed-3": "46.170",
+    "rematch-0": "old actor=Lamplighter resident=6 owner=2",
+    "rematch-2": "old actor=Lamplighter resident=6 owner=2",
+    "rematch-3": "old actor=Lamplighter resident=6 owner=2",
+    "reopen-lobby": "operator",
+    "reserved-0": "transport saw two peers but original wolf slot retained after 35.01",
+    "reserved-2": "transport saw two peers but original wolf slot retained after 35.01",
+    "reserved-3": "transport saw two peers but original wolf slot retained after 35.00",
+    "reused-0": "fresh peer=1 resident=6 public role=Lamplighter",
+    "reused-1": "fresh peer=1 resident=6 public role=Lamplighter",
+    "reused-2": "fresh peer=1 resident=6 public role=Lamplighter",
+    "reused-3": "fresh peer=1 resident=6 public role=Lamplighter",
+    "shaped-0": "peer=0 id=6 trade=Wolf privateMark=False",
+    "shaped-1": "peer=1 id=6 trade=Wolf privateMark=True",
+    "shaped-2": "peer=2 id=6 trade=Wolf privateMark=False",
+    "shaped-3": "peer=3 id=6 trade=Wolf privateMark=False",
+    "start-rematch": "operator",
+    "start-third": "operator",
+    "transferred-0": "owner=2 id=6 wolf=Wolf",
+    "transferred-2": "owner=2 id=6 wolf=Wolf",
+    "transferred-3": "owner=2 id=6 wolf=Wolf",
+    "walk-0": "id=6 distance=4.57",
+    "walk-2": "id=6 distance=5.24",
+    "walk-3": "id=6 distance=5.30",
+    "won-0": "orphan wolf's untreated wound won at dawn",
+    "won-2": "orphan wolf's untreated wound won at dawn",
+    "won-3": "orphan wolf's untreated wound won at dawn"
+  },
+  "topology": "Loopback: production Python room broker, one native dedicated authority, three native clients, one fresh native admission after real process termination",
+  "fixture": "First wolf chosen deterministically, three runes provided, night held until transfer; dawn and the end of the second watch were advanced only after observations. Broker clock and transport heartbeat ran normally.",
+  "sourceCommit": "7c209b6c245f461f4e503bb161defc998beb7ac8"
+}

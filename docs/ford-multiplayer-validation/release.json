@@ -1,0 +1,22 @@
+{
+  "game": "Bell at the Ford",
+  "platform": "macOS arm64",
+  "unity": "6000.6.4f1",
+  "release": "online-ford-v1",
+  "sourceCommit": "7c209b6c245f461f4e503bb161defc998beb7ac8",
+  "checkpoint": "1dac681fbb4560c4666a42fe41dc31cc90f81644",
+  "brokerVersion": 1,
+  "movementVersion": 2,
+  "roomServiceLimit": 5,
+  "seatsPerRoom": [
+    2,
+    8
+  ],
+  "macOSAssemblySHA256": "f059b87faef205ec94286c36242abddb66b297f5b133a157337f9deab4f1d6ac",
+  "zipSHA256": "909d46e9f47fe509df60ba6f7ab23966e585a5b8a597345f334b165ce99976f6",
+  "LinuxAssemblySHA256": "525ed968f08719ea3488abcf52e998e9d1c23d9b244018b1da9abc9177a88d79",
+  "deployedAssemblyMatchesLocal": true,
+  "canonicalAppMatchesZip": true,
+  "codesignVerified": true,
+  "measuredAt": "2026-12-02T03:05:03+00:00"
+}

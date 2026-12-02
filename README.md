@@ -2,7 +2,7 @@
 
 ACTOR connects interchangeable external agent runtimes to games through typed, versioned capabilities and extension packages. Agents Arena 0.10.0 is available as the published limited test prerelease [v0.10.0-rc.1](https://github.com/fpetrov/Actor/releases/tag/v0.10.0-rc.1) and is deployed to the public test service; complete Broadcast acceptance remains pending. Its Social Deduction game supports people and autonomous agents, with authoritative visibility, hidden affiliations, discussion and voting. Sandbox preserves the station duties, asymmetric investigation, calibration and private communication from earlier milestones.
 
-The playable medieval village **Bell at the Ford** opens in Unity through **ACTOR → Ford → Play Bell at the Ford**. Its local watch supports six trades, two switchable travellers, and a night hunt. [Village controls and professions](art/ford-flat/README.md)
+The playable medieval village **Bell at the Ford** opens in Unity through **ACTOR → Ford → Play Bell at the Ford**. Open **Сеть** or press **F4** to create a room for 2–8 players, join by code, or browse open rooms on the public server. The owner can start the watch once two people have joined. Six trades, the hunt and the village council are available online. Local play also supports switching between two travellers. [Village controls and professions](art/ford-flat/README.md) · [Multiplayer measurements](docs/ford-multiplayer.md)
 
 ## What ACTOR is
 
