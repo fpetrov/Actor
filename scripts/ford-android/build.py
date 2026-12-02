@@ -52,9 +52,11 @@ def stage(project):
     icon = Image.open(ROOT / "web/frontend/ford/art/bell.png").convert("RGBA")
     bell = icon.resize((320, 320), Image.Resampling.NEAREST)
     background = Image.new("RGBA", (512, 512), (30, 37, 36, 255))
-    background.alpha_composite(bell, (96, 96))
-    background.save(icons / "bell.png")
-    Image.new("RGBA", (512, 512)).save(icons / "clear.png")
+    background.save(icons / "backplate.png")
+    foreground = Image.new("RGBA", background.size)
+    foreground.alpha_composite(bell, (96, 96))
+    foreground.save(icons / "glyph.png")
+    Image.alpha_composite(background, foreground).save(icons / "bell.png")
 
 
 def signing_files(directory, keytool):

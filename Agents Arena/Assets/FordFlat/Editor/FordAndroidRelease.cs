@@ -91,16 +91,22 @@ namespace Actor.Presentation.FordFlat.Editor
 
         private static void SetBellIcon(NamedBuildTarget target)
         {
-            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Editor/FordAndroidIcons/bell.png");
-            var clear = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Editor/FordAndroidIcons/clear.png");
-            if (!icon || !clear) throw new BuildFailedException("Missing release launcher artwork.");
+            const string icons = "Assets/Editor/FordAndroidIcons/";
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(icons + "bell.png");
+            var backplate = AssetDatabase.LoadAssetAtPath<Texture2D>(icons + "backplate.png");
+            var glyph = AssetDatabase.LoadAssetAtPath<Texture2D>(icons + "glyph.png");
+            if (!icon || !backplate || !glyph) throw new BuildFailedException("Missing release launcher artwork.");
             foreach (var kind in PlayerSettings.GetSupportedIconKindsForPlatform(BuildTargetGroup.Android))
             {
                 var slots = PlayerSettings.GetPlatformIcons(target, kind);
                 foreach (var slot in slots)
                 {
-                    slot.SetTexture(icon, 0);
-                    if (slot.minLayerCount > 1) slot.SetTexture(clear, 1);
+                    if (slot.minLayerCount > 1)
+                    {
+                        slot.SetTexture(backplate, 0);
+                        slot.SetTexture(glyph, 1);
+                    }
+                    else slot.SetTexture(icon, 0);
                 }
                 PlayerSettings.SetPlatformIcons(target, kind, slots);
             }
