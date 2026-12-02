@@ -9,7 +9,7 @@ namespace Actor.Presentation
         // This clearing on the south path is connected to the square and lies outside the workshop yards.
         private static readonly Vector2 councilFireAt = new(914,1124);
         private const int CouncilBearings = 128;
-        private const float CouncilBayWidth = 34;
+        private const float CouncilBayPitch = 44, CouncilRowPitch = 43;
         private static readonly Vector2 CouncilFrontBay = new(912,1057);
 
         private sealed class CouncilSheet
@@ -75,12 +75,11 @@ namespace Actor.Presentation
         private Vector2 councilSavedFocus;
         private bool CouncilClearingOccupied => councilActors.Count>0;
 
-        // The first bay faces the fire. As the vigil continues, a continuous platform grows
-        // outwards in both directions. Further bays form a second rank in the same clearing.
+        // Leave an aisle between the 36-pixel beams, also when the next row opens.
         private static Vector2 CouncilBayAt(int index)
         {
             int column=index%3;
-            return CouncilFrontBay+new Vector2((column==1?-1:column==2?1:0)*CouncilBayWidth,-37*(index/3));
+            return CouncilFrontBay+new Vector2((column==1?-1:column==2?1:0)*CouncilBayPitch,-CouncilRowPitch*(index/3));
         }
 
         private Vector2 CouncilLeverApproach
@@ -95,7 +94,7 @@ namespace Actor.Presentation
 
         private static bool CouncilReservedForGathering(Vector2 p) =>
             (p-councilFireAt).sqrMagnitude<63*63 ||
-            (Mathf.Abs(p.x-CouncilFrontBay.x)<72 && p.y>=CouncilFrontBay.y-90 && p.y<=CouncilFrontBay.y+20);
+            (Mathf.Abs(p.x-CouncilFrontBay.x)<CouncilBayPitch+30 && p.y>=CouncilFrontBay.y-2*CouncilRowPitch-16 && p.y<=CouncilFrontBay.y+20);
 
         private bool CouncilWorldBlocks(Vector2 p)
         {
@@ -220,7 +219,7 @@ namespace Actor.Presentation
                 }
                 for(int row=0;row<=councilBays.Count/3;row++)
                     foreach(int side in new[]{-1,1})
-                        gates.Add(CouncilFrontBay+new Vector2(side*58,16-row*37));
+                        gates.Add(CouncilFrontBay+new Vector2(side*(CouncilBayPitch+24),16-row*CouncilRowPitch));
                 bool found=false;
                 float shortest=float.PositiveInfinity;
                 Vector2 first=default,last=default;
