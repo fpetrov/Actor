@@ -12,7 +12,7 @@ namespace Actor.Presentation
         {
             public Resident person;
             public string name, spoken;
-            public int trade, number, ballot = Uncast, votes;
+            public int trade, likeness, number, ballot = Uncast, votes;
             public bool isTraveller;
             public float speechUntil;
             public int accusation = Abstain;
@@ -120,7 +120,7 @@ namespace Actor.Presentation
                 if (ResidentFallen(person)) continue;
                 var names = CouncilNames[trade];
                 string name = nth < names.Length ? names[nth] : TradeNames[trade] + " " + (nth + 1);
-                CouncilSeats.Add(new CouncilSeat { person = person, trade = trade, name = name,
+                CouncilSeats.Add(new CouncilSeat { person = person, trade = trade, name = name, likeness = nth % CouncilPortraitRows,
                     number = CouncilSeats.Count + 1, isTraveller = person == localResident || person == secondTraveller });
             }
             if (CouncilSeats.Count < 2) { CouncilSeats.Clear(); return false; }

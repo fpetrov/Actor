@@ -10,7 +10,7 @@ namespace Actor.Presentation
     public sealed partial class FordVillage
     {
         // Both sessions start from a freshly loaded playable village, independently of the main visual survey.
-        public static IEnumerator VerifyCouncilContinuations(Action<string> report)
+        public static IEnumerator VerifyCouncilContinuations(Action<string> report, Func<FordVillage, IEnumerator> photographScaffold)
         {
             string scene = SceneManager.GetActiveScene().path;
             for (int count = 1; count <= 2; count++)
@@ -25,12 +25,12 @@ namespace Actor.Presentation
                     yield return null;
                 }
                 if (!next || next == previous || !next.satchelReady) throw new InvalidOperationException("Clean village was not ready");
-                var scenario = next.VerifyCouncilSession(count == 2, report);
+                var scenario = next.VerifyCouncilSession(count == 2, report, photographScaffold);
                 while (scenario.MoveNext()) yield return null;
             }
         }
 
-        private IEnumerator VerifyCouncilSession(bool pair, Action<string> report)
+        private IEnumerator VerifyCouncilSession(bool pair, Action<string> report, Func<FordVillage, IEnumerator> photographScaffold)
         {
             void Check(bool pass, string label)
             {
@@ -140,6 +140,35 @@ namespace Actor.Presentation
                 foreach (var seat in CouncilSeats) seat.ballot = Abstain;
                 StepCouncil(VoteSeconds + .01f);
                 StepCouncil(VerdictSeconds + .01f);
+                Check(councilBays.Count == 1 && councilBays[0].bones, "A night of abstentions preserves the previous memorial without adding a bay");
+                // Let every remaining council choose a civilian until the wolf reaches parity.
+                int maximum = residents.Count - 2;
+                for (int length = 2; length <= maximum; length++)
+                {
+                    NextEvening();
+                    Check(TryRingCouncil(), $"A living traveller can convene the council for memorial {length}");
+                    StepCouncil(RingSeconds + .01f);
+                    StepCouncil(TalkSeconds + .01f);
+                    var next = CouncilSeats.Find(s => s.person != localResident && s.person != wolf);
+                    foreach (var seat in CouncilSeats) seat.ballot = seat == next ? Abstain : next.number - 1;
+                    StepCouncil(VoteSeconds + .01f);
+                    yield return null;
+                    Check(councilBays.Count == length && enactedBay.exile == next.person && !enactedBay.bones &&
+                        councilBays.TrueForAll(b => b.memory.enabled && b.memory.sprite && (b == enactedBay || b.bones)),
+                        $"Memorial {length} appears alongside every older skeleton");
+                    if (length == 4)
+                        Check(councilBays[3].at.y < councilBays[0].at.y && councilBays[3].at.x == councilBays[0].at.x,
+                            "The fourth occupied bay opens a second row behind the first");
+                    if (length == maximum)
+                    {
+                        for (int frame = 0; frame < 75; frame++) yield return null;
+                        var photo = photographScaffold(this);
+                        while (photo.MoveNext()) yield return null;
+                    }
+                    StepCouncil(VerdictSeconds + .01f);
+                }
+                Check(vigil == Vigil.WolfWins && councilBays.Count == maximum,
+                    $"The seven-person watch retains all {maximum} memorials when the wolf reaches parity");
             }
             else
             {

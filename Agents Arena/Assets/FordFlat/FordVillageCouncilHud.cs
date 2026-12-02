@@ -6,7 +6,8 @@ namespace Actor.Presentation
 {
     public sealed partial class FordVillage
     {
-        private static Texture2D councilStamps;
+        private static Texture2D councilStamps, councilPortraits;
+        private const int CouncilPortraitSize = 24, CouncilPortraitColumns = 6, CouncilPortraitRows = 3;
         private const int CouncilDraftLimit = 80;
         private int councilChoice = Uncast, councilTextKeyFrame = -1;
         private string councilDraft = "";
@@ -190,7 +191,12 @@ namespace Actor.Presentation
             return true;
         }
 
-        private static Rect CouncilIdentity(float w) => new(w-110,7,103,30);
+        private static Rect CouncilIdentity(float w) => new(Mathf.Floor(w)-120,7,113,36);
+        private static Rect CouncilPortraitAt(float centerX,float top) =>
+            new(Mathf.Round(centerX-CouncilPortraitSize*.5f),Mathf.Round(top),CouncilPortraitSize,CouncilPortraitSize);
+        private static Rect CouncilIdentityPortrait(Rect badge) => CouncilPortraitAt(badge.x+18,badge.center.y-12);
+        private static Rect CouncilBallotPortrait(Rect card) => CouncilPortraitAt(card.center.x,card.y+5);
+        private static Rect CouncilVerdictPortrait(Rect verdict) => CouncilPortraitAt(verdict.x+25,verdict.center.y-12);
         private static Rect CouncilSendButton(Rect bark)
         {
             var line=CouncilLine(bark);
@@ -241,7 +247,12 @@ namespace Actor.Presentation
             string caption=stage switch {
                 CouncilPhase.Ringing=>"Вечерний звон", CouncilPhase.Discussion=>"Круг у огня",
                 CouncilPhase.Voting=>"Чаша голосов", _=>"Слово схода" };
-            float wide=196, top=Mathf.Round((w-wide)*.5f);
+            var me=CouncilLocalSeat;
+            var badge=CouncilIdentity(w);
+            bool showIdentity=stage!=CouncilPhase.Ringing && (me!=null || secondTraveller!=null);
+            float wide=showIdentity ? Mathf.Min(196,badge.x-9) : 196;
+            float top=Mathf.Round((w-wide)*.5f);
+            if (showIdentity) top=Mathf.Max(4,Mathf.Min(top,badge.x-wide-5));
             var head=new Rect(top,7,wide,31);
             HudPanel(head);
             DrawCouncilStamp(stage==CouncilPhase.Ringing ? 1+Mathf.RoundToInt(Mathf.Sin(Time.time*9)) :
@@ -252,24 +263,23 @@ namespace Actor.Presentation
             float full=CouncilRemaining+CouncilElapsed;
             Bar(top+10,32,wide-20,1,HudLeather);
             Bar(top+10,32,Mathf.Round((wide-20)*Mathf.Clamp01(CouncilRemaining/Mathf.Max(full,.01f))),1,HudGold);
-            var me=CouncilLocalSeat;
             if (stage==CouncilPhase.Ringing)
             {
                 FloatingCaption(w/2,h-40,"Деревня собирается у лесного костра",HudPaper,w-20);
                 return;
             }
-            if (me!=null || secondTraveller!=null)
+            if (showIdentity)
             {
-                var badge=CouncilIdentity(w);
                 HudPanel(badge);
+                float textX=badge.x+35;
                 if (me!=null)
                 {
-                    DrawCouncilFace(me.trade,badge.x+4,badge.y+2,24);
-                    HudText(badge.x+31,badge.y+5,FitInk(me.name,badge.width-34),HudPaper);
+                    DrawCouncilFace(me,CouncilIdentityPortrait(badge));
+                    HudText(textX,badge.y+(secondTraveller!=null ? 2 : 10),FitInk(me.name,badge.xMax-textX-4),HudPaper);
                 }
                 if (secondTraveller!=null)
                 {
-                    KeyCap(badge.x+21,badge.y+19,"F2");
+                    KeyCap(textX+10,badge.y+19,"F2");
                     if (badge.Contains(pointer)) Hover("Сменить путника","F2   У каждого свой голос");
                 }
             }
@@ -282,14 +292,20 @@ namespace Actor.Presentation
             else if (stage==CouncilPhase.Verdict) DrawCouncilVerdict(w,h);
         }
 
-        private static void DrawCouncilFace(int trade,float x,float y,int size)
+        private static Rect CouncilFaceUV(int trade,int likeness)
         {
-            LoadFittings();
-            var face=fittings[FaceFittings[Mathf.Clamp(trade,0,5)]];
-            // Portrait centre without the riveted backing or the tool stamped over its corner.
-            GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),fittingsInk,
-                new Rect((face.x+4f)/fittingsInk.width,1-(face.y+34f)/fittingsInk.height,
-                    30f/fittingsInk.width,30f/fittingsInk.height));
+            int column=Mathf.Clamp(trade,0,CouncilPortraitColumns-1);
+            int row=Mathf.Clamp(likeness,0,CouncilPortraitRows-1);
+            return new Rect(column/(float)CouncilPortraitColumns,(CouncilPortraitRows-1-row)/(float)CouncilPortraitRows,
+                1f/CouncilPortraitColumns,1f/CouncilPortraitRows);
+        }
+
+        private static void DrawCouncilFace(CouncilSeat seat,Rect frame)
+        {
+            if (!councilPortraits)
+                councilPortraits=Resources.Load<Texture2D>(HearthArt+(QualitySettings.activeColorSpace==ColorSpace.Linear ?
+                    "CouncilPortraitsLinear" : "CouncilPortraits"));
+            GUI.DrawTextureWithTexCoords(frame,councilPortraits,CouncilFaceUV(seat.trade,seat.likeness));
         }
 
         private void DrawCouncilBark(float w,float h,Vector2 pointer)
@@ -347,12 +363,12 @@ namespace Actor.Presentation
                 Bar(card.x,card.y+2,card.width,card.height-4,edge);
                 Bar(card.x+2,card.y+2,card.width-4,card.height-4,
                     card.Contains(pointer) && !own && !sealedBallot ? HudLeather : HudSocket);
-                if (blank) DrawCouncilStamp(6,card.center.x-10,card.y+10);
-                else DrawCouncilFace(seat.trade,card.center.x-15,card.y+3,30);
+                if (blank) DrawCouncilStamp(6,card.center.x-10,card.y+7);
+                else DrawCouncilFace(seat,CouncilBallotPortrait(card));
                 if (own) Diamond(card.x+8,card.y+8,HudJade);
                 else HudText(card.x+4,card.y+1,blank ? "0" : seat.number.ToString(),HudMuted);
                 if (selected) { Diamond(card.xMax-8,card.y+8,HudGold); Bar(card.xMax-9,card.y+7,2,1,HudInk); }
-                HudCenter(card.center.x,card.y+31,FitInk(blank ? "Никто" : seat.name,card.width-4),own?HudJade:HudPaper);
+                HudCenter(card.center.x,card.y+32,FitInk(blank ? "Никто" : seat.name,card.width-4),own?HudJade:HudPaper);
                 if (card.Contains(pointer))
                 {
                     string hint=blank ? "Если белых камней не меньше, чем у лидера, все остаются" :
@@ -388,7 +404,7 @@ namespace Actor.Presentation
             var p=new Rect(Mathf.Floor((w-wide)*.5f),h-63,wide,52);
             HudPanel(p);
             if (chosen==null) DrawCouncilStamp(6,p.x+15,p.y+16);
-            else DrawCouncilFace(chosen.trade,p.x+7,p.y+8,36);
+            else DrawCouncilFace(chosen,CouncilVerdictPortrait(p));
             int blank=0;
             foreach(var seat in CouncilSeats) if (seat.ballot==-1) blank++;
             string result=chosen==null ? "Деревня оставляет всех" : "Изгнание · "+chosen.name;

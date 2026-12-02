@@ -466,6 +466,11 @@ namespace Actor.Presentation
             float tall=string.IsNullOrEmpty(tipDescription)?23:41;
             float x=Mathf.Round(Mathf.Clamp(pointer.x-span/2,8,w-8-span));
             float y=pointer.y>h/2?pointer.y-tall-12:pointer.y+17;
+            if (councilPhase==CouncilPhase.Voting)
+            {
+                var tray=CouncilTray(w,h,CouncilSeats.Count);
+                if (tray.Contains(pointer)) y=Mathf.Max(2,tray.y-tall-3);
+            }
             HudPanel(new Rect(x,Mathf.Round(y),span,tall));
             HudText(x+8,y+4,FitInk(tipName,span-15),HudPaper);
             HudText(x+8,y+21,FitInk(tipDescription,span-15),HudMuted);

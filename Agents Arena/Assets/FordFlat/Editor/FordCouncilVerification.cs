@@ -45,7 +45,7 @@ namespace Actor.Presentation.FordFlat.Editor
             Invoke(v, "UpdateCamera", 0f);
         }
 
-        static IEnumerator Photograph(FordVillage v, string directory, string subject, bool withHud)
+        internal static IEnumerator Photograph(FordVillage v, string directory, string subject, bool withHud)
         {
             Directory.CreateDirectory(directory);
             string file = Path.Combine(directory, subject + ".png");
@@ -166,10 +166,13 @@ namespace Actor.Presentation.FordFlat.Editor
             var origin=(Vector2)Read(v,"feet");
             run=Tap(keys,Key.W); while(run.MoveNext()) yield return null;
             Expect(clock==(float)Read(v,"timeOfDay") && origin==(Vector2)Read(v,"feet"),"Walking and the night clock are suspended during discussion");
-            run=FordCouncilHudVerification.Check(v,keys,mouse,record);
+            run=FordCouncilHudVerification.Check(v,keys,mouse,record,directory);
             while(run.MoveNext()) yield return null;
             Expect(Phase()=="Voting","The timed discussion leads to ballots");
             run=Photograph(v,directory,"03-wax-ballots",true); while(run.MoveNext()) yield return null;
+            var originalPortraits=new Dictionary<object,(string name,int trade,int likeness)>();
+            foreach(var seat in Seats())
+                originalPortraits[Read(seat,"person")]=((string)Read(seat,"name"),(int)Read(seat,"trade"),(int)Read(seat,"likeness"));
             object hunter=Read(v,"watchHunter");
             int victim=-1;
             for(int i=0;i<Seats().Count;i++)
@@ -202,6 +205,10 @@ namespace Actor.Presentation.FordFlat.Editor
             Expect(Open() && Ring(),"The next eligible evening admits another valid bell");
             for(int i=0;i<150 && Phase()=="Ringing";i++) yield return null;
             Expect(Seats().Count==((IList)Read(v,"residents")).Count-1,"An outcast has no seat or ballot the following evening");
+            foreach(var seat in Seats())
+                if(originalPortraits[Read(seat,"person")]!=((string)Read(seat,"name"),(int)Read(seat,"trade"),(int)Read(seat,"likeness")))
+                    throw new InvalidDataException("A surviving villager received a different name or portrait on the next evening");
+            record("Every surviving villager keeps the same named portrait on the second evening");
             run=Photograph(v,directory,"05-next-evening",true); while(run.MoveNext()) yield return null;
             while(Phase()=="Discussion") Invoke(v,"StepCouncil",.5f);
             int enemy=-1;
@@ -213,7 +220,7 @@ namespace Actor.Presentation.FordFlat.Editor
             run=Survey(v,directory,"two-bays"); while(run.MoveNext()) yield return null;
             for(int i=0;i<330 && Phase()=="Verdict";i++) yield return null;
             Expect(Read(v,"vigil").ToString()=="VillageWins" && Bays().Count==2 && (bool)Read(Bays()[0],"bones") && !(bool)Read(Bays()[1],"bones"),"Exiling the disguised wolf ends the watch with two distinct memorials");
-            var more=FordVillage.VerifyCouncilContinuations(record);
+            var more=FordVillage.VerifyCouncilContinuations(record,village=>Photograph(village,directory,"07-grown-scaffold",true));
             while(more.MoveNext()) yield return null;
             record("No runtime errors in the council scenario");
         }

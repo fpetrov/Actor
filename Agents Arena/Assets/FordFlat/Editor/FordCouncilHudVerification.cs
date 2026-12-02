@@ -35,7 +35,7 @@ namespace Actor.Presentation.FordFlat.Editor
             yield return null; yield return null;
         }
 
-        public static IEnumerator Check(FordVillage village,Keyboard keys,Mouse mouse,Action<string> record)
+        public static IEnumerator Check(FordVillage village,Keyboard keys,Mouse mouse,Action<string> record,string directory)
         {
             var others=new List<InputDevice>();
             foreach(var dev in InputSystem.devices) if(dev is Mouse && dev!=mouse && dev.enabled) others.Add(dev);
@@ -43,7 +43,7 @@ namespace Actor.Presentation.FordFlat.Editor
             {
                 foreach(var dev in others) InputSystem.DisableDevice(dev,true);
                 mouse.MakeCurrent(); keys.MakeCurrent();
-                var scenario=Play(village,keys,mouse,record);
+                var scenario=Play(village,keys,mouse,record,directory);
                 while(scenario.MoveNext()) yield return null;
             }
             finally
@@ -52,7 +52,14 @@ namespace Actor.Presentation.FordFlat.Editor
             }
         }
 
-        static IEnumerator Play(FordVillage v,Keyboard keys,Mouse mouse,Action<string> record)
+        static void CheckPortrait(Rect face,Rect socket)
+        {
+            if (face.width!=24 || face.height!=24 || face.x!=Mathf.Round(face.x) || face.y!=Mathf.Round(face.y) ||
+                face.xMin<socket.xMin+1 || face.yMin<socket.yMin+1 || face.xMax>socket.xMax-1 || face.yMax>socket.yMax-1)
+                throw new InvalidDataException($"Portrait {face} is scaled, at a subpixel, or outside {socket}");
+        }
+
+        static IEnumerator Play(FordVillage v,Keyboard keys,Mouse mouse,Action<string> record,string directory)
         {
             void Expect(bool test,string msg)
             {
@@ -126,9 +133,39 @@ namespace Actor.Presentation.FordFlat.Editor
             Call(v,"StepCouncil",24f); yield return null; yield return null;
             Expect(Phase()=="Voting" && !(bool)Read(v,"CouncilTyping") && (string)Read(v,"councilDraft")=="",
                 "Voting automatically closes and clears an unfinished message");
-            foreach(var size in new[]{new Vector2(360,360),new Vector2(620,360),new Vector2(960,540),new Vector2(1230,720)})
+            var trades=new HashSet<int>();
+            var identities=new HashSet<Vector2Int>();
+            foreach(var seat in people)
+            {
+                int trade=(int)Read(seat,"trade"), likeness=(int)Read(seat,"likeness");
+                trades.Add(trade);
+                if(!identities.Add(new Vector2Int(trade,likeness)))
+                    throw new InvalidDataException("Two villagers with the same trade share a ballot portrait");
+            }
+            Expect(trades.SetEquals(new[]{0,1,2,3,4,5}),"The photographed ballot includes all six professions");
+            Expect(identities.Count>trades.Count,"Two villagers with the same profession have different portraits on this ballot");
+            foreach(string space in new[]{"","Linear"})
+            {
+                var texture=Resources.Load<Texture2D>("FordFlat/Hearth/CouncilPortraits"+space);
+                if (!texture || texture.width!=6*24 || texture.height!=3*24 || texture.mipmapCount!=1 ||
+                    texture.filterMode!=FilterMode.Point || texture.wrapMode!=TextureWrapMode.Clamp)
+                    throw new InvalidDataException("Missing or incorrectly sampled council portrait atlas "+space);
+            }
+            record("Both portrait atlases import at native resolution with point sampling and no mipmaps");
+            for(int likeness=0;likeness<3;likeness++)
+                for(int trade=0;trade<6;trade++)
+                {
+                    var uv=(Rect)Call(v,"CouncilFaceUV",trade,likeness);
+                    if (!Mathf.Approximately(uv.x*6,trade) || !Mathf.Approximately(uv.y*3,2-likeness) ||
+                        !Mathf.Approximately(uv.width*6,1) || !Mathf.Approximately(uv.height*3,1))
+                        throw new InvalidDataException($"Council sampler reads the wrong art for trade {trade}, likeness {likeness}");
+                }
+            record("All eighteen resident portraits map to their own complete atlas cell");
+            foreach(var size in new[]{new Vector2(360,360),new Vector2(620,360),new Vector2(961,541),new Vector2(1230,720), new Vector2(width,height)})
             {
                 var layout=(Rect)Call(v,"CouncilTray",size.x,size.y,people.Count);
+                var badge=(Rect)Call(v,"CouncilIdentity",size.x);
+                CheckPortrait((Rect)Call(v,"CouncilIdentityPortrait",badge),badge);
                 var bounds=new List<Rect>();
                 for(int i=0;i<=people.Count;i++)
                 {
@@ -136,9 +173,17 @@ namespace Actor.Presentation.FordFlat.Editor
                     foreach(var previous in bounds) if(previous.Overlaps(card)) throw new InvalidDataException("Overlapping voter cards at "+size);
                     bounds.Add(card);
                     if (card.x<0 || card.y<36 || card.xMax>size.x || card.yMax>size.y) throw new InvalidDataException("Ballot outside "+size);
+                    if (i<people.Count)
+                    {
+                        var face=(Rect)Call(v,"CouncilBallotPortrait",card);
+                        CheckPortrait(face,card);
+                        if (Mathf.Abs(face.center.x-card.center.x)>.5f)
+                            throw new InvalidDataException("Off-centre portrait at "+size);
+                    }
                 }
             }
-            record("All portraits and the blank stone fit four logical screen sizes without intersecting");
+            record("Ballot and identity portraits land on whole pixels at native scale across narrow, odd and widescreen layouts");
+            record("All portraits and the blank stone fit the ballot without intersecting other cards");
             var tray=(Rect)Call(v,"CouncilTray",width,height,people.Count);
             var own=(Rect)Call(v,"CouncilCard",tray,people.Count,(int)Read(second,"number")-1);
             action=Click(own.center); while(action.MoveNext()) yield return null;
@@ -147,6 +192,8 @@ namespace Actor.Presentation.FordFlat.Editor
             action=KeyTap(keys,(Key)((int)Key.Digit1+target)); while(action.MoveNext()) yield return null;
             Expect((int)Read(v,"councilChoice")==target && (int)Read(second,"ballot")==-2,
                 "A numbered key selects a portrait without casting it");
+            var photo=FordCouncilVerification.Photograph(v,directory,"03-selected-by-companion",true);
+            while(photo.MoveNext()) yield return null;
             action=KeyTap(keys,Key.Digit0); while(action.MoveNext()) yield return null;
             var confirm=(Rect)Call(v,"CouncilCastButton",tray);
             action=Click(confirm.center); while(action.MoveNext()) yield return null;
@@ -154,6 +201,13 @@ namespace Actor.Presentation.FordFlat.Editor
             action=KeyTap(keys,Key.F2); while(action.MoveNext()) yield return null;
             Expect(ReferenceEquals(Me(),first) && (int)Read(first,"ballot")==-2 && (int)Read(second,"ballot")==-1 &&
                 (int)Read(v,"councilChoice")==-2,"The first villager gets a fresh private ballot after switching back");
+            var identity=(Rect)Call(v,"CouncilIdentity",width);
+            var identityPortrait=(Rect)Call(v,"CouncilIdentityPortrait",identity);
+            action=Click(identityPortrait.center); while(action.MoveNext()) yield return null;
+            Expect(ReferenceEquals(Me(),second) && (int)Read(second,"ballot")==-1,
+                "Clicking the upper-right portrait changes voter and preserves their sealed ballot");
+            action=KeyTap(keys,Key.F2); while(action.MoveNext()) yield return null;
+            action=Click(new Vector2(8,height*.68f)); while(action.MoveNext()) yield return null;
         }
     }
 }
