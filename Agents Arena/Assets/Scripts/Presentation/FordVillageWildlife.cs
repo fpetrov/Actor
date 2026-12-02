@@ -10,6 +10,7 @@ namespace Actor.Presentation
         private sealed class Animal
         {
             public Species species;
+            public int networkId, drawingKind;
             public Motion idle, travel, hop, gather;
             public Motion currentPose;
             public float poseTime, crouchTime, boundDistance, boundDuration;
@@ -25,6 +26,7 @@ namespace Actor.Presentation
         }
 
         private readonly List<Animal> fauna = new();
+        private int nextAnimalIdentity;
         private static readonly string[] BirdNames = { "Robin", "Tit", "Magpie" };
         private static readonly Vector2Int[] TrailSteps = { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down,
             new(-1,-1), new(1,-1), new(-1,1), new(1,1) };
@@ -99,7 +101,7 @@ namespace Actor.Presentation
                     var idle = drawing.Find(species == Species.Hare ? "Listen" : species == Species.Bird ? "Perch" : "Drift");
                     var travel = drawing.Find(species == Species.Hare ? "Bound" : species == Species.Bird ? "Flight" : "Drift");
                     var ink = Place(name, idle.frames[0], pos, 0, false);
-                    var a = new Animal { species=species, idle=idle, travel=travel, ink=ink,
+                    var a = new Animal { species=species, networkId=++nextAnimalIdentity, drawingKind=Array.IndexOf(NetSpecies,name), idle=idle, travel=travel, ink=ink,
                         hop=species == Species.Bird ? drawing.Find("Hop") : null,
                         gather=species == Species.Hare ? drawing.Find("Gather") : null,
                         home=pos, at=pos, destination=pos, decide=time+Between(.5f,3), depart=time+Between(21,52),
@@ -305,7 +307,7 @@ namespace Actor.Presentation
             {
                 var a=fauna[i];
                 float fear=a.species==Species.Hare?54 : a.species==Species.Bird?44:22;
-                if(!a.fleeing && ((a.at-feet).sqrMagnitude < fear*fear || time>=a.depart || a.species==Species.Firefly && !MoonIsUp)) Flee(a,time);
+                if(!a.fleeing && ((NetAuthority ? NetFrightened(a.at,fear) : (a.at-feet).sqrMagnitude < fear*fear) || time>=a.depart || a.species==Species.Firefly && !MoonIsUp)) Flee(a,time);
                 var before=a.at;
                 bool air=a.species==Species.Firefly;
                 if(a.species==Species.Hare) StepHare(a,time,dt);

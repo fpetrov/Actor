@@ -108,7 +108,10 @@ namespace Actor.Presentation
         private void Start()
         {
             if (library.Count == 0) CreateVillage(null);
+            if (flatView) FordNetSession.EnsureFor(gameObject.scene);
         }
+
+        private bool netHeadlessWorld;
 
         private void CreateVillage(Vector2? resumeAt)
         {
@@ -119,7 +122,10 @@ namespace Actor.Presentation
             foreach (var drawing in drawings) library.Add(drawing.name, drawing);
             bendProperties = new MaterialPropertyBlock();
             flatView = GetComponent<FordFlatVillage>();
-            if (flatView) flatView.Prepare(drawings, map.pixelsPerUnit);
+            netHeadlessWorld = flatView && Array.IndexOf(Environment.GetCommandLineArgs(),"--ford-server") >= 0;
+            // The room uses the same passage, fixtures and actor logic. Directional atlases and
+            // static scene dressing are client assets and would otherwise be resident once per lobby.
+            if (flatView) { if (!netHeadlessWorld) flatView.Prepare(drawings, map.pixelsPerUnit); }
             else PrepareGeometry();
             PrepareCover();
             PrepareLighting();
@@ -127,6 +133,8 @@ namespace Actor.Presentation
             Place("River valley", ground, centre, -5000);
             foreach (var entry in map.objects)
             {
+                if (netHeadlessWorld && Array.IndexOf(Professions,entry.asset)<0 &&
+                    entry.asset is not ("OilTorch" or "RepairBridge" or "Belfry")) continue;
                 var drawing = library[entry.asset];
                 Vector2 pixel = new(entry.x, entry.y + 1);
                 int depth = entry.y;
@@ -221,6 +229,12 @@ namespace Actor.Presentation
 
         private void SetDrawing(SpriteRenderer renderer, Sprite sprite)
         {
+            if (netHeadlessWorld)
+            {
+                renderer.sprite=sprite;
+                if (renderer.sharedMaterial!=pixelMaterial) renderer.sharedMaterial=pixelMaterial;
+                return;
+            }
             if (flatView) sprite = flatView.Resolve(renderer, sprite);
             if (renderer.sprite == sprite) return;
             renderer.sprite = sprite;
@@ -244,6 +258,7 @@ namespace Actor.Presentation
 
         private void OnDestroy()
         {
+            if (net) NetForget();
             if (flatView) { DisposeCrafts(); ReleaseHearthInks(); ReleaseCouncilWorld(); }
             foreach (var mesh in solids.Values)
                 if (Application.isPlaying) Destroy(mesh); else DestroyImmediate(mesh);
@@ -338,6 +353,7 @@ namespace Actor.Presentation
             float time = Time.timeSinceLevelLoad;
             var keys = Keyboard.current;
             float dt = Time.deltaTime;
+            if (flatView && OnlineFrame(time,dt)) return;
             if (flatView)
             {
                 UpdateFlatHudInput();

@@ -155,7 +155,7 @@ namespace Actor.Presentation
             for (int i=0;i<participants.Count;i++)
             {
                 var person=participants[i];
-                var costume=person.role;
+                var costume=net ? library[Professions[NetActorTrade(person)]] : person.role;
                 if (costume.name=="Wolf" && person==watchHunter) costume=hunterCivilian;
                 if (costume.name=="Wolf" && person==localResident) costume=library[Professions[profession]];
                 if (costume.name=="Wolf" && person==secondTraveller) costume=library[Professions[otherPose.job]];

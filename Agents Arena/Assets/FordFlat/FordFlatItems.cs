@@ -49,16 +49,19 @@ namespace Actor.Presentation
         int CountAt(int slot) => satchelReady ? Bag.Count(slot) : 0;
         void SelectItemSlot(int slot)
         {
+            if (NetGuest) { NetSendCommand(NetSelect,w=>w.Write((byte)slot)); return; }
             if (!satchelReady || !CanHold(localResident)) return;
             Bag.Select(slot);
             RefreshFocus(false);
         }
         void MoveItemSlot(int from, int to)
         {
+            if (NetGuest) { NetSendCommand(NetMoveSlot,w=>{ w.Write((byte)from); w.Write((byte)to); }); return; }
             if (satchelReady) { Bag.Move(from,to); RefreshFocus(false); }
         }
         void DropItemSlot(int from, bool wholeStack=true)
         {
+            if (NetGuest) { NetSendCommand(NetDrop,w=>{ w.Write((byte)from); w.Write(wholeStack); }); return; }
             if (!satchelReady || !ResidentCanAct(localResident)) return;
             var kind=Bag.Item(from);
             int count=Bag.RemoveAt(from,wholeStack ? Bag.Count(from) : 1);

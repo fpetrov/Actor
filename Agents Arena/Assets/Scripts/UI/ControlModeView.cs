@@ -36,7 +36,7 @@ namespace Actor.UI
                 status = ArenaUI.Text("", "muted", root);
             }
             if (root == null) return;
-            ArenaUI.Show(root, controller != null && Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.IsConnectedClient);
+            ArenaUI.Show(root, controller != null && controller.HasControlledCharacter);
             if (controller == null) return;
             toggle.text = controller.Mode == ActorControlMode.Human ? "Human ▾" : "ACTOR Runtime ▾";
             status.text = controller.DisplayState;

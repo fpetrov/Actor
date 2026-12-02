@@ -70,6 +70,8 @@ namespace Actor.Presentation
                     resident.facing = heading;
                     busy = action != null || previousFeet != feet || ChangingShape;
                 }
+                else if (NetOwnsResidentPose(resident))
+                    busy = NetResidentMoving(resident);
                 else if (IsSecondTraveller(resident) || IsWatchHunter(resident))
                     busy = resident == secondTraveller ? secondMoving : hunterMoving;
                 else if (resident.usual != null) SetDrawing(resident.figure, resident.usual.At(time + resident.offset));

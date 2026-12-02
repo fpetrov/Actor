@@ -102,6 +102,7 @@ namespace Actor.Presentation
 
         private int CouncilTrade(Resident person)
         {
+            if (net && NetIsHuman(person)) return NetActorTrade(person);
             if (person == localResident) return profession;
             if (person == secondTraveller) return otherPose.job;
             var role = person == watchHunter ? hunterCivilian : person.role;
@@ -111,6 +112,7 @@ namespace Actor.Presentation
         private bool TryRingCouncil()
         {
             if (!CouncilCanRing) return false;
+            if (NetGuest) { NetSendCommand(NetRing); return true; }
             CouncilSeats.Clear();
             var tradeCount = new int[TradeNames.Length];
             foreach (var person in residents)
@@ -120,8 +122,18 @@ namespace Actor.Presentation
                 if (ResidentFallen(person)) continue;
                 var names = CouncilNames[trade];
                 string name = nth < names.Length ? names[nth] : TradeNames[trade] + " " + (nth + 1);
+                int peer=net ? NetPeerOf(person) : 0;
+                if (peer>0 && !string.IsNullOrWhiteSpace(net.GetName(peer)))
+                {
+                    name=net.GetName(peer);
+                    // The same display name is valid at admission. Public accusations must still name exactly one seat.
+                    bool duplicate=Array.Exists(CouncilNames,list=>Array.Exists(list,n=>n.Equals(name,StringComparison.OrdinalIgnoreCase)));
+                    foreach(var pair in netSeats)
+                        if(pair.Key!=peer && net.GetName(pair.Key).Equals(name,StringComparison.OrdinalIgnoreCase)) duplicate=true;
+                    if(duplicate) name+=" · "+peer;
+                }
                 CouncilSeats.Add(new CouncilSeat { person = person, trade = trade, name = name, likeness = nth % CouncilPortraitRows,
-                    number = CouncilSeats.Count + 1, isTraveller = person == localResident || person == secondTraveller });
+                    number = CouncilSeats.Count + 1, isTraveller = net ? peer>0 : person == localResident || person == secondTraveller });
             }
             if (CouncilSeats.Count < 2) { CouncilSeats.Clear(); return false; }
             councilCaller = localResident;
@@ -193,6 +205,7 @@ namespace Actor.Presentation
             var voter = CouncilLocalSeat;
             if (councilPhase != CouncilPhase.Voting || voter == null || voter.ballot != Uncast ||
                 seatIndex < Abstain || seatIndex >= CouncilSeats.Count || seatIndex == voter.number - 1) return false;
+            if (NetGuest) { NetSendCommand(NetVote,w=>w.Write((sbyte)seatIndex)); return true; }
             voter.ballot = seatIndex;
             return true;
         }
@@ -213,6 +226,7 @@ namespace Actor.Presentation
             var seat = CouncilLocalSeat;
             if (councilPhase != CouncilPhase.Discussion || seat == null || string.IsNullOrWhiteSpace(text) ||
                 Time.timeSinceLevelLoad < seat.speechUntil - 3.4f) return false;
+            if (NetGuest) { NetSendCommand(NetSpeak,w=>w.Write(text)); return true; }
             var line = new System.Text.StringBuilder();
             foreach (char ch in text.Trim())
             {

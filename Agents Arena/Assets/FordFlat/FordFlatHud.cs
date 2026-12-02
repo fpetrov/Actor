@@ -45,7 +45,7 @@ namespace Actor.Presentation
         private Vector2 hudPress;
         private float pocketFocus = -1, pocketHighlight, runeImprint;
         private Resident hudTraveller;
-        private bool HudConsumesInput => hudHelp || hudClosedOn == Time.frameCount;
+        private bool HudConsumesInput => OnlineMenuOpen || hudHelp || hudClosedOn == Time.frameCount;
 
         // The letterforms and world props both use their original integer grid. Very small
         // editor previews may use a reduced canvas; standalone's minimum window fits at 1x.
@@ -85,6 +85,7 @@ namespace Actor.Presentation
             var key = Keyboard.current;
             var mouse = Mouse.current;
             float scale = HudScale, w = Screen.width / scale, h = Screen.height / scale;
+            if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { ForgetHudPress(); return; }
             if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { hudHelp=false; ForgetHudPress(); return; }
             if (CraftOpen) { hudHelp = false; ForgetHudPress(); return; }
             var pointer = mouse == null ? new Vector2(-1000, -1000) : mouse.position.ReadValue() / scale;
@@ -244,10 +245,20 @@ namespace Actor.Presentation
                 var pointer=mouse==null ? new Vector2(-1000,-1000) : mouse.position.ReadValue()/scale;
                 pointer.y=h-pointer.y;
                 tipName=tipDescription=null;
+                if (OnlineMenuOpen && FordNetSession.Active) { DrawOnlineMenu(w,h,FordNetSession.Active,pointer); DrawHoverNote(w,h,pointer); return; }
+                if (WaitingForOnlineWorld(FordNetSession.Active))
+                {
+                    var session=FordNetSession.Active;
+                    var tab=LobbyTab(); HudPanel(tab); HudText(tab.x+4,tab.y+2,"Сеть",HudPaper); KeyCap(tab.xMax-12,tab.y+4,"F4");
+                    string status=session.IsClientReady ? "Ждём деревню…" : session.Status;
+                    FloatingCaption(w/2,h-44,string.IsNullOrEmpty(status)?"Открываем ворота…":status,HudGold,w-24);
+                    return;
+                }
                 if (CouncilActive) { DrawCouncilHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (CraftOpen) { DrawCraftGame(w,h); return; }
                 DrawWindRose(w,pointer);
                 DrawDuty(w,h,pointer);
+                if (FordNetSession.Active) { var tab=LobbyTab(); HudPanel(tab); HudText(tab.x+4,tab.y+2,"Сеть",HudPaper); KeyCap(tab.xMax-12,tab.y+4,"F4"); }
                 DrawBelt(w,h,pointer);
                 if (!WatchFinished) DrawVillageActions(w,h,pointer);
                 if (hudHelp) DrawHearthGuide(w,h); else DrawHoverNote(w,h,pointer);

@@ -27,8 +27,18 @@ namespace Actor.Presentation.FordFlat.Editor
         }
 
         const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        static object Field(object owner,string name) => owner.GetType().GetField(name,Members).GetValue(owner);
-        static void Set(object owner,string name,object value) => owner.GetType().GetField(name,Members).SetValue(owner,value);
+        static object FieldOwner(object owner,string name) => owner.GetType().GetField(name,Members)!=null ? owner :
+            owner.GetType().GetField("work",Members).GetValue(owner);
+        static object Field(object owner,string name)
+        {
+            owner=FieldOwner(owner,name);
+            return owner.GetType().GetField(name,Members).GetValue(owner);
+        }
+        static void Set(object owner,string name,object value)
+        {
+            owner=FieldOwner(owner,name);
+            owner.GetType().GetField(name,Members).SetValue(owner,value);
+        }
         static T Property<T>(object owner,string name) => (T)owner.GetType().GetProperty(name,Members).GetValue(owner);
         static object Invoke(object owner,string name,params object[] args) => owner.GetType().GetMethod(name,Members).Invoke(owner,args);
         static void Assert(bool ok,string cause) { if (!ok) throw new InvalidDataException(cause); }

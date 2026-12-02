@@ -83,7 +83,7 @@ namespace Actor.Presentation
             councilPen=null;
             councilDraft="";
         }
-        private void OnDisable() => CloseCouncilDraft();
+        private void OnDisable() { CloseCouncilDraft(); EditLobbyField(LobbyField.None); }
 
         private void SendCouncilDraft()
         {

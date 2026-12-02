@@ -30,29 +30,30 @@ namespace Actor.Presentation
         private static readonly string[] HerbNames = { "Полынь", "Рябина", "Дягиль" };
         private readonly List<Worksite> worksites = new();
         private readonly System.Random workRandom = new();
-        private Worksite workTarget, bench;
+        private Worksite workTarget;
         private Vector2 bridgePivot;
         private SpriteRenderer bridgeArt, bellArt;
         private bool bridgeMended;
         private readonly List<(int index, byte passage)> bridgeTrail = new();
-        private float craftTime, noticeUntil, bellUntil;
-        private string workNotice, workHint;
-        private float workAge, measure, oilMark, millGate, grist, replayFrom;
+        private float craftTime, bellUntil;
         private const float MillStep = 1f/120, MillBandHalf = .11f;
-        private float millSeed, millHandle;
-        private int millTick;
-        private int stage, choice, cutCount, sounded, cutLength;
-        private bool pouring, timberBow, workHelp;
-        private float hintUntil;
-        private int lastBell;
-        private float struckAt;
-        private readonly int[] pattern = new int[6], cut = new int[6], herbWanted = new int[3], herbIn = new int[3], mortise = new int[4];
+        private WorkProgress work = new();
+        private sealed class WorkProgress
+        {
+            public Worksite bench;
+            public float noticeUntil, workAge, measure, oilMark, millGate, grist, replayFrom;
+            public float millSeed, millHandle, hintUntil, struckAt;
+            public int millTick, stage, choice, cutCount, sounded, cutLength, lastBell;
+            public bool pouring, timberBow, workHelp;
+            public string workNotice, workHint;
+            public readonly int[] pattern = new int[6], cut = new int[6], herbWanted = new int[3], herbIn = new int[3], mortise = new int[4];
+        }
         private AudioSource chimes;
         private readonly AudioClip[] tones = new AudioClip[3];
         private AudioClip councilToll;
         private int councilStroke = -1;
 
-        private bool CraftOpen => bench != null;
+        private bool CraftOpen => work.bench != null;
         private bool CraftNear => workTarget != null && !wolfForm && !ChangingShape && !CraftOnCooldown && (feet-workTarget.door).sqrMagnitude <= 26*26;
         private bool CraftConsumesInput { get; set; }
         private bool CraftOnCooldown => workTarget != null && workTarget.ready > craftTime;
@@ -60,7 +61,7 @@ namespace Actor.Presentation
         private string CraftTitle => WorkTitles[profession];
         private string CraftDestination => TradePlaces[profession];
         private Vector2 CraftWaypoint => workTarget?.door ?? feet;
-        private string CraftNotice => craftTime < noticeUntil ? workNotice : null;
+        private string CraftNotice => craftTime < work.noticeUntil ? work.workNotice : null;
 
         private void PrepareCrafts()
         {
@@ -125,24 +126,34 @@ namespace Actor.Presentation
             }
         }
 
+        private byte netBellClue;
+        private Vector2 netBellPoint;
+        private bool netBellKnown;
         private bool CraftBellSignal(out Vector2 point, out string label)
         {
-            point = default; label = null;
-            if (bellUntil <= craftTime) return false;
-            if (WoundedVillagerNear(feet, out point)) { label = "Раненый"; return true; }
+            byte clue;
+            if(NetGuest && netBellKnown) { point=netBellPoint; clue=bellUntil>craftTime ? netBellClue : (byte)0; }
+            else clue=FindCraftBellClue(feet,out point);
+            label=clue==1 ? "Раненый" : clue==2 ? "Рунный камень" : null;
+            return clue!=0;
+        }
+
+        private byte FindCraftBellClue(Vector2 origin,out Vector2 point)
+        {
+            point=default;
+            if (bellUntil <= craftTime) return 0;
+            if (WoundedVillagerNear(origin, out point)) return 1;
             float best = float.PositiveInfinity;
             foreach (var index in solidAltars)
             {
                 if (stones[index].phase != StonePhase.Charged) continue;
                 var site = wildMap.sites[index].Point;
-                float dist = (site-feet).sqrMagnitude;
+                float dist = (site-origin).sqrMagnitude;
                 if (dist >= best) continue;
                 best = dist;
                 point = site;
             }
-            if (float.IsInfinity(best)) return false;
-            label = "Рунный камень";
-            return true;
+            return float.IsInfinity(best) ? (byte)0 : (byte)2;
         }
 
         private void UpdateCrafts(float time, float dt, Keyboard keys)
@@ -161,193 +172,223 @@ namespace Actor.Presentation
                 return;
             }
             int toolButton = Mouse.current?.leftButton.wasPressedThisFrame == true ? WorkPanelButton() : 0;
-            if (keys == null || wolfForm || ChangingShape || profession != bench.trade ||
-                (feet-bench.door).sqrMagnitude > 32*32 || keys.escapeKey.wasPressedThisFrame || toolButton==2)
+            if (keys == null || wolfForm || ChangingShape || profession != work.bench.trade ||
+                (feet-work.bench.door).sqrMagnitude > 32*32 || keys.escapeKey.wasPressedThisFrame || toolButton==2)
             {
-                bench = null;
+                work.bench = null;
                 return;
             }
-            if (keys.hKey.wasPressedThisFrame || toolButton==1) workHelp = !workHelp;
-            if (workHelp) return;
-            if (action == null) { action = CurrentBody.Find("Work"); actionStart = time; }
-            workAge += dt;
-            if (workAge>=hintUntil) workHint=null;
-            int left = keys.aKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame ? 1 : 0;
-            int right = keys.dKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame ? 1 : 0;
-            bool press = keys.spaceKey.wasPressedThisFrame;
-            switch (bench.trade)
+            if (keys.hKey.wasPressedThisFrame || toolButton==1) work.workHelp = !work.workHelp;
+            StepWork(dt, ReadCraftButtons(keys), ReadCraftHeld(keys));
+        }
+
+        [Flags] private enum CraftButtons : byte { Left=1, Right=2, Up=4, Down=8, Press=16, Undo=32, Turn=64 }
+        [Flags] private enum CraftHeld : byte { Left=1, Right=2, Pour=4 }
+
+        private static CraftButtons ReadCraftButtons(Keyboard k)
+        {
+            CraftButtons v=0;
+            if (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame) v|=CraftButtons.Left;
+            if (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame) v|=CraftButtons.Right;
+            if (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) v|=CraftButtons.Up;
+            if (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame) v|=CraftButtons.Down;
+            if (k.spaceKey.wasPressedThisFrame) v|=CraftButtons.Press;
+            if (k.backspaceKey.wasPressedThisFrame) v|=CraftButtons.Undo;
+            if (k.qKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame) v|=CraftButtons.Turn;
+            return v;
+        }
+
+        private static CraftHeld ReadCraftHeld(Keyboard k)
+        {
+            CraftHeld v=0;
+            if (k.aKey.isPressed || k.leftArrowKey.isPressed) v|=CraftHeld.Left;
+            if (k.dKey.isPressed || k.rightArrowKey.isPressed) v|=CraftHeld.Right;
+            if (k.spaceKey.isPressed) v|=CraftHeld.Pour;
+            return v;
+        }
+
+        private void StepWork(float dt,CraftButtons buttons,CraftHeld held)
+        {
+            if (work.workHelp) return;
+            if (action == null) { action = CurrentBody.Find("Work"); actionStart = craftTime; }
+            work.workAge += dt;
+            if (work.workAge>=work.hintUntil) work.workHint=null;
+            int left = (buttons & CraftButtons.Left)!=0 ? 1 : 0;
+            int right = (buttons & CraftButtons.Right)!=0 ? 1 : 0;
+            bool press = (buttons & CraftButtons.Press)!=0;
+            switch (work.bench.trade)
             {
                 case 0:
-                    if (keys.spaceKey.isPressed)
+                    if ((held & CraftHeld.Pour)!=0)
                     {
-                        pouring = true;
-                        measure = Mathf.Clamp01(measure + dt * (.39f+.06f*Mathf.Sin(workAge*2)));
+                        work.pouring = true;
+                        work.measure = Mathf.Clamp01(work.measure + dt * (.39f+.06f*Mathf.Sin(work.workAge*2)));
                     }
-                    else if (pouring)
+                    else if (work.pouring)
                     {
-                        pouring = false;
-                        if (Mathf.Abs(measure-oilMark) <= .09f)
+                        work.pouring = false;
+                        if (Mathf.Abs(work.measure-work.oilMark) <= .09f)
                         {
-                            if (++stage == 2) { FinishWork(); break; }
-                            oilMark = oilMark < .55f ? .76f : .35f;
+                            if (++work.stage == 2) { FinishWork(); break; }
+                            work.oilMark = work.oilMark < .55f ? .76f : .35f;
                             ShowWorkHint("Второй фитиль");
                         }
-                        else ShowWorkHint(measure < oilMark ? "Не до метки" : "Перелив");
-                        measure = 0;
+                        else ShowWorkHint(work.measure < work.oilMark ? "Не до метки" : "Перелив");
+                        work.measure = 0;
                     }
                     break;
                 case 1:
-                    if (keys.backspaceKey.wasPressedThisFrame && cutCount>1) { cutCount--; workHint = null; break; }
-                    int up = keys.wKey.wasPressedThisFrame || keys.upArrowKey.wasPressedThisFrame ? 1 : 0;
-                    int down = keys.sKey.wasPressedThisFrame || keys.downArrowKey.wasPressedThisFrame ? 1 : 0;
+                    if ((buttons & CraftButtons.Undo)!=0 && work.cutCount>1) { work.cutCount--; work.workHint = null; break; }
+                    int up = (buttons & CraftButtons.Up)!=0 ? 1 : 0;
+                    int down = (buttons & CraftButtons.Down)!=0 ? 1 : 0;
                     if (left+right+up+down != 1) break;
-                    int last = cut[cutCount-1];
+                    int last = work.cut[work.cutCount-1];
                     int nx = last%3 + right-left, ny = last/3 + down-up;
                     if (nx is <0 or >2 || ny is <0 or >2) break;
                     int next = ny*3+nx;
-                    if (next != pattern[cutCount]) { ShowWorkHint("Сверь надрез"); break; }
-                    cut[cutCount++] = next;
-                    workHint = null;
-                    if (cutCount == cutLength) FinishWork();
+                    if (next != work.pattern[work.cutCount]) { ShowWorkHint("Сверь надрез"); break; }
+                    work.cut[work.cutCount++] = next;
+                    work.workHint = null;
+                    if (work.cutCount == work.cutLength) FinishWork();
                     break;
                 case 2:
-                    choice = (choice+right-left+3)%3;
-                    if (keys.backspaceKey.wasPressedThisFrame) herbIn[choice] = Mathf.Max(0,herbIn[choice]-1);
+                    work.choice = (work.choice+right-left+3)%3;
+                    if ((buttons & CraftButtons.Undo)!=0) work.herbIn[work.choice] = Mathf.Max(0,work.herbIn[work.choice]-1);
                     if (!press) break;
-                    herbIn[choice] = Mathf.Min(4,herbIn[choice]+1);
-                    ShowWorkHint(herbIn[choice] > herbWanted[choice] ? "Лишняя щепоть" : null);
-                    if (herbIn[0]==herbWanted[0] && herbIn[1]==herbWanted[1] && herbIn[2]==herbWanted[2]) FinishWork();
+                    work.herbIn[work.choice] = Mathf.Min(4,work.herbIn[work.choice]+1);
+                    ShowWorkHint(work.herbIn[work.choice] > work.herbWanted[work.choice] ? "Лишняя щепоть" : null);
+                    if (work.herbIn[0]==work.herbWanted[0] && work.herbIn[1]==work.herbWanted[1] && work.herbIn[2]==work.herbWanted[2]) FinishWork();
                     break;
                 case 3:
-                    float lever = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1 : 0) -
-                                  (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1 : 0);
-                    AdvanceSluice(lever,workAge);
-                    if (grist >= 1) FinishWork();
+                    float lever = ((held & CraftHeld.Right)!=0 ? 1 : 0) -
+                                  ((held & CraftHeld.Left)!=0 ? 1 : 0);
+                    AdvanceSluice(lever,work.workAge);
+                    if (work.grist >= 1) FinishWork();
                     break;
                 case 4:
                     if (press) { StartPeal(); break; }
                     int lit = ListeningNote;
-                    if (lit >= 0 && lit != sounded) { PlayChime(pattern[lit]); sounded = lit; }
-                    if (workAge-replayFrom < cutLength*.58f+.2f) break;
-                    int note = left!=0 ? 0 : keys.sKey.wasPressedThisFrame || keys.downArrowKey.wasPressedThisFrame ? 1 : right!=0 ? 2 : -1;
+                    if (lit >= 0 && lit != work.sounded) { PlayChime(work.pattern[lit]); work.sounded = lit; }
+                    if (work.workAge-work.replayFrom < work.cutLength*.58f+.2f) break;
+                    int note = left!=0 ? 0 : (buttons & CraftButtons.Down)!=0 ? 1 : right!=0 ? 2 : -1;
                     if (note < 0) break;
                     PlayChime(note);
-                    lastBell=note; struckAt=workAge;
-                    if (pattern[stage] != note) { StartPeal(); ShowWorkHint("Слушай снова"); break; }
-                    stage++;
-                    workHint = null;
-                    if (stage == cutLength) FinishWork();
+                    work.lastBell=note; work.struckAt=work.workAge;
+                    if (work.pattern[work.stage] != note) { StartPeal(); ShowWorkHint("Слушай снова"); break; }
+                    work.stage++;
+                    work.workHint = null;
+                    if (work.stage == work.cutLength) FinishWork();
                     break;
                 case 5:
-                    if (keys.qKey.wasPressedThisFrame || keys.eKey.wasPressedThisFrame) timberBow = !timberBow;
-                    choice = (choice+right-left+4)%4;
+                    if ((buttons & CraftButtons.Turn)!=0) work.timberBow = !work.timberBow;
+                    work.choice = (work.choice+right-left+4)%4;
                     if (!press) break;
-                    if (choice != pattern[stage]) { ShowWorkHint("Шипы упираются"); break; }
-                    if (++stage == 2) { FinishWork(); break; }
-                    choice = (pattern[stage]+1+workRandom.Next(3))%4;
+                    if (work.choice != work.pattern[work.stage]) { ShowWorkHint("Шипы упираются"); break; }
+                    if (++work.stage == 2) { FinishWork(); break; }
+                    work.choice = (work.pattern[work.stage]+1+workRandom.Next(3))%4;
                     ShowWorkHint("Вторая вязка");
                     break;
             }
         }
 
-        private void ShowWorkHint(string message) { workHint=message; hintUntil=workAge+1.65f; }
+        private void ShowWorkHint(string message) { work.workHint=message; work.hintUntil=work.workAge+1.65f; }
 
         // The handle sets the mean opening; irregular water pressure rocks the slats around it.
         // Sample the same water and award the same time in band regardless of the display frame rate.
-        private float MillStream => MillStreamAt(millTick*MillStep);
-        private bool MillInBand => Mathf.Abs(millGate-MillStream) <= MillBandHalf;
-        private float MillStreamAt(float t) => .5f + .21f*Mathf.Sin(t*.86f+millSeed*.27f) + .09f*Mathf.Sin(t*1.57f+millSeed);
-        private float MillSwayAt(float t) => .072f*Mathf.Sin(2.05f*t+millSeed) +
-            .18f*(Mathf.PerlinNoise(millSeed,t*.82f)-.5f);
+        private float MillStream => MillStreamAt(work.millTick*MillStep);
+        private bool MillInBand => Mathf.Abs(work.millGate-MillStream) <= MillBandHalf;
+        private float MillStreamAt(float t) => .5f + .21f*Mathf.Sin(t*.86f+work.millSeed*.27f) + .09f*Mathf.Sin(t*1.57f+work.millSeed);
+        private float MillSwayAt(float t) => .072f*Mathf.Sin(2.05f*t+work.millSeed) +
+            .18f*(Mathf.PerlinNoise(work.millSeed,t*.82f)-.5f);
 
         private void AdvanceSluice(float lever, float elapsed)
         {
             int limit = Mathf.FloorToInt(elapsed / MillStep);
-            while (millTick < limit && grist < 1)
+            while (work.millTick < limit && work.grist < 1)
             {
-                float t = ++millTick * MillStep;
+                float t = ++work.millTick * MillStep;
                 float millSway = MillSwayAt(t);
                 // Clip the handle travel too so pressure never winds up against either stop.
-                millHandle = Mathf.Clamp(millHandle + lever*.73f*MillStep,-millSway,1-millSway);
-                millGate = Mathf.Clamp01(millHandle + millSway);
-                bool aligned = Mathf.Abs(millGate-MillStreamAt(t)) <= MillBandHalf;
-                grist = Mathf.Clamp01(grist + MillStep*(aligned ? .23f : -.145f));
+                work.millHandle = Mathf.Clamp(work.millHandle + lever*.73f*MillStep,-millSway,1-millSway);
+                work.millGate = Mathf.Clamp01(work.millHandle + millSway);
+                bool aligned = Mathf.Abs(work.millGate-MillStreamAt(t)) <= MillBandHalf;
+                work.grist = Mathf.Clamp01(work.grist + MillStep*(aligned ? .23f : -.145f));
             }
         }
         private int ListeningNote
         {
             get
             {
-                float note = (workAge-replayFrom)/.58f;
+                float note = (work.workAge-work.replayFrom)/.58f;
                 int i = Mathf.FloorToInt(note);
-                return i>=0 && i<cutLength && note-i<.76f ? i : -1;
+                return i>=0 && i<work.cutLength && note-i<.76f ? i : -1;
             }
         }
-        private void StartPeal() { replayFrom = workAge; stage = 0; sounded = -1; }
+        private void StartPeal() { work.replayFrom = work.workAge; work.stage = 0; work.sounded = -1; }
 
         private void BeginWork(Worksite site)
         {
-            bench = site;
-            workHelp = false;
-            stage = choice = 0;
-            workAge = measure = grist = 0;
-            workHint = null;
-            pouring = false;
+            work.bench = site;
+            work.workHelp = false;
+            work.stage = work.choice = 0;
+            work.workAge = work.measure = work.grist = 0;
+            work.workHint = null;
+            work.pouring = false;
             float fraction = (float)workRandom.NextDouble();
-            oilMark = .33f + .4f*fraction;
-            struckAt = -10;
-            timberBow = site.orders%2==1;
+            work.oilMark = .33f + .4f*fraction;
+            work.struckAt = -10;
+            work.timberBow = site.orders%2==1;
             switch (site.trade)
             {
                 case 1:
                     // A random self-avoiding cut. If it curls into a corner, a shorter stamp is still valid.
                     do
                     {
-                        cut[0] = pattern[0] = workRandom.Next(9);
-                        cutLength = cutCount = 1;
-                        while (cutLength < 6)
+                        work.cut[0] = work.pattern[0] = workRandom.Next(9);
+                        work.cutLength = work.cutCount = 1;
+                        while (work.cutLength < 6)
                         {
-                            int prev = pattern[cutLength-1], selected = -1, count = 0;
+                            int prev = work.pattern[work.cutLength-1], selected = -1, count = 0;
                             for (int i=0; i<9; i++)
                             {
-                                if (Mathf.Abs(i%3-prev%3)+Mathf.Abs(i/3-prev/3)!=1 || Array.IndexOf(pattern,i,0,cutLength)>=0) continue;
+                                if (Mathf.Abs(i%3-prev%3)+Mathf.Abs(i/3-prev/3)!=1 || Array.IndexOf(work.pattern,i,0,work.cutLength)>=0) continue;
                                 if (workRandom.Next(++count)==0) selected=i;
                             }
                             if (selected<0) break;
-                            pattern[cutLength++] = selected;
+                            work.pattern[work.cutLength++] = selected;
                         }
-                    } while (cutLength<4);
+                    } while (work.cutLength<4);
                     break;
                 case 2:
-                    for (int i=0; i<3; i++) { herbWanted[i] = 1+workRandom.Next(3); herbIn[i]=0; }
+                    for (int i=0; i<3; i++) { work.herbWanted[i] = 1+workRandom.Next(3); work.herbIn[i]=0; }
                     break;
                 case 3:
-                    millTick = 0;
-                    millSeed = (float)workRandom.NextDouble()*512;
-                    millGate = .20f;
-                    millHandle = millGate-MillSwayAt(0);
+                    work.millTick = 0;
+                    work.millSeed = (float)workRandom.NextDouble()*512;
+                    work.millGate = .20f;
+                    work.millHandle = work.millGate-MillSwayAt(0);
                     break;
                 case 4:
-                    cutLength = 3+site.orders%2;
-                    for (int i=0; i<cutLength; i++)
-                        pattern[i] = i==0 ? workRandom.Next(3) : (pattern[i-1]+1+workRandom.Next(2))%3;
+                    work.cutLength = 3+site.orders%2;
+                    for (int i=0; i<work.cutLength; i++)
+                        work.pattern[i] = i==0 ? workRandom.Next(3) : (work.pattern[i-1]+1+workRandom.Next(2))%3;
                     StartPeal();
                     break;
                 case 5:
                     // Four unique depths ensure exactly one fit for each tenon.
-                    for (int i=0; i<4; i++) mortise[i]=i+1;
-                    for (int i=3; i>0; i--) { int j = workRandom.Next(i+1); (mortise[i],mortise[j])=(mortise[j],mortise[i]); }
-                    pattern[0] = workRandom.Next(4);
-                    pattern[1] = (pattern[0]+1+workRandom.Next(3))%4;
-                    choice = (pattern[0]+1+workRandom.Next(3))%4;
+                    for (int i=0; i<4; i++) work.mortise[i]=i+1;
+                    for (int i=3; i>0; i--) { int j = workRandom.Next(i+1); (work.mortise[i],work.mortise[j])=(work.mortise[j],work.mortise[i]); }
+                    work.pattern[0] = workRandom.Next(4);
+                    work.pattern[1] = (work.pattern[0]+1+workRandom.Next(3))%4;
+                    work.choice = (work.pattern[0]+1+workRandom.Next(3))%4;
                     break;
             }
         }
 
         private void FinishWork()
         {
-            var site = bench;
-            bench = null;
+            var site = work.bench;
+            work.bench = null;
             site.orders++;
             site.ready = craftTime + 32;
             switch (site.trade)
@@ -363,7 +404,7 @@ namespace Actor.Presentation
                     }
                     if (fire != null) SetTorchLit(fire,true);
                     AwardItem(FordItem.Oil,2);
-                    workNotice = fire == null ? "Все огни горят. Масло готово." : "Дозорный факел зажжён. Масло готово.";
+                    work.workNotice = fire == null ? "Все огни горят. Масло готово." : "Дозорный факел зажжён. Масло готово.";
                     break;
                 case 1:
                     int loaves = 2;
@@ -371,13 +412,13 @@ namespace Actor.Presentation
                     else if (ItemCount(FordItem.Flour)>0) { TakeItem(FordItem.Flour,1); loaves++; }
                     AwardItem(FordItem.Bread,loaves-1);
                     SpawnItem(FordItem.Bread,1,site.door);
-                    workNotice = loaves>2 ? "Мука мельника дала лишний каравай." : "Один каравай оставлен у пекарни.";
+                    work.workNotice = loaves>2 ? "Мука мельника дала лишний каравай." : "Один каравай оставлен у пекарни.";
                     break;
                 case 2:
                     AwardItem(FordItem.Bandage,1);
                     AwardItem(FordItem.WispSalt,1);
                     SpawnItem(FordItem.Bandage,1,site.door);
-                    workNotice = "У дома оставлена перевязь. Соль готова.";
+                    work.workNotice = "У дома оставлена перевязь. Соль готова.";
                     break;
                 case 3:
                     // The public delivery goes to the nearest actual bakehouse with room for another sack.
@@ -392,13 +433,13 @@ namespace Actor.Presentation
                     if (oven!=null) oven.flour++;
                     else SpawnItem(FordItem.Flour,1,site.door);
                     AwardItem(FordItem.Flour,2);
-                    workNotice = oven!=null ? "Мука доставлена в пекарню." : "Амбары полны. Мука у мельницы.";
+                    work.workNotice = oven!=null ? "Мука доставлена в пекарню." : "Амбары полны. Мука у мельницы.";
                     break;
                 case 4:
                     bellUntil = craftTime+40;
                     foreach (var a in fauna) if ((a.at-site.door).sqrMagnitude < 180*180) a.depart=craftTime;
                     AwardItem(FordItem.WispSalt,1);
-                    workNotice = "Дозор указывает на раненых и руны.";
+                    work.workNotice = "Дозор указывает на раненых и руны.";
                     break;
                 case 5:
                     bool repaired = !bridgeMended;
@@ -408,12 +449,12 @@ namespace Actor.Presentation
                         foreach (var cell in bridgeTrail) trail[cell.index]=cell.passage;
                         SetDrawing(bridgeArt,library["RepairBridge"].Find("Repaired").frames[0]);
                     }
-                    if (!timberBow) AwardItem(FordItem.Snare,1);
+                    if (!work.timberBow) AwardItem(FordItem.Snare,1);
                     else { AwardItem(FordItem.Crossbow,1); AwardItem(FordItem.Bolt,3); }
-                    workNotice = (repaired ? "Мост открыт. " : "") + (timberBow ? "Готовы арбалет и три болта." : "Силки готовы к установке.");
+                    work.workNotice = (repaired ? "Мост открыт. " : "") + (work.timberBow ? "Готовы арбалет и три болта." : "Силки готовы к установке.");
                     break;
             }
-            noticeUntil = craftTime+5.5f;
+            work.noticeUntil = craftTime+5.5f;
             RecordWatchCraft();
             FindWorksite(craftTime);
         }

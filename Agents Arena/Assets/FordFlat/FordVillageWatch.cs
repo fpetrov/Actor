@@ -53,6 +53,11 @@ namespace Actor.Presentation
             replayDuel = duel;
             replayJob = profession; replayOtherJob = otherPose.job;
             replayWatch = true;
+            ReloadVillageScene();
+        }
+
+        private void ReloadVillageScene()
+        {
 #if UNITY_EDITOR
             if (Application.isEditor)
             {

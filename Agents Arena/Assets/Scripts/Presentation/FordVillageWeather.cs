@@ -44,7 +44,7 @@ namespace Actor.Presentation
         private void UpdateNightSky(float dt, float time, bool preview)
         {
             bool night = timeOfDay >= .72f || timeOfDay < .28f;
-            if (night && (!nightSelected || preview))
+            if (!(NetGuest && netHasWeather) && night && (!nightSelected || preview))
             {
                 nightWeather = nightSelected ? (NightWeather)(((int)nightWeather + 1) % 4) : WeatherForRoll(weather.Next(100));
                 nextStrike = time + Between(2.5f, 5f);
@@ -57,7 +57,7 @@ namespace Actor.Presentation
             Vector4 target = Vector4.zero;
             if (night) target[(int)nightWeather] = intensity;
             weatherWeights = night ? Vector4.MoveTowards(weatherWeights, target, dt * .75f) : Vector4.zero;
-            if (night && nightWeather == NightWeather.Thunderstorm && weatherWeights.w > .45f && time >= nextStrike)
+            if (!(NetGuest && netHasWeather) && night && nightWeather == NightWeather.Thunderstorm && weatherWeights.w > .45f && time >= nextStrike)
             {
                 float side = weather.Next(2) == 0 ? -1 : 1;
                 Vector2 offset = new(side * Between(30, 90), Between(-26, 40));

@@ -19,6 +19,13 @@ namespace Actor.Presentation
             FordItem.Crossbow => 1, FordItem.Bolt => 12, FordItem.Snare => 3,
             FordItem.None => 0, _ => 6 };
 
+        internal void RestorePocket(int slot,FordItem kind,int amount)
+        {
+            if (!Valid(slot)) return;
+            contents[slot]=amount>0?kind:FordItem.None;
+            counts[slot]=Math.Min(Math.Max(0,amount),Limit(kind));
+        }
+        internal void RestoreSelection(int slot) => Active=Count(slot)>0?slot:-1;
         internal void Stow() => Active = -1;
         internal void Select(int slot) => Active = Valid(slot) && counts[slot] > 0 && Active != slot ? slot : -1;
         internal void SelectNext()

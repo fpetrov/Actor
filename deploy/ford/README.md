@@ -1,0 +1,49 @@
+# Ford village rooms
+
+The Ford room broker allocates a separate Unity process and UDP port for each village. The production client uses `https://185.114.157.174/ford-api` for room discovery and one-use admission. During play it talks directly to its village over DTLS. The worker owns the clock and match state. The client receives movement through an unreliable sequenced channel. Gameplay commands and private state use reliable ordered messages.
+
+## Server layout
+
+Install the Linux Ford server build and `room_broker.py` under `/opt/actor/ford/current`. The service runs as the dedicated non-login user `ford-rooms`. systemd creates `/var/lib/ford-rooms` and `/var/log/ford-rooms` for that user. The broker needs Python 3.10 or later.
+
+Configure `/etc/actor/ford-rooms.env` using the absolute path to the installed executable, the public address and two readable PEM files. The private key belongs on the server. Provision the HTTPS leaf fingerprint and the public DTLS trust anchor in the macOS client when rotating certificates.
+
+| Setting | Production purpose |
+| --- | --- |
+| `FORD_SERVER` | Absolute path to the Unity Linux Ford executable |
+| `FORD_PUBLIC_HOST` | UDP address advertised to clients, currently `185.114.157.174` |
+| `FORD_DTLS_CERT`, `FORD_DTLS_KEY` | Server certificate and its private key |
+| `FORD_DTLS_NAME` | Name on the UDP certificate, default `ford.actor` |
+| `FORD_BIND`, `FORD_HTTP_PORT` | Private listener, defaults to `127.0.0.1:8790` |
+| `FORD_FIRST_PORT`, `FORD_MAX_ROOMS` | Default pool of five UDP ports starting at 7790 |
+| `FORD_LOG_DIR` | Per-room Unity logs, default `/var/log/ford-rooms` |
+
+Use the supplied nginx HTTPS location and override the forwarded client IP with `$remote_addr`. The worker's `/internal` admission and heartbeat routes are local to the broker. Open the configured UDP range and HTTPS to players. Confirm service status with `systemctl status ford-rooms`. The public discovery routes are `GET /ford-api/health` and `GET /ford-api/rooms`. Each server logs its room code, selected UDP port and DTLS activation with `FORD_AUTHORITY`. Each client logs its seat and room code with `FORD_ADMITTED`.
+
+## Room lifetime
+
+A room holds 2–8 seats. The broker reserves a port before launching Unity and advertises readiness once its worker responds. A join returns a one-use, room-scoped admission ticket and a separate resume token. A broken connection gets a 45-second seat reservation. The client attempts to resume during that window, recovering its original identity. Explicit departure releases the reservation. During a started watch, the broker admits returning players and reserves vacated seat identities for the rest of that watch. The lowest connected seat takes ownership after the previous owner disconnects.
+
+A worker reports membership every two seconds. The broker retires a ready worker after 18 seconds without a heartbeat, or a still-starting one after 65 seconds. An empty room is cleaned up after its last reservation expires and four more seconds elapse. Restarting the service closes its in-memory rooms.
+
+## Verification
+
+Run `python3 -m unittest discover -s deploy/ford -p 'test_*.py' -v` from the repository root. The suite covers concurrent room isolation and capacity, one-use tickets, reconnect identity, explicit leave and seat reuse, worker credentials, protocol checks, expiry, crashed worker cleanup and port reuse.
+
+Build the player using `Actor.Presentation.FordFlat.Editor.FordFlatBuild.Build` and `-fordFlatPlayer <absolute path to app>`. Build the Linux worker with `-buildTarget StandaloneLinux64 -standaloneBuildSubtarget Player -executeMethod Actor.Presentation.FordFlat.Editor.FordOnlineBuild.LinuxServer -fordLinuxServer <absolute executable path>`. Both builds use the same Ford scene and protocol. Launch the worker through the broker, which supplies its room-specific arguments and executes it without a graphics device.
+
+The native client verifier launches its own game instances and saves a receipt from each in a new directory. For an ordinary two-player public watch on macOS, run the following from the checkout. Set `--seats 8` to wait for eight participants. Use a separate output directory per run.
+
+```sh
+python3 scripts/verify-ford-room.py motion build/ford-online/sample \
+  --player 'build/ford-flat/Bell at the Ford 2D.app/Contents/MacOS/Bell at the Ford 2D' \
+  --api https://185.114.157.174/ford-api --seconds 24 --draw
+```
+
+Use the `game` and `craft` scenarios on a separate QA broker with a separate UDP port pool. The game worker needs `--ford-scenario village --ford-game-server-proof <writable JSON path>`. The craft worker needs `--ford-craft-fixture`. Pass `--dtls-ca <public CA PEM>` when using a loopback admission proxy with a DTLS-enabled worker. The public worker launches with ordinary game rules. The verifier accepts either a native macOS executable or a Linux player. It reports local motion, confirmation times, authoritative corrections, snapshot spacing and application movement bytes. [Public VPS measurements and scenario coverage](../../docs/ford-multiplayer.md)
+
+A 20-second-per-client transport run on an Apple M3 Pro used ten native Unity clients in simultaneous rooms of eight and two. Both workers used DTLS. The synthetic load included 512-byte world movement updates at a target 30 Hz and 1 KiB reliable updates at a target 5 Hz. The ten clients received 5,518 movement updates and 1,015 reliable updates, all belonging to the intended room. They observed 5,374 of 5,378 movement echoes by the end of their sampling windows. Per-client median application round trips were 16.3–17.3 ms and 95th percentiles were 32.8–33.7 ms over loopback. The worker processes peaked at 332 and 336 MiB resident memory. Average CPU was 6.0% and 7.2% of one core. These measurements cover the transport workload on the Mac. Measure Linux memory, frame timing and public-network RTT separately when setting deployment capacity.
+
+A separate two-client native test disconnected a live DTLS connection and resumed the same seat. Both players continued exchanging movement and reliable messages after recovery.
+
+With 25–45 ms of seeded delay in each direction, the loopback impairment test dropped 67 of 3,094 encrypted UDP datagrams. The two native clients stayed connected for the sampling period, received 103 and 96 reliable world updates, and kept world movement sequence order. Application round trips had medians of 86.7 and 87.2 ms and 95th percentiles of 100.9 and 103.6 ms. In a separate three-client run, the original owner left, the next connected seat started the watch, the third client saw it begin, and the broker closed the watch to new entrants.

@@ -1,0 +1,27 @@
+[Unit]
+Description=Bell at the Ford room broker and dedicated game servers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ford-rooms
+Group=ford-rooms
+EnvironmentFile=/etc/actor/ford-rooms.env
+WorkingDirectory=/opt/actor/ford/current
+ExecStart=/usr/bin/python3 /opt/actor/ford/current/room_broker.py
+Restart=on-failure
+RestartSec=2
+KillMode=mixed
+TimeoutStopSec=20
+LogsDirectory=ford-rooms
+StateDirectory=ford-rooms
+Environment=HOME=/var/lib/ford-rooms
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

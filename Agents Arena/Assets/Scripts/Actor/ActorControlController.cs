@@ -45,6 +45,7 @@ namespace Actor.GameAdapter
             public long diagnosticEvidenceCount, securityEvidenceCount, repairCompletedCount, reportsValidatedCount, reportsRejectedCount, incidentsStartedCount;
         }
         private NetworkCharacter owner;
+        public bool HasControlledCharacter => owner != null && owner.IsSpawned && owner.IsOwner;
         private PlayerInputSource keyboard;
         private AgentInputSource agent;
         private AgentsArenaGameAdapter adapter;

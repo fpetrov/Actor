@@ -120,6 +120,7 @@ namespace Actor.Presentation
 
         private void TellRunes(string text, float time)
         {
+            if (NetAuthority) netNotices[netActingPeer]=(text,time+2.6f);
             runeMessage = text;
             messageUntil = time + 2.6f;
         }

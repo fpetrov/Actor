@@ -14,13 +14,13 @@ namespace Actor.Presentation
         private static readonly int[] ToolCells = { 0,1,2,5,6,7 };
 
         private float WorkPanelScale(float width,float height) =>
-            Mathf.Min(1,Mathf.Min((width-12)/BoardWidth,(height-12)/(BoardHeight+(workHelp ? 35 : 0))));
+            Mathf.Min(1,Mathf.Min((width-12)/BoardWidth,(height-12)/(BoardHeight+(work.workHelp ? 35 : 0))));
 
         private int WorkPanelButton()
         {
             float width=Screen.width/HudScale, height=Screen.height/HudScale, scale=WorkPanelScale(width,height);
             var p=Mouse.current.position.ReadValue()/HudScale; p.y=height-p.y;
-            p=(p-new Vector2(Mathf.Round((width-BoardWidth*scale)/2),Mathf.Round((height-(BoardHeight+(workHelp?35:0))*scale)/2)))/scale;
+            p=(p-new Vector2(Mathf.Round((width-BoardWidth*scale)/2),Mathf.Round((height-(BoardHeight+(work.workHelp?35:0))*scale)/2)))/scale;
             return WorkCloseButton.Contains(p) ? 2 : WorkHelpButton.Contains(p) ? 1 : 0;
         }
 
@@ -32,21 +32,21 @@ namespace Actor.Presentation
 
         private void DrawCraftGame(float width, float height)
         {
-            if (bench == null) return;
+            if (work.bench == null) return;
             if (!workInstruments) { workInstruments=WorkshopTexture("Workshop"); workbenches=WorkshopTexture("Workbenches"); }
-            int h=BoardHeight+(workHelp ? 35 : 0);
+            int h=BoardHeight+(work.workHelp ? 35 : 0);
             var oldMatrix=GUI.matrix;
             float scale=WorkPanelScale(width,height);
             GUI.matrix=oldMatrix * Matrix4x4.TRS(new Vector3(Mathf.Round((width-BoardWidth*scale)/2),
                 Mathf.Round((height-h*scale)/2),0),Quaternion.identity,new Vector3(scale,scale,1));
             HudPanel(new Rect(0,0,BoardWidth,h));
-            WorkInk(ToolCells[bench.trade],12,6,1,Color.white);
-            HudText(49,16,WorkTitles[bench.trade],HudPaper);
+            WorkInk(ToolCells[work.bench.trade],12,6,1,Color.white);
+            HudText(49,16,WorkTitles[work.bench.trade],HudPaper);
             DrawYield();
             WorkKey(WorkHelpButton.x,14,"?"); WorkKey(WorkCloseButton.x,14,"Esc");
             GUI.BeginGroup(new Rect(13,43,440,112));
-            GUI.DrawTextureWithTexCoords(new Rect(0,0,440,112),workbenches,new Rect(0,(5-bench.trade)/6f,1,1/6f),true);
-            switch (bench.trade)
+            GUI.DrawTextureWithTexCoords(new Rect(0,0,440,112),workbenches,new Rect(0,(5-work.bench.trade)/6f,1,1/6f),true);
+            switch (work.bench.trade)
             {
                 case 0: DrawOilMeasure(); break;
                 case 1: DrawLoaves(); break;
@@ -55,18 +55,18 @@ namespace Actor.Presentation
                 case 4: DrawBellRopes(); break;
                 case 5: DrawTenons(); break;
             }
-            if (!string.IsNullOrEmpty(workHint))
+            if (!string.IsNullOrEmpty(work.workHint))
             {
-                float hw=HudMeasure(workHint)+12;
+                float hw=HudMeasure(work.workHint)+12;
                 HudFill(new Rect(435-hw,94,hw,15),HudInk);
-                HudText(440-hw,94,workHint,HudGold,12);
+                HudText(440-hw,94,work.workHint,HudGold,12);
             }
             GUI.EndGroup();
             DrawWorkKeys();
-            if (workHelp)
+            if (work.workHelp)
             {
                 HudFill(new Rect(14,190,BoardWidth-28,1),WorkPlank);
-                HudText(16,194,Instructions[bench.trade],HudPaper);
+                HudText(16,194,Instructions[work.bench.trade],HudPaper);
                 HudText(16,212,WorkBenefit(),HudMuted,12);
             }
             GUI.matrix=oldMatrix;
@@ -74,11 +74,11 @@ namespace Actor.Presentation
 
         private void DrawYield()
         {
-            var item=bench.trade switch { 0=>FordItem.Oil,1=>FordItem.Bread,2=>FordItem.Bandage,
-                3=>FordItem.Flour,4=>FordItem.WispSalt, _=>timberBow ? FordItem.Crossbow : FordItem.Snare };
+            var item=work.bench.trade switch { 0=>FordItem.Oil,1=>FordItem.Bread,2=>FordItem.Bandage,
+                3=>FordItem.Flour,4=>FordItem.WispSalt, _=>work.timberBow ? FordItem.Crossbow : FordItem.Snare };
             HudIcon(322,11,item);
-            if (bench.trade==2) HudIcon(347,11,FordItem.WispSalt);
-            else if (bench.trade==5 && timberBow) HudIcon(347,11,FordItem.Bolt);
+            if (work.bench.trade==2) HudIcon(347,11,FordItem.WispSalt);
+            else if (work.bench.trade==5 && work.timberBow) HudIcon(347,11,FordItem.Bolt);
         }
 
         private static float WorkKey(float x,float y,string key)
@@ -98,7 +98,7 @@ namespace Actor.Presentation
         private void DrawWorkKeys()
         {
             float x=17;
-            switch(bench.trade)
+            switch(work.bench.trade)
             {
                 case 0: KeyAction(x,"Пробел","держать кран"); break;
                 case 1: x=KeyAction(x,"WASD","надрез"); KeyAction(x,"Backspace","назад"); break;
@@ -109,15 +109,15 @@ namespace Actor.Presentation
             }
         }
 
-        private string WorkBenefit() => bench.trade switch
+        private string WorkBenefit() => work.bench.trade switch
         {
             0 => "Ближайший потухший дозорный факел получит масло.",
-            1 => bench.flour>0 || ItemCount(FordItem.Flour)>0 ? "Мука в запасе. Печь даст три каравая." : "Один каравай себе, второй жителю у печи.",
+            1 => work.bench.flour>0 || ItemCount(FordItem.Flour)>0 ? "Мука в запасе. Печь даст три каравая." : "Один каравай себе, второй жителю у печи.",
             2 => "Соль проявит следы. Перевязь поможет раненому.",
             3 => "Часть помола отправится в деревенскую пекарню.",
             4 => "Звон на время отметит на компасе раненого или руну.",
             _ => !bridgeMended ? "Первая вязка вернёт настил северному мосту." :
-                timberBow ? "За работу выдадут арбалет с болтами." : "За работу выдадут силки."
+                work.timberBow ? "За работу выдадут арбалет с болтами." : "За работу выдадут силки."
         };
 
         private void WorkInk(int cell,float x,float y,int scale,Color tint)
@@ -138,17 +138,17 @@ namespace Actor.Presentation
         private void DrawOilMeasure()
         {
             WorkInk(0,42,-2,2,Color.white);
-            int bottom=91, height=49, x=78, mark=bottom-Mathf.RoundToInt(oilMark*height);
+            int bottom=91, height=49, x=78, mark=bottom-Mathf.RoundToInt(work.oilMark*height);
             HudFill(new Rect(x-4,37,41,2),HudMuted);
             HudFill(new Rect(x-2,39,2,52),WorkBronze);
             HudFill(new Rect(x+32,39,2,52),WorkBronze);
             HudFill(new Rect(x,90,32,3),WorkBronze);
-            int fill = Mathf.RoundToInt(height*measure);
+            int fill = Mathf.RoundToInt(height*work.measure);
             HudFill(new Rect(x,bottom-fill,32,fill),WorkHoney);
             if (fill>0) HudFill(new Rect(x,bottom-fill,32,2),HudGold);
-            if (pouring)
+            if (work.pouring)
             {
-                int fall = (int)(workAge*45)%8;
+                int fall = (int)(work.workAge*45)%8;
                 for (int y=39+fall;y<bottom-fill;y+=8) HudFill(new Rect(x+16,y,2,4),HudGold);
             }
             HudFill(new Rect(x+26,mark,18,2),HudGold);
@@ -156,14 +156,14 @@ namespace Actor.Presentation
             for(int i=0;i<2;i++)
             {
                 int lx=216+i*72;
-                WorkInk(8,lx,17,2,i==stage ? Color.white : new Color(.78f,.75f,.69f));
-                if(i<stage)
+                WorkInk(8,lx,17,2,i==work.stage ? Color.white : new Color(.78f,.75f,.69f));
+                if(i<work.stage)
                 {
-                    int h=6+(int)(workAge*4)%3;
+                    int h=6+(int)(work.workAge*4)%3;
                     HudFill(new Rect(lx+28,54-h,6,h),WorkHoney);
                     HudFill(new Rect(lx+30,53-h/2,2,h/2),HudPaper);
                 }
-                if(i==stage) HudFill(new Rect(lx+16,83,32,2),HudGold);
+                if(i==work.stage) HudFill(new Rect(lx+16,83,32,2),HudGold);
             }
         }
 
@@ -173,8 +173,8 @@ namespace Actor.Presentation
             {
                 int x=sample==0 ? 41 : 244;
                 WorkInk(sample==0 ? 14 : 1,x,3,3,Color.white);
-                int[] trail = sample==0 ? pattern : cut;
-                int n = sample==0 ? cutLength : cutCount;
+                int[] trail = sample==0 ? work.pattern : work.cut;
+                int n = sample==0 ? work.cutLength : work.cutCount;
                 int gx=x+35,gy=35,step=13;
                 for (int i=0;i<9;i++) HudFill(new Rect(gx+i%3*step,gy+i/3*step,2,2),WorkPlank);
                 for (int i=1;i<n;i++)
@@ -194,7 +194,7 @@ namespace Actor.Presentation
             for (int i=0;i<3;i++)
             {
                 int x=8+i*95;
-                if (i==choice)
+                if (i==work.choice)
                 {
                     HudFill(new Rect(x,2,88,1),WorkBronze);
                     HudFill(new Rect(x,2,1,68),WorkBronze);
@@ -202,17 +202,17 @@ namespace Actor.Presentation
                     HudFill(new Rect(x,69,88,2),HudGold);
                 }
                 WorkInk(2+i,x+10,5,2,Color.white);
-                HudText(x+13,73,HerbNames[i],i==choice ? HudPaper : HudMuted,12);
-                for (int j=0;j<Mathf.Max(herbWanted[i],herbIn[i]);j++)
+                HudText(x+13,73,HerbNames[i],i==work.choice ? HudPaper : HudMuted,12);
+                for (int j=0;j<Mathf.Max(work.herbWanted[i],work.herbIn[i]);j++)
                 {
-                    bool needed=j<herbWanted[i], done=j<herbIn[i];
+                    bool needed=j<work.herbWanted[i], done=j<work.herbIn[i];
                     int px=x+20+j*9;
                     HudFill(new Rect(px,91,6,5),needed ? WorkBronze : WorkCarve);
                     if (done) HudFill(new Rect(px+1,92,4,3),needed ? HudJade : WorkHoney);
                 }
             }
             WorkInk(10,309,12,3,Color.white);
-            int sum=herbIn[0]+herbIn[1]+herbIn[2],wanted=herbWanted[0]+herbWanted[1]+herbWanted[2];
+            int sum=work.herbIn[0]+work.herbIn[1]+work.herbIn[2],wanted=work.herbWanted[0]+work.herbWanted[1]+work.herbWanted[2];
             WorkBar(333,95,48,(float)sum/wanted,HudJade);
         }
 
@@ -229,18 +229,18 @@ namespace Actor.Presentation
             HudFill(new Rect(band,33,bandWidth,6),WorkRiver);
             HudFill(new Rect(band,31,2,10),HudJade);
             HudFill(new Rect(band+bandWidth-2,31,2,10),HudJade);
-            int gate=start+Mathf.RoundToInt(millGate*wide);
+            int gate=start+Mathf.RoundToInt(work.millGate*wide);
             HudFill(new Rect(gate-3,25,7,24),WorkBronze);
             HudFill(new Rect(gate-1,24,3,22),HudPaper);
             HudIcon(start-4,57,FordItem.Flour);
             bool milling = MillInBand;
-            WorkBar(start+26,69,wide-26,grist,milling ? HudGold : WorkBronze);
-            if (grist<=0) return;
+            WorkBar(start+26,69,wide-26,work.grist,milling ? HudGold : WorkBronze);
+            if (work.grist<=0) return;
             // A few grains spill from the retreating fill only while the gate is losing its purchase.
-            int tip = start+26+Mathf.RoundToInt((wide-26)*grist);
+            int tip = start+26+Mathf.RoundToInt((wide-26)*work.grist);
             for (int i=0;i<3;i++)
             {
-                int fall = (millTick/8+i*4)%12;
+                int fall = (work.millTick/8+i*4)%12;
                 int x = milling ? start+11+(i%2)*3 : tip-fall/3;
                 int y = milling ? 49+fall : 73+fall;
                 HudFill(new Rect(x,y,2,2),i==1 ? WorkHoney : HudPaper);
@@ -249,10 +249,10 @@ namespace Actor.Presentation
 
         private void DrawBellRopes()
         {
-            bool listening=workAge-replayFrom<cutLength*.58f+.2f;
+            bool listening=work.workAge-work.replayFrom<work.cutLength*.58f+.2f;
             for (int i=0;i<3;i++)
             {
-                bool lit=listening ? ListeningNote>=0 && pattern[ListeningNote]==i : workAge-struckAt<.24f && lastBell==i;
+                bool lit=listening ? ListeningNote>=0 && work.pattern[ListeningNote]==i : work.workAge-work.struckAt<.24f && work.lastBell==i;
                 int x=29+i*91;
                 HudFill(new Rect(x+33,0,2,10),WorkBronze);
                 WorkInk(6,x,lit ? 10 : 6,2,lit ? new Color(1,.99f,.82f) : new Color(.76f,.73f,.72f));
@@ -261,10 +261,10 @@ namespace Actor.Presentation
             }
             WorkInk(12,306,0,3,Color.white);
             HudText(323,84,listening ? "Слушай…" : "Повтори",listening ? HudMuted : HudGold);
-            for (int i=0;i<cutLength;i++)
+            for (int i=0;i<work.cutLength;i++)
             {
                 HudFill(new Rect(325+i*14,49,8,6),WorkPlank);
-                if (i<stage) HudFill(new Rect(326+i*14,50,6,4),HudJade);
+                if (i<work.stage) HudFill(new Rect(326+i*14,50,6,4),HudJade);
             }
         }
 
@@ -276,8 +276,8 @@ namespace Actor.Presentation
             HudFill(new Rect(x,10,144,9),WorkPlank);
             for (int i=0;i<4;i++)
             {
-                int top=mortise[(i+choice)%4]*6;
-                int seat=mortise[(i+pattern[stage])%4]*6;
+                int top=work.mortise[(i+work.choice)%4]*6;
+                int seat=work.mortise[(i+work.pattern[work.stage])%4]*6;
                 int rx=x+36*i;
                 HudFill(new Rect(rx,19,33,top),WorkHoney);
                 HudFill(new Rect(rx+4,19,2,top-1),WorkBronze);
@@ -286,11 +286,11 @@ namespace Actor.Presentation
                 HudFill(new Rect(rx+33,57,3,31),WorkPlank);
             }
             HudFill(new Rect(x,88,144,4),WorkBronze);
-            HudIcon(334,19,timberBow ? FordItem.Crossbow : FordItem.Snare,2);
+            HudIcon(334,19,work.timberBow ? FordItem.Crossbow : FordItem.Snare,2);
             for(int i=0;i<2;i++)
             {
                 HudFill(new Rect(337+i*22,73,13,6),WorkBronze);
-                if (i<stage) HudFill(new Rect(338+i*22,74,11,3),HudJade);
+                if (i<work.stage) HudFill(new Rect(338+i*22,74,11,3),HudJade);
             }
         }
     }

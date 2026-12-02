@@ -24,7 +24,7 @@ namespace Actor.Presentation
         private TravellerPose otherPose;
 
         private bool IsSecondTraveller(Resident resident) => resident != null && resident == secondTraveller;
-        private bool ResidentIsWolf(Resident resident) => resident != null &&
+        private bool ResidentIsWolf(Resident resident) => net && resident!=watchHunter ? NetActorWolf(resident) : resident != null &&
             (resident == localResident ? wolfForm : IsSecondTraveller(resident) ? otherPose.wolf : IsWatchHunter(resident) && hunterIsWolf);
 
         private string SecondTravellerSummary
