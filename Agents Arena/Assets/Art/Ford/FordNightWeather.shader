@@ -18,6 +18,9 @@ Shader "Actor/Ford/Night Weather"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
+            #if defined(SHADER_API_MOBILE)
+                #pragma multi_compile_local_fragment _ FORD_FLAT_WEATHER
+            #endif
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float _PixelsPerUnit, _DriftClock, _OrbitWeather;
@@ -33,6 +36,15 @@ Shader "Actor/Ford/Night Weather"
                 Output o; float3 world=TransformObjectToWorld(v.pos);
                 o.pos=TransformWorldToHClip(world); o.pixel=world.xy*float2(_PixelsPerUnit,-_PixelsPerUnit); return o;
             }
+            bool WorldWeather()
+            {
+                #if defined(FORD_FLAT_WEATHER)
+                return true;
+                #else
+                return _OrbitWeather > .5;
+                #endif
+            }
+
             float2 skyAxes(float2 d) { return float2(dot(d,_FordViewAxes.xy*float2(1,-1)),dot(d,_FordViewAxes.yx)); }
             float hash(float2 p)
             {
@@ -75,6 +87,9 @@ Shader "Actor/Ford/Night Weather"
                 float coverage=0;
                 float2 wind=skyAxes(isSnow ? float2(.42,.08) : float2(-.21,.03));
                 float2 fall=float2(0,.78)+wind;
+                #if defined(SHADER_API_MOBILE)
+                float steering=fall.x/fall.y;
+                #endif
                 [unroll] for(int y=0;y<=1;++y)
                 {
                     float row=baseCell.y+y;
@@ -97,14 +112,28 @@ Shader "Actor/Ford/Night Weather"
                         if(isSnow)
                         {
                             float core=step(dot(pixel,pixel),grain>.76 ? 1.0 : .5);
+                            #if defined(SHADER_API_MOBILE)
+                            float2 flake=pixel+float2(1,0);
+                            float wisp=step(dot(flake,flake),.25)*step(.39,grain);
+                            #else
                             float wisp=step(length(pixel+float2(1,0)),.5)*step(.39,grain);
+                            #endif
                             mark=max(core,wisp*.54);
                         }
                         else
                         {
+                            #if defined(SHADER_API_MOBILE)
+                            float across=pixel.x-pixel.y*steering;
+                            #else
                             float across=pixel.x-pixel.y*fall.x/fall.y;
+                            #endif
                             mark=step(abs(across),.56)*step(abs(pixel.y),1.65+2.9*grain);
                         }
+                        #if defined(SHADER_API_MOBILE)
+                        // Open air occupies most of the screen. Skip opacity and the fifth hash
+                        // for groups of pixels outside the small footprint of a drop or flake.
+                        [branch] if (mark <= 0) continue;
+                        #endif
                         float life=saturate(min(age,1-age)*9);
                         coverage=max(coverage,mark*(.29+.65*grain)*life*step(.15,hash(cycleKey+71)));
                     }
@@ -120,11 +149,11 @@ Shader "Actor/Ford/Night Weather"
             {
                 float2 p=floor(i.pixel)+.5;float t=_DriftClock;
                 float2 observerDelta=p-_FordViewer.xy;
-                if (_OrbitWeather>.5) observerDelta=skyAxes(observerDelta);
+                if (WorldWeather()) observerDelta=skyAxes(observerDelta);
                 float dist=length((observerDelta+float2(0,12))*float2(1,1.05));
                 float banks,threads;
                 float2 bankPixel=p;
-                if(_OrbitWeather>.5)
+                if(WorldWeather())
                 {
                     // Cool pockets of mist drift across the ground. Bend the long ribbons and
                     // cross them with a second grain, so they don't read as parallel roof lines.
@@ -166,7 +195,7 @@ Shader "Actor/Ford/Night Weather"
                 }
                 veil=float4(fogDye*mist,mist);
                 float streak=0, snow=0;
-                if (_OrbitWeather>.5)
+                if (WorldWeather())
                 {
                     if(rain>.001)
                     {
@@ -188,7 +217,7 @@ Shader "Actor/Ford/Night Weather"
                 veil.rgb=veil.rgb*(1-ink)+particle*ink;veil.a=veil.a*(1-ink)+ink;
                 if (_FordStrike.z>.004)
                 {
-                    float2 rel=_OrbitWeather>.5 ? floor(skyAxes(i.pixel-_FordStrike.xy))+.5 : skyAxes(p-_FordStrike.xy);
+                    float2 rel=WorldWeather() ? floor(skyAxes(i.pixel-_FordStrike.xy))+.5 : skyAxes(p-_FordStrike.xy);
                     float up=-rel.y;
                     float mainLine=abs(rel.x-boltX(max(0,up),_FordStrike.w));
                     float forkStart=33;float forkUp=up-forkStart;

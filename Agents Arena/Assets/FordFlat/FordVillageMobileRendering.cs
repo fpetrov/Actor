@@ -30,10 +30,26 @@ namespace Actor.Presentation
                         weatherVeil.forceRenderingOff = true;
                         yield return endOfFrame;
                         if (!Application.isFocused || TouchMode != TouchWorld) continue;
-                        if (HasMobileWorldPixels(sample, Screen.width, Screen.height)) yield break;
+                        var active = RenderTexture.active;
+                        try
+                        {
+                            RenderTexture.active = null;
+                            if (HasMobileWorldPixels(sample, Screen.width, Screen.height)) yield break;
+                        }
+                        finally { RenderTexture.active = active; }
                         emptyFrames++;
                     }
                     finally { if (weatherVeil) weatherVeil.forceRenderingOff = previous; }
+
+                    if (emptyFrames == 2 && mobileWorld)
+                    {
+                        // A working sprite shader can still be hidden by a failed offscreen
+                        // resolve. Retry on the native backbuffer before changing materials.
+                        mobileResolutionEnabled = false;
+                        ReleaseMobileResolution();
+                        Debug.LogWarning("Ford scaled world was blank. Retrying at panel resolution.");
+                        emptyFrames = 0;
+                    }
                 }
                 ActivateMobileBackup();
             }

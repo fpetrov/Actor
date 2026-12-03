@@ -231,12 +231,24 @@ namespace Actor.Presentation
         }
         private static Rect CouncilCastButton(Rect tray) => new(tray.xMax-117,tray.yMax-(MobileTouchActive?37:24),111,MobileTouchActive?32:19);
 
+        private Vector3 CouncilScreenPoint(Vector3 world)
+        {
+#if UNITY_ANDROID || UNITY_EDITOR
+            if (mobileWorld)
+            {
+                var viewport = villageCamera.WorldToViewportPoint(world);
+                return new Vector3(viewport.x * Screen.width, viewport.y * Screen.height, viewport.z);
+            }
+#endif
+            return villageCamera.WorldToScreenPoint(world);
+        }
+
         private void CouncilHead(CouncilSeat seat,out Vector2 head,out Vector2 sole)
         {
             var actor=CouncilPortraitFigure(seat.person);
             var anchor=actor.transform.position;
-            var headScreen=villageCamera.WorldToScreenPoint(anchor+villageCamera.transform.up*.94f);
-            var footScreen=villageCamera.WorldToScreenPoint(anchor);
+            var headScreen=CouncilScreenPoint(anchor+villageCamera.transform.up*.94f);
+            var footScreen=CouncilScreenPoint(anchor);
             head=HudPoint(headScreen,HudScale);
             sole=HudPoint(footScreen,HudScale);
         }
@@ -516,7 +528,7 @@ namespace Actor.Presentation
                 float tall=Mathf.Max(10,feetAt.y-head.y);
                 councilFaces.Add(new Rect(head.x-tall*.37f-2,head.y-3,tall*.74f+4,tall*.85f+4));
             }
-            var screen=villageCamera.WorldToScreenPoint(World(councilFireAt));
+            var screen=CouncilScreenPoint(World(councilFireAt));
             float fireHeight=Screen.height*1.4f/(2*villageCamera.orthographicSize*HudScale);
             var basePoint=HudPoint(screen,HudScale);
             councilFlameBounds=new Rect(basePoint.x-fireHeight*.62f,basePoint.y-fireHeight,

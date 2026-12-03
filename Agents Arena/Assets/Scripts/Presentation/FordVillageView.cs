@@ -12,6 +12,10 @@ namespace Actor.Presentation
             public Transform transform;
             public Vector2 root, attachment;
             public float bias;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            [System.NonSerialized] public float visibilityRadius;
+            [System.NonSerialized] public float posedAngle;
+#endif
         }
 
         private readonly List<ViewPiece> standingScenery = new();
@@ -49,6 +53,9 @@ namespace Actor.Presentation
                 ink.SetPropertyBlock(props);
             }
             var piece = new ViewPiece { ink = ink, transform = ink.transform, root = root, attachment = at - root, bias = order - root.y };
+#if UNITY_ANDROID && !UNITY_EDITOR
+            piece.posedAngle = viewAngle;
+#endif
             standingScenery.Add(piece);
             PoseScenery(piece);
         }
@@ -120,6 +127,11 @@ namespace Actor.Presentation
             upright = Quaternion.Euler(0, 0, viewAngle);
             villageCamera.transform.rotation = upright;
             Shader.SetGlobalVector(ViewAxesId, new Vector4(viewCos, viewSin, 0, 0));
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // Android refreshes only the scenery that can reach the final camera frustum
+            // after player movement and camera follow have run.
+            if (flatView && !netHeadlessWorld) return;
+#endif
             foreach (var p in standingScenery) PoseScenery(p);
         }
     }

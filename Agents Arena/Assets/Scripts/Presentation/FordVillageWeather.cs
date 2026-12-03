@@ -29,6 +29,9 @@ namespace Actor.Presentation
             skyMaterial = new Material(weatherShader) { hideFlags = HideFlags.DontSave };
             skyMaterial.SetFloat("_PixelsPerUnit", map.pixelsPerUnit);
             skyMaterial.SetFloat("_OrbitWeather", flatView ? 1f : 0f);
+#if UNITY_ANDROID
+            if (flatView) skyMaterial.EnableKeyword("FORD_FLAT_WEATHER");
+#endif
             skyMaterial.SetTexture("_Lamplight", lanternLight.texture);
             weatherVeil.sharedMaterial = skyMaterial;
             thunder = veil.gameObject.AddComponent<AudioSource>();

@@ -22,8 +22,8 @@ namespace Actor.Presentation.FordFlat.Editor
             var android = NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, "com.actor.ford.flat");
             PlayerSettings.productName = "Колокол у брода";
-            PlayerSettings.bundleVersion = "0.11.2";
-            PlayerSettings.Android.bundleVersionCode = 2;
+            PlayerSettings.bundleVersion = "0.11.3";
+            PlayerSettings.Android.bundleVersionCode = 3;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);

@@ -264,6 +264,9 @@ namespace Actor.Presentation
         private void DrawFlatHud()
         {
             if (!Application.isPlaying || wildMap == null || Event.current.type != EventType.Repaint) return;
+#if UNITY_ANDROID || UNITY_EDITOR
+            DrawMobileWorld();
+#endif
             float scale = HudScale, w = HudSurface.width/scale, h = HudSurface.height/scale;
             var matrix = GUI.matrix; var tint = GUI.color;
             var safe=HudSurface;

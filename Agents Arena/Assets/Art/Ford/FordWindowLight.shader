@@ -52,6 +52,13 @@ Shader "Actor/Ford/Window Light"
                 #pragma multi_compile _ FORD_CAMERA_TURN
             #endif
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+            #if defined(SHADER_API_MOBILE)
+            // All village sheets are pixel art with a single mip level. These reads can
+            // run after per-pixel branches (foliage, depth and coverage) on mobile.
+            #define FORD_SAMPLE(textureName, samplerName, coord) SAMPLE_TEXTURE2D_LOD(textureName, samplerName, coord, 0)
+            #else
+            #define FORD_SAMPLE(textureName, samplerName, coord) SAMPLE_TEXTURE2D(textureName, samplerName, coord)
+            #endif
             struct Attributes { float3 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float2 lightUV : TEXCOORD1; float2 paintUV : TEXCOORD2; half4 color : COLOR; float2 localInk:TEXCOORD3; float2 groundUV:TEXCOORD4; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
@@ -153,6 +160,9 @@ Shader "Actor/Ford/Window Light"
 
             float staticPower(int id, float2 pixel)
             {
+                #if defined(SHADER_API_MOBILE)
+                id = clamp(id, 0, 63);
+                #endif
                 float4 source = _FordEmitters[id];
                 return flameSwitch(source.z) * visibility(pixel, source.xy);
             }
@@ -183,36 +193,78 @@ Shader "Actor/Ford/Window Light"
                 return lerp(foreground, dye, .022 + edge * .36);
             }
 
-            half4 facadeGarden(Varyings i, half4 painted, inout TurnPixel stamp, inout float2 inkUV)
+            #if defined(SHADER_API_MOBILE) && defined(FORD_GARDEN)
+            float4 flutterFacadeCel(float2 uv, int shift, float4 painted, out float2 inkUV)
+            {
+                // Only moving plants should change pixels. Keep wall, roof and windows
+                // on their original sample when neither cel contains a plant stroke.
+                int2 size = int2(_MainTex_TexelSize.zw);
+                int2 texel = clamp(int2(floor(uv * size)), int2(0, size.y >> 1), size - 1);
+                int celWidth = int(_FordTurnSize.x);
+                float columns = _FordAtlasPhases.x * 8;
+                int firstColumn = int(min(floor(uv.x * columns), columns - 1)) * celWidth;
+                int candidate = texel.x + shift;
+                bool insideCel = candidate >= firstColumn && candidate < firstColumn + celWidth;
+                int2 shifted = int2(clamp(candidate, firstColumn, firstColumn + celWidth - 1), texel.y);
+                int2 bareOffset = int2(0, int(round(_FordGardenOffset * _MainTex_TexelSize.w)));
+                float4 moved = LOAD_TEXTURE2D(_MainTex, shifted);
+                float4 bareAtShift = LOAD_TEXTURE2D(_MainTex, shifted + bareOffset);
+                float4 bareHere = LOAD_TEXTURE2D(_MainTex, texel + bareOffset);
+                float4 movedDelta = abs(moved - bareAtShift);
+                float4 oldDelta = abs(painted - bareHere);
+                inkUV = uv;
+                if (insideCel && any(movedDelta > .002))
+                {
+                    inkUV = (float2(shifted) + .5) * _MainTex_TexelSize.xy;
+                    return moved;
+                }
+                if (any(oldDelta > .002))
+                {
+                    inkUV.y += _FordGardenOffset;
+                    return bareHere;
+                }
+                return painted;
+            }
+            #endif
+
+            half4 facadeGarden(Varyings i, half4 painted, float2 filterWidth, inout TurnPixel stamp, inout float2 inkUV)
             {
                 // Both cels come from the artist: the complete garden and the bare wall.
                 // Transfer only a displaced sprig; vacated texels reveal the clean drawing.
+                bool turning = insideTurn();
+                half4 rootSite = turning ? stamp.site : FORD_SAMPLE(_FordLightFoot,sampler_FordLightFoot,i.uv);
+                #if defined(SHADER_API_MOBILE) && defined(FORD_GARDEN)
+                // The Android atlas marks the pixels in reach of a painted leaf;
+                // the rest always uses the original facade, even during a blizzard.
+                if (!turning && rootSite.b < .5) return painted;
+                #endif
                 float2 mapPixelXY = float2(i.lightUV.x,1-i.lightUV.y)*_FordMapSize.xy;
                 float2 stepTo = screenDelta(mapPixelXY-_FordViewer.xy);
                 float contact = saturate(1-length(stepTo/float2(19,21)));
                 float cycle = frac((_FordViewer.z + frac(_FordPaintOrigin.x*.47)*11)/13);
                 float wind = smoothstep(0,.08,cycle)*(1-smoothstep(.10,.22,cycle));
-                half4 rootSite = insideTurn() ? stamp.site : SAMPLE_TEXTURE2D(_FordLightFoot,sampler_FordLightFoot,i.uv);
                 float localPhase = dot(floor((round(rootSite.rg*255)-128)/11), float2(.37,.18));
                 float sway = wind*sin(30*cycle + localPhase)
                     + contact*sin(5*_FordViewer.z+localPhase) + .5*_FordAir.z*sin(3*_FordViewer.z+localPhase);
                 int dx = -int(round(2*sway));
                 if (dx==0) return painted;
-                bool turning = insideTurn();
+                #if defined(SHADER_API_MOBILE) && defined(FORD_GARDEN)
+                if (!turning) return flutterFacadeCel(i.uv, dx, painted, inkUV);
+                #endif
                 float2 shifted = i.uv + float2(dx*_MainTex_TexelSize.x,0);
                 float2 bare = float2(0,_FordGardenOffset);
                 TurnPixel sprig=(TurnPixel)0;
                 half4 moved, substrate;
                 if (turning)
                 {
-                    sprig=turnPixel(i.uv,int2(dx,0),0);
+                    sprig=turnPixel(i.uv,int2(dx,0),0,filterWidth);
                     moved=turnInk(sprig);
-                    substrate=turnInk(turnPixel(i.uv,int2(dx,0),1));
+                    substrate=turnInk(turnPixel(i.uv,int2(dx,0),1,filterWidth));
                 }
                 else
                 {
-                    moved=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,shifted);
-                    substrate=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,shifted+bare);
+                    moved=FORD_SAMPLE(_MainTex,sampler_MainTex,shifted);
+                    substrate=FORD_SAMPLE(_MainTex,sampler_MainTex,shifted+bare);
                 }
                 half4 difference = abs(moved-substrate);
                 half changed = max(max(difference.r,difference.g),max(difference.b,difference.a));
@@ -225,8 +277,8 @@ Shader "Actor/Ford/Window Light"
                     return moved;
                 }
                 inkUV=i.uv+bare;
-                if (!turning) return SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,inkUV);
-                stamp=turnPixel(i.uv,int2(0,0),1);
+                if (!turning) return FORD_SAMPLE(_MainTex,sampler_MainTex,inkUV);
+                stamp=turnPixel(i.uv,int2(0,0),1,filterWidth);
                 return turnInk(stamp);
             }
 
@@ -238,17 +290,25 @@ Shader "Actor/Ford/Window Light"
             {
                 bool turning=insideTurn();
                 TurnPixel pixelTurn=(TurnPixel)0;
+                int coverage = 0;
+                float2 filterWidth = 0;
                 half4 ink;
                 if (turning)
                 {
-                    int coverage=turnCoverage(i.uv);
+                    #if defined(SHADER_API_MOBILE)
+                    // GPU derivatives require all four lanes, before coverage can
+                    // discard any lane or the wind can choose a different branch.
+                    float2 native = float2(i.uv.x, 1-i.uv.y)*_MainTex_TexelSize.zw;
+                    filterWidth = turnFilterWidth(native, _FordTurnSize.xy+2*_FordTurnSize.z);
+                    #endif
+                    coverage=turnCoverage(i.uv);
                     int part=1<<max(0,int(_FordTurnSize.w));
                     if ((coverage & part)==0) discard;
                     if (_FordInkPass==2 && i.color.a==1 && (coverage & (part<<3))==0) discard;
-                    pixelTurn=turnPixel(i.uv,int2(0,0),0);
+                    pixelTurn=turnPixel(i.uv,int2(0,0),0,filterWidth);
                     ink=turnInk(pixelTurn);
                 }
-                else ink=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv);
+                else ink=FORD_SAMPLE(_MainTex,sampler_MainTex,i.uv);
                 // The bridge artwork includes the railings. Only their independently
                 // depth-tested passes may paint these pixels above the walkable deck.
                 if (isBridgeDeck())
@@ -259,18 +319,23 @@ Shader "Actor/Ford/Window Light"
                     }
                     else
                     {
-                        half rail = max(SAMPLE_TEXTURE2D(_FordNorthRail,sampler_MainTex,i.uv).a,
-                                        SAMPLE_TEXTURE2D(_FordSouthRail,sampler_MainTex,i.uv).a);
+                        half rail = max(FORD_SAMPLE(_FordNorthRail,sampler_MainTex,i.uv).a,
+                                        FORD_SAMPLE(_FordSouthRail,sampler_MainTex,i.uv).a);
                         clip(.005-rail);
                     }
                 }
                 float2 inkUV=i.uv;
-                if (isFacadeGarden()) ink = facadeGarden(i, ink, pixelTurn, inkUV);
+                #if defined(SHADER_API_MOBILE)
+                if (isFacadeGarden() && (!turning || (coverage & 64) != 0))
+                    ink = facadeGarden(i, ink, filterWidth, pixelTurn, inkUV);
+                #else
+                if (isFacadeGarden()) ink = facadeGarden(i, ink, filterWidth, pixelTurn, inkUV);
+                #endif
                 ink *= i.color;
                 bool joinery=_FordRelief>.5 && i.localInk.x < -1000;
                 if (_FordRelief>.5)
                 {
-                    if (joinery) ink=half4(SAMPLE_TEXTURE2D(_FordJoinery,sampler_FordJoinery,float2(-1024-i.localInk.x,i.localInk.y)).rgb*i.color.rgb,1);
+                    if (joinery) ink=half4(FORD_SAMPLE(_FordJoinery,sampler_FordJoinery,float2(-1024-i.localInk.x,i.localInk.y)).rgb*i.color.rgb,1);
                     else if (any(i.localInk < _FordTrim.xy) || any(i.localInk >= _FordTrim.zw)) discard;
                 }
                 clip(ink.a-.008);
@@ -286,7 +351,7 @@ Shader "Actor/Ford/Window Light"
                 #endif
                 if (hasDirectionalArt() && _FordUseLightFoot > .5)
                 {
-                    half4 site = turning ? pixelTurn.site : SAMPLE_TEXTURE2D(_FordLightFoot,sampler_FordLightFoot,inkUV);
+                    half4 site = turning ? pixelTurn.site : FORD_SAMPLE(_FordLightFoot,sampler_FordLightFoot,inkUV);
                     float2 origin = _FordPaintOrigin.xy*float2(32,-32);
                     float2 orientation = float2(_FordFootSign,1);
                     float2 local = round(site.rg*255)-128;
@@ -312,19 +377,34 @@ Shader "Actor/Ford/Window Light"
                     #endif
                 }
                 float2 pixel = floor(float2(ground.x, 1 - ground.y) * _FordMapSize.xy) + .5;
-                half4 light = SAMPLE_TEXTURE2D(_FordLight, sampler_FordLight, ground);
-                float4 owners = SAMPLE_TEXTURE2D(_FordOwners, sampler_FordOwners, ground);
+                half4 light = FORD_SAMPLE(_FordLight, sampler_FordLight, ground);
+                #if !defined(SHADER_API_MOBILE)
+                float4 owners = FORD_SAMPLE(_FordOwners, sampler_FordOwners, ground);
+                #endif
                 half3 color = ink.rgb * _FordSky.rgb;
                 float warmInk = smoothstep(.035, .23, ink.r - ink.b) * smoothstep(.12, .45, ink.r);
-                int glass = (int)round(SAMPLE_TEXTURE2D(_FordOwners, sampler_FordOwners, i.paintUV).a * 255);
-                bool paintedGlass=hasDirectionalArt() && _FordUseCelGlass > .5;
+                bool paintedGlass = hasDirectionalArt() && _FordUseCelGlass > .5;
+                #if defined(SHADER_API_MOBILE)
+                int glass = 0;
+                if (_FordSurface == 2 && !joinery && warmInk > 0 && !paintedGlass)
+                    glass = (int)round(FORD_SAMPLE(_FordOwners, sampler_FordOwners, i.paintUV).a * 255);
+                #else
+                int glass = (int)round(FORD_SAMPLE(_FordOwners, sampler_FordOwners, i.paintUV).a * 255);
+                #endif
                 if (paintedGlass)
                 {
-                    half mask = turning ? (pixelTurn.flags&1) : SAMPLE_TEXTURE2D(_FordCelGlass, sampler_FordCelGlass, inkUV).a;
+                    half mask = turning ? (pixelTurn.flags&1) : FORD_SAMPLE(_FordCelGlass, sampler_FordCelGlass, inkUV).a;
                     int a = (int)_FordCelSources.x, b = (int)_FordCelSources.y;
+                    #if defined(SHADER_API_MOBILE)
+                    a = clamp(a, 0, 63);
+                    b = clamp(b, 0, 63);
+                    #endif
                     float2 da = _FordEmitters[a].xy-pixel, db = _FordEmitters[b].xy-pixel;
                     glass = mask > .5 ? (dot(da,da)<dot(db,db) ? a : b) : 0;
                 }
+                #if defined(SHADER_API_MOBILE)
+                glass = clamp(glass, 0, 63);
+                #endif
                 if (_FordSurface == 2 && !joinery && glass > 0)
                 {
                     float lit = flameSwitch(_FordEmitters[glass].z);
@@ -333,13 +413,16 @@ Shader "Actor/Ford/Window Light"
                     half3 coldGlass = (.026 + grey * .22) * half3(.77, .92, 1.04) * _FordSky.rgb;
                     color = lerp(color, lerp(coldGlass, ink.rgb, lit), warmInk);
                 }
-                if (_FordSurface == 3) color = lerp(color, ink.rgb, warmInk * (paintedGlass ? (turning ? (pixelTurn.flags&1) : SAMPLE_TEXTURE2D(_FordCelGlass,sampler_FordCelGlass,inkUV).a) : 1));
+                if (_FordSurface == 3) color = lerp(color, ink.rgb, warmInk * (paintedGlass ? (turning ? (pixelTurn.flags&1) : FORD_SAMPLE(_FordCelGlass,sampler_FordCelGlass,inkUV).a) : 1));
 
                 if (_FordSurface == 4) color = lerp(color, ink.rgb, smoothstep(.04,.14,ink.g-ink.r));
                 if (_FordSurface == 5) color = lerp(color, ink.rgb, smoothstep(.14,.38,ink.g-ink.b));
                 half3 incoming = 0;
                 if (light.a > 0)
                 {
+                    #if defined(SHADER_API_MOBILE)
+                    float4 owners = FORD_SAMPLE(_FordOwners, sampler_FordOwners, ground);
+                    #endif
                     int first = (int)round(owners.r * 255), second = (int)round(owners.g * 255);
                     float strength = lerp(staticPower(first, pixel), staticPower(second, pixel), owners.b);
                     incoming = light.rgb * light.a * strength;
@@ -359,13 +442,18 @@ Shader "Actor/Ford/Window Light"
                     float2 displacement = pixel - torch.xy;
                     float radius = length(displacement * float2(1, 1.36)) / torch.z;
                     if (radius >= 1) continue;
+                    #if defined(SHADER_API_MOBILE)
+                    float wick = torch.w;
+                    #else
                     // Two swells in the twelve 100 ms poses of the wick animation.
                     float pose = floor(frac((_FordViewer.z + torch.w) / 1.2) * 12);
                     float flicker = .96 + .045 * cos((pose - 2) * 1.047198) + .016 * cos((pose - 3) * .523599);
+                    float wick = sqrt(flicker);
+                    #endif
                     float grit = .6 * groundGrain(floor(pixel / 3)) + .4 * groundGrain(floor(pixel / 7));
                     float radial = saturate(1 - radius + grit * .092);
                     // Space the darkest palette steps closely so the spill fades into the dirt.
-                    float band = floor(radial * sqrt(flicker) * 30 + .5) / 30;
+                    float band = floor(radial * wick * 30 + .5) / 30;
                     float level = band * band;
                     incoming += half3(1, .40 + .12 * level, .092) * level
                         * visibility(pixel, torch.xy) * lerp(.32, 1.18, _FordSky.w);

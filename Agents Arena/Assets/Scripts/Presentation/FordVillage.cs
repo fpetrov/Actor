@@ -64,6 +64,9 @@ namespace Actor.Presentation
             public float bend, bendVelocity, contactDirection, height;
             public bool woody, windOnly;
             public float contactBelow;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            [System.NonSerialized] public float visibilityRadius;
+#endif
         }
 
         private readonly List<Moving> moving = new();
@@ -113,6 +116,7 @@ namespace Actor.Presentation
             if (flatView && !netHeadlessWorld)
             {
                 EnableMobileTouch();
+                BeginMobileResolution();
                 StartCoroutine(CheckMobileWorldRendering());
             }
 #endif
@@ -215,6 +219,9 @@ namespace Actor.Presentation
             if (flatView) flatView.Pose(viewCos, viewSin, upright);
             previousFeet = cameraFocus = feet;
             UpdateCamera(0f);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (flatView && !netHeadlessWorld) PrepareMobileScenery();
+#endif
             UpdateDaylight(0, 0, false, false);
             UpdateNightSky(0, 0, false);
             TrackTravellerInk();
@@ -270,6 +277,7 @@ namespace Actor.Presentation
         {
 #if UNITY_ANDROID || UNITY_EDITOR
             DisableMobileTouch();
+            DisposeMobileResolution();
 #endif
             if (net) NetForget();
             if (flatView) { DisposeCrafts(); ReleaseHearthInks(); ReleaseCouncilWorld(); }
@@ -363,6 +371,9 @@ namespace Actor.Presentation
 
         private void Update()
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            UpdateMobileResolution();
+#endif
 #if UNITY_ANDROID || UNITY_EDITOR
             if (mobileTouch!=null) PollMobileControls();
 #endif
@@ -466,6 +477,14 @@ namespace Actor.Presentation
             float dt = Mathf.Clamp(time - lastSceneryTime, 0, .10f);
             lastSceneryTime = time;
             AdvanceWeather(time);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (flatView && !netHeadlessWorld)
+            {
+                RefreshMobileScenery();
+                foreach (var item in visibleMobileScenery) AnimateSceneryItem(item, time, dt);
+                return;
+            }
+#endif
             float yRange = villageCamera.orthographicSize * Mathf.Max(1, villageCamera.aspect) * map.pixelsPerUnit + 155;
             float xRange = villageCamera.orthographicSize * Mathf.Max(1, villageCamera.aspect) * map.pixelsPerUnit + 160;
             Vector3 cameraPosition = villageCamera.transform.position;
@@ -473,10 +492,15 @@ namespace Actor.Presentation
             foreach (var item in moving)
             {
                 if (Mathf.Abs(item.pixel.x - centre.x) > xRange || Mathf.Abs(item.pixel.y - centre.y) > yRange) continue;
-                if (item.brushRadius > 0) { BendLeaves(item, time, dt); continue; }
-                var sprite = item.loop == null ? Wind(item, time) : item.loop.At(time + item.phase);
-                if (item.renderer.sprite != sprite) SetDrawing(item.renderer, sprite);
+                AnimateSceneryItem(item, time, dt);
             }
+        }
+
+        private void AnimateSceneryItem(Moving item, float time, float dt)
+        {
+            if (item.brushRadius > 0) { BendLeaves(item, time, dt); return; }
+            var sprite = item.loop == null ? Wind(item, time) : item.loop.At(time + item.phase);
+            if (item.renderer.sprite != sprite) SetDrawing(item.renderer, sprite);
         }
 
         private bool CanStand(Vector2 pixel)

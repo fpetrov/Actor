@@ -164,7 +164,12 @@ TurnPixel sampleTurnCel(float2 target,int page,float2 change,float2 filterWidth)
     return pixel;
 }
 
-TurnPixel turnPixel(float2 uv,int2 offset,int phaseOffset)
+float2 turnFilterWidth(float2 native, float2 padded)
+{
+    return max(.0001,min(1,fwidth(native)*padded/_FordTurnSize.xy)*_FordTurnPose.w);
+}
+
+TurnPixel turnPixel(float2 uv,int2 offset,int phaseOffset,float2 filterWidth)
 {
     float2 native=float2(uv.x,1-uv.y)*_MainTex_TexelSize.zw;
     float2 cell=native/_FordTurnSize.xy;
@@ -172,7 +177,9 @@ TurnPixel turnPixel(float2 uv,int2 offset,int phaseOffset)
     if (phase<0 || phase>=int(_FordAtlasPhases.y)) return (TurnPixel)0;
     float2 padded=_FordTurnSize.xy+2*_FordTurnSize.z;
     float2 target=frac(cell)*padded+offset;
-    float2 filterWidth=max(.0001,min(1,fwidth(native)*padded/_FordTurnSize.xy)*_FordTurnPose.w);
+    #if !defined(SHADER_API_MOBILE)
+    filterWidth=turnFilterWidth(native,padded);
+    #endif
     int direction=_FordFootSign<0 ? -1 : 1;
     float t=_FordTurnPose.y;
     int2 pages=turnPages(phase);

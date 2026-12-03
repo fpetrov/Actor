@@ -36,6 +36,10 @@ namespace Actor.Presentation
             public SpriteRenderer body, northRail, southRail;
             public int phase, shown = -1;
             public bool mirror;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            [System.NonSerialized] public float posedAngle = float.NaN;
+            [System.NonSerialized] public bool wasEnabled;
+#endif
         }
 
         [SerializeField] private Vector2 startAt = new(894,714);
@@ -428,11 +432,20 @@ namespace Actor.Presentation
             foreach (var item in placements)
             {
                 var ink = item.body;
-                if (item.mirror != ink.flipX)
+                bool flip = ink.flipX;
+#if UNITY_ANDROID && !UNITY_EDITOR
+                bool enabled = ink.enabled;
+                // Resolve() already advances animation cels. The registration of a static
+                // prop only changes when the camera turns or the prop flips.
+                if (item.posedAngle == CameraAngle && item.mirror == flip && item.wasEnabled == enabled) continue;
+                item.posedAngle = CameraAngle;
+                item.wasEnabled = enabled;
+#endif
+                if (item.mirror != flip)
                 {
                     var properties = new MaterialPropertyBlock();
                     ink.GetPropertyBlock(properties);
-                    properties.SetFloat("_FordFootSign", ink.flipX ? -1 : 1);
+                    properties.SetFloat("_FordFootSign", flip ? -1 : 1);
                     ink.SetPropertyBlock(properties);
                     if (paintEdges.TryGetValue(ink,out var edge)) edge.SetPropertyBlock(properties);
                     if (item.northRail)
@@ -442,7 +455,7 @@ namespace Actor.Presentation
                         paintEdges[item.northRail].SetPropertyBlock(properties);
                         paintEdges[item.southRail].SetPropertyBlock(properties);
                     }
-                    item.mirror = ink.flipX;
+                    item.mirror = flip;
                 }
                 ink.sprite = Choose(item);
                 Vector3 origin = new(item.origin.x/ppu,-item.origin.y/ppu,0);

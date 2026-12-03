@@ -30,6 +30,19 @@ namespace Actor.Presentation
         // The indices are encoded as bytes in LightSources.png. Entry zero is unlit.
         private readonly Vector4[] emitters = new Vector4[64];
         private readonly Vector4[] torchLights = new Vector4[16];
+#if UNITY_ANDROID
+        private readonly Vector4[] mobileTorchLights = new Vector4[16];
+        private static readonly float[] MobileWickPower = BuildWickPower();
+
+        private static float[] BuildWickPower()
+        {
+            var poses = new float[12];
+            for (int pose = 0; pose < poses.Length; pose++)
+                poses[pose] = Mathf.Sqrt(.96f + .045f * Mathf.Cos((pose - 2) * 1.047198f)
+                    + .016f * Mathf.Cos((pose - 3) * .523599f));
+            return poses;
+        }
+#endif
         private readonly Dictionary<Vector2Int, int> sourceIndices = new();
         private int torchCount;
         private bool torchLightsDirty;
@@ -202,11 +215,26 @@ namespace Actor.Presentation
             Vector4 observer = new(shadowAt.x, shadowAt.y, animationTime, 0);
             Shader.SetGlobalVector(SkyId, sky);
             Shader.SetGlobalVector(ViewerId, observer);
+            #if UNITY_ANDROID
+            bool newTorchFrames = torchLightsDirty;
+            for (int i = 0; i < torchCount; i++)
+            {
+                var light = torchLights[i];
+                // The light uses the same twelve 100 ms poses as the wick sprite.
+                int pose = Mathf.FloorToInt(Mathf.Repeat((animationTime + light.w) / 1.2f, 1f) * MobileWickPower.Length);
+                light.w = MobileWickPower[Mathf.Min(pose, MobileWickPower.Length - 1)];
+                newTorchFrames |= mobileTorchLights[i].w != light.w;
+                mobileTorchLights[i] = light;
+            }
+            if (newTorchFrames) Shader.SetGlobalVectorArray(TorchLightsId, mobileTorchLights);
+            if (torchLightsDirty) Shader.SetGlobalInteger(TorchCountId, torchCount);
+            #else
             if (torchLightsDirty)
             {
                 Shader.SetGlobalVectorArray(TorchLightsId, torchLights);
                 Shader.SetGlobalInteger(TorchCountId, torchCount);
             }
+            #endif
             torchLightsDirty = false;
         }
 
