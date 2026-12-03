@@ -139,6 +139,7 @@ namespace Actor.Presentation
 
         private void EndWatch(Vigil outcome, string result)
         {
+            EndPatrols();
             vigil = outcome;
             watchResult = result;
             hunterMoving = false;
@@ -157,6 +158,7 @@ namespace Actor.Presentation
 
         private void ResolveWatchDawn()
         {
+            EndPatrols();
             SatchelDawn();
             VillageJobsAtDawn();
             CouncilDawn();

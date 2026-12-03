@@ -43,7 +43,7 @@ namespace Actor.Presentation
                 w.Write((byte)NetPeerOf(p)); w.Write((byte)NetActorTrade(p)); NetPoint(w,visible?p.at:Vector2.zero);
                 w.Write((byte)(visible && wolf ? 1 : 0));
                 w.Write((byte)Mathf.Clamp(Mathf.RoundToInt((visible?transformation:0)*255),0,255));
-                w.Write((byte)((a.wounded && visible?1:0)|(a.lost && visible?2:0)|(councilExiles.Contains(p)?4:0)|(visible?8:0)|(vampireNight && (me && p==rivalTraveller || visible && wolf)?16:0)));
+                w.Write((byte)((a.wounded && visible?1:0)|(a.lost && visible?2:0)|(councilExiles.Contains(p)?4:0)|(visible?8:0)|(vampireNight && (me && p==rivalTraveller || visible && wolf)?16:0)|(visible && a.patrolBleeding?32:0)));
                 w.Write(visible?NetLeft(a.snareEnd,t):0); w.Write(visible?a.snareLength:0); w.Write((byte)(visible?a.restraint:FordItem.None)); w.Write(visible?t-a.hurtAt:0);
                 w.Write((byte)(visible?a.bag.Equipped:FordItem.None));
                 w.Write(visible && actionClip!=null && t-actionAt<actionClip.length ? actionClip.name : "");
@@ -71,6 +71,7 @@ namespace Actor.Presentation
             byte clue=FindCraftBellClue(recipient.at,out var point);
             w.Write(clue); if(clue!=0) NetPoint(w,point);
             NetWriteVillageExtensions(w,recipient,t);
+            NetWritePatrols(w,t,viewpoint);
             net.SendState(peer,netBuffer.GetBuffer(),true,(int)netBuffer.Length);
         }
 
@@ -102,6 +103,8 @@ namespace Actor.Presentation
             runeMessage=r.ReadString(); messageUntil=t+r.ReadSingle();
             int count=r.ReadByte();
             if(initial) NetResetClientRoster(count);
+            bool fromPatrolBriefing = councilPhase == CouncilPhase.PatrolBriefing;
+            Vector2 arrival = feet;
             NetEnsureResident(count); netSeats.Clear();
             for(int id=1;id<=count;id++)
             {
@@ -112,7 +115,7 @@ namespace Actor.Presentation
                 netPoses.TryGetValue(p,out var pose); pose.job=job; pose.wolf=r.ReadByte()!=0; pose.morph=r.ReadByte()/255f;
                 byte condition=r.ReadByte(); bool visible=(condition&8)!=0;
                 if(visible) { if(netInSight.Add(p) || initial) p.at=position; } else netInSight.Remove(p);
-                var a=Owner(p); a.wounded=(condition&1)!=0; a.lost=(condition&2)!=0;
+                var a=Owner(p); a.wounded=(condition&1)!=0; a.patrolBleeding=(condition&32)!=0; a.lost=(condition&2)!=0;
                 if((condition&4)!=0) councilExiles.Add(p); else councilExiles.Remove(p);
                 a.snareEnd=t+r.ReadSingle(); a.snareLength=r.ReadSingle(); a.restraint=(FordItem)r.ReadByte(); a.hurtAt=t-r.ReadSingle();
                 FordItem equipped=(FordItem)r.ReadByte(); string actionName=r.ReadString(); pose.actionAt=t-r.ReadSingle();
@@ -124,6 +127,7 @@ namespace Actor.Presentation
                 pose.action=string.IsNullOrEmpty(actionName)?null:body.Find(actionName);
                 if(me)
                 {
+                    arrival = position;
                     pose.marked=r.ReadBoolean(); rivalTraveller=pose.marked?p:null; pose.runes=r.ReadByte(); int active=r.ReadSByte();
                     for(int i=0;i<FordSatchel.Size;i++) a.bag.RestorePocket(i,(FordItem)r.ReadByte(),r.ReadByte());
                     a.bag.RestoreSelection(active);
@@ -161,10 +165,18 @@ namespace Actor.Presentation
             }
             IndexSolidAltars();
             NetReadGround(r,t); NetReadCouncil(r,t); NetReadFauna(r); NetReadCraftState(r);
+            if (fromPatrolBriefing && !CouncilActive && localResident != null && !ResidentFallen(localResident))
+            {
+                localResident.at = feet = previousFeet = predictedGround = cameraFocus = arrival;
+                displayCorrection = cameraVelocity = lead = leadVelocity = Vector2.zero;
+                UpdateCamera(0);
+            }
             netBellKnown=stream.Position<stream.Length;
             netBellClue=netBellKnown?r.ReadByte():(byte)0;
             if(netBellClue!=0) netBellPoint=NetPoint(r);
             NetReadVillageExtensions(r,t);
+            if(r.BaseStream.Position<r.BaseStream.Length) NetReadPatrols(r,t);
+            else EndPatrols();
             netReceived=true;
         }
 
@@ -206,6 +218,7 @@ namespace Actor.Presentation
         private void NetReadCouncil(BinaryReader r,float t)
         {
             var phase=(CouncilPhase)r.ReadByte(); var previous=councilPhase;
+            if (previous == CouncilPhase.PatrolRinging && phase != previous) RestorePatrolRinger();
             councilPhase=phase; councilTime=r.ReadSingle(); councilLastDay=r.ReadInt32(); councilDawns=r.ReadInt32();
             councilReadyAt=t+r.ReadSingle(); councilBeganAt=t-r.ReadSingle(); councilCaller=NetResident(r.ReadByte());
             var condemned=NetResident(r.ReadByte()); var keeper=NetResident(r.ReadByte()); councilTied=r.ReadBoolean();
@@ -220,7 +233,7 @@ namespace Actor.Presentation
             if(CouncilSeats.Count>count) CouncilSeats.RemoveRange(count,CouncilSeats.Count-count);
             CouncilCondemned=SeatFor(condemned);
             if(phase==CouncilPhase.None && previous!=phase) { FinishCouncilClearing(); CloseCouncilDraft(); }
-            if((phase==CouncilPhase.Discussion || phase==CouncilPhase.Voting || phase==CouncilPhase.Verdict) && !CouncilClearingOccupied)
+            if((phase==CouncilPhase.Discussion || phase==CouncilPhase.Voting || phase==CouncilPhase.Verdict || phase==CouncilPhase.PatrolBriefing) && !CouncilClearingOccupied)
             {
                 var people=new List<Resident>(count);
                 foreach(var s in CouncilSeats) people.Add(s.person);

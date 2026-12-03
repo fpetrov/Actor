@@ -288,9 +288,10 @@ namespace Actor.Presentation
                     FloatingCaption(w/2,h-44,string.IsNullOrEmpty(status)?"Открываем ворота…":status,HudGold,w-24);
                     return;
                 }
+                if (PatrolCeremony) { DrawPatrolBriefing(w,h); return; }
                 if (CouncilActive) { DrawCouncilHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (CraftOpen) { DrawCraftGame(w,h); return; }
-                if (MarketOpen) { DrawMarketHud(w,h,pointer); return; }
+                if (MarketOpen) { DrawMarketHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
                 DrawWindRose(w,pointer);
                 DrawDuty(w,h,pointer);
                 DrawTravelPurse(pointer);
@@ -563,7 +564,11 @@ namespace Actor.Presentation
                     bool targeted=UseRadius(item)>0;
                     var focus=Owner(localResident).focus;
                     if (CanUseHeldItemNow)
-                        Offer("X",GearName(item),ItemVerb(item)+(targeted?" · "+TradespersonName(focus):""));
+                    {
+                        var label = focus == null && item == FordItem.Bandage ? "Перевязать себя" :
+                            ItemVerb(item) + (targeted && focus != null ? " · " + TradespersonName(focus) : "");
+                        Offer("X",GearName(item),label);
+                    }
                     if (CanCycleItemTarget) Offer("V","Focus","Сменить цель");
                 }
                 if (NearbyMarket() is MarketKeeper keeper) Offer("Enter","Trade",keeper.name);
@@ -578,7 +583,8 @@ namespace Actor.Presentation
                     Offer("X","BatFlight","Перелёт стаей");
                 }
                 if (WolfPreyNear()!=null) Offer("Space","Fang","Напасть вблизи");
-                if (HurtVillagerNear()!=null) Offer("R","Bandage","Перевязать раненого");
+                var wounded = HurtVillagerNear();
+                if (wounded!=null) Offer("R","Bandage",wounded == localResident ? "Перевязать себя" : "Перевязать раненого");
             }
             return count;
         }

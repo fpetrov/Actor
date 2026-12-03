@@ -287,7 +287,7 @@ namespace Actor.Presentation
 #endif
             if (net) NetForget();
             if (flatView) ReleaseExtensionDrawings();
-            if (flatView) { DisposeCrafts(); ReleaseHearthInks(); ReleaseCouncilWorld(); }
+            if (flatView) { ReleaseWatchGraphics(); DisposeCrafts(); ReleaseHearthInks(); ReleaseCouncilWorld(); }
             foreach (var mesh in solids.Values)
                 if (Application.isPlaying) Destroy(mesh); else DestroyImmediate(mesh);
             if (skyMaterial)
@@ -392,19 +392,20 @@ namespace Actor.Presentation
             {
                 UpdateFlatHudInput();
                 bool atCouncil = CouncilActive;
+                ConsiderPatrolNight(time);
                 StepCouncil(dt);
                 if (atCouncil && !CouncilActive) return; // Keep the last ballot input out of the first hunting frame.
                 if (CouncilActive)
                 {
                     UpdateView(dt, CouncilTyping ? null : keys);
                     PoseSuspendedVillage();
-                    DrawBelfry(time);
                     flatView.Pose(viewCos, viewSin, upright);
-                    if (councilPhase == CouncilPhase.Ringing)
+                    if (BellCutscene)
                     {
                         previousFeet = feet;
                         UpdateCamera(dt);
                     }
+                    DrawBelfry(time);
                     // The night sky, flame and camera keep moving while play and the village clock are suspended.
                     UpdateDaylight(0, time, false, false);
                     UpdateNightSky(dt, time, false);
@@ -455,6 +456,8 @@ namespace Actor.Presentation
             UpdateResidents(time, dt);
             if (flatView)
             {
+                StepPatrols(time,dt);
+                DrawNightWatch(time);
                 UpdateSatchel(time, dt, worldInput && !WatchFinished);
                 CheckWatchVictory();
                 MarkActiveTraveller(time);

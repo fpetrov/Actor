@@ -6,7 +6,7 @@ namespace Actor.Presentation
 {
     public sealed partial class FordVillage
     {
-        private enum CouncilPhase { None, Ringing, Discussion, Voting, Verdict }
+        private enum CouncilPhase { None, Ringing, Discussion, Voting, Verdict, PatrolRinging, PatrolBriefing }
 
         private sealed class CouncilSeat
         {
@@ -57,7 +57,8 @@ namespace Actor.Presentation
         private float CouncilRemaining => Mathf.Max(0, CouncilPhaseLength - councilTime);
         private float CouncilPhaseLength => councilPhase switch {
             CouncilPhase.Ringing => RingSeconds, CouncilPhase.Discussion => TalkSeconds,
-            CouncilPhase.Voting => VoteSeconds, CouncilPhase.Verdict => VerdictSeconds, _ => 0
+            CouncilPhase.Voting => VoteSeconds, CouncilPhase.Verdict => VerdictSeconds,
+            CouncilPhase.PatrolRinging => RingSeconds, CouncilPhase.PatrolBriefing => PatrolBriefingSeconds, _ => 0
         };
         private int CouncilDay => 1 + councilDawns;
         private bool CouncilBellOpen => WatchRunning && !CouncilActive && councilLastDay != watchDay &&
@@ -89,6 +90,7 @@ namespace Actor.Presentation
 
         private void ResetCouncil()
         {
+            ResetPatrolNight();
             councilPhase = CouncilPhase.None;
             councilLastDay = councilDawns = 0;
             councilTime = councilReadyAt = 0;
@@ -155,6 +157,12 @@ namespace Actor.Presentation
             councilTime += dt;
             switch (councilPhase)
             {
+                case CouncilPhase.PatrolRinging:
+                    if (councilTime >= RingSeconds) BeginPatrolBriefing();
+                    break;
+                case CouncilPhase.PatrolBriefing:
+                    if (councilTime >= PatrolBriefingSeconds) ReleasePatrolNight();
+                    break;
                 case CouncilPhase.Ringing:
                     if (councilTime < RingSeconds) return;
                     action = null;
@@ -423,7 +431,7 @@ namespace Actor.Presentation
             councilExiles.Add(exile);
             var pocket = Owner(exile);
             pocket.bag.Stow();
-            pocket.wounded = false; pocket.lost = true;
+            pocket.wounded = pocket.patrolBleeding = false; pocket.lost = true;
             exile.figure.enabled = exile.breath.enabled = false;
             if (pocket.hand) pocket.hand.enabled = false;
             if (exile == localResident && secondTraveller != null && !ResidentFallen(secondTraveller))

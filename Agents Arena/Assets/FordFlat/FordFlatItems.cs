@@ -15,7 +15,7 @@ namespace Actor.Presentation
             public float flightStarted, flightUntil, flightReady, dazzledUntil;
             public bool trailStarted, flightArrived;
             public int repels, coins = StartingCoins;
-            public bool wounded, lost, leftFoot, seeded;
+            public bool wounded, patrolBleeding, lost, leftFoot, seeded;
             public FordItem markKind, restraint;
             public SpriteRenderer hand, flightInk;
             public float beforeFlightAlpha;
@@ -258,7 +258,8 @@ namespace Actor.Presentation
         bool ResidentFallen(Resident p) => p!=null && pocketOwners.TryGetValue(p,out var a) && a.lost;
         bool IsWoundedResident(Resident p) => p!=null && pocketOwners.TryGetValue(p,out var a) && a.wounded;
         bool IsSnaredResident(Resident p) => p!=null && pocketOwners.TryGetValue(p,out var a) && a.snareEnd>Time.timeSinceLevelLoad;
-        bool ResidentCanAct(Resident p) => p!=null && !ResidentFallen(p) && !IsWoundedResident(p) &&
+        bool IsIncapacitated(Resident p) => IsWoundedResident(p) && !Owner(p).patrolBleeding;
+        bool ResidentCanAct(Resident p) => p!=null && !ResidentFallen(p) && !IsIncapacitated(p) &&
             !IsSnaredResident(p) && !IsBatFlying(p) && (!pocketOwners.TryGetValue(p,out var a) ||
                 a.dazzledUntil-Time.timeSinceLevelLoad<=SunSlowSeconds-SunStunSeconds);
         float ResidentMovementScale(Resident p)
@@ -266,7 +267,7 @@ namespace Actor.Presentation
             if (!ResidentCanAct(p)) return 0;
             if (!pocketOwners.TryGetValue(p,out var a)) return 1;
             float now=Time.timeSinceLevelLoad;
-            return (a.fedEnd>now ? 1.18f : 1) * (a.dazzledUntil>now ? .58f : 1);
+            return (a.fedEnd>now ? 1.18f : 1) * (a.dazzledUntil>now ? .58f : 1) * (a.patrolBleeding ? .64f : 1);
         }
         float SatchelMovementScale => localResident!=null && satchelReady ? ResidentMovementScale(localResident) : 1;
         int WolfRepels(Resident person) => person!=null && pocketOwners.TryGetValue(person,out var a) ? a.repels : 0;
@@ -306,6 +307,7 @@ namespace Actor.Presentation
         Resident HurtVillagerNear()
         {
             if (!satchelReady || !ResidentCanAct(localResident) || Bag.Total(FordItem.Bandage)==0) return null;
+            if (Owner(localResident).patrolBleeding) return localResident;
             Resident victim=null;
             float best=29*29;
             foreach (var other in residents)
@@ -320,8 +322,8 @@ namespace Actor.Presentation
         {
             var victim=HurtVillagerNear();
             if (victim==null || !Bag.Take(FordItem.Bandage,1)) return false;
-            Owner(victim).wounded=false;
-            ItemNotice("Перевязка завершена · "+TradespersonName(victim));
+            ClearWound(victim);
+            ItemNotice(victim == localResident ? "Кровотечение остановлено" : "Перевязка завершена · "+TradespersonName(victim));
             return true;
         }
         bool WoundedVillagerNear(Vector2 origin,out Vector2 location)
@@ -343,7 +345,7 @@ namespace Actor.Presentation
             foreach (var a in pocketOwners.Values)
             {
                 if (!a.wounded) continue;
-                a.wounded=false; a.lost=true;
+                a.wounded=a.patrolBleeding=false; a.lost=true;
             }
         }
 
@@ -353,6 +355,9 @@ namespace Actor.Presentation
             get
             {
                 if (!satchelReady) return null;
+                if (Owner(localResident).patrolBleeding) return Bag.Total(FordItem.Bandage)>0
+                    ? MobileTouchActive ? "Кровотечение · перевязка" : "R  Перевязать себя"
+                    : "Кровотечение · нужна повязка до рассвета";
                 if (IsWoundedResident(localResident)) return "Ранение · нужна повязка до рассвета";
                 if (CouncilSpectating) return "Наблюдение · F2 — следующий житель";
                 if (ResidentFallen(localResident)) return "Погиб на рассвете";
@@ -397,7 +402,7 @@ namespace Actor.Presentation
             var a=Owner(localResident);
             var kind=a.bag.Equipped;
             float radius=UseRadius(kind), now=Time.timeSinceLevelLoad;
-            if (radius>0 && !IsValidFocus(a.focus,radius,kind))
+            if (radius>0 && !IsValidFocus(a.focus,radius,kind) && !(kind==FordItem.Bandage && a.patrolBleeding))
                 return kind==FordItem.Bandage ? "Рядом нет раненого" : "Нужна цель в пределах видимости";
             switch (kind)
             {
@@ -454,7 +459,7 @@ namespace Actor.Presentation
                     ItemNotice("Солнечный прах ослепил цель"); break;
                 case FordItem.AshSeal:
                     var victim=Owner(a.focus);
-                    victim.lost=true; victim.wounded=false; victim.hurtAt=now; victim.bag.Stow();
+                    victim.lost=true; victim.wounded=victim.patrolBleeding=false; victim.hurtAt=now; victim.bag.Stow();
                     ItemNotice("Пепельная печать погасила жизнь"); CheckWatchVictory(); break;
                 case FordItem.MirrorCharm:
                     ItemNotice(IsMarkedMonster(a.focus)
@@ -462,9 +467,10 @@ namespace Actor.Presentation
                         : "Зеркало · человеческое отражение");
                     break;
                 case FordItem.Bandage:
-                    Owner(a.focus).wounded=false;
+                    var patient = IsValidFocus(a.focus, UseRadius(FordItem.Bandage), kind) ? a.focus : localResident;
+                    ClearWound(patient);
                     if (localResident.role.Find("Rescue") is Motion rescue) { action=rescue; actionStart=now; }
-                    ItemNotice("Кровь остановлена · "+TradespersonName(a.focus)); break;
+                    ItemNotice("Кровь остановлена · "+TradespersonName(patient)); break;
                 case FordItem.Crossbow:
                     Bag.Take(FordItem.Bolt,1);
                     a.shotReady=now+1.5f;
@@ -492,7 +498,7 @@ namespace Actor.Presentation
                 if (p!=localResident && !IsSecondTraveller(p) && !IsWatchHunter(p)) WalkVillageErrand(p,time,dt);
                 var a=Owner(p);
                 if (!CanHold(p)) a.bag.Stow();
-                if (a.wounded || a.lost)
+                if (IsIncapacitated(p) || a.lost)
                 {
                     var clip=p.role.Find("Wounded") ?? p.role.Find("IdleSouth");
                     if (clip!=null) SetDrawing(p.figure,clip.At(a.lost ? clip.length-.001f : time-a.hurtAt));

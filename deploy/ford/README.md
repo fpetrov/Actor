@@ -20,7 +20,7 @@ Configure `/etc/actor/ford-rooms.env` using the absolute path to the installed e
 
 Use the supplied nginx HTTPS location and override the forwarded client IP with `$remote_addr`. The worker's `/internal` admission and heartbeat routes are local to the broker. Open the configured UDP range and HTTPS to players. Confirm service status with `systemctl status ford-rooms`. The public discovery routes are `GET /ford-api/health` and `GET /ford-api/rooms`. Each server logs its room code, selected UDP port and DTLS activation with `FORD_AUTHORITY`. Each client logs its seat and room code with `FORD_ADMITTED`.
 
-The village jobs and market release uses room protocol 2. Upgrade the broker, worker and clients together. The broker rejects legacy clients before they obtain a room ticket.
+The night patrol release uses room protocol 3. Upgrade the broker, worker and clients together. The broker rejects legacy clients before they obtain a room ticket.
 
 ## Room lifetime
 

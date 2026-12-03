@@ -68,7 +68,7 @@ namespace Actor.Presentation
         private bool NetActorWolf(Resident p) => p!=null && (p==watchHunter ? hunterIsWolf :
             netPoses.TryGetValue(p,out var pose) && pose.wolf);
         private bool NetMorphing(Resident p) => p!=null && netPoses.TryGetValue(p,out var pose) && (pose.wolf ? pose.morph<1 : pose.morph>0);
-        private bool NetMotionSuppressed(Resident p) => !p.figure.enabled || ResidentFallen(p) || IsWoundedResident(p) || IsBatFlying(p) ||
+        private bool NetMotionSuppressed(Resident p) => !p.figure.enabled || ResidentFallen(p) || IsIncapacitated(p) || IsBatFlying(p) ||
             CouncilClearingOccupied || NetMorphing(p) || netPoses.TryGetValue(p,out var pose) &&
             pose.action!=null && Time.timeSinceLevelLoad-pose.actionAt<pose.action.length;
         private float NetActorSpeed(Resident p) => p==null || WatchFinished || CouncilActive || !ResidentCanAct(p) ||
@@ -365,6 +365,7 @@ namespace Actor.Presentation
                 NetUpdateAnimals(time,dt);
                 UpdateNightSky(dt,time,false);
             }
+            ConsiderPatrolNight(time);
             UpdateMarketDay();
             NetStepMovement(time,dt,false);
             if(!CouncilActive && !WatchFinished)
@@ -375,6 +376,7 @@ namespace Actor.Presentation
                     p.waitAtFire=warming?p.waitAtFire+dt:0;
                     if(!CanHold(p)) Owner(p).bag.Stow();
                 }
+                StepPatrols(time,dt);
                 UpdateItemEffects(time); CheckWatchVictory();
             }
             if(WatchFinished && net.RoundStarted) net.SetRoundStarted(false);
@@ -414,7 +416,7 @@ namespace Actor.Presentation
                 foreach(var resident in residents)
                 {
                     var a=Owner(resident);
-                    if(a.lost || a.wounded)
+                    if(a.lost || IsIncapacitated(resident))
                     {
                         var clip=resident.role.Find("Wounded")??resident.role.Find("IdleSouth");
                         SetDrawing(resident.figure,clip.At(a.lost?clip.length-.001f:time-a.hurtAt)); resident.breath.enabled=false;
@@ -436,6 +438,8 @@ namespace Actor.Presentation
                 RefreshFocus(false); DrawFocus(time); NetPoseItems(time);
             }
             else PoseSuspendedVillage();
+            StepPatrolPresentation(time,dt);
+            DrawNightWatch(time);
             DrawBelfry(time); UpdateCouncilWorld(time); TrackTravellerInk(); FindStones();
         }
     }

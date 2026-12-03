@@ -467,11 +467,12 @@ namespace Actor.Presentation
             var swing = bell.Find("Ring");
             float age = time - (bellUntil - 40);
             bool rings = bellUntil > 0 && age < swing.length * 3;
-            if (councilPhase == CouncilPhase.Ringing)
+            DrawPatrolRinger(CouncilElapsed);
+            if (BellCutscene)
             {
                 age = CouncilElapsed;
                 rings = true;
-                var work = councilCaller?.role.Find("Work");
+                var work = PatrolCeremony ? null : councilCaller?.role.Find("Work");
                 if (work != null)
                 {
                     SetDrawing(councilCaller.figure, work.At(age));

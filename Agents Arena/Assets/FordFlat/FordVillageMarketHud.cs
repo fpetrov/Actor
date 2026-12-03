@@ -6,7 +6,7 @@ namespace Actor.Presentation
 {
     public sealed partial class FordVillage
     {
-        private const int MarketRows = 4;
+        private const int MarketRows = 4, RecipeSlotWidth = 36, RecipeSlotPitch = 39;
         private static readonly Dictionary<string, Sprite> marketHudInks = new();
         private static readonly HashSet<string> marketHudNames = new() {
             "Resin", "Cloth", "Copper", "Glass", "SilverDust", "SunPowder", "AshSeal", "MirrorCharm", "Trade", "Salvage"
@@ -132,13 +132,21 @@ namespace Actor.Presentation
                 if (row.Contains(pointer)) HudPanel(row);
                 HudIcon(row.x + 5, row.y + 5, order.item);
                 string title = ItemName(order.item) + (order.pieces > 1 ? $" ×{order.pieces}" : "");
-                HudText(row.x + 32, row.y + (order.ingredients.Length > 0 ? 1 : 6), FitInk(title, row.width - 99), HudPaper);
+                float ingredientsAt = row.xMax - 48 - 3 * RecipeSlotPitch;
+                float titleSpace = order.ingredients.Length > 0 ? ingredientsAt - row.x - 37 : row.width - 82;
+                HudText(row.x + 32, row.y + 6, FitInk(title, titleSpace), HudPaper);
+                if (row.Contains(pointer) && HudMeasure(title) > titleSpace)
+                    Hover(title, openMarket.name);
                 for (int k = 0; k < order.ingredients.Length; k++)
                 {
                     var input = order.ingredients[k];
-                    float left = row.x + 32 + k * 45;
-                    HudIcon(left, row.y + 12, input.item);
-                    HudText(left + 17, row.y + 14, input.count.ToString(), Bag.Total(input.item) >= input.count ? HudMuted : HudRim);
+                    var socket = new Rect(ingredientsAt + k * RecipeSlotPitch, row.y + 3, RecipeSlotWidth, 24);
+                    HudPanel(socket);
+                    int onHand = Bag.Total(input.item);
+                    HudIcon(socket.x + 2, socket.y + 2, input.item);
+                    string need = input.count.ToString();
+                    HudText(socket.xMax - 4 - HudMeasure(need), socket.y + 4, need, onHand >= input.count ? HudPaper : HudMuted);
+                    if (socket.Contains(pointer)) Hover(ItemName(input.item), $"В сумке {onHand} · нужно {input.count}");
                 }
                 string cost = order.price.ToString();
                 HudText(row.xMax - 28 - HudMeasure(cost), row.y + 7, cost, coins >= order.price ? HudGold : HudMuted);

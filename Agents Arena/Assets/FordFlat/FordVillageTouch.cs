@@ -80,7 +80,7 @@ namespace Actor.Presentation
                         FordItem.Crossbow=>"Выстрел",FordItem.WispSalt=>"Метка",FordItem.Bandage=>"Лечить",
                         FordItem.Bread=>"Съесть",FordItem.Snare=>"Силок",FordItem.Oil=>"Масло",FordItem.Flour=>"Мука",FordItem.SunPowder=>"Ослепить",FordItem.AshSeal=>"Печать",FordItem.MirrorCharm=>"Проверить",_=>"Предмет" }, Key.V=>"Цель",
                     Key.M=>"Работа", Key.Enter=>"Лавка", Key.F5=>"Осмотр", Key.C=>"Созвать", Key.F=>nearestTorch.lit?"Гасить":"Зажечь",
-                    Key.T=>"Облик", Key.Space=>a.art=="Rune"?"Руна":"Удар", Key.R=>"Спасти", _=>a.title
+                    Key.T=>"Облик", Key.Space=>a.art=="Rune"?"Руна":"Удар", Key.R=>Owner(localResident).patrolBleeding ? "Повязка" : "Спасти", _=>a.title
                 };
                 mobileTouch.Add(WorldActionCell(w,h,i),key,a.art,name);
             }

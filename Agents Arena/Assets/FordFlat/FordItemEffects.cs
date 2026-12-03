@@ -311,7 +311,7 @@ namespace Actor.Presentation
                 if (me.wounded)
                 {
                     float toDay=Mathf.Repeat(.25f-timeOfDay,1)*dayLengthSeconds;
-                    Status("До рассвета",now+toDay,dayLengthSeconds,FordItem.Bandage);
+                    Status(me.patrolBleeding ? "Кровотечение" : "До рассвета",now+toDay,dayLengthSeconds,FordItem.Bandage);
                 }
             }
             count=n; label=caption; remaining=left; duration=span; icon=art;

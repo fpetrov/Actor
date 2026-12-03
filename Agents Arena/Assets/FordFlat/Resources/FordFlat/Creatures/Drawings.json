@@ -7,6 +7,7 @@
       "columns": 12,
       "pivotX": 26,
       "pivotY": 51,
+      "frameCount": 72,
       "clips": [
         {
           "name": "IdleSouth",
@@ -56,8 +57,7 @@
           "count": 10,
           "seconds": 0.065
         }
-      ],
-      "frameCount": 72
+      ]
     },
     {
       "name": "Engineer",
@@ -66,6 +66,7 @@
       "columns": 12,
       "pivotX": 26,
       "pivotY": 45,
+      "frameCount": 72,
       "clips": [
         {
           "name": "IdleSouth",
@@ -115,8 +116,7 @@
           "count": 10,
           "seconds": 0.065
         }
-      ],
-      "frameCount": 72
+      ]
     },
     {
       "name": "Werewolf",
@@ -125,6 +125,7 @@
       "columns": 12,
       "pivotX": 32,
       "pivotY": 54,
+      "frameCount": 196,
       "clips": [
         {
           "name": "IdleSouth",
@@ -222,8 +223,7 @@
           "count": 13,
           "seconds": 0.044
         }
-      ],
-      "frameCount": 196
+      ]
     },
     {
       "name": "Vampire",
@@ -232,6 +232,7 @@
       "columns": 12,
       "pivotX": 32,
       "pivotY": 54,
+      "frameCount": 196,
       "clips": [
         {
           "name": "IdleSouth",
@@ -329,8 +330,138 @@
           "count": 13,
           "seconds": 0.044
         }
-      ],
-      "frameCount": 196
+      ]
+    },
+    {
+      "name": "WatchGuard",
+      "width": 52,
+      "height": 60,
+      "columns": 12,
+      "pivotX": 26,
+      "pivotY": 51,
+      "frameCount": 176,
+      "clips": [
+        {
+          "name": "IdleSouth",
+          "start": 0,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkSouth",
+          "start": 8,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "AimSouth",
+          "start": 18,
+          "count": 8,
+          "seconds": 0.1
+        },
+        {
+          "name": "FireSouth",
+          "start": 26,
+          "count": 6,
+          "seconds": 0.075
+        },
+        {
+          "name": "ReloadSouth",
+          "start": 32,
+          "count": 12,
+          "seconds": 0.1
+        },
+        {
+          "name": "IdleEast",
+          "start": 44,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkEast",
+          "start": 52,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "AimEast",
+          "start": 62,
+          "count": 8,
+          "seconds": 0.1
+        },
+        {
+          "name": "FireEast",
+          "start": 70,
+          "count": 6,
+          "seconds": 0.075
+        },
+        {
+          "name": "ReloadEast",
+          "start": 76,
+          "count": 12,
+          "seconds": 0.1
+        },
+        {
+          "name": "IdleNorth",
+          "start": 88,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkNorth",
+          "start": 96,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "AimNorth",
+          "start": 106,
+          "count": 8,
+          "seconds": 0.1
+        },
+        {
+          "name": "FireNorth",
+          "start": 114,
+          "count": 6,
+          "seconds": 0.075
+        },
+        {
+          "name": "ReloadNorth",
+          "start": 120,
+          "count": 12,
+          "seconds": 0.1
+        },
+        {
+          "name": "IdleWest",
+          "start": 132,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkWest",
+          "start": 140,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "AimWest",
+          "start": 150,
+          "count": 8,
+          "seconds": 0.1
+        },
+        {
+          "name": "FireWest",
+          "start": 158,
+          "count": 6,
+          "seconds": 0.075
+        },
+        {
+          "name": "ReloadWest",
+          "start": 164,
+          "count": 12,
+          "seconds": 0.1
+        }
+      ]
     },
     {
       "name": "BatFlight",
@@ -339,6 +470,7 @@
       "columns": 12,
       "pivotX": 42,
       "pivotY": 37,
+      "frameCount": 12,
       "clips": [
         {
           "name": "Flight",
@@ -346,8 +478,7 @@
           "count": 12,
           "seconds": 0.052
         }
-      ],
-      "frameCount": 12
+      ]
     },
     {
       "name": "BatSwoop",
@@ -356,6 +487,7 @@
       "columns": 8,
       "pivotX": 29,
       "pivotY": 24,
+      "frameCount": 8,
       "clips": [
         {
           "name": "Flight",
@@ -363,8 +495,7 @@
           "count": 8,
           "seconds": 0.045
         }
-      ],
-      "frameCount": 8
+      ]
     },
     {
       "name": "ClosedNotice",
@@ -373,6 +504,7 @@
       "columns": 1,
       "pivotX": 21,
       "pivotY": 26,
+      "frameCount": 1,
       "clips": [
         {
           "name": "Still",
@@ -380,8 +512,7 @@
           "count": 1,
           "seconds": 1
         }
-      ],
-      "frameCount": 1
+      ]
     },
     {
       "name": "WitchStall",
