@@ -124,7 +124,7 @@ namespace Actor.Presentation
                 person.nextBreath = time + Between(2.8f, 6.2f);
                 if (weather.NextDouble() < .76 + .16 * weatherWeights.z)
                 {
-                    bool wolf = person.role.name == "Wolf";
+                    bool wolf = IsMonsterDrawing(person.role);
                     bool side = face == "East" || face == "West";
                     float sign = face == "West" ? -1 : 1;
                     // The puff's first ink is seven pixels left of its canvas pivot.

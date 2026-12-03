@@ -38,7 +38,7 @@ namespace Actor.Presentation
             public readonly string key, art, title;
             public HearthAction(string key,string art,string title) { this.key=key; this.art=art; this.title=title; }
         }
-        private readonly HearthAction[] hearthActions = new HearthAction[12];
+        private readonly HearthAction[] hearthActions = new HearthAction[16];
         [Serializable] private sealed class Fitting { public string name; public int x,y,w,h; }
         [Serializable] private sealed class FittingSheet { public Fitting[] cuts; }
         private static readonly Dictionary<string,Fitting> fittings = new();
@@ -48,7 +48,7 @@ namespace Actor.Presentation
         private Vector2 hudPress;
         private float pocketFocus = -1, pocketHighlight, runeImprint;
         private Resident hudTraveller;
-        private bool HudConsumesInput => OnlineMenuOpen || hudHelp || hudClosedOn == Time.frameCount;
+        private bool HudConsumesInput => OnlineMenuOpen || MarketOpen || hudHelp || hudClosedOn == Time.frameCount;
 
         // The letterforms and world props both use their original integer grid. Very small
         // editor previews may use a reduced canvas; standalone's minimum window fits at 1x.
@@ -114,11 +114,12 @@ namespace Actor.Presentation
             var key = Keyboard.current;
             var mouse = Mouse.current;
             float scale = HudScale, w = HudSurface.width / scale, h = HudSurface.height / scale;
-            if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { ForgetHudPress(); return; }
-            if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { hudHelp=false; ForgetHudPress(); return; }
-            if (CraftOpen) { hudHelp = false; ForgetHudPress(); return; }
+            if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { CloseMarket(); ForgetHudPress(); return; }
+            if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { CloseMarket(); hudHelp=false; ForgetHudPress(); return; }
+            if (CraftOpen) { CloseMarket(); hudHelp = false; ForgetHudPress(); return; }
             var pointer = mouse == null ? new Vector2(-1000, -1000) : HudPoint(mouse.position.ReadValue(),scale);
             bool press = mouse?.leftButton.wasPressedThisFrame == true;
+            if (UpdateMarketInput(w,h,pointer,key,press)) { ForgetHudPress(); return; }
             bool helpClick = press && (hudHelp ? !HelpWindow(w,h).Contains(pointer) || HelpCloseRect(HelpWindow(w,h)).Contains(pointer) : HelpTab(w).Contains(pointer));
             if (key?.f1Key.wasPressedThisFrame == true || (hudHelp && key?.escapeKey.wasPressedThisFrame == true) || helpClick)
             {
@@ -244,12 +245,13 @@ namespace Actor.Presentation
         private static void DrawFitting(string key,float x,float y,int scale=1)
         {
             LoadFittings();
-            if (string.IsNullOrEmpty(key) || !fittings.TryGetValue(key,out var cut)) return;
+            if (string.IsNullOrEmpty(key)) return;
+            if (!fittings.TryGetValue(key,out var cut)) { DrawMarketHearthArt(key,x,y,scale); return; }
             float w=fittingsInk.width,h=fittingsInk.height;
             var ink=new Rect(cut.x/w,1-(cut.y+cut.h)/h,cut.w/w,cut.h/h);
             GUI.DrawTextureWithTexCoords(new Rect(Mathf.Round(x),Mathf.Round(y),cut.w*scale,cut.h*scale),fittingsInk,ink);
         }
-        private static string GearName(FordItem id) => GearFittings[(int)id];
+        private static string GearName(FordItem id) => (uint)id < GearFittings.Length ? GearFittings[(int)id] : id.ToString();
         private static void HudIcon(float x,float y,FordItem id,int zoom=1) => DrawFitting(GearName(id),x,y,zoom);
         private static string FitInk(string value,float width)
         {
@@ -267,6 +269,7 @@ namespace Actor.Presentation
 #if UNITY_ANDROID || UNITY_EDITOR
             DrawMobileWorld();
 #endif
+            DrawSunFlash();
             float scale = HudScale, w = HudSurface.width/scale, h = HudSurface.height/scale;
             var matrix = GUI.matrix; var tint = GUI.color;
             var safe=HudSurface;
@@ -287,10 +290,14 @@ namespace Actor.Presentation
                 }
                 if (CouncilActive) { DrawCouncilHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (CraftOpen) { DrawCraftGame(w,h); return; }
+                if (MarketOpen) { DrawMarketHud(w,h,pointer); return; }
                 DrawWindRose(w,pointer);
                 DrawDuty(w,h,pointer);
+                DrawTravelPurse(pointer);
+                DrawVillageJobHud(w,h,pointer);
                 if (FordNetSession.Active) { DrawLobbyTab(); }
                 DrawBelt(w,h,pointer);
+                DrawMonsterHud(w,h);
                 if (!WatchFinished) DrawVillageActions(w,h,pointer);
                 if (hudHelp) DrawHearthGuide(w,h); else DrawHoverNote(w,h,pointer);
             }
@@ -300,6 +307,7 @@ namespace Actor.Presentation
                 if (mobileTouch!=null) DrawMobileControls();
 #endif
                 GUI.matrix=matrix; GUI.color=tint;
+                DrawBatLens();
             }
         }
 
@@ -339,6 +347,9 @@ namespace Actor.Presentation
                 else { Diamond(x,y,color); Bar(x-1,y,2,1,HudInk); }
             }
             if (!CraftOpen && !wolfForm) Marker(CraftWaypoint,HudGold,top+span-4,false);
+            if (VillageJobWaypoint(out var jobPoint)) Marker(jobPoint,HudJade,top+span-1,false);
+            if (VampireForm && ClosestRoost(feet) is int roost && roost>=0)
+                Marker(roosts[roost],HudJade,top+span-4,false);
             if (CouncilBellOpen) Marker(CouncilBellDoor,HudGold,top+span+3,true);
             bool signal=CraftBellSignal(out Vector2 signalPoint,out string signalLabel);
             if (signal) Marker(signalPoint,HudJade,top+span+3,true);
@@ -348,7 +359,7 @@ namespace Actor.Presentation
         {
             DrawFitting(FaceFittings[wolfForm?6:profession],8,6);
             if (new Rect(8,6,49,42).Contains(pointer))
-                Hover(wolfForm?"Волчий облик":CraftRole,wolfForm?"До рассвета":CraftTitle+" · "+CraftDestination);
+                Hover(wolfForm?MonsterTitle:CraftRole,wolfForm?"До рассвета":CraftTitle+" · "+CraftDestination);
             float cx=w-70, cy=26;
             DrawFitting("Dial",cx-18,cy-20);
             float turn=timeOfDay*2*Mathf.PI;
@@ -372,7 +383,7 @@ namespace Actor.Presentation
                 DrawCouncilBellDial(w,pointer);
                 float x=w-81,y=78;
                 DrawFitting(carriesWolfMark?"Rune":"Book",x,y);
-                string progress=carriesWolfMark ? $"{runeCount}/3" : $"{watchJobs}/2";
+                string progress=carriesWolfMark ? $"{runeCount}/3" : $"{WatchOrdersShown}/2";
                 Tag(x+23,y+3,progress,HudGold);
                 if (new Rect(x,y,70,27).Contains(pointer)) Hover(WatchCaption,WatchObjective);
             }
@@ -484,7 +495,7 @@ namespace Actor.Presentation
             if (!stone.Contains(pointer)) return;
             string hint=runeCount==3 ? (MoonIsUp?"T   Принять облик":"Печать наполнена до темноты") :
                 !wolfForm && closestCharged>=0 ? Bearing(wildMap.sites[closestCharged].Point-feet)+" · "+wildMap.sites[closestCharged].zone : null;
-            Hover(wolfForm?"Волчий облик":$"Рунная печать   {runeCount}/3",hint);
+            Hover(wolfForm?MonsterTitle:$"{MonsterTitle} · руны {runeCount}/3",hint);
         }
         private void DrawConditions(float w,Rect belt,Vector2 pointer)
         {
@@ -538,7 +549,7 @@ namespace Actor.Presentation
             int count=0;
             void Offer(string key,string art,string title)
             {
-                if (count<hearthActions.Length) hearthActions[count++]=new HearthAction(key,art,title);
+                if (count<hearthActions.Length-2) hearthActions[count++]=new HearthAction(key,art,title);
             }
             var item=ItemAt(ActiveSlot);
             if (ResidentCanAct(localResident))
@@ -546,6 +557,7 @@ namespace Actor.Presentation
                 var loose=NearestLooseItem();
                 if (CanPocketNearest(loose)) Offer("Z",GearName(loose.kind),"Поднять · "+ItemName(loose.kind));
                 if (CraftNear && !CraftOnCooldown && !wolfForm) Offer("G",FaceFittings[profession],CraftTitle);
+                if (VillageJobNear) Offer("M","Book",VillageJobPrompt);
                 if (item!=FordItem.None && !wolfForm)
                 {
                     bool targeted=UseRadius(item)>0;
@@ -554,10 +566,17 @@ namespace Actor.Presentation
                         Offer("X",GearName(item),ItemVerb(item)+(targeted?" · "+TradespersonName(focus):""));
                     if (CanCycleItemTarget) Offer("V","Focus","Сменить цель");
                 }
+                if (NearbyMarket() is MarketKeeper keeper) Offer("Enter","Trade",keeper.name);
+                if (NearbySalvage() >= 0) Offer("F5","Salvage","Перебрать утиль");
                 if (CouncilCanRing) Offer("C","CouncilBell","Созвать сход у костра");
                 if (nearestTorch!=null) Offer("F","Flame",nearestTorch.lit?"Потушить факел":"Зажечь факел");
                 if (carriesWolfMark && !wolfForm && nearbyStone>=0 && runeCount<3) Offer("Space","Rune","Снять руну");
-                if (carriesWolfMark && !wolfForm && runeCount==3 && MoonIsUp) Offer("T","Face6","Принять волчий облик");
+                if (carriesWolfMark && !wolfForm && runeCount==3 && MoonIsUp) Offer("T","Face6",vampireNight?"Принять облик вампира":"Принять облик оборотня");
+                if (VampireForm && RoostAt(feet) is int from && from>=0 && Owner(localResident).flightReady<=Time.timeSinceLevelLoad)
+                {
+                    Offer("V","Focus","Выбрать место посадки");
+                    Offer("X","BatFlight","Перелёт стаей");
+                }
                 if (WolfPreyNear()!=null) Offer("Space","Fang","Напасть вблизи");
                 if (HurtVillagerNear()!=null) Offer("R","Bandage","Перевязать раненого");
             }
@@ -579,6 +598,7 @@ namespace Actor.Presentation
                         new Rect((face.x+27)/fw,1-(face.y+37)/fh,21/fw,21/fh));
                 }
                 else if (act.art=="CouncilBell") DrawCouncilStamp(1,x+7,y+2);
+                else if (act.art=="BatFlight") DrawBatStamp(x+18,y+13,HudPaper);
                 else DrawFitting(act.art,x+7,y+2);
                 KeyCap(x+28,y+14,act.key);
                 if (new Rect(x,y,36,29).Contains(pointer)) Hover(act.title,act.key=="Space"?"Пробел":act.key);
@@ -605,7 +625,7 @@ namespace Actor.Presentation
             Bar(spine-3,p.y+5,6,p.height-12,new Color32(171,139,109,255));
             Bar(spine-1,p.y+4,2,p.height-10,new Color32(118,89,71,255));
             DrawFitting(FaceFittings[wolfForm?6:profession],p.x+16,p.y+13);
-            HudText(p.x+72,p.y+20,wolfForm?"Волчий облик":CraftRole,FolioInk);
+            HudText(p.x+72,p.y+20,wolfForm?MonsterTitle:CraftRole,FolioInk);
             HudText(p.x+72,p.y+36,"Книга дозора",FolioRust);
             Bar(p.x+17,p.y+63,p.width/2-34,1,FolioRule);
             HudText(p.x+17,p.y+75,CraftTitle,FolioInk);
@@ -699,7 +719,7 @@ namespace Actor.Presentation
                 Row("H  ·  U  ·  O","Карман · Поднять · Применить");
                 Row("Y  ·  ,","Выбрать цель · Бросить вещь");
                 Row("F3","Вместе вести ночной дозор");
-                Row("Shift + F3","Один из двоих станет волком");
+                Row("Shift + F3","Один из двоих станет монстром");
             }
         }
         private static readonly Color32 FolioRule = new(158,119,86,255);

@@ -27,7 +27,7 @@ namespace Actor.Presentation
         {
             Vigil.OnWatch => "Ночной дозор · день " + watchDay,
             Vigil.VillageWins => "Деревня устояла",
-            Vigil.WolfWins => "Волчья ночь",
+            Vigil.WolfWins => vampireNight ? "Ночь вампира" : "Волчья ночь",
             _ => ""
         };
         private string NextWatchHint => NetGuest && net.LocalPeer!=net.OwnerPeer ? "Ждём хозяина комнаты" :
@@ -43,8 +43,10 @@ namespace Actor.Presentation
                     if (MobileTouchActive) return "Наблюдение · Смените путника, чтобы осмотреть деревню.";
                     return NetGuest ? "Наблюдение · F2 — другой житель" : "Наблюдение · F2 — другой житель · F3 — новый дозор";
                 }
-                return rivalTraveller==localResident ? "Сними 3 руны. Раненый должен не дожить до утра." :
-                    "Заказы "+watchJobs+"/2 · Спаси раненых. Волка можно изгнать или дважды остановить.";
+                if (rivalTraveller == localResident) return "Сними 3 руны. Раненый должен не дожить до утра.";
+                return FieldOrderRequired
+                    ? "Заказы " + WatchOrdersShown + "/2 · Нужно одно полевое поручение. Спаси раненых."
+                    : "Заказы " + watchJobs + "/2 · Спаси раненых. Монстра можно изгнать или дважды остановить.";
             }
         }
 
@@ -88,9 +90,13 @@ namespace Actor.Presentation
             vigil = Vigil.OnWatch;
             watchJobs = 0;
             watchDay = 1;
+            vampireNight=weather.Next(2)==0;
+            batDestination=-1;
+            ResetVillageJobs();
             ResetCouncil();
             // A new watch starts in daylight, even if called after exploring the valley at night.
             timeOfDay = .30f;
+            ResetMarketRound();
             wolfForm = carriesWolfMark = otherPose.marked = otherPose.wolf = false;
             runeCount = otherPose.runes = 0;
             morph = otherPose.morph = 0;
@@ -116,6 +122,16 @@ namespace Actor.Presentation
             TellRunes("Дозор начался · два заказа и вся деревня живой к рассвету", Time.timeSinceLevelLoad);
         }
 
+        private bool FieldOrderRequired => (NetAuthority || NetGuest) && !villageFieldOrderDone;
+        private int WatchOrdersShown => FieldOrderRequired ? Mathf.Min(watchJobs, 1) : watchJobs;
+        private bool WatchOrderReady(bool networked) => watchJobs == 2 && (!networked || villageFieldOrderDone);
+
+        private void RecordWatchFieldOrder()
+        {
+            if (WatchRunning && localResident != rivalTraveller) villageFieldOrderDone = true;
+            RecordWatchCraft();
+        }
+
         private void RecordWatchCraft()
         {
             if (WatchRunning && localResident != rivalTraveller) watchJobs = Mathf.Min(2, watchJobs + 1);
@@ -133,19 +149,22 @@ namespace Actor.Presentation
         private void CheckWatchVictory()
         {
             var enemy = rivalTraveller ?? watchHunter;
-            if (WatchRunning && enemy != null && WolfRepels(enemy) >= 2)
-                EndWatch(Vigil.VillageWins, "Дозор дважды остановил оборотня");
+            if (WatchRunning && enemy != null && ResidentFallen(enemy))
+                EndWatch(Vigil.VillageWins, "Дозор остановил монстра");
+            else if (WatchRunning && enemy != null && WolfRepels(enemy) >= 2)
+                EndWatch(Vigil.VillageWins, "Дозор дважды остановил монстра");
         }
 
         private void ResolveWatchDawn()
         {
             SatchelDawn();
+            VillageJobsAtDawn();
             CouncilDawn();
             if (!WatchRunning) return;
             var enemy = rivalTraveller ?? watchHunter;
             if (residents.Exists(r => r != enemy && ResidentFallen(r) && !councilExiles.Contains(r)))
                 EndWatch(Vigil.WolfWins, "К рассвету в деревне остались неперевязанные раны");
-            else if (watchJobs == 2)
+            else if (WatchOrderReady(NetAuthority))
                 EndWatch(Vigil.VillageWins, "Заказы готовы, все жители пережили ночь");
             else
             {
@@ -182,8 +201,9 @@ namespace Actor.Presentation
             if ((hunterIsWolf || NetAuthority) && time-hunterTransform < transformClip.length)
             {
                 float age=Mathf.Max(0,time-hunterTransform);
-                SetDrawing(hunter.figure,transformClip.At(hunterIsWolf ? age : Mathf.Max(0,transformClip.length-age-.001f)));
-                PoseFigure(hunter.figure,hunter.at);
+                hunter.facing=facing;
+                float shape=Mathf.Clamp01(age/transformClip.length);
+                DrawMonsterMorph(hunter,hunterCivilian,hunterIsWolf ? shape : 1-shape,time);
                 return;
             }
 
@@ -203,6 +223,7 @@ namespace Actor.Presentation
                 }
                 if (quarry != null)
                 {
+                    if (HuntFromRoost(hunter,quarry,time)) return;
                     destination = quarry.at;
                     traveling = best > 18*18;
                     if (best <= 22*22 && time >= hunterStrike && OpenSegment(hunter.at, destination) && WoundResident(quarry))
@@ -241,7 +262,7 @@ namespace Actor.Presentation
                 }
             }
             if (traveling) MoveHunter(destination, time, dt);
-            var body = hunterIsWolf ? library["Wolf"] : hunterCivilian;
+            var body = hunterIsWolf ? library[MonsterDrawingName] : hunterCivilian;
             hunter.role = body;
             hunter.winter = library[body.name + "Winter"];
             facing = hunter.facing = FacingFire(ToScreen(hunterDirection));

@@ -59,7 +59,8 @@ namespace Actor.Presentation
         private readonly byte[] incoming = new byte[32768];
         private const string RosterTag="ford/r", CommandTag="ford/c", StateTag="ford/s", InputTag="ford/i", MotionTag="ford/m";
 
-        [Serializable] private class Request { public int protocol=1,capacity; public string name,playerName,resumeToken,ticket; }
+        private const int RoomProtocol=2;
+        [Serializable] private class Request { public int protocol=RoomProtocol,capacity; public string name,playerName,resumeToken,ticket; }
         [Serializable] private class Admission { public string code,host,ticket,resumeToken,serverName; public int peer,port,protocol; public bool ready,secure; }
         [Serializable] private class Listings { public FordLobbyInfo[] rooms; }
         [Serializable] private class Problem { public string error; }
@@ -143,7 +144,7 @@ namespace Actor.Presentation
             transport.ConnectTimeoutMS=400;
             transport.MaxSendQueueSize=256*1024;
             manager=host.AddComponent<NetworkManager>();
-            manager.NetworkConfig=new NetworkConfig { NetworkTransport=transport, TickRate=30, ProtocolVersion=1,
+            manager.NetworkConfig=new NetworkConfig { NetworkTransport=transport, TickRate=30, ProtocolVersion=RoomProtocol,
                 EnableSceneManagement=false, ConnectionApproval=true, ForceSamePrefabs=false, ClientConnectionBufferTimeout=12 };
             manager.OnClientConnectedCallback+=Connected;
             manager.OnClientDisconnectCallback+=Disconnected;
@@ -396,7 +397,7 @@ namespace Actor.Presentation
         }
         private IEnumerator Connect(int serial,Admission grant)
         {
-            if(grant.protocol!=1) { Status="Обновите версию игры"; yield break; }
+            if(grant.protocol!=RoomProtocol) { Status="Обновите версию игры"; yield break; }
             if(!grant.ready)
             {
                 float wait=Time.realtimeSinceStartup+28;

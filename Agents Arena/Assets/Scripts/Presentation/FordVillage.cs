@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -134,9 +135,10 @@ namespace Actor.Presentation
             bendProperties = new MaterialPropertyBlock();
             flatView = GetComponent<FordFlatVillage>();
             netHeadlessWorld = flatView && Array.IndexOf(Environment.GetCommandLineArgs(),"--ford-server") >= 0;
+            if (flatView) LoadExtensionDrawings();
             // The room uses the same passage, fixtures and actor logic. Directional atlases and
             // static scene dressing are client assets and would otherwise be resident once per lobby.
-            if (flatView) { if (!netHeadlessWorld) flatView.Prepare(drawings, map.pixelsPerUnit); }
+            if (flatView) { if (!netHeadlessWorld) flatView.Prepare(library.Values.Distinct().ToArray(), map.pixelsPerUnit); }
             else PrepareGeometry();
             PrepareCover();
             PrepareLighting();
@@ -211,7 +213,10 @@ namespace Actor.Presentation
             if (flatView)
             {
                 PrepareSatchel();
+                PrepareVillageMarket();
                 PrepareCrafts();
+                PrepareVillageJobs();
+                PrepareMonsterRoosts();
                 PrepareCouncilWorld();
                 ResumeWatch();
             }
@@ -224,6 +229,7 @@ namespace Actor.Presentation
 #endif
             UpdateDaylight(0, 0, false, false);
             UpdateNightSky(0, 0, false);
+            UpdateMarketWorld(0, 0);
             TrackTravellerInk();
         }
 
@@ -280,6 +286,7 @@ namespace Actor.Presentation
             DisposeMobileResolution();
 #endif
             if (net) NetForget();
+            if (flatView) ReleaseExtensionDrawings();
             if (flatView) { DisposeCrafts(); ReleaseHearthInks(); ReleaseCouncilWorld(); }
             foreach (var mesh in solids.Values)
                 if (Application.isPlaying) Destroy(mesh); else DestroyImmediate(mesh);
@@ -404,6 +411,7 @@ namespace Actor.Presentation
                     AnimateScenery(time);
                     UpdateWildLights(time);
                     UpdateCouncilWorld(time);
+                    UpdateMarketWorld(time, dt);
                     TrackTravellerInk();
                     return;
                 }
@@ -412,6 +420,13 @@ namespace Actor.Presentation
             }
             bool worldInput = !flatView || !CraftConsumesInput && !CraftOpen && !HudConsumesInput && !WatchFinished;
             UpdateView(dt, worldInput ? keys : null);
+            if (flatView)
+            {
+                AdvanceBatFlights(time);
+                var actions=worldInput && ResidentCanAct(localResident) ? keys : null;
+                HandleVillageJobInput(actions);
+                HandleMonsterInput(actions);
+            }
             float oldClock = timeOfDay;
             UpdateDaylight(dt, time, worldInput && !WatchRunning && keys?.nKey.wasPressedThisFrame == true,
                 worldInput && (!flatView || ResidentCanAct(localResident)) && keys?.fKey.wasPressedThisFrame == true);
@@ -443,8 +458,11 @@ namespace Actor.Presentation
                 UpdateSatchel(time, dt, worldInput && !WatchFinished);
                 CheckWatchVictory();
                 MarkActiveTraveller(time);
+                foreach (var person in residents) DrawBatTravel(person,time);
                 UpdateCouncilWorld(time);
             }
+            UpdateMarketDay();
+            UpdateMarketWorld(time, dt);
             TrackTravellerInk();
         }
 
@@ -507,7 +525,7 @@ namespace Actor.Presentation
         {
             int x = Mathf.RoundToInt(pixel.x), y = map.height - 1 - Mathf.RoundToInt(pixel.y);
             if (x < 4 || y < 4 || x >= map.width - 4 || y >= map.height - 4) return false;
-            return !(flatView && (CraftBridgeGap(pixel) || CouncilWorldBlocks(pixel))) && !AltarBlocks(pixel) && paths.GetPixel(x - 3, y).r > .5f && paths.GetPixel(x + 3, y).r > .5f &&
+            return !(flatView && (CraftBridgeGap(pixel) || CouncilWorldBlocks(pixel) || MarketBlocks(pixel))) && !AltarBlocks(pixel) && paths.GetPixel(x - 3, y).r > .5f && paths.GetPixel(x + 3, y).r > .5f &&
                    paths.GetPixel(x, y - 3).r > .5f && paths.GetPixel(x, y + 3).r > .5f;
         }
 

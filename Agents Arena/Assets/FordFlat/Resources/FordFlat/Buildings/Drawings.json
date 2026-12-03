@@ -207,6 +207,30 @@
       "clip": "Turn",
       "emission": "Watermill-Emission",
       "lightFoot": "Watermill-LightFoot"
+    },
+    {
+      "name": "WitchStall",
+      "texture": "WitchStall",
+      "width": 110,
+      "height": 147,
+      "pivotX": 55,
+      "pivotY": 102,
+      "phases": 1,
+      "secondsPerPhase": 0.15,
+      "sourceWidth": 110,
+      "sourceHeight": 147,
+      "frontX": 0,
+      "frontY": 0,
+      "modelLeft": 49,
+      "modelTop": 26,
+      "footprint": [
+        -36,
+        -26,
+        36,
+        0
+      ],
+      "clip": "Still",
+      "lightFoot": "WitchStall-LightFoot"
     }
   ]
 }

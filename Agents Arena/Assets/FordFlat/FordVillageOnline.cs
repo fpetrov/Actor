@@ -68,7 +68,7 @@ namespace Actor.Presentation
         private bool NetActorWolf(Resident p) => p!=null && (p==watchHunter ? hunterIsWolf :
             netPoses.TryGetValue(p,out var pose) && pose.wolf);
         private bool NetMorphing(Resident p) => p!=null && netPoses.TryGetValue(p,out var pose) && (pose.wolf ? pose.morph<1 : pose.morph>0);
-        private bool NetMotionSuppressed(Resident p) => !p.figure.enabled || ResidentFallen(p) || IsWoundedResident(p) ||
+        private bool NetMotionSuppressed(Resident p) => !p.figure.enabled || ResidentFallen(p) || IsWoundedResident(p) || IsBatFlying(p) ||
             CouncilClearingOccupied || NetMorphing(p) || netPoses.TryGetValue(p,out var pose) &&
             pose.action!=null && Time.timeSinceLevelLoad-pose.actionAt<pose.action.length;
         private float NetActorSpeed(Resident p) => p==null || WatchFinished || CouncilActive || !ResidentCanAct(p) ||
@@ -131,6 +131,7 @@ namespace Actor.Presentation
         {
             if (!NetAuthority || !netSeats.TryGetValue(peer,out var p)) return;
             var pose=netPoses[p];
+            ForgetVillageJob(p);
             netPoses.Remove(p);
             netSeats.Remove(peer); netLastCommand.Remove(peer); netPacketBudget.Remove(peer); netUrgent.Remove(peer); netNotices.Remove(peer);
             var seat=SeatFor(p); if(seat!=null) seat.isTraveller=false;
@@ -208,6 +209,9 @@ namespace Actor.Presentation
         {
             if(net.Peers.Length<2 || WatchRunning) return;
             NetStopMovement(); NetResetCraft(); FinishCouncilClearing(); NetClearMemorials();
+            ResetVillageJobs();
+            vampireNight=councilRandom.Next(2)==0;
+            batDestination=-1;
             foreach (var site in worksites) { site.orders=site.flour=0; site.ready=0; }
             bridgeMended=false; bellUntil=0;
             foreach (var cell in bridgeTrail) trail[cell.index]=0;
@@ -240,6 +244,7 @@ namespace Actor.Presentation
             RaiseStones(); IndexSolidAltars();
             foreach(var fixture in torches) SetTorchLit(fixture,false);
             vigil=Vigil.OnWatch; timeOfDay=.30f; watchResult=""; ++netRound;
+            ResetMarketRound();
             net.SetRoundStarted(true); netNextState=0;
         }
         private void NetClearMemorials()
@@ -293,11 +298,14 @@ namespace Actor.Presentation
                 case NetTrade:
                     if(!WatchRunning) { profession=(profession+1)%6; localResident.role=library[Professions[profession]]; localResident.winter=library[localResident.role.name+"Winter"]; }
                     break;
+                case NetBatFlight: StartBatFlight(r.ReadByte()); break;
+                case NetMarketCommand: ApplyMarket((MarketOperation)r.ReadByte(), r.ReadByte()); break;
                 case NetRing: TryRingCouncil(); break;
                 case NetSelect: SelectItemSlot(r.ReadByte()); break;
                 case NetMoveSlot: MoveItemSlot(r.ReadByte(),r.ReadByte()); break;
                 case NetDrop: DropItemSlot(r.ReadByte(),r.ReadBoolean()); break;
                 case NetPickup: PickUpItem(); break;
+                case JobCommand: NetVillageJobCommand(r); break;
                 case NetUse:
                     var focus=NetResident(r.ReadUInt16()); var bag=Owner(localResident);
                     if(IsValidFocus(focus,UseRadius(bag.bag.Equipped),bag.bag.Equipped)) bag.focus=focus;
@@ -331,6 +339,7 @@ namespace Actor.Presentation
         }
         private void NetAuthorityFrame(float time,float dt)
         {
+            AdvanceBatFlights(time);
             if(CouncilActive) StepCouncil(dt);
             NetCraftFrame(time,dt,false);
             if(!CouncilActive && !WatchFinished)
@@ -347,7 +356,7 @@ namespace Actor.Presentation
                     pose.morph=Mathf.MoveTowards(pose.morph,pose.wolf?1:0,dt/library[Professions[pose.job]].Find("Transform").length);
                     if(pose.action!=null && time-pose.actionAt>=pose.action.length) pose.action=null;
                     netPoses[p]=pose;
-                    p.role=library[pose.wolf && pose.morph>=1 ? "Wolf" : Professions[pose.job]]; p.winter=library[p.role.name+"Winter"];
+                    p.role=library[pose.wolf && pose.morph>=1 ? MonsterDrawingName : Professions[pose.job]]; p.winter=library[p.role.name+"Winter"];
                 }
                 if(netPoses.TryGetValue(localResident,out var local)) BindNetPose(localResident,local);
                 if(watchHunter!=null) StepWatchHunter(time,dt);
@@ -356,6 +365,7 @@ namespace Actor.Presentation
                 NetUpdateAnimals(time,dt);
                 UpdateNightSky(dt,time,false);
             }
+            UpdateMarketDay();
             NetStepMovement(time,dt,false);
             if(!CouncilActive && !WatchFinished)
             {
@@ -380,8 +390,10 @@ namespace Actor.Presentation
             {
                 if(keys.tabKey.wasPressedThisFrame) NetSendCommand(NetTrade);
                 if(keys.zKey.wasPressedThisFrame) NetSendCommand(NetPickup);
-                if(keys.vKey.wasPressedThisFrame) RefreshFocus(true);
-                if(keys.xKey.wasPressedThisFrame) NetSendCommand(NetUse,w=>w.Write((ushort)NetResidentId(Owner(localResident).focus)));
+                HandleVillageJobInput(keys);
+                HandleMonsterInput(keys);
+                if(!VampireForm && keys.vKey.wasPressedThisFrame) RefreshFocus(true);
+                if(!VampireForm && keys.xKey.wasPressedThisFrame) NetSendCommand(NetUse,w=>w.Write((ushort)NetResidentId(Owner(localResident).focus)));
                 if(keys.bKey.wasPressedThisFrame && ActiveSlot>=0) DropItemSlot(ActiveSlot,false);
                 if(keys.rKey.wasPressedThisFrame) NetSendCommand(NetRescue);
                 if(keys.spaceKey.wasPressedThisFrame) NetSendCommand(NetInteract);
@@ -395,6 +407,7 @@ namespace Actor.Presentation
             flatView.Pose(viewCos,viewSin,upright); UpdateCamera(dt);
             UpdateDaylight(0,time,false,false); UpdateNightSky(dt,time,false);
             AnimateScenery(time); UpdateAltars(time); NetDrawAnimals(time,dt); UpdateWildLights(time);
+            UpdateMarketWorld(time,dt);
             if(!CouncilActive)
             {
                 UpdateResidents(time,dt);
@@ -408,8 +421,8 @@ namespace Actor.Presentation
                     }
                     else if(NetMorphing(resident))
                     {
-                        var pose=netPoses[resident]; var clip=library[Professions[pose.job]].Find("Transform");
-                        SetDrawing(resident.figure,clip.At(Mathf.Clamp(pose.morph*clip.length,0,clip.length-.001f)));
+                        var pose=netPoses[resident];
+                        DrawMonsterMorph(resident,library[Professions[pose.job]],pose.morph,time);
                     }
                     else if(netPoses.TryGetValue(resident,out var pose) && pose.action!=null && time-pose.actionAt<pose.action.length)
                     {
@@ -418,6 +431,7 @@ namespace Actor.Presentation
                         SetDrawing(resident.figure,clip.At(time-pose.actionAt));
                     }
                     DrawItemInHand(resident);
+                    DrawBatTravel(resident,time);
                 }
                 RefreshFocus(false); DrawFocus(time); NetPoseItems(time);
             }

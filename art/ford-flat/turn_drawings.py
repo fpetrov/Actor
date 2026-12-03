@@ -25,6 +25,9 @@ BANK_COLS, INDEX_WIDTH = 128, 1024
 
 def registered_drawing(group, plate, phase):
     name = plate['name']
+    if name == 'WitchStall':
+        from market.stall import intermediate
+        return intermediate(plate)
     w,h = plate['width']+2*PAD,plate['height']+2*PAD
     pivot = plate['pivotX']+PAD,plate['pivotY']+PAD
     if group == 'Objects':

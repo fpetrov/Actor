@@ -34,6 +34,9 @@ namespace Actor.Presentation
         internal float Scale { get; private set; }
         internal bool StickVisible { get; private set; }
         internal Vector2 StickOrigin { get; private set; }
+        private Vector2 restingOrigin, contactOrigin;
+        private Rect stickArea;
+        private Rect stickRingBounds;
         internal Vector2 Stick { get; private set; }
         internal const float Travel=31;
         internal int Page { get; private set; }
@@ -48,7 +51,7 @@ namespace Actor.Presentation
             keys=InputSystem.AddDevice<Keyboard>("FordTouchKeys");
             pointer=InputSystem.AddDevice<Mouse>("FordTouchPointer");
         }
-        internal void Layout(int nextMode, bool stickVisible, Vector2 stickOrigin)
+        internal void Layout(int nextMode, bool stickVisible, Vector2 stickOrigin, Rect walkArea)
         {
             if (mode!=nextMode)
             {
@@ -57,7 +60,13 @@ namespace Actor.Presentation
                 mode=nextMode;
             }
             StickVisible=stickVisible;
-            StickOrigin=stickOrigin;
+            restingOrigin=stickOrigin;
+            stickArea=walkArea;
+            const float ringRadius=42;
+            stickRingBounds=Rect.MinMaxRect(ringRadius,walkArea.yMin,
+                Mathf.Max(ringRadius,walkArea.xMax-ringRadius),walkArea.yMax-ringRadius);
+            if(!stickVisible) ReleaseStick();
+            else if(Stick==Vector2.zero && !Owns(Owner.Stick)) StickOrigin=restingOrigin;
             ButtonCount=0;
         }
         internal void Add(Rect area,Key key,string glyph=null,string label=null)
@@ -112,26 +121,36 @@ namespace Actor.Presentation
                 Release(index,phase==FingerPhase.Canceled,cancelPointer);
                 return;
             }
-            if(contact.owner==Owner.Stick)
+            if(contact.owner==Owner.Stick && StickVisible)
             {
-                Vector2 thumb=(hud-StickOrigin)/Travel;
-                float speed=Mathf.InverseLerp(.12f,1f,thumb.magnitude);
-                Stick=thumb.normalized*speed;
+                Vector2 drag=hud-contactOrigin;
+                Vector2 tip=Vector2.ClampMagnitude(drag,Travel);
+                // The ring walks with the thumb beyond its travel. Reversing direction
+                // reacts immediately instead of dragging back to the initial contact.
+                contactOrigin+=drag-tip;
+                StickOrigin=new Vector2(Mathf.Clamp(contactOrigin.x,stickRingBounds.xMin,stickRingBounds.xMax),
+                    Mathf.Clamp(contactOrigin.y,stickRingBounds.yMin,stickRingBounds.yMax));
+                float speed=Mathf.InverseLerp(.12f,1f,tip.magnitude/Travel);
+                Stick=tip.normalized*speed;
             }
         }
         private Contact Capture(int id,Vector2 hud)
         {
             var result=new Contact { id=id, owner=Owner.Ignored };
-            if(StickVisible && (hud-StickOrigin).sqrMagnitude<54*54)
-            {
-                if(!Owns(Owner.Stick)) result.owner=Owner.Stick;
-                return result;
-            }
             for(int i=0;i<ButtonCount;i++)
             {
                 if(!buttons[i].area.Contains(hud)) continue;
                 result.owner=Owner.Button; result.key=buttons[i].key;
                 if(result.key==Key.None) Page++;
+                return result;
+            }
+            if(StickVisible && stickArea.Contains(hud))
+            {
+                if(!Owns(Owner.Stick))
+                {
+                    contactOrigin=hud;
+                    result.owner=Owner.Stick;
+                }
                 return result;
             }
             if(!Owns(Owner.Pointer)) result.owner=Owner.Pointer;
@@ -144,9 +163,14 @@ namespace Actor.Presentation
         }
         private void Release(int index,bool cancel,Action cancelPointer)
         {
-            if(fingers[index].owner==Owner.Stick) Stick=Vector2.zero;
+            if(fingers[index].owner==Owner.Stick) ReleaseStick();
             if(fingers[index].owner==Owner.Pointer && cancel) cancelPointer();
             fingers[index]=default;
+        }
+        private void ReleaseStick()
+        {
+            Stick=Vector2.zero;
+            StickOrigin=restingOrigin;
         }
         private void Publish()
         {
@@ -170,7 +194,7 @@ namespace Actor.Presentation
         internal void Clear()
         {
             Array.Clear(fingers,0,fingers.Length);
-            Stick=Vector2.zero; pointerMoved=false; lastPointer=Away;
+            ReleaseStick(); pointerMoved=false; lastPointer=Away;
             InputState.Change(keys,default(KeyboardState));
             InputState.Change(pointer,new MouseState {position=Away});
         }

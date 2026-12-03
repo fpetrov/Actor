@@ -89,7 +89,11 @@ def pack_mobile_atlases(project):
         raise ValueError("Atlas packing requires an isolated Ford Android build directory")
     root = project / "Assets/FordFlat/Resources/FordFlat"
     for manifest in sorted(root.glob("*/Drawings.json")):
-        for plate in json.loads(manifest.read_text())["views"]:
+        album = json.loads(manifest.read_text())
+        # Character clip albums contain ordinary sprite sheets, not directional views.
+        if "drawings" in album and "views" not in album:
+            continue
+        for plate in album["views"]:
             width, height = plate["width"], plate["height"]
             phases = plate.get("phases", 1)
             if plate["name"] in GARDEN_PLATES:

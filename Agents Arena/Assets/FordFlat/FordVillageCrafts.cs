@@ -455,6 +455,7 @@ namespace Actor.Presentation
                     break;
             }
             work.noticeUntil = craftTime+5.5f;
+            AwardCoins(2);
             RecordWatchCraft();
             FindWorksite(craftTime);
         }

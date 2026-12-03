@@ -18,7 +18,7 @@ namespace Actor.Presentation
         public static IEnumerator VerifyOnlineProjection(Action<string> report)
         {
             string path = SceneManager.GetActiveScene().path;
-            for (int suite = 0; suite < 3; suite++)
+            for (int suite = 0; suite < 4; suite++)
             {
                 var serverScene =
                     EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
@@ -40,8 +40,10 @@ namespace Actor.Presentation
                     server.VerifyWorkshopAndVisibility(room, client);
                 else if (suite == 1)
                     server.VerifyWorldResume(room, client);
-                else
+                else if (suite == 2)
                     server.VerifyExpiredHunter(room, client);
+                else
+                    server.VerifyMonsterTravelProjection(room, client);
             }
             static FordVillage VillageIn(Scene scene)
             {
@@ -53,6 +55,46 @@ namespace Actor.Presentation
                 }
                 throw new InvalidOperationException("Missing village in " + scene.path);
             }
+        }
+
+        private void VerifyMonsterTravelProjection(RoomProjectionCheck room,FordVillage client)
+        {
+            var hunter=netSeats[1];
+            var witness=netSeats[2];
+            timeOfDay=.91f;
+            vigil=Vigil.OnWatch;
+            vampireNight=true;
+            rivalTraveller=hunter;
+            hunter.at=roosts[0];
+            witness.at=roosts[1];
+            var role=netPoses[hunter];
+            role.marked=role.wolf=true;
+            role.morph=1;
+            netPoses[hunter]=role;
+            bool started=false;
+            WithNetPeer(1,()=>started=StartBatFlight(1));
+            room.Check(started && Owner(hunter).flightTarget==roosts[1],"The authority chooses a valid bat destination");
+            room.Project(1);
+            room.Check(client.VampireForm && client.IsBatFlying(client.localResident) &&
+                client.Owner(client.localResident).flightReady>Time.timeSinceLevelLoad,
+                "The flying player receives the vampire form and private cooldown before landing");
+            AdvanceBatFlights(Time.timeSinceLevelLoad+BatFlightSeconds);
+            room.Project(1);
+            room.Check(client.feet==roosts[1] && client.cameraFocus==roosts[1] && client.Owner(client.localResident).flightArrived,
+                "The authoritative landing snaps the real client position and camera");
+            room.Project(2);
+            var replica=client.NetResident(NetResidentId(hunter));
+            room.Check(client.Owner(replica).flightArrived && !client.carriesWolfMark && client.Owner(replica).flightReady==0,
+                "A nearby witness receives the arriving swarm without the private mark or cooldown");
+
+            ++netRound;
+            vampireNight=false;
+            Owner(hunter).flightUntil=0;
+            WritePrint(witness,witness.at,Vector2.right,FordItem.None,Time.timeSinceLevelLoad);
+            room.Project(2);
+            room.Check(!client.hearthPrints.Exists(print=>print.kind==FordItem.None),"The civilian snapshot cannot reveal werewolf scent");
+            room.Project(1);
+            room.Check(client.hearthPrints.Exists(print=>print.kind==FordItem.None),"The transformed werewolf receives recent scent prints");
         }
 
         private sealed class RoomProjectionCheck : IDisposable

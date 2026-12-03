@@ -356,7 +356,7 @@ namespace Actor.Presentation
             PoseFigure(person.figure,at);
             if(NetMotionSuppressed(person)) return;
             bool wolf=NetActorWolf(person);
-            string costume=wolf ? "Wolf" : Professions[Mathf.Clamp(NetActorTrade(person),0,5)];
+            string costume=wolf ? (person.role.name=="Vampire" ? "Vampire" : "Werewolf") : Professions[Mathf.Clamp(NetActorTrade(person),0,5)];
             var body=library[costume];
             if(person.role!=body) { person.role=body; person.winter=library[costume+"Winter"]; }
             gait.walk=gait.moving ? gait.walk+dist/(wolf?94:78) : 0;

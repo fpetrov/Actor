@@ -34,7 +34,7 @@ namespace Actor.Presentation
         private readonly List<string> districts = new();
         private bool MoonIsUp => timeOfDay >= .755f || timeOfDay < .25f;
         private float WalkSpeed => (wolfForm ? 94 : 78) * (flatView && localResident != null ? SatchelMovementScale : 1f);
-        private Drawing CurrentBody => library[wolfForm && morph >= 1 ? "Wolf" : Professions[profession]];
+        private Drawing CurrentBody => library[wolfForm && morph >= 1 ? MonsterDrawingName : Professions[profession]];
         private bool ChangingShape => wolfForm ? morph < 1 : morph > 0;
 
         private void PrepareAltars()
@@ -167,9 +167,17 @@ namespace Actor.Presentation
             var clip = library[Professions[profession]].Find("Transform");
             morph = Mathf.MoveTowards(morph, wolfForm ? 1 : 0, Time.deltaTime / clip.length);
             float clock = Mathf.Min(clip.length - .001f, clip.length * morph);
-            player.flipX = ToScreen(worldHeading).x < 0;
-            SetDrawing(player, clip.At(clock));
-            PoseFigure(player, feet);
+            if (flatView)
+            {
+                localResident.facing=FacingFire(ToScreen(worldHeading));
+                DrawMonsterMorph(localResident,library[Professions[profession]],morph,Time.timeSinceLevelLoad);
+            }
+            else
+            {
+                player.flipX = ToScreen(worldHeading).x < 0;
+                SetDrawing(player, clip.At(clock));
+                PoseFigure(player, feet);
+            }
             gaitTime = idleTime = 0;
             return true;
         }
@@ -234,7 +242,7 @@ namespace Actor.Presentation
             }
             if (carriesWolfMark)
             {
-                string title = wolfForm ? "Волчий облик" : "Руны   " + runeCount + " / 3";
+                string title = wolfForm ? vampireNight ? "Облик вампира" : "Облик оборотня" : "Руны   " + runeCount + " / 3";
                 Plaque(10,10,122,title);
                 if (!wolfForm)
                     for (int i=0; i<3; i++)

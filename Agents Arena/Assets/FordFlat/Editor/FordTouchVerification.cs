@@ -129,7 +129,11 @@ namespace Actor.Presentation.FordFlat.Editor
             Vector2 turn=Button(Key.E), turnBack=Button(Key.Q);
             Check(turn.x>turnBack.x && turnBack.x>width/2 && turn.y==turnBack.y,"both turn targets are in the right thumb cluster");
 
-            Finger(11,stick+Vector2.right*18,TouchPhase.Began);
+            var contact=stick+new Vector2(6,-63);
+            Finger(11,contact,TouchPhase.Began);
+            yield return null; yield return null;
+            Check(((Vector2)Read(input,"Stick"))==Vector2.zero,"a touch in the expanded area starts centred");
+            Finger(11,contact+Vector2.right*18,TouchPhase.Moved);
             Finger(22,turn,TouchPhase.Began);
             for(int i=0;i<5;i++) yield return null;
             var axis=(Vector2)Read(input,"Stick");
@@ -149,6 +153,14 @@ namespace Actor.Presentation.FordFlat.Editor
             Finger(23,turnBack,TouchPhase.Ended);
             yield return null; yield return null;
             Check(!Keyboard.current.qKey.isPressed && ((Vector2)Read(input,"Stick")).x>.4f,"lifting reverse arrow keeps the left stick active");
+            var anchored=(Vector2)Read(input,"StickOrigin");
+            Finger(11,contact+Vector2.right*85,TouchPhase.Moved);
+            yield return null; yield return null;
+            Check(((Vector2)Read(input,"Stick")).x>.98f && ((Vector2)Read(input,"StickOrigin")).x>anchored.x,
+                "the base follows the thumb past maximum travel");
+            Finger(11,contact+Vector2.right*39,TouchPhase.Moved);
+            yield return null; yield return null;
+            Check(((Vector2)Read(input,"Stick")).x<-.20f,"reversing responds before returning to the first contact");
             var belt=(Rect)Call(village,"BeltBounds",width,height);
             Vector2 slot=((Rect)Call(village,"PocketBounds",belt,0)).center;
             Finger(33,slot,TouchPhase.Began);

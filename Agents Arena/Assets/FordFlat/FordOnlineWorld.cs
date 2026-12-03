@@ -18,7 +18,7 @@ namespace Actor.Presentation
             }
             return netVisibleRows;
         }
-        private void NetWriteGround(BinaryWriter w,float t,Vector2? viewpoint)
+        private void NetWriteGround(BinaryWriter w,float t,Vector2? viewpoint, Resident recipient=null)
         {
             var rows=NetRowsInView(looseItems,viewpoint,item=>item.at);
             w.Write((ushort)rows.Count);
@@ -29,7 +29,9 @@ namespace Actor.Presentation
             foreach(int i in rows) { var d=dustCircles[i]; NetPoint(w,d.at); w.Write(t-d.sown); }
             rows=NetRowsInView(watchBolts,viewpoint,b=>b.start,b=>b.end); w.Write((ushort)rows.Count);
             foreach(int i in rows) { var b=watchBolts[i]; NetPoint(w,b.start); NetPoint(w,b.end); w.Write(t-b.fired); w.Write(b.duration); }
-            rows=NetRowsInView(hearthPrints,viewpoint,f=>f.at); w.Write((byte)rows.Count);
+            rows=NetRowsInView(hearthPrints,viewpoint,f=>f.at);
+            if (!CanSeeScent(recipient)) rows.RemoveAll(i=>hearthPrints[i].kind==FordItem.None);
+            w.Write((byte)rows.Count);
             foreach(int i in rows)
             { var f=hearthPrints[i]; NetPoint(w,f.at); NetPoint(w,f.direction); w.Write(f.paw); w.Write(f.rightBoot); w.Write((byte)f.kind); w.Write(t-f.born); }
         }
@@ -99,8 +101,7 @@ namespace Actor.Presentation
             foreach(var f in hearthPrints)
             {
                 PoseFootprint(f); f.ink.flipX=f.rightBoot;
-                bool salt=f.kind==FordItem.WispSalt; var tint=salt?new Color(.91f,1,.90f):new Color(.96f,.83f,.63f);
-                tint.a=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,PrintLife,t-f.born)))*(salt?.95f:.73f); f.ink.color=tint;
+                f.ink.color=TrackTint(f.kind,t-f.born);
             }
         }
 

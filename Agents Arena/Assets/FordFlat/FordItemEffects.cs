@@ -5,8 +5,8 @@ namespace Actor.Presentation
 {
     public sealed partial class FordVillage
     {
-        const float SaltSeconds=27, BreadSeconds=22, MarkStep=8, PrintLife=6.4f;
-        const int PrintsPerResident=12, PrintCapacity=48;
+        const float SaltSeconds=27, BreadSeconds=22, MarkStep=8, PrintLife=6.4f, SaltPrintLife=9.5f;
+        const int PrintsPerResident=12, PrintCapacity=144;
         private sealed class MarkPrint
         {
             public Resident walker;
@@ -80,8 +80,9 @@ namespace Actor.Presentation
         {
             int count=0,oldest=-1;
             for (int i=0;i<hearthPrints.Count;i++)
-                if (hearthPrints[i].walker==p) { if (oldest<0) oldest=i; count++; }
-            if (count>=PrintsPerResident) RecyclePrint(oldest);
+                if (hearthPrints[i].walker==p && hearthPrints[i].kind==kind) { if (oldest<0) oldest=i; count++; }
+            int cap=kind==FordItem.WispSalt ? 30 : PrintsPerResident;
+            if (count>=cap) RecyclePrint(oldest);
             else if (hearthPrints.Count>=PrintCapacity) RecyclePrint(0);
             var a=Owner(p);
             var print=restingPrints.Count>0 ? restingPrints.Pop() : new MarkPrint();
@@ -107,9 +108,12 @@ namespace Actor.Presentation
         }
         void AdvancePrints(float now)
         {
+            bool scent=MoonIsUp && !vampireNight && (carriesWolfMark || rivalTraveller!=null || watchHunter!=null || otherPose.marked);
             foreach (var p in residents)
             {
                 var a=Owner(p);
+                if (scent && !a.lost && !IsMarkedMonster(p) && !IsBatFlying(p)) AdvanceScent(p,a,now);
+                else a.trailStarted=false;
                 if (a.markEnd<=now || a.lost) continue;
                 var delta=p.at-a.lastStep;
                 if (delta.sqrMagnitude>100*100) { a.lastStep=p.at; continue; }
@@ -123,16 +127,51 @@ namespace Actor.Presentation
             {
                 var print=hearthPrints[i];
                 float age=now-print.born;
-                if (age>PrintLife) { RecyclePrint(i); continue; }
+                if (age>TrackLife(print.kind)) { RecyclePrint(i); continue; }
+                print.ink.enabled=print.kind!=FordItem.None || CanSeeScent(localResident);
+                if (!print.ink.enabled) continue;
                 var shape=print.paw ? (age<.10f ? pawPad : pawPrint) : (age<.10f ? bootHeel : bootPrint);
                 if (print.ink.sprite!=shape) { SetDrawing(print.ink,shape); SetPrintEmission(print.ink); }
                 PoseFootprint(print);
                 print.ink.flipX=print.rightBoot;
-                bool salt=print.kind==FordItem.WispSalt;
-                var tint=salt ? new Color(.91f,1,.90f) : new Color(.96f,.83f,.63f);
-                tint.a=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,PrintLife,age)))*(salt ? .95f : .73f);
-                print.ink.color=tint;
+                print.ink.color=TrackTint(print.kind,age);
             }
+        }
+
+        private bool CanSeeScent(Resident observer) => observer!=null && MoonIsUp && !vampireNight &&
+            (observer==localResident ? wolfForm && !ChangingShape :
+                observer==secondTraveller ? otherPose.wolf && otherPose.morph>=1 :
+                observer==watchHunter ? hunterIsWolf :
+                netPoses.TryGetValue(observer,out var pose) && pose.wolf && pose.morph>=1);
+
+        private void AdvanceScent(Resident walker,PocketOwner owner,float now)
+        {
+            Vector2 delta=walker.at-owner.trailStep;
+            if (!owner.trailStarted || delta.sqrMagnitude>100*100)
+            {
+                owner.trailStarted=true;
+                owner.trailStep=walker.at;
+                return;
+            }
+            const float stride=10;
+            float distance=delta.magnitude;
+            if (distance<stride) return;
+            Vector2 direction=delta/distance;
+            for (int i=0;i<(int)(distance/stride);i++)
+            {
+                owner.trailStep+=direction*stride;
+                WritePrint(walker,owner.trailStep,direction,FordItem.None,now);
+            }
+        }
+
+        private static float TrackLife(FordItem kind) => kind==FordItem.WispSalt ? SaltPrintLife : kind==FordItem.None ? 4.2f : PrintLife;
+
+        private static Color TrackTint(FordItem kind,float age)
+        {
+            var tint=kind==FordItem.WispSalt ? new Color(.91f,1,.90f) :
+                kind==FordItem.None ? new Color(.79f,.69f,.93f) : new Color(.96f,.83f,.63f);
+            tint.a=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,TrackLife(kind),age)))*(kind==FordItem.WispSalt ? .95f : .73f);
+            return tint;
         }
 
         private void PoseFootprint(MarkPrint print)
@@ -260,6 +299,7 @@ namespace Actor.Presentation
             {
                 var me=Owner(localResident);
                 Status("Сытный шаг",me.fedEnd,BreadSeconds,FordItem.Bread);
+                Status("Слепит солнечный прах",me.dazzledUntil,SunSlowSeconds,FordItem.SunPowder);
                 Status(me.restraint==FordItem.Crossbow ? "Оглушение" : "В силке",me.snareEnd,me.snareLength,me.restraint);
                 foreach (var p in residents)
                 {

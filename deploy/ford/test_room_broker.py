@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import tempfile
 import unittest
+import room_broker
 
 from room_broker import Broker, Failure, GRACE
 
@@ -35,7 +36,7 @@ class RoomBrokerTest(unittest.TestCase):
         return self.b.route(method, path, args or {}, remote, auth)
 
     def create(self, name="Лес", capacity=2):
-        return self.call("POST", "/rooms", {"protocol": 1, "name": name, "playerName": "Лада", "capacity": capacity})
+        return self.call("POST", "/rooms", {"protocol": room_broker.VERSION, "name": name, "playerName": "Лада", "capacity": capacity})
 
     def worker(self, code, method, data):
         return self.call("POST", f"/internal/{code}/{method}", data, "Bearer "+self.b.rooms[code].secret)
@@ -53,9 +54,9 @@ class RoomBrokerTest(unittest.TestCase):
         self.fail(503, lambda: self.create("Тропа"))
         code = grants[0]["code"]
         self.fail(403, lambda: self.worker(code, "redeem", {"ticket": grants[1]["ticket"]}))
-        second = self.call("POST", "/rooms/"+code+"/join", {"protocol": 1, "playerName": "Савва"})
+        second = self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Савва"})
         self.assertEqual(second["peer"], 2)
-        self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": 1, "playerName": "Илья"}))
+        self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Илья"}))
         self.assertNotIn("resumeToken", str(self.call("GET", "/rooms")))
 
     def test_ticket_redeemed_once_and_resume_fenced(self):
@@ -65,8 +66,8 @@ class RoomBrokerTest(unittest.TestCase):
         self.fail(403, lambda: self.worker(code, "redeem", {"ticket": a["ticket"]}))
         self.worker(code, "beat", {"started": True, "seats": [p]})
         self.assertTrue(self.call("GET", "/rooms/"+code)["started"])
-        self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": 1, "playerName": "Новый"}))
-        resume = self.call("POST", "/rooms/"+code+"/resume", {"protocol": 1, "resumeToken": a["resumeToken"]})
+        self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Новый"}))
+        resume = self.call("POST", "/rooms/"+code+"/resume", {"protocol": room_broker.VERSION, "resumeToken": a["resumeToken"]})
         self.assertNotEqual(a["ticket"], resume["ticket"])
         again = self.worker(code, "redeem", {"ticket": resume["ticket"]})
         self.assertEqual(p["peer"], again["peer"])
@@ -75,20 +76,20 @@ class RoomBrokerTest(unittest.TestCase):
         self.clock += GRACE + 1
         self.worker(code, "beat", {"started": True, "seats": []})
         self.b.sweep()
-        self.fail(403, lambda: self.call("POST", "/rooms/"+code+"/resume", {"protocol": 1, "resumeToken": a["resumeToken"]}))
+        self.fail(403, lambda: self.call("POST", "/rooms/"+code+"/resume", {"protocol": room_broker.VERSION, "resumeToken": a["resumeToken"]}))
         self.assertIn({"peer": 1, "generation": 2}, self.worker(code, "beat", {"started": True})["expired"])
 
     def test_explicit_leave_acks_before_seat_reuse(self):
         a = self.create()
         code = a["code"]
         p = self.worker(code, "redeem", {"ticket": a["ticket"]})
-        self.call("POST", "/rooms/"+code+"/leave", {"protocol": 1, "resumeToken": a["resumeToken"]})
+        self.call("POST", "/rooms/"+code+"/leave", {"protocol": room_broker.VERSION, "resumeToken": a["resumeToken"]})
         gone = self.worker(code, "beat", {"started": False})["expired"]
         self.assertEqual(gone, [{"peer": p["peer"], "generation": p["generation"]}])
-        b = self.call("POST", "/rooms/"+code+"/join", {"protocol": 1, "playerName": "Илья"})
+        b = self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Илья"})
         self.assertEqual(b["peer"], 2)
         self.assertEqual([], self.worker(code, "beat", {"ack": gone})["expired"])
-        c = self.call("POST", "/rooms/"+code+"/join", {"protocol": 1, "playerName": "Лука"})
+        c = self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Лука"})
         self.assertEqual(c["peer"], 1)
 
     def test_limits_and_worker_auth(self):
@@ -98,15 +99,15 @@ class RoomBrokerTest(unittest.TestCase):
         code = a["code"]
         self.fail(403, lambda: self.call("POST", "/internal/"+code+"/beat", {}))
         self.fail(403, lambda: self.call("POST", "/internal/"+code+"/beat", {}, "Bearer "+self.b.rooms[code].secret, "192.0.2.20"))
-        self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": 0,"playerName":"Илья"}))
-        self.fail(400, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": 1,"playerName":"\n"}))
+        self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": 1,"playerName":"Илья"}))
+        self.fail(400, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION,"playerName":"\n"}))
 
     def test_simultaneous_claims_never_overbook_or_duplicate_seats(self):
         code = self.create(capacity=8)["code"]
 
         def join(index):
             try:
-                return self.call("POST", "/rooms/"+code+"/join", {"protocol": 1, "playerName": "Житель "+str(index)})["peer"]
+                return self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Житель "+str(index)})["peer"]
             except Failure as error:
                 self.assertEqual(409, error.code)
                 return None

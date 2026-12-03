@@ -10,12 +10,16 @@ namespace Actor.Presentation
         {
             public readonly FordSatchel bag = new();
             public Resident focus, markedBy;
-            public Vector2 home, destination, lastStep;
+            public Vector2 home, destination, lastStep, trailStep, flightTarget;
             public float nextErrand, walkingClock, markEnd, markLength, snareEnd, snareLength, fedEnd, shotReady, lungeReady, hurtAt;
-            public int repels;
+            public float flightStarted, flightUntil, flightReady, dazzledUntil;
+            public bool trailStarted, flightArrived;
+            public int repels, coins = StartingCoins;
             public bool wounded, lost, leftFoot, seeded;
             public FordItem markKind, restraint;
-            public SpriteRenderer hand;
+            public SpriteRenderer hand, flightInk;
+            public float beforeFlightAlpha;
+            public bool flightShrouded;
         }
 
         private sealed class LooseItem
@@ -71,11 +75,15 @@ namespace Actor.Presentation
         static string ItemName(FordItem item) => item switch {
             FordItem.Oil => "Лампадное масло", FordItem.Bread => "Ржаной хлеб", FordItem.Bandage => "Льняная повязка",
             FordItem.Flour => "Мельничная мука", FordItem.Crossbow => "Арбалет", FordItem.Bolt => "Тупой болт",
-            FordItem.Snare => "Верёвочный силок", FordItem.WispSalt => "Соль блуждающих огней", _ => "" };
+            FordItem.Snare => "Верёвочный силок", FordItem.WispSalt => "Соль блуждающих огней",
+            FordItem.Resin => "Еловая смола", FordItem.Cloth => "Льняной лоскут", FordItem.Copper => "Медная проволока",
+            FordItem.Glass => "Стекольный осколок", FordItem.SilverDust => "Серебряная пыль",
+            FordItem.SunPowder => "Светосфера", FordItem.AshSeal => "Пепельная печать", FordItem.MirrorCharm => "Стекло личины",
+            _ => "" };
 
         static string TradespersonName(Resident r) => r.role.name switch {
             "Lamplighter" => "Фонарщик", "Baker" => "Пекарь", "Miller" => "Мельник", "Herbalist" => "Травница",
-            "Carpenter" => "Плотник", "BellKeeper" => "Звонарь", "Wolf" => "Волк", _ => "Житель" };
+            "Carpenter" => "Плотник", "BellKeeper" => "Звонарь", "Wolf" or "Werewolf" => "Оборотень", "Vampire" => "Вампир", _ => "Житель" };
 
         void PrepareSatchel()
         {
@@ -103,7 +111,11 @@ namespace Actor.Presentation
             foreach (var item in looseItems) if (item.ink) Destroy(item.ink.gameObject);
             looseItems.Clear();
             ClearHearthEffects();
-            foreach (var owner in pocketOwners.Values) if (owner.hand) Destroy(owner.hand.gameObject);
+            foreach (var owner in pocketOwners.Values)
+            {
+                if (owner.hand) Destroy(owner.hand.gameObject);
+                if (owner.flightInk) Destroy(owner.flightInk.gameObject);
+            }
             pocketOwners.Clear();
             foreach (var person in residents)
             {
@@ -217,10 +229,11 @@ namespace Actor.Presentation
         }
 
         static float UseRadius(FordItem kind) => kind switch {
-            FordItem.Crossbow => 100, FordItem.WispSalt => 74, FordItem.Bandage => 29, _ => 0 };
+            FordItem.Crossbow => 100, FordItem.WispSalt => 74, FordItem.Bandage => 29,
+            FordItem.SunPowder => 56, FordItem.AshSeal => 22, FordItem.MirrorCharm => 39, _ => 0 };
         bool IsValidFocus(Resident person,float radius,FordItem kind)
         {
-            if (person==null || person==localResident || ResidentFallen(person) ||
+            if (person==null || person==localResident || ResidentFallen(person) || IsBatFlying(person) ||
                 (feet-person.at).sqrMagnitude>radius*radius) return false;
             if (kind==FordItem.Bandage && !IsWoundedResident(person)) return false;
             return OpenSegment(feet,person.at);
@@ -245,15 +258,22 @@ namespace Actor.Presentation
         bool ResidentFallen(Resident p) => p!=null && pocketOwners.TryGetValue(p,out var a) && a.lost;
         bool IsWoundedResident(Resident p) => p!=null && pocketOwners.TryGetValue(p,out var a) && a.wounded;
         bool IsSnaredResident(Resident p) => p!=null && pocketOwners.TryGetValue(p,out var a) && a.snareEnd>Time.timeSinceLevelLoad;
-        bool ResidentCanAct(Resident p) => p!=null && !ResidentFallen(p) && !IsWoundedResident(p) && !IsSnaredResident(p);
-        float ResidentMovementScale(Resident p) => !ResidentCanAct(p) ? 0 : pocketOwners.TryGetValue(p,out var a) &&
-            a.fedEnd>Time.timeSinceLevelLoad ? 1.18f : 1;
+        bool ResidentCanAct(Resident p) => p!=null && !ResidentFallen(p) && !IsWoundedResident(p) &&
+            !IsSnaredResident(p) && !IsBatFlying(p) && (!pocketOwners.TryGetValue(p,out var a) ||
+                a.dazzledUntil-Time.timeSinceLevelLoad<=SunSlowSeconds-SunStunSeconds);
+        float ResidentMovementScale(Resident p)
+        {
+            if (!ResidentCanAct(p)) return 0;
+            if (!pocketOwners.TryGetValue(p,out var a)) return 1;
+            float now=Time.timeSinceLevelLoad;
+            return (a.fedEnd>now ? 1.18f : 1) * (a.dazzledUntil>now ? .58f : 1);
+        }
         float SatchelMovementScale => localResident!=null && satchelReady ? ResidentMovementScale(localResident) : 1;
         int WolfRepels(Resident person) => person!=null && pocketOwners.TryGetValue(person,out var a) ? a.repels : 0;
 
         bool WoundResident(Resident victim)
         {
-            if (victim==null || !satchelReady || IsWoundedResident(victim) || ResidentFallen(victim)) return false;
+            if (victim==null || !satchelReady || IsWoundedResident(victim) || ResidentFallen(victim) || IsBatFlying(victim)) return false;
             var owner=Owner(victim);
             owner.wounded=true; owner.hurtAt=Time.timeSinceLevelLoad; owner.bag.Stow(); return true;
         }
@@ -351,7 +371,8 @@ namespace Actor.Presentation
         static string ItemVerb(FordItem item) => item switch {
             FordItem.Crossbow=>"Выстрелить",FordItem.WispSalt=>"Положить метку",FordItem.Bandage=>"Перевязать",
             FordItem.Oil=>"Заправить факел",FordItem.Bread=>"Съесть хлеб",FordItem.Snare=>"Поставить силок",
-            FordItem.Flour=>"Рассыпать муку",FordItem.Bolt=>"Нужен арбалет",_=>"" };
+            FordItem.Flour=>"Рассыпать муку",FordItem.Bolt=>"Нужен арбалет",
+            FordItem.SunPowder=>"Ослепить",FordItem.AshSeal=>"Наложить печать",FordItem.MirrorCharm=>"Проверить зеркало",_=>"" };
 
         bool CanUseHeldItemNow => satchelReady && CanHold(localResident) && Bag.Equipped!=FordItem.None &&
             HeldItemProblem(out _,out _)==null;
@@ -401,6 +422,9 @@ namespace Actor.Presentation
                         if ((s.at-snareAt).sqrMagnitude<14*14) return "Рядом уже есть силок";
                     return null;
                 case FordItem.Bolt: return "Выберите арбалет для выстрела";
+                case FordItem.Resin: case FordItem.Cloth: case FordItem.Copper:
+                case FordItem.Glass: case FordItem.SilverDust: return "Сырьё для мастерской";
+                case FordItem.SunPowder: return Owner(a.focus).dazzledUntil>now ? "Цель уже ослеплена" : null;
                 default: return null;
             }
         }
@@ -425,6 +449,18 @@ namespace Actor.Presentation
                 case FordItem.WispSalt:
                     PlaceMark(a.focus,localResident,kind,now,SaltSeconds);
                     ItemNotice("Соль взяла след · "+TradespersonName(a.focus)); break;
+                case FordItem.SunPowder:
+                    Owner(a.focus).dazzledUntil=now+SunSlowSeconds;
+                    ItemNotice("Солнечный прах ослепил цель"); break;
+                case FordItem.AshSeal:
+                    var victim=Owner(a.focus);
+                    victim.lost=true; victim.wounded=false; victim.hurtAt=now; victim.bag.Stow();
+                    ItemNotice("Пепельная печать погасила жизнь"); CheckWatchVictory(); break;
+                case FordItem.MirrorCharm:
+                    ItemNotice(IsMarkedMonster(a.focus)
+                        ? vampireNight ? "Зеркало · след вампира" : "Зеркало · след оборотня"
+                        : "Зеркало · человеческое отражение");
+                    break;
                 case FordItem.Bandage:
                     Owner(a.focus).wounded=false;
                     if (localResident.role.Find("Rescue") is Motion rescue) { action=rescue; actionStart=now; }
@@ -468,7 +504,7 @@ namespace Actor.Presentation
             var keys=Keyboard.current;
             if (allowInput && keys!=null)
             {
-                if (keys.vKey.wasPressedThisFrame) RefreshFocus(true);
+                if (!VampireForm && keys.vKey.wasPressedThisFrame) RefreshFocus(true);
                 if (keys.zKey.wasPressedThisFrame) PickUpItem();
                 if (keys.xKey.wasPressedThisFrame) UseActiveItem();
                 if (keys.bKey.wasPressedThisFrame) DropItemSlot(ActiveSlot,false);

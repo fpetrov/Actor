@@ -166,7 +166,7 @@ namespace Actor.Presentation
             otherPose.heading = secondTraveller.facing = FacingFire(ToScreen(otherPose.facing));
             otherPose.gait += Vector2.Distance(secondTraveller.at, was) / (otherPose.wolf ? 94 : 78);
             otherPose.idle += dt;
-            var body = library[otherPose.wolf ? "Wolf" : Professions[otherPose.job]];
+            var body = library[otherPose.wolf ? MonsterDrawingName : Professions[otherPose.job]];
             secondTraveller.role = body;
             secondTraveller.winter = library[body.name + "Winter"];
             bool morphing = otherPose.wolf ? otherPose.morph < 1 : otherPose.morph > 0;
@@ -174,7 +174,7 @@ namespace Actor.Presentation
             {
                 var clip = library[Professions[otherPose.job]].Find("Transform");
                 otherPose.morph = Mathf.MoveTowards(otherPose.morph, otherPose.wolf ? 1 : 0, dt / clip.length);
-                SetDrawing(secondTraveller.figure, clip.At(Mathf.Min(clip.length - .001f, clip.length * otherPose.morph)));
+                DrawMonsterMorph(secondTraveller,library[Professions[otherPose.job]],otherPose.morph,time);
             }
             else
             {

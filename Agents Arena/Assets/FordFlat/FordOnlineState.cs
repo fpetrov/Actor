@@ -16,7 +16,7 @@ namespace Actor.Presentation
         {
             var w=netWriter; netBuffer.SetLength(0);
             float t=Time.timeSinceLevelLoad;
-            w.Write((byte)1); w.Write(netSerial); w.Write(netRound);
+            w.Write((byte)2); w.Write(netSerial); w.Write(netRound);
             w.Write(timeOfDay); w.Write((byte)vigil); w.Write(watchDay); w.Write((byte)watchJobs); w.Write(watchResult??"");
             w.Write((byte)nightWeather); w.Write(strikeAt); w.Write(t-strikeAt); w.Write(strikeSeed); NetPoint(w,strikeGround);
             if(!netNotices.TryGetValue(peer,out var notice) || notice.until<=t) netNotices.TryGetValue(0,out notice);
@@ -38,16 +38,17 @@ namespace Actor.Presentation
                     float progress=Mathf.Clamp01((t-hunterTransform)/hunterCivilian.Find("Transform").length);
                     transformation=wolf ? progress : 1-progress;
                     actionAt=hunterLastLunge;
-                    actionClip=wolf && t-actionAt<.55f ? library["Wolf"].Find("Lunge"+p.facing) : null;
+                    actionClip=wolf && t-actionAt<.55f ? library[MonsterDrawingName].Find("Lunge"+p.facing) : null;
                 }
                 w.Write((byte)NetPeerOf(p)); w.Write((byte)NetActorTrade(p)); NetPoint(w,visible?p.at:Vector2.zero);
                 w.Write((byte)(visible && wolf ? 1 : 0));
                 w.Write((byte)Mathf.Clamp(Mathf.RoundToInt((visible?transformation:0)*255),0,255));
-                w.Write((byte)((a.wounded && visible?1:0)|(a.lost && visible?2:0)|(councilExiles.Contains(p)?4:0)|(visible?8:0)));
+                w.Write((byte)((a.wounded && visible?1:0)|(a.lost && visible?2:0)|(councilExiles.Contains(p)?4:0)|(visible?8:0)|(vampireNight && (me && p==rivalTraveller || visible && wolf)?16:0)));
                 w.Write(visible?NetLeft(a.snareEnd,t):0); w.Write(visible?a.snareLength:0); w.Write((byte)(visible?a.restraint:FordItem.None)); w.Write(visible?t-a.hurtAt:0);
                 w.Write((byte)(visible?a.bag.Equipped:FordItem.None));
                 w.Write(visible && actionClip!=null && t-actionAt<actionClip.length ? actionClip.name : "");
                 w.Write(visible && actionClip!=null ? t-actionAt : 0);
+                NetWriteMonsterBody(w,p,visible,me,t);
                 if(!me) continue;
                 w.Write(p==rivalTraveller); w.Write((byte)pose.runes); w.Write((sbyte)a.bag.Active);
                 for(int slot=0;slot<FordSatchel.Size;slot++) { w.Write((byte)a.bag.Item(slot)); w.Write((byte)a.bag.Count(slot)); }
@@ -63,12 +64,13 @@ namespace Actor.Presentation
                 var stone=stones[i];
                 w.Write((byte)((int)stone.phase|(stone.debris?8:0))); if(stone.phase!=StonePhase.Dormant) w.Write(t-stone.since);
             }
-            NetWriteGround(w,t,viewpoint);
+            NetWriteGround(w,t,viewpoint,recipient);
             NetWriteCouncil(w,recipient,t);
             NetWriteFauna(w,viewpoint);
             NetWriteCraftState(peer,w);
             byte clue=FindCraftBellClue(recipient.at,out var point);
             w.Write(clue); if(clue!=0) NetPoint(w,point);
+            NetWriteVillageExtensions(w,recipient,t);
             net.SendState(peer,netBuffer.GetBuffer(),true,(int)netBuffer.Length);
         }
 
@@ -77,7 +79,8 @@ namespace Actor.Presentation
             if(NetAuthority || net==null || length<=0) return;
             using var stream=new MemoryStream(data,0,length,false);
             using var r=new BinaryReader(stream);
-            if(r.ReadByte()!=1) return;
+            byte wire=r.ReadByte();
+            if(wire!=1 && wire!=2) return;
             int seq=r.ReadInt32(); if(seq<=netSnapshotSequence) return;
             netSnapshotSequence=seq;
             int epoch=r.ReadInt32();
@@ -85,7 +88,7 @@ namespace Actor.Presentation
             if(initial)
             {
                 NetStopMovement(); FinishCouncilClearing(); NetClearMemorials(); ResetCouncil(); CloseCouncilDraft(); NetResetCraft();
-                netRound=epoch; netHasWeather=false; netStrikeEpoch=-1;
+                netRound=epoch; netHasWeather=false; netStrikeEpoch=-1; vampireNight=false; batDestination=-1;
             }
             float t=Time.timeSinceLevelLoad;
             timeOfDay=r.ReadSingle(); vigil=(Vigil)r.ReadByte(); watchDay=r.ReadInt32(); watchJobs=r.ReadByte(); watchResult=r.ReadString();
@@ -113,7 +116,10 @@ namespace Actor.Presentation
                 if((condition&4)!=0) councilExiles.Add(p); else councilExiles.Remove(p);
                 a.snareEnd=t+r.ReadSingle(); a.snareLength=r.ReadSingle(); a.restraint=(FordItem)r.ReadByte(); a.hurtAt=t-r.ReadSingle();
                 FordItem equipped=(FordItem)r.ReadByte(); string actionName=r.ReadString(); pose.actionAt=t-r.ReadSingle();
-                var body=library[pose.wolf && pose.morph>=1 ? "Wolf" : Professions[job]];
+                bool vampire=(condition&16)!=0;
+                if(wire>=2) NetReadMonsterBody(r,p,me,t,position);
+                if (vampire) vampireNight=true;
+                var body=library[pose.wolf && pose.morph>=1 ? vampire ? "Vampire" : "Werewolf" : Professions[job]];
                 p.role=body; p.winter=library[body.name+"Winter"];
                 pose.action=string.IsNullOrEmpty(actionName)?null:body.Find(actionName);
                 if(me)
@@ -158,6 +164,7 @@ namespace Actor.Presentation
             netBellKnown=stream.Position<stream.Length;
             netBellClue=netBellKnown?r.ReadByte():(byte)0;
             if(netBellClue!=0) netBellPoint=NetPoint(r);
+            NetReadVillageExtensions(r,t);
             netReceived=true;
         }
 

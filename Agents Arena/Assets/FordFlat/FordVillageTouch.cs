@@ -23,7 +23,7 @@ namespace Actor.Presentation
             mobileTouch.Dispose(); mobileTouch=null; MobileTouchActive=false;
         }
         private const int TouchWorld=0, TouchMenu=1, TouchBench=2;
-        private int TouchMode => OnlineMenuOpen || WaitingForOnlineWorld(FordNetSession.Active) || hudHelp || CouncilActive
+        private int TouchMode => OnlineMenuOpen || WaitingForOnlineWorld(FordNetSession.Active) || hudHelp || CouncilActive || MarketOpen
             ? TouchMenu : CraftOpen ? TouchBench+work.bench.trade : TouchWorld;
         private int laidOutMode;
         private void PollMobileControls()
@@ -32,7 +32,10 @@ namespace Actor.Presentation
             float scale=HudScale, width=safe.width/scale, height=safe.height/scale;
             laidOutMode=TouchMode;
             bool canWalk=laidOutMode==TouchWorld && !WatchFinished && ResidentCanAct(localResident);
-            mobileTouch.Layout(laidOutMode,canWalk,new Vector2(55,height-58));
+            // Leave the pockets and rune seals to their own input even on narrow displays.
+            float walkWidth=Mathf.Max(62,Mathf.Min(143,BeltBounds(width,height).xMin-66));
+            var walkArea=new Rect(0,Mathf.Max(0,height-157),walkWidth,Mathf.Min(height,157));
+            mobileTouch.Layout(laidOutMode,canWalk,new Vector2(Mathf.Min(55,walkWidth/2),height-58),walkArea);
             if(laidOutMode==TouchWorld) LayoutWorldButtons(width,height);
             else if(laidOutMode>=TouchBench) LayoutWorkButtons(width,height,work.bench.trade);
             mobileTouch.Poll(safe,scale,cancelTouchDrag);
@@ -70,13 +73,13 @@ namespace Actor.Presentation
                 var a=hearthActions[first+i];
                 var key=a.key switch {
                     "Z"=>Key.Z,"G"=>Key.G,"X"=>Key.X,"V"=>Key.V,"C"=>Key.C,"F"=>Key.F,
-                    "T"=>Key.T,"Space"=>Key.Space,"R"=>Key.R,"F3"=>Key.F3,"F2"=>Key.F2,
+                    "T"=>Key.T,"M"=>Key.M,"Enter"=>Key.Enter,"F5"=>Key.F5,"Space"=>Key.Space,"R"=>Key.R,"F3"=>Key.F3,"F2"=>Key.F2,
                     _=>throw new ArgumentOutOfRangeException(nameof(a.key),a.key,null) };
                 var name=key switch {
-                    Key.Z=>"Взять", Key.G=>"Дело", Key.X=>ItemAt(ActiveSlot) switch {
+                    Key.Z=>"Взять", Key.G=>"Дело", Key.X=>VampireForm ? "Взлёт" : ItemAt(ActiveSlot) switch {
                         FordItem.Crossbow=>"Выстрел",FordItem.WispSalt=>"Метка",FordItem.Bandage=>"Лечить",
-                        FordItem.Bread=>"Съесть",FordItem.Snare=>"Силок",FordItem.Oil=>"Масло",FordItem.Flour=>"Мука",_=>"Предмет" }, Key.V=>"Цель",
-                    Key.C=>"Созвать", Key.F=>nearestTorch.lit?"Гасить":"Зажечь",
+                        FordItem.Bread=>"Съесть",FordItem.Snare=>"Силок",FordItem.Oil=>"Масло",FordItem.Flour=>"Мука",FordItem.SunPowder=>"Ослепить",FordItem.AshSeal=>"Печать",FordItem.MirrorCharm=>"Проверить",_=>"Предмет" }, Key.V=>"Цель",
+                    Key.M=>"Работа", Key.Enter=>"Лавка", Key.F5=>"Осмотр", Key.C=>"Созвать", Key.F=>nearestTorch.lit?"Гасить":"Зажечь",
                     Key.T=>"Облик", Key.Space=>a.art=="Rune"?"Руна":"Удар", Key.R=>"Спасти", _=>a.title
                 };
                 mobileTouch.Add(WorldActionCell(w,h,i),key,a.art,name);
@@ -150,6 +153,7 @@ namespace Actor.Presentation
             }
             else if(art=="undo") DrawTouchStamp("turnLeft",x,y,color);
             else if(art=="listen" || art=="CouncilBell") DrawCouncilStamp(1,x-10,y-10);
+            else if(art=="BatFlight") DrawBatStamp(x,y,color);
             else if(art=="more") for(int i=-1;i<=1;i++) Diamond(x+i*9,y,color);
             else if(art.StartsWith("Face",StringComparison.Ordinal) && fittings.TryGetValue(art,out var face))
             {
@@ -163,6 +167,7 @@ namespace Actor.Presentation
                 GUI.DrawTextureWithTexCoords(new Rect(Mathf.Round(x-iw/2),Mathf.Round(y-ih/2),iw,ih),fittingsInk,
                     new Rect((float)cut.x/fittingsInk.width,1-(float)(cut.y+cut.h)/fittingsInk.height,(float)cut.w/fittingsInk.width,(float)cut.h/fittingsInk.height));
             }
+            else DrawMarketHearthArt(art,x-9,y-9);
         }
         private static Texture2D thumbstickInk;
         private static void DrawTouchFitting(Rect destination,Rect source)

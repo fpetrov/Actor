@@ -1,0 +1,404 @@
+{
+  "drawings": [
+    {
+      "name": "Witch",
+      "width": 52,
+      "height": 58,
+      "columns": 12,
+      "pivotX": 26,
+      "pivotY": 51,
+      "clips": [
+        {
+          "name": "IdleSouth",
+          "start": 0,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkSouth",
+          "start": 8,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "IdleEast",
+          "start": 18,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkEast",
+          "start": 26,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "IdleNorth",
+          "start": 36,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkNorth",
+          "start": 44,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "IdleWest",
+          "start": 54,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkWest",
+          "start": 62,
+          "count": 10,
+          "seconds": 0.065
+        }
+      ],
+      "frameCount": 72
+    },
+    {
+      "name": "Engineer",
+      "width": 52,
+      "height": 52,
+      "columns": 12,
+      "pivotX": 26,
+      "pivotY": 45,
+      "clips": [
+        {
+          "name": "IdleSouth",
+          "start": 0,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkSouth",
+          "start": 8,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "IdleEast",
+          "start": 18,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkEast",
+          "start": 26,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "IdleNorth",
+          "start": 36,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkNorth",
+          "start": 44,
+          "count": 10,
+          "seconds": 0.065
+        },
+        {
+          "name": "IdleWest",
+          "start": 54,
+          "count": 8,
+          "seconds": 0.155
+        },
+        {
+          "name": "WalkWest",
+          "start": 62,
+          "count": 10,
+          "seconds": 0.065
+        }
+      ],
+      "frameCount": 72
+    },
+    {
+      "name": "Werewolf",
+      "width": 64,
+      "height": 64,
+      "columns": 12,
+      "pivotX": 32,
+      "pivotY": 54,
+      "clips": [
+        {
+          "name": "IdleSouth",
+          "start": 0,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkSouth",
+          "start": 8,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunSouth",
+          "start": 20,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeSouth",
+          "start": 36,
+          "count": 13,
+          "seconds": 0.044
+        },
+        {
+          "name": "IdleEast",
+          "start": 49,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkEast",
+          "start": 57,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunEast",
+          "start": 69,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeEast",
+          "start": 85,
+          "count": 13,
+          "seconds": 0.044
+        },
+        {
+          "name": "IdleNorth",
+          "start": 98,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkNorth",
+          "start": 106,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunNorth",
+          "start": 118,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeNorth",
+          "start": 134,
+          "count": 13,
+          "seconds": 0.044
+        },
+        {
+          "name": "IdleWest",
+          "start": 147,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkWest",
+          "start": 155,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunWest",
+          "start": 167,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeWest",
+          "start": 183,
+          "count": 13,
+          "seconds": 0.044
+        }
+      ],
+      "frameCount": 196
+    },
+    {
+      "name": "Vampire",
+      "width": 64,
+      "height": 64,
+      "columns": 12,
+      "pivotX": 32,
+      "pivotY": 54,
+      "clips": [
+        {
+          "name": "IdleSouth",
+          "start": 0,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkSouth",
+          "start": 8,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunSouth",
+          "start": 20,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeSouth",
+          "start": 36,
+          "count": 13,
+          "seconds": 0.044
+        },
+        {
+          "name": "IdleEast",
+          "start": 49,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkEast",
+          "start": 57,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunEast",
+          "start": 69,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeEast",
+          "start": 85,
+          "count": 13,
+          "seconds": 0.044
+        },
+        {
+          "name": "IdleNorth",
+          "start": 98,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkNorth",
+          "start": 106,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunNorth",
+          "start": 118,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeNorth",
+          "start": 134,
+          "count": 13,
+          "seconds": 0.044
+        },
+        {
+          "name": "IdleWest",
+          "start": 147,
+          "count": 8,
+          "seconds": 0.127
+        },
+        {
+          "name": "WalkWest",
+          "start": 155,
+          "count": 12,
+          "seconds": 0.056
+        },
+        {
+          "name": "RunWest",
+          "start": 167,
+          "count": 16,
+          "seconds": 0.047
+        },
+        {
+          "name": "LungeWest",
+          "start": 183,
+          "count": 13,
+          "seconds": 0.044
+        }
+      ],
+      "frameCount": 196
+    },
+    {
+      "name": "BatFlight",
+      "width": 84,
+      "height": 58,
+      "columns": 12,
+      "pivotX": 42,
+      "pivotY": 37,
+      "clips": [
+        {
+          "name": "Flight",
+          "start": 0,
+          "count": 12,
+          "seconds": 0.052
+        }
+      ],
+      "frameCount": 12
+    },
+    {
+      "name": "BatSwoop",
+      "width": 58,
+      "height": 54,
+      "columns": 8,
+      "pivotX": 29,
+      "pivotY": 24,
+      "clips": [
+        {
+          "name": "Flight",
+          "start": 0,
+          "count": 8,
+          "seconds": 0.045
+        }
+      ],
+      "frameCount": 8
+    },
+    {
+      "name": "ClosedNotice",
+      "width": 43,
+      "height": 29,
+      "columns": 1,
+      "pivotX": 21,
+      "pivotY": 26,
+      "clips": [
+        {
+          "name": "Still",
+          "start": 0,
+          "count": 1,
+          "seconds": 1
+        }
+      ],
+      "frameCount": 1
+    },
+    {
+      "name": "WitchStall",
+      "width": 110,
+      "height": 147,
+      "pivotX": 55,
+      "pivotY": 102,
+      "columns": 1,
+      "frameCount": 1,
+      "clips": [
+        {
+          "name": "Still",
+          "start": 0,
+          "count": 1,
+          "seconds": 1
+        }
+      ]
+    }
+  ]
+}

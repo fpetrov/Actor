@@ -66,6 +66,8 @@ namespace Actor.Presentation.FordFlat.Editor
                     string[] args = Environment.GetCommandLineArgs();
                     int i = Array.IndexOf(args,"-fordCouncilProof");
                     if (i < 0) i = Array.IndexOf(args,"-fordOnlineProof");
+                    if (i < 0) i = Array.IndexOf(args,"-fordMarketProof");
+                    if (i < 0) i = Array.IndexOf(args,"-fordJobsProof");
                     if (i < 0) i = Array.IndexOf(args,"-fordGuildProof");
                     output = Path.GetFullPath(i<0 ? "../build/ford-guild/proof" : args[i+1]);
                     Directory.CreateDirectory(output);
@@ -135,6 +137,18 @@ namespace Actor.Presentation.FordFlat.Editor
             mouse=InputSystem.AddDevice<Mouse>(); mouse.MakeCurrent();
             village=Object.FindAnyObjectByType<FordVillage>();
             IEnumerator run;
+            if (Array.IndexOf(Environment.GetCommandLineArgs(),"-fordMarketProof") >= 0)
+            {
+                village.VerifyVillageMarket(Record);
+                run = village.VerifyVillageMarketInput(Record);
+                while (run.MoveNext()) yield return null;
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(),"-fordJobsProof") >= 0)
+            {
+                village.VerifyVillageJobs(Record);
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(),"-fordOnlineProof") >= 0)
             {
                 run=FordVillage.VerifyOnlineProjection(Record);

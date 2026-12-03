@@ -156,9 +156,9 @@ namespace Actor.Presentation
             {
                 var person=participants[i];
                 var costume=net ? library[Professions[NetActorTrade(person)]] : person.role;
-                if (costume.name=="Wolf" && person==watchHunter) costume=hunterCivilian;
-                if (costume.name=="Wolf" && person==localResident) costume=library[Professions[profession]];
-                if (costume.name=="Wolf" && person==secondTraveller) costume=library[Professions[otherPose.job]];
+                if (IsMonsterDrawing(costume) && person==watchHunter) costume=hunterCivilian;
+                if (IsMonsterDrawing(costume) && person==localResident) costume=library[Professions[profession]];
+                if (IsMonsterDrawing(costume) && person==secondTraveller) costume=library[Professions[otherPose.job]];
                 float angle=Mathf.PI*.5f+i*2*Mathf.PI/participants.Count;
                 var seat=councilFireAt+new Vector2(Mathf.Cos(angle)*55,Mathf.Sin(angle)*45);
                 var ink=Place("У совещательного огня · "+costume.name,costume.Find("IdleSouth").frames[0],seat,0,false);

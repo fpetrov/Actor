@@ -2,7 +2,11 @@ using System;
 
 namespace Actor.Presentation
 {
-    public enum FordItem { None, Oil, Bread, Bandage, Flour, Crossbow, Bolt, Snare, WispSalt }
+    public enum FordItem
+    {
+        None, Oil, Bread, Bandage, Flour, Crossbow, Bolt, Snare, WispSalt,
+        Resin, Cloth, Copper, Glass, SilverDust, SunPowder, AshSeal, MirrorCharm
+    }
 
     // Five physical pockets. A selection follows its contents when two pockets trade places.
     internal sealed class FordSatchel
@@ -16,7 +20,8 @@ namespace Actor.Presentation
         internal int Count(int slot) => Valid(slot) ? counts[slot] : 0;
         static bool Valid(int slot) => slot >= 0 && slot < Size;
         internal static int Limit(FordItem item) => item switch {
-            FordItem.Crossbow => 1, FordItem.Bolt => 12, FordItem.Snare => 3,
+            FordItem.Crossbow or FordItem.AshSeal => 1, FordItem.Bolt => 12, FordItem.Snare => 3,
+            FordItem.SunPowder or FordItem.MirrorCharm => 2,
             FordItem.None => 0, _ => 6 };
 
         internal void RestorePocket(int slot,FordItem kind,int amount)
@@ -52,6 +57,23 @@ namespace Actor.Presentation
                     left-=put;
                 }
             return quantity-left;
+        }
+
+        internal void CopyFrom(FordSatchel source)
+        {
+            Array.Copy(source.contents, contents, Size);
+            Array.Copy(source.counts, counts, Size);
+            Active = source.Active;
+        }
+
+        internal int RoomFor(FordItem item)
+        {
+            if (item == FordItem.None) return 0;
+            int room = 0;
+            int limit = Limit(item);
+            for (int i = 0; i < Size; i++)
+                if (counts[i] == 0 || contents[i] == item) room += limit - counts[i];
+            return room;
         }
 
         internal bool CanAdd(FordItem item)

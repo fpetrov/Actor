@@ -22,8 +22,8 @@ namespace Actor.Presentation.FordFlat.Editor
             var android = NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, "com.actor.ford.flat");
             PlayerSettings.productName = "Колокол у брода";
-            PlayerSettings.bundleVersion = "0.11.3";
-            PlayerSettings.Android.bundleVersionCode = 3;
+            PlayerSettings.bundleVersion = "0.12.0";
+            PlayerSettings.Android.bundleVersionCode = 4;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
@@ -60,7 +60,7 @@ namespace Actor.Presentation.FordFlat.Editor
         private static void PrepareWorldAtlases()
         {
             const string root = "Assets/FordFlat/Resources/FordFlat/";
-            var atlases = AssetDatabase.FindAssets("t:Texture2D", new[] { root + "Buildings", root + "Objects" });
+            var atlases = AssetDatabase.FindAssets("t:Texture2D", new[] { root + "Buildings", root + "Objects", root + "Creatures" });
             AssetDatabase.StartAssetEditing();
             try
             {
