@@ -1,0 +1,72 @@
+{
+  "build": {
+    "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+    "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+  },
+  "guides": {
+    "cached": {
+      "guide": "cached",
+      "policies_sha256": "df942f2c4362a22c8df4a7d4a91b4211ff99406ea0b6551d0dd82432c494081a",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "cycle": {
+      "calls": 6,
+      "deadline": 0.9,
+      "device": "mps",
+      "guide": "live_cycle",
+      "seed": 3371,
+      "torch": "2.14.1",
+      "transformers": "4.57.6",
+      "weights": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "live": {
+      "calls": 6,
+      "deadline": 0.9,
+      "device": "mps",
+      "guide": "live",
+      "seed": 3371,
+      "torch": "2.14.1",
+      "transformers": "4.57.6",
+      "weights": "c1899de289a04d12100db370d81485cdf75e47ca"
+    }
+  },
+  "panel": {
+    "arms": {
+      "cached": {
+        "channels": "personal",
+        "guide": "cached",
+        "memory": "evidence",
+        "silent": false
+      },
+      "cycle": {
+        "channels": "personal",
+        "guide": "live_cycle",
+        "memory": "evidence",
+        "silent": false
+      },
+      "live": {
+        "channels": "personal",
+        "guide": "live",
+        "memory": "evidence",
+        "silent": false
+      },
+      "rules": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 63357,
+    "reference": "cached",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      875,
+      876,
+      877,
+      878
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "source": "285d05dd97f0e3124d324b5213b34b38e246da062ef9005a3fe7a0bbe649c5e4"
+}

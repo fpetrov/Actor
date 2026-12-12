@@ -1,0 +1,1097 @@
+{
+  "config_sha256": "b4ee72d50baee976a6f5019ed3610cbae83dbcd20da5d44807605684a4dec079",
+  "paired": {
+    "cycle": {
+      "adjusted_ballots": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 4,
+        "ci95": [
+          -1.0,
+          1.25
+        ],
+        "delta": -0.25
+      },
+      "alternatives": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 4,
+        "ci95": [
+          -0.251576,
+          0.06853
+        ],
+        "delta": -0.109553
+      },
+      "civilian_survival": {
+        "blocks": 4,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.333333
+        ],
+        "delta": 0.166667
+      },
+      "initiated": {
+        "blocks": 4,
+        "ci95": [
+          2.5,
+          4.75
+        ],
+        "delta": 3.75
+      },
+      "lines": {
+        "blocks": 4,
+        "ci95": [
+          5.5,
+          9.0
+        ],
+        "delta": 7.0
+      },
+      "live_tokens": {
+        "blocks": 4,
+        "ci95": [
+          5337.0,
+          5963.0
+        ],
+        "delta": 5650.0
+      },
+      "orders": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.75
+        ],
+        "delta": 0.25
+      },
+      "overheard_used": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 4,
+        "ci95": [
+          -0.75,
+          0.75
+        ],
+        "delta": 0.0
+      },
+      "speech_changes": {
+        "blocks": 4,
+        "ci95": [
+          -12.5,
+          -9.5
+        ],
+        "delta": -11.0
+      },
+      "village_win": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "work_share": {
+        "blocks": 4,
+        "ci95": [
+          -0.0444,
+          0.000856
+        ],
+        "delta": -0.02188
+      }
+    },
+    "live": {
+      "adjusted_ballots": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 4,
+        "ci95": [
+          -1.0,
+          0.0
+        ],
+        "delta": -0.5
+      },
+      "alternatives": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 4,
+        "ci95": [
+          -0.176771,
+          0.097075
+        ],
+        "delta": -0.023197
+      },
+      "civilian_survival": {
+        "blocks": 4,
+        "ci95": [
+          -0.333333,
+          0.666667
+        ],
+        "delta": 0.083333
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 4,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "initiated": {
+        "blocks": 4,
+        "ci95": [
+          1.5,
+          4.5
+        ],
+        "delta": 3.0
+      },
+      "lines": {
+        "blocks": 4,
+        "ci95": [
+          1.5,
+          4.5
+        ],
+        "delta": 3.0
+      },
+      "live_tokens": {
+        "blocks": 4,
+        "ci95": [
+          1647.5,
+          2061.5
+        ],
+        "delta": 1838.5
+      },
+      "orders": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 4,
+        "ci95": [
+          1.0,
+          4.0
+        ],
+        "delta": 2.5
+      },
+      "speech_changes": {
+        "blocks": 4,
+        "ci95": [
+          -5.5,
+          -1.25
+        ],
+        "delta": -3.75
+      },
+      "village_win": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "work_share": {
+        "blocks": 4,
+        "ci95": [
+          -0.06275,
+          -0.007689
+        ],
+        "delta": -0.035219
+      }
+    },
+    "rules": {
+      "adjusted_ballots": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 4,
+        "ci95": [
+          1.0,
+          1.75
+        ],
+        "delta": 1.25
+      },
+      "alternatives": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 4,
+        "ci95": [
+          -0.26362,
+          0.058839
+        ],
+        "delta": -0.096506
+      },
+      "civilian_survival": {
+        "blocks": 4,
+        "ci95": [
+          -0.166667,
+          0.833333
+        ],
+        "delta": 0.333333
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.75
+        ],
+        "delta": 0.333333
+      },
+      "initiated": {
+        "blocks": 4,
+        "ci95": [
+          -2.25,
+          6.0
+        ],
+        "delta": 2.75
+      },
+      "lines": {
+        "blocks": 4,
+        "ci95": [
+          3.5,
+          18.0
+        ],
+        "delta": 11.0
+      },
+      "live_tokens": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          0.75
+        ],
+        "delta": 0.25
+      },
+      "rescues": {
+        "blocks": 4,
+        "ci95": [
+          -1.0,
+          2.5
+        ],
+        "delta": 1.0
+      },
+      "speech_changes": {
+        "blocks": 4,
+        "ci95": [
+          -13.0,
+          -11.5
+        ],
+        "delta": -12.25
+      },
+      "village_win": {
+        "blocks": 4,
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "delta": 0.5
+      },
+      "work_share": {
+        "blocks": 4,
+        "ci95": [
+          -0.021904,
+          0.117827
+        ],
+        "delta": 0.061059
+      }
+    }
+  },
+  "totals": {
+    "cached": {
+      "counts": {
+        "abstain": 10,
+        "accepted": 3,
+        "active_s": 1184.447778,
+        "addressed": 27,
+        "agreements": 3,
+        "aid_requests": 11,
+        "audience_exact": 45,
+        "audience_guessed": 132,
+        "audience_heard": 153,
+        "audience_lines": 67,
+        "audience_matched": 131,
+        "changed_story": 0,
+        "civilian_ballots": 12,
+        "civilian_pairs": 2,
+        "civilian_survivors": 2,
+        "claims": 11,
+        "confirmed": 205,
+        "correct_ballots": 2,
+        "detailed_stories": 0,
+        "evicted": 0,
+        "extra_bystanders": 22,
+        "failed_lines": 2,
+        "false": 9,
+        "false_flag": 4,
+        "fulfilled": 2,
+        "games": 4,
+        "identified": 5,
+        "influential": 1,
+        "initiated": 31,
+        "interruptions": 85,
+        "lines": 67,
+        "local_exact": 23,
+        "local_predictions": 45,
+        "marked_survivors": 3,
+        "model_accepted": 58,
+        "model_changes": 49,
+        "model_used": 58,
+        "npc": 32,
+        "opportunities": 103,
+        "ops": 292,
+        "overheard": 25,
+        "overheard_used": 0,
+        "people": 16,
+        "person_s": 2844.084729,
+        "player_brier_sum": 2.315828,
+        "player_claims": 11,
+        "projection_ns": 1509995434,
+        "protection": 0,
+        "reached": 27,
+        "received": 153,
+        "replies": 18,
+        "rescues": 4,
+        "responded": 16,
+        "role_brier_sum": 4.692827,
+        "seconds": 2844.365809,
+        "self_defence": 5,
+        "silence": 34,
+        "snapshots": 26838,
+        "social_goals": 2,
+        "source_brier_sum": 2.315828,
+        "speech_s": 13.037199,
+        "stories": 0,
+        "true_flag": 0,
+        "village_orders": 13,
+        "village_wins": 0,
+        "villagers": 12
+      },
+      "goals": {
+        "approach": 4,
+        "assemble": 6,
+        "attune": 4,
+        "change": 4,
+        "collect": 2,
+        "cover": 4,
+        "craft": 3,
+        "lamp": 8,
+        "light": 2,
+        "lunge": 33,
+        "meal": 2,
+        "observe": 2,
+        "order": 13,
+        "provision": 10,
+        "pursue": 1,
+        "rescue": 4,
+        "reserve": 9,
+        "search": 15,
+        "seek": 3,
+        "shelter": 38,
+        "vote": 16
+      },
+      "intents": {
+        "accept_watch": 3,
+        "accuse": 2,
+        "alarm": 9,
+        "change": 2,
+        "danger": 12,
+        "decline": 4,
+        "deny": 5,
+        "dispute": 2,
+        "healed": 4,
+        "invite_kit": 4,
+        "invite_watch": 3,
+        "ready": 9,
+        "respond": 5,
+        "stay": 1,
+        "summon": 2
+      },
+      "rates": {
+        "agreement_quality": 0.666667,
+        "belief_brier": 0.391069,
+        "civilian_survival": 0.166667,
+        "commitments_kept": 0.666667,
+        "confirmed_per_op": 0.702055,
+        "consistency": null,
+        "correct_ballots": 0.166667,
+        "delivery_precision": 0.992424,
+        "delivery_recall": 0.856209,
+        "detected": 0.444444,
+        "false_positive": 0.0,
+        "influence": 0.090909,
+        "line_success": 0.650485,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 16.75,
+        "mean_projection_ns": 56263.336836,
+        "nearby_forecast": 0.511111,
+        "player_reliability_brier": 0.21053,
+        "receipts_per_line": 2.283582,
+        "recipient_reach": 1.0,
+        "source_brier": 0.21053,
+        "survival_seconds": 177.755296,
+        "tokens_per_used": null,
+        "use_overheard": 0.0,
+        "village_win": 0.0,
+        "voluntary_silence": 0.330097,
+        "voted_after_shift": null,
+        "work_share": 0.416419
+      },
+      "topics": {
+        "available": 9,
+        "contradiction": 2,
+        "cover": 4,
+        "defence": 2,
+        "encounter": 10,
+        "endorse": 2,
+        "inquire": 10,
+        "introduction": 8,
+        "no_kit": 2,
+        "recovered": 4,
+        "regroup": 6,
+        "reply": 13,
+        "testimony": 4,
+        "unprompted": 4,
+        "warning": 12,
+        "witness": 2,
+        "wounded": 9
+      },
+      "voices": {
+        "aside": 7,
+        "call": 23,
+        "council": 15,
+        "talk": 13,
+        "whisper": 9
+      }
+    },
+    "cycle": {
+      "counts": {
+        "abstain": 8,
+        "accepted": 2,
+        "active_s": 1121.996571,
+        "addressed": 34,
+        "agreements": 2,
+        "aid_requests": 12,
+        "audience_ambiguous": 2,
+        "audience_exact": 69,
+        "audience_guessed": 204,
+        "audience_heard": 226,
+        "audience_lines": 93,
+        "audience_matched": 203,
+        "changed_story": 0,
+        "civilian_ballots": 12,
+        "civilian_pairs": 1,
+        "civilian_survivors": 1,
+        "claims": 29,
+        "confirmed": 189,
+        "correct_ballots": 4,
+        "correct_switch": 4,
+        "deceived_into_switch": 0,
+        "detailed_stories": 4,
+        "evicted": 0,
+        "extra_bystanders": 23,
+        "failed_lines": 4,
+        "false": 18,
+        "false_flag": 6,
+        "fulfilled": 1,
+        "games": 4,
+        "identified": 6,
+        "influential": 11,
+        "initiated": 46,
+        "interruptions": 79,
+        "lines": 95,
+        "local_exact": 33,
+        "local_predictions": 57,
+        "marked_survivors": 3,
+        "model_accepted": 37,
+        "model_changes": 5,
+        "model_requested": 66,
+        "model_stale": 29,
+        "model_used": 37,
+        "npc": 32,
+        "opportunities": 107,
+        "ops": 272,
+        "overheard": 25,
+        "overheard_used": 0,
+        "people": 16,
+        "person_s": 2766.45106,
+        "persuaded_by_player": 4,
+        "player_brier_sum": 7.735146,
+        "player_claims": 29,
+        "projection_ns": 1568415268,
+        "protection": 1,
+        "reached": 34,
+        "received": 232,
+        "replies": 33,
+        "rescues": 4,
+        "responded": 32,
+        "response_s": 20.395206,
+        "role_brier_sum": 3.378192,
+        "seconds": 2844.037421,
+        "self_defence": 6,
+        "silence": 8,
+        "snapshots": 26828,
+        "social_goals": 1,
+        "source_brier_sum": 7.735146,
+        "speech_s": 20.114432,
+        "stories": 4,
+        "switched": 4,
+        "true_flag": 0,
+        "village_orders": 14,
+        "village_wins": 0,
+        "villagers": 12,
+        "voted_switch": 3,
+        "worker_abandoned": 20,
+        "worker_cached_input_tokens": 0,
+        "worker_computed": 62,
+        "worker_input_tokens": 22600,
+        "worker_output_tokens": 0,
+        "worker_scheduled": 66,
+        "worker_skipped": 4,
+        "worker_total_tokens": 22600
+      },
+      "goals": {
+        "approach": 4,
+        "assemble": 7,
+        "attune": 4,
+        "change": 4,
+        "collect": 2,
+        "cover": 4,
+        "craft": 2,
+        "lamp": 8,
+        "light": 2,
+        "lunge": 34,
+        "meal": 2,
+        "order": 14,
+        "pledged_kit": 1,
+        "provision": 10,
+        "rescue": 4,
+        "reserve": 9,
+        "search": 12,
+        "seek": 2,
+        "shelter": 29,
+        "survey": 1,
+        "vote": 16
+      },
+      "intents": {
+        "accept_kit": 1,
+        "accept_watch": 1,
+        "accuse": 6,
+        "alarm": 10,
+        "ask": 15,
+        "challenge": 6,
+        "change": 1,
+        "confirm": 5,
+        "danger": 11,
+        "defend": 1,
+        "deny": 6,
+        "dispute": 1,
+        "healed": 3,
+        "invite_kit": 4,
+        "invite_watch": 3,
+        "nothing": 8,
+        "ready": 1,
+        "report": 5,
+        "request": 2,
+        "respond": 5
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "belief_brier": 0.281516,
+        "civilian_survival": 0.083333,
+        "commitments_kept": 0.5,
+        "confirmed_per_op": 0.694853,
+        "consistency": 1.0,
+        "correct_ballots": 0.333333,
+        "delivery_precision": 0.995098,
+        "delivery_recall": 0.89823,
+        "detected": 0.333333,
+        "false_positive": 0.0,
+        "influence": 0.37931,
+        "line_success": 0.88785,
+        "live_coverage": 0.560606,
+        "mean_latency": 0.328955,
+        "mean_lines_per_match": 23.75,
+        "mean_projection_ns": 58461.878187,
+        "nearby_forecast": 0.578947,
+        "player_reliability_brier": 0.266729,
+        "receipts_per_line": 2.442105,
+        "recipient_reach": 1.0,
+        "source_brier": 0.266729,
+        "survival_seconds": 172.903191,
+        "tokens_per_used": 610.810811,
+        "use_overheard": 0.0,
+        "village_win": 0.0,
+        "voluntary_silence": 0.074766,
+        "voted_after_shift": 0.75,
+        "work_share": 0.394508
+      },
+      "topics": {
+        "available": 1,
+        "challenge": 6,
+        "clarify": 5,
+        "contradiction": 3,
+        "cover": 4,
+        "defence": 6,
+        "divert": 4,
+        "encounter": 10,
+        "endorse": 4,
+        "inquire": 4,
+        "introduction": 8,
+        "no_kit": 2,
+        "protect": 1,
+        "recovered": 3,
+        "reply": 17,
+        "testimony": 3,
+        "unprompted": 4,
+        "warning": 11,
+        "witness": 1,
+        "wounded": 10
+      },
+      "voices": {
+        "aside": 1,
+        "call": 23,
+        "council": 35,
+        "talk": 29,
+        "whisper": 7
+      }
+    },
+    "live": {
+      "counts": {
+        "abstain": 11,
+        "accepted": 1,
+        "active_s": 1086.811546,
+        "addressed": 31,
+        "agreements": 1,
+        "aid_requests": 20,
+        "audience_ambiguous": 6,
+        "audience_exact": 38,
+        "audience_guessed": 140,
+        "audience_heard": 173,
+        "audience_lines": 73,
+        "audience_matched": 139,
+        "changed_story": 0,
+        "civilian_ballots": 12,
+        "civilian_pairs": 1,
+        "civilian_survivors": 3,
+        "claims": 10,
+        "confirmed": 208,
+        "correct_ballots": 1,
+        "detailed_stories": 0,
+        "evicted": 0,
+        "extra_bystanders": 34,
+        "failed_lines": 2,
+        "false": 5,
+        "false_flag": 1,
+        "fulfilled": 1,
+        "games": 4,
+        "identified": 5,
+        "influential": 3,
+        "initiated": 43,
+        "interruptions": 85,
+        "lines": 79,
+        "local_exact": 22,
+        "local_predictions": 57,
+        "marked_survivors": 3,
+        "model_accepted": 37,
+        "model_changes": 34,
+        "model_requested": 48,
+        "model_stale": 11,
+        "model_used": 37,
+        "npc": 32,
+        "opportunities": 109,
+        "ops": 296,
+        "overheard": 29,
+        "overheard_used": 0,
+        "people": 16,
+        "person_s": 2844.380529,
+        "player_brier_sum": 1.994003,
+        "player_claims": 10,
+        "projection_ns": 1535041225,
+        "protection": 0,
+        "reached": 31,
+        "received": 191,
+        "replies": 16,
+        "rescues": 14,
+        "responded": 16,
+        "response_s": 8.96997,
+        "role_brier_sum": 4.414459,
+        "seconds": 2844.666873,
+        "self_defence": 3,
+        "silence": 28,
+        "snapshots": 26902,
+        "social_goals": 4,
+        "source_brier_sum": 1.994003,
+        "speech_s": 15.83258,
+        "stories": 0,
+        "true_flag": 0,
+        "village_orders": 13,
+        "village_wins": 0,
+        "villagers": 12,
+        "worker_abandoned": 2,
+        "worker_cached_input_tokens": 0,
+        "worker_computed": 47,
+        "worker_input_tokens": 7354,
+        "worker_output_tokens": 0,
+        "worker_scheduled": 48,
+        "worker_skipped": 1,
+        "worker_total_tokens": 7354
+      },
+      "goals": {
+        "answer": 3,
+        "approach": 4,
+        "assemble": 6,
+        "attune": 4,
+        "change": 4,
+        "collect": 2,
+        "cover": 4,
+        "craft": 3,
+        "lamp": 8,
+        "light": 2,
+        "lunge": 42,
+        "meal": 1,
+        "order": 13,
+        "pledged_kit": 1,
+        "provision": 9,
+        "pursue": 1,
+        "rescue": 14,
+        "reserve": 9,
+        "search": 13,
+        "seek": 3,
+        "shelter": 26,
+        "survey": 1,
+        "vote": 16
+      },
+      "intents": {
+        "accept_kit": 1,
+        "accuse": 1,
+        "alarm": 13,
+        "ask": 3,
+        "change": 4,
+        "danger": 12,
+        "deny": 3,
+        "dispute": 1,
+        "healed": 7,
+        "invite_kit": 4,
+        "invite_watch": 3,
+        "nothing": 2,
+        "ready": 10,
+        "report": 1,
+        "request": 3,
+        "respond": 7,
+        "summon": 4
+      },
+      "rates": {
+        "agreement_quality": 1.0,
+        "belief_brier": 0.367872,
+        "civilian_survival": 0.25,
+        "commitments_kept": 1.0,
+        "confirmed_per_op": 0.702703,
+        "consistency": null,
+        "correct_ballots": 0.083333,
+        "delivery_precision": 0.992857,
+        "delivery_recall": 0.803468,
+        "detected": 0.2,
+        "false_positive": 0.0,
+        "influence": 0.3,
+        "line_success": 0.724771,
+        "live_coverage": 0.770833,
+        "mean_latency": 0.19085,
+        "mean_lines_per_match": 19.75,
+        "mean_projection_ns": 57060.487139,
+        "nearby_forecast": 0.385965,
+        "player_reliability_brier": 0.1994,
+        "receipts_per_line": 2.417722,
+        "recipient_reach": 1.0,
+        "source_brier": 0.1994,
+        "survival_seconds": 177.773783,
+        "tokens_per_used": 198.756757,
+        "use_overheard": 0.0,
+        "village_win": 0.0,
+        "voluntary_silence": 0.256881,
+        "voted_after_shift": null,
+        "work_share": 0.382052
+      },
+      "topics": {
+        "available": 10,
+        "contradiction": 1,
+        "cover": 4,
+        "defence": 1,
+        "encounter": 11,
+        "endorse": 1,
+        "inquire": 11,
+        "introduction": 8,
+        "no_kit": 7,
+        "recovered": 7,
+        "reply": 12,
+        "share": 1,
+        "testimony": 5,
+        "unprompted": 4,
+        "warning": 12,
+        "witness": 1,
+        "wounded": 13
+      },
+      "voices": {
+        "aside": 3,
+        "call": 32,
+        "council": 13,
+        "talk": 22,
+        "whisper": 9
+      }
+    },
+    "rules": {
+      "counts": {
+        "abstain": 6,
+        "accepted": 9,
+        "active_s": 1183.423661,
+        "addressed": 40,
+        "agreements": 8,
+        "aid_requests": 8,
+        "audience_ambiguous": 2,
+        "audience_exact": 94,
+        "audience_guessed": 241,
+        "audience_heard": 254,
+        "audience_lines": 109,
+        "audience_matched": 240,
+        "changed_story": 0,
+        "civilian_ballots": 12,
+        "civilian_pairs": 4,
+        "civilian_survivors": 6,
+        "claims": 40,
+        "confirmed": 199,
+        "correct_ballots": 6,
+        "correct_switch": 4,
+        "deceived_into_switch": 0,
+        "detailed_stories": 4,
+        "evicted": 0,
+        "extra_bystanders": 14,
+        "failed_lines": 5,
+        "false": 26,
+        "false_flag": 10,
+        "fulfilled": 4,
+        "games": 4,
+        "identified": 6,
+        "influential": 12,
+        "initiated": 42,
+        "interruptions": 71,
+        "lines": 111,
+        "local_exact": 37,
+        "local_predictions": 52,
+        "marked_survivors": 2,
+        "npc": 32,
+        "opportunities": 119,
+        "ops": 278,
+        "overheard": 30,
+        "overheard_used": 1,
+        "people": 16,
+        "person_s": 2491.799278,
+        "persuaded_by_player": 4,
+        "player_brier_sum": 9.149351,
+        "player_claims": 40,
+        "projection_ns": 1389720598,
+        "protection": 7,
+        "reached": 40,
+        "received": 258,
+        "replies": 41,
+        "rescues": 8,
+        "responded": 37,
+        "role_brier_sum": 3.534751,
+        "seconds": 2492.086244,
+        "self_defence": 9,
+        "silence": 3,
+        "snapshots": 23583,
+        "social_goals": 5,
+        "source_brier_sum": 9.149351,
+        "speech_s": 25.82032,
+        "stories": 4,
+        "switched": 4,
+        "true_flag": 0,
+        "village_orders": 13,
+        "village_wins": 2,
+        "villagers": 12,
+        "voted_switch": 4
+      },
+      "goals": {
+        "approach": 7,
+        "assemble": 6,
+        "attune": 4,
+        "change": 3,
+        "collect": 2,
+        "cover": 4,
+        "craft": 3,
+        "lamp": 7,
+        "light": 2,
+        "lunge": 24,
+        "meal": 1,
+        "observe": 2,
+        "order": 13,
+        "pledged_kit": 3,
+        "provision": 8,
+        "pursue": 1,
+        "rescue": 8,
+        "reserve": 8,
+        "search": 16,
+        "seek": 5,
+        "shelter": 33,
+        "survey": 1,
+        "vote": 16
+      },
+      "intents": {
+        "accept_kit": 4,
+        "accept_watch": 4,
+        "accuse": 10,
+        "alarm": 5,
+        "along": 2,
+        "ask": 10,
+        "challenge": 5,
+        "change": 1,
+        "confirm": 5,
+        "danger": 9,
+        "defend": 7,
+        "deny": 9,
+        "dispute": 4,
+        "follow_up": 2,
+        "healed": 5,
+        "invite_kit": 4,
+        "invite_watch": 4,
+        "nothing": 3,
+        "report": 7,
+        "request": 3,
+        "respond": 3,
+        "stay": 5
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "belief_brier": 0.294563,
+        "civilian_survival": 0.5,
+        "commitments_kept": 0.444444,
+        "confirmed_per_op": 0.715827,
+        "consistency": 1.0,
+        "correct_ballots": 0.5,
+        "delivery_precision": 0.995851,
+        "delivery_recall": 0.944882,
+        "detected": 0.384615,
+        "false_positive": 0.0,
+        "influence": 0.3,
+        "line_success": 0.932773,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 27.75,
+        "mean_projection_ns": 58928.914812,
+        "nearby_forecast": 0.711538,
+        "player_reliability_brier": 0.228734,
+        "receipts_per_line": 2.324324,
+        "recipient_reach": 1.0,
+        "source_brier": 0.228734,
+        "survival_seconds": 155.737455,
+        "tokens_per_used": null,
+        "use_overheard": 0.033333,
+        "village_win": 0.5,
+        "voluntary_silence": 0.02521,
+        "voted_after_shift": 1.0,
+        "work_share": 0.474873
+      },
+      "topics": {
+        "challenge": 5,
+        "clarify": 5,
+        "contradiction": 4,
+        "cover": 4,
+        "defence": 8,
+        "divert": 4,
+        "encounter": 9,
+        "endorse": 6,
+        "inquire": 4,
+        "introduction": 8,
+        "no_kit": 3,
+        "protect": 7,
+        "recovered": 5,
+        "regroup": 5,
+        "reply": 20,
+        "testimony": 3,
+        "unprompted": 3,
+        "warning": 9,
+        "witness": 2,
+        "wounded": 5
+      },
+      "voices": {
+        "aside": 8,
+        "call": 17,
+        "council": 49,
+        "talk": 28,
+        "whisper": 9
+      }
+    }
+  }
+}

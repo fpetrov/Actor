@@ -65,3 +65,9 @@ python scripts/vigil_handoff.py --player "$PLAYER" --output build/exchange-test
 python scripts/vigil_social.py --player "$PLAYER" --channels personal --seats 4 --seconds 285 \
   --conduct sharing --stock --seeds 1600 1601 1602 1603 --output build/spare-pilot
 ```
+
+### Delivery and interception
+
+[Three four-guest exercises on start 705](results/vigil-handoff/report.json) began with empty bags. The fixture purchased two bandages, consolidated them and staged contact. The two decision-makers selected their own speech and jobs from separate observations. In all three cases one requested a bandage, one agreed, the donor laid down one and kept one. In both ordinary deliveries the intended recipient picked it up. A directed aside produced zero receipts for the two bystanders, whereas whisper produced four (two lines each). In the third room a scripted bystander won the race and the recipient received nothing. The advisor did not credit the transfer to the intended recipient.
+
+This establishes a possible exchange, with control over the audience but no reservation on the ground. Frequency and utility still require unscripted meetings. The fixture's forced purchases and gathering cannot answer either question.

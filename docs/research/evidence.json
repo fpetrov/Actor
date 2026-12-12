@@ -44,6 +44,11 @@
         "actor_research.live"
       ]
     },
+    "minilm-age": {
+      "code": "ef7724ee5ae27a696e5f24877d249ef6793a6655",
+      "entry": "scripts/minilm_age.py",
+      "status": "benchmark"
+    },
     "queue-after": {
       "code": "5d02d7ae845001b3928e2d37923260caa5b889ba",
       "entry": "scripts/receipt_latency.py",
@@ -204,6 +209,11 @@
       "entry": "scripts/vigil_frames.py",
       "status": "profile"
     },
+    "vigil-handoff": {
+      "code": "ff25f65b7247b78680a79a47b076d028f5fbae37",
+      "entry": "scripts/vigil_handoff.py",
+      "status": "field"
+    },
     "vigil-history-logs": {
       "code": "4432683c57b78fc7e07ddab1254fe8b0db545638",
       "entry": "scripts/vigil_audit.py",
@@ -212,6 +222,21 @@
     "vigil-intents": {
       "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
       "status": "benchmark"
+    },
+    "vigil-live": {
+      "code": "bc4c238497d5cca634a8074b0c0b272beb416afe",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-live-beliefs": {
+      "code": "ef7724ee5ae27a696e5f24877d249ef6793a6655",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-live-logs": {
+      "code": "ef7724ee5ae27a696e5f24877d249ef6793a6655",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     },
     "vigil-margin": {
       "code": "46c3b6d5ebd4617e69b611bf1d5195e9b2d2b522",
@@ -349,6 +374,10 @@
       "beliefs": "vigil-channel-beliefs",
       "logs": "vigil-channel-logs",
       "openings": "vigil-channel-openings"
+    },
+    "live": {
+      "beliefs": "vigil-live-beliefs",
+      "logs": "vigil-live-logs"
     }
   }
 }

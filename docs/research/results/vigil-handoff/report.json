@@ -1,0 +1,64 @@
+{
+  "config_sha256": "e663e6eee7e8e60df0192e9b369091a2b1a0bcd9d8c8f072c9868d412056cbd5",
+  "results": {
+    "intercept": {
+      "agreed": 1,
+      "bystander_receipts": 4,
+      "dropped": 1,
+      "elapsed": 11.516,
+      "empty_start": true,
+      "in_bystander_bag": 1,
+      "in_recipient_bag": 0,
+      "kept": 1,
+      "operations": {
+        "give": 1,
+        "interact": 4,
+        "market": 3,
+        "navigate": 5,
+        "say": 2
+      },
+      "purchased": 2,
+      "requested": 1
+    },
+    "private": {
+      "agreed": 1,
+      "bystander_receipts": 0,
+      "dropped": 1,
+      "elapsed": 11.3,
+      "empty_start": true,
+      "in_bystander_bag": 0,
+      "in_recipient_bag": 1,
+      "kept": 1,
+      "operations": {
+        "give": 1,
+        "interact": 3,
+        "market": 3,
+        "navigate": 5,
+        "say": 2,
+        "take": 1
+      },
+      "purchased": 2,
+      "requested": 1
+    },
+    "whisper": {
+      "agreed": 1,
+      "bystander_receipts": 4,
+      "dropped": 1,
+      "elapsed": 11.325,
+      "empty_start": true,
+      "in_bystander_bag": 0,
+      "in_recipient_bag": 1,
+      "kept": 1,
+      "operations": {
+        "give": 1,
+        "interact": 3,
+        "market": 3,
+        "navigate": 5,
+        "say": 2,
+        "take": 1
+      },
+      "purchased": 2,
+      "requested": 1
+    }
+  }
+}

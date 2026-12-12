@@ -1,0 +1,241 @@
+{
+  "config_sha256": "785cd2e610d79540577aa61279b742d1cda91c348a4a07665e1254a790eab73f",
+  "results": {
+    "check": {
+      "literal": [
+        {
+          "false_calls": 0,
+          "missed": 46,
+          "pairs": 72,
+          "tokens": 21528
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 21528
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 21528
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 21528
+        },
+        {
+          "false_calls": 0,
+          "missed": 1,
+          "pairs": 72,
+          "tokens": 21528
+        },
+        {
+          "false_calls": 0,
+          "missed": 46,
+          "pairs": 72,
+          "tokens": 21528
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19656
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19656
+        }
+      ],
+      "milliseconds": [
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18648
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18648
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18648
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18792
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18792
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18792
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18216
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18216
+        }
+      ],
+      "seconds": [
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18936
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18936
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18936
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18936
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18936
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18936
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18360
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18360
+        }
+      ],
+      "sentence": [
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19512
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19512
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19512
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19512
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19512
+        },
+        {
+          "false_calls": 0,
+          "missed": 72,
+          "pairs": 72,
+          "tokens": 19512
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18648
+        },
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 72,
+          "tokens": 18648
+        }
+      ]
+    },
+    "development": {
+      "literal": [
+        {
+          "false_calls": 0,
+          "missed": 16,
+          "pairs": 40,
+          "tokens": 11962
+        }
+      ],
+      "milliseconds": [
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 40,
+          "tokens": 10362
+        }
+      ],
+      "seconds": [
+        {
+          "false_calls": 0,
+          "missed": 0,
+          "pairs": 40,
+          "tokens": 10522
+        }
+      ],
+      "sentence": [
+        {
+          "false_calls": 0,
+          "missed": 40,
+          "pairs": 40,
+          "tokens": 10842
+        }
+      ]
+    }
+  }
+}
