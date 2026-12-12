@@ -1,0 +1,1310 @@
+{
+  "arms": {
+    "clone": {
+      "mean": {
+        "attacks": 2.75,
+        "confirmed": 20.0,
+        "confirmed_per_min": 1.768129,
+        "guided": 6.75,
+        "interrupts": 3.25,
+        "jobs": 20.75,
+        "marked_survival": 1.0,
+        "observed_timeout": 0.0,
+        "operations": 24.0,
+        "opportunities": 7.0,
+        "orders": 3.25,
+        "overhead_seconds": 0.064984,
+        "overrides": 0.25,
+        "recovered": 0.5,
+        "runes": 1.0,
+        "village_won": 0.0,
+        "villager_survival": 0.583333,
+        "waiting_available_villager": 94.544169,
+        "waiting_seconds": 126.741769,
+        "waiting_villager": 126.049339,
+        "working_seconds": 42.806142
+      },
+      "summary": {
+        "all": {
+          "effects": {
+            "attune": 4,
+            "change": 4,
+            "collect": 2,
+            "cover": 4,
+            "craft": 2,
+            "light": 2,
+            "lunge": 11,
+            "order": 13,
+            "provision": 11,
+            "rescue": 2,
+            "salvage": 1,
+            "search": 11
+          },
+          "mean": {
+            "active_s": 42.806142,
+            "confirmed_per_min": 1.768129,
+            "overhead_s": 0.064984,
+            "seconds": 169.630421,
+            "waiting_s": 126.741769
+          },
+          "observed": 16,
+          "seats": 16,
+          "selected": {
+            "local": 27,
+            "utility": 56
+          },
+          "stops": {
+            "cancelled": 13,
+            "completed": 67,
+            "skill_failed": 3
+          },
+          "survived": 11,
+          "total": {
+            "confirmed": 80,
+            "interrupted": 13,
+            "jobs": 83,
+            "operations": 96
+          },
+          "waits": {
+            "ceremony": 44.055565,
+            "lookout": 1436.623741,
+            "nightfall": 169.126963,
+            "recovery": 378.06204
+          },
+          "won": 4
+        },
+        "completed": 4,
+        "matches": 4,
+        "results": {
+          "monster": 4
+        },
+        "roles": {
+          "vampire": {
+            "effects": {
+              "attune": 1,
+              "change": 1,
+              "cover": 1,
+              "lunge": 1,
+              "search": 2
+            },
+            "mean": {
+              "active_s": 32.296038,
+              "confirmed_per_min": 2.807434,
+              "overhead_s": 0.125604,
+              "seconds": 170.974654,
+              "waiting_s": 138.520265
+            },
+            "observed": 1,
+            "seats": 1,
+            "selected": {
+              "local": 1,
+              "utility": 6
+            },
+            "stops": {
+              "cancelled": 1,
+              "completed": 6
+            },
+            "survived": 1,
+            "total": {
+              "confirmed": 8,
+              "interrupted": 1,
+              "jobs": 7,
+              "operations": 9
+            },
+            "waits": {
+              "lookout": 85.244064,
+              "nightfall": 53.276201
+            },
+            "won": 1
+          },
+          "villager": {
+            "effects": {
+              "craft": 2,
+              "light": 2,
+              "order": 13,
+              "provision": 11,
+              "rescue": 2,
+              "salvage": 1,
+              "search": 4
+            },
+            "mean": {
+              "active_s": 43.504218,
+              "confirmed_per_min": 1.207571,
+              "overhead_s": 0.05583,
+              "seconds": 169.626509,
+              "waiting_s": 126.049339
+            },
+            "observed": 12,
+            "seats": 12,
+            "selected": {
+              "local": 25,
+              "utility": 22
+            },
+            "stops": {
+              "cancelled": 9,
+              "completed": 35,
+              "skill_failed": 3
+            },
+            "survived": 7,
+            "total": {
+              "confirmed": 41,
+              "interrupted": 9,
+              "jobs": 47,
+              "operations": 53
+            },
+            "waits": {
+              "ceremony": 33.033117,
+              "lookout": 1101.496912,
+              "recovery": 378.06204
+            },
+            "won": 0
+          },
+          "werewolf": {
+            "effects": {
+              "attune": 3,
+              "change": 3,
+              "collect": 2,
+              "cover": 3,
+              "lunge": 10,
+              "search": 5
+            },
+            "mean": {
+              "active_s": 43.517207,
+              "confirmed_per_min": 3.663926,
+              "overhead_s": 0.081393,
+              "seconds": 169.197991,
+              "waiting_s": 125.585325
+            },
+            "observed": 3,
+            "seats": 3,
+            "selected": {
+              "local": 1,
+              "utility": 28
+            },
+            "stops": {
+              "cancelled": 3,
+              "completed": 26
+            },
+            "survived": 3,
+            "total": {
+              "confirmed": 31,
+              "interrupted": 3,
+              "jobs": 29,
+              "operations": 34
+            },
+            "waits": {
+              "ceremony": 11.022448,
+              "lookout": 249.882765,
+              "nightfall": 115.850762
+            },
+            "won": 3
+          }
+        }
+      },
+      "vs_rules": {
+        "confirmed_per_min": {
+          "blocks": 4,
+          "ci95": [
+            -0.043664,
+            0.263716
+          ],
+          "delta": 0.088703
+        },
+        "orders": {
+          "blocks": 4,
+          "ci95": [
+            -0.75,
+            0.0
+          ],
+          "delta": -0.25
+        },
+        "overrides": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "delta": 0.25
+        },
+        "recovered": {
+          "blocks": 4,
+          "ci95": [
+            -0.75,
+            0.0
+          ],
+          "delta": -0.25
+        },
+        "village_won": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "villager_survival": {
+          "blocks": 4,
+          "ci95": [
+            -0.25,
+            0.0
+          ],
+          "delta": -0.083333
+        },
+        "waiting_available_villager": {
+          "blocks": 4,
+          "ci95": [
+            -17.777773,
+            9.77143
+          ],
+          "delta": -2.632689
+        }
+      }
+    },
+    "hybrid": {
+      "mean": {
+        "attacks": 3.25,
+        "confirmed": 21.75,
+        "confirmed_per_min": 1.927898,
+        "guided": 8.0,
+        "interrupts": 2.5,
+        "jobs": 22.25,
+        "marked_survival": 1.0,
+        "observed_timeout": 0.0,
+        "operations": 25.0,
+        "opportunities": 8.25,
+        "orders": 3.75,
+        "overhead_seconds": 0.070405,
+        "overrides": 3.5,
+        "recovered": 1.0,
+        "runes": 1.0,
+        "village_won": 0.0,
+        "villager_survival": 0.666667,
+        "waiting_available_villager": 95.712223,
+        "waiting_seconds": 122.864551,
+        "waiting_villager": 120.854807,
+        "working_seconds": 46.686686
+      },
+      "summary": {
+        "all": {
+          "effects": {
+            "attune": 4,
+            "change": 4,
+            "collect": 3,
+            "cover": 4,
+            "craft": 1,
+            "lunge": 13,
+            "order": 15,
+            "provision": 12,
+            "rally": 2,
+            "rescue": 4,
+            "salvage": 3,
+            "search": 11
+          },
+          "mean": {
+            "active_s": 46.686686,
+            "confirmed_per_min": 1.927898,
+            "overhead_s": 0.070405,
+            "seconds": 169.637418,
+            "waiting_s": 122.864551
+          },
+          "observed": 16,
+          "seats": 16,
+          "selected": {
+            "local": 32,
+            "utility": 57
+          },
+          "stops": {
+            "cancelled": 10,
+            "completed": 76,
+            "route_blocked": 1,
+            "skill_failed": 2
+          },
+          "survived": 12,
+          "total": {
+            "confirmed": 87,
+            "interrupted": 10,
+            "jobs": 89,
+            "operations": 100
+          },
+          "waits": {
+            "ceremony": 44.133532,
+            "lookout": 1449.982353,
+            "nightfall": 170.005919,
+            "recovery": 301.711013
+          },
+          "won": 4
+        },
+        "completed": 4,
+        "matches": 4,
+        "results": {
+          "monster": 4
+        },
+        "roles": {
+          "vampire": {
+            "effects": {
+              "attune": 1,
+              "change": 1,
+              "cover": 1,
+              "lunge": 2,
+              "search": 2
+            },
+            "mean": {
+              "active_s": 32.422121,
+              "confirmed_per_min": 3.158005,
+              "overhead_s": 0.122129,
+              "seconds": 170.994046,
+              "waiting_s": 138.430299
+            },
+            "observed": 1,
+            "seats": 1,
+            "selected": {
+              "local": 1,
+              "utility": 7
+            },
+            "stops": {
+              "cancelled": 1,
+              "completed": 7
+            },
+            "survived": 1,
+            "total": {
+              "confirmed": 9,
+              "interrupted": 1,
+              "jobs": 8,
+              "operations": 10
+            },
+            "waits": {
+              "lookout": 85.027848,
+              "nightfall": 53.402452
+            },
+            "won": 1
+          },
+          "villager": {
+            "effects": {
+              "collect": 1,
+              "craft": 1,
+              "order": 15,
+              "provision": 12,
+              "rally": 2,
+              "rescue": 4,
+              "salvage": 3,
+              "search": 4
+            },
+            "mean": {
+              "active_s": 48.702705,
+              "confirmed_per_min": 1.361156,
+              "overhead_s": 0.06338,
+              "seconds": 169.636792,
+              "waiting_s": 120.854807
+            },
+            "observed": 12,
+            "seats": 12,
+            "selected": {
+              "local": 30,
+              "utility": 21
+            },
+            "stops": {
+              "cancelled": 6,
+              "completed": 42,
+              "route_blocked": 1,
+              "skill_failed": 2
+            },
+            "survived": 8,
+            "total": {
+              "confirmed": 46,
+              "interrupted": 6,
+              "jobs": 51,
+              "operations": 55
+            },
+            "waits": {
+              "ceremony": 33.144701,
+              "lookout": 1115.401971,
+              "recovery": 301.711013
+            },
+            "won": 0
+          },
+          "werewolf": {
+            "effects": {
+              "attune": 3,
+              "change": 3,
+              "collect": 2,
+              "cover": 3,
+              "lunge": 11,
+              "search": 5
+            },
+            "mean": {
+              "active_s": 43.377464,
+              "confirmed_per_min": 3.784829,
+              "overhead_s": 0.081267,
+              "seconds": 169.187713,
+              "waiting_s": 125.714944
+            },
+            "observed": 3,
+            "seats": 3,
+            "selected": {
+              "local": 1,
+              "utility": 29
+            },
+            "stops": {
+              "cancelled": 3,
+              "completed": 27
+            },
+            "survived": 3,
+            "total": {
+              "confirmed": 32,
+              "interrupted": 3,
+              "jobs": 30,
+              "operations": 35
+            },
+            "waits": {
+              "ceremony": 10.988831,
+              "lookout": 249.552534,
+              "nightfall": 116.603467
+            },
+            "won": 3
+          }
+        }
+      },
+      "vs_rules": {
+        "confirmed_per_min": {
+          "blocks": 4,
+          "ci95": [
+            -0.218815,
+            0.715759
+          ],
+          "delta": 0.248472
+        },
+        "orders": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "delta": 0.25
+        },
+        "overrides": {
+          "blocks": 4,
+          "ci95": [
+            3.0,
+            4.5
+          ],
+          "delta": 3.5
+        },
+        "recovered": {
+          "blocks": 4,
+          "ci95": [
+            -1.0,
+            1.5
+          ],
+          "delta": 0.25
+        },
+        "village_won": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "villager_survival": {
+          "blocks": 4,
+          "ci95": [
+            -0.25,
+            0.25
+          ],
+          "delta": -0.0
+        },
+        "waiting_available_villager": {
+          "blocks": 4,
+          "ci95": [
+            -19.719229,
+            20.888843
+          ],
+          "delta": -1.464635
+        }
+      }
+    },
+    "keeper_rules": {
+      "mean": {
+        "attacks": 1.25,
+        "confirmed": 31.5,
+        "confirmed_per_min": 2.782774,
+        "guided": 0.0,
+        "interrupts": 8.5,
+        "jobs": 34.25,
+        "marked_survival": 1.0,
+        "observed_timeout": 0.25,
+        "operations": 40.75,
+        "opportunities": 13.5,
+        "orders": 3.5,
+        "overhead_seconds": 0.088279,
+        "overrides": 0.0,
+        "recovered": 0.25,
+        "runes": 1.0,
+        "village_won": 0.0,
+        "villager_survival": 0.916667,
+        "waiting_available_villager": 103.605474,
+        "waiting_seconds": 114.778727,
+        "waiting_villager": 109.968607,
+        "working_seconds": 54.756013
+      },
+      "summary": {
+        "all": {
+          "effects": {
+            "attune": 4,
+            "change": 4,
+            "collect": 2,
+            "cover": 4,
+            "craft": 1,
+            "lamp": 10,
+            "light": 6,
+            "lunge": 5,
+            "meal": 1,
+            "order": 14,
+            "provision": 11,
+            "rescue": 1,
+            "reserve": 11,
+            "search": 11,
+            "shelter": 15
+          },
+          "mean": {
+            "active_s": 54.756013,
+            "confirmed_per_min": 2.782774,
+            "overhead_s": 0.088279,
+            "seconds": 169.638494,
+            "waiting_s": 114.778727
+          },
+          "observed": 16,
+          "seats": 16,
+          "selected": {
+            "utility": 137
+          },
+          "stops": {
+            "action_unavailable": 2,
+            "cancelled": 34,
+            "completed": 100,
+            "observation_timeout": 1
+          },
+          "survived": 15,
+          "total": {
+            "confirmed": 126,
+            "interrupted": 34,
+            "jobs": 137,
+            "operations": 163
+          },
+          "waits": {
+            "ceremony": 44.108612,
+            "lookout": 336.097822,
+            "nightfall": 169.672922,
+            "no_kit": 27.942162,
+            "recovery": 76.357596,
+            "watch": 1182.280511
+          },
+          "won": 4
+        },
+        "completed": 4,
+        "matches": 4,
+        "results": {
+          "monster": 4
+        },
+        "roles": {
+          "vampire": {
+            "effects": {
+              "attune": 1,
+              "change": 1,
+              "cover": 1,
+              "lunge": 1,
+              "search": 2
+            },
+            "mean": {
+              "active_s": 31.559775,
+              "confirmed_per_min": 2.808326,
+              "overhead_s": 0.105841,
+              "seconds": 170.92033,
+              "waiting_s": 139.236191
+            },
+            "observed": 1,
+            "seats": 1,
+            "selected": {
+              "utility": 7
+            },
+            "stops": {
+              "cancelled": 1,
+              "completed": 6
+            },
+            "survived": 1,
+            "total": {
+              "confirmed": 8,
+              "interrupted": 1,
+              "jobs": 7,
+              "operations": 9
+            },
+            "waits": {
+              "lookout": 85.576061,
+              "nightfall": 53.66013
+            },
+            "won": 1
+          },
+          "villager": {
+            "effects": {
+              "craft": 1,
+              "lamp": 10,
+              "light": 6,
+              "meal": 1,
+              "order": 14,
+              "provision": 11,
+              "rescue": 1,
+              "reserve": 11,
+              "search": 4,
+              "shelter": 15
+            },
+            "mean": {
+              "active_s": 59.563465,
+              "confirmed_per_min": 2.738737,
+              "overhead_s": 0.088451,
+              "seconds": 169.636079,
+              "waiting_s": 109.968607
+            },
+            "observed": 12,
+            "seats": 12,
+            "selected": {
+              "utility": 107
+            },
+            "stops": {
+              "action_unavailable": 2,
+              "cancelled": 30,
+              "completed": 74,
+              "observation_timeout": 1
+            },
+            "survived": 11,
+            "total": {
+              "confirmed": 93,
+              "interrupted": 30,
+              "jobs": 107,
+              "operations": 126
+            },
+            "waits": {
+              "ceremony": 33.043011,
+              "no_kit": 27.942162,
+              "recovery": 76.357596,
+              "watch": 1182.280511
+            },
+            "won": 0
+          },
+          "werewolf": {
+            "effects": {
+              "attune": 3,
+              "change": 3,
+              "collect": 2,
+              "cover": 3,
+              "lunge": 4,
+              "search": 5
+            },
+            "mean": {
+              "active_s": 43.258282,
+              "confirmed_per_min": 2.950408,
+              "overhead_s": 0.081736,
+              "seconds": 169.220875,
+              "waiting_s": 125.866718
+            },
+            "observed": 3,
+            "seats": 3,
+            "selected": {
+              "utility": 23
+            },
+            "stops": {
+              "cancelled": 3,
+              "completed": 20
+            },
+            "survived": 3,
+            "total": {
+              "confirmed": 25,
+              "interrupted": 3,
+              "jobs": 23,
+              "operations": 28
+            },
+            "waits": {
+              "ceremony": 11.065601,
+              "lookout": 250.521761,
+              "nightfall": 116.012792
+            },
+            "won": 3
+          }
+        }
+      },
+      "vs_rules": {
+        "confirmed_per_min": {
+          "blocks": 4,
+          "ci95": [
+            0.846257,
+            1.404551
+          ],
+          "delta": 1.103349
+        },
+        "orders": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "overrides": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "recovered": {
+          "blocks": 4,
+          "ci95": [
+            -1.0,
+            0.0
+          ],
+          "delta": -0.5
+        },
+        "village_won": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "villager_survival": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "delta": 0.25
+        },
+        "waiting_available_villager": {
+          "blocks": 4,
+          "ci95": [
+            -12.912848,
+            33.649499
+          ],
+          "delta": 6.428616
+        }
+      }
+    },
+    "q": {
+      "mean": {
+        "attacks": 2.5,
+        "confirmed": 19.75,
+        "confirmed_per_min": 1.746137,
+        "guided": 6.25,
+        "interrupts": 2.25,
+        "jobs": 20.5,
+        "marked_survival": 1.0,
+        "observed_timeout": 0.25,
+        "operations": 23.0,
+        "opportunities": 8.0,
+        "orders": 4.0,
+        "overhead_seconds": 0.063662,
+        "overrides": 3.25,
+        "recovered": 0.5,
+        "runes": 1.0,
+        "village_won": 0.0,
+        "villager_survival": 0.5,
+        "waiting_available_villager": 77.650237,
+        "waiting_seconds": 120.269643,
+        "waiting_villager": 117.525049,
+        "working_seconds": 49.289768
+      },
+      "summary": {
+        "all": {
+          "effects": {
+            "attune": 4,
+            "change": 4,
+            "collect": 2,
+            "cover": 4,
+            "lunge": 10,
+            "order": 16,
+            "provision": 13,
+            "rally": 2,
+            "rescue": 2,
+            "salvage": 3,
+            "search": 9
+          },
+          "mean": {
+            "active_s": 49.289768,
+            "confirmed_per_min": 1.746137,
+            "overhead_s": 0.063662,
+            "seconds": 169.638246,
+            "waiting_s": 120.269643
+          },
+          "observed": 16,
+          "seats": 16,
+          "selected": {
+            "local": 25,
+            "utility": 57
+          },
+          "stops": {
+            "cancelled": 9,
+            "completed": 69,
+            "dispatch_rejected": 1,
+            "observation_timeout": 1,
+            "skill_failed": 2
+          },
+          "survived": 10,
+          "total": {
+            "confirmed": 79,
+            "interrupted": 9,
+            "jobs": 82,
+            "operations": 92
+          },
+          "waits": {
+            "ceremony": 44.086533,
+            "lookout": 1232.349407,
+            "nightfall": 169.380609,
+            "recovery": 478.49774
+          },
+          "won": 4
+        },
+        "completed": 4,
+        "matches": 4,
+        "results": {
+          "monster": 4
+        },
+        "roles": {
+          "vampire": {
+            "effects": {
+              "attune": 1,
+              "change": 1,
+              "cover": 1,
+              "lunge": 3,
+              "search": 2
+            },
+            "mean": {
+              "active_s": 32.368453,
+              "confirmed_per_min": 3.508783,
+              "overhead_s": 0.108632,
+              "seconds": 170.999471,
+              "waiting_s": 138.505111
+            },
+            "observed": 1,
+            "seats": 1,
+            "selected": {
+              "utility": 9
+            },
+            "stops": {
+              "cancelled": 1,
+              "completed": 8
+            },
+            "survived": 1,
+            "total": {
+              "confirmed": 10,
+              "interrupted": 1,
+              "jobs": 9,
+              "operations": 11
+            },
+            "waits": {
+              "lookout": 84.967761,
+              "nightfall": 53.53735
+            },
+            "won": 1
+          },
+          "villager": {
+            "effects": {
+              "order": 16,
+              "provision": 13,
+              "rally": 2,
+              "rescue": 2,
+              "salvage": 3,
+              "search": 2
+            },
+            "mean": {
+              "active_s": 52.03948,
+              "confirmed_per_min": 1.209344,
+              "overhead_s": 0.057865,
+              "seconds": 169.637722,
+              "waiting_s": 117.525049
+            },
+            "observed": 12,
+            "seats": 12,
+            "selected": {
+              "local": 25,
+              "utility": 22
+            },
+            "stops": {
+              "cancelled": 5,
+              "completed": 38,
+              "dispatch_rejected": 1,
+              "observation_timeout": 1,
+              "skill_failed": 2
+            },
+            "survived": 6,
+            "total": {
+              "confirmed": 41,
+              "interrupted": 5,
+              "jobs": 47,
+              "operations": 50
+            },
+            "waits": {
+              "ceremony": 32.975274,
+              "lookout": 898.827573,
+              "recovery": 478.49774
+            },
+            "won": 0
+          },
+          "werewolf": {
+            "effects": {
+              "attune": 3,
+              "change": 3,
+              "collect": 2,
+              "cover": 3,
+              "lunge": 7,
+              "search": 5
+            },
+            "mean": {
+              "active_s": 43.931359,
+              "confirmed_per_min": 3.305758,
+              "overhead_s": 0.071859,
+              "seconds": 169.186602,
+              "waiting_s": 125.16953
+            },
+            "observed": 3,
+            "seats": 3,
+            "selected": {
+              "utility": 26
+            },
+            "stops": {
+              "cancelled": 3,
+              "completed": 23
+            },
+            "survived": 3,
+            "total": {
+              "confirmed": 28,
+              "interrupted": 3,
+              "jobs": 26,
+              "operations": 31
+            },
+            "waits": {
+              "ceremony": 11.111259,
+              "lookout": 248.554073,
+              "nightfall": 115.843259
+            },
+            "won": 3
+          }
+        }
+      },
+      "vs_rules": {
+        "confirmed_per_min": {
+          "blocks": 4,
+          "ci95": [
+            -0.174823,
+            0.351137
+          ],
+          "delta": 0.066711
+        },
+        "orders": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "delta": 0.5
+        },
+        "overrides": {
+          "blocks": 4,
+          "ci95": [
+            3.0,
+            3.75
+          ],
+          "delta": 3.25
+        },
+        "recovered": {
+          "blocks": 4,
+          "ci95": [
+            -0.75,
+            0.0
+          ],
+          "delta": -0.25
+        },
+        "village_won": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "villager_survival": {
+          "blocks": 4,
+          "ci95": [
+            -0.5,
+            0.166667
+          ],
+          "delta": -0.166667
+        },
+        "waiting_available_villager": {
+          "blocks": 4,
+          "ci95": [
+            -51.870028,
+            12.978561
+          ],
+          "delta": -19.526621
+        }
+      }
+    },
+    "rules": {
+      "mean": {
+        "attacks": 3.0,
+        "confirmed": 19.0,
+        "confirmed_per_min": 1.679426,
+        "guided": 0.0,
+        "interrupts": 3.5,
+        "jobs": 21.0,
+        "marked_survival": 1.0,
+        "observed_timeout": 0.0,
+        "operations": 23.5,
+        "opportunities": 6.75,
+        "orders": 3.5,
+        "overhead_seconds": 0.065652,
+        "overrides": 0.0,
+        "recovered": 0.75,
+        "runes": 1.0,
+        "village_won": 0.0,
+        "villager_survival": 0.666667,
+        "waiting_available_villager": 97.176858,
+        "waiting_seconds": 124.099402,
+        "waiting_villager": 122.425379,
+        "working_seconds": 45.477403
+      },
+      "summary": {
+        "all": {
+          "effects": {
+            "attune": 4,
+            "change": 4,
+            "collect": 2,
+            "cover": 4,
+            "craft": 1,
+            "lunge": 12,
+            "order": 14,
+            "provision": 11,
+            "rescue": 3,
+            "salvage": 1,
+            "search": 10
+          },
+          "mean": {
+            "active_s": 45.477403,
+            "confirmed_per_min": 1.679426,
+            "overhead_s": 0.065652,
+            "seconds": 169.658158,
+            "waiting_s": 124.099402
+          },
+          "observed": 16,
+          "seats": 16,
+          "selected": {
+            "utility": 84
+          },
+          "stops": {
+            "cancelled": 14,
+            "completed": 66,
+            "skill_failed": 4
+          },
+          "survived": 12,
+          "total": {
+            "confirmed": 76,
+            "interrupted": 14,
+            "jobs": 84,
+            "operations": 94
+          },
+          "waits": {
+            "ceremony": 44.135906,
+            "lookout": 1468.85661,
+            "nightfall": 169.615662,
+            "recovery": 302.982247
+          },
+          "won": 4
+        },
+        "completed": 4,
+        "matches": 4,
+        "results": {
+          "monster": 4
+        },
+        "roles": {
+          "vampire": {
+            "effects": {
+              "attune": 1,
+              "change": 1,
+              "cover": 1,
+              "lunge": 1,
+              "search": 2
+            },
+            "mean": {
+              "active_s": 31.824568,
+              "confirmed_per_min": 2.807262,
+              "overhead_s": 0.095845,
+              "seconds": 170.985117,
+              "waiting_s": 139.047334
+            },
+            "observed": 1,
+            "seats": 1,
+            "selected": {
+              "utility": 7
+            },
+            "stops": {
+              "cancelled": 1,
+              "completed": 6
+            },
+            "survived": 1,
+            "total": {
+              "confirmed": 8,
+              "interrupted": 1,
+              "jobs": 7,
+              "operations": 9
+            },
+            "waits": {
+              "lookout": 85.648141,
+              "nightfall": 53.399193
+            },
+            "won": 1
+          },
+          "villager": {
+            "effects": {
+              "craft": 1,
+              "order": 14,
+              "provision": 11,
+              "rescue": 3,
+              "salvage": 1,
+              "search": 3
+            },
+            "mean": {
+              "active_s": 47.15544,
+              "confirmed_per_min": 1.061185,
+              "overhead_s": 0.058177,
+              "seconds": 169.654694,
+              "waiting_s": 122.425379
+            },
+            "observed": 12,
+            "seats": 12,
+            "selected": {
+              "utility": 47
+            },
+            "stops": {
+              "cancelled": 10,
+              "completed": 33,
+              "skill_failed": 4
+            },
+            "survived": 8,
+            "total": {
+              "confirmed": 36,
+              "interrupted": 10,
+              "jobs": 47,
+              "operations": 50
+            },
+            "waits": {
+              "ceremony": 33.027526,
+              "lookout": 1133.09477,
+              "recovery": 302.982247
+            },
+            "won": 0
+          },
+          "werewolf": {
+            "effects": {
+              "attune": 3,
+              "change": 3,
+              "collect": 2,
+              "cover": 3,
+              "lunge": 11,
+              "search": 5
+            },
+            "mean": {
+              "active_s": 43.316199,
+              "confirmed_per_min": 3.776443,
+              "overhead_s": 0.085486,
+              "seconds": 169.229694,
+              "waiting_s": 125.812849
+            },
+            "observed": 3,
+            "seats": 3,
+            "selected": {
+              "utility": 30
+            },
+            "stops": {
+              "cancelled": 3,
+              "completed": 27
+            },
+            "survived": 3,
+            "total": {
+              "confirmed": 32,
+              "interrupted": 3,
+              "jobs": 30,
+              "operations": 35
+            },
+            "waits": {
+              "ceremony": 11.10838,
+              "lookout": 250.113699,
+              "nightfall": 116.216469
+            },
+            "won": 3
+          }
+        }
+      },
+      "vs_rules": {
+        "confirmed_per_min": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "orders": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "overrides": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "recovered": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "village_won": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "villager_survival": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "waiting_available_villager": {
+          "blocks": 4,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      }
+    }
+  },
+  "config_sha256": "5e8a5be1c6941caaf18a9a6473fc313c26662f25dfed32c127658a5227920194",
+  "study": "vigil.comparison.v1"
+}
