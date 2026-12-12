@@ -1,5 +1,7 @@
 # Who can hear whom in Vigil
 
+[Four ways to communicate across 108 games](channels.md) · [Verified game scores](results/vigil-channels/report.json) · [Private replay diagnostics](results/vigil-channel-beliefs/report.json)
+
 The [current rules](vigil.md) already make movement, sight, the bell and ballots consequential. Speech must preserve a choice between finding a witness, talking quietly where the group cannot follow and asking the village for help at the cost of revealing something. A room-wide transcript would erase that choice. There is no microphone, speech synthesis or audio capture.
 
 ## Design evidence
