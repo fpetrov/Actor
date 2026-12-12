@@ -1,0 +1,40 @@
+{
+  "config_sha256": "19a054161b9919d7d24a8ed65980ce39ab78dbd3513e0cdb2c407fcb19d57fb1",
+  "decisions": 9600,
+  "delays_ms": {
+    "both": [
+      5,
+      5
+    ],
+    "direct": [
+      0,
+      0
+    ],
+    "director": [
+      0,
+      0
+    ],
+    "slow_first": [
+      9,
+      1
+    ],
+    "slow_second": [
+      1,
+      9
+    ]
+  },
+  "distinct_traces": 20,
+  "games": 200,
+  "matched_api_pairs": 100,
+  "study": "simultaneous.v1",
+  "traces_sha256": "863c5ccf16415d733edcdf31c538f8d35b7fb9ef41be0327aacfee92b6e22898",
+  "truncated_games": 200,
+  "versions": {
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.4",
+    "pettingzoo": "1.28.0",
+    "pydantic": "2.14.1",
+    "pygame-ce": "2.5.8"
+  },
+  "warmups": 4
+}

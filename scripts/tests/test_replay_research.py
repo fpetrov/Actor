@@ -54,6 +54,6 @@ def test_a_failed_replay_cannot_silently_remove_a_condition(tmp_path, monkeypatc
         raise runner.subprocess.CalledProcessError(1, command)
 
     monkeypatch.setattr(runner.subprocess, "run", fail)
-    with pytest.raises(SystemExit, match="duel-v1, frontier-v1"):
+    with pytest.raises(SystemExit, match="duel-v1, frontier-v1, simultaneous-v1"):
         runner.main(["--group", "pettingzoo", "--output", str(tmp_path / "result")])
-    assert ran == ["duel-v1", "frontier-v1"]
+    assert ran == ["duel-v1", "frontier-v1", "simultaneous-v1"]

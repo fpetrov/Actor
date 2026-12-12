@@ -157,3 +157,58 @@ on a small deterministic public graph with a repeatable start and control
 of both seats during training. In Vigil, a player cannot replay a public
 opening against an independent hidden role. Reuse the idea of measuring
 missing opportunities there, without sharing routes or hidden data.
+
+## When should agents decide simultaneously?
+
+The two players in [Rock Paper Scissors](https://pettingzoo.farama.org/environments/classic/rps/)
+can choose at the same time. We compared the AEC and
+[Parallel](https://pettingzoo.farama.org/api/parallel/) interfaces in
+PettingZoo 1.28.0. This particular parallel environment wraps the same
+AEC game. The [conversion rules](https://pettingzoo.farama.org/api/wrappers/pz_wrappers/)
+matter. Both policies have to be able to act from the previous joint
+observation. Do not apply this conversion to alternating Tic Tac Toe.
+
+We used [the two adapters](../pettingzoo.md#simultaneous-choices) with
+separate seeded policies. On the first round each seat draws a random
+gesture. On later rounds a private coin toss decides whether to draw
+again or answer the opponent's last gesture. An independent payoff
+calculation checks the previous gesture, legal set, action, immediate
+reward, total, owner and end flags on every turn. Waiting on another
+seat can change wall time. It must never reveal a current move early.
+
+[Twenty seeds](../../experiments/simultaneous/v1.json) crossed five
+conditions and both APIs, with 24 rounds per game. Each condition
+occupied each position four times. Each API ran first on ten seeds per
+condition. After four uncounted warmups the [200 games](results/simultaneous-v1/report.json)
+passed all 9,600 decision checks. Every game hit the round limit. No
+winner was inferred. A second run matched the report byte for byte.
+
+| Policy and delay per seat | AEC median ms | Parallel median ms | Mean paired saving in ms, 95% interval |
+| --- | ---: | ---: | ---: |
+| Director, no added wait | 13.82 | 14.12 | −0.13 [−1.48, 1.24] |
+| Async selector, no added wait | 1.57 | 2.04 | −0.43 [−0.52, −0.33] |
+| Async selector, 5 and 5 ms | 270.75 | 135.88 | 134.77 [134.12, 135.42] |
+| Async selector, 9 and 1 ms | 267.27 | 239.10 | 28.45 [27.31, 29.57] |
+| Async selector, 1 and 9 ms | 267.71 | 238.78 | 28.62 [27.69, 29.62] |
+
+The [timing samples](results/simultaneous-v1/profile.json) cover play
+after reset and before the trace audit. We resampled 20 paired games in
+each row 2,000 times. The equal-delay case overlapped 132.49 ms of
+selector time per game at the median. Its repeat took 270.26 and 135.93
+ms. With one slow seat there was only about 28 ms to overlap. Direct
+selectors without an added wait paid a small extra cost. When using
+Directors, the last truncation left a median of 46 confirmed jobs for
+48 executed decisions on both paths. Use the turn history for rewards.
+
+The wait is simulated cancellable I/O. No provider, GPU or network was
+timed. This measures the opportunity to overlap independent requests.
+Actual batching, shared inference queues and blocking host calls can
+change the result. These are measurements on one machine while native
+Vigil rooms were running. Use the [runner](../../runtime/actor_research/simultaneous.py)
+to measure the target machine. A replay checks the deterministic report
+and recomputes timings independently.
+
+```sh
+actor-research simultaneous --config experiments/simultaneous/v1.json --output build/simultaneous
+actor-research match docs/research/results/simultaneous-v1 build/simultaneous
+```

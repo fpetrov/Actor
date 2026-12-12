@@ -37,6 +37,7 @@ def studies():
                                               "nets-33000.json", "nets-36000.json")),
         ("duel-v1", "duel", "pettingzoo", ("training.jsonl", "matches.jsonl")),
         ("frontier-v1", "frontier", "pettingzoo", ("training.jsonl", "matches.jsonl", "moves.json")),
+        ("simultaneous-v1", "simultaneous", "pettingzoo", ()),
     ]:
         suite, protocol = name.split("-")
         yield Case(name, group, (*CLI, task, "--config", DATA / suite / f"{protocol}.json"), check)

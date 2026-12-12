@@ -111,6 +111,10 @@
       "entry": "scripts/episode_latency.py",
       "status": "profile"
     },
+    "simultaneous-v1": {
+      "code": "a7083ccd2faca793b92cbf903c74c0261c086f70",
+      "status": "profile"
+    },
     "testimony-shift": {
       "code": "0a79c2ef5c63440b165ba1b29d8d9f631bf9eb48",
       "status": "benchmark"

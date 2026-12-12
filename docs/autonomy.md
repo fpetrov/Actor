@@ -410,6 +410,11 @@ and propagate collection errors instead of quietly losing samples.
 
 ## Who moves next?
 
+If several players can act from the same prior observation, use a
+[joint step](pettingzoo.md#simultaneous-choices). Their selectors may
+wait for I/O concurrently. Keep each action private until all players
+have moved. Every participant still owns a separate transition.
+
 [Experience and Values](../runtime/actor_autonomy/learning.py) use one
 owner's utility by default. A step extends to that owner's next decision,
 even if many other players move in between. Use this form for Vigil and

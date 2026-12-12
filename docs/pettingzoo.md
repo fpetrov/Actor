@@ -103,6 +103,10 @@ with ParallelMatch(env, "demo", seed=41, project=project, outcome=outcome) as ga
   tasks finish. A blocking call on the event loop serializes decisions
   and prevents prompt cancellation.
 
+In the [paired scheduling study](research/duel.md#when-should-agents-decide-simultaneously),
+overlapping two 5 ms waits nearly halved the game time. With immediate
+choices the sequential adapter was slightly faster.
+
 ## Why two games
 
 [Tic Tac Toe](https://pettingzoo.farama.org/environments/classic/tictactoe/)

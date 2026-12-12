@@ -1,0 +1,27 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "19a054161b9919d7d24a8ed65980ce39ab78dbd3513e0cdb2c407fcb19d57fb1",
+  "files_sha256": {
+    "config.json": "e538a13518ce57a564f4fce8002b18f017191659b6cf86d9df955f4dbc9d8f23",
+    "profile.json": "8e7030a2531b9cd425aa12d82325b02e5ca99e54773b6d31b4b286382b09172a",
+    "report.json": "ee50a4edcdbb9727fe99965e13c2b6239c5b153cbd1f026a0afb36aab0841c35"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "400d788de1bcd7e8d4cb71c889bb2bc43b2c0e8b5775eab8089154fd17d306e4",
+  "source_sha256": {
+    "actor_autonomy.director": "268f70f4de02f698bb7b625cfbed40423ed9c14eb2f9049c49b00b0800a0ca01",
+    "actor_autonomy.jobs": "8619ad6d238606c8bec8cc5446cad51420d1b3b6ab7cb99f46a7d2ea35388d79",
+    "actor_autonomy.port": "a5045b56da1ca0d234031ca2e553eb53482025584190c80c455f65daa466ef5c",
+    "actor_autonomy.recipes": "e4258652b448b514b993f4c3e3c15a3f3bec399cada5d6d9aeb75aeffd41c72c",
+    "actor_autonomy.stream": "006634e064a1d5328a65c377d1b34bf094bfcf1ad6781f5b384c33bf02ab50cb",
+    "actor_pettingzoo": "5d384c3dbcbe515ec4238196a0769fd544ec986f7b611deaebe3ef5a76f51aa4",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "actor_research.simultaneous": "7f8f20e9f0f2cc934712652a0aae1c24925ca8a215061a0d6e6092667a40e58e",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "pettingzoo.classic.rps.rps": "2d1b73fdce6a018e8cfa98d5fad2a541f7a8cf72d2ca16a4b8fe6af697c9b591",
+    "pettingzoo.utils.conversions": "52dd8c7955c66fab9f8ac1213dbcec94722a1d4ee37795859f18f6fe170f0e0a"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

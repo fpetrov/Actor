@@ -1,0 +1,1401 @@
+{
+  "samples": [
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 11.717917
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 11.108
+      },
+      "seed": 105000
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.462458
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.822959
+      },
+      "seed": 105000
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 269.595542
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 133.724248,
+        "wall_ms": 136.8835
+      },
+      "seed": 105000
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 264.943541
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.820334,
+        "wall_ms": 238.466
+      },
+      "seed": 105000
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.152791
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.933251,
+        "wall_ms": 238.881125
+      },
+      "seed": 105000
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.120334
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.6735
+      },
+      "seed": 105001
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.983125
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 133.046416,
+        "wall_ms": 136.396583
+      },
+      "seed": 105001
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.664333
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.8555,
+        "wall_ms": 240.847292
+      },
+      "seed": 105001
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 266.1275
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.765707,
+        "wall_ms": 241.105959
+      },
+      "seed": 105001
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.286125
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.01975
+      },
+      "seed": 105001
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 269.289291
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 132.667622,
+        "wall_ms": 136.149709
+      },
+      "seed": 105002
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 267.107959
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 28.112166,
+        "wall_ms": 235.815167
+      },
+      "seed": 105002
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.492541
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.027582,
+        "wall_ms": 241.17925
+      },
+      "seed": 105002
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 16.06
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 23.060917
+      },
+      "seed": 105002
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.462416
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.843916
+      },
+      "seed": 105002
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.402208
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.90429,
+        "wall_ms": 238.231375
+      },
+      "seed": 105003
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 267.701708
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 28.015833,
+        "wall_ms": 240.614792
+      },
+      "seed": 105003
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.579917
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 16.605834
+      },
+      "seed": 105003
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.584
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.043042
+      },
+      "seed": 105003
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.683291
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 130.919376,
+        "wall_ms": 134.341833
+      },
+      "seed": 105003
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 267.71875
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.899045,
+        "wall_ms": 238.953292
+      },
+      "seed": 105004
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.575916
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 12.985125
+      },
+      "seed": 105004
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.948042
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.983666
+      },
+      "seed": 105004
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 271.709709
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 133.829039,
+        "wall_ms": 137.423625
+      },
+      "seed": 105004
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.216542
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.764375,
+        "wall_ms": 238.623375
+      },
+      "seed": 105004
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.261208
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.649125
+      },
+      "seed": 105005
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.545208
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.124208
+      },
+      "seed": 105005
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.240041
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 133.695045,
+        "wall_ms": 136.889375
+      },
+      "seed": 105005
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 269.685958
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.982541,
+        "wall_ms": 237.409583
+      },
+      "seed": 105005
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 267.914292
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 28.015209,
+        "wall_ms": 240.949792
+      },
+      "seed": 105005
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.722833
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.715209
+      },
+      "seed": 105006
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.504792
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 131.675458,
+        "wall_ms": 134.904667
+      },
+      "seed": 105006
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 263.877458
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.918585,
+        "wall_ms": 240.53725
+      },
+      "seed": 105006
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.458417
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.018832,
+        "wall_ms": 236.554833
+      },
+      "seed": 105006
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 18.42475
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 14.146167
+      },
+      "seed": 105006
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 272.326833
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 131.627122,
+        "wall_ms": 134.861334
+      },
+      "seed": 105007
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 264.707125
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.076543,
+        "wall_ms": 239.655791
+      },
+      "seed": 105007
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 269.140667
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.952668,
+        "wall_ms": 241.162375
+      },
+      "seed": 105007
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.588542
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.639625
+      },
+      "seed": 105007
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.501542
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.972958
+      },
+      "seed": 105007
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 267.435834
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 28.005251,
+        "wall_ms": 239.211917
+      },
+      "seed": 105008
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 267.296625
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.029831,
+        "wall_ms": 241.735833
+      },
+      "seed": 105008
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 19.84825
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 14.070416
+      },
+      "seed": 105008
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.903542
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.144667
+      },
+      "seed": 105008
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 273.124458
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 131.996919,
+        "wall_ms": 135.857458
+      },
+      "seed": 105008
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 267.287834
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 28.013794,
+        "wall_ms": 236.258792
+      },
+      "seed": 105009
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 14.05075
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 17.916417
+      },
+      "seed": 105009
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.877542
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.302458
+      },
+      "seed": 105009
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.313125
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 134.279958,
+        "wall_ms": 137.50775
+      },
+      "seed": 105009
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 266.163958
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.764874,
+        "wall_ms": 235.634875
+      },
+      "seed": 105009
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 16.015917
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.391541
+      },
+      "seed": 105010
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.106
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.9915
+      },
+      "seed": 105010
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.489875
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 130.878666,
+        "wall_ms": 134.481958
+      },
+      "seed": 105010
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 264.585833
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.939664,
+        "wall_ms": 236.005
+      },
+      "seed": 105010
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 266.891458
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.14746,
+        "wall_ms": 240.059834
+      },
+      "seed": 105010
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.97125
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.265916
+      },
+      "seed": 105011
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.665709
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 131.736125,
+        "wall_ms": 135.010959
+      },
+      "seed": 105011
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 266.570375
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.95375,
+        "wall_ms": 239.123625
+      },
+      "seed": 105011
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.245083
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.805499,
+        "wall_ms": 237.864916
+      },
+      "seed": 105011
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.046375
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.327
+      },
+      "seed": 105011
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 269.645084
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 132.402539,
+        "wall_ms": 135.902916
+      },
+      "seed": 105012
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 264.364958
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 28.005957,
+        "wall_ms": 241.247792
+      },
+      "seed": 105012
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 265.436292
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.832246,
+        "wall_ms": 238.011791
+      },
+      "seed": 105012
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.692209
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.064417
+      },
+      "seed": 105012
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.551333
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.037542
+      },
+      "seed": 105012
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.176291
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.070249,
+        "wall_ms": 240.182708
+      },
+      "seed": 105013
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 269.283208
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.981078,
+        "wall_ms": 239.195958
+      },
+      "seed": 105013
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.104916
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.826125
+      },
+      "seed": 105013
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.614583
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.030667
+      },
+      "seed": 105013
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 272.19375
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 134.597875,
+        "wall_ms": 138.089084
+      },
+      "seed": 105013
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.877083
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.938794,
+        "wall_ms": 236.323833
+      },
+      "seed": 105014
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 14.524792
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 12.360042
+      },
+      "seed": 105014
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.496
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.866333
+      },
+      "seed": 105014
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 271.989041
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 133.876374,
+        "wall_ms": 137.531292
+      },
+      "seed": 105014
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.167416
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.673459,
+        "wall_ms": 239.244709
+      },
+      "seed": 105014
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 12.613417
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 14.427084
+      },
+      "seed": 105015
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.537375
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.907375
+      },
+      "seed": 105015
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 271.1045
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 132.155253,
+        "wall_ms": 135.030333
+      },
+      "seed": 105015
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 265.603958
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.835292,
+        "wall_ms": 237.096416
+      },
+      "seed": 105015
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 266.81075
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.789293,
+        "wall_ms": 238.060583
+      },
+      "seed": 105015
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.014
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.51325
+      },
+      "seed": 105016
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 272.580584
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 131.733791,
+        "wall_ms": 135.330334
+      },
+      "seed": 105016
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.325334
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 28.294167,
+        "wall_ms": 239.068667
+      },
+      "seed": 105016
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 263.319667
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.778961,
+        "wall_ms": 236.878959
+      },
+      "seed": 105016
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 15.0225
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 12.894334
+      },
+      "seed": 105016
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.513375
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 132.580751,
+        "wall_ms": 135.477875
+      },
+      "seed": 105017
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 272.701792
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 27.635459,
+        "wall_ms": 239.410334
+      },
+      "seed": 105017
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 266.9535
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.898834,
+        "wall_ms": 237.592375
+      },
+      "seed": 105017
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.565333
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 14.096792
+      },
+      "seed": 105017
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.393125
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.132584
+      },
+      "seed": 105017
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 264.398791
+      },
+      "case": "slow_first",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.741041,
+        "wall_ms": 239.889167
+      },
+      "seed": 105018
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 264.827417
+      },
+      "case": "slow_second",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.034501,
+        "wall_ms": 238.688833
+      },
+      "seed": 105018
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 16.00275
+      },
+      "case": "director",
+      "first": "aec",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 12.520666
+      },
+      "seed": 105018
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.465375
+      },
+      "case": "direct",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.88025
+      },
+      "seed": 105018
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.861125
+      },
+      "case": "both",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 132.835334,
+        "wall_ms": 135.985375
+      },
+      "seed": 105018
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.611292
+      },
+      "case": "slow_second",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 27.868956,
+        "wall_ms": 236.986959
+      },
+      "seed": 105019
+    },
+    {
+      "aec": {
+        "confirmed_jobs": 46,
+        "wall_ms": 12.041417
+      },
+      "case": "director",
+      "first": "parallel",
+      "parallel": {
+        "confirmed_jobs": 46,
+        "wall_ms": 13.45875
+      },
+      "seed": 105019
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 1.528167
+      },
+      "case": "direct",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 0.0,
+        "wall_ms": 2.152792
+      },
+      "seed": 105019
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 270.826208
+      },
+      "case": "both",
+      "first": "parallel",
+      "parallel": {
+        "overlap_ms": 131.097832,
+        "wall_ms": 134.125333
+      },
+      "seed": 105019
+    },
+    {
+      "aec": {
+        "overlap_ms": 0.0,
+        "wall_ms": 268.035375
+      },
+      "case": "slow_first",
+      "first": "aec",
+      "parallel": {
+        "overlap_ms": 28.015124,
+        "wall_ms": 237.449792
+      },
+      "seed": 105019
+    }
+  ],
+  "summary": {
+    "both": {
+      "median_aec_over_parallel": 1.988342,
+      "median_ms": {
+        "aec": 270.75475,
+        "parallel": 135.880187
+      },
+      "median_overlap_ms": {
+        "aec": 0.0,
+        "parallel": 132.491645
+      },
+      "saved_ms": {
+        "blocks": 20,
+        "ci95": [
+          134.122233,
+          135.422489
+        ],
+        "delta": 134.772908
+      }
+    },
+    "direct": {
+      "median_aec_over_parallel": 0.794102,
+      "median_ms": {
+        "aec": 1.567667,
+        "parallel": 2.040292
+      },
+      "median_overlap_ms": {
+        "aec": 0.0,
+        "parallel": 0.0
+      },
+      "saved_ms": {
+        "blocks": 20,
+        "ci95": [
+          -0.523948,
+          -0.332724
+        ],
+        "delta": -0.429983
+      }
+    },
+    "director": {
+      "median_aec_over_parallel": 0.928495,
+      "median_confirmed_jobs": {
+        "aec": 46.0,
+        "parallel": 46.0
+      },
+      "median_ms": {
+        "aec": 13.819646,
+        "parallel": 14.121479
+      },
+      "saved_ms": {
+        "blocks": 20,
+        "ci95": [
+          -1.476328,
+          1.235062
+        ],
+        "delta": -0.127256
+      }
+    },
+    "slow_first": {
+      "median_aec_over_parallel": 1.120997,
+      "median_ms": {
+        "aec": 267.271897,
+        "parallel": 239.096146
+      },
+      "median_overlap_ms": {
+        "aec": 0.0,
+        "parallel": 27.929125
+      },
+      "saved_ms": {
+        "blocks": 20,
+        "ci95": [
+          27.310908,
+          29.570841
+        ],
+        "delta": 28.44921
+      }
+    },
+    "slow_second": {
+      "median_aec_over_parallel": 1.118198,
+      "median_ms": {
+        "aec": 267.710229,
+        "parallel": 238.784979
+      },
+      "median_overlap_ms": {
+        "aec": 0.0,
+        "parallel": 27.945731
+      },
+      "saved_ms": {
+        "blocks": 20,
+        "ci95": [
+          27.686417,
+          29.616478
+        ],
+        "delta": 28.62434
+      }
+    }
+  }
+}
