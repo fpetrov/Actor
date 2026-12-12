@@ -396,3 +396,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Matching answer surfaces
 
 - `3c6d8b9` matched the complete answer menus across 104 [balanced cases](calibration.md#итог-сбалансированной-проверки). Every question-independent rule had to get exactly 32. Raw answer likelihood also scored 32 on each model. Neither local model solved any block fully under these readouts. All three replay files matched. This check supersedes interpretations of earlier posterior scores as evidence of numerical reasoning.
+
+## 2026-12-12 · Avoid stale follow-up commands
+
+- `100c4fa` passed 1,181 checks including interrupted standby in `actorctl`. In the [stale receipt probe](architecture.md#when-a-rejection-arrives-before-the-next-observation), the adapter change reduced duplicate steering requests from 24 to zero over 32 controlled schedules. Both versions confirmed all 32 ballots. The Vigil, portable autonomy and Vigil script test selection passed 1,393 cases. The ongoing inquiry series remains on `ed83b05`.

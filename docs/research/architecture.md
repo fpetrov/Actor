@@ -174,3 +174,28 @@ For each seat subtract the two eager block times from the two confirmed times an
 Across the two watches the eight players issued 2,206 commands of all kinds. All reached the bridge. Of 1,908 steering updates, 1,898 were accepted and ten were replaced. Every one of those ten was followed by a stop during cancellation cleanup. Of 104 stops, 78 were accepted and 26 were replaced by steering. Of the 35 stops marked as cleanup, 22 were accepted and 13 were superseded. There were no unaccounted navigation commands. Replacement describes delivery. Acknowledging steering does not establish arrival. Blocking all future turns on individual stop acknowledgements is not warranted by these pilots.
 
 For the independent profiles use formal accusations, starts 1830–1833 with four guests, then 1834–1835 with eight. Check both command categories, the successor of each replacement, and whether lost steering appears outside cancellation.
+
+### When a rejection arrives before the next observation
+
+For each guest, count adjacent decisions where the first ended in `dispatch_rejected`. Compare their **starting** watch revisions and, when equal, count how often the second decision also ended in rejection. The five completed panels yielded the following diagnostic. The individual traces stay private.
+
+| Panel | Games | Rejected, then another decision | Same starting revision | Both rejected at same revision |
+| --- | ---: | ---: | ---: | ---: |
+| Channels | 108 | 32 | 2 | 2 |
+| Agents | 128 | 44 | 4 | 4 |
+| Live advisors | 16 | 2 | 0 | 0 |
+| Coordination | 80 | 30 | 4 | 3 |
+| Routes | 60 | 17 | 2 | 1 |
+
+This flags possible bursts. A long route can end much later than it starts. These counts alone cannot identify the precise rejected command or reason. During a later inquiry run, the bridge logged `WatchChanged` in a burst where a lead, the belfry and earning money were each tried at revision 539. Backoff by goal cannot suppress a different goal using the same view.
+
+[Reproduce the timing race](../../runtime/tests/vigil_refresh.py) with `python runtime/tests/vigil_refresh.py` in the development environment. The probe negotiates the actual extension, runs Director, JobQueue, SkillPort, scheduler and outgoing stream, and simulates only the bridge. Reject a belfry route, advertise the same old state halfway through the delay, then expose the ballot. The agent has another option to visit the shop. For the reference use the same script and environment with `runtime` and `generated/python` from `100c4fa` first on `PYTHONPATH`. The warning lines on stderr are intentional.
+
+| Delay to vote frame | Extra movement requests before → after | Median from vote frame to ballot request, ms before → after |
+| --- | ---: | ---: |
+| 0 ms | 0 → 0 | 2.699 → 2.727 |
+| 25 ms | 8 → 0 | 2.142 → 2.681 |
+| 80 ms | 8 → 0 | 2.567 → 3.618 |
+| 200 ms | 8 → 0 | 3.225 → 4.123 |
+
+Each version confirmed 32/32 ballots and sent a stop before the update in all 24 delayed cases. The small timing samples include scheduling noise. The [Vigil adapter](../../runtime/actor_vigil/play.py) now stops steering first. On a stamped `WatchChanged` rejection it waits up to one second for the owner's stamp to change, waking immediately for a newer cached state. Cancellation and disconnect can interrupt the wait. An open bench or held control goes straight to cleanup. The rejection stays a failure and nothing is replayed automatically. This check does not estimate win rates. Panels pinned to earlier commits keep the original code.

@@ -165,6 +165,18 @@ class Player:
         number = self.ctx.command(cap, request, ttl_ms=750)
         ack = await self.ctx.wait_command(number, timeout_seconds=1.2)
         if ack.status != core.COMMAND_STATUS_ACCEPTED:
+            if (ack.status == core.COMMAND_STATUS_REJECTED and ack.error.code == "WatchChanged"
+                    and request.HasField("expected") and not self.holding and not self.opened):
+                # The receipt can beat the new owner snapshot. Without a barrier, alternate
+                # goals dispatch against the same rejected stamp. Stop now, never replay.
+                # An open bench or held key needs immediate Skill cleanup instead.
+                self.stop_route()
+                try:
+                    await self.until(lambda v: v.watch.stamp != request.expected, seconds=1., allow_phase=True)
+                except SkillError as error:
+                    if error.code not in {"watch_changed", "stale_world_state", "observation_timeout",
+                                          "effect_unconfirmed"}:
+                        raise
             raise SkillError("dispatch_rejected", "Dispatch expired or was rejected",
                              {"capability": cap, "status": ack.status, "code": ack.error.code[:64]})
 
@@ -233,13 +245,16 @@ class Player:
                 await self.ctx.wait_observation(WATCH, pb.WatchObservation, after_sequence=view.sequence,
                                                 timeout_seconds=1.2)
         finally:
-            if self.steering and not self.ctx.cancelled:
-                self.ctx.command(NAVIGATE, pb.NavigateCommand(stop=True), ttl_ms=750)
-                self.steering = False
+            if not self.ctx.cancelled:
+                self.stop_route()
 
-    def cleanup(self):
+    def stop_route(self):
         if self.steering:
             self.ctx.command(NAVIGATE, pb.NavigateCommand(stop=True), ttl_ms=750)
+            self.steering = False
+
+    def cleanup(self):
+        self.stop_route()
         if self.holding or self.opened:
             current = self.ctx.observation(WATCH, pb.WatchObservation)
             if boundary(current) == boundary(self.start.watch):

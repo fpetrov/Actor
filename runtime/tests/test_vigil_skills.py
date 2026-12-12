@@ -245,3 +245,71 @@ async def test_full_bag_rejects_buy_before_movement_and_making_can_free_the_last
         await observe(guest, coins=0, **view, inventory=inventory[:2] + [
             {"slot": 3, "item": "MirrorCharm", "count": 1}])
         assert (await task).status == "succeeded"
+
+
+@pytest.mark.parametrize("change", [{"revision": 13}, {"phase": "ringing", "revision": 12},
+                                     {"round": 2, "revision": 1}])
+async def test_rejected_steering_stops_once_before_waiting_for_a_new_stamp(guest, change):
+    old = dict(revision=12, work={"shop": {"x": 400, "y": 100}})
+    await observe(guest, **old)
+    async with asyncio.timeout(.75):
+        task = asyncio.create_task(controller(guest).run("vigil.navigate", {"place": "shop"}))
+        move = await acknowledge(guest, core.COMMAND_STATUS_REJECTED, code="WatchChanged")
+        assert move.expected.revision == 12 and (await acknowledge(guest)).stop
+        await observe(guest, **old)
+        assert not (await asyncio.wait((task,), timeout=.03))[0]
+        await observe(guest, **change)
+        result = await task
+        assert result.reason == "dispatch_rejected" and result.commands_sent == 2
+        assert result.details["code"] == "WatchChanged"
+
+
+@pytest.mark.parametrize("end", ["cancel", "close", "timeout"])
+async def test_rejection_wait_is_bounded_and_keeps_lease_revocable(guest, end):
+    await observe(guest, "discussion", council={"self": 1}, available=[pb.ACTION_KIND_SPEAK])
+    scheduler = controller(guest)
+    async with asyncio.timeout(1.65 if end == "timeout" else .75):
+        task = asyncio.create_task(scheduler.run("vigil.say", {"voice": "council", "text": "Проверим?"}))
+        await acknowledge(guest, core.COMMAND_STATUS_REJECTED, code="WatchChanged")
+        assert not (await asyncio.wait((task,), timeout=.03))[0]
+        if end == "cancel":
+            await scheduler.cancel()
+        if end == "close":
+            guest.close()
+        result = await task
+        assert result.commands_sent == 1
+        assert result.reason == {"cancel": "cancelled", "close": "session_disconnected",
+                                 "timeout": "dispatch_rejected"}[end]
+
+
+@pytest.mark.parametrize("code", ["Unavailable", "InvalidAction", "WatchChanged"])
+async def test_unrelated_rejection_or_already_cached_new_stamp_returns_immediately(guest, code):
+    await observe(guest, revision=10, available=[pb.ACTION_KIND_RING])
+    async with asyncio.timeout(.75):
+        task = asyncio.create_task(controller(guest).run("vigil.interact", {"operation": "ring"}))
+        action = await acknowledge(guest, core.COMMAND_STATUS_REJECTED, code=code)
+        assert action.expected.revision == 10
+        if code == "WatchChanged":
+            await observe(guest, revision=11)
+        result = await task
+        assert result.commands_sent == 1 and result.reason == "dispatch_rejected"
+        assert result.details["code"] == code
+
+
+async def test_rejected_bench_hold_releases_without_a_new_snapshot(guest):
+    await observe(guest, trade=3, work={"puzzle": {"gauge": .2, "target": .46, "progress": .96}},
+                  available=[pb.ACTION_KIND_TOOL, pb.ACTION_KIND_CLOSE])
+    async with asyncio.timeout(.75):
+        task = asyncio.create_task(controller(guest).run("vigil.craft", {}))
+        cmd = await acknowledge(guest, core.COMMAND_STATUS_REJECTED, code="WatchChanged")
+        assert cmd.hold == "right"
+        assert (await acknowledge(guest)).kind == pb.ACTION_KIND_CLOSE
+        result = await task
+        assert result.commands_sent == 2 and result.reason == "dispatch_rejected"
+
+
+async def test_director_reconsiders_a_vote_without_issuing_another_stale_route(registry):
+    from vigil_refresh import watch
+
+    extra, _, _ = await watch(registry, 80)
+    assert extra == 0
