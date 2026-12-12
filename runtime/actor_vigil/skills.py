@@ -6,13 +6,23 @@ from typing import Literal, Self
 from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillModel
 from pydantic import Field, model_validator
 
-from . import pb, travel
+from . import appeals, pb, travel
 from .actions import Action, Utterance, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
 from .guidance import guidance_skills
 from .handbook import handbook
 from .play import ACTION, MOVE, READ, SPEECH, Destination, Player, View, distance
+
+
+class Walk(Destination):
+    aid_receipt: int | None = Field(None, ge=1)
+
+    @model_validator(mode="after")
+    def aid_route(self) -> Self:
+        if self.aid_receipt is not None and self.place != "point":
+            raise ValueError("A call for aid can only guard an approach to a point")
+        return self
 
 
 class Outcome(SkillModel):
@@ -176,6 +186,9 @@ class VigilSkill(ActorSkill):
         match arguments:
             case travel.Travel():
                 current, effect = await travel.execute(player, arguments)
+            case Walk(aid_receipt=n) if n is not None:
+                guard = appeals.Approach(initial, n, context.now)
+                current, effect = await player.walk(arguments, guard=guard), "arrived"
             case Destination():
                 current, effect = await player.walk(arguments), "arrived"
             case Action():
@@ -222,7 +235,7 @@ def ready_in(model, v):
         return True
     if v.phase not in FIELD | {"lobby"} or not w.can_move:
         return False
-    if model is Destination:
+    if model in (Destination, Walk):
         return True
     if model is travel.Travel:
         return travel.eligible(v)
@@ -241,8 +254,9 @@ def ready_in(model, v):
 
 def skill_package():
     def make(name, model, description, timeout):
-        commands = {Destination: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
-        return SkillDefinition(f"vigil.{name}", "1.0.0", description, model, Outcome, VigilSkill,
+        commands = {Walk: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
+        version = "1.1.0" if model is Walk else "1.0.0"
+        return SkillDefinition(f"vigil.{name}", version, description, model, Outcome, VigilSkill,
             READ + commands, tuple(c.capability_id for c in commands), timeout_seconds=timeout,
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
 
@@ -251,8 +265,9 @@ def skill_package():
         make("say", Utterance, "Speak once. Use council in discussion (90 characters). Outside use talk, "
              "whisper or call (80, nearby listeners can overhear), or aside (one nearby target required). "
              "Only say intended words. A receipt confirms your own echo, never who else heard.", 5),
-        make("navigate", Destination, "Walk to a visible place or point. Replan once if blocked. "
-             "Person requires target. Roost indices start at zero.", 55),
+        make("navigate", Walk, "Walk to a visible place or point. Replan once if blocked. "
+             "Person requires target. Roost indices start at zero. On a point approach, optional aid_receipt "
+             "is the fresh local request number. Stop to reconsider on expiry, withdrawal or a visible patient.", 55),
         make("travel", travel.Travel, "Vampire at night. Walk, optionally flying once between known open "
              "roosts if faster. Recheck eligibility and landing. Person requires a visible target. "
              "Use navigate to preserve flight.", 65),

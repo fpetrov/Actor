@@ -113,6 +113,7 @@ class Ledger:
         self.draft = None
         self.offers.clear()
         self.volunteers = {}
+        self.recovered = {}
         self.companion = 0
         self._accused_by.clear()
         self._defended.clear()

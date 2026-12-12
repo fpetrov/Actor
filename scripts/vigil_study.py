@@ -25,7 +25,8 @@ def participant_summary(agent, tape, elapsed, final):
         "seconds": elapsed, "active_s": a.acting, "waiting_s": a.waiting, "overhead_s": a.overhead,
         "jobs": a.jobs, "operations": a.operations, "confirmed": a.confirmed,
         "confirmed_per_min": 60 * a.confirmed / max(.001, elapsed),
-        "interrupted": a.preemptions, "stops": dict(a.stops), "waits": dict(a.waits),
+        "interrupted": a.preemptions, "invalidated": a.invalidations,
+        "stops": dict(a.stops), "waits": dict(a.waits),
         "pause_causes": a.pause_causes, "retired_goals": a.retired_goals, "longest_rest": a.longest_rest,
         "selected": dict(a.selected), "planner": dict(a.planner), "effects": dict(tape.effects),
     })

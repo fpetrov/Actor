@@ -93,13 +93,17 @@ def rule_card(q: Question, v: View):
                          "Council is public. An empty list does not imply you are alone."}
     if q.topic == "cooperation":
         from .dialogue import LANDMARKS, SAYINGS
-        return {"phrases": {key: SAYINGS[key][0] for key in (
-            "invite_kit", "accept_kit", "invite_watch", "accept_watch", "invite_bell", "accept_bell", "repeat")},
+        phrases = {key: SAYINGS[key][0] for key in (
+            "invite_kit", "accept_kit", "invite_watch", "accept_watch", "invite_bell", "accept_bell", "repeat",
+            "respond", "relieved")}
+        phrases.update(alarm="Я ранен у мельницы!", request="Помогите, раненый у лавки!")
+        return {"phrases": phrases,
             "places": LANDMARKS,
             "rules": "For an agreement address the other traveller with target. Wait for their "
                      "reply. A promise is a claim. Deliver items by dropping one nearby and letting "
                      "the other player pick it up. Recheck before spending. In danger call for help "
-                     "with a public landmark. Silence is allowed."}
+                     "with a public landmark. A personal withdrawal only retracts that player's own cry. "
+                     "On a point approach pass aid_receipt to vigil.navigate within 13 s. Silence is allowed."}
     if q.topic == "patrol":
         return {"ringSeconds": 3, "briefingSeconds": 8, "releaseSeconds": 8,
                 "rules": "An exceptional patrol bell can interrupt dusk. There is no debate or vote. "

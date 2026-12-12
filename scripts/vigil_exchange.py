@@ -18,7 +18,7 @@ import time
 from actor_autonomy import JobQueue
 from actor_research import artifacts as files, repair
 from actor_runtime.skills import SkillRegistry, SkillScheduler
-from actor_vigil import clarification, duties, initiative, social, social_memory
+from actor_vigil import appeals, clarification, dialogue, duties, initiative, skills as installed, social, social_memory
 import vigil_learning
 import vigil_room as local
 import vigil_study
@@ -29,7 +29,7 @@ def ensure(condition, name):
         raise RuntimeError(name)
 
 
-async def exercise(players, screen):
+async def exercise(players, screen, *, withdrawal=False):
     start = time.monotonic()
     await vigil_learning.ready(players, range(4))
     opening = [local.state(s) for s in players]
@@ -118,6 +118,42 @@ async def exercise(players, screen):
     heard_by = [helper, speaker, observer]
     await speak(speaker, "talk", words="I just had my wound treated", target=helper, listeners=heard_by)
     ensure(all(not p.frame.facts["heard_request"] for p in agents), "False alarm after treatment")
+    control = {}
+    if withdrawal:
+        # Script the two conflicting accounts. No genuine wound, command
+        # from another traveller or test inventory is injected.
+        await speak(speaker, "call", words="Я ранен у мельницы!", listeners=heard_by)
+        await speak(observer, "talk", words="Мне уже помогли.", listeners=heard_by)
+        volunteer = agents[helper]
+        ensure(volunteer.frame.facts["heard_request"], "A bystander revoked the speaker's call")
+        # Let the caller's cooldown pass while everyone is still in earshot.
+        await local.wait_watch(people[speaker], lambda w: "call" in w.earshot.available)
+        refresh()
+        route = next(g for g in social.Company()(volunteer.frame).goals if g.name == "answer")
+        step = route.recipe.steps[0].action
+        ensure(step.arguments["aid_receipt"] == volunteer.frame.facts["heard_id"], "Unrelated route")
+        here = volunteer.view.watch.position
+        def moved(w):
+            return math.hypot(w.position.x - here.x, w.position.y - here.y)
+        async with asyncio.TaskGroup() as group:
+            walk = group.create_task(schedulers[helper].run(step.name, dict(step.arguments)))
+            await local.wait_watch(people[helper], lambda w: moved(w) > 10, timeout=4)
+            await speak(speaker, "call", words="Мне больше не нужна повязка!", listeners=heard_by)
+        result = walk.result()
+        ensure(result.reason == "destination_changed" and result.commands_sent >= 2,
+               "Did not stop the installed Skill after hearing the withdrawal")
+        stopped = await local.wait_watch(people[helper], lambda w: not w.route_remaining, timeout=3)
+        check = await local.wait_watch(people[helper], lambda w: w.stamp.revision > stopped.stamp.revision + 3)
+        ensure(not check.route_remaining and abs(moved(check) - moved(stopped)) <= 3,
+               "Stop did not persist on a subsequent authority observation")
+        refresh()
+        stop = moved(volunteer.view.watch)
+        ensure(8 < stop < 200 and not volunteer.frame.facts["heard_request"]
+               and volunteer.frame.facts["item.bandage"], "Did not retire the unresolved walk")
+        control = dict(bystander_ignored=True, own_call_withdrawn=True, walked_before_stop=round(stop, 1),
+                       cancelled_commands=result.commands_sent)
+        await perform(helper, "navigate", place="point", x=origin.x, y=origin.y, within=5.)
+        refresh()
     await speak(speaker, "call", words="Помогите раненой у лавки!", listeners=heard_by)
     volunteer = agents[helper]
     agenda = social.Company()(volunteer.frame)
@@ -134,7 +170,7 @@ async def exercise(players, screen):
     ensure(gap <= 28 and volunteer.frame.facts["item.bandage"], "A rumour cannot heal an invisible patient")
     ensure(peer.book.last == last and not peer.frame.facts["heard_request"]
            and "answer" not in {g.name for g in social.Company()(peer.frame).goals}, "Visitor heard across the map")
-    return dict(empty_start=True, choices=turns, initial_receipts=heard, pairs=2, overheard_volunteer=2,
+    return dict(**control, empty_start=True, choices=turns, initial_receipts=heard, pairs=2, overheard_volunteer=2,
                 false_alarm=False, left_earshot=True, approach_confirmed=result.confirmed,
                 gap=round(gap, 1), conserved_bandage=True, skills=dict(skills), seconds=round(time.monotonic()-start, 2))
 
@@ -143,13 +179,13 @@ async def main(args):
     # A controlled example with a villager in the position of the shopper.
     # This is a fixed exercise, never a new draw for win-rate estimation.
     seed = 704
-    run = files.Run(args.output, dict(study="vigil.exchange.v1", display=args.display, seed=seed,
+    run = files.Run(args.output, dict(study="vigil.exchange.v2", withdrawal=args.withdrawal, display=args.display, seed=seed,
                                      seats=4, build=vigil_study.identify(args.player), channels="personal"))
     room = args.output / "room"
     async with local.room(args.player, room, seats=4, seed=seed, channels="personal", display=args.display) as players:
-        result = await exercise(players, room / "frames" if args.display else None)
+        result = await exercise(players, room / "frames" if args.display else None, withdrawal=args.withdrawal)
     run.finish(dict(config_sha256=run.config, **result), [sys.modules[__name__], social, social_memory, initiative,
-                clarification, repair, local, vigil_learning, vigil_study, files])
+                appeals, dialogue, installed, clarification, repair, local, vigil_learning, vigil_study, files])
     files.verify(args.output)
     print(result)
 
@@ -159,4 +195,5 @@ if __name__ == "__main__":
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--display", choices=("640x360", "960x540", "1280x720", "1600x900"))
+    parser.add_argument("--withdrawal", action="store_true", help="Check a retracted request before the shop trip")
     asyncio.run(main(parser.parse_args()))

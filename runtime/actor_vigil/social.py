@@ -6,10 +6,11 @@ from dataclasses import replace
 import math
 import time
 
+from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, clarification, duties, inquiry, jobs, keeper, pb, triage
+from . import WATCH, appeals, clarification, duties, inquiry, jobs, keeper, pb, triage
 from .duties import action, approach, interact, objective
 from .initiative import Initiative, destination
 from .partners import Partners
@@ -45,6 +46,8 @@ class Perspective(keeper.Outlook):
         self.frame = None
         self.incident = 0
         self._hurt = False
+        self._hurt_after = 0
+        self._up = None
         self._seen = {}
         self._recovery = None
         self._last_social = None
@@ -74,6 +77,7 @@ class Perspective(keeper.Outlook):
             self.started = now
         if w.out and self.eliminated is None:
             self.eliminated = now
+        previous = self.book.last if self.book and self.book.day == w.stamp.day else 0
         self.profile["survival_s"] = (now if self.eliminated is None else self.eliminated) - self.started
         if w.HasField("earshot"):
             if self.book is None:
@@ -87,6 +91,9 @@ class Perspective(keeper.Outlook):
                 self.initiative.audience.watch(v)
         if w.wounded and not self._hurt:
             self.incident += 1
+            self._hurt_after, self._up = previous, None
+        if self._hurt and not w.wounded and not w.out:
+            self._up = (w.stamp.day, now)
         self._hurt = w.wounded
         if self.profile["recoveries_seen"] > recovered:
             self._recovery = (now, w.stamp.day, w.position.x, w.position.y)
@@ -97,11 +104,17 @@ class Perspective(keeper.Outlook):
             if p.wounded:
                 self._seen[p.ref] = (now, p.at.x, p.at.y)
             else:
-                self._seen.pop(p.ref, None)
+                if (self._seen.pop(p.ref, None) and not p.bleeding and previous
+                        and self.book and p.ref in self.book.others):
+                    # This observer saw the same person down and then up.
+                    # Keep any newer cries from the current snapshot alive.
+                    self.book.recovered[p.ref] = previous
         unseen = [(math.hypot(px - x["x"], py - x["y"]), ref, px, py)
                   for ref, (t, px, py) in self._seen.items() if 0 < now - t <= 22 and not v.person(ref)]
         back = min(unseen, default=(0., 0, 0., 0.))
+        up = self._up and self._up[0] == w.stamp.day and now - self._up[1] <= 6
         extra.update(injury=self.incident, recoveries_seen=self.profile["recoveries_seen"], recent_recovery=close,
+                     up_after=self._hurt_after if up and not w.bleeding else -1,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
         if (self.clarify == "pause" and self.book and v.phase == "day" and not w.out and not w.wounded
@@ -161,7 +174,7 @@ class Perspective(keeper.Outlook):
             proposed = self.select.vote(b, by_seat, who, w.stamp.revision)
             if type(proposed) is int and (proposed == 0 or proposed in by_seat):
                 who = proposed
-        aid = b.recent(now, "alarm", "request", "summon", within=13.)
+        aid = appeals.current(b, now)
         warning = b.recent(now, "danger", "sight_beast", "sight_veiled", within=8.)
         fields.update(receipt=b.last, assignment=b.assignment, allies=len(b.allies),
                       suspected=who, risk_top=max(b.estimates.values(), default=0.),
@@ -173,7 +186,7 @@ class Perspective(keeper.Outlook):
                                and not b.assignment and "talk" in w.earshot.channels
                                and self.initiative.index % 2 == 1 and not sum(b.sent.values())),
                       heard_danger=bool(warning))
-        if aid and b.trust(aid.speaker) >= .45:
+        if aid:
             position = destination(v, aid.note.place)
             source = v.person(aid.speaker)
             if not position and source is not None:
@@ -239,9 +252,11 @@ class Company(keeper.Keeper):
                 goals.append(keeper.scoped(objective("return", 3, where, priority=77, cooldown=8.),
                                            "patient." + str(x["return_id"])))
             if x["heard_request"] and (x["call_x"] or x["call_y"]):
-                where = approach("point", 23., x=x["call_x"], y=x["call_y"])
-                goals.append(keeper.scoped(objective("answer", 5, where, priority=79, cooldown=12.),
-                                           "call." + str(x["heard_id"])))
+                call = x["heard_id"]
+                where = approach("point", 23., x=x["call_x"], y=x["call_y"], aid_receipt=call)
+                route = objective("answer", 5, where, priority=79, cooldown=12.,
+                                  prerequisite=(Check(fact="heard_id", value=call),))
+                goals.append(replace(route, incident=f"call.{call}", watch_prerequisite=True))
         if x["phase"] == "night" and not x["danger"] and not x["patient"]:
             # Avoid the reported post. A warning cannot establish who the beast is.
             if x["heard_danger"] and x["alert_post"]:
@@ -256,7 +271,7 @@ class Company(keeper.Keeper):
 
 def wake(frame):
     x = frame.facts
-    return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"],
+    return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"], x["heard_id"],
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
             x.get("check_ref"), x.get("check_ready"), x.get("check_near"), x.get("assisting"))

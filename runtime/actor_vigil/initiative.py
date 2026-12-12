@@ -6,7 +6,7 @@ import math
 
 from actor_autonomy.inference import PENDING
 
-from . import clarification, pb
+from . import appeals, clarification, pb
 from .actions import Utterance
 from .audience import Audience
 from .counsel import INVITES
@@ -252,6 +252,12 @@ class Initiative:
                 choices.insert(1, propose("decline", mode, target=r.speaker, reply=r.number))
             yield Choice("reply", r.number, tuple(choices))
             return
+        if (x.get("up_after", -1) >= 0 and not b.cursed and not x["danger"] and not x["patient"]
+                and w.can_move and not w.bleeding):
+            helper = appeals.response(b, x["up_after"], now)
+            if helper and (mode := reply_mode(helper)):
+                reply = propose("relieved", mode, target=helper.speaker, reply=helper.number)
+                yield Choice("relief", x["injury"], (reply, None))
         if (x.get("aid_policy") == "pledges" and x["patients"] == 1 and x["patient"]
                 and any(not (nearby[i].wounded or nearby[i].bleeding or nearby[i].restrained) for i in local)
                 and not x.get("assisting") and not x["danger"] and not x["heard_request"]
@@ -297,7 +303,8 @@ class Initiative:
             # An unprompted denial can advertise how much I know.
             yield Choice("unprompted", 0, (None, propose("deny", "talk", target=local[0])))
             return
-        if not b.cursed and x.get("recent_recovery") and not x["patient"] and not b.sent["healed"]:
+        if (not b.cursed and x.get("recent_recovery") and not x["patient"] and not b.sent["healed"]
+                and not b.recent(now, "healed", "relieved", within=4., others=False)):
             yield Choice("recovered", 0, (propose("healed", "talk"), None))
         if (v.phase == "night" and not x["danger"] and not x["patient"]
                 and not b.sent["stay"] and not b.sent["along"]):

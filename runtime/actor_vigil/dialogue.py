@@ -41,6 +41,7 @@ SAYINGS = {
     "attend": ("Я займусь раненым. Проверьте, нет ли других.",
                "У меня есть повязка. Этому раненому помогу я."),
     "healed": ("Раненому лучше. Берегите припасы.", "Здесь раненый уже на ногах. Кто ещё ранен?"),
+    "relieved": ("Спасибо, мне уже помогли.", "Спасибо за отклик. Я снова на ногах."),
     "stay": ("Подожди, вместе безопаснее.", "Не уходи один. Давай держаться рядом."),
     "along": ("Хорошо, держимся вместе.", "Ладно, я рядом."),
     "request": ("Кто-нибудь, нужна повязка {place}!", "Помогите, раненый {place}!"),
@@ -88,6 +89,7 @@ _MORE = {
     "respond": ("Несу повязку!", "Иду на помощь с повязкой."),
     "attend": ("Эту рану перевяжу я.", "Раненому помогу, повязка есть."),
     "healed": ("Здесь уже лучше. Кому ещё помочь?", "Раненый снова на ногах."),
+    "relieved": ("Спасибо, мне повязка больше не нужна.", "Мне уже лучше, спасибо за помощь."),
     "stay": ("Не расходимся? Вдвоём спокойнее.", "Держись поближе, пойдём вместе."),
     "along": ("Договорились, не расходимся.", "Идём вместе."),
     "request": ("Раненый {place}! Несите повязку!", "Раненому нужна повязка {place}!"),
@@ -111,6 +113,11 @@ _MORE = {
     "check": ("Кому известно, где {who}?", "{who} сейчас где, кто знает?"),
 }
 SPOKEN = {key: forms + _MORE.get(key, ()) for key, forms in SAYINGS.items()}
+# First person only, with no question marks, names or added clauses.
+WITHDRAWALS = tuple(text + end for end in ("", ".", "!") for text in (
+    "Мне уже помогли", "Мне больше не нужна повязка",
+    "I no longer need a bandage", "I've already been treated",
+))
 
 
 def public_form(intent: str, seat: int, day: int, at_fire: bool, calls: int = 0) -> int:
@@ -201,6 +208,8 @@ def vocabulary(names):
                     add(text.format(who=name), Statement(key, subject=ref))
             else:
                 add(text, Statement(key))
+    for text in WITHDRAWALS:
+        add(text, Statement("relieved"))
     for key, form in TESTIMONY:
         for ref, name in names.items():
             add(form.format(who=name), Statement(key, subject=ref))
