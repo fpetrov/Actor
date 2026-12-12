@@ -254,3 +254,39 @@ median 47.63 and 32.26 microseconds per ticket respectively. These serial
 timings include validation and fluctuating machine load during native
 game studies. They cannot establish a throughput advantage. A Director
 that keeps just one active ticket sees no pending expiry benefit.
+
+## How long does a phase change wait for advice?
+
+An adviser receives an immutable frame and the names of candidate goals.
+A pending call can therefore lose its place on a phase change even when
+the provider still has work to release. The old Director waited up to
+200 ms for cancellation on the same path that submitted the next job.
+A provider catching its own timeout could also return a late choice.
+
+The [probe](../../scripts/advisor_latency.py) runs the Director, stream,
+JobQueue and a two-step local environment. A provider starts in parallel
+with the first job. The bridge closes, invalidating the original plan.
+Measure from publication of this transition until entry to dispatch of
+the only remaining action. Vary the provider's cleanup time across 20
+rounds in alternating order. Each row kept the new action in all 20 trials.
+
+| Provider cleanup, ms | Median delay, ms before → after | p95 delay, ms before → after | Provider quarantines before → after |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.417 → 0.328 | 0.482 → 0.472 | 0 → 0 |
+| 60 | 61.455 → 0.331 | 61.617 → 0.531 | 0 → 0 |
+| 260 | 201.279 → 0.335 | 201.620 → 0.499 | 20 → 20 |
+
+In a separate 20 runs the provider caught a 10 ms cancellation and
+offered a previously allowed goal. The original controller used all 20
+answers. The revised controller counted 20 timeouts and used zero.
+An answer produced in time can still be used later within its lifetime.
+
+[Original samples](results/advisor-original/profile.json) · [Revised samples](results/advisor-independent/profile.json).
+Run `python scripts/advisor_latency.py --output build/advice-delay` on
+`5281447` and `6008ca2` with separate output directories. No model or
+paid API participates. Results describe cooperative event-loop scheduling.
+A provider that blocks the interpreter can still delay all work. A
+cancelled network operation may continue at the service. The revised
+Director withholds further calls while the adviser drains and awaits
+the remaining cleanup grace at shutdown. Actuator cleanup continues to
+exclude other actuators.

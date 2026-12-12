@@ -1,0 +1,10 @@
+{
+  "cleanup_ms": [
+    0,
+    60,
+    260
+  ],
+  "runs": 20,
+  "study": "actor.advisor_latency.v1",
+  "timeout_ms": 10
+}

@@ -1,0 +1,28 @@
+{
+  "config_sha256": "c27d114e1e9e602b5307f80e330d39e3e12d78335cfe67108219b4ce05c9e959",
+  "handoff": {
+    "0": {
+      "calls": 20,
+      "median_ms": 0.4172,
+      "p95_ms": 0.4817,
+      "quarantined": 0
+    },
+    "260": {
+      "calls": 20,
+      "median_ms": 201.2794,
+      "p95_ms": 201.6202,
+      "quarantined": 20
+    },
+    "60": {
+      "calls": 20,
+      "median_ms": 61.4549,
+      "p95_ms": 61.617,
+      "quarantined": 0
+    }
+  },
+  "overrun": {
+    "accepted": 20,
+    "expired": 0,
+    "used_late": 20
+  }
+}

@@ -1,0 +1,572 @@
+{
+  "handoff": {
+    "0": [
+      {
+        "accepted": 0,
+        "delay_ms": 0.3595,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4175,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.5631,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4089,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4492,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4652,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4172,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.3685,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4625,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.3935,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.3752,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.402,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4201,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4233,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.354,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4452,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.3863,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4817,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.4172,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 0.3504,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      }
+    ],
+    "260": [
+      {
+        "accepted": 0,
+        "delay_ms": 200.8496,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.6202,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.4152,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 200.4944,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 200.4925,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.1933,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.108,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 200.9277,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.2499,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.4305,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.9475,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 200.4583,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 200.529,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.309,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.4523,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.4812,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.424,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.495,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 200.6355,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 201.4796,
+        "expired": 0,
+        "quarantined": 1,
+        "used_late": 0
+      }
+    ],
+    "60": [
+      {
+        "accepted": 0,
+        "delay_ms": 60.6109,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.1433,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.4655,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.3588,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 60.8829,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.4465,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.5298,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 60.5413,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 60.5889,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.1659,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.8692,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 60.7529,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 60.612,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.617,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.587,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.504,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.5741,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.4634,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.5339,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      },
+      {
+        "accepted": 0,
+        "delay_ms": 61.5025,
+        "expired": 0,
+        "quarantined": 0,
+        "used_late": 0
+      }
+    ]
+  },
+  "overrun": [
+    {
+      "accepted": 1,
+      "delay_ms": 0.5578,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.5613,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.5291,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4883,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4873,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4612,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.5178,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4928,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4847,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4715,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.576,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.5049,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.5325,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.5094,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4692,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4441,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4518,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.5637,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4997,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    },
+    {
+      "accepted": 1,
+      "delay_ms": 0.4966,
+      "expired": 0,
+      "quarantined": 0,
+      "used_late": 1
+    }
+  ]
+}

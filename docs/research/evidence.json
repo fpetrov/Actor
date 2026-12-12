@@ -1,5 +1,15 @@
 {
   "archives": {
+    "advisor-independent": {
+      "code": "6008ca2316cca3f1cccc184f881420c5cc282699",
+      "entry": "scripts/advisor_latency.py",
+      "status": "profile"
+    },
+    "advisor-original": {
+      "code": "5281447aa51c283ed5e2a0b499365091837169ed",
+      "entry": "scripts/advisor_latency.py",
+      "status": "profile"
+    },
     "allocation-v1": {
       "code": "df6f0d90321731db4d792abc097ba1fdf9594a4d",
       "status": "benchmark"
