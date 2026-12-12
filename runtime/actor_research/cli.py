@@ -11,6 +11,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="actor-research")
     sub = p.add_subparsers(dest="command", required=True)
     for command, description in [("relay", "run a paired Relay study on CPU"),
+                                 ("duel", "compare private control and public replies in PettingZoo"),
                                  ("induce", "learn, validate and reload portable delivery recipes"),
                                  ("robust", "repeat Relay against a bidding team with CPU neural policies"),
                                  ("testimony", "measure the impact of correlated and misleading reports"),
@@ -34,11 +35,14 @@ def main(argv=None):
             from .competition import execute
         elif args.command == "testimony":
             from .testimony import execute
-        elif args.command == "induce":
+        elif args.command in ("induce", "duel"):
             import asyncio
-            from . import induction
+            if args.command == "induce":
+                from . import induction as task
+            else:
+                from . import duel as task
             def execute(config, output):
-                return asyncio.run(induction.execute(config, output))
+                return asyncio.run(task.execute(config, output))
         elif args.command in ("language", "counsel"):
             import asyncio
             if args.command == "language":
