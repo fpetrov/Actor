@@ -18,6 +18,28 @@ def scoped(goal, key):
     return replace(goal, incident=key)
 
 
+def refuge_from(v, threat):
+    """Prefer a public post in the opposite direction to a visible threat.
+
+    This compares endpoints. A path around buildings can still be unsafe.
+    """
+    pos = v.watch.position
+    danger = distance(pos, threat)
+    if danger > 130:
+        return ""
+    viable = []
+    for name in POSTS:
+        if not v.work.HasField(name):
+            continue
+        pt = getattr(v.work, name)
+        d = distance(pos, pt)
+        delta = distance(threat, pt) - danger
+        away = (pt.x - pos.x) * (pos.x - threat.x) + (pt.y - pos.y) * (pos.y - threat.y)
+        if d > 130 and delta > 95 and away >= 0:
+            viable.append((delta / d, name))
+    return max(viable)[1] if viable else ""
+
+
 class Outlook:
     """Remember visited posts and observed wounds. An unseen injury stays unresolved."""
     def __init__(self, *, clock=time.monotonic):
@@ -82,21 +104,9 @@ class Outlook:
                 self.visited[name] = now
             age = now - self.visited.get(name, now - 120)
             preference = (x["trade"] + i) % len(POSTS)
-            direction = (distance(hostile.at, pt) - danger if danger >= 0 else 0)
-            posts.append((name, d, age, preference, direction))
-        # For evasion avoid running towards the observed threat. A straight
-        # projection cannot promise safety along a path around buildings.
-        refuge = ""
-        if 0 <= danger <= 130:
-            def away(name):
-                pt = getattr(v.work, name)
-                return ((pt.x - pos.x) * (pos.x - hostile.at.x)
-                        + (pt.y - pos.y) * (pos.y - hostile.at.y)) >= 0
-            viable = [(delta / d, name) for name, d, _, _, delta in posts
-                      if d > 130 and delta > 95 and away(name)]
-            if viable:
-                refuge = max(viable)[1]
-        unvisited = [(age - .03 * d + preference * 6, name) for name, d, age, preference, _ in posts
+            posts.append((name, d, age, preference))
+        refuge = refuge_from(v, hostile.at) if danger >= 0 else ""
+        unvisited = [(age - .03 * d + preference * 6, name) for name, d, age, preference in posts
                      if d > 320 and age > 35]
         scout = max(unvisited)[1] if unvisited else ""
         return {"refuge": refuge, "survey": scout, "risk": round(danger), "visit_count": len(self.visited),

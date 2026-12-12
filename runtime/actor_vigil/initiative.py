@@ -231,7 +231,11 @@ class Initiative:
                 if peer in local and not (self.audience and peer in self.audience.near_collection):
                     preference = ("aside", "whisper", "talk") if self.index == 0 else ("whisper", "talk")
                     mode = voice_to(peer, preference)
-                    job = ("kit", "watch", "bell")[self.index // 2 % 3]
+                    # Use the same invitation order for both allegiances.
+                    # With four seats, prioritise the two duties that
+                    # would otherwise send several travellers to one place.
+                    jobs = ("watch", "bell", "kit") if x.get("divide_work") else ("kit", "watch", "bell")
+                    job = jobs[self.index // 2 % 3]
                     jobs = sorted(INVITES, key=lambda k: k != "invite_" + job)
                     choices = tuple(propose(intent, mode, target=peer) for intent in jobs)
                     yield Choice("introduction", 0, (*choices, None))

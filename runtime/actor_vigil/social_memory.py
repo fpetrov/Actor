@@ -99,6 +99,8 @@ class Ledger:
     def _reset_day(self, day):
         self.day = day
         self.offers.clear()
+        self.volunteers = {}
+        self.companion = 0
         self._accused_by.clear()
         self._defended.clear()
         self.assignment = ""
@@ -253,11 +255,10 @@ class Ledger:
             self.last_send, self.last_words = r.when, r.note
             if not self.declared and r.note.first_hand and r.subject in self.others:
                 self.declared = r.subject
-        if not r.target or self.me not in (r.target, r.speaker):
+        if r.target not in self.names or r.speaker not in self.names or r.target == r.speaker:
             return
-        other = r.target if self.me == r.speaker else r.speaker
-        if other not in self.others:
-            return
+        # A bystander can plan around a complete exchange. They acquire
+        # neither the job nor an alliance by overhearing it.
         if r.intent.startswith("invite_") or r.intent == "stay":
             job = r.intent.removeprefix("invite_")
             self.offers[r.speaker, r.target] = (job, r.when)
@@ -265,9 +266,15 @@ class Ledger:
             job = "stay" if r.intent == "along" else r.intent.removeprefix("accept_")
             promise = self.offers.get((r.target, r.speaker))
             if promise and promise[0] == job and 0 <= r.when - promise[1] <= 12:
+                self.volunteers[r.speaker] = job
+                if self.me not in (r.speaker, r.target):
+                    return
+                other = r.target if self.me == r.speaker else r.speaker
                 if other not in self.allies:
                     self.counts["agreements"] += 1
                 self.allies.add(other)
+                if job == "stay":
+                    self.companion = other
                 if r.speaker == self.me:
                     self.assignment = job
 

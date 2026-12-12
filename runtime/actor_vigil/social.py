@@ -12,11 +12,12 @@ from actor_runtime.skills import SkillRegistry, skill_lanes
 from . import WATCH, duties, jobs, keeper, pb
 from .duties import action, approach, interact, objective
 from .initiative import Initiative, destination
+from .partners import Partners
 from .play import distance
 from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
-CONDUCT = ("standard", "audience")
+CONDUCT = ("standard", "audience", "partners", "combined")
 
 
 class Perspective(keeper.Outlook):
@@ -25,6 +26,7 @@ class Perspective(keeper.Outlook):
         if conduct not in CONDUCT:
             raise ValueError("Unknown social conduct")
         self.conduct = conduct
+        self.partners = Partners() if conduct in ("partners", "combined") else None
         self.memory, self.select = memory, select
         self.sightings = tuple(sightings)
         self.started = None
@@ -65,8 +67,8 @@ class Perspective(keeper.Outlook):
         if w.HasField("earshot"):
             if self.book is None:
                 self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings)
-                self.initiative = Initiative(self.book, select=self.select, audience=(
-                    self.conduct == "audience"))
+                self.initiative = Initiative(self.book, select=self.select,
+                    audience=self.conduct in ("audience", "combined"))
             self.book.observe(v, now)
             if self.initiative.audience:
                 self.initiative.audience.watch(v)
@@ -89,6 +91,9 @@ class Perspective(keeper.Outlook):
         extra.update(injury=self.incident, recoveries_seen=self.profile["recoveries_seen"], recent_recovery=close,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
+        if self.partners:
+            extra["divide_work"] = True
+            extra.update(self.partners.fields(v, self.book, x, extra, now))
         self.profile["projection_ns"] += time.perf_counter_ns() - start
         self.profile["projection_count"] += 1
         return extra
@@ -134,7 +139,7 @@ class Perspective(keeper.Outlook):
                 fields.update(call_x=position[0], call_y=position[1])
         if warning and not b.cursed:
             fields["alert_post"] = warning.note.place
-        for ally in sorted(b.allies):
+        for ally in sorted(b.allies, key=lambda i: (self.partners is not None and i != b.companion, i)):
             p = v.person(ally)
             if (p is not None and b.risk(ally) < .45 and b.trust(ally) >= .53 and not p.wounded
                     and distance(w.position, p.at) > 105):
@@ -188,20 +193,27 @@ class Company(keeper.Keeper):
             if x["escort"] and not x["heard_danger"] and x["item.bandage"]:
                 goals.append(keeper.scoped(objective("accompany", 4, approach("person", 34., target=x["escort"]),
                                                      cooldown=22.), "ally." + str(x["escort"])))
+        if x.get("partners"):
+            return Partners.plan(x, goals, agenda, self.convene)
         return Agenda(tuple(goals), agenda.wait_reason, agenda.reconsider)
 
 
 def wake(frame):
     x = frame.facts
     return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"],
-            x["opening"], x["heard_danger"], x["heard_request"], x["vote_index"])
+            x["opening"], x["heard_danger"], x["heard_request"], x["vote_index"],
+            x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")))
 
 
-def urgency(frame):
+def urgency(frame, *, convene=True):
     x = frame.facts
     priority = keeper.urgency(frame)
     if x["role"] == "villager" and x["item.bandage"] and x["heard_request"] and (x["call_x"] or x["call_y"]):
         priority = max(priority, 79)
+    if x.get("avoid_post") and not x["bench"]:
+        priority = max(priority, 71)
+    if convene and x.get("bell_backup") and not x["bench"]:
+        priority = max(priority, 50)
     return priority
 
 
@@ -229,7 +241,8 @@ async def participate(session, *, seconds=285., memory="evidence", communicate=T
     registry = SkillRegistry.discover()
     async with skill_lanes(session, registry, work=WORK, speech=("vigil.say",)) as lanes:
         env = duties.controller_port(session, perspective, scheduler=lanes["work"])
-        agent = Director(env, Company(convene=convene), wake=wake, urgency=urgency, select=select,
+        agent = Director(env, Company(convene=convene), wake=wake,
+                         urgency=lambda frame: urgency(frame, convene=convene), select=select,
                          record=record, renewable=("vigil.navigate",) if renew else ())
         async with asyncio.TaskGroup() as group:
             if communicate:
