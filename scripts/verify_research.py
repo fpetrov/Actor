@@ -165,6 +165,10 @@ def check_derived(root, registry, manifests, configs):
             raise ValueError("Policy attribution did not reproduce")
     design = artifacts.read_json(BASE / "experiments/vigil-social/claims.json")
     for label, config in configs.items():
+        if label.startswith("vigil-corroboration-"):
+            from vigil_corroboration import config as expected_guard
+            if config != expected_guard(label.removeprefix("vigil-corroboration-"), root):
+                raise ValueError("Unrelated abstention study")
         if label.startswith("vigil-expression-"):
             panel = label.removeprefix("vigil-expression-")
             scores = vigil_results.archive_name(panel)

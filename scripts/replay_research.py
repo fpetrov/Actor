@@ -69,6 +69,10 @@ def studies():
             files = ("patterns.json", "weights.json") if cohort == "fit" else ("blocks.json",)
             yield Case(name, "witnesses", (ROOT / "scripts/vigil_claims.py", "replay", "--path",
                                            RESULTS / name), files)
+        extra = f"vigil-corroboration-{cohort}"
+        if cohort != "fit" and (RESULTS / extra).is_dir():
+            yield Case(extra, "witnesses", (ROOT / "scripts/vigil_corroboration.py", "--replay",
+                                           RESULTS / extra), ("patterns.json",))
     for cohort in ("channels", "agents"):
         name = f"vigil-expression-{cohort}"
         if (RESULTS / name).is_dir():
