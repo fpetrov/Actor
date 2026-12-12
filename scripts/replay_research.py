@@ -46,6 +46,8 @@ def studies():
                                        "--replay", RESULTS / name), ("matches.jsonl",))
     yield Case("counsel-v1", "language", (*CLI, "counsel", "--config", DATA / "vigil-social/strategy.json",
                                          "--replay", RESULTS / "counsel-v1"), ("policies.json",))
+    yield Case("vigil-families", "language", (*CLI, "counsel", "--config", DATA / "vigil-social/families.json",
+                                              "--replay", RESULTS / "vigil-families"), ("policies.json",))
     corpus = DATA / "vigil-language"
     yield Case("vigil-intents", "language", (*CLI, "intents", "--data", corpus, "--replay",
                                             RESULTS / "vigil-intents"), ("votes.json",))
@@ -56,7 +58,8 @@ def studies():
                "--source", RESULTS / "vigil-reword", "--labels", corpus / "review.json"))
     yield Case("vigil-queue", "language", (ROOT / "scripts/vigil_queue.py", "--replay",
                                           RESULTS / "vigil-queue"), ("rows.json",))
-    for name in ("vigil-prefix-cpu", "vigil-prefix-mps"):
+    for name in ("vigil-prefix-cpu", "vigil-prefix-mps", "vigil-prefix-smol-evidence",
+                 "vigil-prefix-smol-brief", "vigil-prefix-qwen-brief"):
         yield Case(name, "language", (ROOT / "scripts/vigil_prefix.py", "--replay",
                                       RESULTS / name), ("rows.json",))
     yield Case("vigil-margin", "language", (ROOT / "scripts/vigil_margin.py", "--replay",

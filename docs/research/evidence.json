@@ -229,6 +229,10 @@
       "entry": "scripts/vigil_expression.py",
       "status": "field"
     },
+    "vigil-families": {
+      "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
+      "status": "benchmark"
+    },
     "vigil-frames": {
       "code": "b2cca93e813ce5fa641a1c050bd96164aa9b31d8",
       "entry": "scripts/vigil_frames.py",
@@ -288,6 +292,11 @@
       "entry": "scripts/vigil_checks.py",
       "status": "pilot"
     },
+    "vigil-position-live": {
+      "code": "45e77680b5a881046fde429eabe8e135a3f8b821",
+      "entry": "scripts/vigil_position.py",
+      "status": "field"
+    },
     "vigil-prefix-cpu": {
       "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
       "entry": "scripts/vigil_prefix.py",
@@ -295,6 +304,21 @@
     },
     "vigil-prefix-mps": {
       "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
+      "entry": "scripts/vigil_prefix.py",
+      "status": "profile"
+    },
+    "vigil-prefix-qwen-brief": {
+      "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
+      "entry": "scripts/vigil_prefix.py",
+      "status": "profile"
+    },
+    "vigil-prefix-smol-brief": {
+      "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
+      "entry": "scripts/vigil_prefix.py",
+      "status": "profile"
+    },
+    "vigil-prefix-smol-evidence": {
+      "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
       "entry": "scripts/vigil_prefix.py",
       "status": "profile"
     },

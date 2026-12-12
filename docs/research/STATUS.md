@@ -374,3 +374,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - `db0711f` exposes one private receipt to the caller in Vigil extension 1.4.0. No change to the room protocol. Online verification passed 179 checks. `f6641d4` matches optional postconditions across a cancelled one-call goal without reusing the old lease. `fde7f25` adds a [four-seat contention case](coordination.md#кто-действительно-созвал-сход). Batch verification runs with audio disabled.
 - The first pass of owner reconciliation passed 787 focused tests. Regrading the private trajectories matched all 332 published room scores plus the first 21 route rooms. They contain no caller receipt. The contention case and a prospective pilot still need to run on the 1.4.0 client before comparing promise fulfilment.
+
+## 2026-12-12 · Model choice and prompt order
+
+- [Two pinned model families](families.md) completed 12 local batches. Qwen exactly repeated all four corresponding older batches. The evidence prompt always selected A in 35 discretionary decisions for both models. `45e7768` recovered 37/37 first choices in live direct responses, 58/58 for the precomputed table and 14/37 with cyclic averaging. Six offline replays matched without loading either model.
+- Three additional CPU instruction reuse checks preserved all tested choices. [Prospective native trial](families.md#план-игровых-испытаний) reserves 2152–2159. [Calibration](calibration.md) compares corrections on separate templates before considering any alternative for play. All these runs are local. Warmup is charged separately in new panels.

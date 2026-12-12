@@ -1,0 +1,74 @@
+{
+  "bursts": {
+    "cycle": {
+      "original": {
+        "by_position": [
+          16,
+          0,
+          0,
+          0
+        ],
+        "on_time": 16,
+        "p50": 1.563786,
+        "p95": 2.494929,
+        "reused": 0,
+        "tokens": 31904,
+        "total": 64
+      },
+      "public": {
+        "by_position": [
+          16,
+          0,
+          0,
+          0
+        ],
+        "on_time": 16,
+        "p50": 1.177281,
+        "p95": 1.958201,
+        "reused": 11424,
+        "tokens": 31904,
+        "total": 64
+      },
+      "same": 64
+    },
+    "direct": {
+      "original": {
+        "by_position": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "on_time": 64,
+        "p50": 0.444041,
+        "p95": 0.70062,
+        "reused": 0,
+        "tokens": 9040,
+        "total": 64
+      },
+      "public": {
+        "by_position": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "on_time": 64,
+        "p50": 0.329616,
+        "p95": 0.537467,
+        "reused": 3264,
+        "tokens": 9040,
+        "total": 64
+      },
+      "same": 64
+    }
+  },
+  "candidate": false,
+  "changed": [],
+  "checked": 187,
+  "compatible": true,
+  "config_sha256": "ed46b92aece5ed2dee15df18227cef26da5c6eb03d25a471a6945c220508083b",
+  "max_delta": 0.0,
+  "repeated": 35,
+  "unstable": []
+}

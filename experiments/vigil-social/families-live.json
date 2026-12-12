@@ -1,0 +1,17 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 772213,
+  "seeds": [2152, 2153, 2154, 2155, 2156, 2157, 2158, 2159],
+  "reference": "first",
+  "arms": {
+    "rules": {"channels": "personal"},
+    "first": {"channels": "personal", "guide": "first_choice"},
+    "repeat": {"channels": "personal", "guide": "first_choice"},
+    "qwen": {"channels": "personal", "guide": "live_prefix"},
+    "qwen_brief": {"channels": "personal", "guide": "live_prefix_brief"},
+    "smol": {"channels": "personal", "guide": "smol_prefix"},
+    "smol_brief": {"channels": "personal", "guide": "smol_prefix_brief"}
+  }
+}

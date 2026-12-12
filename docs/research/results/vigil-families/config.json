@@ -1,0 +1,109 @@
+{
+  "calls": 1,
+  "probes": [
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_evidence_direct",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_evidence_rotate",
+      "rotate": true,
+      "style": "evidence"
+    },
+    {
+      "cycle": true,
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_evidence_cycle",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_brief_direct",
+      "rotate": false,
+      "style": "brief"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_brief_rotate",
+      "rotate": true,
+      "style": "brief"
+    },
+    {
+      "cycle": true,
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_brief_cycle",
+      "rotate": false,
+      "style": "brief"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "name": "smol_evidence_direct",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "name": "smol_evidence_rotate",
+      "rotate": true,
+      "style": "evidence"
+    },
+    {
+      "cycle": true,
+      "effort": null,
+      "memory": "log",
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "name": "smol_evidence_cycle",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "name": "smol_brief_direct",
+      "rotate": false,
+      "style": "brief"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "name": "smol_brief_rotate",
+      "rotate": true,
+      "style": "brief"
+    },
+    {
+      "cycle": true,
+      "effort": null,
+      "memory": "log",
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "name": "smol_brief_cycle",
+      "rotate": false,
+      "style": "brief"
+    }
+  ],
+  "seed": 3371,
+  "study": "vigil.counsel.v1",
+  "timeout": 1,
+  "token_stop": 1
+}

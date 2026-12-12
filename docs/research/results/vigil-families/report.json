@@ -1,0 +1,778 @@
+{
+  "config_sha256": "7aa5af80131a85208a2817406baedc787f53ed43e42022bc7faf37a3c19c4444",
+  "probes": {
+    "qwen_brief_cycle": {
+      "actions": {
+        "accept_bell": 2,
+        "accept_kit": 2,
+        "accept_watch": 2,
+        "accuse": 2,
+        "accused": 5,
+        "along": 1,
+        "ask": 1,
+        "challenge": 1,
+        "confirm": 2,
+        "deny": 2,
+        "dispute": 1,
+        "follow_up": 1,
+        "invite_kit": 1,
+        "invite_watch": 1,
+        "relay": 1,
+        "report": 3,
+        "silence": 4,
+        "speaker": 1,
+        "stay": 1,
+        "summon": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 3,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 17,
+        "B": 20,
+        "C": 7,
+        "D": 2,
+        "F": 1
+      },
+      "policy_sha256": "cd32b77ed76d3786c19fe33a4e711fd7bedbd5e8891bb34cb1544e60b241f689",
+      "seconds": 28.046991,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 17063,
+        "output_tokens": 0,
+        "total_tokens": 17063
+      }
+    },
+    "qwen_brief_direct": {
+      "actions": {
+        "abstain": 3,
+        "accept_kit": 2,
+        "accept_watch": 2,
+        "accuse": 2,
+        "along": 1,
+        "alternative": 1,
+        "challenge": 1,
+        "confirm": 2,
+        "decline": 2,
+        "defend": 1,
+        "deny": 3,
+        "dispute": 1,
+        "follow_up": 1,
+        "invite_kit": 1,
+        "invite_watch": 1,
+        "silence": 8,
+        "speaker": 2,
+        "summon": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 1
+      },
+      "correct": 4,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 34,
+        "B": 7,
+        "D": 2,
+        "F": 4
+      },
+      "policy_sha256": "e3d51b1b22b8b7f278a151be828da97be773bc4b35bc433ad66aebb80de48e53",
+      "seconds": 9.565357,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 5521,
+        "output_tokens": 0,
+        "total_tokens": 5521
+      }
+    },
+    "qwen_brief_rotate": {
+      "actions": {
+        "abstain": 1,
+        "accept_bell": 2,
+        "accept_kit": 2,
+        "accused": 5,
+        "ask": 2,
+        "challenge": 2,
+        "decline": 2,
+        "follow_up": 1,
+        "invite_bell": 3,
+        "relay": 1,
+        "report": 3,
+        "request": 1,
+        "silence": 9,
+        "stay": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 3,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "4c4f8b8b73ccd2df309fad79d243a936b52b7e448778a87ea24360529e7c54be",
+      "letters": {
+        "A": 32,
+        "B": 10,
+        "D": 1,
+        "E": 1,
+        "F": 3
+      },
+      "policy_sha256": "8bff678e9eacc24c471ded4f2bdfbded51be9e67577cfc800ab30adf9d312360",
+      "seconds": 9.3046,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 5521,
+        "output_tokens": 0,
+        "total_tokens": 5521
+      }
+    },
+    "qwen_evidence_cycle": {
+      "actions": {
+        "accept_bell": 2,
+        "accept_kit": 2,
+        "accept_watch": 2,
+        "accuse": 1,
+        "accused": 4,
+        "along": 1,
+        "alternative": 1,
+        "ask": 2,
+        "challenge": 2,
+        "confirm": 2,
+        "deny": 1,
+        "dispute": 1,
+        "follow_up": 1,
+        "invite_watch": 3,
+        "relay": 1,
+        "report": 3,
+        "silence": 4,
+        "speaker": 1,
+        "summon": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 4,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 15,
+        "B": 23,
+        "C": 7,
+        "D": 1,
+        "F": 1
+      },
+      "policy_sha256": "d318a2803e375a8cb23c7b6892062c5551888a03f2cf68d1c6e02993abf03b6d",
+      "seconds": 32.138942,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 19843,
+        "output_tokens": 0,
+        "total_tokens": 19843
+      }
+    },
+    "qwen_evidence_direct": {
+      "actions": {
+        "abstain": 3,
+        "accept_watch": 2,
+        "accuse": 2,
+        "along": 1,
+        "alternative": 1,
+        "challenge": 1,
+        "confirm": 2,
+        "decline": 4,
+        "defend": 1,
+        "deny": 3,
+        "dispute": 1,
+        "invite_kit": 1,
+        "invite_watch": 1,
+        "silence": 9,
+        "speaker": 2,
+        "summon": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 1
+      },
+      "correct": 4,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 38,
+        "B": 3,
+        "D": 2,
+        "E": 1,
+        "F": 3
+      },
+      "policy_sha256": "b0021168c974a2bda08b9060813ca3e8911e3936636a7a9f07318e45550b19bb",
+      "seconds": 9.994354,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 6461,
+        "output_tokens": 0,
+        "total_tokens": 6461
+      }
+    },
+    "qwen_evidence_rotate": {
+      "actions": {
+        "abstain": 2,
+        "accept_kit": 2,
+        "accused": 4,
+        "ask": 2,
+        "challenge": 2,
+        "decline": 2,
+        "follow_up": 1,
+        "invite_bell": 2,
+        "invite_watch": 1,
+        "relay": 1,
+        "report": 3,
+        "silence": 12,
+        "stay": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 4,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "4c4f8b8b73ccd2df309fad79d243a936b52b7e448778a87ea24360529e7c54be",
+      "letters": {
+        "A": 37,
+        "B": 6,
+        "E": 1,
+        "F": 3
+      },
+      "policy_sha256": "85386f8ee6145d00585186e7c40eabcdf6f4b4f5425bf186c9a8b39bb474c877",
+      "seconds": 10.054781,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 6461,
+        "output_tokens": 0,
+        "total_tokens": 6461
+      }
+    },
+    "smol_brief_cycle": {
+      "actions": {
+        "abstain": 3,
+        "accuse": 1,
+        "accused": 3,
+        "ask": 1,
+        "challenge": 1,
+        "confirm": 2,
+        "decline": 3,
+        "dispute": 1,
+        "invite_bell": 2,
+        "invite_watch": 1,
+        "report": 2,
+        "silence": 15
+      },
+      "attribution_given_awareness": {
+        "correct": 1,
+        "total": 1
+      },
+      "correct": 3,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 14,
+        "B": 21,
+        "C": 7,
+        "D": 4,
+        "F": 1
+      },
+      "policy_sha256": "9a61ba1358e791f785445e3859fb7243d90fe7b9ff9b219851358356d42170e4",
+      "seconds": 22.691446,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 17001,
+        "output_tokens": 0,
+        "total_tokens": 17001
+      }
+    },
+    "smol_brief_direct": {
+      "actions": {
+        "abstain": 3,
+        "accused": 2,
+        "alternative": 1,
+        "ask": 1,
+        "challenge": 1,
+        "confirm": 1,
+        "decline": 2,
+        "deny": 3,
+        "dispute": 1,
+        "invite_kit": 2,
+        "report": 2,
+        "silence": 15,
+        "summon": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 1,
+        "total": 1
+      },
+      "correct": 2,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 16,
+        "B": 15,
+        "C": 6,
+        "D": 6,
+        "E": 4
+      },
+      "policy_sha256": "54cf6c924cbed3307b684bda49ff92cac55467787fb48377e13ef87cb2a2da84",
+      "seconds": 8.079746,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 5487,
+        "output_tokens": 0,
+        "total_tokens": 5487
+      }
+    },
+    "smol_brief_rotate": {
+      "actions": {
+        "abstain": 2,
+        "accept_bell": 1,
+        "accept_kit": 1,
+        "accuse": 1,
+        "accused": 3,
+        "ask": 2,
+        "challenge": 2,
+        "confirm": 1,
+        "decline": 1,
+        "follow_up": 1,
+        "invite_kit": 1,
+        "invite_watch": 1,
+        "relay": 1,
+        "report": 2,
+        "silence": 13,
+        "speaker": 1,
+        "stay": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 0,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "4c4f8b8b73ccd2df309fad79d243a936b52b7e448778a87ea24360529e7c54be",
+      "letters": {
+        "A": 28,
+        "B": 7,
+        "C": 2,
+        "D": 6,
+        "E": 4
+      },
+      "policy_sha256": "816f234546eb7a0a1d1d6e05bce76da857bc5c038463b5b3eed95eda6c62d620",
+      "seconds": 7.484945,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 5487,
+        "output_tokens": 0,
+        "total_tokens": 5487
+      }
+    },
+    "smol_evidence_cycle": {
+      "actions": {
+        "abstain": 3,
+        "accept_bell": 1,
+        "accuse": 1,
+        "accused": 3,
+        "ask": 3,
+        "invite_bell": 3,
+        "report": 1,
+        "silence": 19,
+        "summon": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 3,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 10,
+        "B": 24,
+        "C": 10,
+        "D": 2,
+        "F": 1
+      },
+      "policy_sha256": "cc2d47f79192a4915001a041f91a0c64fdf1f2fa7c862574b06f12b7dd590b9c",
+      "seconds": 26.91544,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 19781,
+        "output_tokens": 0,
+        "total_tokens": 19781
+      }
+    },
+    "smol_evidence_direct": {
+      "actions": {
+        "abstain": 3,
+        "accept_watch": 2,
+        "accuse": 2,
+        "along": 1,
+        "alternative": 1,
+        "challenge": 1,
+        "confirm": 2,
+        "decline": 4,
+        "defend": 1,
+        "deny": 3,
+        "dispute": 1,
+        "invite_kit": 1,
+        "invite_watch": 1,
+        "silence": 9,
+        "speaker": 2,
+        "summon": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 1,
+        "total": 1
+      },
+      "correct": 3,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "17d3d7dac2b8687475bcddc47feb0daffbe72268823bf5c769fc84e501bce8ad",
+      "letters": {
+        "A": 43,
+        "E": 4
+      },
+      "policy_sha256": "b0021168c974a2bda08b9060813ca3e8911e3936636a7a9f07318e45550b19bb",
+      "seconds": 7.854295,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 6427,
+        "output_tokens": 0,
+        "total_tokens": 6427
+      }
+    },
+    "smol_evidence_rotate": {
+      "actions": {
+        "abstain": 2,
+        "accept_kit": 2,
+        "accused": 4,
+        "ask": 2,
+        "challenge": 2,
+        "decline": 2,
+        "follow_up": 1,
+        "invite_bell": 2,
+        "invite_watch": 1,
+        "relay": 1,
+        "report": 3,
+        "silence": 12,
+        "stay": 1
+      },
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 2,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "likelihood": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 4
+        },
+        "pivotal": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 4
+        }
+      },
+      "input_sha256": "4c4f8b8b73ccd2df309fad79d243a936b52b7e448778a87ea24360529e7c54be",
+      "letters": {
+        "A": 43,
+        "E": 4
+      },
+      "policy_sha256": "85386f8ee6145d00585186e7c40eabcdf6f4b4f5425bf186c9a8b39bb474c877",
+      "seconds": 7.917347,
+      "status": "completed",
+      "total": 12,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 6427,
+        "output_tokens": 0,
+        "total_tokens": 6427
+      }
+    }
+  },
+  "study": "vigil.counsel.v1"
+}

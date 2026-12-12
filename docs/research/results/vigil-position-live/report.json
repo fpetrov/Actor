@@ -1,0 +1,89 @@
+{
+  "arms": {
+    "cached": {
+      "counts": {
+        "changed": 49,
+        "changed_first": 49,
+        "failed": 1,
+        "first": 58,
+        "first_default": 9,
+        "first_sent": 23,
+        "first_silent": 34,
+        "sent": 23,
+        "used": 58,
+        "width_2": 39,
+        "width_3": 11,
+        "width_4": 8,
+        "width_5": 0,
+        "width_6": 0,
+        "withheld": 34
+      },
+      "first_rate": 1.0,
+      "uniform_expected": 25.166667
+    },
+    "cycle": {
+      "counts": {
+        "changed": 5,
+        "changed_first": 0,
+        "failed": 0,
+        "first": 14,
+        "first_default": 18,
+        "first_sent": 14,
+        "first_silent": 0,
+        "sent": 30,
+        "used": 37,
+        "width_2": 32,
+        "width_3": 5,
+        "width_4": 0,
+        "width_5": 0,
+        "width_6": 0,
+        "withheld": 7
+      },
+      "first_rate": 0.378378,
+      "uniform_expected": 17.666667
+    },
+    "live": {
+      "counts": {
+        "changed": 34,
+        "changed_first": 34,
+        "failed": 1,
+        "first": 37,
+        "first_default": 3,
+        "first_sent": 10,
+        "first_silent": 26,
+        "sent": 10,
+        "used": 37,
+        "width_2": 29,
+        "width_3": 2,
+        "width_4": 6,
+        "width_5": 0,
+        "width_6": 0,
+        "withheld": 26
+      },
+      "first_rate": 1.0,
+      "uniform_expected": 16.666667
+    },
+    "rules": {
+      "counts": {
+        "changed": 0,
+        "changed_first": 0,
+        "failed": 0,
+        "first": 0,
+        "first_default": 0,
+        "first_sent": 0,
+        "first_silent": 0,
+        "sent": 0,
+        "used": 0,
+        "width_2": 0,
+        "width_3": 0,
+        "width_4": 0,
+        "width_5": 0,
+        "width_6": 0,
+        "withheld": 0
+      },
+      "first_rate": null,
+      "uniform_expected": 0.0
+    }
+  },
+  "config_sha256": "89e712d6692f9030db833a30675cce88e465c4e48231798d581a80aa79b443f8"
+}
