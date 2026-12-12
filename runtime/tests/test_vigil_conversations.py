@@ -43,3 +43,23 @@ def test_a_reciprocal_pair_counts_once_and_requires_both_owners():
     q = player(2, "werewolf", allies=[1])
     report = summary([grade([p, q])])
     assert report["counts"]["agreements"] == 1 and report["rates"]["agreement_quality"] == 0
+
+
+def test_unique_audience_alignment_excludes_repeated_lines_and_known_gaps():
+    from actor_research.conversations import exposure
+    u = dict(choice="deny", status="succeeded", target=2, audience=[2], day=1, voice="whisper", subject=0)
+    e = dict(echo=False, source=1, day=1, voice="whisper", target=2, intent="deny", subject=1)
+    one = player(1, "villager", speech=[u])
+    two = player(2, "werewolf", events=[e])
+    three = player(3, "villager", events=[e])
+    c = exposure([one, two, three])
+    assert c["audience_lines"] == c["reached"] == c["extra_bystanders"] == 1
+    assert c["audience_heard"] == 2 and c["local_exact"] == 0
+    one["speech"].append(u)
+    assert exposure([one, two, three]) == {"audience_ambiguous": 2}
+    three["evicted"] = 1
+    assert exposure([one, two, three]) == {"audience_incomplete": 1}
+    three["evicted"] = 0
+    e["voice"] = "aside"
+    with pytest.raises(ValueError, match="escaped"):
+        exposure([one, two, three])

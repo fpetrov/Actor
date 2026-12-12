@@ -48,7 +48,7 @@ async def run(args):
     if (not 1 <= len(args.seeds) <= 48 or len(set(args.seeds)) != len(args.seeds)
             or any(not 0 <= k < 2**31 for k in args.seeds) or not 10 <= args.seconds <= 900):
         raise ValueError("Use 1–48 different seeds and 10–900 seconds per natural watch")
-    config = {"study": "vigil.social.v1", "seats": args.seats, "seeds": args.seeds,
+    config = {"study": "vigil.social.v2", "seats": args.seats, "seeds": args.seeds,
               "memory": args.memory, "silent": args.silent, "renew": not args.locked,
               "convene": not args.no_bell, "channels": args.channels, "seconds": args.seconds,
               "build": vigil_study.identify(args.player)}

@@ -264,6 +264,7 @@ class Ledger:
             self.turns.append(r)
             self._social(r, attendees)
             self._record(r)
+            self.events[-1].update(revision=w.stamp.revision, phase=v.phase)
 
     def _record(self, r):
         old, prior, trust = self.suspect(), self.risk(r.subject), self.trust(r.speaker)

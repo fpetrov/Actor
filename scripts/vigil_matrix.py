@@ -1,0 +1,198 @@
+"""Interleave, resume and regrade bounded native Vigil social experiments."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+from collections import defaultdict
+from pathlib import Path
+import random
+import sys
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from actor_research import artifacts as files, conversations, stats
+import vigil_room
+import vigil_social
+import vigil_study
+
+Name = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_-]{0,31}$")]
+Seed = Annotated[int, Field(ge=0, lt=2**31)]
+
+
+class Arm(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+    channels: Literal["meeting", "local", "both", "personal"]
+    memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
+    silent: bool = False
+
+
+class Panel(BaseModel):
+    model_config = Arm.model_config
+    study: Literal["vigil.panel.v1"]
+    seats: int = Field(ge=2, le=8)
+    seconds: int = Field(ge=10, le=900)
+    order_seed: Seed
+    seeds: list[Seed] = Field(min_length=2, max_length=32)
+    reference: Name
+    arms: dict[Name, Arm] = Field(min_length=2, max_length=16)
+
+    @model_validator(mode="after")
+    def checked(self):
+        if (len(set(self.seeds)) != len(self.seeds) or self.reference not in self.arms
+                or len(self.seeds) * len(self.arms) > 144):
+            raise ValueError("Require distinct seeds, a reference arm and at most 144 games")
+        return self
+
+    def order(self):
+        rng = random.Random(self.order_seed)
+        for seed in self.seeds:
+            order = sorted(self.arms)
+            rng.shuffle(order)
+            for name in order:
+                yield seed, name
+
+    def settings(self, seed, arm, build):
+        return dict(study="vigil.social.v2", seats=self.seats, seconds=self.seconds, seeds=[seed],
+                    convene=True, renew=True, build=build, **self.arms[arm].model_dump())
+
+
+def source():
+    # Cover adapter helpers, Runtime, generated contracts, policy and broker
+    # even when not listed individually in the entry point's run manifest.
+    base = vigil_room.ROOT
+    code = [base / "scripts" / n for n in ("vigil_room.py", "vigil_study.py", "vigil_learning.py",
+                                          "vigil_social.py", "vigil_matrix.py")]
+    code.append(base / "deploy/ford/room_broker.py")
+    code.append(base / "runtime/actor_vigil/rules.json")
+    code.extend((base / "generated/python/extensions/vigil/metadata").glob("vigil.v1.*"))
+    for folder in ("runtime/actor_runtime", "runtime/actor_autonomy", "runtime/actor_vigil",
+                   "runtime/actor_research", "generated/python/extensions/vigil"):
+        code.extend((base / folder).rglob("*.py"))
+    return files.digest({str(path.relative_to(base)): files.checksum(path) for path in code})
+
+
+def cell(folder, expected):
+    """Reject incomplete manifests, configuration drift and nonreproducible scores."""
+    meta = files.verify(folder)
+    seed, = expected["seeds"]
+    if files.read_json(folder / "config.json") != expected:
+        raise ValueError("Unexpected treatment, build or seed")
+    names = (f"private-{seed}.json", f"match-{seed}.json")
+    if not set(names) <= meta["files_sha256"].keys():
+        raise ValueError("No checksummed trajectories to regrade")
+    participants, match = (files.read_json(folder / name, 16_000_000) for name in names)
+    if (len(participants) != expected["seats"] or match["seed"] != seed
+            or match["winner"] != participants[0]["summary"]["result"]):
+        raise ValueError("Unexpected seats, winner or start")
+    grade = conversations.grade(participants)
+    if any(match[k] != grade[k] for k in grade):
+        raise ValueError("Match grade differs from trajectories")
+    report = files.read_json(folder / "report.json")
+    if report != dict(study=expected["study"], config_sha256=files.digest(expected),
+                      **conversations.summary([match])):
+        raise ValueError("Cell report differs from trajectories")
+    return match, files.digest(meta["source_sha256"]), files.checksum(folder / "manifest.json")
+
+
+def cohort(rows):
+    result = conversations.summary(list(rows.values()))
+    metrics = {}
+    for seed, row in rows.items():
+        c = row["counts"]
+        metrics[seed] = {
+            "village_win": c["village_wins"], "belief_brier": c["role_brier_sum"] / c["villagers"],
+            "civilian_survival": c["civilian_survivors"] / c["villagers"],
+            "correct_ballots_per_civilian": c.get("correct_ballots", 0) / c["villagers"],
+            "initiated": c.get("initiated", 0), "lines": c.get("lines", 0),
+            "overheard_used": c.get("overheard_used", 0), "rescues": c["rescues"],
+            "agreements": c["agreements"], "orders": c["village_orders"],
+            "work_share": c["active_s"] / c["seconds"],
+        }
+    return result, metrics
+
+
+async def run(panel, root, player, shard, shards, limit):
+    if not (0 <= shard < shards <= len(panel.seeds) and 1 <= limit <= 144):
+        raise ValueError("Invalid seed shard or game limit")
+    build = vigil_study.identify(player)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    config = {"panel": panel.model_dump(), "build": build, "source": source()}
+    if not (root / "panel.json").exists():
+        files.save(root / "panel.json", config)
+    if files.read_json(root / "panel.json") != config:
+        raise ValueError("The study plan, executable or source changed")
+    new, reference, setups = 0, None, {}
+    for seed, name in panel.order():
+        if panel.seeds.index(seed) % shards != shard:
+            continue
+        folder = root / f"{seed}-{name}"
+        if not folder.exists():
+            if new == limit:
+                break
+            args = argparse.Namespace(seats=panel.seats, seconds=panel.seconds, seeds=[seed], output=folder,
+                player=player, no_bell=False, locked=False, **panel.arms[name].model_dump())
+            print("Starting", seed, name, flush=True)
+            await vigil_social.run(args)
+            new += 1
+        match, signature, _ = cell(folder, panel.settings(seed, name, build))
+        reference = reference or signature
+        if signature != reference or setups.setdefault(seed, match["fingerprint"]) != match["fingerprint"]:
+            raise ValueError("Manifests or seeded initial conditions diverged")
+        print("Verified", seed, name, flush=True)
+
+
+def score(panel, root, output):
+    config = files.read_json(root / "panel.json")
+    if config["panel"] != panel.model_dump() or config["source"] != source():
+        raise ValueError("Run the scorer from the recorded code and configuration")
+    arms, setups, hashes = defaultdict(dict), {}, {}
+    signature = None
+    for seed, name in panel.order():
+        path = root / f"{seed}-{name}"
+        row, sha, origin = cell(path, panel.settings(seed, name, config["build"]))
+        if (signature and signature != sha) or setups.setdefault(seed, row["fingerprint"]) != row["fingerprint"]:
+            raise ValueError("Cannot compare different code or different initial conditions")
+        signature = sha
+        hashes[path.name] = origin
+        arms[name][seed] = row
+    reports = {name: cohort(rows) for name, rows in arms.items()}
+    baseline = reports[panel.reference][1]
+    comparison = {}
+    def values(group, key):
+        return {seed: d[key] for seed, d in group.items()}
+    for name, (_, points) in reports.items():
+        if name != panel.reference:
+            comparison[name] = {k: stats.paired(values(points, k), values(baseline, k))
+                                for k in next(iter(baseline.values()))}
+    out = files.Run(output, config)
+    files.save(out.path / "cells.json", stats.rounded({
+        "manifest_sha256": hashes, "starts": setups, "values": {k: v[1] for k, v in reports.items()}}))
+    out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison,
+                              "totals": {k: v[0] for k, v in reports.items()}}),
+               [sys.modules[__name__], conversations, stats, files])
+    files.verify(output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("run", "score"))
+    parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument("--root", required=True, type=Path)
+    parser.add_argument("--player", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--limit", type=int, default=144)
+    parser.add_argument("--shard", type=int, default=0)
+    parser.add_argument("--shards", type=int, default=1)
+    args = parser.parse_args()
+    panel = Panel.model_validate(files.read_json(args.config))
+    if args.mode == "run" and args.player:
+        asyncio.run(run(panel, args.root, args.player, args.shard, args.shards, args.limit))
+    elif args.mode == "score" and args.output:
+        score(panel, args.root, args.output)
+    else:
+        parser.error("Supply --player to run or --output to score")
+
+
+if __name__ == "__main__":
+    main()

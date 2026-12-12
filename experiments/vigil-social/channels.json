@@ -1,0 +1,19 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 19301,
+  "seeds": [702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713],
+  "reference": "personal",
+  "arms": {
+    "meeting": {"channels": "meeting"},
+    "local": {"channels": "local"},
+    "both": {"channels": "both"},
+    "personal": {"channels": "personal"},
+    "repeat": {"channels": "personal"},
+    "direct": {"channels": "personal", "memory": "direct"},
+    "recent": {"channels": "personal", "memory": "recent"},
+    "mixture": {"channels": "personal", "memory": "mixture"},
+    "silent": {"channels": "personal", "silent": true}
+  }
+}

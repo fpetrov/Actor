@@ -23,6 +23,8 @@ class Perspective(keeper.Outlook):
         super().__init__(clock=clock)
         self.memory, self.select = memory, select
         self.sightings = tuple(sightings)
+        self.started = None
+        self.eliminated = None
         self.book = self.initiative = self.view = None
         self.frame = None
         self.incident = 0
@@ -49,6 +51,11 @@ class Perspective(keeper.Outlook):
         start = time.perf_counter_ns()
         extra = super().update(frame, v)
         w, now, x = v.watch, self.clock(), frame.facts
+        if self.started is None:
+            self.started = now
+        if w.out and self.eliminated is None:
+            self.eliminated = now
+        self.profile["survival_s"] = (now if self.eliminated is None else self.eliminated) - self.started
         if w.HasField("earshot"):
             if self.book is None:
                 self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings)

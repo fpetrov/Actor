@@ -42,6 +42,15 @@ def propose(intent, voice="council", *, subject=0, target=0, reply=0, place=""):
     return Proposal(Statement(intent, subject, place), voice, target, reply)
 
 
+def expected_audience(v, plan, others):
+    """Ex ante first-order exposure estimate, never a delivery receipt."""
+    if plan.voice == "aside":
+        return [plan.target]
+    if plan.voice == "council":
+        return sorted({s.person_ref for s in v.council.seats} & set(others))
+    return sorted(p.ref for p in v.nearby.people if p.ref in others and plan.voice in p.addressable)
+
+
 class Initiative:
     """Choose at most once per opportunity. No provider waits in this loop."""
     def __init__(self, ledger, *, select=None, max_choices=48):
@@ -87,7 +96,8 @@ class Initiative:
             if plan is None:
                 return
             note = plan.statement
-            record.update(subject=note.subject, target=plan.target, reply=plan.reply, voice=plan.voice)
+            record.update(subject=note.subject, target=plan.target, reply=plan.reply, voice=plan.voice,
+                          audience=expected_audience(v, plan, b.others))
             if plan.reply:
                 b.replied.add(plan.reply)
             try:

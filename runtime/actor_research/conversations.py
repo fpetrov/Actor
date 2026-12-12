@@ -1,11 +1,60 @@
 """Post-watch grading of private decision records. Never imported by a player."""
-from collections import Counter
+from collections import Counter, defaultdict
 from statistics import fmean
+import math
 
 from .stats import rounded
 
 SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise"))
 ASSIGNMENTS = {"kit": "pledged_kit", "watch": "observe", "bell": "convene", "stay": "accompany"}
+
+
+def exposure(players):
+    """Join only unique, successful sends after the game. No invented global message id.
+
+    A moving listener can cross a boundary between observation and
+    delivery. Never use this alignment as a visibility oracle for play.
+    """
+    counts = Counter()
+    proposals, receipts = defaultdict(list), defaultdict(set)
+    people = {p["ref"] for p in players}
+    for p in players:
+        for u in p["speech"]:
+            if u["status"] != "succeeded" or "audience" not in u:
+                continue
+            key = (p["ref"], u["day"], u["voice"], u["target"], u["choice"], u["subject"])
+            proposals[key].append(set(u["audience"]))
+        for e in p["events"]:
+            if e["echo"] or e["voice"].startswith("sight_") or e["source"] not in people:
+                continue
+            key = (e["source"], e.get("day"), e["voice"], e.get("target"), e["intent"],
+                   0 if e["intent"] == "deny" else e["subject"])
+            if e["voice"] == "aside" and key[3] != p["ref"]:
+                raise ValueError("A private aside escaped its audience")
+            receipts[key].add(p["ref"])
+    if any(p["evicted"] for p in players):
+        return {"audience_incomplete": 1}
+    for key, guesses in proposals.items():
+        source, _, mode, target, _, _ = key
+        if len(guesses) != 1:
+            counts["audience_ambiguous"] += len(guesses)
+            continue
+        expected, heard = guesses[0], receipts[key]
+        if not expected <= people - {source}:
+            raise ValueError("Invalid audience forecast")
+        counts["audience_lines"] += 1
+        counts["audience_exact"] += expected == heard
+        counts["audience_matched"] += len(expected & heard)
+        counts["audience_guessed"] += len(expected)
+        counts["audience_heard"] += len(heard)
+        if mode not in {"aside", "council"}:
+            counts["local_predictions"] += 1
+            counts["local_exact"] += expected == heard
+            counts["extra_bystanders"] += len(heard - expected)
+        if target:
+            counts["addressed"] += 1
+            counts["reached"] += target in heard
+    return counts
 
 
 def grade(players):
@@ -14,11 +63,13 @@ def grade(players):
     roles = {p["ref"]: p["summary"]["role"] for p in players}
     cursed = [i for i, role in roles.items() if role in ("vampire", "werewolf")]
     winners = {p["summary"]["result"] for p in players}
-    if (len(cursed) != 1 or len(population) != len(players) or not 2 <= len(players) <= 8
+    if (len(cursed) != 1 or not set(roles.values()) <= {"villager", "vampire", "werewolf"}
+            or len(population) != len(players) or not 2 <= len(players) <= 8
             or len(winners) != 1 or not winners <= {"village", "monster"}):
         raise ValueError("Scoring needs one completed watch with unique participants and a single marked player")
     monster, winner = cursed[0], next(iter(winners))
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
+    counts.update(exposure(players))
     modes, moves, goals, topics = Counter(), Counter(), Counter(), Counter()
     agreements = set()
     for p in players:
@@ -26,6 +77,8 @@ def grade(players):
         civilian = me != monster
         stats = p["summary"]
         counts["civilian_survivors"] += civilian and stats["survived"]
+        counts["marked_survivors"] += not civilian and stats["survived"]
+        counts["person_s"] += p["profile"].get("survival_s", 0.)
         counts["ops"] += stats["operations"]
         counts["confirmed"] += stats["confirmed"]
         counts["interruptions"] += stats["interrupted"]
@@ -44,7 +97,8 @@ def grade(players):
             counts["abstain"] += not vote["target"]
         if civilian:
             risk = {int(k): v for k, v in p["estimates"].items()}
-            if set(risk) != population - {me}:
+            if (set(risk) != population - {me} or not all(0. <= r <= 1. for r in risk.values())
+                    or not math.isclose(sum(risk.values()), 1., abs_tol=1e-5)):
                 raise ValueError("The hypothesis set changed during the watch")
             counts["role_brier_sum"] += sum((value - (ref == monster))**2 for ref, value in risk.items())
             counts["identified"] += p["suspect"] == monster
@@ -62,6 +116,9 @@ def grade(players):
                 counts["failed_lines"] += 1
                 continue
             counts["lines"] += 1
+            counts["aid_requests"] += u["choice"] in ("alarm", "request", "summon")
+            counts["protection"] += u["choice"] == "defend"
+            counts["self_defence"] += u["choice"] == "deny"
             counts["replies"] += bool(u["reply"])
             counts["initiated"] += not u["reply"] and u["topic"] in (
                 "introduction", "inquire", "encounter", "regroup", "warning", "wounded", "no_kit", "testimony")
@@ -71,6 +128,8 @@ def grade(players):
                 story.add(u["subject"])
         counts["stories"] += bool(story)
         counts["changed_story"] += len(story) > 1
+        counts["detailed_stories"] += not civilian and sum(u["status"] == "succeeded" and
+            u["choice"] in ("report", "change", "accuse") for u in p["speech"]) >= 2
         answered = {u["reply"] for u in p["speech"] if u["reply"] and u["status"] == "succeeded"}
         for a in p["actions"]:
             if a["ok"]:
@@ -97,15 +156,21 @@ def grade(players):
             if flipped:
                 counts["switched"] += 1
                 counts["correct_switch"] += e["suspect_after"] == monster
-                counts["voted_switch"] += bool(vote and vote["target"] == e["suspect_after"])
+                counts["voted_switch"] += bool(vote and vote["target"] == e["suspect_after"]
+                                               and vote.get("revision", 0) >= e.get("revision", 0))
+                counts["persuaded_by_player"] += controlled
+                counts["deceived_into_switch"] += e["source"] == monster and e["suspect_after"] != monster
             if e["intent"] not in ("report", "change", "deny") or e["subject"] not in population:
                 continue
             truth = (e["subject"] == monster) != (e["intent"] == "deny")
             counts["claims"] += 1
+            counts["player_claims"] += controlled
             counts["false"] += not truth
             counts["false_flag"] += not truth and e["disputed"]
             counts["true_flag"] += truth and e["disputed"]
             counts["source_brier_sum"] += (e["trust_before"] - truth)**2
+            if controlled:
+                counts["player_brier_sum"] += (e["trust_before"] - truth)**2
             counts["influential"] += abs(e["risk_after"] - e["risk_before"]) >= .05
     counts["agreements"] = len(agreements)
     counts["civilian_pairs"] = sum(monster not in pair for pair in agreements)
@@ -130,5 +195,16 @@ def summary(rows):
         "agreement_quality": ratio("civilian_pairs", "agreements"), "confirmed_per_op": ratio("confirmed", "ops"),
         "work_share": ratio("active_s", "seconds"), "mean_projection_ns": ratio("projection_ns", "snapshots"),
         "line_success": ratio("lines", "opportunities"), "commitments_kept": ratio("fulfilled", "accepted"),
+        "delivery_precision": ratio("audience_matched", "audience_guessed"),
+        "delivery_recall": ratio("audience_matched", "audience_heard"),
+        "nearby_forecast": ratio("local_exact", "local_predictions"),
+        "recipient_reach": ratio("reached", "addressed"),
+        "player_reliability_brier": ratio("player_brier_sum", "player_claims"),
+        "false_positive": (totals["true_flag"] / (totals["claims"] - totals["false"])
+                           if totals["claims"] > totals["false"] else None),
+        "consistency": (1 - ratio("changed_story", "detailed_stories") if totals["detailed_stories"] else None),
+        "influence": ratio("influential", "claims"), "voted_after_shift": ratio("voted_switch", "switched"),
+        "voluntary_silence": ratio("silence", "opportunities"),
+        "survival_seconds": ratio("person_s", "people"),
         "mean_lines_per_match": fmean(row["counts"].get("lines", 0) for row in rows),
     }})
