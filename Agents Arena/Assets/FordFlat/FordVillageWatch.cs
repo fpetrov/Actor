@@ -338,7 +338,7 @@ namespace Actor.Presentation
                     if (visited[n]==searchId) continue;
                     visited[n]=searchId;
                     Vector2 p=TrailPoint(n);
-                    if (AltarBlocks(p) || CraftBridgeGap(p) || CouncilWorldBlocks(p)) continue;
+                    if (AltarBlocks(p) || CraftBridgeGap(p) || CouncilWorldBlocks(p) || MarketBlocks(p)) continue;
                     queue[tail++]=n; parentNode[n]=cur;
                     float d=(p-to).sqrMagnitude;
                     if (d<bestDistance) { bestDistance=d; best=n; }

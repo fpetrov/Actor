@@ -10,6 +10,7 @@ namespace Actor.Presentation
     {
         public void VerifyVillageJobs(Action<string> report)
         {
+            VerifyVigilRoutes(report);
             void Require(bool condition, string failure)
             {
                 if (!condition) throw new InvalidOperationException(failure);

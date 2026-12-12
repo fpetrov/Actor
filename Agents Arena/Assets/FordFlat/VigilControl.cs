@@ -228,23 +228,53 @@ namespace Actor.Presentation
                 StopVigilRoute();
                 return Vector2.zero;
             }
-            Vector2 at = feet;
+            return VigilSteer(predictedGround, now, NetActorSpeed(localResident));
+        }
+
+        private Vector2 VigilSteer(Vector2 at, double now, float speed)
+        {
             var delta = vigilGoal - at;
-            if (delta.sqrMagnitude <= vigilWithin * vigilWithin) return Vector2.zero;
-            if (delta.sqrMagnitude < 90 * 90 && OpenSegment(at, vigilGoal)) return delta.normalized;
-            if (now >= vigilRepath && vigilWaypoint >= vigilPath.Count)
+            if (delta.sqrMagnitude <= vigilWithin * vigilWithin || speed <= 0) return Vector2.zero;
+            float step = speed * FordMotion.Step;
+            bool reached = vigilWaypoint >= vigilPath.Count ||
+                (vigilPath[vigilWaypoint] - at).sqrMagnitude < .25f;
+            if (reached)
             {
-                PlanVillageRoute(at, vigilGoal, vigilPath);
-                vigilWaypoint = 0;
-                vigilRepath = now + .45;
-            }
-            while (vigilWaypoint < vigilPath.Count && (vigilPath[vigilWaypoint] - at).sqrMagnitude <= 3 * 3)
+                if (delta.sqrMagnitude <= 90 * 90 && VigilSegment(at, vigilGoal, speed))
+                {
+                    vigilWaypoint = vigilPath.Count;
+                    return Vector2.ClampMagnitude(delta / step, 1);
+                }
                 ++vigilWaypoint;
-            // Skip intermediate grid points only on a traversable segment.
-            for (int i = Math.Min(vigilWaypoint + 5, vigilPath.Count - 1); i > vigilWaypoint; --i)
-                if (OpenSegment(at, vigilPath[i])) { vigilWaypoint = i; break; }
+                if (vigilWaypoint >= vigilPath.Count)
+                {
+                    if (now < vigilRepath) return Vector2.zero;
+                    PlanVillageRoute(at, vigilGoal, vigilPath);
+                    vigilRepath = now + .35;
+                    vigilWaypoint = 0;
+                }
+                // Only test shortcuts at a turn. The collision check below uses
+                // the actual motion tick, signed axes, X then Y and speed cap.
+                for (int i = Math.Min(vigilWaypoint + 10, vigilPath.Count - 1); i > vigilWaypoint; --i)
+                    if (VigilSegment(at, vigilPath[i], speed)) { vigilWaypoint = i; break; }
+            }
             if (vigilWaypoint >= vigilPath.Count) return Vector2.zero;
-            return (vigilPath[vigilWaypoint] - at).normalized;
+            return Vector2.ClampMagnitude((vigilPath[vigilWaypoint] - at) / step, 1);
+        }
+
+        private bool VigilSegment(Vector2 at, Vector2 to, float speed)
+        {
+            float step = speed * FordMotion.Step;
+            int limit = Mathf.Min(160, Mathf.CeilToInt(Vector2.Distance(at, to) / step) + 1);
+            for (int i = 0; i < limit; ++i)
+            {
+                var aim = FordMotion.Axis.Of((to - at) / step);
+                var next = AdvanceMap(at, aim, speed);
+                if ((next - to).sqrMagnitude < .25f) return true;
+                if ((at - next).sqrMagnitude < .01f) return false;
+                at = next;
+            }
+            return false;
         }
 
         private int VigilRouteRemaining()

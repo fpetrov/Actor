@@ -43,3 +43,15 @@ After `61e2c65` the client registers the Vigil extension on an explicit Actor gu
 `772d8d6` added active-lease waits for dispatch and newer snapshots. The focused Session, Skill and gRPC run passed 69 tests. The first six native guests attempting a workshop finished 5/6 professions. One route stalled. Several older stop intents were rejected as `CommandOutOfOrder`. The runtime's control queue could overtake a latest-value message with a lower command ID. The SDK checks IDs globally within each connection. Merge the surviving messages by issue ID while retaining latest replacement and control priority for non-command messages. Six interleaving cases and the focused Session, gRPC and signal suite passed (43 tests). No ordering rejections occurred in the next room.
 
 The first six-seat field trial finished 2/6 orders. Four stalled at obstacles, two independently at the same coordinate. The watchdog correctly aborted them. The existing trail graph and sparse line checks were sufficient for a smoke walk, insufficient for closed-loop execution. Next measure traversal across all 151 legs with actual movement and collision handling before retrying in a room. These lobbies use newly randomized orders. Compare counts descriptively, not as paired trials.
+
+## 2026-12-12 · Route experiment and Skill acceptance
+
+A Unity Play Mode proof now runs every field leg, every workshop from the square, both stores and the belfry. Each leg starts at the previous waypoint, or the square for leg one. The client sends signed-byte axes at 30 Hz through the same movement and collision functions as the server. It must reach the requested radius before the travel budget, keep making progress and meet every perishable delivery deadline. The Editor simulates tick time. Wall time below covers the entire simulation of a route with no frame sleeps, excluding scene load. This is not a claim about rendered frame rate or network latency.
+
+| Controller at 78 units/s | Stalls / 167 | Median ms | p95 ms |
+| --- | ---: | ---: | ---: |
+| Original sparse checks and 3-unit waypoint tolerance | 20 | 10.518 | 33.926 |
+| Dense axis checks per tick with clamped final step | 2 | 39.286 | 129.639 |
+| Simulate candidate shortcuts at turns with actual movement | 0 | 5.786 | 15.938 |
+
+One baseline failure at (772.74, 891.24) reproduces the guest snapshots at (773, 891). The intermediate approach was discarded. The selected controller accounts for the market obstruction, uses the predicted tick origin and clamps the last input to reach each turn. It preserves the ordinary movement limits and server authority. `python3 scripts/verify-vigil.py --suites jobs` now covers 501 cases, 167 each at speeds 78, 92.04 and 94. On the expanded run all arrived on time with median wall times 5.819, 5.172 and 5.078 ms. This regression uses the fixed map with the bridge closed. Dynamic blockage, altered speeds and player input during live traffic need additional checks.
