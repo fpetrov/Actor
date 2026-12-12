@@ -173,6 +173,14 @@ def check_derived(root, registry, manifests, configs):
             if configs[label]["plan"] != design or configs[label]["split"] != split:
                 raise ValueError("Incorrect reserved starts for first-job evaluation")
             vigil_morning.verify(root / label)
+    label = "vigil-aid-waits"
+    if label in configs:
+        import vigil_aid_waits
+        cfg = vigil_aid_waits.inputs(root, registry["panels"])
+        blocks = artifacts.read_json(root / label / "blocks.json")
+        expected = dict(config_sha256=artifacts.digest(cfg), panels=vigil_aid_waits.report(root, blocks))
+        if configs[label] != cfg or expected != artifacts.read_json(root / label / "report.json"):
+            raise ValueError("Inconsistent aid timings across social panels")
     label = "vigil-route-followthrough"
     if label in configs:
         import vigil_followthrough
