@@ -128,3 +128,33 @@ To regenerate, pass `-vigilOffers -vigilAdvice` in the same market suite. Compar
 ### Following a finding to a ballot
 
 Secondary diagnostic specified while the inquiry rooms were running. Keep the [original endpoint and contrasts](../../experiments/vigil-social/README.md#does-an-affordable-mirror-help-during-an-actual-investigation). For every participant who requested a quote, count how far the transaction progressed. Record unsuccessful order attempts and their duration. Count verified spending on paths ending with no verified mirror separately. Compare daily ballot records only to events observed by that owner up to the decision revision. Remove either private marked and clear findings, or other people's claims about mirrors and alibis. Measure change in suspicion and squared probability error, holding all other receipts fixed. This cannot tell us what would have been said in a different match. No selection of a new default by the diagnostic.
+
+## Mirror results across 60 watches
+
+[Matched starts](explorer/index.html#inquiry/mirror_before_vote/frugal) · [Scores](results/vigil-inquiry/report.json) · [240 guest logs](results/vigil-inquiry-logs/report.json) · [Belief replay](results/vigil-inquiry-beliefs/report.json) · [Investigation stages](results/vigil-findings/report.json)
+
+All 60 four-player rooms finished. The native audit found zero affected rooms among the 240 guests and their 60 authorities. Each treatment used the same 12 starts. The scores below count controlled civilians separately from other residents. The last column is a postgame mean squared probability error summed across candidate identities per civilian, lower is better.
+
+| Plan | Village wins / 12 | Civilians alive / 36 | Correct votes / 36 | Orders | Rescued players + residents | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | 8 | 27 | 20 | 36 | 8 + 8 | .2418 |
+| Standard again | 4 | 22 | 18 | 36 | 13 + 15 | .2655 |
+| Purchase | 5 | 25 | 19 | 47 | 5 + 7 | .2635 |
+| Frugal | 5 | 16 | 19 | 47 | 0 + 8 | .2634 |
+| Express | 8 | 25 | 19 | 47 | 4 + 8 | .2672 |
+
+**One timely finding per treatment.** All three policies bought one mirror each on starts 1011 and 1013, spending 26 coins per treatment. Only 1011 produced an inspection before the owner's ballot. It cleared a traveller. There were zero marked results and zero public or local claims of a mirror finding or alibi. No such results occurred in the controls. The paired difference against standard was +0.083 findings per watch (95% bootstrap interval 0 to 0.25). Frugal minus express was zero for every start. The successful start is shared by the three treatments. Counting it as three independent confirmations would overstate the evidence.
+
+On that one decision, removing the owner's personal clearing while retaining other receipts drops the correct suspect and increases squared error from .049568 to .510950. This illustrates how ruling someone out can help. It measures an inference with fixed evidence. It cannot tell us the effect of making a different purchase, moving to another spot or revealing the finding to others.
+
+**Where the time went.** Each treatment had 15 participants who requested a quote. Five never started a procurement job. Eight had one cancelled with no net inventory or coin change. Their next recorded job was a vote that day. One obtained a mirror without using it and one checked in time. Of 29 investigator field orders started in each treatment, three went unconfirmed, occupying 90.65 to 91.34 seconds in total per treatment. There was no unexplained payment. A cancelled walk or order still costs time.
+
+**Why all three paid the same.** After seeing the equal prices we inspected the assignments. The frozen runner chose professions by lobby seat. The protocol chose potential investigators by public directory position. In each treatment the 15 who requested prices were seven bakers and eight millers. Across their 26 confirmed cards **zero** offered glass, copper or silver dust. This describes the rewards on the cards, without assuming every reward fitted in the bag. All ten attempted exchanges were direct purchases. The [catalogue](#catalogue-experiment) spans all six trades. That wider comparison gave the cheaper route opportunities missing in this sample. A follow-up should vary jobs independently of public position while preserving each matched start.
+
+The two executions of the same standard strategy differed by four wins. Frugal minus express was −25 percentage points in wins (paired 95% interval −58.33 to +8.33) and −25 points in survival (−55.56 to +5.56) despite identical spending and timely evidence. Tactical movement and the timing of the meeting remain sources of variation. There is no basis here to promote a spending strategy.
+
+The secondary [script](../../scripts/vigil_findings.py) binds the original treatment plan, logs and trajectory checksums before producing anonymous [per-start counts](results/vigil-findings/blocks.json). The exploratory occupation, component and cancellation breakdowns were added after the main calculation. The original fields matched in all 60 blocks.
+
+```sh
+python scripts/replay_research.py --only vigil-findings --output build/check-investigations
+```

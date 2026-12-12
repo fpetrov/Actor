@@ -1,0 +1,27 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "04c06e28560e2c88c6e23ea6ea2f5c4d1925468fbb2ef9900ea13dccffc275fd",
+  "files_sha256": {
+    "blocks.json": "8c97b42795c748114d8cf2fe6972408c0c075c9e77e0550abe74f95f4d655c96",
+    "config.json": "da9aa2682d407229736fa5faf045fc0fc9a6f0db1e5003d2fd10c49b220793c5",
+    "report.json": "9da27ab2710c56c84680734719fb9d08b6b7ce9d27722eb20fd157ac8a3f08a3"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "dc176a6285d26f50577796be700d829ecec9f41bef8ba8e1e26f27a8cd803b43",
+  "source_sha256": {
+    "__main__": "1b5b07f4b1cb82e5ab0361f0bfe43f0992b83c0ef2f24b83e88ae6752cde4d3e",
+    "actor_autonomy.beliefs": "ba315a22352069201e28a4b300f2ad5706332850cc65f457d79256e7c36e6119",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "actor_research.bells": "5881e19d8eb87bfb7998c45b7bc5859654621ff0beaebdfe494b4d277d456782",
+    "actor_research.conversations": "71a9e542ef61b0ad5781101757e55b0a6b6efcb8226639c300fd2caec137f2b4",
+    "actor_research.perspectives": "075690b78d6f97e18d43028c16f91ec6d683cccc7447a184d8adbaa24d05f8eb",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_vigil.dialogue": "6c587d8628aec4cd3ab19ea476de6b1397fae2cb6aebb7ec1049064eb1d59a76",
+    "actor_vigil.events": "2c9a9c893187fd6712f46b8040f37bd30dde1267aa7ade9a0169f43ca4bb24fc",
+    "actor_vigil.social_memory": "608bcc1201683011d52f189bd3bba0552abecba9eb26f82f0ea03a202d296df1",
+    "vigil_matrix": "3a2bb35c3be8237068c53f816d6181a8f81f9a89d3d4393c4df770968525f5d1"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

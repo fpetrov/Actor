@@ -439,3 +439,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Workshop asset title
 
 - A second title check included binary assets. The building exporter had the current name but the committed GLB still carried the previous scene label. Two exports reproduced the same 9 models and 1,023 triangles. The JSON outside the scene name and the entire binary payload matched the prior asset. The three release checks now read the committed GLB, too. The subsequent scan found no old title strings in 3,701 tracked files across UTF-8 and both UTF-16 byte orders.
+
+## 2026-12-12 · Mirror panel
+
+- `ed83b05` completed [60 new watches](supply.md#mirror-results-across-60-watches) on a frozen extension 1.3.0 build. All 240 guest logs and 60 authorities passed. Cumulative completed panel count is 452. The explorer passed all six tables at 320, 375, 768 and 1,280 pixels, including 76 comparisons for the new table.
+- No useful separation of spending policies. The single timely personal clearing under each policy came from the same start. The first [ballot analysis](results/vigil-findings/report.json) used `80ba477`. `8f20927` added assignment and interruption diagnostics after seeing identical purchases. All earlier counts agree. The 15 quote holders per policy were restricted to two occupations and none of the confirmed cards offered a mirror ingredient. Future comparison should rotate professions independent of directory position. Offline replay matched three files.

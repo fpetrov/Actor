@@ -248,6 +248,11 @@
       "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
       "status": "benchmark"
     },
+    "vigil-findings": {
+      "code": "8f20927d66b2a7134b93219b7da5879e8000c33e",
+      "entry": "scripts/vigil_findings.py",
+      "status": "field"
+    },
     "vigil-frames": {
       "code": "b2cca93e813ce5fa641a1c050bd96164aa9b31d8",
       "entry": "scripts/vigil_frames.py",
@@ -267,6 +272,21 @@
       "code": "4432683c57b78fc7e07ddab1254fe8b0db545638",
       "entry": "scripts/vigil_audit.py",
       "status": "audit"
+    },
+    "vigil-inquiry": {
+      "code": "ed83b05552256a8dc8dc2e6bb206e89b12ca5726",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-inquiry-beliefs": {
+      "code": "df59160420bc93dbe42c693b1443703d0f488c99",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-inquiry-logs": {
+      "code": "df59160420bc93dbe42c693b1443703d0f488c99",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     },
     "vigil-intents": {
       "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
@@ -517,6 +537,10 @@
     "coordination": {
       "beliefs": "vigil-coordination-beliefs",
       "logs": "vigil-coordination-logs"
+    },
+    "inquiry": {
+      "beliefs": "vigil-inquiry-beliefs",
+      "logs": "vigil-inquiry-logs"
     },
     "live": {
       "beliefs": "vigil-live-beliefs",
