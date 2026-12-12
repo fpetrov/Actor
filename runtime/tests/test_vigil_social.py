@@ -611,3 +611,14 @@ async def test_local_model_advice_is_used_before_deadline_but_never_delays_a_war
         assert speaker.gate.metrics["accepted"] == speaker.gate.metrics["requested"] == 1
     finally:
         await speaker.close()
+
+
+@pytest.mark.parametrize("informal", [False, True])
+def test_informal_endorsement_reaches_the_speech_lane_after_a_real_testimony(informal):
+    p = social.Perspective(clock=lambda: 20., informal=informal)
+    v = scene(said(3, "", mode="sight_rune"), said(1, "report", 3, mode="council", age=6.),
+              phase="discussion", phase_seconds_left=10)
+    words = speak(p, v)
+    assert words["text"] == ("Мне кажется, это Андрей." if informal else "Под подозрением — Андрей")
+    assert p.initiative.log[-1]["informal"] is informal
+    assert p.initiative.log[-1]["topic"] == "endorse"

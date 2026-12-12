@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from actor_research import artifacts as files, care, conversations, morning, repair, stats, stock
+from actor_research import artifacts as files, care, conversations, morning, repair, stats, stock, verdict
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -27,6 +27,8 @@ class Arm(BaseModel):
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
     stock: bool = Field(default=False, exclude_if=lambda value: not value)
+    endorsement: Literal["formal", "village", "monster", "both"] | None = Field(
+        default=None, exclude_if=lambda value: value is None)
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
                      "signal", "greedy", "total", "pledges", "sharing"] = Field(
@@ -60,6 +62,9 @@ class Panel(BaseModel):
             raise ValueError("A wording comparison requires dialogue enabled in all arms")
         if len({a.stock for a in self.arms.values()}) > 1:
             raise ValueError("Record availability equally across treatments")
+        if (any(a.endorsement for a in self.arms.values())
+                and any(not a.endorsement or a.silent or a.channels == "local" for a in self.arms.values())):
+            raise ValueError("Endorsement testing requires council speech and verdicts in every arm")
         if any((a.first_jobs is None) != (self.opening_fit is None) for a in self.arms.values()):
             raise ValueError("Opening prescriptions and training archive must apply to the full panel")
         return self
@@ -119,6 +124,7 @@ def trajectories(folder, expected):
     if any(("stock" in p) != expected.get("stock", False) for p in participants):
         raise ValueError("Stock instrumentation mismatch")
     morning.check_assignment(participants, seed, expected.get("first_jobs"))
+    verdict.check_assignment(participants, expected.get("endorsement"))
     if "routes" in expected or any("routes" in p for p in participants):
         # The scorer alone joins the owner's private allegiance and the
         # intervention. No agent learns who else has renewal enabled.
@@ -191,6 +197,8 @@ def cohort(rows):
             metrics[seed].update({k: c[k] for k in care.COUNTS})
         if c.get("stock_games"):
             metrics[seed].update({k: c[k] for k in stock.COUNT})
+        if c.get("verdict_games"):
+            metrics[seed].update({k: c[k] for k in verdict.METRICS})
         if c.get("morning_seats"):
             if c["morning_seats"] != c["villagers"]:
                 raise ValueError("Each civilian belongs in the preparation denominator")
@@ -328,6 +336,10 @@ def route_effects(panel, reports):
     return factorial_effects(panel, reports, "routes", "neither", "village", "monster", "both")
 
 
+def endorsement_effects(panel, reports):
+    return factorial_effects(panel, reports, "endorsement", "formal", "village", "monster", "both")
+
+
 def transfer_effects(panel, reports):
     return factorial_effects(panel, reports, "guide", "rules", "transfer_speech", "transfer_ballot", "transfer_both")
 
@@ -398,6 +410,7 @@ def score(panel, root, output, *, opening=None):
     files.save(out.path / "cells.json", stats.rounded({
         "manifest_sha256": hashes, "starts": setups, "values": {k: v[1] for k, v in reports.items()}}))
     out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
+                              **endorsement_effects(panel, reports),
                               **route_effects(panel, reports), **cost_effects(panel, reports),
                               **repair_effects(panel, reports), **transfer_effects(panel, reports),
                               **aid_effects(panel, reports), **timing_effects(panel, reports),

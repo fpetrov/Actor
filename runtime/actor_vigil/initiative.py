@@ -59,7 +59,7 @@ def expected_audience(v, plan, others):
 class Initiative:
     """Choose at most once per opportunity. No provider waits in this loop."""
     def __init__(self, ledger, *, select=None, max_choices=48, audience=False,
-                 clarify="passing", wording=None, early_cover=False):
+                 clarify="passing", wording=None, early_cover=False, informal=False):
         if clarify not in clarification.MODES:
             raise ValueError("Unknown clarification strategy")
         self.clarify, self.wording = clarify, wording
@@ -71,7 +71,7 @@ class Initiative:
         self.last_try = -math.inf
         self.index = sorted(ledger.names).index(ledger.me)
         self.cover = 0
-        self.early_cover = early_cover
+        self.early_cover, self.informal = early_cover, informal
 
     def _opportunities(self, frame, v, now):
         b, w = self.book, v.watch
@@ -116,7 +116,9 @@ class Initiative:
                 b.replied.add(plan.reply)
             try:
                 variation = self.index + b.day + b.sent[note.intent]
-                words = plan.speak(b.names, self.index, b.day, b.sent["alarm"])
+                words = plan.speak(b.names, self.index, b.day, b.sent["alarm"], informal=self.informal)
+                if note.intent == "accuse" and plan.voice == "council":
+                    record["informal"] = self.informal
                 if choice.topic in ("restate", "request_repeat"):
                     turn = next(t for t in reversed(b.turns) if t.number == plan.reply)
                     if choice.topic == "restate":

@@ -24,11 +24,11 @@ CONDUCT = ("standard", "audience", "partners", "combined", "early", "sharing", *
 
 class Perspective(keeper.Outlook):
     def __init__(self, *, memory="evidence", select=None, clock=time.monotonic, sightings=(), conduct="standard",
-                 reading="requests", clarify="passing", wording=None):
+                 reading="requests", clarify="passing", wording=None, informal=False):
         super().__init__(clock=clock)
         if clarify not in clarification.MODES:
             raise ValueError("Unknown clarification strategy")
-        self.clarify, self.wording = clarify, wording
+        self.clarify, self.wording, self.informal = clarify, wording, informal
         if reading not in READINGS:
             raise ValueError("Unknown listening mode")
         self.reading = reading
@@ -85,7 +85,7 @@ class Perspective(keeper.Outlook):
                 self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings, reading=self.reading)
                 self.initiative = Initiative(self.book, select=self.select,
                     clarify=self.clarify, wording=self.wording,
-                    early_cover=self.conduct == "early",
+                    early_cover=self.conduct == "early", informal=self.informal,
                     audience=self.conduct in ("audience", "combined"))
             self.book.observe(v, now)
             if self.initiative.audience:
@@ -329,10 +329,11 @@ async def speak_while_working(agent, view, channel):
 
 async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
                       record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic,
-                      conduct="standard", reading="requests", clarify="passing", wording=None, observe=None):
+                      conduct="standard", reading="requests", clarify="passing", wording=None, observe=None,
+                      informal=False):
     """Run an isolated Director with a concurrent optional speech lane."""
     perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct, reading=reading,
-                              clarify=clarify, wording=wording)
+                              clarify=clarify, wording=wording, informal=informal)
     registry = SkillRegistry.discover()
 
     def project(owner):

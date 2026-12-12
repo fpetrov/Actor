@@ -287,3 +287,40 @@ def test_morning_measurements_round_trip_and_cannot_change_the_trade_treatment()
     del players[1]["morning"]
     with pytest.raises(ValueError):
         vm.conversations.grade(players)
+
+
+def test_judgments_need_the_same_observation_scope_and_an_active_council():
+    path = Path(__file__).resolve().parents[2] / "experiments/vigil-social/verdict.json"
+    p = vm.Panel.model_validate_json(path.read_bytes())
+    assert len(list(p.order())) == 80
+    assert p.settings(1800, "plain_village", {})["endorsement"] == "village"
+    assert "endorsement" not in plan().settings(1, "open", {})
+    data = p.model_dump()
+    data["arms"]["repeat"]["channels"] = "local"
+    with pytest.raises(ValueError):
+        vm.Panel.model_validate(data)
+    data["arms"]["repeat"] = dict(channels="personal")
+    with pytest.raises(ValueError):
+        vm.Panel.model_validate(data)
+    values = dict(formal=3, repeat=0, plain_village=1, plain_monster=5, plain_both=2)
+    results = {a: ({}, {i: dict(resident_correct=x) for i in p.seeds}) for a, x in values.items()}
+    e = vm.endorsement_effects(p, results)["endorsement"]
+    assert e["arms"] == ("formal", "plain_village", "plain_monster", "plain_both")
+    assert {k: d["delta"] for k, d in e["contrasts"]["resident_correct"].items()} == dict(
+        first=-2.5, second=1.5, interaction=-1.)
+
+
+def test_first_council_tally_is_not_folded_into_last_confirmed_ballot_metrics():
+    players = list(samples())
+    for p in players:
+        seat = p["ref"]
+        p["verdict"] = dict(informal=False, day=1, ending="expelled", works=1, ballot=dict(
+            seats=[1, 2, 3, 4], votes=[1, 3, 0, 0], expelled=2, tied=False, self_ref=seat, own=3-seat))
+    score = vm.conversations.grade(players)
+    _, numbers = vm.cohort({8: score})
+    assert numbers[8]["resident_correct"] == 2 and numbers[8]["correct_exile"] == 1
+    assert numbers[8]["unverified_choices"] == 2
+    assert numbers[8]["correct_ballots_per_civilian"] == 0
+    players[0].pop("verdict")
+    with pytest.raises(ValueError, match="Partial verdict"):
+        vm.conversations.grade(players)

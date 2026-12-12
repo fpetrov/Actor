@@ -135,6 +135,10 @@ def public_form(intent: str, seat: int, day: int, at_fire: bool, calls: int = 0)
     return (seat + day + offset) % len(SPOKEN[intent])
 
 
+# Both forms convey suspicion to a traveller. Only the formal button text
+# performs the resident-facing council action in FordVillageCouncil.
+OPINION = "Мне кажется, это {who}."
+
 # The NPCs use these phrases in FordVillageCouncil.SpeakAtFire. Parse only
 # the visible words. A traveller can make an identical claim.
 TESTIMONY = (
@@ -227,7 +231,7 @@ def vocabulary(names):
                 add(text, Statement(key))
     for text in WITHDRAWALS:
         add(text, Statement("relieved"))
-    for key, form in TESTIMONY:
+    for key, form in (*TESTIMONY, ("accuse", OPINION)):
         for ref, name in names.items():
             add(form.format(who=name), Statement(key, subject=ref))
     return words
@@ -319,10 +323,12 @@ class Proposal:
         text = phrase(self.statement, names, variation)
         return Utterance(voice=self.voice, target=self.target or None, text=text).model_dump(exclude_none=True)
 
-    def speak(self, names, seat, day, calls=0):
+    def speak(self, names, seat, day, calls=0, *, informal=False):
         note = self.statement
         slot = public_form(note.intent, seat, day, self.voice == "council", calls)
-        text = _fill(SPOKEN[note.intent][slot], note, names)
+        form = (OPINION if self.voice == "council" and note.intent == "accuse" and informal
+                else SPOKEN[note.intent][slot])
+        text = _fill(form, note, names)
         if note.subject:
             name = normalize(names[note.subject])
             if not name or sum(normalize(value) == name for value in names.values()) != 1:
