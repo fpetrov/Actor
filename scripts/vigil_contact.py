@@ -66,6 +66,16 @@ async def exercise(sessions, case, profile):
                for s in people if s is not guest), "Wrong traveller acquired the assignment")
     ensure(all(minds[s].book.volunteers.get(volunteer) == "stay" for s in people),
            "Bystanders did not hear both turns")
+    cards = await asyncio.gather(*(schedulers[s].run("vigil.consult", {"topic": "companion"}) for s in people))
+    for s, card in zip(people, cards, strict=True):
+        ensure(card.status == "succeeded" and not card.commands_sent, "Rule lookup issued a command or failed")
+        token = card.output["card"]["accepted"]
+        if s is guest:
+            ensure(token and token["target"] == host and token["contact"] == "near"
+                   and token["companion_receipt"] == p.view.watch.earshot.recent[-1].number,
+                   "Missing or unrelated private confirmation")
+        else:
+            ensure(token is None, "Another guest inherited the confirmation")
     observer = contact.Contact(p.view, host, time.monotonic())
     start = p.view.watch.position
     origin = local.state(leader).position
@@ -126,7 +136,7 @@ async def exercise(sessions, case, profile):
                   and not r.after.facts.get("companion_receipt")
                   and (case == "warning" and r.after.facts["heard_danger"]
                        or case == "parting" and not r.after.facts["assignment"]) for r in following)
-    result = dict(contact=sample.result(), overheard=2, volunteer=True, only_volunteer=True,
+    result = dict(contact=sample.result(), overheard=2, volunteer=True, only_volunteer=True, cards=len(cards),
                   displacement=motion.result(), jobs=activity.jobs, attempts=len(following),
                   arrivals=reached, stopped=stopped, alert=case == "warning" and alert.result(),
                   released=case == "parting" and alert.result() and not p.book.companion and not p.book.assignment)
@@ -146,7 +156,8 @@ def validate(case, result):
            and all(type(t) in (float, int) and 0 <= t <= companion.WINDOW for t in durations)
            and abs(sum(durations) - companion.WINDOW) <= .000003 and record["excluded"] < .5,
            "Incomplete or inconsistent contact coverage")
-    ensure(result["overheard"] == 2 and result["volunteer"] is True and result["only_volunteer"] is True
+    ensure(result["overheard"] == 2 and result["cards"] == 4
+           and result["volunteer"] is True and result["only_volunteer"] is True
            and 86 <= result["displacement"] <= 106 and result["alert"] is (case == "warning")
            and result["released"] is (case == "parting")
            and 0 <= result["arrivals"] + result["stopped"] <= result["attempts"] <= result["jobs"],

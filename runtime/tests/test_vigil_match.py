@@ -100,7 +100,7 @@ async def test_owner_only_card_and_untrusted_claim_are_deduplicated(guest):
 
 @pytest.mark.parametrize("topic", ["order", "profession", "item", "market", "council", "night", "watch",
                                    "speech", "controls", "timeline", "contacts", "cooperation", "patrol", "options",
-                                   "offer", "outlook"])
+                                   "offer", "outlook", "companion"])
 async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert set(EFFECTS) == {i.id for i in handbook().items}
     await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})

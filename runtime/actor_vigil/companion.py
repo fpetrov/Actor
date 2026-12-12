@@ -4,7 +4,7 @@ from __future__ import annotations
 from actor_runtime.skills import SkillError
 
 from .clarification import DIRECT
-from .dialogue import PARTINGS, normalize, vocabulary
+from .dialogue import PARTINGS, SAYINGS, normalize, vocabulary
 from .handbook import VOICE_RANGE
 from .play import BEAST, distance
 from .requests import listen
@@ -59,6 +59,34 @@ def safe_distance(view, peer):
         return None
     gap = distance(w.position, p.at)
     return gap if gap <= REACH else None
+
+
+def card(view):
+    """A consent receipt records an exchange. It is never a movement instruction."""
+    book = view.watch.earshot
+    accepted = None
+    for row in reversed(book.recent):
+        if row.person != book.self or not row.target or row.kind not in DIRECT:
+            continue
+        if listen(row.words, _WORDS).intent != "along":
+            continue
+        if echo := acceptance(view, row.target):
+            person = view.person(row.target)
+            band = "unseen"
+            if person is not None:
+                gap = distance(view.watch.position, person.at)
+                band = "near" if gap <= CLOSE else "apart" if gap <= REACH else "far"
+            accepted = dict(target=row.target, companion_receipt=echo.number,
+                            secondsLeft=WINDOW - echo.age, contact=band)
+        break
+    return dict(accepted=accepted, voices=list(DIRECT), windowSeconds=WINDOW,
+                nearPixels=CLOSE, reachPixels=REACH, arrivalPixels=ARRIVE,
+                invite=SAYINGS["stay"][0], accept=SAYINGS["along"][0], part="Разойдёмся.",
+                rules="Speak to one target. Either person can end the walk with part. "
+                      "Accepted needs your own recent reply to their invitation. "
+                      "Check danger, injuries and trust separately. If safe and apart, use vigil.navigate "
+                      "with place person, target, companion_receipt and within set to arrivalPixels. "
+                      "Keep watch when near. Never pursue a far or unseen companion. Review new speech.")
 
 
 def commitment(view, book, facts, now):

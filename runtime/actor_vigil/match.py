@@ -38,7 +38,7 @@ class VigilMatchPolicy:
         "for a single purchase or recipe, vigil.rescue for a visible patient. Inventory has five "
         "one-based slots. Select first, use with the matching item and a target ref if required. "
         "Navigate to the belfry before ringing. Check vigil.consult for prices, recipes, effects, "
-        "controls, options (valid indices now), contacts, cooperation, outlook (possible votes), patrol or timeline. "
+        "controls, options (valid indices now), contacts, cooperation, companion, outlook (possible votes), patrol or timeline. "
         "Use vigil.say with voice, text and "
         "optional target. Wait with vigil.monitor for a reason and a deadline. Earshot contains only your "
         "own history. history_omitted counts earlier entries left out of a snapshot. "

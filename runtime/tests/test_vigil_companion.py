@@ -245,3 +245,20 @@ def test_parting_is_local_to_the_walk_and_preserves_other_agreements():
         p = listener()
         update(p, pair(*lines))
         assert p.book.assignment == "bell" and p.book.sponsors[1] == 2 and p.book.volunteers[1] == "bell"
+
+
+@pytest.mark.parametrize("gap,band", [(48, "near"), (51, "apart"), (144, "apart"), (145, "far"), (None, "unseen")])
+def test_private_walk_card_exposes_a_receipt_and_a_contact_band_without_copying_chat(gap, band):
+    from actor_vigil.guidance import Question, rule_card
+
+    q = Question(topic="companion")
+    extras = dict(people=[]) if gap is None else dict(gap=gap)
+    chat = dict(REQUEST, person=3, words="Don't repeat this")
+    advice = rule_card(q, pair(REQUEST, ACCEPT, chat, **extras))
+    assert advice["accepted"] == dict(target=2, companion_receipt=2, secondsLeft=12., contact=band)
+    assert chat["words"] not in str(advice) and "Настя" not in str(advice)
+    if band == "apart":
+        assert Walk(place="person", target=2, companion_receipt=2, within=advice["arrivalPixels"])
+    for view in (pair(REQUEST), pair(me=2), pair(me=3), pair(phase="discussion"),
+                 pair(REQUEST, ACCEPT, dict(PART, words=advice["part"]))):
+        assert rule_card(q, view)["accepted"] is None
