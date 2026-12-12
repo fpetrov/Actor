@@ -93,9 +93,11 @@ def studies():
                RESULTS / "vigil-options/offers.json"), ("offers.json",))
     yield Case("vigil-repairs", "core", (ROOT / "scripts/vigil_repairs.py", "--receipt",
                RESULTS / "vigil-repairs/advice.json"), ("advice.json",))
-    yield Case("vigil-findings", "witnesses", (ROOT / "scripts/vigil_findings.py",
-               "--scores", RESULTS / "vigil-inquiry", "--logs", RESULTS / "vigil-inquiry-logs",
-               "--replay", RESULTS / "vigil-findings"), ("blocks.json",))
+    for panel, name in (("inquiry", "vigil-findings"), ("professions", "vigil-findings-professions")):
+        if (RESULTS / name).is_dir():
+            yield Case(name, "witnesses", (ROOT / "scripts/vigil_findings.py", "--panel", panel,
+                       "--scores", RESULTS / ("vigil-" + panel), "--logs", RESULTS / ("vigil-" + panel + "-logs"),
+                       "--replay", RESULTS / name), ("blocks.json",))
     for panel in ("channels", "coordination", "timing"):
         name = "vigil-horizons-" + panel
         if (RESULTS / name).is_dir():

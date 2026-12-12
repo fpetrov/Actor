@@ -158,3 +158,9 @@ The secondary [script](../../scripts/vigil_findings.py) binds the original treat
 ```sh
 python scripts/replay_research.py --only vigil-findings --output build/check-investigations
 ```
+
+## Changing the profession at each lobby seat
+
+The [rotation protocol](../../experiments/vigil-social/README.md#do-mirror-policies-choose-different-routes-when-professions-rotate) varies the profession independently of the public directory. Compare price and travel at the first affordable offer for each investigator, on the same inventory. A person can request prices without ever receiving a feasible proposal. The direct policy will not offer an engineering plan even if one is feasible. A missing proposal therefore says little about whether a different policy could afford an exchange.
+
+During collection we added a secondary check of what happens after each initial offer. Group the observed inventories by whether the cheapest and fewest-visit plans start with the same transaction. Count investigators who start procurement, those whose first attempt matches their own offer, and those whose matching first attempt has a receipt. Count eventual mirror ownership through verified transactions and timely private identification separately. Replanning after that initial offer is allowed. A changed first step does not prove a malfunction. The [replay](../../scripts/vigil_findings.py) uses the recorded trade verified against the start and lobby seat, checks totals against each room and publishes no private inventory. Reapplying this analysis to the earlier fixed-seat panel reproduced the original report and all 60 per-room rows exactly.

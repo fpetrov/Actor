@@ -87,10 +87,11 @@ def test_history_reads_blobs_without_importing_versioned_modules(monkeypatch):
 
 @pytest.mark.parametrize(("method", "panel"), [
     ("horizons", "channels"), ("intentions", "coordination"), ("overlap", "agents"), ("waiting", "inquiry"),
+    ("findings", "inquiry"),
 ])
 def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
     registry = artifacts.read_json(lab.DOCS / "evidence.json")
-    label = f"vigil-{method}-{panel}"
+    label = "vigil-findings" if method == "findings" and panel == "inquiry" else f"vigil-{method}-{panel}"
     scores = lab.vigil_results.archive_name(panel)
     configs = {k: artifacts.read_json(ROOT / k / "config.json") for k in (label, scores)}
 
@@ -123,7 +124,8 @@ def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
 
 
 @pytest.mark.parametrize("label", ["misc", "vigil-horizons-unknown", "vigil-waiting-channels",
-                                    "vigil-unknown-inquiry", "vigil-horizons-agents"])
+                                    "vigil-unknown-inquiry", "vigil-horizons-agents", "vigil-findings-inquiry",
+                                    "vigil-findings-agents"])
 def test_reject_unsupported_diagnostic_or_unknown_parent(label):
     registry = artifacts.read_json(lab.DOCS / "evidence.json")
     with pytest.raises(ValueError, match="archive name|missing parent|protocol"):
