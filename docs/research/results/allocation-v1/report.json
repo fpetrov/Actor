@@ -1,0 +1,241 @@
+{
+  "config_sha256": "265a033f0cddf368a106a90d9daaa8e6ce9ea363b77201586cbd7b65e2b552f9",
+  "views": {
+    "complete": {
+      "exploratory_total_minus_greedy": {
+        "blocks": 1024,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "greedy": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.669922,
+            0.773462
+          ],
+          "delta": 0.723633
+        },
+        "covered": 3065,
+        "duplicate": 0,
+        "last": 412018,
+        "total": 793412
+      },
+      "latest": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.669922,
+            0.773462
+          ],
+          "delta": 0.723633
+        },
+        "covered": 3065,
+        "duplicate": 0,
+        "last": 349864,
+        "total": 787787
+      },
+      "maximum": 3065,
+      "nearest": {
+        "covered": 2324,
+        "duplicate": 2366,
+        "last": 450125,
+        "total": 1333918
+      },
+      "total": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.669922,
+            0.773462
+          ],
+          "delta": 0.723633
+        },
+        "covered": 3065,
+        "duplicate": 0,
+        "last": 368705,
+        "total": 761719
+      }
+    },
+    "hidden": {
+      "exploratory_total_minus_greedy": {
+        "blocks": 1024,
+        "ci95": [
+          0.00293,
+          0.051758
+        ],
+        "delta": 0.026367
+      },
+      "greedy": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.217773,
+            0.280273
+          ],
+          "delta": 0.25
+        },
+        "covered": 2549,
+        "duplicate": 939,
+        "last": 365137,
+        "total": 833404
+      },
+      "latest": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.239258,
+            0.310547
+          ],
+          "delta": 0.275391
+        },
+        "covered": 2575,
+        "duplicate": 905,
+        "last": 357999,
+        "total": 867436
+      },
+      "maximum": 2988,
+      "nearest": {
+        "covered": 2293,
+        "duplicate": 1996,
+        "last": 381266,
+        "total": 1058153
+      },
+      "total": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.241211,
+            0.311523
+          ],
+          "delta": 0.276367
+        },
+        "covered": 2576,
+        "duplicate": 909,
+        "last": 362358,
+        "total": 851569
+      }
+    },
+    "partial": {
+      "exploratory_total_minus_greedy": {
+        "blocks": 1024,
+        "ci95": [
+          -0.070312,
+          -0.036133
+        ],
+        "delta": -0.052734
+      },
+      "greedy": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.417969,
+            0.499023
+          ],
+          "delta": 0.458984
+        },
+        "covered": 2763,
+        "duplicate": 164,
+        "last": 344443,
+        "total": 672228
+      },
+      "latest": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.317383,
+            0.400391
+          ],
+          "delta": 0.360352
+        },
+        "covered": 2662,
+        "duplicate": 256,
+        "last": 333280,
+        "total": 704549
+      },
+      "maximum": 2988,
+      "nearest": {
+        "covered": 2293,
+        "duplicate": 1996,
+        "last": 381266,
+        "total": 1058153
+      },
+      "total": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.364258,
+            0.447266
+          ],
+          "delta": 0.40625
+        },
+        "covered": 2709,
+        "duplicate": 215,
+        "last": 341429,
+        "total": 690595
+      }
+    },
+    "unreliable": {
+      "exploratory_total_minus_greedy": {
+        "blocks": 1024,
+        "ci95": [
+          0.0,
+          0.043945
+        ],
+        "delta": 0.021484
+      },
+      "greedy": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.054688,
+            0.118164
+          ],
+          "delta": 0.086914
+        },
+        "covered": 2025,
+        "duplicate": 505,
+        "last": 327491,
+        "total": 609235
+      },
+      "latest": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.074194,
+            0.141626
+          ],
+          "delta": 0.108398
+        },
+        "covered": 2047,
+        "duplicate": 474,
+        "last": 322715,
+        "total": 630670
+      },
+      "maximum": 2484,
+      "nearest": {
+        "covered": 1936,
+        "duplicate": 1162,
+        "last": 348552,
+        "total": 765614
+      },
+      "total": {
+        "coverage_vs_nearest": {
+          "blocks": 1024,
+          "ci95": [
+            0.074219,
+            0.141602
+          ],
+          "delta": 0.108398
+        },
+        "covered": 2047,
+        "duplicate": 481,
+        "last": 326549,
+        "total": 621608
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="actor-research")
     sub = p.add_subparsers(dest="command", required=True)
     for command, description in [("relay", "run a paired Relay study on CPU"),
+                                 ("assignment", "measure task coverage under incomplete observations"),
                                  ("duel", "compare private control and public replies in PettingZoo"),
                                  ("frontier", "revisit public prefixes to cover unknown actions"),
                                  ("induce", "learn, validate and reload portable delivery recipes"),
@@ -47,6 +48,8 @@ def main(argv=None):
     else:
         if args.command == "relay":
             from .competition import execute
+        elif args.command == "assignment":
+            from .assignment import execute
         elif args.command == "testimony":
             from .testimony import execute
         elif args.command in ("induce", "duel", "frontier"):

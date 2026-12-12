@@ -1,0 +1,22 @@
+{
+  "greedy": {
+    "decisions": 17443,
+    "median_ns": 11583.0,
+    "p95_ns": 43125.0
+  },
+  "latest": {
+    "decisions": 17443,
+    "median_ns": 32417.0,
+    "p95_ns": 192245.8
+  },
+  "nearest": {
+    "decisions": 17443,
+    "median_ns": 792.0,
+    "p95_ns": 1375.0
+  },
+  "total": {
+    "decisions": 17443,
+    "median_ns": 19916.0,
+    "p95_ns": 71333.0
+  }
+}
