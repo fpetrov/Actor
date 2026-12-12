@@ -54,6 +54,11 @@
       "entry": "scripts/receipt_latency.py",
       "status": "profile"
     },
+    "queue-stalled": {
+      "code": "1a6f4b0f7fcbccd7297b1a2eace0f899454901af",
+      "entry": "scripts/receipt_latency.py",
+      "status": "profile"
+    },
     "relay-robust": {
       "code": "21d2e41a24b00d119fedc447ae2f7a08a24256a0",
       "status": "benchmark"

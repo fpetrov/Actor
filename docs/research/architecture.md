@@ -127,3 +127,29 @@ machine at the median batch time. The [original](results/queue-before/profile.js
 and [revised](results/queue-after/profile.json) samples include OS scheduling
 noise. These timings do not establish how frequently a running game needs this
 path or how often a bridge coalesces a completed Skill's final stop.
+
+A waiting caller now also wakes if the writer never drains the queue or
+if the peer becomes silent. The timeout uses the command's issue clock
+in the queue and a fresh monotonic reply timer after dispatch. Cancelling
+one subscription leaves other subscribers intact. [Repeat on 1a6f4b0](results/queue-stalled/report.json)
+kept all 128 early resolutions with median 0.116 and 0.114 ms. Three separate
+[regression cases](../../runtime/tests/test_session.py) hold the writer or
+the peer indefinitely, with two waiters on one command and no heartbeat.
+
+### Measuring consecutive turns in Vigil
+
+`python scripts/vigil_stops.py --player "$PLAYER" --output build/stops`
+starts three local four-seat rooms (711–713). Each seat walks between its
+own spawn point and a point 24 pixels east, with a seven-pixel arrival
+radius. Each of four blocks contains eight legs. Two guests use eager,
+confirm, confirm, eager while two use the reverse assignment. Confirm
+awaits the bridge reply for each stop, eager issues the stop and proceeds.
+Both await steering and verify arrival against a private observation.
+
+Compare steering and stop outcomes separately for local replacement, bridge
+replacement and acceptance. Check command counts against the stream and
+record total time inside each Skill. Fail the run on missing or duplicate
+results or an unfinished route. These deliberate immediate turns test a
+worst case for coalescing. They cannot estimate natural frequency. Keep
+confirmation for irreversible follow-up operations. Avoid imposing it
+globally unless movement commands are lost or completion improves.
