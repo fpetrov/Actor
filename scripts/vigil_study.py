@@ -11,7 +11,7 @@ import time
 
 from actor_autonomy import director, jobs, learning
 from actor_research import artifacts, stats
-from actor_vigil import duties, training
+from actor_vigil import duties, keeper, training
 from vigil_learning import ready
 import vigil_room as local
 
@@ -43,16 +43,22 @@ def setup(sessions):
     return artifacts.digest(board)
 
 
-async def participant(session, policy, mode, seconds, stream=0, *, convene=False):
+async def participant(session, policy, mode, seconds, stream=0, *, convene=False, field_care=False):
     start = time.monotonic()
     tape = training.Tape(duties.read(session))
     select = policy.selector(mode if mode != "train" else "rules", seed=stream,
                              epsilon=.6 if mode == "train" else 0.)
-    agent = duties.director(session, convene=convene, select=select, record=tape)
+    if field_care:
+        agent, outlook = keeper.controller(session, convene=convene, select=select, record=tape)
+    else:
+        agent = duties.director(session, convene=convene, select=select, record=tape)
     await agent.run(seconds=seconds, limit=256)
     final = agent.env.read()
     rows, labels = tape.close(final)
-    return participant_summary(agent, tape, time.monotonic() - start, final), training.records(rows, labels)
+    report = participant_summary(agent, tape, time.monotonic() - start, final)
+    if field_care:
+        report["outlook"] = stats.rounded(dict(outlook.profile))
+    return report, training.records(rows, labels)
 
 
 def summarize(matches):
@@ -98,6 +104,8 @@ async def study(args):
               "policy": args.policy, "convene": args.convene, "seconds": args.seconds,
               "model_sha256": artifacts.checksum(args.model) if args.model else None,
               "player_sha256": artifacts.checksum(args.player)}
+    if args.keeper:
+        config["keeper"] = True
     run = artifacts.Run(args.output, config)
     matches, games = [], []
     for index, seed in enumerate(args.seeds):
@@ -118,7 +126,8 @@ async def study(args):
             fingerprint = setup(sessions)
             # Never use the authority seed as a policy feature or random seed.
             played = await asyncio.gather(*(participant(s, policy, args.policy, args.seconds,
-                stream=92107 + index * 8 + i, convene=args.convene) for i, s in enumerate(sessions)))
+                stream=92107 + index * 8 + i, convene=args.convene, field_care=args.keeper)
+                for i, s in enumerate(sessions)))
         participants = [a for a, _ in played]
         results = {a["result"] for a in participants}
         if len(results - {None}) > 1:
@@ -144,7 +153,7 @@ async def study(args):
                            "seeds": [m["seed"] for m in matches if m["completed"]], "policy": weights})
             report.update({"learner_seats": len(games), "updates": weights["q"]["updates"],
                            "supervision": sum(weights["clone"]["sources"].values())})
-    run.finish(report, [sys.modules[__name__], local, duties, training, learning, director, jobs, artifacts, stats])
+    run.finish(report, [sys.modules[__name__], local, duties, training, keeper, learning, director, jobs, artifacts, stats])
     artifacts.verify(run.path)
     if args.policy != "setup" and report["completed"] != len(matches):
         raise SystemExit("Incomplete watches retained with no inferred winner")
@@ -158,6 +167,7 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--policy", choices=("setup", "rules", "train", "clone", "q", "hybrid"), default="rules")
     parser.add_argument("--convene", action="store_true")
+    parser.add_argument("--keeper", action="store_true", help="enable incident-scoped care, resupply and scouting")
     parser.add_argument("--seconds", type=int, default=280)
     parser.add_argument("--model", type=Path)
     asyncio.run(study(parser.parse_args()))
