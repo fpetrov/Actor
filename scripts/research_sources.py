@@ -10,7 +10,8 @@ import subprocess
 from actor_research import artifacts
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTERNAL = {"pettingzoo.classic.tictactoe.tictactoe"}
+EXTERNAL = {"pettingzoo.classic.tictactoe.tictactoe", "pettingzoo.classic.rps.rps",
+            "pettingzoo.utils.conversions"}
 PANEL_FOLDERS = ("runtime/actor_runtime/", "runtime/actor_autonomy/", "runtime/actor_vigil/",
                  "runtime/actor_research/", "generated/python/extensions/vigil/")
 

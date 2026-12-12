@@ -14,6 +14,7 @@ def main(argv=None):
     for command, description in [("relay", "run a paired Relay study on CPU"),
                                  ("assignment", "measure task coverage under incomplete observations"),
                                  ("duel", "compare private control and public replies in PettingZoo"),
+                                 ("simultaneous", "compare paired AEC and joint steps under policy delays"),
                                  ("frontier", "revisit public prefixes to cover unknown actions"),
                                  ("induce", "learn, validate and reload portable delivery recipes"),
                                  ("robust", "repeat Relay against a bidding team with CPU neural policies"),
@@ -79,12 +80,14 @@ def main(argv=None):
             from .assignment import execute
         elif args.command == "testimony":
             from .testimony import execute
-        elif args.command in ("induce", "duel", "frontier"):
+        elif args.command in ("induce", "duel", "frontier", "simultaneous"):
             import asyncio
             if args.command == "induce":
                 from . import induction as task
             elif args.command == "frontier":
                 from . import frontier as task
+            elif args.command == "simultaneous":
+                from . import simultaneous as task
             else:
                 from . import duel as task
             def execute(config, output):
