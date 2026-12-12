@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 from actor_research import artifacts, conversations, perspectives, stats
-from actor_vigil import social_memory
+from actor_vigil import handbook, social_memory, supplies
 
 import vigil_audit
 import vigil_debrief
@@ -18,7 +18,9 @@ BASE = Path(__file__).resolve().parents[1]
 FINDINGS = {"sight_marked", "sight_clear"}
 MONEY = ("mirrors", "mirror_coins", "mirror_attempts", "mirror_before_vote")
 STAGES = ("no_attempt", "no_mirror", "no_use", "no_identity", "no_ballot", "timely")
+TRADES = tuple("trade_" + t.id for t in handbook.handbook().trades)
 COLUMNS = (*MONEY, *STAGES, "queried", "cards", "interrupted", "interrupted_seconds", "stranded_coins",
+           *TRADES, "component_cards", "direct_purchases_attempted", "cancel_to_vote",
            "ballots", *(f"{kind}_{k}" for kind in ("private", "testimony")
                        for k in ("seen", "changed", "lost", "gained", "error", "without")))
 
@@ -70,15 +72,39 @@ def progress(p, culprit):
     return counts
 
 
+def opportunities(p, seat):
+    """Exploratory breakdown. The frozen runner saves participants in lobby assignment order."""
+    book = handbook.handbook()
+    trade = book.trades[seat % 6]
+    recipe, = (o for op, _, o in book.source("MirrorCharm") if op == "make")
+    components = {p.item for p in recipe.ingredients}
+    counts = Counter()
+    if not p["profile"].get("quotes"):
+        return counts
+    counts["trade_" + trade.id] += 1
+    for i, a in enumerate(p["actions"]):
+        if a["goal"] == "order" and a["ok"] and (a["incident"] or "").startswith("card."):
+            _, _, offer = a["incident"].split(".")
+            counts["component_cards"] += book.order(seat % 6, int(offer)).reward in components
+        if a["goal"] == "procure":
+            op, row = supplies.deal(a["deal"])
+            counts["direct_purchases_attempted"] += op == "buy" and row.item == "MirrorCharm"
+            if not a["ok"] and a["reason"] == "cancelled" and i + 1 < len(p["actions"]):
+                after = p["actions"][i + 1]
+                counts["cancel_to_vote"] += after["goal"] == "vote" and after["day"] == a["day"]
+    return counts
+
+
 def collect(_seed, _name, people, config):
     if any(p["evicted"] for p in people):
         raise ValueError("Incomplete personal history")
     culprit, = (p["ref"] for p in people if p["summary"]["role"] != "villager")
     roster = sorted(p["ref"] for p in people)
     result = Counter({k: 0 for k in COLUMNS})
-    for p in people:
+    for seat, p in enumerate(people):
         perspectives.verify_replay(p, roster, config["memory"])
         result.update(progress(p, culprit))
+        result.update(opportunities(p, seat))
         if p["ref"] != culprit:
             for a in p["actions"]:
                 if a["goal"] == "vote" and a["ok"]:
@@ -99,6 +125,9 @@ def aggregate(plan, blocks, cells):
                     or not 0 <= x <= 10000 or type(x) is float and not k.endswith(("_seconds", "_error", "_without"))
                     for k, x in row.items()) or any(cells[arm][seed][k] != row[k] for k in MONEY)
                     or not sum(row[k] for k in STAGES) == row["queried"] <= plan.seats - 1
+                    or sum(row[k] for k in TRADES) != row["queried"]
+                    or row["component_cards"] > row["cards"] - row["interrupted"]
+                    or max(row["direct_purchases_attempted"], row["cancel_to_vote"]) > row["mirror_attempts"]
                     or row["interrupted"] > row["cards"] or row["stranded_coins"] > row["mirror_coins"]
                     or row["timely"] > row["mirror_before_vote"]):
                 raise ValueError("Different funding or delivery outcome")
@@ -131,7 +160,8 @@ def run(scores, logs, output, root=None, replay=None):
     out = artifacts.Run(output, cfg)
     artifacts.save(output / "blocks.json", blocks)
     out.finish(dict(config_sha256=out.config, arms=totals),
-               [sys.modules[__name__], perspectives, conversations, social_memory, vigil_matrix, vigil_debrief,
+               [sys.modules[__name__], perspectives, conversations, social_memory, handbook, supplies,
+                vigil_matrix, vigil_debrief,
                 vigil_audit, artifacts, stats])
     artifacts.verify(output)
     if replay:

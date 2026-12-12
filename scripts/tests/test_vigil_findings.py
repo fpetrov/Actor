@@ -51,3 +51,14 @@ def test_public_replay_requires_the_same_purchase_totals_and_population():
     row["private_seen"] = 1
     with pytest.raises(ValueError):
         study.aggregate(plan, blocks, cells)
+
+
+def test_declared_trade_uses_lobby_seat_instead_of_the_speakers_public_number():
+    p = dict(ref=6, profile={"quotes": 1}, actions=[
+        dict(goal="order", ok=True, incident="card.0.4"),
+        dict(goal="procure", deal="buy.13", reason="cancelled", ok=False, day=1),
+        dict(goal="vote", day=1)])
+    result = study.opportunities(p, 0)
+    assert result["trade_Lamplighter"] == result["component_cards"] == 1
+    assert result["direct_purchases_attempted"] == result["cancel_to_vote"] == 1
+    assert study.opportunities(p, 1)["component_cards"] == 0
