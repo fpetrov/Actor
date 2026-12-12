@@ -31,3 +31,9 @@ python scripts/vigil_support.py --panel agents --root build/agent-rooms
 **Transfer.** Freeze choices before the 18 independent test starts. Compare full watches with the initial order rule, an independent repeat of it, an immediate bandage purchase and a cache search. Include the profession policy when it differs from all fixed policies. The pooled choice is one of the fixed arms. Run all eligible villagers on the assigned policy. Include all three villagers in each room summary regardless of eligibility. Evaluate the primary time prepared, village wins, civilian survival, correct votes, rescues, field orders, hearing and runtime costs. Compare the selected policy and the pooled choice with the original order using paired starts. The repeat estimates timing variability. Do not promote a policy on the preparation proxy alone.
 
 The test targets the joint effect of deploying a policy in a group. It cannot identify how an individual would have fared with all other moves held fixed.
+
+## Sampling contract
+
+The [controller](../../runtime/actor_vigil/morning.py) seals its one opportunity on selection or completion of any first job, even a mandatory one. Constraints include the five empty inventory slots, three coins, no work completed, no role change, no calls requiring attention and no patient. Roles enter the analysis only after the four independent streams finish. Each policy sees its own role.
+
+The [observer](../../runtime/actor_research/morning.py) rounds elapsed game time to tenths and keeps the latest sample in each bin. The first 450 bins measure duration. Bin 450 closes the interval. Initial unread time receives no credit. Gaps longer than one game second invalidate a recording. Bit 0 records a bandage, bit 1 means both public works and the field requirement are satisfied. The joint counter increases only in state 3. Silence, taking turns and assisting another traveller remain under normal control.
