@@ -1,0 +1,16 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 9841,
+  "seeds": [1210, 1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220, 1221],
+  "reference": "standard",
+  "arms": {
+    "standard": {"channels": "personal"},
+    "repeat": {"channels": "personal"},
+    "signal": {"channels": "personal", "conduct": "signal"},
+    "greedy": {"channels": "personal", "conduct": "greedy"},
+    "total": {"channels": "personal", "conduct": "total"},
+    "pledges": {"channels": "personal", "conduct": "pledges"}
+  }
+}

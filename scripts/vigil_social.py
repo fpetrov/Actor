@@ -8,10 +8,10 @@ import sys
 import time
 
 from actor_autonomy import beliefs, director
-from actor_research import artifacts, conversations, repair, stats
+from actor_research import artifacts, care, conversations, repair, stats
 from actor_runtime import skills
 from actor_vigil import (audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
-                         social, social_learning, social_memory, training)
+                         social, social_learning, social_memory, training, triage)
 import vigil_guides
 import vigil_learning
 import vigil_room
@@ -49,6 +49,7 @@ async def play(session, options, *, policy=None, speaker=None):
                         "renews": d.renews, "can_renew": d.can_renew, "incident": d.incident,
                         "day": x["day"], "ok": d.result.status == "succeeded" and d.result.confirmed > 0,
                         "reason": d.result.reason, "patient": x["patient"], "heard_id": x["heard_id"],
+                        "redirected": bool(x.get("redirected")), "reclaimed": bool(x.get("expired_offer")),
                         "escort": x["escort"] if d.choice == "accompany" else 0,
                         "avoided": x.get("avoid_id", 0) if d.choice == "avoid" else 0,
                         "backup": bool(x.get("bell_backup") and d.choice in ("assemble", "convene")),
@@ -77,6 +78,7 @@ async def play(session, options, *, policy=None, speaker=None):
         view.profile.update({"audience_" + k: n for k, n in view.initiative.audience.metrics.items()})
     return stats.rounded({
         "economy": True,
+        "care": getattr(options, "conduct", "standard"),
         **({"dialogue": wording} if wording else {}),
         "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,
                    "retried": driver.activity.replanned, "finished": driver.activity.replanned_ok},
@@ -145,7 +147,7 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners, repair])
+                        audience, partners, repair, care, triage])
     artifacts.verify(run.path)
 
 

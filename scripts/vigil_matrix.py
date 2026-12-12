@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from actor_research import artifacts as files, conversations, repair, stats
+from actor_research import artifacts as files, care, conversations, repair, stats
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -27,7 +27,8 @@ class Arm(BaseModel):
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
-    conduct: Literal["standard", "audience", "partners", "combined", "purchase", "frugal", "express"] = Field(
+    conduct: Literal["standard", "audience", "partners", "combined", "purchase", "frugal", "express",
+                     "signal", "greedy", "total", "pledges"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
@@ -103,6 +104,8 @@ def trajectories(folder, expected):
     if not set(names) <= meta["files_sha256"].keys():
         raise ValueError("No checksummed trajectories to regrade")
     participants, match = (files.read_json(folder / name, 16_000_000) for name in names)
+    if any("care" in p and p["care"] != expected.get("conduct", "standard") for p in participants):
+        raise ValueError("Unexpected conduct in aid log")
     if any(p.get("dialogue") != expected.get("dialogue") for p in participants):
         raise ValueError("Dialogue treatment mismatch")
     if "routes" in expected or any("routes" in p for p in participants):
@@ -166,6 +169,8 @@ def cohort(rows):
                 "suspect_switches": c.get("switched", 0),
                 "belief_errors": c.get("deceived_into_switch", 0),
             })
+        if c.get("care_games"):
+            metrics[seed].update({k: c[k] for k in care.COUNTS})
         if c.get("reword_games"):
             metrics[seed].update({k: c[k] for k in repair.COUNTS})
         if c.get("economy"):
@@ -253,16 +258,27 @@ def route_effects(panel, reports):
     return factorial_effects(panel, reports, "routes", "neither", "village", "monster", "both")
 
 
-def cost_effects(panel, reports):
-    left, right = panel.arms.get("frugal"), panel.arms.get("express")
-    if (not left or not right or left.conduct != "frugal" or right.conduct != "express"
-            or left.model_copy(update={"conduct": "express"}) != right):
+def conduct_pair(panel, reports, first, second):
+    left, right = panel.arms.get(first), panel.arms.get(second)
+    if (not left or not right or left.conduct != first or right.conduct != second
+            or left.model_copy(update={"conduct": second}) != right):
         return {}
     def column(name, key):
         return {i: data[key] for i, data in reports[name][1].items()}
-    columns = next(iter(reports["frugal"][1].values()))
-    return {"frugal_minus_express": {
-        k: stats.paired(column("frugal", k), column("express", k)) for k in columns}}
+    columns = next(iter(reports[first][1].values()))
+    return {first + "_minus_" + second: {
+        k: stats.paired(column(first, k), column(second, k)) for k in columns}}
+
+
+def cost_effects(panel, reports):
+    return conduct_pair(panel, reports, "frugal", "express")
+
+
+def aid_effects(panel, reports):
+    direct = {}
+    for first, second in (("greedy", "signal"), ("total", "signal"), ("total", "greedy"), ("pledges", "total")):
+        direct.update(conduct_pair(panel, reports, first, second))
+    return {"aid": direct} if direct else {}
 
 
 def repair_effects(panel, reports):
@@ -309,6 +325,7 @@ def score(panel, root, output):
     out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
                               **route_effects(panel, reports), **cost_effects(panel, reports),
                               **repair_effects(panel, reports),
+                              **aid_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
     files.verify(output)

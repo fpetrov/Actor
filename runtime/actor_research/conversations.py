@@ -184,6 +184,12 @@ def grade(players, *, meter=None):
         raise ValueError("Partial economy telemetry")
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     counts.update(exposure(players))
+    if any("care" in p for p in players):
+        from . import care
+        if not all(p.get("care") for p in players):
+            raise ValueError("Partial aid tracking")
+        counts.update(care.counts(players))
+        counts["care_games"] += 1
     if any("dialogue" in p for p in players):
         from .repair import measure
         counts.update(measure(players))

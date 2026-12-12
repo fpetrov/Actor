@@ -204,3 +204,14 @@ def test_wording_trials_have_two_controls_and_three_incremental_contrasts():
     assert not vm.repair_effects(p, reports)
     with pytest.raises(ValueError):
         plan(arms={"open": {"channels": "personal"}, "few": {"channels": "personal", "dialogue": "literal"}})
+
+
+def test_aid_controls_and_preregistered_comparisons():
+    panel = vm.Panel.model_validate_json((Path(__file__).parents[2] / "experiments/vigil-social/care.json").read_text())
+    assert len(list(panel.order())) == 72 and panel.arms["repeat"] == panel.arms["standard"]
+    reports = {name: ({}, {k: {"successful_rescues": i} for k in panel.seeds})
+               for i, name in enumerate(panel.arms)}
+    contrasts = vm.aid_effects(panel, reports)["aid"]
+    assert len(contrasts) == 4 and contrasts["pledges_minus_total"]["successful_rescues"]["delta"] == 1
+    panel.arms["total"] = panel.arms["total"].model_copy(update={"channels": "local"})
+    assert list(vm.aid_effects(panel, reports)["aid"]) == ["greedy_minus_signal"]
