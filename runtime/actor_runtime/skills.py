@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from importlib import metadata
 import inspect
@@ -518,6 +519,8 @@ class SkillScheduler:
         self._active_id = ""
         self._active_arguments = {}
         self.execution_guard = None
+        self._partition = None
+        self._lane = {}
 
     def current_skill_metadata(self):
         return self.session.privacy.public(self.working_skill_metadata())
@@ -548,11 +551,18 @@ class SkillScheduler:
 
     async def run(self, skill_id: str, arguments: dict) -> SkillResult:
         try:
+            owner = _FOREGROUND.get(self.session)
+            if self._partition is not None and owner is not self._partition:
+                raise SkillError("skill_lane_closed", "The owning group has finished")
+            if self._partition is not None and (
+                skill_id not in self._lane or self._lane[skill_id] is not self.registry.definition(skill_id)
+            ):
+                raise SkillError("skill_outside_lane", "Not one of this lane's installed Skills")
             typed = self.registry.validate_call(self.session, skill_id, arguments)
             definition = self.registry.definition(skill_id)
             if definition.result_policy != "public":
                 self.session.privacy.mark_private()
-            if self._task is not None and not self._task.done() or self.session in _FOREGROUND:
+            if self._task is not None and not self._task.done() or owner is not self._partition:
                 raise SkillError("command_ownership_conflict", "A foreground skill already owns this session")
             lease = _Lease(command_guard=self.execution_guard)
             context = SkillContext(self.session, definition, lease, self._clock)
@@ -572,7 +582,8 @@ class SkillScheduler:
         except Exception as error:
             return self._result(skill_id, "failed", "skill_precondition_failed", details={"exception_type": type(error).__name__})
         lease.active = True
-        _FOREGROUND[self.session] = lease
+        if self._partition is None:
+            _FOREGROUND[self.session] = lease
         self._lease, self._active_id = lease, skill_id
         self._active_arguments = {key: typed.model_dump(mode="json")[key] for key in definition.context_fields}
         self._task = asyncio.create_task(self._perform(skill, definition, context, typed, lease))
@@ -666,3 +677,49 @@ class SkillScheduler:
                 lease.cancellation_details = metadata
                 lease.cancellation.set()
             await asyncio.shield(task)
+
+
+@asynccontextmanager
+async def skill_lanes(session: RuntimeSession, registry: SkillRegistry, *, guard=None, **lanes):
+    """Let trusted code partition one foreground lease into disjoint command sets.
+
+    A lane runs one Skill at a time, including its cleanup. Different lanes
+    may read the same observations. A normal Scheduler remains exclusive.
+    No implicit parallelism is available to a prompt or a SkillPlan.
+    """
+    if not 2 <= len(lanes) <= 8 or guard is not None and (
+            not callable(guard) or inspect.iscoroutinefunction(guard)):
+        raise ValueError("Use 2–8 named lanes and an optional synchronous execution guard")
+    token = object()
+    schedulers = {}
+    assigned, owned = set(), set()
+    for name, names in lanes.items():
+        if (not name.isidentifier() or type(names) is not tuple or not 1 <= len(names) <= 128
+                or any(type(n) is not str for n in names)
+                or len(names) != len(set(names)) or assigned.intersection(names)):
+            raise ValueError("Provide distinct, nonempty tuples of installed Skill identifiers")
+        scheduler = SkillScheduler(session, registry)
+        scheduler._partition = token
+        scheduler._lane = {n: registry.definition(n) for n in names}
+        claims = {c for d in scheduler._lane.values() for c in d.owned_command_capabilities}
+        if claims & owned:
+            raise ValueError("Two lanes cannot own the same command capability")
+        owned.update(claims)
+        assigned.update(names)
+        scheduler.execution_guard = guard
+        schedulers[name] = scheduler
+    if session in _FOREGROUND:
+        raise SkillError("command_ownership_conflict", "A foreground skill already owns this session")
+    _FOREGROUND[session] = token
+    try:
+        yield dict(schedulers)
+    finally:
+        # Stop further admissions before cleanup can yield to a new caller.
+        for scheduler in schedulers.values():
+            scheduler._lane.clear()
+        drain = asyncio.gather(*(s.cancel() for s in schedulers.values()), return_exceptions=True)
+        def release(_):
+            if _FOREGROUND.get(session) is token:
+                _FOREGROUND.pop(session)
+        drain.add_done_callback(release)
+        await asyncio.shield(drain)

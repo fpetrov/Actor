@@ -13,6 +13,23 @@ Provide one `Environment` instance for one participant. The adapter is trusted a
 
 For a game that already speaks the Actor protocol, [SkillPort](../runtime/actor_runtime/job_port.py) wraps its installed `SkillScheduler`. The plugin supplies its projection, progress function, effect verifier and explicit list of Skills. The [Vigil implementation](../runtime/actor_vigil/jobs.py) is a concrete integration. Use a separate scheduler per seat. The leased scheduler still enforces typed capability ownership and cleanup.
 
+## Concurrent work on one seat
+
+An ordinary Scheduler still excludes every other Scheduler for its session, through cleanup. A trusted adapter can opt into `actor_runtime.skills.skill_lanes` when its commands are independent. Supply named tuples of installed Skills. Each lane runs one at a time. Two lanes can share observations but cannot claim a common command capability, even through different Skill IDs. Each dispatch rechecks availability and execution policy. Pass `guard` to fence off an expired episode.
+
+```python
+from actor_runtime.skills import skill_lanes
+
+async with skill_lanes(session, registry, guard=still_playing,
+                       work=("sample.walk", "sample.stop"),
+                       communication=("sample.report",)) as lanes:
+    movement, delivery = await asyncio.gather(
+        lanes["work"].run("sample.walk", destination),
+        lanes["communication"].run("sample.report", message))
+```
+
+Use the game's own IDs and arguments. The partition is reserved until the group exits and active calls drain. A cancelled lane leaves the other lane running. Exiting the context cancels both, waits for cleanup and permanently closes their handles. An untrusted model cannot create lanes. Disjoint wire commands can still affect the same world object. The game must independently check both and expose observable effects.
+
 ## Run and inspect a macro
 
 ```python

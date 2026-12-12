@@ -7,7 +7,7 @@ import pytest
 from pydantic import BaseModel, Field
 
 from actor_runtime.skills import (ActorSkill, CapabilityRequirement, SkillDefinition, SkillError,
-                                  SkillModel, SkillRegistry, SkillScheduler)
+                                  SkillModel, SkillRegistry, SkillScheduler, skill_lanes)
 from actor_runtime.builtin_skills import skill_package as builtins
 from actor_standard import LOCOMOTION, Locomotion2DCommand
 
@@ -262,3 +262,70 @@ async def test_invalid_lifecycle_signature_cannot_start_or_leak_foreground(sessi
     assert result.reason == "skill_plugin_invalid" and scheduler.report()["events"] == []
     generic = SkillRegistry(); generic.register(builtins()[0])
     assert (await SkillScheduler(session, generic).run("actor.wait", {"duration_seconds": 0})).status == "succeeded"
+
+
+async def test_explicit_lanes_share_reads_keep_ownership_and_close_together(session):
+    skill = Drive("hang")
+    registry = drive_registry(skill, timeout=5)
+    registry.register(counter_definition())
+    async with skill_lanes(session, registry, walk=("test.drive",), count=("test.increment-counter",)) as lanes:
+        walk, count = lanes["walk"], lanes["count"]
+        work = asyncio.create_task(walk.run("test.drive", {}))
+        await skill.started.wait()
+        assert (await walk.run("test.drive", {})).reason == "command_ownership_conflict"
+        assert (await count.run("test.drive", {})).reason == "skill_outside_lane"
+        result = await count.run("test.increment-counter", {"amount": 7})
+        assert result.status == "succeeded" and result.output["count"] == 7
+        assert not work.done() and pending_intent(session).desired_move_x == 1
+        other = SkillScheduler(session, registry)
+        assert (await other.run("test.drive", {})).reason == "command_ownership_conflict"
+        with pytest.raises(SkillError, match="command_ownership_conflict"):
+            async with skill_lanes(session, registry, a=("test.drive",), b=("test.increment-counter",)):
+                pytest.fail("A second partition acquired this session")
+    assert (await work).status == "cancelled"
+    assert skill.cleanups == 1 and pending_intent(session).desired_move_x == 0
+    assert (await walk.run("test.drive", {})).reason == "skill_lane_closed"
+    assert (await other.run("test.increment-counter", {"amount": 1})).status == "succeeded"
+
+
+async def test_aliases_cannot_claim_the_same_command_in_different_lanes(session):
+    registry = drive_registry(Drive())
+    registry.register(replace(registry.definition("test.drive"), skill_id="test.alternate"))
+    for invalid in [
+        dict(a=("test.drive",), b=("test.alternate",)),
+        dict(a=("test.drive",), b=("test.drive",)),
+        dict(a=(), b=("test.drive",)),
+        dict(a=("test.drive",)),
+    ]:
+        with pytest.raises(ValueError):
+            async with skill_lanes(session, registry, **invalid):
+                pytest.fail("Invalid partition should not open")
+    assert (await SkillScheduler(session, registry).run("test.drive", {})).status == "succeeded"
+
+
+async def test_lanes_preserve_execution_boundary_and_cannot_rebind_definitions(session):
+    registry = drive_registry(Drive())
+    registry.register(counter_definition())
+    async with skill_lanes(session, registry, guard=lambda: False,
+                           a=("test.drive",), b=("test.increment-counter",)) as lanes:
+        assert (await lanes["a"].run("test.drive", {})).reason == "execution_boundary_changed"
+        registry.definitions["test.increment-counter"] = counter_definition()
+        assert (await lanes["b"].run("test.increment-counter", {"amount": 7})).reason == "skill_outside_lane"
+
+
+async def test_cancelling_owner_waits_for_group_cleanup(session):
+    skill = Drive("hang")
+    registry = drive_registry(skill, timeout=5)
+    registry.register(counter_definition())
+    async def run():
+        async with skill_lanes(session, registry, walk=("test.drive",), count=("test.increment-counter",)) as group:
+            task = asyncio.create_task(group["walk"].run("test.drive", {}))
+            await asyncio.shield(task)
+    owner = asyncio.create_task(run())
+    await skill.started.wait()
+    owner.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await owner
+    assert skill.cleanups == 1 and pending_intent(session).desired_move_x == 0
+    scheduler = SkillScheduler(session, registry)
+    assert (await scheduler.run("test.increment-counter", {"amount": 2})).status == "succeeded"
