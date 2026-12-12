@@ -27,6 +27,16 @@ class GameLaunchProfile:
     default_brain: str
     client_candidates: tuple[str, ...]
     client_arguments: Callable[..., list[str]]
+    default: bool = False
+
+
+def select_profile(games, requested):
+    if requested:
+        return requested
+    if len(games) == 1:
+        return next(iter(games))
+    preferred = [name for name, profile in games.items() if getattr(profile, "default", False) is True]
+    return preferred[0] if len(preferred) == 1 else None
 
 
 def profiles():

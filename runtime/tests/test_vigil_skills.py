@@ -163,3 +163,23 @@ async def test_a_new_round_cannot_complete_a_previous_order(guest):
         assert (await acknowledge(guest)).kind == pb.ACTION_KIND_JOB
         await observe(guest, round=2, coins=8, work={"order": {**card, "completed_today": 1}})
         assert (await task).reason == "watch_changed"
+
+
+async def test_rescue_requires_bandage_without_explicit_purchase(guest):
+    await observe(guest, nearby={"people": [{"ref": 2, "at": {"x": 110, "y": 101}, "wounded": True}]})
+    result = await controller(guest).run("vigil.rescue", {"target": 2})
+    assert result.reason == "supply_needed" and not result.commands_sent
+
+
+async def test_rescue_requires_the_same_patient_to_recover(guest):
+    async def patient(*, held, wounded, target=2):
+        await observe(guest, inventory=[{"slot": 1, "item": "Bandage", "count": 1}] if held else [],
+            selected=1 if held else 0, available=[pb.ACTION_KIND_USE] if held else [],
+            nearby={"people": [{"ref": target, "at": {"x": 110, "y": 101}, "wounded": wounded, "targetable": held}]})
+
+    await patient(held=True, wounded=True)
+    async with asyncio.timeout(2):
+        task = asyncio.create_task(controller(guest).run("vigil.rescue", {"target": 2}))
+        assert (await acknowledge(guest)).target == 2
+        await patient(held=False, wounded=False, target=3)
+        assert (await task).reason == "healing_unconfirmed"

@@ -20,6 +20,7 @@ actor-runtime = "actor_runtime.cli:main"
 actorctl = "actor_runtime.control:main"
 
 [project.entry-points."actor.games"]
+vigil = "actor_vigil.launcher:game_profile"
 agents-arena = "actor_agents_arena.launcher:game_profile"
 
 [project.entry-points."actor.extensions"]
@@ -44,6 +45,7 @@ social-pursuit = "actor_agents_arena.social_pursuit:skill_package"
 social-navigation = "actor_agents_arena.social_navigation:skill_package"
 
 [project.entry-points."actor.brains"]
+vigil-pilot = "actor_vigil.pilot:pilot"
 scripted = "actor_agents_arena.demo_brain:scripted_brain"
 codex = "actor_codex:brain_factory"
 calibration-coordinator = "actor_agents_arena.cooperative_brain:coordinator_brain"
@@ -60,6 +62,7 @@ social-fixture-tasks = "actor_agents_arena.social_fixtures:tasks_brain"
 social-privacy-fixture = "actor_agents_arena.social_fixtures:privacy_brain"
 
 [project.entry-points."actor.match_policies"]
+vigil = "actor_vigil.match:VigilMatchPolicy"
 agents-arena = "actor_agents_arena.social_agent:SocialMatchPolicy"
 
 [project.entry-points."actor.event_rules"]

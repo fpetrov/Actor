@@ -10,6 +10,7 @@ from . import pb
 from .actions import Action, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
+from .guidance import guidance_skills
 from .handbook import handbook
 from .play import ACTION, MOVE, READ, Destination, Player, View
 
@@ -230,6 +231,7 @@ def skill_package():
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
 
     return (
+        *guidance_skills(),
         make("navigate", Destination, "Walk to a visible place or point. Replan once if blocked. "
              "Person requires target. Roost indices start at zero.", 55),
         make("interact", Action, "One currently available action at this location. Inventory requires "

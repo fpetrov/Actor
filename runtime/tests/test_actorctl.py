@@ -45,7 +45,7 @@ raise SystemExit(main(['doctor']))
     assert report["runtime_version"]=="0.8.0" and report["authentication"]=="not_checked"
     from actor_runtime import __version__
     assert report["runtime_version"]==__version__
-    assert report["game_profiles"]==["agents-arena"]
+    assert report["game_profiles"]==["agents-arena", "vigil"]
 
 
 def test_release_client_checksum_version_and_scope_are_validated(tmp_path):

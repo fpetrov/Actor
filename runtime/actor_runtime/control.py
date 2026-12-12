@@ -14,7 +14,7 @@ import sys
 import time
 
 from .errors import ActorError
-from .launching import profiles,resolve_client,api_url,process_identity,owned_process,write_state,read_state
+from .launching import profiles,select_profile,resolve_client,api_url,process_identity,owned_process,write_state,read_state
 
 
 class _RegisteredSpawn:
@@ -51,9 +51,13 @@ def installed(name):
 
 def doctor(args):
     games=profiles()
-    game=args.game or (next(iter(games)) if len(games)==1 else None)
+    game=select_profile(games, args.game)
+    next_steps=["actorctl doctor --game GAME"]
     client={"available":False,"reason":"select_game"}
     if game in games:
+        brain=games[game].default_brain
+        next_steps=(["actorctl codex status"] if brain=="codex" else []) + [
+            f"actorctl join ROOMCODE --game {game} --brain {brain} --client-manifest PATH"]
         try:
             path,client=resolve_client(games[game],client=args.client,manifest=args.client_manifest)
             client.update(available=True,executable=str(path))
@@ -64,7 +68,7 @@ def doctor(args):
         "optional_providers":{"codex_sdk":installed("openai-codex"),"jev_sdk":installed("typesafe-sdk")},
         "authentication":"not_checked","client":client,
         "process_control":"posix_identity_guard" if os.name=="posix" else "foreground_owned_children_only",
-        "next_steps":["actorctl codex status","actorctl join ROOMCODE --brain codex --client-manifest PATH"]}
+        "next_steps":next_steps}
     print(json.dumps(result,indent=2));return 0
 
 
@@ -90,7 +94,7 @@ def stop(args):
 
 def join(args):
     games=profiles()
-    name=args.game or (next(iter(games)) if len(games)==1 else None)
+    name=select_profile(games, args.game)
     if name not in games:raise ActorError("game_profile_unavailable","Choose an installed --game shown by actorctl doctor")
     profile=games[name]
     brain=args.brain or profile.default_brain

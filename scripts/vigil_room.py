@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from collections import Counter
 from contextlib import asynccontextmanager
 import json
 import math
@@ -21,9 +22,11 @@ import urllib.request
 
 from actor.core.v1 import actor_pb2 as core
 from actor_runtime.extensions import ExtensionRegistry
+from actor_runtime.brains import BrainRegistry
+from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController, MatchPolicyRegistry
 from actor_runtime.server import RuntimeServer
 from actor_runtime.skills import SkillRegistry, SkillScheduler
-from actor_vigil import ACT, NAVIGATE, WATCH, WORK, pb
+from actor_vigil import ACT, COUNCIL, NAVIGATE, WATCH, WORK, pb
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -94,7 +97,7 @@ async def wait_watch(session, predicate, *, timeout=10):
 
 
 @asynccontextmanager
-async def room(player: Path, output: Path, seats=2):
+async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     exe = player.resolve(strict=True)
@@ -120,6 +123,18 @@ async def room(player: Path, output: Path, seats=2):
             raise RuntimeError("Isolated room broker must be empty")
         code = None
         for number in range(1, seats + 1):
+            if number == seats and launcher_seconds is not None:
+                config = output / "participation.json"
+                config.write_text(json.dumps({"participation": {"duration_seconds": launcher_seconds}}))
+                with (output / "actorctl.log").open("wb") as log:
+                    launcher = await asyncio.create_subprocess_exec(sys.executable, "-m", "actor_runtime.control",
+                        "join", code, "--game", "vigil", "--player-name", "Local Pilot", "--api-url", api,
+                        "--headless", "--client", str(exe), "--output", str(output / "joined"),
+                        "--config", str(config), env=clean, stdin=asyncio.subprocess.DEVNULL,
+                        stdout=log, stderr=log)
+                clients.append(launcher)
+                await wait_until(lambda: state(sessions[0]).players == seats, 70, "CLI guest", [launcher])
+                break
             token = secrets.token_urlsafe(36)
             server = RuntimeServer(registry, token, port=0, command_timeout_ms=800)
             await server.start()
@@ -144,6 +159,8 @@ async def room(player: Path, output: Path, seats=2):
             print(f"Vigil guest {number}/{seats} ready", flush=True)
         await asyncio.gather(*(wait_watch(s, lambda v: v.players == seats) for s in sessions))
         yield sessions
+        if launcher_seconds is not None:
+            await asyncio.wait_for(launcher.wait(), 30)
     finally:
         try:
             await asyncio.gather(*(s.stop() for s in servers), return_exceptions=True)
@@ -241,15 +258,123 @@ async def activities(sessions, scenario):
             "attempts": rows, "passed": bool(rows) and all(row["status"] == "succeeded" for row in rows)}
 
 
+async def match(sessions, seconds):
+    """One bounded participation per seat. Only the evaluator aggregates outcomes."""
+    brains = BrainRegistry.discover()
+
+    async def participate(session):
+        controller = MatchEpisodeController(session, SkillRegistry.discover(),
+            lambda: brains.create("vigil-pilot"), MatchPolicyRegistry.create("vigil"),
+            limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15))
+        result = await controller.run()
+        print("Participation", result.status, result.reason, result.decisions, flush=True)
+        return result, controller.report()
+
+    async with asyncio.TaskGroup() as group:
+        seats = [group.create_task(participate(s)) for s in sessions]
+        await start_watch(sessions)
+    results = [seat.result() for seat in seats]
+    winners = {r.outcome.get("winner") for r, _ in results if r.authoritative_terminal}
+    completed = all(r.status == "completed" and r.authoritative_terminal for r, _ in results)
+    report = {"schema": "vigil.participation.v1", "players": len(sessions), "brain": "vigil-pilot",
+            "elapsed": round(max(r.duration_seconds for r, _ in results), 3),
+            "passed": completed and len(winners) == 1 and None not in winners,
+            "winner": next(iter(winners)) if completed and len(winners) == 1 else None,
+            "decisions": 0, "terminal": 0, "reasons": Counter(),
+            "skills": Counter(), "non_success": Counter()}
+    for _, participant in results:
+        include_participant(report, participant)
+    return report
+
+
+def include_participant(report, participant):
+    result = participant["participation"]
+    report["terminal"] += int(result["authoritative_terminal"])
+    report["decisions"] += result["decisions"]
+    report["reasons"][result["reason"]] += 1
+    for episode in participant.get("episodes", []):
+        for row in episode.get("skills", []):
+            report["skills"][row["skill_id"]] += 1
+            if row["status"] != "succeeded":
+                report["non_success"][row["reason"]] += 1
+
+
+async def exercise(sessions, scenario):
+    """Bounded player actions with explicit readbacks in one isolated watch."""
+    await start_watch(sessions)
+    schedulers = [SkillScheduler(s, SkillRegistry.discover()) for s in sessions]
+    counts = Counter()
+
+    async def run(i, skill="interact", **args):
+        result = await schedulers[i].run("vigil." + skill, args)
+        label = args.get("operation", skill)
+        if result.status != "succeeded":
+            raise RuntimeError(f"Unable to confirm {label}: {result.status} {result.reason}")
+        counts[label] += 1
+
+    if scenario == "economy":
+        await run(0, "market", item="Bread", max_spend=2)
+        await run(0, operation="swap", slot=1, item="Bread", other_slot=5)
+        await run(0, operation="select", slot=5, item="Bread")
+        await run(0, operation="drop", slot=5, item="Bread")
+        await run(0, operation="pickup")
+        slot = next(p.slot for p in state(sessions[0]).inventory if p.item == "Bread")
+        if state(sessions[0]).selected != slot:
+            await run(0, operation="select", slot=slot, item="Bread")
+        await run(0, operation="use", slot=slot, item="Bread")
+        w = state(sessions[0])
+        if w.inventory or w.fed <= 0 or w.coins != 1:
+            raise RuntimeError("Unexpected meal result")
+    else:
+        def ballot(i):
+            return sessions[i].world.latest(pb.CouncilObservation, capability_id=COUNCIL)
+        await run(0, "navigate", place="belfry")
+        await wait_watch(sessions[0], lambda v: pb.ACTION_KIND_RING in v.available, timeout=80)
+        await run(0, operation="ring")
+        await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "discussion") for s in sessions))
+        await run(0, operation="speak", text="Кому нужна повязка?")
+        await wait_watch(sessions[1], lambda _: any(seat.words == "Кому нужна повязка?" for seat in ballot(1).seats))
+        await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting", timeout=35) for s in sessions))
+        await run(0, operation="vote", index=0)
+        if ballot(1).voted or any(seat.votes for seat in ballot(1).seats):
+            raise RuntimeError("An open ballot disclosed another seat's vote")
+        await asyncio.gather(*(run(i, operation="vote", index=0) for i in range(1, len(sessions))))
+        await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "verdict", timeout=22) for s in sessions))
+    return {"schema": "vigil.exercise.v1", "scenario": scenario, "players": len(sessions),
+            "confirmed": dict(counts), "passed": True}
+
+
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
-    parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes"], default="smoke")
+    parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
+                                                "economy", "council"], default="smoke")
+    parser.add_argument("--seconds", type=int, default=265)
     args = parser.parse_args()
-    async with room(args.player, args.output, args.seats) as sessions:
-        report = await (smoke(sessions) if args.scenario == "smoke" else activities(sessions, args.scenario))
+    if not 1 <= args.seconds <= 1200:
+        parser.error("Choose a participation cap of 1..1200 seconds")
+    onboard = args.scenario == "actorctl"
+    async with room(args.player, args.output, args.seats,
+                    launcher_seconds=args.seconds if onboard else None) as sessions:
+        if args.scenario in ("match", "actorctl"):
+            report = await match(sessions, args.seconds)
+        elif args.scenario == "smoke":
+            report = await smoke(sessions)
+        elif args.scenario in ("economy", "council"):
+            report = await exercise(sessions, args.scenario)
+        else:
+            report = await activities(sessions, args.scenario)
+    if onboard:
+        runtime = json.loads((args.output / "joined/runtime.json").read_text())
+        guest = runtime["match"]
+        launched = json.loads((args.output / "joined/launch.json").read_text())
+        result = guest["result"]
+        report.update(players=args.seats, actorctl=launched["state"], cleanup=launched["cleanup_complete"])
+        include_participant(report, runtime["cognitive"])
+        report["passed"] = (report["passed"] and guest["passed"] and launched["state"] == "completed"
+                            and report["cleanup"] and result["outcome"]["winner"] == report["winner"])
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     if not report.get("passed", True):

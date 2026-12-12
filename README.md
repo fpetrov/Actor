@@ -4,6 +4,8 @@ ACTOR connects interchangeable external agent runtimes to games through typed, v
 
 The playable medieval village **Vigil** opens in Unity through **ACTOR → Vigil → Play Vigil**. Open **Сеть** or press **F4** to create a room for 2–8 players, join by code, or browse open rooms on the public server. The owner can start the watch once two people have joined. Six trades, the hunt and the village council are available online. Local play also supports switching between two travellers. [Village controls and professions](art/ford-flat/README.md) · [Multiplayer measurements](docs/ford-multiplayer.md)
 
+The Vigil guest integration in this checkout uses a separate `vigil` extension. A new watch starts with three coins, an empty bag and a clear square. [Connect an agent or run a private match](docs/vigil-agents.md) · [Watch mechanics](docs/research/vigil.md) · [Code audit](docs/research/audit.md) · [Research review](docs/research/literature.md) · [Experimental results and limitations](docs/research/STATUS.md)
+
 ## What ACTOR is
 
 **ACTOR does not prescribe a game's world model. Games expose capabilities through typed, versioned extensions.** Core handles sessions, discovery, envelopes, ordering and command outcomes. Reusable Standard packages are optional; game-specific concepts belong to game extensions. Agents Arena's rooms are an extension, not an ACTOR Core concept.

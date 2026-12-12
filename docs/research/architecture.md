@@ -41,3 +41,15 @@ Keep the existing C# SDK, gRPC bridge, Python Skill validation, cleanup and sess
 | Larger context or greater reasoning effort helps | Short scoped card, fuller rules, model and effort grid | Same scenario and output validator. Log measured time, tokens, unavailable models and failed generations. No automatic paid retries |
 
 A failed alternative is worth retaining when it clarifies the conditions under which another policy helps. Choosing defaults requires evidence for the task at hand. The best synthetic policy has no presumption of winning in Vigil.
+
+## Decision after the first networked watch
+
+The player work in `b3f878d` makes it possible to run real actions and verify readbacks. An initial four-seat policy chose 103 Skills including 77 monitoring calls. A correct policy still needs to manage competing work over time. We will compare the existing reactive runner against a queue with explicit time limits and a local tactical policy. The idle-time outcome remains open.
+
+The portable part should be implementable against either an async game stream or a turn-based simulator. Separate these contracts.
+
+* **Frame** — a typed scalar feature projection, current action mask, owner, episode, generation, monotonic sequence, explicit terminal or truncation. The game plugin chooses the projection. It cannot be a handle into a mutable server object.
+* **Operation** — a registered action ID and bounded validated arguments. Trusted game code owns the handler, legal mask, effect predicate and progress signal.
+* **Execution** — one action owner, cancellable operation, absolute deadline and bounded cleanup. A blocked execution cannot grant the next owner before it drains. A stale queued operation cannot acquire a new generation implicitly.
+* **Control** — the planner proposes validated data. A tactical selector chooses an allowed objective or an explicit observation wait. Hard interrupts can displace ordinary work. Background inference must not hold movement rights.
+* **Study** — collect episode and transition outcomes, with objective credit separated from demonstrations, proposed goals and critiques. A learner may consume an immutable trajectory after grading. Match-private evidence remains scoped to the active owner.
