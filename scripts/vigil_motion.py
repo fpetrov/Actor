@@ -13,7 +13,7 @@ from pathlib import Path
 import sys
 
 from actor_autonomy import director
-from actor_research import artifacts, conversations, verdict
+from actor_research import artifacts, conversations, reach, stats, verdict
 from actor_runtime import mailbox, session, skills
 from actor_vigil import NAVIGATE, duties, initiative, jobs, keeper, pb, play, social, social_memory
 import vigil_learning
@@ -91,13 +91,46 @@ async def participant(owner, args):
     trace = Motion(owner)
     sent = owner.commands_sent
     owner.trace_sink = trace
+    diary = reach.Observer()
     try:
-        player = await vigil_social.play(owner, args)
+        player = await vigil_social.play(owner, args, observer=diary)
         await vigil_room.wait_until(lambda: trace.ready() and not owner.pending_commands,
                                     3, "final navigation receipts")
-        return player, trace.reconcile(owner.commands_sent - sent)
+        return player, trace.reconcile(owner.commands_sent - sent), diary
     finally:
         owner.trace_sink = None
+
+
+def verify_blocks(config, report):
+    enriched = config["study"] == "vigil.motion.v2"
+    if (not enriched and config["study"] != "vigil.motion.v1"
+            or [g["seed"] for g in report["games"]] != config["seeds"]
+            or len(set(config["seeds"])) != len(config["seeds"])):
+        raise ValueError("Unexpected motion profile or seeds")
+    total = Counter()
+    statuses = ("accepted", "local", "bridge", "other")
+    for g in report["games"]:
+        t = Counter(g["commands"])
+        if (any(type(n) is not int or n < 1 for n in t.values())
+                or t["issued"] != t["sent"] + t["steer_local"] + t["stop_local"]
+                or sum(t[f"{kind}_{s}"] for s in statuses for kind in ("steer", "stop")) > t["issued"]
+                or any(t["cleanup_" + s] > t["stop_" + s] for s in statuses)):
+            raise ValueError("Inconsistent issued or cleanup counts")
+        for kind in ("steer", "stop"):
+            for stage in ("local", "bridge"):
+                key = kind + "_" + stage
+                if sum(t[key + "_then_" + name] for name in ("steer", "stop", "cleanup")) != t[key]:
+                    raise ValueError("Missing or duplicate replacement count")
+        total.update(t)
+        scores = g["scores"]
+        if (sum(scores["ending_" + e] for e in verdict.WINNER) != 1
+                or sum(scores["ending_" + e] for e, w in verdict.WINNER.items() if w == "village")
+                != scores["village_wins"]):
+            raise ValueError("Expected a single compatible terminal reason")
+        if enriched:
+            reach.check(g["care"])
+    if report["commands"] != dict(total):
+        raise ValueError("Motion totals differ from the sum of games")
 
 
 async def run(args):
@@ -106,8 +139,9 @@ async def run(args):
         raise ValueError("Use one to eight distinct game seeds")
     options = argparse.Namespace(endorsement=args.endorsement, seconds=285, memory="evidence",
                                  silent=False, no_bell=False, locked=False)
-    output = artifacts.Run(args.output, dict(study="vigil.motion.v1", seats=args.seats, seeds=args.seeds,
-                           channels="personal", build=vigil_study.identify(args.player), **vars(options)))
+    config = dict(study="vigil.motion.v2", seats=args.seats, seeds=args.seeds,
+                  channels="personal", build=vigil_study.identify(args.player), **vars(options))
+    output = artifacts.Run(args.output, config)
     games = []
     for seed in args.seeds:
         async with vigil_room.room(args.player, output.path / f"room-{seed}", seats=args.seats,
@@ -115,19 +149,25 @@ async def run(args):
             await vigil_learning.ready(owners, tuple(i % 6 for i in range(args.seats)))
             async with asyncio.TaskGroup() as group:
                 tasks = [group.create_task(participant(owner, options)) for owner in owners]
-            people, observed = zip(*(t.result() for t in tasks), strict=True)
+            people, observed, diaries = zip(*(t.result() for t in tasks), strict=True)
             verdict.check_assignment(people, args.endorsement)
             counts = conversations.grade(people)["counts"]
             results = sum((Counter(t) for t in observed), Counter())
+            members = {p["ref"] for p in people}
+            aid = sum((d.counts(members) for p, d in zip(people, diaries, strict=True)
+                       if p["summary"]["role"] == "villager"), Counter())
+            reach.check(aid)
         measures = ("confirmed", "interruptions", "village_wins", "lines", "civilian_survivors")
-        games.append(dict(seed=seed, commands=dict(results),
+        games.append(dict(seed=seed, commands=dict(results), care=stats.rounded(dict(aid)),
                           scores={k: counts.get(k, 0) for k in (*measures, *verdict.METRICS)}))
         print("Verified", seed, dict(results), flush=True)
     total = dict(sum((Counter(g["commands"]) for g in games), Counter()))
-    output.finish(dict(config_sha256=output.config, games=games, commands=total),
+    report = dict(config_sha256=output.config, games=games, commands=total)
+    verify_blocks(config, report)
+    output.finish(report,
         [sys.modules[__name__], vigil_room, vigil_stops, vigil_learning, vigil_study, vigil_social,
          duties, initiative, jobs, keeper, play, social, social_memory, director, mailbox, session,
-         skills, artifacts, conversations, verdict])
+         skills, artifacts, conversations, verdict, reach, stats])
     artifacts.verify(output.path)
 
 

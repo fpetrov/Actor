@@ -74,3 +74,25 @@ def test_a_still_seat_needs_no_navigation_commands():
     queued(a, trace, 7)
     with pytest.raises(ValueError):
         trace("command_queued", dict(command_id=8, capability_id=NAVIGATE))
+
+
+def test_published_motion_and_care_partitions():
+    from actor_research.verdict import WINNER
+    from vigil_motion import verify_blocks
+
+    config = dict(study="vigil.motion.v1", seeds=[100])
+    cmd = dict(issued=2, sent=1, steer_local=1, steer_local_then_stop=1, stop_accepted=1)
+    scores = {"ending_" + e: int(e == "fallen") for e in WINNER}
+    scores["village_wins"] = 0
+    game = dict(seed=100, commands=cmd, scores=scores)
+    report = dict(games=[game], commands=cmd.copy())
+    verify_blocks(config, report)
+    config["study"] = "vigil.motion.v2"
+    game["care"] = dict(night_s=8., patient_s=5., direct_s=5.)
+    verify_blocks(config, report)
+    for record, field in ((game["care"], "patient_s"), (cmd, "sent"), (cmd, "steer_local_then_stop"),
+                          (scores, "village_wins"), (report["commands"], "issued"), (game, "seed")):
+        record[field] += 1
+        with pytest.raises(ValueError):
+            verify_blocks(config, report)
+        record[field] -= 1

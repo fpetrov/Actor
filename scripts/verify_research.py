@@ -161,6 +161,10 @@ def check_derived(root, registry, manifests, configs):
     if "vigil-stops" in configs:
         from vigil_stops import verify_blocks
         verify_blocks(configs["vigil-stops"], artifacts.read_json(root / "vigil-stops/report.json"))
+    for key, config in configs.items():
+        if config.get("study") in ("vigil.motion.v1", "vigil.motion.v2"):
+            import vigil_motion
+            vigil_motion.verify_blocks(config, artifacts.read_json(root / key / "report.json"))
     for label, split in (("vigil-morning-pilot", "pilot"), ("vigil-morning-fit", "train")):
         if label in configs:
             import vigil_morning

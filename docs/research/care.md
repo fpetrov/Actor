@@ -71,3 +71,22 @@ python scripts/vigil_social.py --player "$PLAYER" --channels personal --seats 4 
 [Three four-guest exercises on start 705](results/vigil-handoff/report.json) began with empty bags. The fixture purchased two bandages, consolidated them and staged contact. The two decision-makers selected their own speech and jobs from separate observations. In all three cases one requested a bandage, one agreed, the donor laid down one and kept one. In both ordinary deliveries the intended recipient picked it up. A directed aside produced zero receipts for the two bystanders, whereas whisper produced four (two lines each). In the third room a scripted bystander won the race and the recipient received nothing. The advisor did not credit the transfer to the intended recipient.
 
 This establishes a possible exchange, with control over the audience but no reservation on the ground. Frequency and utility still require unscripted meetings. The fixture's forced purchases and gathering cannot answer either question.
+
+
+## When an injured person is visible
+
+[Observer](../../runtime/actor_research/reach.py) · [Full-watch profiler](../../scripts/vigil_motion.py)
+
+A successful approach does not establish that the traveller treated the intended person. Record a second, independent description inside each villager's client. Each fresh revision at night contributes up to 0.5 s until the next observation. Report any excluded gap. Time with a patient in sight belongs to one of five states, in this order.
+
+1. The observer is themselves injured, immobilised or otherwise occupied by the game.
+2. The observer can move but has no bandage.
+3. The game offers direct help. Several people can be in sight. This flag does not identify one of them.
+4. The observer can move, has a bandage and sees an active threat within about 130 pixels.
+5. The remaining time with a bandage and a patient in sight. A clear path is not guaranteed.
+
+A second measure follows each individual seen hurt by this observer that night. They may come within 29 pixels while the observer has a kit and is free to act. This measures proximity only. Once the observer sees them healthy again, a later wound starts a new episode. Disappearance never establishes recovery or death. A return while still hurt stays in the same episode. The authority may have processed several injuries outside the field of view. Episodes from different observers can concern the same person. Split guest and ordinary resident observations only in the evaluator after all players finish.
+
+For cancelled approaches report the situation on return, in priority order. The night or watch may have ended, the helper may be unable to act or out of supplies, the selected patient or incident may have changed, help may now be near, or there may be a retreat available. All other cancellations are reported separately. These labels describe the last snapshot. They are not causes of cancellation.
+
+The pilots use starts 1797 and 1798 with informal accusations on both sides. Profile ordinary formal speech at four seats on 1830–1833 and at eight seats on 1834–1835. Room sizes have different starts. This is a check for bottlenecks and command accounting, with no treatment contrast or selection on the winner.

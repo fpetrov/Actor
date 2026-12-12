@@ -28,7 +28,7 @@ def route_mode(options):
     return "neither" if options.locked else mode
 
 
-async def play(session, options, *, policy=None, speaker=None):
+async def play(session, options, *, policy=None, speaker=None, observer=None):
     start = time.monotonic()
     wording = getattr(options, "dialogue", None)
     treatment = repair.settings(wording) if wording else {}
@@ -47,6 +47,8 @@ async def play(session, options, *, policy=None, speaker=None):
     if window is not None:
         treatment.update(select=window.controller.select)
     def observe(frame, view):
+        if observer is not None:
+            observer(frame, view)
         if tally is not None:
             tally(frame, view)
         if diary is not None:
@@ -56,6 +58,8 @@ async def play(session, options, *, policy=None, speaker=None):
 
     actions = []
     def record(d):
+        if observer is not None:
+            observer.record(d)
         if window is not None:
             window.controller.record(d)
         tape(d)
@@ -89,7 +93,7 @@ async def play(session, options, *, policy=None, speaker=None):
             **treatment,
             choice=advisor if speaker is None else speaker,
             communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell,
-            observe=observe if any((diary, window, tally)) else None)
+            observe=observe if any((diary, window, tally)) or observer is not None else None)
     finally:
         if isinstance(speaker, vigil_guides.LiveSpeaker):
             await speaker.close()
