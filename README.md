@@ -6,6 +6,8 @@ The playable medieval village **Vigil** opens in Unity through **ACTOR → Vigil
 
 The Vigil guest integration in this checkout uses a separate `vigil` extension. A new watch starts with three coins, an empty bag and a clear square. [Connect an agent or run a private match](docs/vigil-agents.md) · [Watch mechanics](docs/research/vigil.md) · [Code audit](docs/research/audit.md) · [Research review](docs/research/literature.md) · [Experimental results and limitations](docs/research/STATUS.md)
 
+[Autonomy SDK](docs/autonomy.md) · [Research guide](docs/research/README.md) · [Verify or replay experiments](docs/research/reproduce.md)
+
 [Spatial speech and the council](docs/research/spatial.md) · [Channel comparison](docs/research/channels.md) · [Offline match explorer](docs/research/explorer/README.md)
 
 ## What ACTOR is

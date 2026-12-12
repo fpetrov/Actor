@@ -1,0 +1,110 @@
+"""Recreate selected evidence offline, using only the checked-in inputs."""
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+from actor_research import artifacts
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "docs/research/results"
+DATA = ROOT / "experiments"
+CLI = ("-m", "actor_research.cli")
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    group: str
+    command: tuple
+    include: tuple[str, ...] = ()
+
+
+def studies():
+    """Only fixed programs from this checkout may run. No command comes from an archive."""
+    for name, task, group, check in [
+        ("relay-skills", "induce", "core", ("reuse.jsonl",)),
+        ("relay-v1", "relay", "core", ("weights.json", "matches.jsonl")),
+        ("allocation-v1", "assignment", "core", ("blocks.json",)),
+        ("testimony-v1", "testimony", "core", ("scenes.jsonl",)),
+        ("testimony-shift", "testimony", "core", ("scenes.jsonl",)),
+        ("relay-robust", "robust", "neural", ("matches.jsonl", "nets-30000.json",
+                                              "nets-33000.json", "nets-36000.json")),
+        ("duel-v1", "duel", "pettingzoo", ("training.jsonl", "matches.jsonl")),
+        ("frontier-v1", "frontier", "pettingzoo", ("training.jsonl", "matches.jsonl", "moves.json")),
+    ]:
+        suite, protocol = name.split("-")
+        yield Case(name, group, (*CLI, task, "--config", DATA / suite / f"{protocol}.json"), check)
+    for protocol in ("v1", "order", "holdout"):
+        name = f"language-{protocol}"
+        yield Case(name, "language", (*CLI, "language", "--config", DATA / "language" / f"{protocol}.json",
+                                       "--replay", RESULTS / name), ("matches.jsonl",))
+    yield Case("counsel-v1", "language", (*CLI, "counsel", "--config", DATA / "vigil-social/strategy.json",
+                                         "--replay", RESULTS / "counsel-v1"), ("policies.json",))
+    corpus = DATA / "vigil-language"
+    yield Case("vigil-intents", "language", (*CLI, "intents", "--data", corpus, "--replay",
+                                            RESULTS / "vigil-intents"), ("votes.json",))
+    for name in ("vigil-travellers", "vigil-travellers-cpu"):
+        yield Case(name, "language", (ROOT / "scripts/vigil_reading.py", "--data", corpus,
+                                      "--replay", RESULTS / name), ("votes.json",))
+    yield Case("vigil-reword-score", "language", (ROOT / "scripts/vigil_reword.py", "score",
+               "--source", RESULTS / "vigil-reword", "--labels", corpus / "review.json"))
+    yield Case("vigil-queue", "language", (ROOT / "scripts/vigil_queue.py", "--replay",
+                                          RESULTS / "vigil-queue"), ("rows.json",))
+    for ext in ("-before", "", "-1702", "-1703", "-1704"):
+        name = "vigil-transit" + ext
+        yield Case(name, "transit", (ROOT / "scripts/vigil_transit.py", "--config", DATA / "transit/v1.json",
+                                     "--matrix", RESULTS / name / "matrix.json"), ("matrix.json",))
+
+
+def execute(output, selected):
+    output = output.resolve()
+    output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    failed, passed = [], 0
+    env = dict(os.environ, HF_HUB_OFFLINE="1", TOKENIZERS_PARALLELISM="false", OMP_NUM_THREADS="1",
+               PYGAME_HIDE_SUPPORT_PROMPT="1", PYTHONUTF8="1")
+    for case in selected:
+        result = output / case.name
+        reference = RESULTS / case.name
+        try:
+            artifacts.verify(reference)
+            print(f"Starting {case.name}", flush=True)
+            subprocess.run([sys.executable, *case.command, "--output", result], check=True,
+                           env=env, timeout=1800)
+            checked = artifacts.match(reference, result, include=case.include)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            failed.append(case.name)
+            print(f"Failed {case.name}. {error}", file=sys.stderr, flush=True)
+        else:
+            passed += 1
+            print(f"Matched {case.name}, {checked} files by SHA-256", flush=True)
+    print(f"Matched {passed} studies. Failures {len(failed)}.")
+    if failed:
+        raise SystemExit("Unmatched runs " + ", ".join(failed))
+
+
+def main(argv=None):
+    cases = tuple(studies())
+    groups = sorted({c.group for c in cases})
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True, help="new directory for regenerated runs")
+    select = parser.add_mutually_exclusive_group()
+    select.add_argument("--group", action="append", choices=groups + ["all"],
+                        help="repeat for multiple groups, defaults to core and language")
+    select.add_argument("--only", action="append", choices=[c.name for c in cases])
+    args = parser.parse_args(argv)
+    chosen = args.group or ["core", "language"]
+    if args.only:
+        selected = [case for case in cases if case.name in args.only]
+    else:
+        selected = [case for case in cases if case.group in chosen or "all" in chosen]
+    execute(args.output, selected)
+
+
+if __name__ == "__main__":
+    main()

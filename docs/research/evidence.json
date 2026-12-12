@@ -1,0 +1,255 @@
+{
+  "archives": {
+    "allocation-v1": {
+      "code": "df6f0d90321731db4d792abc097ba1fdf9594a4d",
+      "status": "benchmark"
+    },
+    "counsel-v1": {
+      "code": "a564233fd6c24eef5f6fa30c6ffd059acd8e4787",
+      "status": "benchmark"
+    },
+    "duel-v1": {
+      "code": "5c319a7068f54db42130456e5dd0d45dd9a636e2",
+      "status": "benchmark"
+    },
+    "frontier-v1": {
+      "code": "4c96947efe2e2bc39c908f769f1f4d2098ec6e53",
+      "status": "benchmark"
+    },
+    "language-holdout": {
+      "code": "23cee1b805b092c04bcbeb73958516cc5c86280c",
+      "status": "benchmark"
+    },
+    "language-order": {
+      "code": "23cee1b805b092c04bcbeb73958516cc5c86280c",
+      "status": "benchmark"
+    },
+    "language-v1": {
+      "code": "a57a9d53738bf4b39e22002ddcad51867091dd52",
+      "status": "benchmark"
+    },
+    "local-cpu": {
+      "code": "462da938472fa7725b1ec78ba402370d1a7aa4ec",
+      "entry": "scripts/vigil_local.py",
+      "status": "development",
+      "unresolved": [
+        "actor_research.live"
+      ]
+    },
+    "local-mps": {
+      "code": "462da938472fa7725b1ec78ba402370d1a7aa4ec",
+      "entry": "scripts/vigil_local.py",
+      "status": "development",
+      "unresolved": [
+        "actor_research.live"
+      ]
+    },
+    "relay-robust": {
+      "code": "21d2e41a24b00d119fedc447ae2f7a08a24256a0",
+      "status": "benchmark"
+    },
+    "relay-skills": {
+      "code": "cfc35536dc2dbf39c3f0cccc437a9ad89b19b744",
+      "status": "benchmark"
+    },
+    "relay-v1": {
+      "code": "8fcfb8b1bbf38d9e91a215bd8f77b4e7ab26fad4",
+      "status": "benchmark"
+    },
+    "rotation-meter": {
+      "code": "e8fa5d02c7d04593008046f117787339cada5b48",
+      "entry": "scripts/episode_latency.py",
+      "status": "profile"
+    },
+    "rotation-original": {
+      "code": "7767896da44032165eac29dc380a605d7c958d32",
+      "entry": "scripts/episode_latency.py",
+      "status": "profile"
+    },
+    "rotation-wake": {
+      "code": "833381e7255cefe30118045e5bf0e82e3ead3f89",
+      "entry": "scripts/episode_latency.py",
+      "status": "profile"
+    },
+    "testimony-shift": {
+      "code": "0a79c2ef5c63440b165ba1b29d8d9f631bf9eb48",
+      "status": "benchmark"
+    },
+    "testimony-v1": {
+      "code": "0a79c2ef5c63440b165ba1b29d8d9f631bf9eb48",
+      "status": "benchmark"
+    },
+    "vigil-advisor-cost": {
+      "code": "3eb813d50dda6d29f9aad8a53b491ae949d5f705",
+      "entry": "scripts/vigil_advisors.py",
+      "status": "profile"
+    },
+    "vigil-approaches": {
+      "code": "3deba382ac8132f8adaaf3866636bc2dab1a2c7e",
+      "entry": "scripts/vigil_care.py",
+      "status": "pilot"
+    },
+    "vigil-audience": {
+      "code": "d89e9a0cd01a3b772af72919e71fdf07ea993e7c",
+      "entry": "scripts/vigil_audience.py",
+      "status": "profile"
+    },
+    "vigil-channel-beliefs": {
+      "code": "c70deabb6be78a5a144170c387ec82367bb6c9dd",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-channel-logs": {
+      "code": "4432683c57b78fc7e07ddab1254fe8b0db545638",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
+    "vigil-channel-openings": {
+      "code": "f8e06722fa679e785a45d7a82abfe1671b2a44b5",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-channels": {
+      "code": "79de5d436b6131b0c54ab3f50d0f6911b92af39e",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-clean": {
+      "code": "6759b12c13e4036658cdee691d5ff22d7ffa4bb0",
+      "entry": "scripts/vigil_compare.py",
+      "status": "field"
+    },
+    "vigil-clean-routes": {
+      "code": "149eb42bc40f3d0049ef8ac34fef0d7ee5ed17e3",
+      "entry": "scripts/vigil_compare.py",
+      "status": "field"
+    },
+    "vigil-clean-train": {
+      "code": "5559a5791674ee4f3b67d949abdf11e29203a84a",
+      "entry": "scripts/vigil_study.py",
+      "status": "field"
+    },
+    "vigil-exchange": {
+      "code": "964a9bea3947368a34042ba1f95f4ae24a8a9d0c",
+      "entry": "scripts/vigil_exchange.py",
+      "status": "pilot"
+    },
+    "vigil-history-logs": {
+      "code": "4432683c57b78fc7e07ddab1254fe8b0db545638",
+      "entry": "scripts/vigil_audit.py",
+      "status": "audit"
+    },
+    "vigil-intents": {
+      "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
+      "status": "benchmark"
+    },
+    "vigil-provision": {
+      "code": "b52cb97e6902bbe23c7166bdf58a973915ed9f9d",
+      "entry": "scripts/vigil_learning.py",
+      "status": "field"
+    },
+    "vigil-queue": {
+      "code": "8859e39d01099786e382c04d40fb9881a01acf83",
+      "entry": "scripts/vigil_queue.py",
+      "status": "profile"
+    },
+    "vigil-receipts": {
+      "code": "cdba9e8f0e9cd0cb2a197d6522cea336c06df024",
+      "entry": "scripts/vigil_receipts.py",
+      "status": "pilot"
+    },
+    "vigil-reword": {
+      "code": "0da9da39b1767e33b6f394548e15d51335f1e145",
+      "entry": "scripts/vigil_reword.py",
+      "status": "benchmark"
+    },
+    "vigil-reword-score": {
+      "code": "7edd2d76eadf063aa66d0ca11d91a905fd0d69b5",
+      "entry": "scripts/vigil_reword.py",
+      "status": "benchmark"
+    },
+    "vigil-setup": {
+      "code": "0436ee097d5d203bae905e53ff9d3ddd2687ec95",
+      "entry": "scripts/vigil_study.py",
+      "status": "pilot"
+    },
+    "vigil-social-fit": {
+      "code": "bc4c238497d5cca634a8074b0c0b272beb416afe",
+      "entry": "scripts/vigil_guides.py",
+      "status": "field"
+    },
+    "vigil-supply": {
+      "code": "774e1af6deeb2831b16ee5b09871c9bb20170a3b",
+      "entry": "scripts/vigil_costs.py",
+      "status": "pilot"
+    },
+    "vigil-tactics": {
+      "code": "dfa24bd372303dddb56bde0bc843c4f26f1707ce",
+      "entry": "scripts/vigil_compare.py",
+      "status": "withdrawn"
+    },
+    "vigil-training": {
+      "code": "19c6e92711b6cb2cc8bcc510fde218c4f1e3d430",
+      "entry": "scripts/vigil_study.py",
+      "status": "withdrawn"
+    },
+    "vigil-transit": {
+      "code": "0f2074eb1ce95dd0af085bff753b141a9edba8ed",
+      "entry": "scripts/vigil_transit.py",
+      "status": "profile"
+    },
+    "vigil-transit-1702": {
+      "code": "0f2074eb1ce95dd0af085bff753b141a9edba8ed",
+      "entry": "scripts/vigil_transit.py",
+      "status": "profile"
+    },
+    "vigil-transit-1703": {
+      "code": "0f2074eb1ce95dd0af085bff753b141a9edba8ed",
+      "entry": "scripts/vigil_transit.py",
+      "status": "profile"
+    },
+    "vigil-transit-1704": {
+      "code": "0f2074eb1ce95dd0af085bff753b141a9edba8ed",
+      "entry": "scripts/vigil_transit.py",
+      "status": "profile"
+    },
+    "vigil-transit-before": {
+      "code": "0f2074eb1ce95dd0af085bff753b141a9edba8ed",
+      "entry": "scripts/vigil_transit.py",
+      "status": "profile"
+    },
+    "vigil-travellers": {
+      "code": "fbb03c5846c92479a9f72212afced8c2289fe53c",
+      "entry": "scripts/vigil_reading.py",
+      "status": "benchmark"
+    },
+    "vigil-travellers-cpu": {
+      "code": "fbb03c5846c92479a9f72212afced8c2289fe53c",
+      "entry": "scripts/vigil_reading.py",
+      "status": "benchmark"
+    }
+  },
+  "diagnostics": {
+    "vigil-mill": {
+      "after.json": "8f5a312d944a39939c0c582d71a5daa4398ea078ddd07841afb83e8277914d64",
+      "before.json": "df625f429020f50d17b39f2f6fb937bfd1d2cfa95c9bfdf87bc3d0a51fc53d27"
+    },
+    "vigil-runes": {
+      "after.json": "09f9ff62ac71d623ae0b11b9fee3811f99f08e0103a8d01deb7038d8c2fdf18d",
+      "before.json": "6ca89c83b3afab106df020709b3821798b6bf5fda6357795646f7dfad5b26a54",
+      "discovery.json": "b37a1246a31115a355475c65b3c7195d8a631446cb3019c60bf3da8c2d732cff"
+    },
+    "vigil-wire": {
+      "online-metrics.json": "f2b213bca69cfe7925be04d08d183f98cb0ae51a581c6fae38219f260f093254",
+      "summary.json": "447abc2217c0fd2ad04f94b8df52d3dac38e86931e5821001e1a1fc4f54301d4"
+    }
+  },
+  "format": "actor.evidence.v1",
+  "panels": {
+    "channels": {
+      "beliefs": "vigil-channel-beliefs",
+      "logs": "vigil-channel-logs",
+      "openings": "vigil-channel-openings"
+    }
+  }
+}

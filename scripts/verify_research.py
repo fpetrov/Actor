@@ -1,0 +1,144 @@
+"""Verify the research inventory and paired results offline, without credentials or private logs."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from pathlib import Path
+import re
+
+from actor_research import artifacts
+import research_sources
+import vigil_results
+
+BASE = Path(__file__).resolve().parents[1]
+DOCS = BASE / "docs/research"
+STATUSES = {"audit", "benchmark", "companion", "development", "field", "panel", "pilot",
+            "profile", "withdrawn"}
+SIDECARS = {"beliefs": "vigil.perspectives.v1", "openings": "vigil.openings.v1"}
+
+
+def exact(folder, expected):
+    actual = {item.name for item in folder.iterdir() if item.name != ".DS_Store"}
+    if folder.is_symlink() or actual != set(expected):
+        raise ValueError(f"Unexpected or missing files under {folder.name} {sorted(actual ^ set(expected))}")
+
+
+def inventory(root, registry):
+    if registry.get("format") != "actor.evidence.v1":
+        raise ValueError("Unknown research inventory")
+    entries = registry["archives"]
+    diagnostics = registry["diagnostics"]
+    if entries.keys() & diagnostics.keys() or not entries:
+        raise ValueError("Each study belongs to one evidence category")
+    exact(root, entries.keys() | diagnostics.keys())
+    legacy = 0
+    for name, checks in diagnostics.items():
+        folder = root / name
+        exact(folder, checks)
+        for filename, expected in checks.items():
+            item = folder / filename
+            if (not filename.endswith(".json") or filename == "manifest.json" or item.is_symlink()
+                    or not item.is_file() or artifacts.checksum(item) != expected):
+                raise ValueError(f"Changed diagnostic file in {name}")
+            legacy += 1
+    manifests, configs, reports = {}, {}, {}
+    for name, meta in entries.items():
+        if (meta.get("status") not in STATUSES or not re.fullmatch(r"[0-9a-f]{40}", meta["code"])
+                or "unresolved" in meta and meta["status"] != "development"):
+            raise ValueError(f"Invalid source or status for {name}")
+        folder = root / name
+        if folder.is_symlink():
+            raise ValueError("Linked archives are outside this inventory")
+        manifest = artifacts.verify(folder)
+        exact(folder, {"manifest.json", *manifest["files_sha256"]})
+        for f in manifest["files_sha256"]:
+            if not f.endswith(".json") or f.startswith(("private-", "match-")):
+                raise ValueError(f"Unexpected public file in {name}")
+        config = artifacts.read_json(folder / "config.json")
+        report = artifacts.read_json(folder / "report.json", 8_000_000)
+        if (config.get("study") not in ("vigil.history.v1", "vigil.logs.v1")
+                and report.get("config_sha256") != manifest["config_sha256"]):
+            raise ValueError(f"Results are not linked to the input for {name}")
+        manifests[name], configs[name], reports[name] = manifest, config, report
+    return manifests, configs, reports, legacy
+
+
+def check_logs(config, report, source, plan):
+    expected = {"study": "vigil.logs.v1", "panel_sha256": source["config_sha256"],
+                "cells_sha256": source["files_sha256"]["cells.json"]}
+    n = len(plan["seeds"])
+    counts = dict(rooms=n, guests=n * plan["seats"], affected_rooms=0, guest_errors=0, authority_errors=0)
+    if (config != expected or report["groups"] != dict.fromkeys(plan["arms"], counts)
+            or report["totals"] != {k: v * len(plan["arms"]) for k, v in counts.items()}):
+        raise ValueError("Log audit differs from the scored games or reports a failure")
+    vigil_results.digest(report["logs_sha256"])
+
+
+def check_blocks(config, report, blocks, study, plan, source):
+    if (config != {"study": study, "plan": plan, "scores": source}
+            or set(blocks) != set(plan["arms"]) or set(report["arms"]) != set(blocks)):
+        raise ValueError("Unrelated social analysis")
+    for arm, samples in blocks.items():
+        if samples.keys() != {str(k) for k in plan["seeds"]}:
+            raise ValueError("Missing starting block")
+        counts = Counter()
+        for row in samples.values():
+            counts.update({k: vigil_results.measured(v) for k, v in row.items()})
+        saved = report["arms"][arm]["counts"]
+        # Each original total and every published start are rounded separately.
+        if (counts.keys() != saved.keys() or any(
+                abs(vigil_results.measured(saved[k]) - v) > (len(samples) + 1) * .51e-6
+                for k, v in counts.items())):
+            raise ValueError(f"Counts disagree for {arm}")
+
+
+def check_panels(root, registry, manifests, configs, reports):
+    linked, panels = set(), set()
+    n = 0
+    for name, companions in registry["panels"].items():
+        if name not in vigil_results.EXTRA or "logs" not in companions or set(companions) - {*SIDECARS, "logs"}:
+            raise ValueError("Unknown panel or missing audit")
+        label = vigil_results.archive_name(name)
+        panels.add(label)
+        manifest, plan = manifests[label], configs[label]["panel"]
+        source = manifest.get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
+        for kind, entry in companions.items():
+            if entry in linked:
+                raise ValueError("A companion cannot apply to two analyses")
+            linked.add(entry)
+            if kind == "logs":
+                check_logs(configs[entry], reports[entry], manifest, plan)
+            else:
+                path = root / entry / "blocks.json"
+                check_blocks(configs[entry], reports[entry], artifacts.read_json(path, 8_000_000),
+                             SIDECARS[kind], plan, source)
+        n += len(plan["arms"]) * len(plan["seeds"])
+    for status, names in (("panel", panels), ("companion", linked)):
+        expected = {k for k, meta in registry["archives"].items() if meta["status"] == status}
+        if names != expected:
+            raise ValueError("Incomplete panel inventory")
+    return n
+
+
+def verify(docs=DOCS, *, history=False):
+    registry = artifacts.read_json(docs / "evidence.json")
+    root = docs / "results"
+    manifests, configs, reports, legacy = inventory(root, registry)
+    if configs["vigil-history-logs"] != artifacts.read_json(BASE / "experiments/vigil-social/history.json"):
+        raise ValueError("Historical audit is missing launch groups")
+    games = check_panels(root, registry, manifests, configs, reports)
+    if vigil_results.render(root) != (docs / "explorer/studies.js").read_bytes():
+        raise ValueError("Stale viewer. Regenerate with scripts/vigil_results.py")
+    summary = dict(archives=len(manifests), diagnostics=legacy, games=games,
+                   files=sum(len(m["files_sha256"]) for m in manifests.values()),
+                   omitted=sum(len(m.get("omitted_sha256", {})) for m in manifests.values()),
+                   status=dict(Counter(meta["status"] for meta in registry["archives"].values())))
+    if history:
+        summary["git"] = research_sources.check(registry["archives"], manifests, configs)
+    return summary
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--history", action="store_true", help="also compare source hashes with local Git objects")
+    print(verify(history=parser.parse_args().history))
