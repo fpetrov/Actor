@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import OrderedDict, deque
+from itertools import chain
 import logging
 import time
 
@@ -19,6 +20,17 @@ from .world import CachedPayload, WorldState
 from .privacy import SessionPrivacy
 
 LOG = logging.getLogger("actor_runtime")
+
+_LOCAL_RESULTS = {
+    "CommandSupersededBeforeSend": (core.COMMAND_STATUS_REJECTED, "A newer command replaced this queued value"),
+    "CommandExpiredBeforeSend": (core.COMMAND_STATUS_TIMED_OUT, "Command expired in the outbound queue"),
+    "CommandResultEvicted": (core.COMMAND_STATUS_TIMED_OUT, "Result no longer tracked, game effect unknown"),
+}
+
+
+def _local_result(command_id, code):
+    status, message = _LOCAL_RESULTS[code]
+    return core.CommandResult(command_id=command_id, status=status, error=core.ProtocolError(code=code, message=message))
 
 
 def wire_error(error: ActorError):
@@ -51,10 +63,13 @@ class RuntimeSession:
         self.next_command_id = 0
         self.pending_commands: OrderedDict[int, tuple[float, float]] = OrderedDict()
         self.command_results = deque(maxlen=64)
-        # Only a first, matching reply (or our own expiry) can satisfy a
-        # Skill. The diagnostic history also includes unsolicited/late replies.
-        self._receipts: OrderedDict[int, core.CommandResult] = OrderedDict()
-        self._receipt_changed = asyncio.Event()
+        # Unsent movement updates must not displace real dispatch outcomes.
+        # Materialize a local protobuf only if a Skill actually wants it.
+        self._receipts: OrderedDict[int, bytes] = OrderedDict()
+        self._discarded: OrderedDict[int, str] = OrderedDict()
+        self._receipt_waiters: dict[int, asyncio.Future] = {}
+        self.commands_expired_before_send = 0
+        self.command_result_evictions = 0
         self.command_result_rtt_ms = deque(maxlen=2048)
         self.commands_sent = 0
         self.observation_frames = 0
@@ -261,7 +276,9 @@ class RuntimeSession:
                     issued_at_unix_ms=int(time.time() * 1000))
         outgoing = wire.RuntimeToGame(command=command)
         if capability.command_delivery == core.COMMAND_DELIVERY_LATEST:
-            self.mailbox.put_latest((target, capability_id), outgoing)
+            previous = self.mailbox.put_latest((target, capability_id), outgoing)
+            if previous is not None:
+                self._discard(previous.command.command_id, "CommandSupersededBeforeSend")
         else:
             self.mailbox.put_control(outgoing)
         self.emit_trace("command_queued", command_id=command.command_id,
@@ -307,31 +324,60 @@ class RuntimeSession:
             if message.WhichOneof("body") == "command":
                 command = message.command
                 if int(time.time() * 1000) - command.issued_at_unix_ms >= command.ttl_ms:
+                    self.commands_expired_before_send += 1
+                    self._discard(command.command_id, "CommandExpiredBeforeSend")
                     continue
                 self.commands_sent += 1
                 now = time.monotonic()
                 self.pending_commands[command.command_id] = (now + command.ttl_ms / 1000, now)
                 while len(self.pending_commands) > 64:
-                    self.pending_commands.popitem(last=False)
+                    key, _ = self.pending_commands.popitem(last=False)
+                    self.command_result_evictions += 1
+                    lost = _local_result(key, "CommandResultEvicted")
+                    self.command_results.append(lost)
+                    self._record_receipt(lost)
+                    self.emit_trace("command_result_evicted", command_id=key)
             self.last_sent_sequence += 1
             message.session_id = self.session_id
             message.sequence = self.last_sent_sequence
             yield message
 
-    def _record_receipt(self, result: core.CommandResult):
-        self._receipts[result.command_id] = result
-        if len(self._receipts) > 64:
-            self._receipts.popitem(last=False)
-        self._receipt_changed.set()
-        self._receipt_changed = asyncio.Event()
+    def _discard(self, command_id, code):
+        self._resolve(self._discarded, command_id, code)
+        self.emit_trace("command_discarded", command_id=command_id, error_code=code)
 
-    async def _wait_receipt(self, command_id: int) -> core.CommandResult:
-        """Wait for a recent transport reply. The caller owns the deadline."""
-        while command_id not in self._receipts:
-            await self._receipt_changed.wait()
-        result = core.CommandResult()
-        result.CopyFrom(self._receipts[command_id])
-        return result
+    def _record_receipt(self, result: core.CommandResult):
+        self._resolve(self._receipts, result.command_id, result.SerializeToString())
+
+    def _resolve(self, history, key, value):
+        history[key] = value
+        if len(history) > 64:
+            history.popitem(last=False)
+        waiter = self._receipt_waiters.pop(key, None)
+        if waiter is not None:
+            waiter.set_result(value)
+
+    def _wait_receipt(self, command_id: int):
+        """Subscribe before the next event loop turn, even during a burst of replacements."""
+        value = self._receipts.get(command_id) or self._discarded.get(command_id)
+        if value is None:
+            queued = chain(self.mailbox.commands.values(), self.mailbox.controls)
+            if command_id in self.pending_commands or any(m.command.command_id == command_id for m in queued):
+                # At most one shared signal per queued or pending command. A
+                # cancelled caller cannot cancel another caller's subscription.
+                if command_id not in self._receipt_waiters:
+                    self._receipt_waiters[command_id] = asyncio.get_running_loop().create_future()
+                value = self._receipt_waiters[command_id]
+            else:
+                value = "CommandResultEvicted"
+
+        async def detached() -> core.CommandResult:
+            result = await asyncio.shield(value) if isinstance(value, asyncio.Future) else value
+            if isinstance(result, str):
+                return _local_result(command_id, result)
+            return core.CommandResult.FromString(result)
+
+        return detached()
 
     def expire_results(self):
         now = time.monotonic()
@@ -356,6 +402,8 @@ class RuntimeSession:
                 "opaque_extensions": sorted(self.negotiated.opaque) if self.negotiated else [],
                 "capabilities": sorted(self.capabilities),
                 "commands_sent": self.commands_sent, "command_values_replaced": self.mailbox.replaced,
+                "commands_expired_before_send": self.commands_expired_before_send,
+                "command_result_evictions": self.command_result_evictions,
                 "observation_frames": self.observation_frames, "events_received": self.events_received,
                 "last_received_sequence": self.last_received_sequence,
                 "last_sent_sequence": self.last_sent_sequence,
@@ -367,3 +415,6 @@ class RuntimeSession:
         self.mailbox.close()
         self.pending_commands.clear()
         self.closed.set()
+        for waiter in self._receipt_waiters.values():
+            waiter.cancel()
+        self._receipt_waiters.clear()

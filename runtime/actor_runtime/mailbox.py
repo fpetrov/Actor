@@ -25,10 +25,13 @@ class OutboundMailbox:
         self.ready.set()
 
     def put_latest(self, key, value):
+        """Return the unsent value displaced by this update, if any."""
         if self.closed:
             return
+        previous = None
         if key in self.commands:
             self.replaced += 1
+            previous = self.commands[key]
             self.commands[key] = value
             self.commands.move_to_end(key)
         else:
@@ -36,6 +39,7 @@ class OutboundMailbox:
                 raise ActorError("BackpressureLimit", "Command target buffer is full")
             self.commands[key] = value
         self.ready.set()
+        return previous
 
     async def get(self, *, order_key=None):
         """Merge surviving command streams by issue order, keeping controls first.

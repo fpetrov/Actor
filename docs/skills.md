@@ -62,7 +62,17 @@ await context.wait_until(predicate, timeout_seconds=2)
 await context.sleep(0.05)
 ```
 
-The receipt confirms transport dispatch. Check the resulting game state or a correlated authority event before crediting success. A newer observation may already be cached and may show no progress. Use an absolute deadline around repeated checks. Both waits end on cancellation or disconnect. Command access is scoped to the most recent 64 commands of the active Skill. A late reply cannot reverse an expired dispatch. A superseded latest-value command can time out without a reply.
+An accepted receipt confirms transport dispatch. Check the resulting game state or a correlated authority event before crediting success. A newer observation may already be cached and may show no progress. Use an absolute deadline around repeated checks. Both waits end on cancellation or disconnect. Command access is scoped to the most recent 64 commands of the active Skill. A late reply cannot reverse an expired dispatch.
+
+| Outcome | Meaning |
+| --- | --- |
+| `CommandSupersededBeforeSend` (rejected) | The Runtime replaced this queued value with a newer one. |
+| `CommandExpiredBeforeSend` (timed out) | The writer discarded a stale command before dispatch. |
+| `CommandSuperseded` (rejected) | The bridge received a newer value before game-thread dispatch. |
+| `CommandResultTimeout` or `CommandResultEvicted` (timed out) | The reply deadline or tracking capacity was exceeded. The gameplay effect is unknown. |
+| `SkillTimeout("command_timeout", ...)` | The caller's own wait ended. The command can still take effect. |
+
+Never replay a non-idempotent action just because confirmation is missing. Reconcile against an authoritative observation before deciding what to do next.
 
 Context has a monotonic `now()` and controlled `actor_id`. Installed Python Skills are trusted local code; the public context API is a capability/lifecycle boundary, rather than a Python sandbox.
 

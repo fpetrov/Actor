@@ -192,3 +192,86 @@ async def test_ordered_and_latest_share_the_bridge_sequence(session, issue, expe
     assert actual == expected
     assert not session.mailbox.commands and not session.mailbox.controls
     await outgoing.aclose()
+
+
+async def test_replaced_unsent_is_final_bounded_and_separate_from_game_replies(session):
+    log = []
+    session.trace_sink = lambda phase, fields: log.append((phase, fields))
+    first = session.command(LOCOMOTION, Locomotion2DCommand())
+    waiting = asyncio.create_task(session._wait_receipt(first))
+    for _ in range(512):
+        last = session.command(LOCOMOTION, Locomotion2DCommand())
+    local = await asyncio.wait_for(waiting, .25)
+    assert (local.command_id, local.status, local.error.code) == (
+        first, core.COMMAND_STATUS_REJECTED, "CommandSupersededBeforeSend")
+    assert not session.commands_sent and not session.command_results and not session.command_result_rtt_ms
+    assert len(session._discarded) == 64
+    assert len(session.mailbox.commands) == 1 and not session.pending_commands
+    assert ("command_discarded", {"command_id": first, "error_code": local.error.code}) in log
+
+    await session.accept(message(3, command_result=core.CommandResult(
+        command_id=last - 1, status=core.COMMAND_STATUS_ACCEPTED)))
+    assert session.command_results[-1].status == core.COMMAND_STATUS_ACCEPTED
+    assert not session.command_result_rtt_ms
+    cached = await asyncio.wait_for(session._wait_receipt(last - 1), .25)
+    cached.error.Clear()
+    assert (await session._wait_receipt(last - 1)).error.code == "CommandSupersededBeforeSend"
+
+
+async def test_expired_before_send_covers_both_delivery_modes(session):
+    from actor_standard_communication import SEND_MESSAGE, SendMessageCommand
+
+    ids = [session.command(LOCOMOTION, Locomotion2DCommand()),
+           session.command(SEND_MESSAGE, SendMessageCommand())]
+    next(iter(session.mailbox.commands.values())).command.issued_at_unix_ms = 1
+    session.mailbox.controls[-1].command.issued_at_unix_ms = 1
+    live = session.command(SEND_MESSAGE, SendMessageCommand())
+    outgoing = session.outgoing()
+    assert (await anext(outgoing)).HasField("hello")
+    assert (await anext(outgoing)).command.command_id == live
+    for key in ids:
+        answer = await asyncio.wait_for(session._wait_receipt(key), .25)
+        assert answer.command_id == key and answer.status == core.COMMAND_STATUS_TIMED_OUT
+        assert answer.error.code == "CommandExpiredBeforeSend"
+    assert list(session.pending_commands) == [live]
+    assert session.summary()["commands_expired_before_send"] == 2
+    assert not session.command_results and not session.command_result_rtt_ms
+    await outgoing.aclose()
+
+
+async def test_ack_survives_local_pressure_and_cancelled_sibling_wait(session):
+    key = session.command(LOCOMOTION, Locomotion2DCommand())
+    first = asyncio.create_task(session._wait_receipt(key))
+    other = asyncio.create_task(session._wait_receipt(key))
+    await asyncio.sleep(0)
+    first.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    outgoing = session.outgoing()
+    assert (await anext(outgoing)).HasField("hello")
+    assert (await anext(outgoing)).command.command_id == key
+    await session.accept(message(3, command_result=core.CommandResult(
+        command_id=key, status=core.COMMAND_STATUS_ACCEPTED)))
+    for _ in range(256):
+        session.command(LOCOMOTION, Locomotion2DCommand())
+    assert (await asyncio.wait_for(other, .25)).status == core.COMMAND_STATUS_ACCEPTED
+    assert (await asyncio.wait_for(session._wait_receipt(key), .25)).status == core.COMMAND_STATUS_ACCEPTED
+    assert len(session.command_result_rtt_ms) == 1 and not session.pending_commands
+    await outgoing.aclose()
+
+
+async def test_lost_reply_slot_is_unknown_and_not_an_unsent_command(session):
+    outgoing = session.outgoing()
+    assert (await anext(outgoing)).HasField("hello")
+    for i in range(65):
+        key = session.command(LOCOMOTION, Locomotion2DCommand(), ttl_ms=5000)
+        assert (await anext(outgoing)).command.command_id == key
+    assert len(session.pending_commands) == 64
+    lost = await asyncio.wait_for(session._wait_receipt(1), .25)
+    assert (lost.status, lost.error.code) == (core.COMMAND_STATUS_TIMED_OUT, "CommandResultEvicted")
+    assert session.summary()["command_result_evictions"] == 1
+    await session.accept(message(3, command_result=core.CommandResult(
+        command_id=1, status=core.COMMAND_STATUS_ACCEPTED)))
+    assert (await session._wait_receipt(1)).error.code == "CommandResultEvicted"
+    assert not session.command_result_rtt_ms and session.commands_sent == 65
+    await outgoing.aclose()

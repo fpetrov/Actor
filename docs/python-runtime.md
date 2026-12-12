@@ -135,9 +135,13 @@ messages and duplicate/old messages. Older observation revisions are ignored.
 Latest-delivery commands replace previous values for the same capability/actor;
 there is no reliable locomotion backlog. Buffers hold at most 32 distinct latest
 targets and 32 reliable controls. Pending results and result history are each
-bounded at 64. Wire sequence numbers are assigned by the actual writer, so
-coalescing does not create out-of-order output. Command results mean adapter
-acceptance, not proof of server physics execution.
+bounded at 64. The writer assigns wire sequence numbers in dispatch order.
+The Runtime retains up to 64 local discard reasons separately. A burst of
+replacements cannot evict an accepted command from the receipt cache. Only
+actual transmissions count toward `commands_sent` and only matching replies
+contribute to RTT. A [Skill waiting on a command](skills.md#capability-boundary-and-ownership)
+receives a detached result even when the writer drops the command. Check the
+game state for any resulting effect.
 
 ## Scripted reference example
 
