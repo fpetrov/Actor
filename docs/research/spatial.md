@@ -37,3 +37,18 @@ Run `python3 scripts/verify-vigil.py --suites online` with a fresh output path. 
 No sampled pair was asymmetric or audible beyond its radius. The measured model can both lose LOS pairs to attenuation and recover others around a corner. A .03 px partition, a sealed courtyard, a single fence, one and two bends, an invalid coordinate and the inclusive distance threshold have separate assertions. These are comparisons of rules, without ground truth from player judgments. In particular the movement test rejects many crossings of water.
 
 Unity 6000.6.4f1 Play Mode, M3 Pro, two other local room studies running. First graph construction took 3.879 ms. In 512 bursts eight speakers called across two clusters on opposite sides of a real obstruction. Of 28,672 directed queries, 23,248 passed. The entire 56-query burst took 345 / 473 / 524 µs at p50 / p95 / p99. The warmed acoustic loops allocated zero managed bytes on the calling thread. These stopwatch samples exclude message encoding, transport, bots and drawing. Many quick range misses fall below clock resolution. Do not treat timings as a CI limit.
+
+## Editable art
+
+[Voices.aseprite](../../art/ford-flat/hearth/Voices.aseprite) is a new 48 × 80 master designed at the existing Galmuri bitmap grid. The page uses walnut ink, a leather lining, a stitched rim, two pointing folds, seals and an empty retouch layer. Each 20 px row contains a 20 px frame with 6 px protected corners, two 11 × 8 pointers and a 16 px emblem. Read rows top down as a gold speech scrap, sage leaf, ember horn and mauve clasp. The bell's own birch paper and portrait art remain in use.
+
+The [script](../../art/ford-flat/hearth/voices.lua) uses [Aseprite batch parameters](https://aseprite.org/docs/cli/#script-param), [Sprite](https://aseprite.org/api/sprite) and [Image](https://aseprite.org/api/image). The first draw was scripted in Aseprite. `draw` only creates a new file at an unused path. Use `export` after hand edits. It reopens the layered source and writes both the regular and the linear Hearth texture, preserving alpha. Keep the Unity .meta files. With Aseprite on PATH, from the root run
+
+```sh
+aseprite -b --script-param mode=export \
+  --script-param src="$PWD/art/ford-flat/hearth/Voices.aseprite" \
+  --script-param out="$PWD/Agents Arena/Assets/FordFlat/Resources/FordFlat/Hearth" \
+  --script art/ford-flat/hearth/voices.lua
+```
+
+Reopening the master reported six layers and eight slices. A second export into an empty directory reproduced both PNGs byte for byte.
