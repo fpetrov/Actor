@@ -110,3 +110,65 @@ async def test_critical_care_precedes_conversation_and_safe_plan_is_bounded(gues
     brain, ctx = await start(guest)
     call = await brain.decide(ctx)
     assert call.arguments == {"operation": "rescue"}
+
+
+async def test_company_keeps_moving_while_a_new_listener_arrives(guest):
+    import asyncio
+    from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController
+    from vigil_cases import acknowledge
+
+    registry = BrainRegistry.discover()
+    policy = VigilMatchPolicy()
+    controller = MatchEpisodeController(guest, SkillRegistry.discover(),
+        lambda: registry.create("vigil-company"), policy, limits=EpisodeLimits(duration_seconds=6))
+    public = dict(clock=.57, works=2, coins=0, work={"belfry": {"x": 400, "y": 100}},
+                  available=[pb.ACTION_KIND_SAY], earshot=book(available=("talk",)))
+    await observe(guest, **public)
+    pending = asyncio.create_task(controller.run())
+    try:
+        async with asyncio.timeout(4):
+            step = await acknowledge(guest)
+            assert isinstance(step, pb.NavigateCommand) and not step.stop
+            public["nearby"] = {"people": [dict(ref=2, addressable=["talk"], at=dict(x=105, y=100))]}
+            await observe(guest, **public)
+            voice = await acknowledge(guest)
+            assert isinstance(voice, pb.VoiceCommand) and voice.target == 2
+            assert controller.scheduler.working_skill_metadata()["skill_id"] == "vigil.navigate"
+            echo = dict(kind=voice.voice, person=1, target=voice.target, number=1, day=1, words=voice.text)
+            await observe(guest, **{**public, "earshot": book(echo, cooldown=2.3), "available": []})
+            while not controller._reactions.completed:
+                assert not pending.done()
+                await asyncio.sleep(.01)
+            assert "reactions" not in controller.report()
+            assert controller.scheduler.working_skill_metadata()["skill_id"] == "vigil.navigate"
+            await observe(guest, "ended", result="village", works=2)
+            result = await pending
+            assert result.status == "completed" and result.decisions == 2
+            assert controller.report()["reactions"] == {
+                "skill_id": "vigil.say", "attempts": 1, "commands": 1, "completed": 1, "during_work": 1}
+            assert voice.text not in str(controller.report())
+    finally:
+        await controller.cancel()
+        await pending
+
+
+async def test_company_does_not_restart_a_conversation_or_bind_an_unrelated_brain(guest):
+    registry = BrainRegistry.discover()
+    policy = VigilMatchPolicy()
+    assert policy.reaction(registry.create("vigil-social")) is None
+    await observe(guest, clock=.30, earshot=book(available=("talk",)), available=[pb.ACTION_KIND_SAY],
+                  nearby={"people": [dict(ref=2, addressable=["talk"], at=dict(x=105, y=100))]})
+    store = WorkingKnowledge(policy.evaluate(guest).scope_id)
+    policy.observe(guest, store)
+    first = registry.create("vigil-company")
+    lane = policy.reaction(first)
+    assert lane.decide(guest)["target"] == 2
+    assert first.seat.initiative.log[-1]["topic"] == "introduction"
+    await first.close()
+    assert first.seat is None
+    second = registry.create("vigil-company")
+    assert policy.reaction(second) is lane
+    second.seat.initiative.last_try = -5.
+    assert lane.decide(guest) is None
+    assert len(second.seat.initiative.log) == 1
+    await second.close()

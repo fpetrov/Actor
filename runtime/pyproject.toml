@@ -50,6 +50,7 @@ social-navigation = "actor_agents_arena.social_navigation:skill_package"
 [project.entry-points."actor.brains"]
 vigil-pilot = "actor_vigil.pilot:pilot"
 vigil-social = "actor_vigil.social_brain:provider"
+vigil-company = "actor_vigil.social_brain:company"
 scripted = "actor_agents_arena.demo_brain:scripted_brain"
 codex = "actor_codex:brain_factory"
 calibration-coordinator = "actor_agents_arena.cooperative_brain:coordinator_brain"

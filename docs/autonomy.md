@@ -30,6 +30,32 @@ async with skill_lanes(session, registry, guard=still_playing,
 
 Use the game's own IDs and arguments. The partition is reserved until the group exits and active calls drain. A cancelled lane leaves the other lane running. Exiting the context cancels both, waits for cleanup and permanently closes their handles. An untrusted model cannot create lanes. Disjoint wire commands can still affect the same world object. The game must independently check both and expose observable effects.
 
+### Reactions during an ordinary match
+
+An installed match policy can opt a particular local Brain into a single
+[reaction](../runtime/actor_runtime/reactions.py). Implement a synchronous
+`reaction(brain)` hook. Return `None` for ordinary providers. For an opted-in
+provider return the **same** `Reaction("game.signal", decide, limit=12)`
+instance for every episode of this participation. The controller reserves that
+Skill outside the Brain's foreground catalogue. Any other Skill claiming the same
+command capability prevents admission.
+
+`decide(session)` runs as trusted adapter code at most once per new world
+sequence, during an active episode with budget to spare. Read the same
+authorized observations as the foreground controller and return either an
+argument dictionary or `None`. The callback must be cheap and synchronous.
+Do no network or model work inside it. Never pass the session to a model.
+The main queue reserves its full remaining episode allowance first. One
+submitted reaction consumes one additional match decision even on rejection.
+The next observation can supersede a pending cue while the previous Skill is
+busy. There is no backlog of reactions to replay.
+
+Suspension and phase changes revoke the extra lease. The final report exposes
+only counts and an installed identifier after an authoritative outcome.
+`during_work` counts submissions while a command-owning Skill was active.
+That counter alone cannot prove delivery. See the [Vigil example](vigil-agents.md)
+and [cancellation tests](../runtime/tests/test_match_reactions.py).
+
 ## Run and inspect a macro
 
 ```python

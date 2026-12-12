@@ -50,6 +50,40 @@ class VigilMatchPolicy:
         self.last_wounds = set()
         self.hearing_scope = None
         self.receipt = 0
+        self._scope = ""
+        self._voice = self._perspective = None
+
+    def reaction(self, brain):
+        # Only the local opt-in provider shares this seat's view. No other
+        # provider receives a session, journal or callback into the transport.
+        from actor_runtime.reactions import Reaction
+        from .social import Perspective
+        from .social_brain import CompanyBrain
+
+        if not isinstance(brain, CompanyBrain):
+            return None
+        if not self._scope:
+            raise ActorError("match_identity_missing", "Wait for a private participation scope")
+        if self._voice is None:
+            self._perspective = Perspective()
+            self._voice = Reaction("vigil.say", self._speak, limit=26)
+        brain.bind(self._perspective, self._scope)
+        return self._voice
+
+    def _speak(self, session):
+        from actor_runtime.skills import SkillError
+
+        try:
+            frame = self._perspective(session)
+        except SkillError as error:
+            if error.code in ("missing_view", "incoherent_view"):
+                return None
+            raise
+        if frame.episode != self._scope or frame.status != "playing":
+            return None
+        voice = self._perspective.initiative
+        if voice is not None:
+            return voice.voice(frame, self._perspective.view, time.monotonic())
 
     def evaluate(self, session):
         if session.manifest.game_id != "vigil":
@@ -89,12 +123,16 @@ class VigilMatchPolicy:
 
     def observe(self, session, knowledge):
         frame = session.world.latest_entry(pb.WatchObservation, capability_id=WATCH)
-        if frame is None or frame.sequence <= self.last_sequence:
+        if frame is None or self._scope == knowledge.scope_id and frame.sequence <= self.last_sequence:
             return
-        self.last_sequence = frame.sequence
         watch, stamp = frame.payload, frame.payload.stamp
         if scope(session, stamp) != knowledge.scope_id:
             return
+        self.last_sequence = frame.sequence
+        if self._scope and self._scope != knowledge.scope_id:
+            self._voice = self._perspective = None
+            self.last_card, self.last_wounds = None, set()
+        self._scope = knowledge.scope_id
         now = int(time.time() * 1000)
 
         def remember(cap, key, content, importance, *, speaker=None, ttl=180):

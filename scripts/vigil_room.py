@@ -357,6 +357,9 @@ def include_participant(report, participant):
     report["terminal"] += int(result["authoritative_terminal"])
     report["decisions"] += result["decisions"]
     report["reasons"][result["reason"]] += 1
+    if side := participant.get("reactions"):
+        report.setdefault("reactions", Counter()).update({k: side[k] for k in (
+            "attempts", "completed", "commands", "during_work")})
     for episode in participant.get("episodes", []):
         for row in episode.get("skills", []):
             report["skills"][row["skill_id"]] += 1
@@ -536,7 +539,7 @@ async def main():
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
                                                 "economy", "council", "macro", "speech", "crossing"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
-    parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social"], default="vigil-pilot")
+    parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company"], default="vigil-pilot")
     parser.add_argument("--seconds", type=int, default=265)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args()

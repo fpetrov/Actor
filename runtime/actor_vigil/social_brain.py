@@ -93,9 +93,13 @@ def idle(skills, reason, seconds):
 class SocialBrain:
     """Priority actions, dialogue and bounded plans on the standard ObjectiveRunner."""
 
+    name = "vigil-social"
+    seat = None
+    scope = ""
+
     async def start(self, objective, catalog):
         self.agenda = Company(convene=True)
-        self.perspective = self.pending = None
+        self.perspective, self.pending = self.seat, None
         self.closed = False
         self.counts = Counter()
         self.cooldown = {}
@@ -129,9 +133,10 @@ class SocialBrain:
         if self.perspective is None:
             self.perspective = Perspective(sightings=observations(context, v))
         perspective = self.perspective
-        sequence = jobs.from_view(v, context.actor_id, f"round-{v.watch.stamp.round}")
+        sequence = jobs.from_view(v, context.actor_id, self.scope or f"round-{v.watch.stamp.round}")
         if (perspective.origin is not None and (sequence.boundary[:2] != perspective.origin
-                or sequence.sequence < perspective.last)):
+                or sequence.sequence < perspective.last
+                or perspective.view.watch.stamp.round != v.watch.stamp.round)):
             self.counts["rejected"] += 1
             return idle(skills, "recovery", 1.)
         self.feedback(context, now)
@@ -144,7 +149,8 @@ class SocialBrain:
                       and len(g.recipe.steps) <= 4 and all(hasattr(step, "action") and not step.when
                           and not step.fallback and step.action.name in skills for step in g.recipe.steps)]
         goal = max(candidates, key=lambda g: (g.priority, g.utility), default=None)
-        if (perspective.initiative and "vigil.say" in skills and (not goal or goal.priority < 70)):
+        if (self.seat is None and perspective.initiative and "vigil.say" in skills
+                and (not goal or goal.priority < 70)):
             args = perspective.initiative.voice(frame, v, now)
             if args:
                 self.counts["speech"] += 1
@@ -165,11 +171,25 @@ class SocialBrain:
 
     async def close(self):
         self.closed = True
-        self.perspective = self.pending = None
+        self.seat = self.perspective = self.pending = None
+        self.scope = ""
 
     def report(self):
-        return {"provider": "vigil-social", "closed": self.closed, **self.counts}
+        return {"provider": self.name, "closed": self.closed, **self.counts}
+
+
+class CompanyBrain(SocialBrain):
+    """Opt into a concurrent voice in a match. Standalone objectives stay serial."""
+
+    name = "vigil-company"
+
+    def bind(self, seat, scope):
+        self.seat, self.scope = seat, scope
 
 
 def provider(**_):
     return SocialBrain()
+
+
+def company(**_):
+    return CompanyBrain()
