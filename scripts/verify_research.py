@@ -141,6 +141,25 @@ def check_derived(root, registry, manifests, configs):
         return manifests[label].get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
     if vigil_retrain.reference(root / "vigil-social-fit")[0] != configs["vigil-transitions"]:
         raise ValueError("Transition records for a different training set")
+    if "vigil-choices" in configs:
+        from vigil_choices import report as attribute
+        cfg = configs["vigil-choices"]
+        key = "vigil-agents"
+        expected = dict(study="vigil.choices.v1", scores=origin(key),
+                        logs=origin(registry["panels"]["agents"]["logs"]),
+                        transitions=manifests["vigil-transitions"]["files_sha256"]["report.json"])
+        if cfg != expected:
+            raise ValueError("Mismatched policy attribution inputs")
+        plan = vigil_results.Panel.model_validate(configs[key]["panel"])
+        blocks = artifacts.read_json(root / "vigil-choices/blocks.json")
+        for group in blocks.values():
+            if group.keys() != {str(s) for s in plan.seeds}:
+                raise ValueError("Unexpected policy attribution samples")
+        records = {a: {int(s): d for s, d in v.items()} for a, v in blocks.items()}
+        scores = artifacts.read_json(root / key / "report.json", 8_000_000)
+        result = attribute(plan, records, scores["totals"])
+        if dict(config_sha256=artifacts.digest(cfg), **result) != artifacts.read_json(root / "vigil-choices/report.json"):
+            raise ValueError("Policy attribution did not reproduce")
     design = artifacts.read_json(BASE / "experiments/vigil-social/claims.json")
     for label, config in configs.items():
         if label.startswith("vigil-expression-"):

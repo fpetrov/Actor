@@ -14,6 +14,11 @@ import vigil_matrix
 
 
 def samples(root, scores, evaluate=perspectives.evaluate):
+    return blocks(root, scores, lambda _seed, _arm, players, cfg: evaluate(players, cfg["memory"]))
+
+
+def blocks(root, scores, evaluate):
+    """Bind every offline calculation to the exact graded set of owner trajectories."""
     meta = files.verify(scores)
     if "cells.json" not in meta["files_sha256"]:
         raise ValueError("Only regrade a complete social panel")
@@ -36,7 +41,7 @@ def samples(root, scores, evaluate=perspectives.evaluate):
         sha = files.checksum(trial / "manifest.json")
         if (checksums[trial.name] != sha or table["starts"][str(seed)] != record["fingerprint"]):
             raise ValueError("The scored trajectory has changed")
-        data[name][seed] = evaluate(players, cfg["memory"])
+        data[name][seed] = evaluate(seed, name, players, cfg)
     return panel, data
 
 
