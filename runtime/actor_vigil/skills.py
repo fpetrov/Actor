@@ -12,7 +12,7 @@ from .craft import Craft, craft
 from .events import FIELD
 from .guidance import guidance_skills
 from .handbook import handbook
-from .play import ACTION, MOVE, READ, Destination, Player, View
+from .play import ACTION, MOVE, READ, Destination, Player, View, distance
 
 
 class Outcome(SkillModel):
@@ -130,8 +130,13 @@ async def runes(player: Player, args: Runes) -> View:
     for _ in range(3):
         if current.watch.runes >= args.count:
             return current
-        await player.walk(Destination(place="rune", within=21), early=lambda v: v.available(pb.ACTION_KIND_INTERACT))
-        await player.until(lambda v: v.available(pb.ACTION_KIND_INTERACT), 1)
+        # The local affordance can appear before the authority reaches the
+        # 30-unit circle. Finish steering and observe another snapshot
+        # inside the circle before issuing a single, irreversible interaction.
+        goal = Destination(place="rune", within=21)
+        stopped = await player.walk(goal)
+        await player.until(lambda v: v.sequence > stopped.sequence and v.available(pb.ACTION_KIND_INTERACT)
+                           and distance(v.watch.position, goal.resolve(v)) <= 24, 1.2)
         current = await perform(player, Action(operation="interact"))
     return current
 

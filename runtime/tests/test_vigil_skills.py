@@ -202,3 +202,27 @@ async def test_mill_finishes_during_last_key_change(guest, code, coins, closed, 
         if not reason:
             assert result.status == "succeeded" and result.output["coins_delta"] == 2
             assert result.commands_sent == 1
+
+
+async def test_rune_interaction_waits_for_stable_arrival_and_server_increment(guest):
+    async def altar(distance, collected=0):
+        await observe(guest, role="werewolf", runes=collected, available=[pb.ACTION_KIND_INTERACT],
+                      nearby={"sites": [{"kind": "rune", "at": {"x": 100 + distance, "y": 100}}]})
+
+    await altar(29)
+    async with asyncio.timeout(2):
+        task = asyncio.create_task(controller(guest).run("vigil.runes", {"count": 1}))
+        assert (await acknowledge(guest)).within == 21
+        await altar(20)
+        assert (await acknowledge(guest)).stop
+        await altar(28)
+        await asyncio.sleep(.01)
+        assert guest.next_command_id == 2
+        await altar(21)
+        assert (await acknowledge(guest)).kind == pb.ACTION_KIND_INTERACT
+        await altar(21)
+        await asyncio.sleep(.01)
+        assert not task.done()
+        await altar(300, 1)
+        result = await task
+        assert result.status == "succeeded" and result.commands_sent == 3
