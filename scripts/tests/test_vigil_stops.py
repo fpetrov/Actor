@@ -38,3 +38,22 @@ def test_outcome_accounting_separates_stop_steering_and_layers():
         trace.counts()
     with pytest.raises(ValueError):
         trace.issue(2, False)
+
+
+@pytest.mark.parametrize("change", [
+    lambda r: r["blocks"].pop(),
+    lambda r: r["blocks"].append(r["blocks"][0]),
+    lambda r: r["blocks"][0].update(mode="confirm"),
+    lambda r: r["blocks"][0]["counts"].update(steer_accepted=0),
+    lambda r: r["blocks"][0]["counts"].update(stop_local=1),
+    lambda r: r["blocks"][0]["counts"].update(stop_accepted=True),
+    lambda r: r["results"]["confirm"].update(median_ms=0),
+])
+def test_replay_requires_all_blocks_and_consistent_summaries(change):
+    path = Path(__file__).parents[2] / "docs/research/results/vigil-stops"
+    config = stops.artifacts.read_json(path / "config.json")
+    report = stops.artifacts.read_json(path / "report.json")
+    stops.verify_blocks(config, report)
+    change(report)
+    with pytest.raises(ValueError):
+        stops.verify_blocks(config, report)

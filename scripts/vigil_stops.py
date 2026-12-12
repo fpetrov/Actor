@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from collections import Counter
+import math
 from pathlib import Path
 import statistics
 import sys
@@ -154,6 +155,32 @@ def summary(rows):
         result[mode] = dict(blocks=len(subset), legs=sum(r["legs"] for r in subset), counts=counts,
                             median_ms=round(statistics.median(r["ms"] for r in subset), 2))
     return result
+
+
+def verify_blocks(config, report):
+    """Require every counterbalanced condition before comparing the two time distributions."""
+    seeds = config["seeds"]
+    expected = {(seed, seat, block) for seed in seeds for seat in range(4) for block in range(4)}
+    if (config["study"] != "vigil.stops.v1" or config["seats"] != 4 or config["legs"] != LEGS
+            or config["offset"] != OFFSET or config["radius"] != RADIUS
+            or not 1 <= len(seeds) <= 8 or len(set(seeds)) != len(seeds)
+            or config["order"] != [list(order(i)) for i in range(4)]):
+        raise ValueError("Unexpected steering schedule")
+    keys = {kind + "_" + status for kind in ("steer", "stop")
+            for status in ("local", "bridge", "other", "accepted")}
+    for row in report["blocks"]:
+        slot = row["seed"], row["seat"], row["block"]
+        counts = row["counts"]
+        if (slot not in expected or row["legs"] != LEGS or row["mode"] != order(slot[1])[slot[2]]
+                or type(row["ms"]) not in (int, float) or not math.isfinite(row["ms"]) or row["ms"] <= 0
+                or set(counts) - keys or any(type(v) is not int or v < 0 for v in counts.values())
+                or counts.get("steer_accepted", 0) < LEGS
+                or sum(n for k, n in counts.items() if k.startswith("stop_")) != LEGS
+                or row["mode"] == "confirm" and counts.get("stop_accepted") != LEGS):
+            raise ValueError("Incomplete or inconsistent route block")
+        expected.remove(slot)
+    if expected or summary(report["blocks"]) != report["results"]:
+        raise ValueError("Failed to reproduce stop comparison")
 
 
 async def run(player, output, seeds):

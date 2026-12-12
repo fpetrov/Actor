@@ -158,6 +158,16 @@ def check_derived(root, registry, manifests, configs):
     if "vigil-frames" in configs:
         from vigil_readability import combine, verified
         combine(verified(root / "vigil-frames-before"), verified(root / "vigil-frames"))
+    if "vigil-stops" in configs:
+        from vigil_stops import verify_blocks
+        verify_blocks(configs["vigil-stops"], artifacts.read_json(root / "vigil-stops/report.json"))
+    for label, split in (("vigil-morning-pilot", "pilot"), ("vigil-morning-fit", "train")):
+        if label in configs:
+            import vigil_morning
+            design = artifacts.read_json(BASE / "experiments/vigil-morning/plan.json")
+            if configs[label]["plan"] != design or configs[label]["split"] != split:
+                raise ValueError("Incorrect reserved starts for first-job evaluation")
+            vigil_morning.verify(root / label)
     for label, panel in (("vigil-choices", "agents"), ("vigil-transfer-choices", "transfer")):
         if label not in configs:
             continue
