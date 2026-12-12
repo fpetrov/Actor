@@ -42,7 +42,8 @@ async def test_written_policy_replays_with_no_provider_and_fails_on_tamper(tmp_p
     cfg["probes"] = [cfg["probes"][-1]]
     folder = tmp_path / "record"
     class Fake:
-        def __init__(self, local):
+        def __init__(self, local, *, device, repository):
+            assert device == "cpu"
             pass
         def answer(self, cases, style, *, cycle=False):
             return providers.Reply("completed", .25, answers(cases), tools=0)

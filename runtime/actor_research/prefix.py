@@ -1,4 +1,4 @@
-"""Reuse only a fixed public instruction in the optional local Qwen scorer."""
+"""Reuse only a fixed public instruction in the optional local choice scorer."""
 from __future__ import annotations
 
 from dataclasses import replace

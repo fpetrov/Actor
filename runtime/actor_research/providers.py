@@ -11,10 +11,11 @@ import time
 
 from actor_codex.adapter import OfficialCodexAdapter, configuration, sdk_module
 from actor_runtime.errors import ActorError
-from . import artifacts, qwen
+from . import artifacts, qwen, smol
 from .cognition import LETTERS, grade, public_batch, schema
 from .guidance import rotated
 
+SNAPSHOTS = {snapshot.REPO: snapshot for snapshot in (qwen, smol)}
 SYSTEM = {
     "brief": "Choose the best answer for each independent game question.",
     "evidence": ("Solve each game question independently. Distinguish verified facts from claims and track "
@@ -130,16 +131,19 @@ class Letters:
 
 
 class LocalChoice(Letters):
-    """Local Qwen3, no generated text. Compare next-token logits over valid letters only."""
-    def __init__(self, path, *, threads=2, device="cpu"):
-        import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+    """Compare next-token logits over valid letters only. No generated text."""
+    def __init__(self, path, *, threads=2, device="cpu", repository=qwen.REPO):
+        if repository not in SNAPSHOTS:
+            raise ValueError("Unknown local model")
+        self.repository = repository
         if type(threads) is not int or not 1 <= threads <= 4:
             raise ValueError("Use 1 to 4 local CPU threads")
+        folder = Path(path)
+        SNAPSHOTS[repository].verify(folder)
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
         if device not in ("cpu", "mps") or device == "mps" and not torch.backends.mps.is_available():
             raise ValueError("Choose CPU or an available Metal device")
-        folder = Path(path)
-        qwen.verify(folder)
         torch.set_num_threads(threads)
         self.torch = torch
         self.device = device
@@ -153,6 +157,8 @@ class LocalChoice(Letters):
             if len(tokens) != 1:
                 raise ValueError("Expected a one-token letter")
             self.ids.append(tokens[0])
+        if len(set(self.ids)) != len(self.ids):
+            raise ValueError("Expected a distinct token for each action letter")
 
     def encode(self, style, case=None):
         prompt = [{"role": "system", "content": instruction(style)}]
@@ -177,6 +183,36 @@ class LocalChoice(Letters):
     def logits(self, case, style):
         tokens = self.encode(style, case)
         return self.scores(tokens, len(case.options)), int(tokens.shape[1])
+
+
+class LocalModels:
+    """A sequential experiment can retain at most one set of model weights.
+
+    Single-family runs use the supplied directory directly. For comparisons,
+    the caller supplies the parent of two directories named after the pinned
+    snapshots. Always release per-room workers before changing families.
+    """
+    def __init__(self, path, repositories, *, device="cpu"):
+        names = set(repositories)
+        if not names or not names <= SNAPSHOTS.keys():
+            raise ValueError("Use known local models")
+        self.paths = {n: Path(path) / n.split("/")[1] if len(names) > 1 else Path(path) for n in names}
+        self.device, self.repository, self.current = device, None, None
+
+    def release(self):
+        if self.current is not None:
+            import gc
+            self.repository = self.current = None
+            gc.collect()
+
+    def select(self, name):
+        if name not in self.paths:
+            raise ValueError("Unplanned local model")
+        if self.repository != name:
+            self.release()
+            self.current = LocalChoice(self.paths[name], device=self.device, repository=name)
+            self.repository = name
+        return self.current
 
 
 @dataclass

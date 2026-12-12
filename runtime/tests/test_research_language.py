@@ -131,10 +131,10 @@ async def test_offline_replay_scored_without_remote_or_local_provider(tmp_path, 
     cfg["test"]["count"] = cfg["validation"]["count"] = 2
     cfg["probes"] = [cfg["probes"][2], cfg["probes"][-1]]
     class Fake:
-        def __init__(self, folder):
-            pass
+        def __init__(self, folder, *, device, repository):
+            assert device == "cpu" and repository == qwen.REPO
 
-        def answer(self, cases, style):
+        def answer(self, cases, style, *, cycle):
             return providers.Reply("completed", .01, keys(cases), {"total_tokens": 10}, 0)
 
     monkeypatch.setattr(providers, "LocalChoice", Fake)

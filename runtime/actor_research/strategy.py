@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from actor_vigil import counsel
-from . import artifacts, cognition, guidance, language, providers, qwen, stats
+from . import artifacts, cognition, guidance, language, providers, qwen, smol, stats
 
 
 class Config(BaseModel):
@@ -173,6 +173,6 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
                      or artifacts.read_json(replay / "policies.json") != policies):
         raise ValueError("Replayed decisions differ")
     artifacts.save(run.path / "policies.json", policies)
-    run.finish(report, [sys.modules[__name__], cognition, providers, language, qwen, stats, guidance,
+    run.finish(report, [sys.modules[__name__], cognition, providers, language, qwen, smol, stats, guidance,
                         counsel, artifacts])
     return report

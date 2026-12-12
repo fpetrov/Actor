@@ -1,6 +1,6 @@
 """Immutable public snapshot used by local choice experiments."""
 
-from .artifacts import checksum
+from .artifacts import verify_weights
 
 REVISION = "c1899de289a04d12100db370d81485cdf75e47ca"
 REPO = "Qwen/Qwen3-0.6B"
@@ -17,9 +17,4 @@ FILES = {
 
 
 def verify(folder):
-    if {p.name for p in folder.iterdir() if p.name != ".DS_Store"} != set(FILES):
-        raise ValueError("Use a dedicated, complete local model directory")
-    for name, (size, digest) in FILES.items():
-        p = folder / name
-        if p.is_symlink() or not p.is_file() or p.stat().st_size != size or checksum(p) != digest:
-            raise ValueError(f"Inconsistent local {name}")
+    verify_weights(folder, FILES)

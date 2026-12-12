@@ -1,0 +1,21 @@
+{
+  "study": "vigil.counsel.v1",
+  "seed": 3371,
+  "calls": 1,
+  "token_stop": 1,
+  "timeout": 1,
+  "probes": [
+    {"name": "qwen_evidence_direct", "model": "Qwen/Qwen3-0.6B", "style": "evidence"},
+    {"name": "qwen_evidence_rotate", "model": "Qwen/Qwen3-0.6B", "style": "evidence", "rotate": true},
+    {"name": "qwen_evidence_cycle", "model": "Qwen/Qwen3-0.6B", "style": "evidence", "cycle": true},
+    {"name": "qwen_brief_direct", "model": "Qwen/Qwen3-0.6B", "style": "brief"},
+    {"name": "qwen_brief_rotate", "model": "Qwen/Qwen3-0.6B", "style": "brief", "rotate": true},
+    {"name": "qwen_brief_cycle", "model": "Qwen/Qwen3-0.6B", "style": "brief", "cycle": true},
+    {"name": "smol_evidence_direct", "model": "HuggingFaceTB/SmolLM2-360M-Instruct", "style": "evidence"},
+    {"name": "smol_evidence_rotate", "model": "HuggingFaceTB/SmolLM2-360M-Instruct", "style": "evidence", "rotate": true},
+    {"name": "smol_evidence_cycle", "model": "HuggingFaceTB/SmolLM2-360M-Instruct", "style": "evidence", "cycle": true},
+    {"name": "smol_brief_direct", "model": "HuggingFaceTB/SmolLM2-360M-Instruct", "style": "brief"},
+    {"name": "smol_brief_rotate", "model": "HuggingFaceTB/SmolLM2-360M-Instruct", "style": "brief", "rotate": true},
+    {"name": "smol_brief_cycle", "model": "HuggingFaceTB/SmolLM2-360M-Instruct", "style": "brief", "cycle": true}
+  ]
+}

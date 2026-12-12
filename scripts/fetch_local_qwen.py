@@ -9,23 +9,32 @@ import urllib.request
 
 import certifi
 
-from actor_research.qwen import FILES, REPO, REVISION
+from actor_research import qwen, smol
+
+MODELS = {"qwen": qwen, "smol": smol}
 
 
-def fetch(folder: Path):
+def fetch(folder: Path, model="qwen"):
+    spec = MODELS[model]
     folder.mkdir(parents=True, exist_ok=True)
-    for name, (size, expected) in FILES.items():
+    if folder.is_symlink() or any(p.name not in spec.FILES and p.name != ".DS_Store" for p in folder.iterdir()):
+        raise ValueError("Use a dedicated local model directory")
+    for name, (size, expected) in spec.FILES.items():
         output = folder / name
         digest = sha256()
+        if output.is_symlink():
+            raise ValueError("Use regular model files")
         if output.exists():
+            if not output.is_file() or output.stat().st_size != size:
+                raise ValueError(f"Invalid existing {name}. Use a fresh directory.")
             with output.open("rb") as f:
                 for block in iter(lambda: f.read(1024**2), b""):
                     digest.update(block)
-            if output.is_symlink() or output.stat().st_size != size or digest.hexdigest() != expected:
+            if digest.hexdigest() != expected:
                 raise ValueError(f"Inconsistent existing {name}. Use a fresh directory.")
             print(f"Verified {name}", flush=True)
             continue
-        url = f"https://huggingface.co/{REPO}/resolve/{REVISION}/{name}"
+        url = f"https://huggingface.co/{spec.REPO}/resolve/{spec.REVISION}/{name}"
         temporary = folder / (name + ".part")
         count = 0
         tls = ssl.create_default_context(cafile=certifi.where())
@@ -45,4 +54,6 @@ def fetch(folder: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    fetch(parser.parse_args().output)
+    parser.add_argument("--model", choices=tuple(MODELS), default="qwen")
+    args = parser.parse_args()
+    fetch(args.output, args.model)

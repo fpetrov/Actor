@@ -11,13 +11,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from actor_autonomy import learning
 from actor_codex import adapter
-from . import artifacts, cognition, competition, guidance, providers, qwen, racing, relay, stats
+from . import artifacts, cognition, competition, guidance, providers, qwen, racing, relay, smol, stats
 
 
 class Probe(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
     name: str = Field(pattern="^[a-z][a-z_0-9]{0,36}$")
-    model: str = Field(pattern="^(gpt-[0-9][a-z0-9.-]{0,32}|Qwen/Qwen3-0\\.6B)$")
+    model: str = Field(pattern=r"^(gpt-[0-9][a-z0-9.-]{0,32}|Qwen/Qwen3-0\.6B|HuggingFaceTB/SmolLM2-360M-Instruct)$")
     effort: Literal["low", "medium", "high", "xhigh"] | None = None
     style: Literal["brief", "evidence"] = "evidence"
     memory: Literal["log", "ledger", "recent"] = "log"
@@ -26,7 +26,7 @@ class Probe(BaseModel):
 
     @property
     def local(self):
-        return self.model == qwen.REPO
+        return self.model in providers.SNAPSHOTS
 
     @model_validator(mode="after")
     def valid(self) -> Self:
@@ -136,17 +136,17 @@ async def collect(cfg, run, questions, *, allow_remote=False, local=None, replay
         environment = {"listed": {p.model: remote.get(p.model) for p in cfg.probes if active and not p.local}}
         if active:
             environment["codex_sdk"] = version("openai-codex")
-        engine = None
+        models = {p.model: providers.SNAPSHOTS[p.model].REVISION for p in cfg.probes if p.local}
+        pool = providers.LocalModels(local, models) if models and local is not None else None
+        if pool:
+            environment.update(local=next(iter(models.values())) if len(models) == 1 else models,
+                               torch=version("torch"), transformers=version("transformers"))
         replies = {}
         for p in cfg.probes:
             tasks = questions(p)
             reply = providers.Reply("disabled", 0.)
-            if p.local and local is not None:
-                if engine is None:
-                    engine = providers.LocalChoice(local)
-                    environment.update({"local": qwen.REVISION, "torch": version("torch"),
-                                        "transformers": version("transformers")})
-                reply = engine.answer(tasks, p.style, cycle=True) if p.cycle else engine.answer(tasks, p.style)
+            if p.local and pool:
+                reply = pool.select(p.model).answer(tasks, p.style, cycle=p.cycle)
             elif not p.local and active:
                 reply = await budget.ask(remote, p.model, p.effort, tasks, p.style)
             replies[p.name] = {"identity": identity(tasks, p), "reply": asdict(reply)}
@@ -176,6 +176,6 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
         if (artifacts.read_json(replay / "report.json") != report
                 or artifacts.checksum(run.path / "matches.jsonl") != expected["matches.jsonl"]):
             raise ValueError("Replayed scores or matches differ from the initial results")
-    run.finish(report, [sys.modules[__name__], guidance, providers, qwen, cognition, racing,
+    run.finish(report, [sys.modules[__name__], guidance, providers, qwen, smol, cognition, racing,
                         learning, relay, stats, artifacts, competition, adapter])
     return report

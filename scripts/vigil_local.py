@@ -20,8 +20,8 @@ def cue(key):
     return inference.Cue(key, counsel.SITUATIONS[key].actions, {k: k == "field" for k in FLAGS})
 
 
-async def group(engine, *, cycle, order=0):
-    worker = live.LocalWorker(engine, cycle=cycle, calls=4, capacity=4)
+async def group(engine, *, cycle, order=0, style="evidence"):
+    worker = live.LocalWorker(engine, cycle=cycle, calls=4, capacity=4, style=style)
     tasks = CASES[order:] + CASES[:order]
     before = time.perf_counter()
     try:

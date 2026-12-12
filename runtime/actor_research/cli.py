@@ -25,7 +25,7 @@ def main(argv=None):
         study.add_argument("--output", type=Path, required=True)
         if command in ("language", "counsel"):
             study.add_argument("--allow-remote", action="store_true", help="enable bounded Codex choices")
-            study.add_argument("--local", type=Path, help="use verified offline Qwen weights")
+            study.add_argument("--local", type=Path, help="verified model directory, or parent for multiple models")
             study.add_argument("--replay", type=Path, help="score a previous run without providers")
     intents = sub.add_parser("intents", help="compare or replay local bilingual speech classifiers")
     intents.add_argument("--data", type=Path, required=True)

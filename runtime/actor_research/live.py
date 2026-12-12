@@ -34,11 +34,13 @@ class LocalWorker:
     permits several owners to share one copy of read-only model weights.
     """
 
-    def __init__(self, engine, *, seed=3371, capacity=4, calls=24, cycle=False):
+    def __init__(self, engine, *, seed=3371, capacity=4, calls=24, cycle=False, style="evidence"):
         if (type(capacity) is not int or not 1 <= capacity <= 8 or type(calls) is not int
-                or not 1 <= calls <= 64 or type(seed) is not int or type(cycle) is not bool):
+                or not 1 <= calls <= 64 or type(seed) is not int or type(cycle) is not bool
+                or type(style) is not str or style not in providers.SYSTEM):
             raise ValueError("Invalid local worker bounds")
         self.seed, self.capacity, self.calls, self.cycle = seed, capacity, calls, cycle
+        self.style = style
         self._engine = engine
         self._thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="actor-local")
         self._pending = set()
@@ -71,7 +73,7 @@ class LocalWorker:
         prompt = question(cue, self.seed)
         start = time.perf_counter()
         self.profile["scheduled"] += 1
-        job = self._thread.submit(self._engine.answer, [prompt], "evidence", cycle=self.cycle)
+        job = self._thread.submit(self._engine.answer, [prompt], self.style, cycle=self.cycle)
         result = asyncio.wrap_future(job)
         self._pending.add(result)
         self.profile["peak"] = max(self.profile["peak"], len(self._pending))

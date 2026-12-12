@@ -26,6 +26,18 @@ def checksum(path):
     return h.hexdigest()
 
 
+def verify_weights(folder, expected):
+    """Check the complete local snapshot before importing any model or tokenizer."""
+    folder = Path(folder)
+    if (not folder.is_dir() or folder.is_symlink()
+            or {p.name for p in folder.iterdir() if p.name != ".DS_Store"} != set(expected)):
+        raise ValueError("Use a dedicated, complete local model directory")
+    for name, (size, digest) in expected.items():
+        p = folder / name
+        if p.is_symlink() or not p.is_file() or p.stat().st_size != size or checksum(p) != digest:
+            raise ValueError(f"Inconsistent local {name}")
+
+
 def read_json(path, limit=1_048_576):
     with Path(path).open("rb") as src:
         payload = src.read(limit + 1)

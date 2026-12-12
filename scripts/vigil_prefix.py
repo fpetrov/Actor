@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 from actor_autonomy import inference
-from actor_research import artifacts, cognition, live, prefix, providers, qwen, stats, strategy
+from actor_research import artifacts, cognition, live, prefix, providers, qwen, smol, stats, strategy
 from actor_vigil import counsel
 import vigil_local
 
@@ -33,11 +33,15 @@ def cases():
     return battery
 
 
-def config(device, torch, transformers):
+def config(device, torch, transformers, repository=qwen.REPO, style="evidence"):
+    if device not in ("cpu", "mps") or repository not in providers.SNAPSHOTS or style not in providers.SYSTEM:
+        raise ValueError("Unknown local comparison")
+    # Keep the original Qwen evidence protocol byte-for-byte replayable.
+    fields = {} if (repository, style) == (qwen.REPO, "evidence") else dict(repository=repository, style=style)
     return dict(study="vigil.local.prefix.v1", order=list(ORDER), device=device,
-                revision=qwen.REVISION, torch=torch, transformers=transformers,
+                revision=providers.SNAPSHOTS[repository].REVISION, torch=torch, transformers=transformers,
                 flags=list(FLAGS), seed=SEED, deadline=LIMIT, threads=2,
-                instruction=providers.instruction("evidence"),
+                instruction=providers.instruction(style), **fields,
                 prompts=artifacts.digest([c.present() for c in cases()]))
 
 
@@ -45,14 +49,14 @@ def label(scores):
     return cognition.LETTERS[max(range(len(scores)), key=scores.__getitem__)]
 
 
-def compare(engines):
+def compare(engines, style="evidence"):
     result = []
     questions = cases()
     # Alternate the order, then re-ask a subset after intervening turns.
     for i, case in enumerate(questions):
         scored = {}
         for name in METHODS[::1 if i % 2 == 0 else -1]:
-            scored[name] = engines[name].logits(case, "evidence")
+            scored[name] = engines[name].logits(case, style)
         a, n = scored["original"]
         b, other = scored["public"]
         if n != other:
@@ -62,7 +66,7 @@ def compare(engines):
                            max_delta=max(abs(x - y) for x, y in zip(a, b, strict=True)),
                            margin=best[0] - best[1]))
     for i in reversed(range(len(questions) - len(counsel.SITUATIONS), len(questions))):
-        repeated, n = engines["public"].logits(questions[i], "evidence")
+        repeated, n = engines["public"].logits(questions[i], style)
         result[i]["repeat"] = label(repeated)
     return result
 
@@ -74,19 +78,19 @@ def order():
                 yield METHODS[index], cycle, i % 4
 
 
-async def measure(path, device):
-    engine = providers.LocalChoice(path, device=device)
+async def measure(path, device, repository, style):
+    engine = providers.LocalChoice(path, device=device, repository=repository)
     engines = dict(original=engine, public=prefix.Reuse(engine))
     cold = {}
     for name in METHODS:
-        cold[name] = await vigil_local.group(engines[name], cycle=False)
+        cold[name] = await vigil_local.group(engines[name], cycle=False, style=style)
     rows = []
     for name, cycle, rotation in order():
-        burst = await vigil_local.group(engines[name], cycle=cycle, order=rotation)
+        burst = await vigil_local.group(engines[name], cycle=cycle, order=rotation, style=style)
         rows.append(dict(method=name, cycle=cycle, rotation=rotation, **burst))
         if len(rows) % 8 == 0:
             print("Timed", len(rows), "groups", flush=True)
-    return stats.rounded(dict(cold=cold, rows=rows, checks=compare(engines)))
+    return stats.rounded(dict(cold=cold, rows=rows, checks=compare(engines, style)))
 
 
 def timing(groups):
@@ -148,24 +152,26 @@ def summarize(data):
                               compatible=compatible, candidate=compatible and useful and no_losses))
 
 
-async def execute(output, *, local=None, device=None, replay=None):
+async def execute(output, *, local=None, device=None, replay=None, repository=None, style=None):
     if replay is not None:
         manifest = artifacts.verify(replay)
         plan = artifacts.read_json(replay / "config.json")
-        if (local or device or "rows.json" not in manifest["files_sha256"]
-                or plan != config(plan["device"], plan["torch"], plan["transformers"])):
+        if (local or device or repository or style or "rows.json" not in manifest["files_sha256"]
+                or plan != config(plan["device"], plan["torch"], plan["transformers"],
+                                  plan.get("repository", qwen.REPO), plan.get("style", "evidence"))):
             raise ValueError("Different prefix experiment")
     elif local and device in ("cpu", "mps"):
-        plan = config(device, version("torch"), version("transformers"))
+        repository, style = repository or qwen.REPO, style or "evidence"
+        plan = config(device, version("torch"), version("transformers"), repository, style)
     else:
         raise ValueError("Choose replay or a device and verified weights")
     run = artifacts.Run(output, plan)
-    samples = artifacts.read_json(replay / "rows.json") if replay else await measure(local, device)
+    samples = artifacts.read_json(replay / "rows.json") if replay else await measure(local, device, repository, style)
     report = dict(config_sha256=run.config, **summarize(samples))
     if replay and report != artifacts.read_json(replay / "report.json"):
         raise ValueError("Changed delivery or model equivalence")
     artifacts.save(output / "rows.json", samples)
-    run.finish(report, [sys.modules[__name__], vigil_local, prefix, providers, qwen, strategy,
+    run.finish(report, [sys.modules[__name__], vigil_local, prefix, providers, qwen, smol, strategy,
                         inference, live, counsel, artifacts, cognition, stats])
     artifacts.verify(output)
     print(report["compatible"], report["candidate"], len(report["changed"]))
@@ -178,4 +184,6 @@ if __name__ == "__main__":
     mode.add_argument("--replay", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=("cpu", "mps"))
+    parser.add_argument("--repository", choices=tuple(providers.SNAPSHOTS))
+    parser.add_argument("--style", choices=tuple(providers.SYSTEM))
     asyncio.run(execute(**vars(parser.parse_args())))

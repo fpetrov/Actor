@@ -61,3 +61,15 @@ def test_fail_closed_on_incomplete_data(kind):
         record["input_tokens"] = record["total_tokens"] = 12_700
     with pytest.raises(ValueError):
         bench.summarize(data)
+
+
+def test_repository_revision_and_prompt_are_bound_even_when_checks_use_the_same_questions():
+    q = bench.config("cpu", "x", "y")
+    a = bench.config("cpu", "x", "y", bench.smol.REPO)
+    b = bench.config("cpu", "x", "y", bench.smol.REPO, "brief")
+    assert "repository" not in q and q["revision"] == bench.qwen.REVISION
+    assert a["repository"] == bench.smol.REPO and a["revision"] == b["revision"] == bench.smol.REVISION
+    assert q["prompts"] == a["prompts"] == b["prompts"]
+    assert q["instruction"] == a["instruction"] != b["instruction"]
+    with pytest.raises(ValueError):
+        bench.config("cpu", "x", "y", "other")

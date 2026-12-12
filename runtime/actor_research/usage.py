@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import artifacts, qwen
+from . import artifacts, qwen, smol
 
 
 class Strict(BaseModel):
@@ -148,7 +148,7 @@ def recorded(path):
         if (row["status"] != status or status == "completed" and row["usage"] != original["usage"]):
             raise ValueError("Provider and report usage disagree")
         model = probe["model"]
-        meters[name] = batch(model, model == qwen.REPO, status, original["usage"])
+        meters[name] = batch(model, model in (qwen.REPO, smol.REPO), status, original["usage"])
         statuses[name] = status
     return Recorded(study, meta["config_sha256"], meta["files_sha256"]["answers.json"], meters, statuses)
 
