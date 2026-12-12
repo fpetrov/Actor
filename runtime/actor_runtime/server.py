@@ -117,7 +117,7 @@ class RuntimeServer(bridge_pb2_grpc.ActorBridgeServicer):
             self.available.pop(session, None)
             self.completed.append(session.summary())
             self.completed = self.completed[-16:]
-            LOG.info("Unity disconnected session=%s commands_sent=%s", session.session_id,
+            LOG.info("Game disconnected session=%s commands_sent=%s", session.session_id,
                      session.commands_sent)
 
     async def next_session(self, timeout=60) -> RuntimeSession:

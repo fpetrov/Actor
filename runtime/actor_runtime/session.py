@@ -225,7 +225,7 @@ class RuntimeSession:
         self.mailbox.put_control(wire.RuntimeToGame(hello=core.RuntimeHello(
             protocol_version=core.ProtocolVersion(major=1, minor=0), accepted=True)))
         self.ready.set()
-        LOG.info("Unity connected game=%s version=%s protocol=%s.%s actor=%s",
+        LOG.info("Game connected game=%s version=%s protocol=%s.%s actor=%s",
                  manifest.game_id, manifest.game_version, manifest.protocol_version.major,
                  manifest.protocol_version.minor, manifest.self_actor_id)
         LOG.info("Loaded extensions=%s capabilities=%s", sorted(negotiated.available),

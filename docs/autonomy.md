@@ -36,7 +36,7 @@ Use [play_turns](../runtime/actor_runtime/turns.py) when the game lives in its o
 
 Two engines can both support Standard movement while interpreting a tick differently. An installed Skill may restrict its availability with a synchronous predicate checking `context.game_id` and `context.game_version`. Both the catalog and direct Skill invocation check it. These strings come from the negotiated game manifest. They identify a contract and provide no proof of executable integrity.
 
-See the [live server tests](../runtime/tests/test_turns.py) for denied commands, deadline expiry, heartbeat, cancellation and fresh sessions.
+Install the [Rill example](../examples/rill/README.md) for two full matches with a separate Python game package. See the [live server tests](../runtime/tests/test_turns.py) for denied commands, deadline expiry, heartbeat, cancellation and fresh sessions.
 
 ### Check your adapter before training
 

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools==84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actor-rill"
+version = "1.0.0"
+description = "A two-bank Python simulator and external plugins for the Actor turns example"
+requires-python = ">=3.12"
+dependencies = ["actor-runtime==0.8.0+vigil.2"]
+
+[project.scripts]
+rill-player = "rill.game:main"
+
+[project.entry-points."actor.games"]
+rill = "rill:profile"
+
+[project.entry-points."actor.skills"]
+rill = "rill.pilot:skills"
+
+[project.entry-points."actor.match_policies"]
+rill = "rill.pilot:Crossing"
+
+[project.entry-points."actor.brains"]
+rill-pilot = "rill.pilot:Pilot"
+
+[tool.setuptools]
+packages = ["rill"]

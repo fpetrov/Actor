@@ -137,7 +137,7 @@ async def serve(args, *, server_factory=None):
         from .skills import SkillRegistry
         try:
             session = await server.next_session(timeout=args.connect_timeout)
-            # Negotiation completes before Unity's first observation frame arrives.
+            # A game may negotiate before its first observation frame arrives.
             from actor.core.v1 import actor_pb2 as core
             has_observations = any(value.kind == core.CAPABILITY_KIND_OBSERVATION
                 and value.extension_id in session.negotiated.available for value in session.capabilities.values())
