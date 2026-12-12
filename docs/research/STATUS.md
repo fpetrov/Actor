@@ -417,3 +417,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Indexed operations from one player's view
 
 - `9959752` exposes `vigil.consult` 1.3.0 with `options` and `jobs.indexed_operations`. No polling of all menus on every movement frame. The [market parity audit](supply.md#replaying-each-trade-in-unity) compared 11,776 separate calls to the Unity handler, twice. The projected choices, final stacks, selection and coin counts all matched. The offline run matched three files. The expanded test selection passed 1,432 cases. The installed client exercises now include the menus and are still pending.
+
+## 2026-12-12 · Reading the trade menu
+
+- `4ba7a64` completed [1,024 forwards](supply.md#reading-the-menu) on matched Unity receipts. No single-pass condition solved a complete pair. Two passes helped on some repairs for SmolLM2 but the bag size alone explains the labels on the repair subset. Keep the deterministic feasibility test. Replay matched all three files, bringing the registry to 98 archives.

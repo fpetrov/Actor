@@ -95,3 +95,22 @@ Before running the models, freeze 32 pairs at seed 2240. Eight pairs change the 
 Each condition reuses those questions and answer order. Compare state alone, the current counter's entire public list of offers, one matching offer and that same offer plus the list of currently valid products from `vigil.consult`. This last condition gives the answer to the eligibility test by membership. It probes whether the model can read the menu. Only the active product list changes between the two final prompts.
 
 On CPU with two threads, score both answer orders for each of the two pinned local models. No generation. Limit to 512 forwards per family, 1,024 tokens per forward. Compare single-pass and two-pass scores. Primary measures are fully solved pairs, individual accuracy, agreement when answer order is reversed and input tokens. Picking one label throughout gets exactly 32/64 answers and zero pairs. Keep the symbolic check at dispatch in all cases. No model can bypass this requirement by achieving a particular score.
+
+### Reading the menu
+
+[Scored decisions](results/vigil-knowledge/report.json) · [Two orders of each question](results/vigil-knowledge/rows.json) · [Model revisions and prompt hashes](results/vigil-knowledge/config.json)
+
+The 1,024 CPU forwards used 116,010 Qwen and 116,666 SmolLM2 input tokens. Both families scored 32/64 for every single-pass condition, with zero answers preserved after swapping label order. The table shows what happens when averaging the scores for each **action** across the two orders. It also gives the input cost for just the first pass.
+
+| Context | Qwen tokens | SmolLM2 tokens | Qwen correct / 64 | SmolLM2 correct / 64 | Perfect pairs out of 32, Qwen / SmolLM2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| State alone | 10,435 | 10,442 | 32 | 32 | 0 / 0 |
+| Price list | 23,827 | 24,058 | 32 | 32 | 0 / 0 |
+| One offer | 11,371 | 11,400 | 32 | 30 | 0 / 1 |
+| Offer and active menu | 12,372 | 12,433 | 33 | 38 | 1 / 6 |
+
+Neither model solved both sides of any of the 24 eligibility pairs, even with the answer available by membership. The only gain was in diagnosing a failed purchase. With the active menu, SmolLM2 got 14 of 16 individual repair questions right. In all eight pairs the empty bag needed money and the full one needed space. Comparing total token counts within the pair identifies the latter **eight times out of eight** in both families. A threshold selected afterwards at 188 tokens scores 15/16 on individual questions. Simply checking if the active menu is nonempty scores 12/16. These checks expose a shortcut. They cannot establish that the model used it. Do not promote a repair policy based on these questions.
+
+For the application, one offer cut the price-list input roughly in half. Use the exact trade draft to determine feasibility. Keep the model budget available for deciding what to pursue. The figures concern constrained letter scores under this prompt and these two checkpoints.
+
+Run `python scripts/replay_research.py --only vigil-knowledge --output build/knowledge-replay` to check the full table offline. To repeat inference use `python scripts/vigil_knowledge.py --local build/autonomy --output build/knowledge-fresh` with the [pinned snapshots](families.md). Timings are machine dependent.

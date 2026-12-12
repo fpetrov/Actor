@@ -1,0 +1,1801 @@
+{
+  "config_sha256": "714159dc95460ee4145d99f61391e612e2429a482a3e5ce5ac3f2843fd3e0e9b",
+  "models": {
+    "qwen": {
+      "card": {
+        "cycle_seconds": 38.536017,
+        "cycle_tokens": 22742,
+        "direct_seconds": 19.141514,
+        "direct_tokens": 11371,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      },
+      "catalogue": {
+        "cycle_seconds": 74.267002,
+        "cycle_tokens": 47654,
+        "direct_seconds": 37.182675,
+        "direct_tokens": 23827,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      },
+      "options": {
+        "cycle_seconds": 44.872635,
+        "cycle_tokens": 24744,
+        "direct_seconds": 22.513373,
+        "direct_tokens": 12372,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.515625,
+              "blocks": 32,
+              "correct": 33,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 1,
+              "surplus": 1,
+              "upper_tail": 0.5,
+              "varied": 1
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.5625,
+              "blocks": 8,
+              "correct": 9,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 1,
+              "surplus": 1,
+              "upper_tail": 0.5,
+              "varied": 1
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      },
+      "state": {
+        "cycle_seconds": 33.497659,
+        "cycle_tokens": 20870,
+        "direct_seconds": 17.017917,
+        "direct_tokens": 10435,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      }
+    },
+    "smol": {
+      "card": {
+        "cycle_seconds": 27.568805,
+        "cycle_tokens": 22800,
+        "direct_seconds": 13.813174,
+        "direct_tokens": 11400,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.46875,
+              "blocks": 32,
+              "correct": 30,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 1,
+              "surplus": -2,
+              "upper_tail": 0.9375,
+              "varied": 4
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.375,
+              "blocks": 8,
+              "correct": 6,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 1,
+              "surplus": -2,
+              "upper_tail": 0.9375,
+              "varied": 4
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      },
+      "catalogue": {
+        "cycle_seconds": 55.912867,
+        "cycle_tokens": 48116,
+        "direct_seconds": 27.971201,
+        "direct_tokens": 24058,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      },
+      "options": {
+        "cycle_seconds": 29.268039,
+        "cycle_tokens": 24866,
+        "direct_seconds": 14.699277,
+        "direct_tokens": 12433,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.59375,
+              "blocks": 32,
+              "correct": 38,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 6,
+              "surplus": 6,
+              "upper_tail": 0.015625,
+              "varied": 6
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.875,
+              "blocks": 8,
+              "correct": 14,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 6,
+              "surplus": 6,
+              "upper_tail": 0.015625,
+              "varied": 6
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      },
+      "state": {
+        "cycle_seconds": 27.35535,
+        "cycle_tokens": 20884,
+        "direct_seconds": 13.83526,
+        "direct_tokens": 10442,
+        "scores": {
+          "all": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 32,
+              "correct": 32,
+              "items": 64,
+              "menu_only": 32,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "eligibility": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 24,
+              "correct": 24,
+              "items": 48,
+              "menu_only": 24,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "funds": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "recipe": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "repair": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          },
+          "stack": {
+            "cycle": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "direct": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            },
+            "order_agreement": 0,
+            "rotated": {
+              "accuracy": 0.5,
+              "blocks": 8,
+              "correct": 8,
+              "items": 16,
+              "menu_only": 8,
+              "perfect": 0,
+              "surplus": 0,
+              "upper_tail": 1.0,
+              "varied": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}
