@@ -67,3 +67,28 @@ async def test_burst_evicts_old_lines_only_from_the_current_roster():
     finally:
         a.owner.close()
         b.owner.close()
+
+
+def test_rescore_keeps_the_recording_rejects_drift_and_stays_replayable(tmp_path):
+    raw, score, repeat = [tmp_path / k for k in ("capture", "score", "repeat")]
+    rows = samples()
+    run = d.artifacts.Run(raw, d.design())
+    d.artifacts.save(raw / "rows.json", rows)
+    capture = run.finish(d.evaluate(rows), [d])
+    with pytest.raises(ValueError, match="score"):
+        d.checked(raw)
+    d.main(score, raw)
+    assert d.checked(score) == (rows, capture)
+    d.main(repeat, score)
+    assert d.artifacts.match(score, repeat, include=("measurement.json", "rows.json")) == 4
+    for key in ("report", "rows"):
+        bad = d.artifacts.Run(tmp_path / key, d.design())
+        d.artifacts.save(bad.path / "measurement.json", capture)
+        edited = [dict(r, gap_ms=130.) if key == "rows" else r for r in rows]
+        d.artifacts.save(bad.path / "rows.json", edited)
+        report = dict(config_sha256=bad.config, **d.evaluate(edited))
+        if key == "report":
+            report["eligible"] = False
+        bad.finish(report, [d])
+        with pytest.raises(ValueError, match="score|recording"):
+            d.checked(bad.path)

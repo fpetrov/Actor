@@ -67,6 +67,11 @@ def inventory(root, registry):
         if config.get("study") == "vigil.morning.v1":
             from vigil_morning import verify
             verify(folder)
+        if config.get("study") == "vigil.council.monitor.v1":
+            from vigil_deliberation import checked
+            _, capture = checked(folder)
+            if capture is None or not re.fullmatch(r"[0-9a-f]{40}", meta.get("measured_at", "")):
+                raise ValueError("Missing original discussion recording or its Git revision")
         if config.get("study") == "vigil.checks.v1":
             cases = config["cases"]
             if (not cases or report["checks"].keys() != cases.keys() or report["rooms"] != len(cases)
@@ -358,7 +363,15 @@ def verify(docs=DOCS, *, history=False):
                    omitted=sum(len(m.get("omitted_sha256", {})) for m in manifests.values()),
                    status=dict(Counter(meta["status"] for meta in registry["archives"].values())))
     if history:
-        summary["git"] = research_sources.check(registry["archives"], manifests, configs)
+        entries = dict(registry["archives"])
+        sources, inputs = dict(manifests), dict(configs)
+        for name, meta in registry["archives"].items():
+            if "measured_at" in meta:
+                label = name + "/measurement"
+                entries[label] = dict(code=meta["measured_at"], entry=meta["entry"])
+                sources[label] = artifacts.read_json(root / name / "measurement.json")
+                inputs[label] = configs[name]
+        summary["git"] = research_sources.check(entries, sources, inputs)
     return summary
 
 

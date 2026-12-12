@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from hashlib import sha256
 from importlib.resources import files
 import json
 from pathlib import Path
@@ -276,19 +277,47 @@ async def gather():
     return rows
 
 
+def checked(folder, *, allow_legacy=False):
+    """Verify both the timing capture and the score, including the two original recordings."""
+    manifest = artifacts.verify(folder)
+    if artifacts.read_json(folder / "config.json") != design():
+        raise ValueError("Changed discussion schedules")
+    rows = artifacts.read_json(folder / "rows.json")
+    result = evaluate(rows)
+    report = artifacts.read_json(folder / "report.json")
+    if allow_legacy and report == result:
+        if set(manifest["files_sha256"]) != {"config.json", "rows.json", "report.json"}:
+            raise ValueError("Unexpected files in original measurement")
+        return rows, manifest
+    if report != dict(config_sha256=manifest["config_sha256"], **result):
+        raise ValueError("Discussion score differs from the measured rows")
+    if "measurement.json" not in manifest["files_sha256"]:
+        return rows, None
+    capture = artifacts.read_json(folder / "measurement.json")
+    raw_result = json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+    if (capture.get("spec") != "actor.study.v1" or not capture.get("source_sha256")
+            or capture.get("config_sha256") != manifest["config_sha256"]
+            or capture.get("files_sha256") != {
+                "config.json": manifest["files_sha256"]["config.json"],
+                "rows.json": manifest["files_sha256"]["rows.json"],
+                "report.json": sha256(raw_result.encode()).hexdigest()}):
+        raise ValueError("Timing measurements differ from the original recording")
+    return rows, capture
+
+
 def main(output, replay=None):
     config = design()
-    if replay is not None:
-        artifacts.verify(replay)
-        if artifacts.read_json(replay / "config.json") != config:
-            raise ValueError("Changed discussion schedules")
+    rows, capture = checked(replay, allow_legacy=True) if replay is not None else (None, None)
     out = artifacts.Run(output, config)
-    rows = asyncio.run(gather()) if replay is None else artifacts.read_json(replay / "rows.json")
-    report = evaluate(rows)
+    if rows is None:
+        rows = asyncio.run(gather())
+    if capture is not None:
+        artifacts.save(output / "measurement.json", capture)
+    report = dict(config_sha256=out.config, **evaluate(rows))
     artifacts.save(output / "rows.json", rows)
     out.finish(report, [sys.modules[__name__], episodes, objectives, reactions, skills, session,
                         dialogue, guidance, events, match, social_brain, social, initiative, artifacts])
-    artifacts.verify(output)
+    checked(output)
     print(report["totals"], "passes", report["eligible"])
 
 
