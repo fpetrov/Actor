@@ -245,6 +245,12 @@ class Initiative:
                 choices.insert(1, propose("decline", mode, target=r.speaker, reply=r.number))
             yield Choice("reply", r.number, tuple(choices))
             return
+        if (x.get("aid_policy") == "pledges" and x["patients"] == 1 and x["patient"]
+                and any(not (nearby[i].wounded or nearby[i].bleeding or nearby[i].restrained) for i in local)
+                and not x.get("assisting") and not x["danger"] and not x["heard_request"]
+                and not b.sent["attend"] and not b.sent["respond"] and not x["local_aid"]
+                and x["patient_range"] <= 144):
+            yield Choice("volunteer", x["patient"], (propose("attend", "talk"), None))
         if self.clarify != "off" and not x["danger"] and not x["patient"] and not w.wounded:
             for r in reversed(b.turns):
                 alternative = clarification.proposal(b, r, nearby, now)

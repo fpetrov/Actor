@@ -42,3 +42,81 @@ def select(me, seen, patients, *, radius=560, prefer="total"):
         near = min(patients, key=lambda b: (me.distance(b), b.ref))
         return near.ref if me.distance(near) <= radius else 0
     return choices((me, *seen), patients, radius=radius, prefer=prefer).get(me.ref, 0)
+
+MODES = ("signal", "greedy", "total", "pledges")
+
+
+@dataclass(slots=True)
+class Attempt:
+    wound: str
+    start: float
+    progress: float
+    closest: float
+
+
+class Care:
+    """Hold a backup briefly. Never let one unreliable helper suppress aid indefinitely."""
+    def __init__(self, mode):
+        if mode not in MODES:
+            raise ValueError("Unknown aid profile")
+        self.mode = mode
+        self.attempts = {}
+
+    def standby(self, ref, wound, gap, now):
+        a = self.attempts.get(ref)
+        if not a or a.wound != wound:
+            a = self.attempts[ref] = Attempt(wound, now, now, gap)
+        if now - a.start >= 2.5 or now - a.progress >= 1.2:
+            return False
+        if gap <= a.closest - 8:
+            a.closest, a.progress = gap, now
+        return True
+
+    def fields(self, v, book, x, y, wounds, now):
+        if (book is None or book.cursed or v.phase != "night" or not x["can_move"] or x["out"]
+                or x["bleeding"] or x["wounded"] or x["changing"] or x["busy"] or x["bench"]
+                or not x["item.bandage"]):
+            return {}
+        answer = dict(aid_policy=self.mode, assisting=0, other_helpers=0, redirected=False,
+                      expired_offer=False, spoken_helper=False)
+        if (not x["patient"] or self.mode == "signal" or y["local_aid"] or y["patient_range"] <= 29):
+            return answer
+        me = Point(book.me, x["x"], x["y"])
+        helpers, cases = [], []
+        messages = set()
+        if self.mode == "pledges":
+            messages = {r.speaker for r in book.turns if r.day == book.day and r.mode != "council"
+                        and r.intent in ("respond", "attend") and 0 <= now - r.when <= 4}
+        for n in v.nearby.people:
+            if n.flying:
+                continue
+            point = Point(n.ref, n.at.x, n.at.y)
+            if n.wounded:
+                cases.append(point)
+            elif (n.ref in book.others and not n.restrained and not n.bleeding and n.ref not in book.direct
+                  and (n.in_hand == "Bandage" or n.ref in messages) and book.risk(n.ref) <= .5
+                  and book.trust(n.ref) >= .45):
+                helpers.append(point)
+                if n.in_hand != "Bandage":
+                    answer["spoken_helper"] = True
+        if not helpers or not cases:
+            return answer
+        mode = "total" if self.mode == "pledges" else self.mode
+        match = choices((me, *helpers), cases, radius=560, prefer=mode)
+        chosen = match.get(book.me)
+        patient = x["patient"]
+        answer["other_helpers"] = len(helpers)
+        if chosen == patient:
+            return answer
+        primary = next((p for p in helpers if match.get(p.ref) == patient), None)
+        if chosen:
+            case = next(p for p in cases if p.ref == chosen)
+            answer.update(patient=chosen, patient_range=me.distance(case), local_aid=False,
+                          wound=f"patient.{chosen}.{wounds[chosen]}", redirected=True)
+        elif primary and not y["refuge"] and not 0 <= y["risk"] <= 130:
+            current = next(p for p in cases if p.ref == patient)
+            if self.standby(patient, y["wound"], current.distance(primary), now):
+                answer["assisting"] = primary.ref
+            else:
+                answer["expired_offer"] = True
+        return answer

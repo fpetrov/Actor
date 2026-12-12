@@ -9,7 +9,7 @@ import time
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, clarification, duties, inquiry, jobs, keeper, pb
+from . import WATCH, clarification, duties, inquiry, jobs, keeper, pb, triage
 from .duties import action, approach, interact, objective
 from .initiative import Initiative, destination
 from .partners import Partners
@@ -18,7 +18,7 @@ from .requests import READINGS
 from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
-CONDUCT = ("standard", "audience", "partners", "combined", *inquiry.MODES)
+CONDUCT = ("standard", "audience", "partners", "combined", *inquiry.MODES, *triage.MODES)
 
 
 class Perspective(keeper.Outlook):
@@ -36,6 +36,7 @@ class Perspective(keeper.Outlook):
         self.conduct = conduct
         self.partners = Partners() if conduct in ("partners", "combined") else None
         self.inquiry = inquiry.Inquiry(conduct) if conduct in inquiry.MODES else None
+        self.care = triage.Care(conduct) if conduct in triage.MODES else None
         self.memory, self.select = memory, select
         self.sightings = tuple(sightings)
         self.started = None
@@ -120,11 +121,16 @@ class Perspective(keeper.Outlook):
         if self.partners:
             extra["divide_work"] = True
             extra.update(self.partners.fields(v, self.book, x, extra, now))
+        if self.care:
+            extra.update(self.care.fields(v, self.book, x, extra, self.wounds, now))
         if self._last_social:
             last, conditions = self._last_social
             for key in conditions:
                 self.profile[key] += min(.5, max(0., now - last))
         observed = {"covering_post_s": extra.get("guard_s"),
+                    "helper_visible_s": extra.get("other_helpers"),
+                    "helper_heard_s": extra.get("spoken_helper"),
+                    "backup_s": extra.get("assisting"),
                     "bell_delegated_s": extra.get("delegated") and x["clock"] >= .56,
                     "backup_due_s": extra.get("bell_backup"),
                     "contact_avoidance_s": extra.get("avoid_post"),
@@ -205,6 +211,13 @@ class Company(keeper.Keeper):
                 or x["busy"] or x["changing"] or x["bleeding"] or x["wounded"] or not x["can_move"]):
             return agenda
         goals = list(agenda.goals)
+        if x.get("aid_policy"):
+            if x["assisting"]:
+                return Agenda((), "backup", .25)
+            if (not x["active"] and x["can.select"] and not x["danger"]
+                    and not x["patient"] and not x["heard_request"]):
+                ready = interact("select", item="Bandage", slot=duties.pocket(x, "Bandage"))
+                goals.append(objective("ready_kit", 1, ready, priority=18, cooldown=10.))
         if x["phase"] == "day":
             if x.get("contract"):
                 goals = [g for g in goals if g.name != "order"]
@@ -245,12 +258,14 @@ def wake(frame):
     return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"],
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
-            x.get("check_ref"), x.get("check_ready"), x.get("check_near"))
+            x.get("check_ref"), x.get("check_ready"), x.get("check_near"), x.get("assisting"))
 
 
 def urgency(frame, *, convene=True):
     x = frame.facts
     priority = keeper.urgency(frame)
+    if x.get("assisting"):
+        return 0
     if x.get("check_ready") and x["can.use"]:
         priority = max(priority, 72)
     elif x.get("check_near") and x["can.select"] and x["active"] != inquiry.MIRROR:
