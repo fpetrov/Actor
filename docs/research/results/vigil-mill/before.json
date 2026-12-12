@@ -1,0 +1,358 @@
+[
+  {
+    "status": "failed",
+    "reason": "dispatch_rejected",
+    "commands": 35,
+    "delayed": true,
+    "final_wage": 2,
+    "final_open": false,
+    "last_inputs": [
+      {
+        "start": 0.8127,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.8127,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8357,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.8357,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8606,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.8606,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9142,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.9142,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9372,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.9372,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9602,
+        "key": "release",
+        "delay": 0.32,
+        "failure": "dispatch_rejected",
+        "receipt": "Unavailable",
+        "end": 0.0,
+        "closed": true,
+        "change": 2
+      }
+    ]
+  },
+  {
+    "status": "succeeded",
+    "reason": "",
+    "commands": 31,
+    "delayed": true,
+    "final_wage": 2,
+    "final_open": false,
+    "last_inputs": [
+      {
+        "start": 0.8855,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.8855,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9142,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.9142,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9353,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.9353,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9583,
+        "key": "release",
+        "delay": 0.32,
+        "end": 0.9718,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9718,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.9718,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9817,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.9817,
+        "closed": false,
+        "change": 0
+      }
+    ]
+  },
+  {
+    "status": "failed",
+    "reason": "dispatch_rejected",
+    "commands": 31,
+    "delayed": true,
+    "final_wage": 2,
+    "final_open": false,
+    "last_inputs": [
+      {
+        "start": 0.6747,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.6747,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.6996,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.6996,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.7283,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.7283,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.7532,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.7532,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9315,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.9315,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9602,
+        "key": "release",
+        "delay": 0.32,
+        "failure": "dispatch_rejected",
+        "receipt": "Unavailable",
+        "end": 0.0,
+        "closed": true,
+        "change": 2
+      }
+    ]
+  },
+  {
+    "status": "failed",
+    "reason": "dispatch_rejected",
+    "commands": 32,
+    "delayed": true,
+    "final_wage": 2,
+    "final_open": false,
+    "last_inputs": [
+      {
+        "start": 0.8337,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.8337,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8567,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.8567,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8797,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.8797,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9334,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.9334,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9545,
+        "key": "release",
+        "delay": 0.32,
+        "end": 1.0,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 1.0,
+        "key": "left",
+        "delay": 0.0,
+        "failure": "dispatch_rejected",
+        "receipt": "Unavailable",
+        "end": 1.0,
+        "closed": false,
+        "change": 0
+      }
+    ]
+  },
+  {
+    "status": "succeeded",
+    "reason": "",
+    "commands": 25,
+    "delayed": false,
+    "final_wage": 2,
+    "final_open": false,
+    "last_inputs": [
+      {
+        "start": 0.1821,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.1821,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.207,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.207,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.5137,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.5137,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.5367,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.5367,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.7552,
+        "key": "left",
+        "delay": 0.0,
+        "end": 0.7552,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.7801,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.7801,
+        "closed": false,
+        "change": 0
+      }
+    ]
+  },
+  {
+    "status": "failed",
+    "reason": "dispatch_rejected",
+    "commands": 36,
+    "delayed": true,
+    "final_wage": 2,
+    "final_open": false,
+    "last_inputs": [
+      {
+        "start": 0.7839,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.7839,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8069,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.8069,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8337,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.8337,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8567,
+        "key": "right",
+        "delay": 0.0,
+        "end": 0.8567,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.8836,
+        "key": "release",
+        "delay": 0.0,
+        "end": 0.8836,
+        "closed": false,
+        "change": 0
+      },
+      {
+        "start": 0.9794,
+        "key": "right",
+        "delay": 0.32,
+        "failure": "dispatch_rejected",
+        "receipt": "Unavailable",
+        "end": 0.0,
+        "closed": true,
+        "change": 2
+      }
+    ]
+  }
+]

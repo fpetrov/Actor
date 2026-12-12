@@ -88,7 +88,23 @@ async def craft(player: Player, args: Craft) -> View:
                 raise SkillError("workshop_stalled", "No new progress on either gauge")
             if want != held or want and now - renewed > .24:
                 fields = {"hold": want} if want else {"tool": "release"}
-                await player.act(pb.ACTION_KIND_TOOL, **fields)
+                try:
+                    await player.act(pb.ACTION_KIND_TOOL, **fields)
+                except SkillError as error:
+                    # The mill advances continuously. Work may finish while
+                    # the last key change is in transit. Never replay it.
+                    if (trade != 3 or error.code != "dispatch_rejected"
+                            or error.details.get("code") != "Unavailable" or balance >= 999):
+                        raise
+                    previous = current
+                    try:
+                        current = await player.until(lambda v: v.sequence > previous.sequence
+                            and v.watch.stamp.revision > previous.watch.stamp.revision
+                            and not v.work.HasField("puzzle"), seconds=.5)
+                    except SkillTimeout:
+                        raise error from None
+                    # Require the same owner wage check as a normal completion.
+                    break
                 held, renewed = want, now
             cursor = current.sequence
             current = await player.until(lambda v: v.sequence > cursor, 1.2)

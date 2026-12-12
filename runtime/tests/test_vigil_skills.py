@@ -183,3 +183,22 @@ async def test_rescue_requires_the_same_patient_to_recover(guest):
         assert (await acknowledge(guest)).target == 2
         await patient(held=False, wounded=False, target=3)
         assert (await task).reason == "healing_unconfirmed"
+
+
+@pytest.mark.parametrize("code,coins,closed,reason", [
+    ("Unavailable", 5, True, ""), ("Unavailable", 3, True, "craft_unconfirmed"),
+    ("Unavailable", 5, False, "dispatch_rejected"), ("WatchChanged", 5, True, "dispatch_rejected"),
+])
+async def test_mill_finishes_during_last_key_change(guest, code, coins, closed, reason):
+    bench = {"puzzle": {"gauge": .2, "target": .46, "progress": .96}}
+    await observe(guest, trade=3, work=bench, available=[pb.ACTION_KIND_TOOL])
+    async with asyncio.timeout(2):
+        task = asyncio.create_task(controller(guest).run("vigil.craft", {}))
+        cmd = await acknowledge(guest, core.COMMAND_STATUS_REJECTED, code=code)
+        assert cmd.hold == "right"
+        await observe(guest, trade=3, coins=coins, work={} if closed else bench)
+        result = await task
+        assert result.reason == reason
+        if not reason:
+            assert result.status == "succeeded" and result.output["coins_delta"] == 2
+            assert result.commands_sent == 1

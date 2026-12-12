@@ -39,13 +39,15 @@ async def observe(session, phase="day", *, owner="actor-1", work=None, nearby=No
     return stamp
 
 
-async def acknowledge(session, status=core.COMMAND_STATUS_ACCEPTED):
+async def acknowledge(session, status=core.COMMAND_STATUS_ACCEPTED, *, code=""):
     async for outgoing in session.outgoing():
         if outgoing.HasField("command"):
             break
     cmd = outgoing.command
-    await session.accept(message(session.last_received_sequence + 1,
-        command_result=core.CommandResult(command_id=cmd.command_id, status=status)))
+    receipt = core.CommandResult(command_id=cmd.command_id, status=status)
+    if code:
+        receipt.error.code = code
+    await session.accept(message(session.last_received_sequence + 1, command_result=receipt))
     payload = pb.ActionCommand() if cmd.capability_id == "vigil.act" else pb.NavigateCommand()
     assert cmd.payload.Unpack(payload)
     return payload
