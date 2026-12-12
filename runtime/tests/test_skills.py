@@ -76,6 +76,20 @@ def drive_registry(skill, timeout=0.2):
     return registry
 
 
+async def test_shared_input_can_have_game_specific_meaning(session):
+    registry = SkillRegistry()
+    base = drive_registry(Drive("success")).definition("test.drive")
+    for key, name, version in (("ours", "test-game", "0.1.0"), ("other", "other", "0.1.0"),
+                               ("newer", "test-game", "0.2.0")):
+        registry.register(replace(base, skill_id=key,
+            availability=lambda ctx, n=name, v=version: (ctx.game_id, ctx.game_version) == (n, v)))
+    assert [item["id"] for item in registry.catalog(session)] == ["ours"]
+    assert isinstance(registry.validate_call(session, "ours", {}), Empty)
+    for key in ("other", "newer"):
+        with pytest.raises(SkillError, match="skill_unavailable"):
+            registry.validate_call(session, key, {})
+
+
 def pending_intent(session):
     outgoing = next(iter(session.mailbox.commands.values()))
     value = Locomotion2DCommand(); assert outgoing.command.payload.Unpack(value)

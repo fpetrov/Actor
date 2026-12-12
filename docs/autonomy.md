@@ -25,6 +25,19 @@ Provide one `Environment` instance for one participant. The adapter is trusted a
 
 For a game that already speaks the Actor protocol, [SkillPort](../runtime/actor_runtime/job_port.py) wraps its installed `SkillScheduler`. The plugin supplies its projection, progress function, effect verifier and explicit list of Skills. The [Vigil implementation](../runtime/actor_vigil/jobs.py) is a concrete integration. Use a separate scheduler per seat. The leased scheduler still enforces typed capability ownership and cleanup.
 
+### Connect a Python turn game over the bridge
+
+Use [play_turns](../runtime/actor_runtime/turns.py) when the game lives in its own process and you want the installed Runtime, Brain, Skill and match lifecycle. The Python game acts as the authority for a single controlled seat. Use the local Environment above for training directly inside a simulator.
+
+1. Call `turn_manifest` with the game ID, version, seat ID, generated extension metadata bytes and an allowlist of capabilities. This adapter supports a single command type plus one or more mandatory observation types. Register matching descriptor packages in an `ExtensionRegistry`. Supply only the extensions the simulator needs.
+2. Implement two short, synchronous callbacks. `observe()` returns a mapping of every declared sensor ID to the seat's own typed protobuf. `step(message)` validates the decoded action against current rules and advances one tick. Return `False` to decline without changing state. Exceptions end the run. Both callbacks execute on the game loop. The peer has no way to interrupt a blocking callback.
+3. Await `play_turns(manifest, registry, endpoint=endpoint, token=token, observe=observe, step=step, max_commands=128, seconds=60)`. Use the IPv4 loopback endpoint and per-run environment credential from the supervisor. The peer sends an initial frame, answers heartbeats, checks owner, type and lifetime before each step, sends a receipt and publishes a fresh frame after each accepted step. The caller must await readback before issuing another command. Continuous steering, concurrent inputs and game events need a different adapter.
+4. Check the authority's terminal condition in the match policy. `TurnReport` counts exchanges only. A disconnect carries no game result. A timeout or lost receipt may follow an applied step, so never replay it blindly. Start a new call with a new game state and credential for a new match.
+
+Two engines can both support Standard movement while interpreting a tick differently. An installed Skill may restrict its availability with a synchronous predicate checking `context.game_id` and `context.game_version`. Both the catalog and direct Skill invocation check it. These strings come from the negotiated game manifest. They identify a contract and provide no proof of executable integrity.
+
+See the [live server tests](../runtime/tests/test_turns.py) for denied commands, deadline expiry, heartbeat, cancellation and fresh sessions.
+
 ### Check your adapter before training
 
 Run [check_environment](../runtime/actor_autonomy/conformance.py) against a **disposable,

@@ -293,6 +293,15 @@ class SkillContext:
     def actor_id(self) -> str:
         return self._session.world.self_actor_id
 
+    @property
+    def game_id(self) -> str:
+        """Negotiated identity for game-specific availability on shared capabilities."""
+        return self._session.manifest.game_id
+
+    @property
+    def game_version(self) -> str:
+        return self._session.manifest.game_version
+
     def now(self) -> float:
         return self._clock()
 
