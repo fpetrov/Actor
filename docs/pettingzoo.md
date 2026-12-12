@@ -14,7 +14,8 @@ model or dataset is needed.
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e 'runtime[dev,pettingzoo]'
 .venv/bin/python examples/pettingzoo/play.py
-.venv/bin/python -m pytest -q runtime/tests/test_pettingzoo.py
+.venv/bin/python examples/pettingzoo/parallel.py
+.venv/bin/python -m pytest -q runtime/tests/test_pettingzoo*.py
 ```
 
 The optional extra pins the two tested games' runtime dependencies.
@@ -63,6 +64,44 @@ trajectory.
   the rest are stopped too. All callbacks and steps run on one asyncio
   loop. Use a separate worker process for a blocking or untrusted
   simulation. Neither policy code nor environment code is sandboxed.
+
+## Simultaneous choices
+
+Use [ParallelMatch](../examples/pettingzoo/parallel.py) for the
+[Parallel API](https://pettingzoo.farama.org/api/parallel/). Both match
+types support `run(factory)` for Directors and `play_async(policies)` for
+one awaitable per decision. Choose the latter when external inference
+really must finish on the current observation. It bypasses job scheduling
+and hands each selector a single immutable frame. Use separate state,
+random generators and model sessions per owner.
+
+```python
+async def choose(frame):
+    return frame.legal[0]
+
+with ParallelMatch(env, "demo", seed=41, project=project, outcome=outcome) as game:
+    final = await game.play_async({k: choose for k in game.owners}, seconds=5)
+    turns = {k: game.turns(k) for k in game.owners}
+```
+
+* Each live participant may submit once. Ports keep the preceding view
+  while waiting for peers. The host advances once with all choices in
+  initial roster order. It validates the full response before publishing
+  any new rewards. The step limit counts these rounds. Each seat gets
+  the reward delivered by that step, including its final one.
+* The roster may shrink. Each participant in the step needs a reward
+  and both boolean flags. Only survivors need observations and info maps
+  in the result. A retired player sends no more actions. Adding or
+  resurrecting players, changing action spaces and supplying global info
+  dictionaries are outside this adapter's contract.
+* Abort a pending submission and the entire unfinished round closes.
+  An already committed synchronous step cannot be undone. Use bounded,
+  cooperative async callbacks. The shared `seconds` deadline on
+  `play_async` raises `TimeoutError`. Policy failures surface through
+  Python's task group. Inspect the returned final frames for natural
+  termination or truncation. Keep the context manager open until all
+  tasks finish. A blocking call on the event loop serializes decisions
+  and prevents prompt cancellation.
 
 ## Why two games
 

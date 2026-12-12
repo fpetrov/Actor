@@ -222,3 +222,19 @@ async def test_conformance_on_classic_tictactoe():
         result = await check_environment(seat, Operation("act.4"), invalid=Operation("act.9"),
                                          verify=lambda a, b, e: a.facts["empty"] == 9 and not b.facts["turn"])
         assert result.writes is None and result.revisions > 0
+
+
+async def test_async_policies_only_run_for_selected_owners_in_aec():
+    env = Exchange()
+    with match(env) as game:
+        visits = []
+
+        async def choose(frame):
+            visits.append(frame.facts["known"])
+            assert len(env.sent) + 1 == len(visits)
+            await asyncio.sleep(0)
+            return frame.legal[0]
+
+        final = await game.play_async({name: choose for name in game.owners})
+        assert visits == ["p", "q"] and final["p"].outcome == "won"
+        assert final["q"].facts["score"] == -7 and env.sent == [0, 0, None, None]
