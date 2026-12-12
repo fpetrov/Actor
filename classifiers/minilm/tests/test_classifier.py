@@ -333,3 +333,49 @@ async def test_cancelled_model_load_does_not_create_capture_or_bind_session(monk
         assert not (tmp_path / "not-created").exists()
     finally:
         release.set()
+
+
+def clock_example():
+    from actor_minilm.capture import snapshot_input
+    from actor_minilm.projection import PROJECTION
+
+    context, event = typed_input()
+    current = planned_context(context)
+    current.current_plan.update(
+        remaining_steps=[dict(skill_id="actor.wait", arguments={"duration_seconds": .01})],
+        fallback=dict(skill_id="actor.wait", arguments={"duration_seconds": .02}))
+    data = snapshot_input(current, event)
+    data["event"]["entry"]["age_ms"] = 2
+    data["context"]["relevant_state"][0]["age_ms"] = 3
+    return dict(input=data, projection=PROJECTION)
+
+
+def test_clock_projection_preserves_freshness_and_historical_replay(model):
+    row = clock_example()
+    before = deepcopy(row)
+    old = project({"input": row["input"]})
+    assert old.plan.next_action == "actor.wait {'duration_seconds': 0.01}"
+    assert old.plan.fallback == "actor.wait {'duration_seconds': 0.02}"
+    compact = project(row)
+    assert compact.plan.next_action == "Wait 0.01 s"
+    assert compact.plan.fallback == "Wait 0.02 s"
+    assert compact.observations == old.observations
+    assert [item.age_ms for item in compact.observations] == [3, 2]
+    assert row == before
+    assert not model.predict(compact)["should_request_brain_review"]
+    row["input"]["context"]["current_plan"]["conditions"] = []
+    assert model.predict(project(row))["should_request_brain_review"]
+    row["input"]["context"]["current_plan"]["fallback"]["arguments"]["duration_seconds"] = .000125
+    assert project(row).plan.fallback == "Wait 0.000125 s"
+    with pytest.raises(ValueError, match="Unsupported MiniLM"):
+        project(dict(row, projection="other"))
+
+
+@pytest.mark.parametrize("invalid", [None, {}, {"duration_seconds": True}, {"duration_seconds": -1},
+                                     {"duration_seconds": 301}, {"duration_seconds": "1"},
+                                     {"duration_seconds": float("nan")}, {"duration_seconds": 1, "other": 2}])
+def test_versioned_clock_rejects_malformed_plan(invalid):
+    row = clock_example()
+    row["input"]["context"]["current_plan"]["fallback"]["arguments"] = invalid
+    with pytest.raises(ValueError, match="Invalid wait"):
+        project(row)

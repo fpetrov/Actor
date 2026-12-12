@@ -52,8 +52,10 @@ async def test_real_neural_classifier_uses_executing_plan_and_logs_exact_input(s
         outputs = [r for r in rows if r["schema"] == "actor.local-classifier-output.v4" and r.get("assessment_source") == "neural"]
         body_output = next(r for r in outputs if r["model_input"]["event"]["kind"] == "body_seen")
         raw = inputs[body_output["call_id"]]
+        assert raw["projection"] == body_output["projection"] == classifier.report()["projection"]
         assert raw["input"]["context"]["current_plan"]["current"]["skill_id"] == "agents-arena.perform-task"
         assert body_output["model_input"] == project(raw).model_dump()
+        assert body_output["model_input"]["plan"]["next_action"] == "Wait 0.01 s"
         assert body_output["neural_prediction"]["should_request_brain_review"] is False
         counterfactual = deepcopy(raw)
         counterfactual["input"]["context"]["current_plan"]["conditions"] = []

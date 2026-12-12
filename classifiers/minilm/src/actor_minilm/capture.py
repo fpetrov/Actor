@@ -16,6 +16,8 @@ from google.protobuf.json_format import MessageToDict
 from google.protobuf.message import Message
 from actor_runtime.classifiers import RuleBasedEventClassifier
 
+from .projection import PROJECTION
+
 STATE_TYPES = frozenset({"SocialOwnStateObservation", "SocialMatchStateObservation",
                          "SocialVisibleWorldObservation", "SocialMeetingObservation"})
 MAX_ROW_BYTES = 256 * 1024
@@ -125,7 +127,8 @@ class Capture:
         if not hasattr(context, "__dataclass_fields__"):
             data["context"]["relevant_state"] = [snapshot_entry(x, time.monotonic()) for x in permitted]
         match = next((x for x in permitted if x.payload.DESCRIPTOR.name == "SocialMatchStateObservation"), None)
-        row = {"schema": "actor.local-classifier-input.v3", "collector_version": "0.2.0",
+        row = {"schema": "actor.local-classifier-input.v3", "collector_version": "0.2.1",
+               "projection": PROJECTION,
                "call_id": identity, "event_id": event.id, "session_id": event.session_id, "actor_id": owner,
                "match_id": getattr(match.payload, "match_id", None) if match else None,
                "captured_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -139,6 +142,7 @@ class Capture:
         row = self.inputs.pop(identity)
         self.counts["outputs_recorded"] += int(self.record({
             "schema": "actor.local-classifier-output.v4", "call_id": identity,
+            "projection": row["projection"],
             "event_id": row["event_id"], "session_id": row["session_id"], "actor_id": row["actor_id"],
             "assessment_before_router_policy": assessment.model_dump(mode="json") if assessment is not None else None,
             "assessment_source": "trusted_game_rule", "model_sha256": self.model.model_sha,

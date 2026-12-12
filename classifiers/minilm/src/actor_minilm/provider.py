@@ -8,7 +8,7 @@ import time
 from actor_runtime.classifiers import EventAssessment
 from .capture import Capture
 from .model import Classifier, DEFAULT_RUN
-from .projection import project
+from .projection import PROJECTION, project
 
 
 class MiniLMClassifier(Capture):
@@ -73,7 +73,8 @@ class MiniLMClassifier(Capture):
             await super().close()
 
     def report(self):
-        return {"provider": "minilm", "model_sha256": self.model.model_sha, "neural_calls": self.neural_calls,
+        return {"provider": "minilm", "projection": PROJECTION, "model_sha256": self.model.model_sha,
+                "neural_calls": self.neural_calls,
                 "fallbacks": self.fallbacks, "capture": dict(self.counts), "scores_are_calibrated": False,
                 "external_requests": 0}
 

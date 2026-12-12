@@ -4,12 +4,19 @@ from ._legacy_projection import SKILLS, enum, project_objective, states
 from ._v5_projection import project as project_v5
 
 VISIBLE_WORLD = "agents-arena.social-visible-world"
+PROJECTION = "arena.visible-wait-seconds.v1"
 
 
-def call_text(call):
+def call_text(call, *, compact_wait=False):
     if not call:
         return None
     skill, args = call["skill_id"], call["arguments"]
+    if compact_wait and skill == "actor.wait":
+        seconds = args.get("duration_seconds") if isinstance(args, dict) else None
+        if (type(seconds) not in (float, int) or not 0 <= seconds <= 300 or
+                set(args) != {"duration_seconds"}):
+            raise ValueError("Invalid wait in executable plan")
+        return f"Wait {float(seconds)} s"
     if skill == "agents-arena.navigate-social-room":
         return "Go to " + str(args.get("target_room_id", "unspecified")) + "."
     if skill in ("agents-arena.perform-task", "agents-arena.fake-task"):
@@ -20,6 +27,8 @@ def call_text(call):
 
 
 def _project_plan(row):
+    if "projection" in row and row["projection"] != PROJECTION:
+        raise ValueError("Unsupported MiniLM input projection")
     raw = row["input"]
     event = raw["event"]
     name = event["type_url"].rsplit(".", 1)[-1]
@@ -70,14 +79,16 @@ def _project_plan(row):
         else:
             conditions.append(f"When {condition['capability_id']}.{condition['field']} is nonempty, execute {call_text(condition['response'])}")
     next_step = accepted["remaining_steps"][0] if accepted["remaining_steps"] else None
+    compact = row.get("projection") == PROJECTION and value.event.kind == "body_seen"
     data = value.model_dump()
     data["plan"] = {"action": action, "target": target, "conditions": conditions,
-                    "next_action": call_text(next_step), "fallback": call_text(accepted["fallback"])}
+                    "next_action": call_text(next_step, compact_wait=compact),
+                    "fallback": call_text(accepted["fallback"], compact_wait=compact)}
     return ClassifierInput.model_validate(data)
 
 
 def project(row):
-    """Use the exact release projection frozen before the v7 holdout matches."""
+    """Unversioned captures retain the projection frozen before the v7 holdout matches."""
     from copy import deepcopy
     from pathlib import Path
 
