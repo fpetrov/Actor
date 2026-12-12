@@ -4,7 +4,17 @@ Use the installed Python runtime. The [port](../runtime/actor_autonomy/port.py) 
 
 ## Connect an environment
 
-For a minimal working integration with a third-party simulator, [run a PettingZoo match](pettingzoo.md).
+To see the four methods in one file, start with the [garden example](../examples/autonomy/garden.py).
+For a third-party simulator, [run a PettingZoo match](pettingzoo.md).
+
+```sh
+python -m pip install ./runtime
+python examples/autonomy/garden.py
+```
+
+The script first checks an adapter on disposable state. A fresh game then loads a bounded
+program, fills a watering can and waters two plots. The three actions each require an
+observed change. All decisions are local.
 
 Provide one `Environment` instance for one participant. The adapter is trusted application code. Keep a single queue for each actuator.
 
@@ -14,6 +24,47 @@ Provide one `Environment` instance for one participant. The adapter is trusted a
 4. `dispatch(operation, expected, progress)` rechecks the boundary, ownership, arguments and legality before committing. Report monotonic subgoal progress between 0 and 1. Stop steering and release resources on every exit. Return `Effect` with the readback sequence. Mark an attempt retryable **only** when the adapter knows there was no effect. A timed-out handoff to an authority is ambiguous.
 
 For a game that already speaks the Actor protocol, [SkillPort](../runtime/actor_runtime/job_port.py) wraps its installed `SkillScheduler`. The plugin supplies its projection, progress function, effect verifier and explicit list of Skills. The [Vigil implementation](../runtime/actor_vigil/jobs.py) is a concrete integration. Use a separate scheduler per seat. The leased scheduler still enforces typed capability ownership and cleanup.
+
+### Check your adapter before training
+
+Run [check_environment](../runtime/actor_autonomy/conformance.py) against a **disposable,
+quiet fixture**. The function dispatches real requests to the object you provide. Keep
+production accounts out of the fixture. Simulate callbacks only in response to the
+test action. A mock server can drive the exchange from another coroutine.
+
+```python
+from actor_autonomy import Operation
+from actor_autonomy.conformance import check_environment
+
+result = await check_environment(
+    fixture,
+    Operation("fill", {"cups": 1}),
+    invalid=Operation("fill", {"cups": 3}),
+    verify=lambda old, new, effect: new.facts["water"] == old.facts["water"] + 1,
+    writes=lambda: fixture.writes,
+)
+```
+
+Choose an action that should succeed immediately in this setup. The invalid
+sample must violate the game's schema. A future action that is merely locked at
+spawn can still be valid. The optional write counter should increase only when
+the adapter issues a command. It catches side effects that a faulty adapter
+could hide by returning the old observation.
+
+The check tries an unrelated owner, episode and generation, then a future
+sequence. It cancels one observer while two others are waiting. After a valid
+action, it checks both waiters, a late subscriber and the game's own success
+criterion. `CheckResult` reports sequence distance, elapsed game ticks, writes
+and progress signals below the previous high point. It contains no raw frames.
+Failures raise `ContractError` or propagate an adapter exception.
+
+The default two-second deadline covers asynchronous operations. As with the
+queue, the adapter has to yield to the event loop and support cancellation.
+The check covers one scripted transition. Keep separate tests for teardown,
+lost connections, cancelling movement, private visibility and terminal rules.
+The repository runs the same check on [Relay](../runtime/tests/test_research_relay.py),
+[PettingZoo](../runtime/tests/test_pettingzoo.py) and the [Vigil adapter with a
+simulated purchase](../runtime/tests/test_vigil_jobs.py).
 
 ### Event callbacks
 

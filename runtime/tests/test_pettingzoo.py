@@ -200,3 +200,25 @@ async def test_classic_simultaneous_gestures_remain_secret_until_the_next_cycle(
             assert [t.before.facts["other"] for t in turns] == visible
             assert [t.reward for t in turns] == [reward] * 3
             assert turns[-1].after.facts["score"] == 3 * reward
+
+
+async def test_conformance_on_discrete_turns():
+    from actor_autonomy.conformance import check_environment
+
+    env = Exchange()
+    with match(env) as game:
+        tested = await check_environment(game.seat("p"), Operation("act.2"), invalid=Operation("act.01"),
+                                         verify=lambda a, b, e: e.code == "stepped" and not b.facts["turn"],
+                                         writes=lambda: len(env.sent))
+        assert tested.writes == 1 and env.sent == [2]
+
+
+async def test_conformance_on_classic_tictactoe():
+    from actor_autonomy.conformance import check_environment
+
+    ttt = pytest.importorskip("pettingzoo.classic.tictactoe_v3")
+    with match(ttt.env(), lambda _, obs: {"empty": int(obs["action_mask"].sum())}) as game:
+        seat = game.seat(game.owners[0])
+        result = await check_environment(seat, Operation("act.4"), invalid=Operation("act.9"),
+                                         verify=lambda a, b, e: a.facts["empty"] == 9 and not b.facts["turn"])
+        assert result.writes is None and result.revisions > 0

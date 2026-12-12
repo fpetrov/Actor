@@ -204,7 +204,8 @@ def copy_fixtures(staged, outside):
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
     inputs = [
         "generated/descriptors/actor-core.pb", "runtime/actor_vigil/rules.json",
-        "examples/vigil/provision.json", "experiments/allocation/v1.json", "experiments/language/v1.json",
+        "examples/autonomy/garden.py", "examples/vigil/provision.json",
+        "experiments/allocation/v1.json", "experiments/language/v1.json",
         "experiments/relay/v1.json", "experiments/vigil-social/strategy.json",
         "Agents Arena/Assets/FordFlat/Resources/FordFlat/Hearth/LetteringMetrics.json",
     ]

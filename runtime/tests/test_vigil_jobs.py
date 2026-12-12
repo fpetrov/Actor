@@ -109,3 +109,23 @@ async def test_projected_wait_ignores_dropped_owner_frames_and_wakes_on_close(gu
     finally:
         real.cancel()
         await asyncio.gather(real, return_exceptions=True)
+
+
+async def test_game_adapter_conformance_requires_a_readback_after_the_purchase(guest):
+    from actor_autonomy import Operation
+    from actor_autonomy.conformance import check_environment
+
+    async def shop():
+        command = await acknowledge(guest)
+        assert command.kind == pb.ACTION_KIND_BUY
+        await observe(guest, coins=1, inventory=[{"slot": 1, "item": "Bread", "count": 1}])
+
+    def confirmed(a, b, effect):
+        return a.facts["coins"] - b.facts["coins"] == 2 and b.facts["item.bread"] == 1
+
+    async with asyncio.TaskGroup() as group:
+        group.create_task(shop())
+        result = await check_environment(port(guest), Operation("vigil.market", {"item": "Bread", "max_spend": 2}),
+                                         invalid=Operation("vigil.market", {"item": "Bread"}),
+                                         verify=confirmed, writes=lambda: guest.next_command_id)
+    assert result.writes == 1 and result.revisions > 0

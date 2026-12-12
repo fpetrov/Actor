@@ -98,3 +98,12 @@ def test_tables_repeat_and_restore_and_checkpoint_freezes():
     a, saves, _ = learn_online(range(26), self_play=True, checkpoints=(5, 25))
     b, _, _ = learn_online(range(26), self_play=True)
     assert a.export() == b.export() and saves[5].export() != a.export()
+
+
+async def test_port_conformance_in_synchronous_relay():
+    from actor_autonomy.conformance import check_environment
+    race = Relay(Map(200))
+    port = RelayPort(race, 0, {1: weather, 2: bid, 3: bid})
+    checked = await check_environment(port, Operation("take.oil"), invalid=Operation("unknown"),
+                                      verify=lambda a, b, e: "express" in b.legal and e.code == "completed")
+    assert checked.progress_signals == 1 and checked.revisions == checked.duration_ticks > 0

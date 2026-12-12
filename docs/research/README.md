@@ -12,7 +12,7 @@
 | --- | --- |
 | Изучить механику игры и управление | [Правила дозора](vigil.md), [справочник из Unity](../../runtime/actor_vigil/rules.json), [действия и навыки гостя](../vigil-agents.md) |
 | Понять исходную архитектуру и причины изменений | [Аудит исходников](audit.md), [обзор работ и игровых аналогов](literature.md), [архитектурные решения](architecture.md) |
-| Добавить среду, план или обучаемый навык | [SDK](../autonomy.md), [адаптер PettingZoo](../pettingzoo.md), [реализация учебной среды Relay](../../runtime/actor_research/relay.py) |
+| Добавить среду, план или обучаемый навык | [SDK](../autonomy.md), [пример игры в одном файле](../../examples/autonomy/garden.py), [проверка адаптера](../autonomy.md#check-your-adapter-before-training), [адаптер PettingZoo](../pettingzoo.md), [реализация учебной среды Relay](../../runtime/actor_research/relay.py) |
 | Изменить слышимость, оформление и общение | [Акустика, доступ и производительность](spatial.md), [редактируемая графика](../../art/ford-flat/hearth/Voices.aseprite), [понимание обращений](listening.md) |
 | Продолжить исследование | [Хронология и исправления](STATUS.md), [протоколы сравнений](../../experiments/vigil-social/README.md), [реестр](evidence.json), [инструкция по воспроизведению](reproduce.md) |
 
