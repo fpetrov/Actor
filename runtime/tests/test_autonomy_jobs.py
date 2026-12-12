@@ -236,6 +236,105 @@ async def test_increasing_progress_stays_alive_and_queued_work_expires():
         assert cart.commands == ["carry"]
 
 
+async def test_pending_expiry_resolves_ticket_and_recovers_space_without_touching_the_lease():
+    cart = Cart()
+    release = asyncio.Event()
+
+    async def hold(progress):
+        await release.wait()
+        return Effect(True, "delivered", cart.update().sequence)
+
+    cart.handlers["carry"] = hold
+    async with JobQueue(cart, capacity=2) as q:
+        first = q.submit(script("carry"))
+        await cart.started.wait()
+        later = q.submit(script("rest", lifetime=5), priority=2)
+        early = q.submit(script("pack", lifetime=.01), priority=1)
+        cursor = q.updates()[-1].sequence
+        updates = await q.wait_updates(cursor, seconds=.5)
+        assert [(u.job, u.event, u.code) for u in updates] == [(early.id, "expired", "lifetime")]
+        assert early.done and not early.cancel() and not later.done and q.active_id == first.id
+        r = await early.wait()
+        assert r.elapsed == r.queued >= .01 and r.acting == r.waiting == r.calls == 0
+        assert q.pending == 1 and cart.commands == ["carry"]
+        fresh = q.submit(script("pack"), priority=3)
+        release.set()
+        for t in (first, fresh, later):
+            assert (await t.wait()).status == "succeeded"
+        assert cart.commands == ["carry", "pack", "rest"]
+        assert sum(u.event == "expired" for u in q.updates()) == 1
+
+
+async def test_pending_jobs_can_expire_during_preemption_cleanup():
+    cart = Cart()
+    cleaning, release = asyncio.Event(), asyncio.Event()
+
+    async def interruptible(progress):
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cleaning.set()
+            await release.wait()
+
+    cart.handlers["carry"] = interruptible
+    async with JobQueue(cart) as q:
+        first = q.submit(script("carry"))
+        await cart.started.wait()
+        urgent = q.submit(script("pack", lifetime=.025), interrupt=True, priority=9)
+        await cleaning.wait()
+        try:
+            r = await asyncio.wait_for(urgent.wait(), .5)
+            assert r.status == "expired" and not r.calls and not q.pending and q.active_id == first.id
+        finally:
+            release.set()
+        assert (await first.wait()).reason == "preempted"
+        assert (await q.submit(script("rest")).wait()).status == "succeeded"
+        assert cart.commands == ["carry", "rest"]
+
+
+async def test_expiry_beats_eviction_and_cancellation_even_before_the_next_loop_turn(monkeypatch):
+    from types import SimpleNamespace
+    from actor_autonomy import jobs
+
+    now = 1.
+    monkeypatch.setattr(jobs, "time", SimpleNamespace(monotonic=lambda: now))
+    cart = Cart()
+    async with JobQueue(cart, capacity=2) as q:
+        low = q.submit(script("rest"), priority=0)
+        high = q.submit(script("pack", lifetime=1), priority=5)
+        now += 2
+        new = q.submit(script("carry", lifetime=1), priority=1, interrupt=True)
+        assert high.done and not low.done and q.pending == 2
+        now += 2
+        assert not new.cancel() and new.done
+        assert (await new.wait()).status == (await high.wait()).status == "expired"
+        assert (await low.wait()).status == "succeeded"
+        assert cart.commands == ["rest"]
+
+
+async def test_removing_earliest_pending_job_rearms_for_the_next_deadline():
+    cart = Cart()
+
+    async def hold(progress):
+        await asyncio.Event().wait()
+
+    cart.handlers["carry"] = hold
+    async with JobQueue(cart) as q:
+        first = q.submit(script("carry"))
+        await cart.started.wait()
+        long = q.submit(script("pack", lifetime=4))
+        mid = q.submit(script("rest", lifetime=.04))
+        short = q.submit(script("pack", lifetime=.02))
+        assert short.cancel()
+        assert (await asyncio.wait_for(mid.wait(), .5)).status == "expired"
+        assert (await short.wait()).status == "cancelled"
+        assert not first.done and not long.done and q.pending == 1
+    assert (await long.wait()).reason == "queue_closed"
+    assert (await first.wait()).reason == "queue_closed"
+    assert cart.commands == ["carry"]
+    assert sum(u.event == "expired" for u in q.updates()) == 1
+
+
 async def test_ambiguous_outcome_never_replays_but_known_no_effect_may_recover():
     cart = Cart()
 

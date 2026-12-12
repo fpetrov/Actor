@@ -113,6 +113,8 @@ class JobQueue:
         self._pending: list[_Work] = []
         self._active: _Work | None = None
         self._worker: asyncio.Task | None = None
+        self._alarm: asyncio.TimerHandle | None = None
+        self._due = math.inf
         self._closed = self._poisoned = False
         self._counter = self._sequence = 0
         self._history = deque(maxlen=history)
@@ -159,6 +161,36 @@ class JobQueue:
         self._signal.set()
         self._signal = asyncio.Event()
 
+    def _schedule_expiry(self):
+        # Only a busy worker can leave jobs pending across event loop turns.
+        # One alarm covers the buffer, including an actuator draining on cancellation.
+        due = min(w.deadline for w in self._pending) if self._active and self._pending else math.inf
+        if due == self._due:
+            return
+        if self._alarm is not None:
+            self._alarm.cancel()
+            self._alarm = None
+        self._due = due
+        if due < math.inf:
+            self._alarm = asyncio.get_running_loop().call_later(max(0., due - time.monotonic()), self._wake)
+
+    def _wake(self):
+        self._alarm, self._due = None, math.inf
+        self._expire_pending()
+        # A loop may deliver a timer slightly early. Never shorten a lifetime.
+        self._schedule_expiry()
+
+    def _expire_pending(self):
+        if not self._pending:
+            return
+        now = time.monotonic()
+        if self._alarm is not None and now < self._due:
+            return
+        for job in tuple(self._pending):
+            if job.deadline <= now:
+                self._pending.remove(job)
+                self._finish(job, "expired", "lifetime")
+
     def submit(self, recipe: Recipe, *, priority: int = 0, interrupt: bool = False) -> Ticket:
         if not self.healthy:
             raise RuntimeError("Queue closed or adapter unavailable")
@@ -171,6 +203,8 @@ class JobQueue:
         if frame.status != "playing":
             raise ValueError("Episode already closed")
         loop = asyncio.get_running_loop()
+        # A producer can beat an already-due timer on the same loop turn.
+        self._expire_pending()
         if len(self._pending) >= self.capacity:
             # No unbounded backlog. Only an explicitly urgent request can evict.
             victim = min(self._pending, key=lambda w: (w.priority, -w.id))
@@ -182,6 +216,7 @@ class JobQueue:
         job = _Work(self._counter, owned, priority, time.monotonic(), frame, loop.create_future())
         self._pending.append(job)
         self._publish(job, "queued")
+        self._schedule_expiry()
         if interrupt and self._active and priority > self._active.priority:
             self._request_stop(self._active, "preempted")
         if self._worker is None or self._worker.done():
@@ -195,6 +230,10 @@ class JobQueue:
         if job is None:
             return False
         self._pending.remove(job)
+        self._schedule_expiry()
+        if time.monotonic() >= job.deadline:
+            self._finish(job, "expired", "lifetime")
+            return False
         self._finish(job, "cancelled", "cancelled")
         return True
 
@@ -216,9 +255,11 @@ class JobQueue:
             await asyncio.shield(self._worker)
 
     def _clear(self, reason):
+        self._expire_pending()
         for job in self._pending:
             self._finish(job, "cancelled", reason)
         self._pending.clear()
+        self._schedule_expiry()
 
     def _finish(self, job: _Work, status: Status, reason: str):
         end = time.monotonic()
@@ -230,9 +271,14 @@ class JobQueue:
 
     async def _run(self):
         while self._pending and self.healthy:
+            self._expire_pending()
+            if not self._pending:
+                self._schedule_expiry()
+                break
             job = max(self._pending, key=lambda w: (w.priority, -w.id))
             self._pending.remove(job)
             self._active = job
+            self._schedule_expiry()
             job.started = time.monotonic()
             try:
                 self._publish(job, "started")
