@@ -4,6 +4,8 @@ Use the installed Python runtime. The [port](../runtime/actor_autonomy/port.py) 
 
 ## Connect an environment
 
+For a minimal working integration with a third-party simulator, [run a PettingZoo match](pettingzoo.md).
+
 Provide one `Environment` instance for one participant. The adapter is trusted application code. Keep a single queue for each actuator.
 
 1. `read()` returns an immutable `Frame`. Project only the owner's facts, with bounded scalar names and values and currently legal operation IDs. A new round changes `episode`. A change such as a trading window closing can change `generation`. Advance `sequence` whenever the measured state changes. Declare `terminated` with an authoritative outcome. A timeout, disconnect or externally imposed cutoff is `truncated` and has no outcome.
