@@ -1,0 +1,40 @@
+{
+  "panels": {
+    "agents": {
+      "beliefs": "2711cdb53682bf3e1b8b337b894cff4c0387d164427ccd4154075740cf6d137a",
+      "logs": "419e6291c2511938698e781270a2af57f15e4627bacc09cd1bd393cb2c3dc373",
+      "scores": "fd449adce9cbe4088e3a7a47cf50d83cad060298552d2d7c9f1c327ffdbea043"
+    },
+    "channels": {
+      "beliefs": "cd361ed92bf829acfaf34b5ddcc0aa243cad3b810b89ded8f99e73eb1676ba7b",
+      "logs": "95dfc26a8765f21a44719933217daaaa272b648d15468bbec24ff43dbcf24592",
+      "scores": "56a055efe6778c686c0b53305bfa7c689fb11f29af588194702ddcbfe998a113"
+    },
+    "coordination": {
+      "beliefs": "9009cdbc1317e61d49a0f7b73c33f80d5f7572abe08fdf1bbcf14bf7ba061de8",
+      "logs": "2ee1e9b7bf5160854e918390cae1bc857c7ac5e1415fbf1c02665d33b7a343c1",
+      "scores": "8a89f44c9bb482df8771f24e35710323732d916ee54a8c3285fad048ac54f02a"
+    },
+    "inquiry": {
+      "beliefs": "dc176a6285d26f50577796be700d829ecec9f41bef8ba8e1e26f27a8cd803b43",
+      "logs": "83210ec04c6a281ac41ef4dde21af17a15d494854af53da40019f0da4e290f0d",
+      "scores": "9bb1fb3a5f984458cfa0d576a531c079da416c92f93455b3403375a481f158d5"
+    },
+    "live": {
+      "beliefs": "07e16f504c8ed43eea5a5be303d8e07a7f428ce6bb9c5cd307f0da66889cd87c",
+      "logs": "04aa540d5a9840b0c6b655524b730e6be1680e0d7c6f85894cf2189c2b17531b",
+      "scores": "24d1b1291bf39cac398b9670643b338296cb24c32021edcf803a700a26efa6bb"
+    },
+    "reword": {
+      "beliefs": "b4aec65199004adc8035e4a4288e42ada70aaaf4990d2b75f7e636279df4951c",
+      "logs": "d525f755249e915d95b2c01a8c56ef232692b5914bb1879e46d24e39d264ab87",
+      "scores": "86c19b809faa9ce16d0a85f6158e91413e6529b15704e5b353ab38b50ef10f82"
+    },
+    "routes": {
+      "beliefs": "82e9f7e957891220cfdc4958751366dafb1e58ccc76c5317872f22b3c05c2546",
+      "logs": "f918d725680798818792f4f3dacaf5e76ce234fd7e67f1542312d5997ccbb73a",
+      "scores": "4b17dfb993c9d2d66211de0f27a2b98144711f702bcdc237e611f51186c8fa62"
+    }
+  },
+  "study": "vigil.partners.v1"
+}
