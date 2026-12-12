@@ -191,3 +191,35 @@ reproduction with one entirely rejected frame, the old implementation read
 the same state 1,096 times. With the cursor fix it did two reads including
 closure. The regression test asserts waiting behaviour without relying
 on wall-clock throughput.
+
+
+## Compare possible testimony without changing the evidence
+
+For a domain with one hidden identity, the adapter can give each player
+an independent `Beliefs` or `Mixture` from `actor_autonomy.beliefs`.
+The former uses specified reporting accuracies. The latter maintains
+weights over alternative reporting tendencies. An incident groups
+dependent statements about a single event. Its two probabilities describe
+the event under the named hypothesis and each alternative. The adapter
+assigns receipt IDs, provenance and evidence quality from its contract.
+
+```python
+from actor_autonomy.beliefs import Beliefs, Evidence, Incident
+
+known = Beliefs("observer", "trial-1", ("a", "b", "c"))
+event = Incident("gate-at-noon", "a", hit=.92, false_alarm=.07)
+known.record(Evidence("observer", "trial-1", "r1", event, "b", True, "claim"))
+possible = known.branch()
+possible.record(Evidence("observer", "trial-1", "r2", event, "c", True, "claim"))
+print(known.posterior(), possible.posterior())
+```
+
+`branch()` retains the episode, owner, receipts and current model weights.
+Each branch has its own update tables. It accepts the same events as the
+original. A repeated report from the same witness cannot manufacture a
+second witness. A `relay` is hearsay, with no additional likelihood term.
+Use a fresh model for another observer and feed it only receipts you have
+reason to place in that observer's hearing. Never branch a real owner's
+complete private model to simulate a different player's knowledge.
+[The calibration study](research/testimony.md) examines the assumptions
+behind these probabilities.

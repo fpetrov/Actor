@@ -151,3 +151,37 @@ def test_unique_references_and_claim_counts(tmp_path):
     for mode in ("direct", "independent"):
         assert report["conditions"]["matched"][mode]["brier"] == report["conditions"]["hidden_echoes"][mode]["brier"]
     assert report["conditions"]["matched"]["direct"]["false_report_recall"] is None
+
+
+@pytest.mark.parametrize("kind", ("evidence", "mixture"))
+def test_branch_admits_alternative_futures_without_changing_the_original_owner_or_weights(kind):
+    from actor_autonomy.beliefs import Mixture
+    def initial():
+        return ledger() if kind == "evidence" else Mixture("me", "a", PEOPLE)
+    a, c = claims()
+    base = initial()
+    base.record(a)
+    prior = base.posterior(), base.event(EVENT.key)
+    agree, disagree = base.branch(), base.branch()
+    for branch, row in ((agree, replace(c, positive=True)), (disagree, c)):
+        assert branch.record(a).status == "duplicate"
+        assert branch.record(row).status == "applied"
+        trial = initial()
+        trial.record(a)
+        trial.record(row)
+        assert branch.posterior() == trial.posterior()
+        assert branch.event(EVENT.key) == trial.event(EVENT.key)
+        if kind == "mixture":
+            assert branch.tendencies() == trial.tendencies()
+        with pytest.raises(ValueError):
+            branch.record(replace(c, owner="somebody"))
+    assert agree.posterior() != disagree.posterior()
+    assert prior == (base.posterior(), base.event(EVENT.key))
+    assert base.record(c).status == "applied"
+    assert base.posterior() == disagree.posterior()
+    origin = base.branch()
+    base.record(Evidence("me", "a", "seen", EVENT, "me", True, "observed"))
+    assert origin.event(EVENT.key) == disagree.event(EVENT.key) < base.event(EVENT.key)
+    assert origin.record(replace(c, receipt="other", incident=Incident("river", "cy", .9, .2))).status == "applied"
+    with pytest.raises(KeyError):
+        base.event("river")

@@ -6,6 +6,7 @@ on the evidence that reached this owner. There is no shared transcript.
 """
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass, field
 import math
 from typing import Literal
@@ -99,6 +100,20 @@ class Beliefs:
 
     def posterior(self):
         return dict(self._posterior)
+
+    def branch(self):
+        """Independent continuation with the same owner, inputs and evidence.
+
+        The receipt values and incident descriptions are frozen. The update
+        tables, per-incident witnesses and inference caches are all private.
+        """
+        child = copy(self)
+        child._log = self._log.copy()
+        child._posterior = self._posterior.copy()
+        child._receipts = self._receipts.copy()
+        child._events = {k: _Group(g.event, g.witnesses.copy(), g.direct, g.factors.copy())
+                         for k, g in self._events.items()}
+        return child
 
     def log_evidence(self):
         """Log likelihood marginalized over a uniform initial role assignment."""
@@ -195,6 +210,13 @@ class Mixture:
 
     def _mix(self, measure):
         return sum(w * measure(m) for w, m in zip(self._weights, self._models, strict=True))
+
+    def branch(self):
+        """Keep the current mixture weights and branch every conditional model."""
+        child = copy(self)
+        child._models = tuple(m.branch() for m in self._models)
+        child._posterior = self._posterior.copy()
+        return child
 
     def posterior(self):
         return dict(self._posterior)
