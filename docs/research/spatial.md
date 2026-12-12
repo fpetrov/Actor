@@ -139,3 +139,33 @@ Before repeating the four pairs with changed placement, add a [continuity check]
 Keep a new output name for a new treatment. The measurement command writes one private checkpoint after each successfully closed room. If a process stops before scoring the series, repeat the original command with `--resume`. The runner checks the build, plan, code, original timing file and native logs. A new attempt uses a separate directory. A changed file in an already measured room stops the run. Use a fresh series when the code or build changes. Publication retains only the numerical timing traces, setup digests, scheduled lines and aggregate delivery counts. Native logs stay in the local diagnostics folder.
 
 The first series lost a connection before observations from the sixth lobby were complete. All eight admissions appeared in the logs. There was no diagnostic exception identifying the cause. That run predated checkpoints, so all eight conditions were scheduled again with the same initial build.
+
+### Matched desktop results
+
+[Before](results/vigil-frames-before/report.json) · [Revised client](results/vigil-frames/report.json) · [Placement](../../Agents%20Arena/Assets/FordFlat/VigilVoiceLabels.cs) · [Unity regression](../../Agents%20Arena/Assets/FordFlat/VigilVoiceHudVerification.cs)
+
+The first client used `dabffa4` and the second used `733b5c8`. The analysis program and checkpoint code for both were `b2cca93`. In both groups the graphical guest ran at 1280 × 720 with Metal on an M3 Pro, VSync 1 and platform target −1. There were seven headless guests in that room. A second four-seat study ran on the same machine. The 16 matched watches cover 82,208 post-warmup intervals. All scheduled lines reached all eight participants. The display measurements refer to the one graphical guest.
+
+| Per build | Original | Revised |
+| --- | ---: | ---: |
+| Busy watches / quiet controls | 4 / 4 | 4 / 4 |
+| Lines displayed | 64 / 64 | 64 / 64 |
+| Interrupted reads | 1 | 0 |
+| Below burst minimum with 50 ms tolerance | 1 | 0 |
+| Shortest continuous short line, s | 3.900 | 3.899 |
+| Shortest continuous warning, s | 0.342 | 6.766 |
+| Maximum wait before first display, s | 13.811 | 7.166 |
+| Mean of room p95 CPU times for labels, busy, µs | 416.6 | 384.1 |
+| Mean p95 repaint interval, quiet / busy, ms | 8.996 / 9.285 | 9.083 / 9.124 |
+| Mean p99 repaint interval, quiet / busy, ms | 13.471 / 9.600 | 9.371 / 11.288 |
+
+In the revised client a letter retains its position in the reading order, regardless of its arrival number. It can stay in its current rectangle if the speaker remains visible in the same form and all layout checks pass. An occluded or hidden letter keeps its remaining time. The queue drops unseen messages after 18 seconds. A letter already started can stay in memory for at most 26 seconds from receipt. The personal journal retains its own separate bounded history.
+
+Across the same four busy starts, the longest wait per watch decreased by 6.48 seconds on average, paired bootstrap interval [6.38, 6.63]. Mean p95 CPU time for the labels fell by 32.5 µs [21.8, 43.2]. The revised busy-minus-quiet p95 interval difference was +0.042 ms [−0.402, 0.486]. Both builds averaged 9.25 collections while busy and 8.5 in the quiet controls. The separate warmed Unity layout check placed 2,048 panels over 512 calls, measured 14.3 µs p95 with zero managed allocation, and checked eight long warnings for at least 6.7 contiguous seconds each. All eight reached 6.9 seconds on the 100 ms test grid.
+
+There were 54 gaps over 25 ms on the original quiet run 1462 and one on the revised busy run 1465. The latter reached 130.485 ms at 18.041 s between the speech bursts. Its trace has zero displayed labels, 1.2 µs of label work and no change in the collection counter. Repository work ran concurrently. The trace cannot attribute the stall to a particular process. Maximum latency remains an open performance question. No phone, Windows display or physical screen refresh was sampled in this test.
+
+```sh
+python scripts/replay_research.py --group render --output build/replay-paints
+python scripts/vigil_readability.py --before docs/research/results/vigil-frames-before --after docs/research/results/vigil-frames
+```

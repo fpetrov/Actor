@@ -179,6 +179,16 @@
       "entry": "scripts/vigil_expression.py",
       "status": "field"
     },
+    "vigil-frames": {
+      "code": "b2cca93e813ce5fa641a1c050bd96164aa9b31d8",
+      "entry": "scripts/vigil_frames.py",
+      "status": "profile"
+    },
+    "vigil-frames-before": {
+      "code": "b2cca93e813ce5fa641a1c050bd96164aa9b31d8",
+      "entry": "scripts/vigil_frames.py",
+      "status": "profile"
+    },
     "vigil-history-logs": {
       "code": "4432683c57b78fc7e07ddab1254fe8b0db545638",
       "entry": "scripts/vigil_audit.py",
