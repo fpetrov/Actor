@@ -453,3 +453,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - The full offline pass with PettingZoo and the CPU extras matched every selected reference file across 46 studies. This includes the five historical travel configurations and the new trade analysis. The reader was checked again across four viewport widths with all six current tables.
 - `ac4d59f` freezes a [second investigation panel](../../experiments/vigil-social/README.md#do-mirror-policies-choose-different-routes-when-professions-rotate). For each seed the same assignment holds across all three interventions. Each lobby seat sees each trade twice. The observer records the first feasible offer privately, then computes alternative routes after the match. Fifty-five tests covered market probes, matrix scoring, replay and reader selection. These are implementation checks. The follow-up sample is pending.
+
+### Interpreting idle time
+
+- The follow-up on trades will run with `0f91bd3`. This update precedes both pilots and scoring. The plan from `ac4d59f`, agent policies, client, seeds, trade rotation and endpoints stay fixed. The additional [measurement](architecture.md#interruptible-observation-between-jobs) records how a pause ended, including which observation caused reconsideration by event class alone. The 502 targeted tests passed. Historical studies keep their frozen runners.
+- The first attempt at `1102-original` in the reword series timed out before the second client connected to the bridge. Only one admission was logged and the game never started. Preserved the incomplete run outside the scored folder and resumed the same shard with no changes. The second attempt admitted all four guests.
