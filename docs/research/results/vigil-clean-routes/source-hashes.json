@@ -1,0 +1,24 @@
+{
+  "manifests": {
+    "fixed": "b0dc47b8a5fd82a1b3a56f21f534c715523de35063f3afdda33deb84162bd2e3",
+    "renew": "373e3659ef6c77b470ce7aa6f12923391093c181b7fb2aa11d7db3ac426bbd4d"
+  },
+  "setups": {
+    "630": "697cc461671dc662bd8d9c6cfcb266d078fc6f724e68b3311352a1804db7c898",
+    "631": "95652e397f8dd47e27bdf78b26560b53e9043e2b33b42625ea3130111501246d",
+    "632": "fd115d7182504cda94174d058725d601afb4b9b3e10d40ed798e6d8db9a110e7",
+    "633": "57f16fee62d87c746be32fe9bc54eb6abdbf1a0fb27af5e362e7df206cb11007"
+  },
+  "sources": {
+    "__main__": "52829e853cd0abcef531c4a836878612e274f2a8672405eab472a64a390dce38",
+    "actor_autonomy.director": "ee634e8da16fff0cfdab59bc6ace522d745ef487c85e72f27c5947324f3cebed",
+    "actor_autonomy.jobs": "f14edcf48c9e53df58d9af49ac23d28c5ce02bdcd1c8804a87d1542a81607aae",
+    "actor_autonomy.learning": "1d90958bb05336adac9f18da3650c1d57b24dbd35151e7d36de7211741683ae7",
+    "actor_research.artifacts": "95cd5c869b3ee091449aaff58be1f9db64bac97c15099110739e7d2be507e17c",
+    "actor_research.stats": "0dd92fff4f013276587ed12606716080c908658bdb5a50b2b5a44aaf5a01f021",
+    "actor_vigil.duties": "368ee72e00a5371f141549a767bf6d579c2eaa818685fd8f8c682b698b1743af",
+    "actor_vigil.keeper": "edbbf52aa57b992f61b9fbac249fb3b308f1ac1241cc918e8d706bd5a0fead3e",
+    "actor_vigil.training": "5b8d48b2e702e80ad31ad9cf247f5c7c5ab4a0a199d0eda40ab1f0d536c01e97",
+    "vigil_room": "f2946ca57449a27ff30c462ae55ad8c18d29751fc84002b4e8de52a2a40c6c03"
+  }
+}

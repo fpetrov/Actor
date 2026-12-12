@@ -95,6 +95,62 @@ python scripts/vigil_compare.py --train build/tactical-train --baseline build/ta
   --output build/tactical-comparison
 ```
 
+## Can renewing a route backfire?
+
+The [second experiment](results/vigil-clean-routes/report.json) changes
+only whether a **cancelled** one-step navigation goal may be evaluated
+again after a backoff. Both arms already refresh steering during an active
+route. The rule agenda with field care calls meetings in both arms. All
+four participants receive the treatment, including the marked player.
+The seeds are distinct from the tactical comparison.
+
+| Across four rooms | Retire cancelled routes | Re-evaluate routes |
+| --- | ---: | ---: |
+| Village wins | 0 | 0 |
+| Piloted civilians alive | 12/12 | 3/12 |
+| Confirmed / attempted | 145/182 | 203/267 |
+| Confirmed per seat per minute | 3.154 | 4.417 |
+| Interrupted jobs | 32/159 | 59/241 |
+| Rescues | 0 | 5 |
+| Shelter actions | 11 | 26 |
+| Confirmed attacks | 5 | 29 |
+| Field orders | 14 | 14 |
+| Observation timeouts | 2 | 0 |
+| Civilian wait except recovery, seconds per seat | 117.7 | 67.8 |
+| Of that, council or ceremony | 37.0 | 37.0 |
+
+[Paired starts](results/vigil-clean-routes/blocks.json) gave +1.26
+confirmations per seat per minute (95% paired bootstrap +0.63 to +1.85),
+six more attacks per room (+2.5 to +9) and −0.75 civilian survival
+(−1.00 to −0.25). Shorter waits excluding recovery (−50.0 s, −66.1
+to −20.4) coincided with longer incapacitation. Total civilian wait
+changed from 117.7 to 110.0 seconds. A change in the cause of waiting
+explains much of the apparent gain. The original tapes count interruptions,
+decisions and effects, but do not link each interrupted route to its exact
+successor. Five rescues refer to wounded people.
+
+The [server](../../Agents%20Arena/Assets/FordFlat/FordVillageWatch.cs)
+also checks unpiloted residents at dawn. A full surviving party can lose
+the village. Four paired starts give limited precision. Do not promote
+blanket renewal on throughput alone. A future comparison should change
+one side at a time and retain the cause of each idle interval.
+
+Use the same frozen client and runner as above. [Executable and assembly](results/vigil-clean-routes/config.json)
+and [setup and source hashes](results/vigil-clean-routes/source-hashes.json)
+are recorded separately.
+
+```sh
+for mode in fixed renew
+do
+  set --
+  if [ "$mode" = renew ]; then set -- --renew-routes; fi
+  python scripts/vigil_study.py --player "$PLAYER" --output "build/route-$mode" \
+    --policy rules --convene --keeper --seeds 630 631 632 633 --seats 4 --seconds 285 "$@"
+done
+python scripts/vigil_compare.py --routes --baseline build/route-fixed \
+  --arms build/route-renew --output build/route-comparison
+```
+
 ## Excluded earlier series
 
 The [protocol 3 scores](results/vigil-tactics/report.json) and
