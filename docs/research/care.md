@@ -217,8 +217,22 @@ study uses the frozen Director code from `fe11b7c`.
 
 Secondary description specified before collecting either the care or response panel. The primary contrasts and treatment assignments above stay fixed. A person can be hurt several times. Two travellers can see the same injury. Counting treatments, people and observations answers three different questions.
 
-* Within a watch, count the distinct intended patients of confirmed treatment jobs across all controlled villagers. Split them into travellers and ordinary residents. The same person treated twice counts once here. The participants use a common public handle for each human figure. Discard the anonymous transformed handle if it ever appears as a patient and fail the check. The client verifies a spent bandage and recovery, with a named target for the targeted skill. The nearby command can select a different victim if the situation changes while the request is in flight. Describe these as intended patients of confirmed jobs.
+* Within a watch, count the distinct intended patients of confirmed treatment jobs across all controlled villagers. Split them into travellers and ordinary residents. The same person treated twice counts once here. The participants use a common public handle for each human figure. The check fails if an anonymous transformed handle appears as a patient. The client verifies a spent bandage and recovery, with a named target for the targeted skill. The nearby command can select a different victim if the situation changes while the request is in flight. Describe these as intended patients of confirmed jobs.
 * Within one villager's history, count observed injury episodes. The first sight of an injured neighbour opens an episode. The next healthy sighting of that person closes it. Losing sight, returning to a wounded person or missing a movement update does not certify a new injury. Use the observer's own episode number to count episodes with an approach or direct intervention, episodes with an intervention and episodes with a confirmed treatment. Never join these numbers across observers.
 * Report time the controlled villagers themselves spent wounded, and time with a patient in sight. The client credits the last observation for at most half a second. These are observed seconds under each strategy. A policy can change whom a villager meets and for how long. Reporting them alongside coverage describes the demand for treatment that each group could see. Neither time nor episode count is an independent treatment allocation.
 
 Require every watch, including those with zero injuries or zero treatment attempts, and check the released counts against each scored room. Report the number of rooms with at least one confirmation, repeat treatments and the two coverage counts without selecting a policy from these diagnostics. Keep the two series separate.
+
+### Instrument check and an additional count
+
+The [coverage script](../../scripts/vigil_coverage.py) accepted both reserved rehearsals, 1198 and 1199. The six villager histories contain 23 observed episodes. In eleven the observer started either an approach or a treatment. Five direct interventions targeted four observer episodes. Two treatments were confirmed, one aimed at a traveller and one at a resident. Both happened in one room. The other room stays in the denominator.
+
+During collection we added a check for **distinct targets of any effort** across the whole watch. Count a target once per room if a villager started an approach or direct intervention. Also count targets for whom more than one villager did so. Several attempts by one person contribute a single helper. The pilots had five targets, four of whom attracted several helpers. This cannot establish that the helpers addressed the same wound or arrived at the same time. The separate overlap measure uses a 24-revision window.
+
+```sh
+python scripts/vigil_coverage.py --panel care --root build/autonomy/carepanel \
+  --scores docs/research/results/vigil-care --logs docs/research/results/vigil-care-logs \
+  --output build/coverage-care
+```
+
+Use matching local score and log directories when collecting new rooms. To replay published tables, substitute `--replay docs/research/results/vigil-coverage-care` for `--root` and its path. The same protocol accepts `response` with the corresponding files. A replay requires the named panel and both matching parent archives.
