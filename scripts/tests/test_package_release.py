@@ -325,3 +325,40 @@ def test_current_runtime_payload_includes_both_profiles_and_the_research_sdk():
             "extensions/vigil/metadata/vigil.v1.json", "actor_vigil/local_worker.py",
             "actor_agents_arena/launcher.py"} <= files.keys()
     assert set(spec["project"]["entry-points"]["actor.games"]) == {"vigil", "agents-arena"}
+
+
+def test_onboarding_copies_and_join_examples_use_the_installed_clients(monkeypatch):
+    """Parse the distributed examples without launching a client or contacting a provider."""
+    import shlex
+
+    from actor_runtime import control
+    from actor_runtime.launching import profiles
+
+    project = Path(__file__).resolve().parents[2]
+    source = project / "skills/actor-play"
+    installed = project / ".agents/skills/actor-play"
+    for filename in module.SKILL_FILES:
+        assert (source / filename).read_bytes() == (installed / filename).read_bytes()
+
+    docs = (source / "SKILL.md").read_text(encoding="utf-8")
+    runs = []
+    monkeypatch.setattr(control, "join", lambda args: runs.append(args) or 0)
+    for block in docs.split("```sh\n")[1:]:
+        sample = block.split("```", 1)[0].replace("\\\n", " ")
+        for line in sample.splitlines():
+            if line.startswith("actorctl join "):
+                assert control.main(shlex.split(line)[1:]) == 0
+    assert len(runs) == 2 and {run.game for run in runs} == {"vigil", "agents-arena"}
+    games = profiles()
+    for run in runs:
+        assert run.operation == "match"
+        assert len(control.metadata.entry_points(group="actor.brains", name=run.brain)) == 1
+        if run.game == "vigil":
+            assert run.client and not run.client_manifest and run.brain == "vigil-company"
+            args = games[run.game].client_arguments(
+                room="ABC234", player_name=run.player_name, endpoint="http://127.0.0.1:50057",
+                log=Path("client.log"), report=Path("result.json"), api_url="http://127.0.0.1:50058",
+                headless=run.headless)
+            assert "--ford-join" in args and "-disableaudio" in args
+        else:
+            assert run.client_manifest and run.brain == "codex"
