@@ -257,6 +257,11 @@
       "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
       "status": "benchmark"
     },
+    "vigil-letter-calibration": {
+      "code": "01c4cc8858786eb7dc37722e8b96c12706213b00",
+      "entry": "scripts/vigil_calibration.py",
+      "status": "profile"
+    },
     "vigil-live": {
       "code": "bc4c238497d5cca634a8074b0c0b272beb416afe",
       "entry": "scripts/vigil_matrix.py",

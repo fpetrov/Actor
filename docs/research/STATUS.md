@@ -379,3 +379,5 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - [Two pinned model families](families.md) completed 12 local batches. Qwen exactly repeated all four corresponding older batches. The evidence prompt always selected A in 35 discretionary decisions for both models. `45e7768` recovered 37/37 first choices in live direct responses, 58/58 for the precomputed table and 14/37 with cyclic averaging. Six offline replays matched without loading either model.
 - Three additional CPU instruction reuse checks preserved all tested choices. [Prospective native trial](families.md#план-игровых-испытаний) reserves 2152–2159. [Calibration](calibration.md) compares corrections on separate templates before considering any alternative for play. All these runs are local. Warmup is charged separately in new panels.
+
+- `01c4cc8` completed 2,176 CPU forwards for [label calibration](calibration.md#результаты). No single-call correction passed. All three archive files reproduced offline. A two-order average looked promising only on one Qwen instruction. Keep the locked in-game comparison intact and test scoring the text of each action directly on fresh tasks.

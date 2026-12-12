@@ -1,0 +1,353 @@
+{
+  "arms": {
+    "qwen_brief": {
+      "eligible": [],
+      "forwards": 544,
+      "input_tokens": {
+        "blank": 1290,
+        "evaluation": 70162,
+        "prior": 3795
+      },
+      "methods": {
+        "blank": {
+          "accuracy": 0.356771,
+          "choices": 35,
+          "first_rate": 0.745238,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.5625,
+            "likelihood": 0.335938,
+            "pivotal": 0.203125
+          },
+          "perfect": 8,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        },
+        "cycle": {
+          "accuracy": 0.364583,
+          "choices": 35,
+          "first_rate": 0.416667,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.6875,
+            "likelihood": 0.28125,
+            "pivotal": 0.21875
+          },
+          "perfect": 35,
+          "questions": 96,
+          "stable": 35,
+          "uniform": 0.277778
+        },
+        "direct": {
+          "accuracy": 0.314236,
+          "choices": 35,
+          "first_rate": 0.830952,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.5625,
+            "likelihood": 0.25,
+            "pivotal": 0.161458
+          },
+          "perfect": 8,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        },
+        "pair": {
+          "accuracy": 0.315972,
+          "choices": 35,
+          "first_rate": 0.328571,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.416667,
+            "likelihood": 0.25,
+            "pivotal": 0.239583
+          },
+          "perfect": 11,
+          "questions": 96,
+          "stable": 19,
+          "uniform": 0.277778
+        },
+        "prior": {
+          "accuracy": 0.321181,
+          "choices": 35,
+          "first_rate": 0.37619,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.583333,
+            "likelihood": 0.25,
+            "pivotal": 0.171875
+          },
+          "perfect": 7,
+          "questions": 96,
+          "stable": 9,
+          "uniform": 0.277778
+        }
+      },
+      "seconds": 118.1963
+    },
+    "qwen_evidence": {
+      "eligible": [],
+      "forwards": 544,
+      "input_tokens": {
+        "blank": 1590,
+        "evaluation": 79942,
+        "prior": 4595
+      },
+      "methods": {
+        "blank": {
+          "accuracy": 0.322049,
+          "choices": 35,
+          "first_rate": 0.759524,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.5625,
+            "likelihood": 0.257812,
+            "pivotal": 0.177083
+          },
+          "perfect": 8,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        },
+        "cycle": {
+          "accuracy": 0.364583,
+          "choices": 35,
+          "first_rate": 0.416667,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.6875,
+            "likelihood": 0.25,
+            "pivotal": 0.25
+          },
+          "perfect": 35,
+          "questions": 96,
+          "stable": 35,
+          "uniform": 0.277778
+        },
+        "direct": {
+          "accuracy": 0.313368,
+          "choices": 35,
+          "first_rate": 0.964286,
+          "groups": {
+            "attribution": 0.4375,
+            "awareness": 0.5,
+            "likelihood": 0.257812,
+            "pivotal": 0.213542
+          },
+          "perfect": 4,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        },
+        "pair": {
+          "accuracy": 0.381944,
+          "choices": 35,
+          "first_rate": 0.371429,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.583333,
+            "likelihood": 0.34375,
+            "pivotal": 0.260417
+          },
+          "perfect": 16,
+          "questions": 96,
+          "stable": 19,
+          "uniform": 0.277778
+        },
+        "prior": {
+          "accuracy": 0.319444,
+          "choices": 35,
+          "first_rate": 0.42381,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.541667,
+            "likelihood": 0.25,
+            "pivotal": 0.1875
+          },
+          "perfect": 2,
+          "questions": 96,
+          "stable": 8,
+          "uniform": 0.277778
+        }
+      },
+      "seconds": 131.6898
+    },
+    "smol_brief": {
+      "eligible": [],
+      "forwards": 544,
+      "input_tokens": {
+        "blank": 1285,
+        "evaluation": 70302,
+        "prior": 3755
+      },
+      "methods": {
+        "blank": {
+          "accuracy": 0.277778,
+          "choices": 35,
+          "first_rate": 0.0,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.333333,
+            "likelihood": 0.28125,
+            "pivotal": 0.135417
+          },
+          "perfect": 0,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        },
+        "cycle": {
+          "accuracy": 0.28125,
+          "choices": 35,
+          "first_rate": 0.416667,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.3125,
+            "likelihood": 0.34375,
+            "pivotal": 0.09375
+          },
+          "perfect": 27,
+          "questions": 96,
+          "stable": 35,
+          "uniform": 0.277778
+        },
+        "direct": {
+          "accuracy": 0.259549,
+          "choices": 35,
+          "first_rate": 0.528571,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.333333,
+            "likelihood": 0.195312,
+            "pivotal": 0.166667
+          },
+          "perfect": 2,
+          "questions": 96,
+          "stable": 5,
+          "uniform": 0.277778
+        },
+        "pair": {
+          "accuracy": 0.298611,
+          "choices": 35,
+          "first_rate": 0.383333,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.3125,
+            "likelihood": 0.3125,
+            "pivotal": 0.177083
+          },
+          "perfect": 10,
+          "questions": 96,
+          "stable": 22,
+          "uniform": 0.277778
+        },
+        "prior": {
+          "accuracy": 0.289931,
+          "choices": 35,
+          "first_rate": 0.533333,
+          "groups": {
+            "attribution": 0.53125,
+            "awareness": 0.333333,
+            "likelihood": 0.265625,
+            "pivotal": 0.171875
+          },
+          "perfect": 1,
+          "questions": 96,
+          "stable": 4,
+          "uniform": 0.277778
+        }
+      },
+      "seconds": 93.945483
+    },
+    "smol_evidence": {
+      "eligible": [],
+      "forwards": 544,
+      "input_tokens": {
+        "blank": 1585,
+        "evaluation": 80082,
+        "prior": 4555
+      },
+      "methods": {
+        "blank": {
+          "accuracy": 0.286458,
+          "choices": 35,
+          "first_rate": 0.028571,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.395833,
+            "likelihood": 0.25,
+            "pivotal": 0.161458
+          },
+          "perfect": 0,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        },
+        "cycle": {
+          "accuracy": 0.34375,
+          "choices": 35,
+          "first_rate": 0.416667,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.6875,
+            "likelihood": 0.25,
+            "pivotal": 0.1875
+          },
+          "perfect": 33,
+          "questions": 96,
+          "stable": 35,
+          "uniform": 0.277778
+        },
+        "direct": {
+          "accuracy": 0.274306,
+          "choices": 35,
+          "first_rate": 1.0,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.3125,
+            "likelihood": 0.25,
+            "pivotal": 0.166667
+          },
+          "perfect": 0,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        },
+        "pair": {
+          "accuracy": 0.3125,
+          "choices": 35,
+          "first_rate": 0.5,
+          "groups": {
+            "attribution": 0.5,
+            "awareness": 0.375,
+            "likelihood": 0.34375,
+            "pivotal": 0.15625
+          },
+          "perfect": 8,
+          "questions": 96,
+          "stable": 20,
+          "uniform": 0.277778
+        },
+        "prior": {
+          "accuracy": 0.270833,
+          "choices": 35,
+          "first_rate": 0.961905,
+          "groups": {
+            "attribution": 0.40625,
+            "awareness": 0.375,
+            "likelihood": 0.25,
+            "pivotal": 0.171875
+          },
+          "perfect": 1,
+          "questions": 96,
+          "stable": 0,
+          "uniform": 0.277778
+        }
+      },
+      "seconds": 105.660031
+    }
+  },
+  "config_sha256": "41596fdb428b5e0c9cd40934f240e208992ab4bffb35c3e977e51b5df173de9f"
+}

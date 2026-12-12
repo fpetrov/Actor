@@ -62,6 +62,8 @@ def studies():
                  "vigil-prefix-smol-brief", "vigil-prefix-qwen-brief"):
         yield Case(name, "language", (ROOT / "scripts/vigil_prefix.py", "--replay",
                                       RESULTS / name), ("rows.json",))
+    yield Case("vigil-letter-calibration", "language", (ROOT / "scripts/vigil_calibration.py", "--replay",
+               RESULTS / "vigil-letter-calibration"), ("rows.json",))
     yield Case("vigil-margin", "language", (ROOT / "scripts/vigil_margin.py", "--replay",
                                            RESULTS / "vigil-margin"), ("rows.json",))
     yield Case("vigil-transitions", "language", (ROOT / "scripts/vigil_retrain.py", "--replay",
