@@ -199,3 +199,22 @@ This flags possible bursts. A long route can end much later than it starts. Thes
 | 200 ms | 8 → 0 | 3.225 → 4.123 |
 
 Each version confirmed 32/32 ballots and sent a stop before the update in all 24 delayed cases. The small timing samples include scheduling noise. The [Vigil adapter](../../runtime/actor_vigil/play.py) now stops steering first. On a stamped `WatchChanged` rejection it waits up to one second for the owner's stamp to change, waking immediately for a newer cached state. Cancellation and disconnect can interrupt the wait. An open bench or held control goes straight to cleanup. The rejection stays a failure and nothing is replayed automatically. This check does not estimate win rates. Panels pinned to earlier commits keep the original code.
+
+### Interruptible observation between jobs
+
+An empty agenda is common while a vote resolves. The old profiles exposed
+separate durations for each purpose and cause. Their totals cannot tell
+how often the field agenda was empty. The [Director](../../runtime/actor_autonomy/director.py)
+now groups each interval once by purpose, cause and wake event. This
+adds no timers, state reads, message content or model calls. The format
+and the different clocks are described in the [SDK guide](../autonomy.md#where-did-an-agents-time-go).
+
+The [Vigil scorer](../../runtime/actor_research/rests.py) checks both
+marginals for every player before computing a joint rate. Mixed cohorts
+fail closed. Earlier captures retain their original metrics. For these
+players let F be the time tagged watch, no kit, lookout or nightfall,
+N the time without a goal, and T the duration between jobs spent paused.
+The possible overlap is bounded by max(0, F + N − T) and min(F, N).
+Compute both endpoints per player before pooling. An in-job recipe wait
+is outside all three terms. The interval constrains elapsed time with
+a specific label. It does not measure wasted opportunities.

@@ -244,6 +244,12 @@ def cohort(rows):
             metrics[seed].update({k: c[k] for k in verdict.METRICS})
         if c.get("profession_games"):
             metrics[seed].update({k: c[k] for k in (*markets.METRICS, *markets.TRADES)})
+        if c.get("rest_profiles"):
+            if c["rest_profiles"] != c["profiled"]:
+                raise ValueError("Mixed rest schemas within a watch")
+            metrics[seed].update(field_no_goal_share=c["field_no_goal_s"] / c["seconds"],
+                                 rest_periods=c["rest_periods"], wake_timer=c.get("wake_timer", 0),
+                                 wake_signal=c.get("wake_signal", 0))
         if c.get("morning_seats"):
             if c["morning_seats"] != c["villagers"]:
                 raise ValueError("Each civilian belongs in the preparation denominator")

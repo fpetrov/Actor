@@ -9,7 +9,7 @@ import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import markets
+from actor_research import markets, rests
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, training, triage)
@@ -235,7 +235,7 @@ async def run(args, *, bundle=None):
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
                         audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
-                        markets])
+                        markets, rests])
     artifacts.verify(run.path)
 
 

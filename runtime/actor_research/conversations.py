@@ -3,13 +3,13 @@ from collections import Counter, defaultdict
 from statistics import fmean
 import math
 
-from . import bells
+from . import bells, rests
 from .stats import rounded
 
 SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise", "avoid",
                           "ready_backup", "standby"))
 ASSIGNMENTS = {"kit": "pledged_kit", "watch": "observe", "bell": "convene", "stay": "accompany"}
-PAUSES = frozenset(("no_goal", "ineligible", "retired", "cooldown", "backoff", "recipe"))
+PAUSES = rests.CAUSES | {"recipe"}
 PROFILES = ("covering_post_s", "bell_delegated_s", "backup_due_s", "contact_avoidance_s",
             "request_in_reach_s", "audience_forecasts", "audience_replays")
 
@@ -25,6 +25,8 @@ def pauses(p, counts):
             or any(not 0 <= n <= causes.get("retired", 0.) + 1e-5 for n in held.values())):
         raise ValueError("Inconsistent pause accounting")
     counts["profiled"] += 1
+    if "rests" in stats:
+        counts.update(rests.joint(stats))
     counts["longest_rest_sum"] += stats["longest_rest"]
     for key, value in causes.items():
         counts["pause_" + key] += value
@@ -282,6 +284,8 @@ def grade(players, *, meter=None):
             counts.update(settlements(p))
         if "pause_causes" in stats:
             pauses(p, counts)
+        elif "rests" in stats:
+            raise ValueError("Missing pause accounting for rest groups")
         if "routes" in p:
             renewals(p, counts, civilian)
         for key, value in p.get("inference", {}).items():
@@ -411,6 +415,8 @@ def grade(players, *, meter=None):
     counts["civilian_pairs"] = sum(monster not in pair for pair in agreements)
     if counts["profiled"] not in (0, len(players)):
         raise ValueError("Incomplete pause accounting")
+    if counts["rest_profiles"] not in (0, len(players)):
+        raise ValueError("Incomplete joint rest accounting")
     if counts["routed"] not in (0, len(players)):
         raise ValueError("Incomplete renewal accounting")
     if counts["model_used"] != counts["model_accepted"]:
@@ -459,6 +465,12 @@ def summary(rows):
             raise ValueError("Cannot pool incompatible activity measurements")
         measured = {"mean_longest_rest": ratio("longest_rest_sum", "profiled"),
                     **{k + "_share": ratio("pause_" + k, "seconds") for k in PAUSES}}
+        if totals["rest_profiles"]:
+            if totals["rest_profiles"] != totals["profiled"]:
+                raise ValueError("Cannot pool incomplete joint rest measurements")
+            measured.update(field_no_goal_share=ratio("field_no_goal_s", "seconds"),
+                            wake_timer_share=ratio("wake_timer", "rest_periods"),
+                            wake_signal_share=ratio("wake_signal", "rest_periods"))
     return rounded({**sums, "rates": {
         **measured,
         "village_win": ratio("village_wins", "games"), "civilian_survival": ratio("civilian_survivors", "villagers"),

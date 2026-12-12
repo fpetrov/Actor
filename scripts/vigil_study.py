@@ -28,6 +28,7 @@ def participant_summary(agent, tape, elapsed, final):
         "interrupted": a.preemptions, "invalidated": a.invalidations,
         "stops": dict(a.stops), "waits": dict(a.waits),
         "pause_causes": a.pause_causes, "retired_goals": a.retired_goals, "longest_rest": a.longest_rest,
+        "rests": a.rest_summary(),
         "selected": dict(a.selected), "planner": dict(a.planner), "effects": dict(tape.effects),
     })
 

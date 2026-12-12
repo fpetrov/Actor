@@ -306,6 +306,29 @@ An empty agenda can mean either deliberate observation or missing policy
 coverage. Read the domain purpose, local affordances and outcome together
 before interpreting a pause as avoidable idle time.
 
+`activity.rest_summary()` returns a detached list of groups. Each
+dictionary has `purpose` (the adapter's `Agenda.wait_reason`), `cause`
+(one of the first five rows above), `wake`, `count` and `seconds`. Use a
+small vocabulary for purposes. Keep names, targets and free text out of
+them. An empty list means no pause between jobs. It can coexist with
+positive `pause_causes["recipe"]`.
+
+| Wake | What ended the interval |
+| --- | --- |
+| `signal` | The configured observation key changed within the same generation |
+| `timer` | A local reconsideration or retry deadline expired |
+| `boundary` | A new episode, generation or owner invalidated the previous choice |
+| `terminal` | The adapter returned a final observation |
+| `cancelled` | The enclosing task was cancelled, including a run deadline |
+| `error` | Waiting failed, for example on an adapter timeout |
+
+For example, sum `seconds` for rows whose purpose is `lookout` and whose
+cause is `no_goal` to measure time observing with an empty agenda. Group
+those same rows by `wake` to see whether a new event usually arrived
+before the deadline. A high event count may accompany a very short total
+duration. A single long pause may be purposeful. Neither metric measures
+whether the adapter could have offered a better task.
+
 ## Who moves next?
 
 [Experience and Values](../runtime/actor_autonomy/learning.py) use one

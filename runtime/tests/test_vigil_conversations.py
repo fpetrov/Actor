@@ -134,6 +134,29 @@ def test_pause_breakdown_is_complete_and_handles_overlapping_held_goals():
         grade([one, two])
 
 
+def test_joint_rests_are_optional_but_cannot_be_pooled_with_legacy_summaries():
+    one, two = player(1, "villager"), player(2, "werewolf")
+    for seat in (one, two):
+        seat["summary"].update(pause_causes={"no_goal": 1., "recipe": .5}, waits={"lookout": 1.},
+                               retired_goals={}, waiting_s=1.5, longest_rest=1.)
+    legacy = grade([one, two])
+    assert "field_no_goal_share" not in summary([legacy])["rates"]
+    one["summary"].update(rests=[dict(purpose="lookout", cause="no_goal", wake="timer", count=2, seconds=1.)])
+    with pytest.raises(ValueError, match="joint rest"):
+        grade([one, two])
+    two["summary"].update(rests=[dict(purpose="lookout", cause="no_goal", wake="signal", count=1, seconds=1.)])
+    complete = grade([one, two])
+    rates = summary([complete])["rates"]
+    assert rates["field_no_goal_share"] == .111111
+    assert rates["wake_timer_share"] == .666667
+    assert rates["wake_signal_share"] == .333333
+    with pytest.raises(ValueError, match="joint rest"):
+        summary([legacy, complete])
+    del one["summary"]["pause_causes"]
+    with pytest.raises(ValueError, match="rest groups"):
+        grade([one, two])
+
+
 def test_only_effects_with_confirmed_readbacks_count_as_avoidance_or_a_backup():
     p = player(1, "villager", actions=[
         dict(goal="avoid", ok=True, avoided=2), dict(goal="avoid", ok=False, avoided=2),

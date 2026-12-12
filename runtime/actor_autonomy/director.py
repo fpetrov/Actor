@@ -143,6 +143,24 @@ class Activity:
     replanned_ok: int = 0
     invalidations: int = 0
     observed_transitions: Counter = field(default_factory=Counter)
+    # Rest intervals only. In-job waits are already accounted for by
+    # pause_causes["recipe"]. Store totals, never frames or action arguments.
+    _rest_groups: dict[str, dict[str, dict[str, tuple[int, float]]]] = field(
+        default_factory=dict, init=False, repr=False)
+
+    def _record_rest(self, purpose: str, cause: str, wake: str, duration: float):
+        self.waiting += duration
+        self.waits[purpose] += duration
+        self.pause_causes[cause] += duration
+        events = self._rest_groups.setdefault(purpose, {}).setdefault(cause, {})
+        count, seconds = events.get(wake, (0, 0.))
+        events[wake] = count + 1, seconds + duration
+
+    def rest_summary(self) -> list[dict]:
+        """Return detached aggregates of why the controller paused and what woke it."""
+        return [{"purpose": p, "cause": c, "wake": w, "count": n, "seconds": t}
+                for p, causes in sorted(self._rest_groups.items()) for c, events in sorted(causes.items())
+                for w, (n, t) in sorted(events.items())]
 
     @property
     def overhead(self):
@@ -292,17 +310,22 @@ class Director:
             else:
                 cause = "retired"
         wake = asyncio.timeout(delay)
+        end = "error"
         try:
             async with wake:
-                await self._change(frame)
+                after = await self._change(frame)
+                end = ("terminal" if after.status != "playing" else
+                       "boundary" if after.boundary != frame.boundary else "signal")
         except TimeoutError:
             if not wake.expired():
                 raise
+            end = "timer"
+        except asyncio.CancelledError:
+            end = "cancelled"
+            raise
         finally:
             duration = time.monotonic() - now
-            self.activity.waiting += duration
-            self.activity.waits[agenda.wait_reason] += duration
-            self.activity.pause_causes[cause] += duration
+            self.activity._record_rest(agenda.wait_reason, cause, end, duration)
             if cause == "retired":
                 for goal in feasible:
                     self.activity.retired_goals[goal.name] += duration

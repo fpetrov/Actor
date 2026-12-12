@@ -107,6 +107,13 @@ async def test_rest_causes_distinguish_no_task_from_a_permanently_suppressed_opt
     assert report.waiting > .04 and report.pause_causes[kind] == pytest.approx(report.waiting)
     assert report.longest_rest == pytest.approx(report.waits["lookout"])
     assert report.retired_goals["stock"] == (report.waiting if kind == "retired" else 0.)
+    rows = report.rest_summary()
+    assert rows and {r["purpose"] for r in rows} == {"lookout"}
+    assert {r["cause"] for r in rows} == {kind}
+    assert {r["wake"] for r in rows} <= {"timer", "cancelled"}
+    assert sum(r["seconds"] for r in rows) == pytest.approx(report.waiting)
+    rows[0]["count"] = 0
+    assert report.rest_summary()[0]["count"] >= 1
 
 
 async def test_waiting_inside_a_recipe_is_counted_once_and_separately():
@@ -120,7 +127,7 @@ async def test_waiting_inside_a_recipe_is_counted_once_and_separately():
     report = await Director(env, lambda _: Agenda((goal,), "lookout")).run(seconds=1, limit=1)
     await task
     assert report.waiting > 0 and report.waiting == report.pause_causes["recipe"]
-    assert not report.waits and not report.longest_rest
+    assert not report.waits and not report.longest_rest and not report.rest_summary()
 
 
 async def test_retirement_intervals_overlap_but_remain_one_pause():
@@ -514,3 +521,33 @@ def test_transition_receipts_cannot_bypass_postconditions_or_enable_extra_action
                   (Call(action=op, fallback=op),), (Call(action=op, attempts=2),)):
         with pytest.raises(ValueError, match="single calls"):
             Goal(Recipe(name="stock", steps=steps), 1, transition=proof)
+
+
+async def test_joint_rest_causes_preserve_signals_boundaries_and_terminal_observations():
+    env = Harbor()
+    events = iter([dict(facts={"danger": True, "n": 1}), dict(generation="night"),
+                   dict(status="terminated", outcome="accepted", legal=())])
+
+    async def fresh_frame(_previous):
+        env.change(**next(events))
+        return env.read()
+    env.wait_newer = fresh_frame
+    director = Director(env, lambda f: Agenda((), "lookout" if f.generation == "day" else "late"),
+                        wake=lambda f: f.facts["danger"])
+    stats = await director.run(seconds=1.)
+    groups = stats.rest_summary()
+    assert {(r["purpose"], r["cause"], r["wake"], r["count"]) for r in groups} == {
+        ("lookout", "no_goal", "signal", 1), ("lookout", "no_goal", "boundary", 1),
+        ("late", "no_goal", "terminal", 1)}
+    assert sum(r["seconds"] for r in groups) == pytest.approx(stats.waiting)
+
+
+async def test_adapter_timeout_during_a_scheduled_pause_remains_an_error():
+    env = Harbor()
+    async def failed(_previous):
+        raise TimeoutError("host gone")
+    env.wait_newer = failed
+    director = Director(env, lambda _: Agenda((), "lookout"))
+    with pytest.raises(TimeoutError, match="host gone"):
+        await director.run(seconds=1.)
+    assert director.activity.rest_summary()[0]["wake"] == "error"
