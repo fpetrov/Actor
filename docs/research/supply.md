@@ -37,3 +37,34 @@ The two local runs matched byte for byte for configuration, report and all 192 o
 ## Remaining questions for play
 
 The first bell can sound 57.6 s after the start. A viable budget may still leave too little time to reach both shops, identify another participant and get within 39 units. An investigator may overinvest, leaving fewer rescuers after dark. Keep the equipment rules fixed and measure those effects in new, paired native watches. A cheaper plan by itself does not establish an improvement in civilian survival.
+
+## When an inspection outruns its own purchase receipt
+
+[Development records](results/vigil-receipts/report.json) · [Four input manifests and binary fingerprints](results/vigil-receipts/config.json) · [Predeclared comparison](../../experiments/vigil-social/README.md#does-an-affordable-mirror-help-during-an-actual-investigation)
+
+We inspected nine completed four-player games on five **development** starts. The wallet and private inventory are checked separately from the completed job. A native startup timeout before all four clients connected is retained separately and contributes no observations.
+
+| Start | Bell allowed | Python | Field orders finished / started by investigators | Procurement receipts / attempts | Confirmed mirror cost | Mirrors credited | Checks | Known results before own vote |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| 1000 | yes | `a0bdfa2` | 2/2 | 0/0 | 0 | 0 | 0 | 0 |
+| 1001 | yes | `a0bdfa2` | 1/2 | 0/0 | 0 | 0 | 0 | 0 |
+| 1002 | yes | `a0bdfa2` | 3/4 | 0/1 | 0 | 0 | 0 | 0 |
+| 1003 | no | `a0bdfa2` | 1/1 | 0/0 | 0 | 0 | 0 | — |
+| 1004 | no | `a0bdfa2` | 3/3 | 3/4 | 9 | 1 | 2 | — |
+| 1004 | no | `ed83b05` | 3/3 | 4/4 | 22 | 2 | 2 | — |
+| 1002 | no | `ed83b05` | 4/4 | 2/2 | 26 | 2 | 2 | — |
+| 1004 | yes | `ed83b05` | 2/3 | 3/3 | 9 | 1 | 1 | 1 |
+| 1002 | yes | `ed83b05` | 3/4 | 0/1 | 0 | 0 | 0 | 0 |
+
+On 1003 the prospective buyer saw an identifying rune. Further spending was unnecessary. On 1004 without the bell two people examined a reflection. The original ledger credited only one mirror. One buyer earned enough on a single contract for the two ingredients and the engineer's service, spending nine coins in total. The second bought the ready-made item. The personal inventory gained one mirror and the wallet lost 13 coins, but the job was cancelled when that very change enabled the next inspection.
+
+`e28aa17` protects the active transaction through the ordinary inspection priority of 72. Initial selection remains 55 for a purchase and 68 for selecting the item. Higher priority danger, care, deadlines and a change of phase retain their interrupt rights. In `ed83b05` each procurement transaction also carries the observed changes in the product and its ingredients. We continue to count a success only with a positive receipt. The two repeated starts without the bell issued all six receipts and completed four private checks. This is direct evidence of the corrected handoff. It does not estimate failure frequency in other conditions.
+
+With normal meetings, 1002 still interrupted a purchase without any net change in stock. That is a legitimate interruption. On 1004 one villager identified the vampire, reported it and voted accordingly. Two others abstained after hearing competing claims. The vampire won. Access to private evidence does not imply successful persuasion. The held-out study keeps meetings active and counts findings actually available at the owner's vote.
+
+To reproduce, use the 1.3.0 executable, a fresh output directory per row group and the indicated frozen Python sources. Run `scripts/vigil_social.py --player "$PLAYER" --channels personal --seats 4 --seconds 285 --conduct express` with `--seeds 1000 1001 1002` for the first group, `--no-bell --seeds 1003 1004` for the second, and `--seeds 1004 1002` with and without `--no-bell` for the updated groups. Pass each output directory to the scorer as follows.
+
+```sh
+python scripts/vigil_receipts.py --regular build/regular --unrung build/unrung \
+  --retry-unrung build/retry-unrung --retry-regular build/retry-regular --output build/receipts
+```

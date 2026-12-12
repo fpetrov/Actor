@@ -1,0 +1,247 @@
+{
+  "config_sha256": "5b08f9e0c82cb7bcd7abf6b5b819c23deea2ad1e8392869f5ed059151006aa33",
+  "results": {
+    "regular": {
+      "1000": {
+        "measures": {
+          "civilian_ballots": 3,
+          "correct_ballots": 3,
+          "mirror_alibi": 0,
+          "mirror_before_vote": 0,
+          "mirror_checks": 0,
+          "mirror_clear": 0,
+          "mirror_coins": 0,
+          "mirror_marks": 0,
+          "mirror_trades": 0,
+          "mirror_witness": 0,
+          "mirrors": 0,
+          "rescues": 0
+        },
+        "progress": {
+          "interested": 1,
+          "no_visit_other": 1,
+          "orders_completed": 2,
+          "orders_started": 2
+        },
+        "result": "village"
+      },
+      "1001": {
+        "measures": {
+          "civilian_ballots": 3,
+          "correct_ballots": 1,
+          "mirror_alibi": 0,
+          "mirror_before_vote": 0,
+          "mirror_checks": 0,
+          "mirror_clear": 0,
+          "mirror_coins": 0,
+          "mirror_marks": 0,
+          "mirror_trades": 0,
+          "mirror_witness": 0,
+          "mirrors": 0,
+          "rescues": 0
+        },
+        "progress": {
+          "interested": 1,
+          "no_visit_and_interrupted_order": 1,
+          "orders_completed": 1,
+          "orders_started": 2
+        },
+        "result": "monster"
+      },
+      "1002": {
+        "measures": {
+          "civilian_ballots": 3,
+          "correct_ballots": 1,
+          "mirror_alibi": 0,
+          "mirror_before_vote": 0,
+          "mirror_checks": 0,
+          "mirror_clear": 0,
+          "mirror_coins": 0,
+          "mirror_marks": 0,
+          "mirror_trades": 0,
+          "mirror_witness": 0,
+          "mirrors": 0,
+          "rescues": 0
+        },
+        "progress": {
+          "attempts": 1,
+          "interested": 2,
+          "no_net_change": 1,
+          "no_visit_and_interrupted_order": 1,
+          "orders_completed": 3,
+          "orders_started": 4
+        },
+        "result": "monster"
+      }
+    },
+    "retry_regular": {
+      "1002": {
+        "measures": {
+          "civilian_ballots": 3,
+          "correct_ballots": 1,
+          "mirror_alibi": 0,
+          "mirror_attempts": 1,
+          "mirror_before_vote": 0,
+          "mirror_checks": 0,
+          "mirror_clear": 0,
+          "mirror_coins": 0,
+          "mirror_marks": 0,
+          "mirror_trades": 0,
+          "mirror_unchanged": 1,
+          "mirror_unconfirmed": 0,
+          "mirror_unconfirmed_coins": 0,
+          "mirror_unconfirmed_items": 0,
+          "mirror_unexplained": 0,
+          "mirror_witness": 0,
+          "mirrors": 0,
+          "rescues": 0
+        },
+        "progress": {
+          "attempts": 1,
+          "interested": 2,
+          "no_net_change": 1,
+          "no_visit_and_interrupted_order": 1,
+          "orders_completed": 3,
+          "orders_started": 4
+        },
+        "result": "monster"
+      },
+      "1004": {
+        "measures": {
+          "civilian_ballots": 3,
+          "correct_ballots": 1,
+          "mirror_alibi": 0,
+          "mirror_attempts": 3,
+          "mirror_before_vote": 1,
+          "mirror_checks": 1,
+          "mirror_clear": 0,
+          "mirror_coins": 9,
+          "mirror_marks": 1,
+          "mirror_trades": 3,
+          "mirror_unchanged": 0,
+          "mirror_unconfirmed": 0,
+          "mirror_unconfirmed_coins": 0,
+          "mirror_unconfirmed_items": 0,
+          "mirror_unexplained": 0,
+          "mirror_witness": 2,
+          "mirrors": 1,
+          "rescues": 0
+        },
+        "progress": {
+          "acknowledged": 3,
+          "attempts": 3,
+          "interested": 2,
+          "no_visit_and_interrupted_order": 1,
+          "orders_completed": 2,
+          "orders_started": 3
+        },
+        "result": "monster"
+      }
+    },
+    "retry_unrung": {
+      "1002": {
+        "measures": {
+          "mirror_alibi": 0,
+          "mirror_attempts": 2,
+          "mirror_before_vote": 0,
+          "mirror_checks": 2,
+          "mirror_clear": 2,
+          "mirror_coins": 26,
+          "mirror_marks": 0,
+          "mirror_trades": 2,
+          "mirror_unchanged": 0,
+          "mirror_unconfirmed": 0,
+          "mirror_unconfirmed_coins": 0,
+          "mirror_unconfirmed_items": 0,
+          "mirror_unexplained": 0,
+          "mirror_witness": 0,
+          "mirrors": 2,
+          "rescues": 0
+        },
+        "progress": {
+          "acknowledged": 2,
+          "attempts": 2,
+          "interested": 2,
+          "orders_completed": 4,
+          "orders_started": 4
+        },
+        "result": "monster"
+      },
+      "1004": {
+        "measures": {
+          "mirror_alibi": 0,
+          "mirror_attempts": 4,
+          "mirror_before_vote": 0,
+          "mirror_checks": 2,
+          "mirror_clear": 1,
+          "mirror_coins": 22,
+          "mirror_marks": 1,
+          "mirror_trades": 4,
+          "mirror_unchanged": 0,
+          "mirror_unconfirmed": 0,
+          "mirror_unconfirmed_coins": 0,
+          "mirror_unconfirmed_items": 0,
+          "mirror_unexplained": 0,
+          "mirror_witness": 1,
+          "mirrors": 2,
+          "rescues": 1
+        },
+        "progress": {
+          "acknowledged": 4,
+          "attempts": 4,
+          "interested": 2,
+          "orders_completed": 3,
+          "orders_started": 3
+        },
+        "result": "monster"
+      }
+    },
+    "unrung": {
+      "1003": {
+        "measures": {
+          "mirror_alibi": 0,
+          "mirror_before_vote": 0,
+          "mirror_checks": 0,
+          "mirror_clear": 0,
+          "mirror_coins": 0,
+          "mirror_marks": 0,
+          "mirror_trades": 0,
+          "mirror_witness": 0,
+          "mirrors": 0,
+          "rescues": 1
+        },
+        "progress": {
+          "interested": 1,
+          "no_visit_and_sighting": 1,
+          "orders_completed": 1,
+          "orders_started": 1
+        },
+        "result": "monster"
+      },
+      "1004": {
+        "measures": {
+          "mirror_alibi": 0,
+          "mirror_before_vote": 0,
+          "mirror_checks": 2,
+          "mirror_clear": 1,
+          "mirror_coins": 9,
+          "mirror_marks": 1,
+          "mirror_trades": 3,
+          "mirror_witness": 1,
+          "mirrors": 1,
+          "rescues": 2
+        },
+        "progress": {
+          "acknowledged": 3,
+          "attempts": 4,
+          "cost_without_success": 13,
+          "interested": 2,
+          "mirror_without_success": 1,
+          "orders_completed": 3,
+          "orders_started": 3
+        },
+        "result": "monster"
+      }
+    }
+  }
+}

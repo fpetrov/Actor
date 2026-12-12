@@ -1,0 +1,48 @@
+{
+  "build": {
+    "assembly": "e41940ce98d283a5dcba21def9cf6805708b646631434980cfabdfc009aadc7a",
+    "executable": "8ff3121de708df3e7d8574e63c2f19b7632313feaaa1f24b0f69ddb87c9daa0c"
+  },
+  "conditions": {
+    "regular": [
+      true,
+      [
+        1000,
+        1001,
+        1002
+      ],
+      false
+    ],
+    "retry_regular": [
+      true,
+      [
+        1004,
+        1002
+      ],
+      true
+    ],
+    "retry_unrung": [
+      false,
+      [
+        1004,
+        1002
+      ],
+      true
+    ],
+    "unrung": [
+      false,
+      [
+        1003,
+        1004
+      ],
+      false
+    ]
+  },
+  "inputs": {
+    "regular": "3143e56135c596358521a3105003f7001f5ace7aa64b35a1d79edee94be3da24",
+    "retry_regular": "73829751266553cfa211a6e9410853fba42eed111373cf130e1a88a477006b21",
+    "retry_unrung": "eb1a4a93c2b920862c91c03df6a6bb3f747e7c61ee2a6ae62b658d51b77039f7",
+    "unrung": "dc7575c8aa412e9f93f5294793f1f042c0f667cd7fba153cabfbb060bdc100b3"
+  },
+  "study": "vigil.development.receipts.v1"
+}
