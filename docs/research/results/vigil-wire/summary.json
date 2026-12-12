@@ -1,0 +1,67 @@
+[
+  {
+    "suite": "online",
+    "passed": true,
+    "exit": 0,
+    "checks": 161,
+    "exception_lines": [],
+    "seconds": 108.04
+  },
+  {
+    "suite": "guild",
+    "passed": true,
+    "exit": 0,
+    "checks": 93,
+    "exception_lines": [],
+    "seconds": 22.3
+  },
+  {
+    "suite": "jobs",
+    "passed": true,
+    "exit": 0,
+    "checks": 6,
+    "exception_lines": [],
+    "seconds": 20.91,
+    "handbook_matches": true
+  },
+  {
+    "suite": "market",
+    "passed": true,
+    "exit": 0,
+    "checks": 45,
+    "exception_lines": [],
+    "seconds": 17.1
+  },
+  {
+    "suite": "council",
+    "passed": true,
+    "exit": 0,
+    "checks": 101,
+    "exception_lines": [],
+    "seconds": 20.96
+  },
+  {
+    "suite": "monster",
+    "passed": true,
+    "exit": 0,
+    "checks": 79,
+    "exception_lines": [],
+    "seconds": 16.87
+  },
+  {
+    "suite": "patrol",
+    "passed": true,
+    "exit": 0,
+    "checks": 30,
+    "exception_lines": [],
+    "seconds": 16.92
+  },
+  {
+    "suite": "touch",
+    "passed": true,
+    "exit": 0,
+    "checks": 35,
+    "exception_lines": [],
+    "seconds": 17.26
+  }
+]
