@@ -291,3 +291,18 @@ if "vigil.field_order" in available:
 python scripts/vigil_strategy.py --mode rules --conduct sharing --output build/share.json
 python scripts/vigil_handoff.py --player "$PLAYER" --output build/transfer-test
 ```
+
+### Как подключить выученную первую цель
+
+[Протокол обучения](../experiments/vigil-morning/README.md) сохраняет по одному варианту для каждой из шести профессий. После обучения передайте проверенную папку со сводкой и временными рядами в сборщик профиля. Пилотные замеры для этого не подходят.
+
+```sh
+python scripts/vigil_strategy.py --mode rules --opening build/opening-fit --output build/opening.json
+python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
+  --brain vigil-company --model build/opening.json --channels personal \
+  --seed 1750 --seconds 285 --output build/watch-opening
+```
+
+В `vigil.strategy.v2` добавлены список из шести действий и контрольная сумма обучающего отчёта. В пакет не входят записи отдельных партий. Профили без этой настройки сохраняют формат `vigil.strategy.v1`. Ключ `--opening` можно сочетать с настройками памяти и голосования. Результат для одной комбинации нельзя переносить на остальные без проверки.
+
+В начале первого дня мирный игрок может взять заказ, купить повязку или проверить ближайший тайник. Допустим только выбор между тремя исходными целями, когда они одновременно доступны и равны по приоритету. Обещания, тревога, чужая рана или уже начатая работа закрывают эту возможность. Смена эпизода внутри дозора не сбрасывает выбор. В `summary.json` счётчик `opening_choices` показывает предложения по каждому действию. Покупку подтверждает только изменение сумки и запаса монет.

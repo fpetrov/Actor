@@ -148,3 +148,15 @@ def test_fixed_selection_reuses_test_arm_and_pilot_is_excluded(tmp_path):
     pilot, _ = transfer_archive(tmp_path, "pilot")
     with pytest.raises(ValueError):
         lab.transfer(pilot, build)
+
+
+def test_compile_installed_policy_keeps_only_actions_and_training_checksum(tmp_path):
+    import vigil_strategy
+
+    pilot, _ = transfer_archive(tmp_path, "pilot")
+    with pytest.raises(ValueError):
+        vigil_strategy.compile_profile("rules", opening=pilot)
+    folder, _ = transfer_archive(tmp_path)
+    profile = vigil_strategy.compile_profile("rules", opening=folder)
+    assert profile.open().first_job.policy.choices == ("order", "search") * 3
+    assert len(profile.encode()) < 512 and b"samples" not in profile.encode()

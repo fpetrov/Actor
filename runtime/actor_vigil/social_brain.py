@@ -166,6 +166,16 @@ class SocialBrain:
         if not goal:
             self.counts["monitor"] += 1
             return idle(skills, agenda.wait_reason, agenda.reconsider)
+        opening = getattr(perspective, "first_job", None)
+        if opening is not None and not opening.decided:
+            # Share the watch's one opportunity across ObjectiveRunner restarts.
+            # Apply it after speech, filtering and priority selection, as in Director.
+            tier = sorted((g for g in candidates if g.priority == goal.priority), key=lambda g: -g.utility)
+            names = tuple(g.name for g in tier)
+            chosen = opening.select(frame, names)
+            if chosen:
+                goal = tier[names.index(chosen)]
+                self.counts["first_" + chosen] += 1
         self.pending = goal.key, goal.cooldown
         steps = [SkillCall(skill_id=s.action.name, arguments=s.action.arguments) for s in goal.recipe.steps]
         self.counts["work"] += 1

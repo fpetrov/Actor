@@ -12,7 +12,8 @@ from actor_vigil.social_memory import MEMORIES
 from vigil_guides import TEACHERS
 
 
-def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=None, fitted=None, teachers=None):
+def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=None, fitted=None, teachers=None,
+                    opening=None):
     language = mode in ("ensemble", "hybrid")
     learned = mode in Q_MODES
     if (language != (decisions is not None) or learned != (fitted is not None)
@@ -34,8 +35,16 @@ def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=No
             raise ValueError("Require a completed social training artifact")
         values = artifacts.read_json(fitted / "values.json")
         sources["experience"] = artifacts.checksum(fitted / "manifest.json")
+    first_jobs = None
+    if opening is not None:
+        import vigil_morning
+        report = vigil_morning.verify(opening)
+        if "choices" not in report:
+            raise ValueError("A pilot cannot set first-job choices")
+        first_jobs = report["choices"]
+        sources["opening"] = artifacts.checksum(opening / "report.json")
     return settings.build(mode=mode, memory=memory, conduct=conduct, teachers=labels,
-                          values=values, sources=sources)
+                          values=values, sources=sources, first_jobs=first_jobs)
 
 
 def main(argv=None):
@@ -46,10 +55,12 @@ def main(argv=None):
     parser.add_argument("--decisions", type=Path, help="verified counsel study with finite labels")
     parser.add_argument("--teachers", nargs="+", help="optional subset of the recorded advisors")
     parser.add_argument("--fitted", type=Path, help="verified output of vigil_guides.py")
+    parser.add_argument("--opening", type=Path, help="verified training output of vigil_morning.py")
     parser.add_argument("--output", type=Path, required=True, help="new JSON strategy file")
     args = parser.parse_args(argv)
     profile = compile_profile(args.mode, memory=args.memory, conduct=args.conduct,
-                              decisions=args.decisions, fitted=args.fitted, teachers=args.teachers)
+                              decisions=args.decisions, fitted=args.fitted, teachers=args.teachers,
+                              opening=args.opening)
     with args.output.open("xb") as sink:
         sink.write(profile.encode())
     if settings.load(args.output) != profile:

@@ -75,3 +75,20 @@ def test_loader_limits_size_duplicate_fields_and_redacts_failure(tmp_path):
         BrainRegistry.discover().create("vigil-company", model=str(name))
     assert refused.value.code == "vigil_strategy_invalid"
     assert str(name) not in str(refused.value)
+
+
+def test_limit_opening_to_six_bounded_choices_and_require_provenance():
+    opts = options()
+    original = strategy.build(**opts)
+    assert json.loads(original.encode())["settings"]["spec"] == "vigil.strategy.v1"
+    profile = strategy.build(**{**opts, "first_jobs": ["provision"] * 6,
+                               "sources": {**opts["sources"], "opening": "c" * 64}})
+    assert profile.sha256 != original.sha256
+    a, b = profile.open(), profile.open()
+    a.first_job.record(None)
+    assert not b.first_job.decided
+    with pytest.raises(ValueError):
+        strategy.build(mode="rules", first_jobs=["order"] * 6)
+    for bad in ([], [None] * 6, ["order"] * 7, ["order"] * 5 + ["say"]):
+        with pytest.raises(ValueError):
+            strategy.build(mode="rules", first_jobs=bad, sources={"opening": "c" * 64})

@@ -438,6 +438,9 @@ def include_participant(report, participant):
     sources, digests = Counter(), set()
     for episode in participant.get("episodes", []):
         provider = episode.get("brain") or {}
+        for action in ("order", "provision", "search"):
+            if provider.get("first_" + action) == 1:
+                report.setdefault("opening_choices", Counter())[action] += 1
         if provider.get("strategy_sha256"):
             digests.add(provider["strategy_sha256"])
             # These are cumulative within one watch, even after a new

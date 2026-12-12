@@ -222,3 +222,31 @@ async def test_loaded_mind_can_choose_silence_and_cannot_change_mid_watch(guest,
     assert policy.reaction(registry.create("vigil-company", model=str(file))) is lane
     with pytest.raises(ActorError, match="strategy_changed"):
         policy.reaction(registry.create("vigil-company"))
+
+
+async def test_installed_first_job_survives_episode_restart_without_another_purchase(guest, tmp_path):
+    from actor_vigil import strategy
+
+    await observe(guest, players=4, trade=2, clock=.30, field_order_required=True, earshot=book(available=("talk",)),
+                  available=[pb.ACTION_KIND_SAY],
+                  work={"order": {"destination": {"x": 140, "y": 100}}, "shop": {"x": 200, "y": 100}},
+                  nearby={"sites": [{"kind": "cache", "at": {"x": 190, "y": 100}}]})
+    regular, ctx = await start(guest)
+    assert (await regular.decide(ctx)).skill_id == "vigil.field_order"
+    await regular.close()
+    profile = strategy.build(mode="rules", first_jobs=["order", "order", "provision", "order", "order", "order"],
+                             sources={"opening": "a" * 64})
+    file = tmp_path / "opening.json"
+    file.write_bytes(profile.encode())
+    registry = BrainRegistry.discover()
+    owner = VigilMatchPolicy()
+    owner.observe(guest, WorkingKnowledge(owner.evaluate(guest).scope_id))
+    for expected in ("vigil.market", "vigil.field_order"):
+        brain = registry.create("vigil-company", model=str(file))
+        owner.reaction(brain)
+        await brain.start(None, ())
+        selected = await brain.decide(ctx)
+        assert selected.skill_id == expected
+        assert brain.report().get("first_provision", 0) == int(expected == "vigil.market")
+        assert brain.seat.first_job.decided
+        await brain.close()
