@@ -658,6 +658,38 @@ async def travel_check(sessions, run, *, walk):
                 cooldown=round(after.watch.flight_cooldown, 2), commands=result.commands_sent)
 
 
+async def callers(sessions, run):
+    """Contend for one council with independent leases. Compare the views only afterwards."""
+    from actor_vigil import duties
+    if len(sessions) < 3:
+        raise ValueError("Use at least two civilian seats for a bell race")
+    eligible = [i for i, s in enumerate(sessions) if state(s).role == "villager"]
+    if len(eligible) != len(sessions) - 1:
+        raise RuntimeError("Expected one marked participant")
+    await asyncio.gather(*(run(i, "navigate", place="belfry") for i in eligible))
+    await asyncio.gather(*(wait_watch(sessions[i], lambda v: pb.ACTION_KIND_RING in v.available, timeout=80)
+                           for i in eligible))
+
+    async def attempt(session):
+        records = []
+        driver = duties.director(session, convene=True, record=records.append)
+        activity = await driver.run(seconds=4, limit=1)
+        if len(records) != 1 or records[0].choice != "convene" or activity.operations != 1:
+            raise RuntimeError("Each competitor must start exactly one bell action")
+        return records[0]
+
+    records = await asyncio.gather(*(attempt(sessions[i]) for i in eligible))
+    await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "discussion") for s in sessions))
+    council = [s.world.latest(pb.CouncilObservation, capability_id=COUNCIL) for s in sessions]
+    owners = [i for i, c in enumerate(council) if c.called_by_self]
+    credited = [i for i, d in zip(eligible, records, strict=True) if d.observed_transition]
+    if (len(owners) != 1 or owners != credited or any(c.self <= 0 or c.voted for c in council)
+            or any(d.result.confirmed or d.observed_transition and d.result.status != "cancelled" for d in records)):
+        raise RuntimeError("Caller, job transition and independent readbacks disagree")
+    return dict(schema="vigil.callers.v1", players=len(sessions), attempts=len(records), credits=len(credited),
+                owners=len(owners), confirmed_jobs=0, observed=len(council), passed=True)
+
+
 async def exercise(sessions, scenario, channels=None):
     """Bounded player actions with explicit readbacks in one isolated watch."""
     await start_watch(sessions)
@@ -676,6 +708,8 @@ async def exercise(sessions, scenario, channels=None):
         return await travel_check(sessions, run, walk=scenario == "flight_walk")
     if scenario == "speech":
         return await speech(sessions, run, channels or "personal")
+    if scenario == "callers":
+        return await callers(sessions, run)
     if scenario == "crossing":
         # Start a continuous steering lease. Confirm speech before the trip
         # ends, then confirm the same job arrives and the audience changes.
@@ -724,6 +758,8 @@ async def exercise(sessions, scenario, channels=None):
         await wait_watch(sessions[0], lambda v: pb.ACTION_KIND_RING in v.available, timeout=80)
         await run(0, operation="ring")
         await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "discussion") for s in sessions))
+        if [i for i in range(len(sessions)) if ballot(i).called_by_self] != [0]:
+            raise RuntimeError("Expected exactly one private bell receipt")
         if channels == "local":
             if any(pb.ACTION_KIND_SPEAK in state(s).available for s in sessions):
                 raise RuntimeError("Speech unexpectedly available during a silent meeting")
@@ -748,7 +784,7 @@ async def main(argv=None):
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
-                                                "economy", "council", "macro", "speech", "crossing",
+                                                "economy", "council", "callers", "macro", "speech", "crossing",
                                                 "flight", "flight_walk"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
     parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company", "vigil-local"],
@@ -787,7 +823,7 @@ async def main(argv=None):
                 report = await match(sessions, args.seconds, brain=args.brain, model=args.model)
         elif args.scenario == "smoke":
             report = await smoke(sessions)
-        elif args.scenario in ("economy", "council", "speech", "crossing", "flight", "flight_walk"):
+        elif args.scenario in ("economy", "council", "callers", "speech", "crossing", "flight", "flight_walk"):
             report = await exercise(sessions, args.scenario, args.channels)
         else:
             report = await activities(sessions, args.scenario)

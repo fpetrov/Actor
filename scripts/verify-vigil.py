@@ -82,7 +82,7 @@ def run(editor: Path, project: Path, results: Path, suite: str, timeout: int, *,
     log = results / f"{suite}.log"
     receipt = results / suite
     verification = "Guild" if suite in GUILD else suite.title()
-    command = [str(editor), "-batchmode", "-projectPath", str(project), "-buildTarget", "StandaloneOSX",
+    command = [str(editor), "-batchmode", "-disableaudio", "-projectPath", str(project), "-buildTarget", "StandaloneOSX",
                "-standaloneBuildSubtarget", "Player", "-executeMethod",
                f"Actor.Presentation.FordFlat.Editor.Ford{verification}Verification.Run",
                f"-ford{suite.title()}Proof", str(receipt), "-logFile", str(log)]

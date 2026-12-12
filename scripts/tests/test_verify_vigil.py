@@ -36,6 +36,7 @@ def test_measurements_preserve_instrument_and_scale_without_log_details():
                                     "Assertion failed on expression", "Fatal error: runtime"])
 def test_exception_cannot_hide_behind_a_successful_exit(monkeypatch, tmp_path, error):
     def play(*args, **kwargs):
+        assert "-disableaudio" in args[0]
         (tmp_path / "online").mkdir()
         (tmp_path / "online" / "checks.txt").write_text("one\n")
         (tmp_path / "online.log").write_text(f"FORD_GUILD_CHECK one\n{error}\nVIGIL_WIRE step=stock8 n=128\n")

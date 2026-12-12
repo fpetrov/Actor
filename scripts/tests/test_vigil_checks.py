@@ -67,6 +67,18 @@ def test_control_requires_full_burst_private_pair_and_missing_listener():
             gate.assess(c, {**good, **updated}, {})
 
 
+def test_competing_calls_require_one_receipt_without_resuming_any_cancelled_job():
+    c = gate.CONTROLS["callers"]
+    good = dict(schema="vigil.callers.v1", players=4, channels="personal", seed=677,
+                attempts=3, credits=1, owners=1, confirmed_jobs=0, observed=4, passed=True)
+    data = gate.assess(c, dict(good, private_owner=3), {})
+    assert data == dict(attempts=3, credits=1, owners=1, confirmed_jobs=0, observed=4)
+    for change in (dict(attempts=2), dict(credits=2), dict(owners=0), dict(confirmed_jobs=1),
+                   dict(credits=True), dict(observed=3), dict(passed=False)):
+        with pytest.raises(ValueError):
+            gate.assess(c, {**good, **change}, {})
+
+
 def test_keep_proposal_sources_and_timing_but_drop_extra_text_or_key():
     c = gate.BRAINS["hybrid"]
     profile = {"hybrid": "4"*64}

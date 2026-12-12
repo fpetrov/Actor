@@ -57,6 +57,7 @@ CONTROLS = {
     "broadcast": Case("speech", 4, 663, "both"),
     "council": Case("council", 4, 665),
     "quiet": Case("council", 4, 665, "local"),
+    "callers": Case("callers", 4, 677),
 }
 TRAVEL = {f"{mode}-{seed}": Case(mode, 4, seed) for seed in (411, 413) for mode in ("flight", "flight_walk")}
 BRAINS = {
@@ -188,6 +189,10 @@ def assess(c, row, profiles):
                 and row["mode"] == ("walk" if walk else "transfer") and (row["cooldown"] == 0) == walk
                 and (row["from_roost"], row["to_roost"]) == (2, 3) and row["final_gap"] <= 14)
         return dict(private_views=True, **numbers(row, "initial_gap", "final_gap", "elapsed", "commands", "cooldown"))
+    if s == "callers":
+        require(row["schema"] == "vigil.callers.v1" and row["attempts"] == n - 1 and row["observed"] == n
+                and row["credits"] == row["owners"] == 1 and row["confirmed_jobs"] == 0)
+        return numbers(row, "attempts", "credits", "owners", "confirmed_jobs", "observed")
     if s in ("economy", "council"):
         require(row["schema"] == "vigil.exercise.v1" and row["scenario"] == s)
         confirmed = row["confirmed"]
