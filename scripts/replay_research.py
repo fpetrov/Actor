@@ -91,6 +91,8 @@ def studies():
                                            "--path", RESULTS / name), ("patterns.json",))
     yield Case("vigil-options", "core", (ROOT / "scripts/vigil_options.py", "--receipt",
                RESULTS / "vigil-options/offers.json"), ("offers.json",))
+    yield Case("vigil-repairs", "core", (ROOT / "scripts/vigil_repairs.py", "--receipt",
+               RESULTS / "vigil-repairs/advice.json"), ("advice.json",))
     for ext in ("-before", "", "-1702", "-1703", "-1704"):
         name = "vigil-transit" + ext
         yield Case(name, "transit", (ROOT / "scripts/vigil_transit.py", "--config", DATA / "transit/v1.json",

@@ -62,3 +62,20 @@ def test_explain_every_offer_in_the_unity_receipts_including_when_the_other_coun
                     selected = 0 if row["selected"] == slot else slot
                     v2 = check.scene(dict(row, selected=selected, coins=offer.coins), op, i)
                     assert j in check.actions.indexed_choices(v2)[op]
+
+
+def test_every_counterfactual_trade_matches_the_independent_play_mode_receipt():
+    import vigil_repairs
+
+    receipt = check.artifacts.read_json(ROOT / "docs/research/results/vigil-repairs/advice.json")
+    result = vigil_repairs.reconcile(sample(), receipt)
+    for op in result["operations"].values():
+        assert op["offers"] == sum(op[k] for k in (
+            "accepted", "materials_short", "space_alone", "money_alone", "money_and_space"))
+    assert result["operations"]["make"]["one_selection"] == 5
+    assert result["operations"]["buy"]["selections_succeeded"] == 0
+    assert result["attempts"] == 45522
+    with pytest.raises(ValueError, match="counterfactual"):
+        vigil_repairs.reconcile(sample(), dict(receipt, sha256="0" * 64))
+    with pytest.raises(ValueError, match="Different market exercise"):
+        vigil_repairs.reconcile(sample(), dict(receipt, version=True))

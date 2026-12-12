@@ -367,6 +367,11 @@
       "entry": "scripts/vigil_receipts.py",
       "status": "pilot"
     },
+    "vigil-repairs": {
+      "code": "38d5951109a5c2da94b449abe26aa24d019bfb99",
+      "entry": "scripts/vigil_repairs.py",
+      "status": "benchmark"
+    },
     "vigil-reword": {
       "code": "0da9da39b1767e33b6f394548e15d51335f1e145",
       "entry": "scripts/vigil_reword.py",

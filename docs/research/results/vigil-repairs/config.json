@@ -1,0 +1,12 @@
+{
+  "offers": "69894fbe9b156970adcc8d5ace49b527ab78a0fee6b9e81bbd1784cecb444950",
+  "receipt": "870a16e66781306373defabf6eba1de237a6c1fd24ca8f99e4c397a2ac196129",
+  "source": {
+    "FordSatchel.cs": "8fb86bd2954d98617ad3aa5cdaf7a672538223bbe971020f9411a238cfb84283",
+    "FordVillageMarket.cs": "f47a4eb86e47f8e97af7c3ddf773cf48d74f77f979e22171d2f49e041e352382",
+    "VigilMarketParity.cs": "769325b61397a3e64981e0f118c5b04a9026eeed98f93b81c676b485f92a4764",
+    "VigilTradeProof.cs": "a3eb3f350e24f4b0cf6b30a4f092d20274f7a646bf7c932d68efa494961223c6"
+  },
+  "study": "vigil.repair.v1",
+  "unity": "6000.6.4f1"
+}

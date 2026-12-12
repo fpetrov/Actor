@@ -1,0 +1,31 @@
+{
+  "attempts": 45522,
+  "config_sha256": "6ca32f10e9a1efa2aff8f43c656ee1c59a95a7fc604fa759e33288d6f4bffcd7",
+  "operations": {
+    "buy": {
+      "accepted": 2470,
+      "materials_short": 0,
+      "money_alone": 998,
+      "money_and_space": 1343,
+      "offers": 7680,
+      "one_selection": 0,
+      "selection_and_money": 0,
+      "selections_succeeded": 0,
+      "selections_tried": 21060,
+      "space_alone": 2869
+    },
+    "make": {
+      "accepted": 156,
+      "materials_short": 3742,
+      "money_alone": 16,
+      "money_and_space": 6,
+      "offers": 4096,
+      "one_selection": 5,
+      "selection_and_money": 0,
+      "selections_succeeded": 5,
+      "selections_tried": 910,
+      "space_alone": 176
+    }
+  },
+  "outcomes": "73f6e9ecb5ef2f5cd47fc95cd9b0102fc8cbb0450fc051efad14d1fe6435d3a0"
+}
