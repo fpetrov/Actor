@@ -1,0 +1,32 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "6e0c1db701b55d777ffa4ab2f54acfa75e1baed132ac1aba3d901a323cc8f906",
+  "files_sha256": {
+    "blocks.json": "29266f92b3eb37d65d7b51cdb68eca6378e2987c229d9dbc18123a44de61b859",
+    "config.json": "9fd20b5e0a75e1c128bbade4fa656f7ec91d17c032ffd1988bf9ca530e60377f",
+    "report.json": "52086d6adb6f70bf9de72287a2481f89e426811781efba3fd84642385ae87b3a"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "7a307ae2e8f25087bb506f67cbda206b4691676c5a32dd2af9f7d368e3d7bea5",
+  "source_sha256": {
+    "__main__": "c680f0ddb3b8a215546e8554a6209450156cabc72afa878868c3f9df3e4d27ad",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "actor_research.horizons": "0be6a66bb8d6ddd78d347b52cf15b6a37ca465f06c8ece3226ba22da852c41b9",
+    "actor_research.intentions": "be03929f8456809ed04f747547aad41e458c38a14c3f0eff4f0cea0dd8cd8788",
+    "actor_research.matched": "2cba677bfcc5bbc163bdf20d854f8ea0bd37c4df57460be3c08da0c210569218",
+    "actor_research.perspectives": "075690b78d6f97e18d43028c16f91ec6d683cccc7447a184d8adbaa24d05f8eb",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_vigil.audience": "fbf7ab2a009c4c6467013ecdb39cad920cd474e3fce68496df522397fad136f9",
+    "actor_vigil.dialogue": "6c587d8628aec4cd3ab19ea476de6b1397fae2cb6aebb7ec1049064eb1d59a76",
+    "actor_vigil.events": "2c9a9c893187fd6712f46b8040f37bd30dde1267aa7ade9a0169f43ca4bb24fc",
+    "actor_vigil.expectation": "1200ebd4f8a3937ecc6e7f7e8f39ba881594e6a2c60bc80670009705d9d475a4",
+    "actor_vigil.social_memory": "608bcc1201683011d52f189bd3bba0552abecba9eb26f82f0ea03a202d296df1",
+    "verify_research": "8d732e05c065f730d8820a986276c31bbdcb0e5886ad36e678a3361f1bec13d5",
+    "vigil_audit": "3338c01a0a5fb416f7b73b2577a2907136f8b0a0a960ecfb19572414bccabb2f",
+    "vigil_debrief": "1b5b07f4b1cb82e5ab0361f0bfe43f0992b83c0ef2f24b83e88ae6752cde4d3e",
+    "vigil_matrix": "61b90fd1a15a93da75941969c56a761ea991498f3b3f44aeffdf33129a846524"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

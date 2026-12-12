@@ -303,6 +303,21 @@
       "entry": "scripts/vigil_audit.py",
       "status": "companion"
     },
+    "vigil-intentions-agents": {
+      "code": "be62583c5d0ac204329f5773e6408192f2944e2b",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
+    "vigil-intentions-channels": {
+      "code": "be62583c5d0ac204329f5773e6408192f2944e2b",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
+    "vigil-intentions-coordination": {
+      "code": "be62583c5d0ac204329f5773e6408192f2944e2b",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
     "vigil-intents": {
       "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
       "status": "benchmark"
