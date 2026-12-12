@@ -1,4 +1,4 @@
-"""The offline file is regenerable and the native checker counts each seat once."""
+"""Check offline CLI regeneration and native accounting of each seat."""
 import json
 from pathlib import Path
 import sys
