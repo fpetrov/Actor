@@ -259,22 +259,48 @@ namespace Actor.Presentation
                 }
                 // Only test shortcuts at a turn. The collision check below uses
                 // the actual motion tick, signed axes, X then Y and speed cap.
+                int next = vigilWaypoint;
                 for (int i = Math.Min(vigilWaypoint + 10, vigilPath.Count - 1); i > vigilWaypoint; --i)
                     if (VigilSegment(at, vigilPath[i], speed)) { vigilWaypoint = i; break; }
+                // Consecutive trail nodes can both be open even when one
+                // pixel of scenery prevents the real step between them.
+                if (vigilWaypoint == next && next < vigilPath.Count && !VigilSegment(at, vigilPath[next], speed))
+                    TryVigilDetour(at, vigilPath[next], speed);
             }
             if (vigilWaypoint >= vigilPath.Count) return Vector2.zero;
             return Vector2.ClampMagnitude((vigilPath[vigilWaypoint] - at) / step, 1);
         }
 
-        private bool VigilSegment(Vector2 at, Vector2 to, float speed)
+        private void TryVigilDetour(Vector2 at, Vector2 to, float speed)
         {
+            var middle = (at + to) * .5f;
+            var normal = Vector2.Perpendicular((to - at).normalized);
+            for (int offset = 2; offset <= 12; offset += 2)
+                for (int sign = 1; sign >= -1; sign -= 2)
+                {
+                    var via = middle + normal * (sign * offset);
+                    // The second leg must start at the actual end of the
+                    // first one after axis rounding, not an ideal waypoint.
+                    if (!CanStand(via) || !TraceVigilSegment(at, via, speed, out var turn) ||
+                        !VigilSegment(turn, to, speed)) continue;
+                    vigilPath.Insert(vigilWaypoint, via);
+                    return;
+                }
+        }
+
+        private bool VigilSegment(Vector2 at, Vector2 to, float speed) =>
+            TraceVigilSegment(at, to, speed, out _);
+
+        private bool TraceVigilSegment(Vector2 at, Vector2 to, float speed, out Vector2 reached)
+        {
+            reached = at;
             float step = speed * FordMotion.Step;
             int limit = Mathf.Min(160, Mathf.CeilToInt(Vector2.Distance(at, to) / step) + 1);
             for (int i = 0; i < limit; ++i)
             {
                 var aim = FordMotion.Axis.Of((to - at) / step);
                 var next = AdvanceMap(at, aim, speed);
-                if ((next - to).sqrMagnitude < .25f) return true;
+                if ((next - to).sqrMagnitude < .25f) { reached = next; return true; }
                 if ((at - next).sqrMagnitude < .01f) return false;
                 at = next;
             }

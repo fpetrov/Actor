@@ -65,6 +65,7 @@ namespace Actor.Presentation
             Travel("shop", flatView.StartAt, witchKeeper.counter, 18);
             Travel("engineer", flatView.StartAt, engineerKeeper.counter, 18);
             Travel("belfry", flatView.StartAt, CouncilBellDoor, 15);
+            Travel("ferry-west", jobApproaches[(int)JobPlace.Ferry], jobApproaches[(int)JobPlace.WestOil], 14);
             StopVigilRoute();
             duration.Sort();
             var receipt = $"VIGIL_TRAVEL speed={speed:F2} legs={index} routes={routes} stalled={stalled} late={late} " +
