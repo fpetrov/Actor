@@ -6,7 +6,8 @@ import math
 
 from actor_autonomy.inference import PENDING
 
-from . import pb
+from . import clarification, pb
+from .actions import Utterance
 from .audience import Audience
 from .counsel import INVITES
 from .duties import BEAST
@@ -57,7 +58,11 @@ def expected_audience(v, plan, others):
 
 class Initiative:
     """Choose at most once per opportunity. No provider waits in this loop."""
-    def __init__(self, ledger, *, select=None, max_choices=48, audience=False):
+    def __init__(self, ledger, *, select=None, max_choices=48, audience=False,
+                 clarify="passing", wording=None):
+        if clarify not in clarification.MODES:
+            raise ValueError("Unknown clarification strategy")
+        self.clarify, self.wording = clarify, wording
         self.book, self.select = ledger, select
         self.audience = Audience(ledger) if audience else None
         self.max_choices = max_choices
@@ -108,7 +113,22 @@ class Initiative:
             if plan.reply:
                 b.replied.add(plan.reply)
             try:
-                words = plan.render(b.names, self.index + b.day + b.sent[note.intent])
+                variation = self.index + b.day + b.sent[note.intent]
+                words = plan.render(b.names, variation)
+                if choice.topic in ("restate", "request_repeat"):
+                    turn = next(t for t in reversed(b.turns) if t.number == plan.reply)
+                    if choice.topic == "restate":
+                        words["text"] = clarification.SIMPLE[note.intent][int(turn.english)]
+                    else:
+                        words = plan.render(b.names, int(turn.english))
+                elif (self.wording and plan.target and plan.voice in clarification.DIRECT
+                      and note.intent in clarification.SIMPLE):
+                    alternate = self.wording(note.intent, variation)
+                    if alternate:
+                        words["text"] = alternate
+                        Utterance(**words)
+                        record["alternate"] = True
+                b.remember(plan, words["text"], now, choice.topic == "restate")
             except ValueError:
                 # A long or unsupported name must not become a different
                 # accusation by truncation or substitution.
@@ -225,6 +245,14 @@ class Initiative:
                 choices.insert(1, propose("decline", mode, target=r.speaker, reply=r.number))
             yield Choice("reply", r.number, tuple(choices))
             return
+        if self.clarify != "off" and not x["danger"] and not x["patient"] and not w.wounded:
+            for r in reversed(b.turns):
+                alternative = clarification.proposal(b, r, nearby, now)
+                if alternative:
+                    topic, intent, mode = alternative
+                    response = propose(intent, mode, target=r.speaker, reply=r.number)
+                    yield Choice(topic, r.number, (response, None))
+                    return
         if not local or now - b.last_send < 4:
             return
         # Form pairs from the public directory. No simultaneous address

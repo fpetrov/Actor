@@ -9,7 +9,7 @@ import time
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, duties, inquiry, jobs, keeper, pb
+from . import WATCH, clarification, duties, inquiry, jobs, keeper, pb
 from .duties import action, approach, interact, objective
 from .initiative import Initiative, destination
 from .partners import Partners
@@ -23,8 +23,11 @@ CONDUCT = ("standard", "audience", "partners", "combined", *inquiry.MODES)
 
 class Perspective(keeper.Outlook):
     def __init__(self, *, memory="evidence", select=None, clock=time.monotonic, sightings=(), conduct="standard",
-                 reading="requests"):
+                 reading="requests", clarify="passing", wording=None):
         super().__init__(clock=clock)
+        if clarify not in clarification.MODES:
+            raise ValueError("Unknown clarification strategy")
+        self.clarify, self.wording = clarify, wording
         if reading not in READINGS:
             raise ValueError("Unknown listening mode")
         self.reading = reading
@@ -75,6 +78,7 @@ class Perspective(keeper.Outlook):
             if self.book is None:
                 self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings, reading=self.reading)
                 self.initiative = Initiative(self.book, select=self.select,
+                    clarify=self.clarify, wording=self.wording,
                     audience=self.conduct in ("audience", "combined"))
             self.book.observe(v, now)
             if self.initiative.audience:
@@ -98,6 +102,16 @@ class Perspective(keeper.Outlook):
         extra.update(injury=self.incident, recoveries_seen=self.profile["recoveries_seen"], recent_recovery=close,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
+        if (self.clarify == "pause" and self.book and v.phase == "day" and not w.out and not w.wounded
+                and not x["patient"] and not x["danger"] and not extra["heard_request"]
+                and not extra["heard_danger"] and not w.bleeding and not x["bench"] and not x["busy"]
+                and not x["changing"] and x["can_move"] and w.HasField("earshot")):
+            # At spawn movement and voice wake on the same observation.
+            # Let a question leave the queue before walking out of earshot.
+            first = (w.stamp.day == 1 and w.clock < .305 and now - self.started < .4
+                     and self.initiative.index % 2 == 0 and not sum(self.book.sent.values())
+                     and "talk" in w.earshot.channels and any(p.addressable for p in v.nearby.people))
+            extra["awaiting_reply"] = first or clarification.waiting(self.book, v, now)
         if self.inquiry:
             extra.update(self.inquiry.fields(v, self.book, x, extra))
             self.profile["quotes"] = self.inquiry.queries
@@ -182,6 +196,8 @@ class Company(keeper.Keeper):
 
     def __call__(self, frame):
         x = frame.facts
+        if x.get("awaiting_reply"):
+            return Agenda((), "conversation", .25)
         if x["opening"]:
             return Agenda((), "listen", .35)
         agenda = super().__call__(frame)
@@ -227,7 +243,7 @@ class Company(keeper.Keeper):
 def wake(frame):
     x = frame.facts
     return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"],
-            x["opening"], x["heard_danger"], x["heard_request"], x["vote_index"],
+            x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
             x.get("check_ref"), x.get("check_ready"), x.get("check_near"))
 
@@ -266,9 +282,10 @@ async def speak_while_working(agent, view, channel):
 
 async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
                       record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic,
-                      conduct="standard", reading="requests"):
+                      conduct="standard", reading="requests", clarify="passing", wording=None):
     """Run an isolated Director with a concurrent optional speech lane."""
-    perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct, reading=reading)
+    perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct, reading=reading,
+                              clarify=clarify, wording=wording)
     registry = SkillRegistry.discover()
     async with skill_lanes(session, registry, work=WORK, speech=("vigil.say",)) as lanes:
         env = duties.controller_port(session, perspective, scheduler=lanes["work"])

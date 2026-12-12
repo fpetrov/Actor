@@ -8,6 +8,7 @@ from functools import cached_property
 
 from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
 
+from .clarification import DIRECT, SIMPLE, Draft, question
 from .dialogue import Statement, interpret, vocabulary
 from .events import IDENTIFIED, SIGHTS
 from .requests import READINGS, listen
@@ -26,6 +27,10 @@ class Receipt:
     speaker: int
     target: int
     note: Statement
+    question: bool = False
+    english: bool = False
+    issued: bool = False
+    restated: bool = False
 
     @property
     def intent(self):
@@ -105,6 +110,7 @@ class Ledger:
 
     def _reset_day(self, day):
         self.day = day
+        self.draft = None
         self.offers.clear()
         self.volunteers = {}
         self.companion = 0
@@ -307,6 +313,11 @@ class Ledger:
                 if r.speaker == self.me:
                     self.assignment = job
 
+    def remember(self, plan, text, now, again):
+        """An unconfirmed outgoing line never counts as a receipt or agreement."""
+        if plan.target in self.others and plan.voice in DIRECT and plan.statement.intent in SIMPLE:
+            self.draft = Draft(self.last, self.day, now, plan.voice, plan.target, text, plan.statement, again)
+
     def observe(self, v, now):
         w = v.watch
         if not w.HasField("earshot"):
@@ -316,6 +327,8 @@ class Ledger:
             raise ValueError("Never share a social ledger between accounts or watches")
         if self.day != w.stamp.day:
             self._reset_day(w.stamp.day)
+        if self.draft and now - self.draft.when > 4:
+            self.draft = None
         if not b.recent or b.recent[-1].number <= self.last:
             return
         attendees = {seat.person_ref for seat in v.council.seats}
@@ -325,13 +338,20 @@ class Ledger:
             if row.number > self.last + 1:
                 self.counts["missed"] += row.number - self.last - 1
             self.last = row.number
+            issued = restated = False
             if row.kind in SIGHTS:
                 note = Statement(row.kind, row.person)
+            elif row.person == self.me and self.draft and self.draft.accepts(row, now):
+                note = self.draft.note
+                issued, restated = True, self.draft.again
+                self.draft = None
             else:
                 note = self.read(row.words, self.lexicon)
                 if note.intent == "deny":
                     note = Statement("deny", row.person)
-            r = Receipt(row.number, row.day, now - row.age, row.kind, row.person, row.target, note)
+            r = Receipt(row.number, row.day, now - row.age, row.kind, row.person, row.target, note,
+                        note.intent == "unknown" and row.target == self.me and question(row.words),
+                        row.words.isascii(), issued, restated)
             self.turns.append(r)
             self._social(r, attendees)
             self._record(r)
