@@ -29,3 +29,21 @@ Nearby opportunities for immediate help override delegation. A volunteer gets up
 Primary outcome is **confirmed rescues per match**. Report ordinary residents and other participants separately, and check village victory and survival alongside this measure. More injuries can inflate successful treatment counts. Secondary measures include interventions with no confirmation, approaches with possible overlap, reassignment, fallback, time spent as backup, visible and audible signals, completed work and vote results. A confirmed operation can be selecting a bandage. It is not itself a rescue. The forecast does not guarantee that a person can be reached through an obstacle.
 
 Compare each arm with standard. Additionally compare greedy and total with signal, total with greedy, and pledges with total. The unit for paired intervals is an initial setup. Retain comparable controls even on null results. Interpret intervals as descriptive and check disagreements of the repeated control. A terminal observation is required. Never score an interrupted room as a loss.
+
+## Do spare bandages reach a traveller who needs one?
+
+This is an exploratory check of existing scored games. For each public call (`request` or `summon`) successfully issued by a villager, look for a **different** villager with a successful `reserve` action during the daytime of the same watch day. The [policy](../../runtime/actor_vigil/keeper.py) uses that action to buy one further bandage when already carrying one. A call is eligible only when the speaker sees a wounded person and has no kit. A wounded traveller calling for themselves is counted separately in the game and excluded here. The evaluator can inspect team membership after the match. The player cannot.
+
+| Original series | Civilian players with reserve purchase | Night calls | Of those, after another's purchase | Rooms with a call | Of those, after another's purchase |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Channels | 242/324 | 53 | 49 | 35/108 | 35 |
+| Agents | 294/384 | 64 | 55 | 40/128 | 37 |
+
+[Recount](../../scripts/vigil_stock.py) using private folders matching the published scores and native checks. The two panels include different restrictions on speech. This is a count of co-occurrences. We do not know if a spare remained, the buyer was still present, or the two were within reach. No one could conclude from this table that an immediate exchange was possible or would have saved a traveller.
+
+```sh
+python scripts/vigil_stock.py --panel channels --root build/channel-rooms
+python scripts/vigil_stock.py --panel agents --root build/agent-rooms
+```
+
+Test a voluntary alternative in play. A traveller short of supplies can ask someone close by, and that person can agree to set down a spare. Reuse ordinary physical drop and pickup. Neither hearing the request nor finding a bandage on the ground establishes who received it. Require two recent, addressed messages, no competing pickup, spare stock, a fresh view and separate inventory readbacks. Actionable injuries and imminent danger take priority. A bystander can still race to collect a loose item. Measure each stage before attempting a larger study.
