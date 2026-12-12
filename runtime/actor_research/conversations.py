@@ -128,6 +128,40 @@ def exposure(players):
     return counts
 
 
+def investigations(player, culprit):
+    """Separate confirmed costs, findings seen in time and spoken testimony."""
+    from actor_vigil.supplies import deal
+    bought = spent = trades = 0
+    for action in player["actions"]:
+        if action["goal"] != "procure" or not action["ok"]:
+            continue
+        _, row = deal(action["deal"])
+        gained = int(row.item == "MirrorCharm")
+        if (action["spent"], action["mirrors"]) != (row.coins, gained):
+            raise ValueError("Unverified investigation purchase")
+        bought += gained
+        spent += row.coins
+        trades += 1
+    findings = Counter()
+    timely = 0
+    ballots = [a for a in player["actions"] if a["goal"] == "vote" and a["ok"]]
+    for e in player["events"]:
+        if e["voice"] not in ("sight_marked", "sight_clear", "sight_veiled"):
+            continue
+        if ((e["subject"] == culprit) != (e["voice"] == "sight_marked")
+                or (e["subject"] == 0) != (e["voice"] == "sight_veiled")
+                or e["source"] != e["subject"] or e["source"] == player["ref"]):
+            raise ValueError("Inconsistent mirror receipt")
+        findings[e["voice"]] += 1
+        timely += e["subject"] != 0 and any(a["day"] == e["day"] and a["revision"] >= e["revision"]
+                                            for a in ballots)
+    claims = Counter(u["choice"] for u in player["speech"] if u["status"] == "succeeded")
+    return dict(economy=1, mirrors=bought, mirror_coins=spent, mirror_trades=trades,
+                mirror_checks=sum(findings.values()), mirror_marks=findings["sight_marked"],
+                mirror_clear=findings["sight_clear"], mirror_before_vote=timely,
+                mirror_witness=claims["mirror"], mirror_alibi=claims["alibi"])
+
+
 def grade(players, *, meter=None):
     """Score an observed room once. Never treat a missing outcome as a loss."""
     population = {p["ref"] for p in players}
@@ -139,6 +173,8 @@ def grade(players, *, meter=None):
             or len(winners) != 1 or not winners <= {"village", "monster"}):
         raise ValueError("Scoring needs one completed watch with unique participants and a single marked player")
     monster, winner = cursed[0], next(iter(winners))
+    if len({p.get("economy", False) for p in players}) > 1:
+        raise ValueError("Partial economy telemetry")
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     counts.update(exposure(players))
     modes, moves, goals, topics = Counter(), Counter(), Counter(), Counter()
@@ -147,6 +183,8 @@ def grade(players, *, meter=None):
         me = p["ref"]
         civilian = me != monster
         stats = p["summary"]
+        if p.get("economy"):
+            counts.update(investigations(p, monster))
         if "pause_causes" in stats:
             pauses(p, counts)
         if "routes" in p:

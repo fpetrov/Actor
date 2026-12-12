@@ -32,6 +32,14 @@ python scripts/vigil_matrix.py run --player "$PLAYER" --config experiments/vigil
 python scripts/vigil_matrix.py score --config experiments/vigil-social/channels.json --root build/panel --output build/scores
 ```
 
+## Does an affordable mirror help during an actual investigation?
+
+Fix [inquiry.json](inquiry.json) before collecting the sample. This panel requires the 1.3.0 Vigil extension, with identical player and server builds across all arms, twelve held-out starts (1010–1021) and five arms. Starts 1000–1004 are reserved for development. The [catalogue calculation](../../docs/research/supply.md) ignores time and supplies from workshops. The actual game uses automatic field resupply including workshops and charges real travel time.
+
+The first and then every other entry in the sorted public directory can finance an inquiry if civilian, with no access to other allegiances. Keep observed commitments to ring or fetch a bandage. Start a field contract before .50 of the day, attempt the last workshop payment before .525, start an exchange before .65, reconsider the price after each verified payment. Any civilian with a mirror may use it on a visible participant. The alternatives use a single shop purchase (`purchase`), least coins (`frugal`) or fewest station visits (`express`). The selection rule for a visible target is common. Other profiles here retain ordinary behaviour.
+
+Primary measure is the number of identified mirror findings available to a voter by their own successful ballot in that day. Measure separately the number acquired, actual checks, marks, clear findings, expenses on the procurement path, transactions, public or local mirror reports and alibis. A claim does not require a real finding. Anonymous outcomes inform no voter about identity. Secondary outcomes include civilian survival, voting, rescues, orders, wins and postgame Brier score. The standard and repeat arms estimate natural scheduling variation. Pair each intervention with standard, and compare frugal with express directly on matched starts. A gain in purchasing power may increase costs or endanger the rescuers. Do not make the intervention a general default based only on the number of successful acquisitions.
+
 The first command resumes by verifying existing finished cells. The root
 contains private participant diagnostics and should never be published.
 The second command only reads local data and writes aggregate results.

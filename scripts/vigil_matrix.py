@@ -27,7 +27,7 @@ class Arm(BaseModel):
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
-    conduct: Literal["standard", "audience", "partners", "combined"] = Field(
+    conduct: Literal["standard", "audience", "partners", "combined", "purchase", "frugal", "express"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
@@ -159,6 +159,10 @@ def cohort(rows):
                 "suspect_switches": c.get("switched", 0),
                 "belief_errors": c.get("deceived_into_switch", 0),
             })
+        if c.get("economy"):
+            for k in ("mirrors", "mirror_coins", "mirror_checks", "mirror_marks", "mirror_clear",
+                      "mirror_witness", "mirror_alibi", "mirror_trades", "mirror_before_vote"):
+                metrics[seed][k] = c[k]
         if c.get("routed"):
             row_values = metrics[seed]
             row_values["successful_attacks"] = c.get("successful_attacks", 0)
@@ -239,6 +243,19 @@ def conduct_effects(panel, reports):
 def route_effects(panel, reports):
     return factorial_effects(panel, reports, "routes", "neither", "village", "monster", "both")
 
+
+def cost_effects(panel, reports):
+    left, right = panel.arms.get("frugal"), panel.arms.get("express")
+    if (not left or not right or left.conduct != "frugal" or right.conduct != "express"
+            or left.model_copy(update={"conduct": "express"}) != right):
+        return {}
+    def column(name, key):
+        return {i: data[key] for i, data in reports[name][1].items()}
+    columns = next(iter(reports["frugal"][1].values()))
+    return {"frugal_minus_express": {
+        k: stats.paired(column("frugal", k), column("express", k)) for k in columns}}
+
+
 def score(panel, root, output):
     config = files.read_json(root / "panel.json")
     if config["panel"] != panel.model_dump() or config["source"] != source():
@@ -266,7 +283,7 @@ def score(panel, root, output):
     files.save(out.path / "cells.json", stats.rounded({
         "manifest_sha256": hashes, "starts": setups, "values": {k: v[1] for k, v in reports.items()}}))
     out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
-                              **route_effects(panel, reports),
+                              **route_effects(panel, reports), **cost_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
     files.verify(output)

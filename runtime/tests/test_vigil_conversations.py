@@ -156,3 +156,28 @@ def test_never_link_a_different_job_generation_or_failed_effect(bad):
     observer["actions"][-1].update(bad)
     with pytest.raises(ValueError):
         renewals(observer, Counter(), True)
+
+
+def test_mirror_counters_keep_private_results_separate_from_claims_and_payments():
+    from actor_research.conversations import investigations
+    p = player(1, "villager", actions=[
+        dict(goal="procure", deal="buy.2", ok=True, spent=3, mirrors=0),
+        dict(goal="procure", deal="make.6", ok=True, spent=3, mirrors=1),
+        dict(goal="procure", ok=False),
+        dict(goal="vote", revision=61, day=1, ok=True)],
+        events=[dict(voice="sight_marked", subject=2, source=2, day=1, revision=60),
+                dict(voice="sight_clear", subject=3, source=3, day=2, revision=70)],
+        speech=[dict(choice="mirror", status="withheld"), dict(choice="alibi", status="succeeded")])
+    c = investigations(p, 2)
+    assert c["mirror_trades"] == 2 and c["mirror_coins"] == 6 and c["mirrors"] == 1
+    assert c["mirror_checks"] == 2 and c["mirror_before_vote"] == 1
+    assert c["mirror_alibi"] == c["mirror_marks"] == c["mirror_clear"] == 1
+    assert c["mirror_witness"] == 0
+    with pytest.raises(ValueError, match="receipt"):
+        investigations(p, 3)
+    p["actions"][1]["spent"] = 0
+    with pytest.raises(ValueError, match="purchase"):
+        investigations(p, 2)
+    p["economy"] = True
+    with pytest.raises(ValueError, match="Partial"):
+        grade([p, player(2, "werewolf")])

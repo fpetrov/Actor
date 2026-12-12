@@ -177,3 +177,15 @@ def test_legacy_locked_flag_and_mutually_exclusive_routes():
     assert vm.vigil_social.route_mode(Namespace(locked=False, routes="village")) == "village"
     with pytest.raises(ValueError):
         vm.vigil_social.route_mode(Namespace(locked=True, routes="monster"))
+
+
+def test_predeclared_budget_contrast_requires_matching_arms():
+    source = Path(__file__).parents[2] / "experiments/vigil-social/inquiry.json"
+    panel = vm.Panel.model_validate_json(source.read_text())
+    assert len(list(panel.order())) == 60
+    reports = {name: ({}, {seed: {"mirror_before_vote": value} for seed in panel.seeds})
+               for name, value in (("frugal", 1), ("express", 2))}
+    result = vm.cost_effects(panel, reports)
+    assert result["frugal_minus_express"]["mirror_before_vote"]["delta"] == -1
+    panel.arms["express"] = panel.arms["express"].model_copy(update={"routes": "neither"})
+    assert not vm.cost_effects(panel, reports)

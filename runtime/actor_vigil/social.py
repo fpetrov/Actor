@@ -9,7 +9,7 @@ import time
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, duties, jobs, keeper, pb
+from . import WATCH, duties, inquiry, jobs, keeper, pb
 from .duties import action, approach, interact, objective
 from .initiative import Initiative, destination
 from .partners import Partners
@@ -17,7 +17,7 @@ from .play import distance
 from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
-CONDUCT = ("standard", "audience", "partners", "combined")
+CONDUCT = ("standard", "audience", "partners", "combined", *inquiry.MODES)
 
 
 class Perspective(keeper.Outlook):
@@ -27,6 +27,7 @@ class Perspective(keeper.Outlook):
             raise ValueError("Unknown social conduct")
         self.conduct = conduct
         self.partners = Partners() if conduct in ("partners", "combined") else None
+        self.inquiry = inquiry.Inquiry(conduct) if conduct in inquiry.MODES else None
         self.memory, self.select = memory, select
         self.sightings = tuple(sightings)
         self.started = None
@@ -92,6 +93,11 @@ class Perspective(keeper.Outlook):
         extra.update(injury=self.incident, recoveries_seen=self.profile["recoveries_seen"], recent_recovery=close,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
+        if self.inquiry:
+            extra.update(self.inquiry.fields(v, self.book, x, extra))
+            self.profile["quotes"] = self.inquiry.queries
+        elif x["item.mirrorcharm"] and self.book and v.phase == "day":
+            extra.update(inquiry.inspect(v, self.book))
         if self.partners:
             extra["divide_work"] = True
             extra.update(self.partners.fields(v, self.book, x, extra, now))
@@ -179,6 +185,9 @@ class Company(keeper.Keeper):
             return agenda
         goals = list(agenda.goals)
         if x["phase"] == "day":
+            if x.get("contract"):
+                goals = [g for g in goals if g.name != "order"]
+            goals.extend(inquiry.goals(x))
             if x["assignment"] == "kit" and not x["item.bandage"] and x["coins"] >= 3:
                 goals = [g for g in goals if g.name != "provision"]
                 goals.append(objective("pledged_kit", 9, action("market", item="Bandage", max_spend=3),
@@ -214,12 +223,17 @@ def wake(frame):
     x = frame.facts
     return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"],
             x["opening"], x["heard_danger"], x["heard_request"], x["vote_index"],
-            x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")))
+            x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
+            x.get("check_ref"), x.get("check_ready"), x.get("check_near"))
 
 
 def urgency(frame, *, convene=True):
     x = frame.facts
     priority = keeper.urgency(frame)
+    if x.get("check_ready") and x["can.use"]:
+        priority = max(priority, 72)
+    elif x.get("check_near") and x["can.select"] and x["active"] != inquiry.MIRROR:
+        priority = max(priority, 68)
     if x["role"] == "villager" and x["item.bandage"] and x["heard_request"] and (x["call_x"] or x["call_y"]):
         priority = max(priority, 79)
     if x.get("avoid_post") and not x["bench"]:

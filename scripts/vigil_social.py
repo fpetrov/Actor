@@ -37,7 +37,12 @@ async def play(session, options, *, policy=None, speaker=None):
     def record(d):
         tape(d)
         x = d.before.facts
+        survey = {}
+        if d.choice == "procure":
+            survey = dict(deal=x["procure"], spent=x["coins"] - d.after.facts["coins"],
+                          mirrors=d.after.facts["item.mirrorcharm"] - x["item.mirrorcharm"])
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
+                        **survey,
                         "job": d.result.job, "generation": d.before.generation, "segment": d.segment,
                         "renews": d.renews, "can_renew": d.can_renew, "incident": d.incident,
                         "day": x["day"], "ok": d.result.status == "succeeded" and d.result.confirmed > 0,
@@ -68,6 +73,7 @@ async def play(session, options, *, policy=None, speaker=None):
     if view.initiative.audience is not None:
         view.profile.update({"audience_" + k: n for k, n in view.initiative.audience.metrics.items()})
     return stats.rounded({
+        "economy": True,
         "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,
                    "retried": driver.activity.replanned, "finished": driver.activity.replanned_ok},
         **({"advice": advisor.decisions, "sources": dict(sources)} if advisor is not None else {}),
