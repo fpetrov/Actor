@@ -45,3 +45,23 @@ The example needs a fresh watch with an empty first pocket, three coins and a fr
 * Updates are bounded. Use monotonically increasing update sequence numbers to detect a slow reader missing older entries. Results separate elapsed, queued, executing and explicit waiting time. The durations of a dispatched Skill can contain travel or necessary waiting. Do not equate this whole interval to useful work.
 
 Recipes only select installed operations and evaluate scalar conditions. There is no code interpreter, shell, import, filesystem or unrestricted networking tool in the language. Installed Python plugins themselves run as trusted code. Never install code proposed by a player or model automatically.
+
+## Learn and share a guarded program
+
+[Library implementation](../runtime/actor_autonomy/library.py) · [Relay example](../runtime/actor_research/induction.py) · [Vigil vocabulary](../runtime/actor_vigil/provision.py)
+
+A game developer supplies a versioned `Vocabulary` for one task, including approved, fully specified operations, prerequisite, objective and optionally public stages and categorical features. A player-specific name, raw chat, coordinates, role or private claim has no place in this vocabulary. This restriction matters even if the training process is local.
+
+1. Wrap one owner's environment in `Recorder`. An example consists of the moves from a single attempt. Hold these in volatile memory. Assign the same block ID to all participants in a match. Use one example per block.
+2. `induce(spec, examples)` uses confirmed moves that reached the goal. It aligns the most common length across at least three demonstrations. Each position gets a majority operation. It splits on a public categorical feature only if agreement improves, all options are supported, and the branch changes a common stage. Each alternate step checks that it is still at the source stage. The first matching branch must reach the expected destination. This intentionally small search space cannot infer loops or novel primitives.
+3. `await trial(spec, candidate, block, env)` replays the checked recipe through the real queue on a fresh opportunity. Keep trials from disjoint episodes. `Library(path).promote(spec, candidate, trials)` requires 12–1,024 distinct validation blocks and a 95% Wilson lower bound of at least .65 for confirmed completion. This is an experimental admission rule. An application still needs to review its vocabulary, permissions and appropriate risk threshold.
+4. `find(spec, env)` filters by task, current opportunity, content hash, types, observed success and installed operations. It ranks by lower bound then successful duration. Submit a selected entry's `recipe` to a queue. `retire(version)` disables a candidate. A later attempt cannot silently revive it.
+
+The store contains only recipe bytes, hashes, aggregate evidence and active flags. It is a trusted local application database. Counts supplied by the host are not cryptographic proof. Do not accept an external SQLite database, vocabulary or claimed validation records from a player. Protection against malicious host code needs process isolation.
+
+```sh
+actor-research induce --config experiments/relay/skills.json --output build/induction
+actor-research verify build/induction
+```
+
+[Measured reuse](research/results/relay-skills/report.json) covers four programs, two per good. Each had 32 demonstrations and 64/64 validation successes. A new library instance selected the weather-aware programs with seven guarded steps and five actual operations. On 96 unseen normal maps the mean first oil delivery fell from 9.00 to 7.875 ticks. The corresponding bread figures were 8.990 to 7.833. In dry and reversed conditions the selected versions took longer. All four completed every first delivery in three test conditions (1,152 attempts on the same 96 underlying maps). This benchmark concerns a single trip and a restricted set of features. It is not evidence of general code synthesis or a full-match win.

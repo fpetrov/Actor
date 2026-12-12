@@ -1,0 +1,6 @@
+{
+  "study": "relay.skills.v1",
+  "demonstration": {"start": 81000, "count": 32},
+  "validation": {"start": 82000, "count": 64},
+  "test": {"start": 83000, "count": 96}
+}
