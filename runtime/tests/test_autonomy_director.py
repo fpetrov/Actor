@@ -404,3 +404,62 @@ async def test_no_interruption_floor_can_preserve_work_across_a_phase_boundary()
 def test_interrupt_floor_does_not_relax_or_exceed_its_host_priority(value):
     with pytest.raises(ValueError, match="floor"):
         option("stock", priority=55, interrupt_floor=value)
+
+def watch_crossing(token=1, watch=True):
+    goal = option("ferry", priority=30, incident=f"pass.{token}")
+    route = goal.recipe.model_copy(update={
+        "prerequisite": (Check(fact="ticket", value=token),)})
+    return replace(goal, recipe=route, watch_prerequisite=watch)
+
+
+@pytest.mark.parametrize("before, after", [(1, 2), (1, 0), (1, None), (1, True)])
+async def test_watched_route_is_drained_before_replanning_at_equal_urgency(before, after):
+    env = Harbor()
+    env.change(facts={"ticket": before})
+    started, drained = asyncio.Event(), asyncio.Event()
+    async def work(name, frame):
+        if not started.is_set():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                await asyncio.sleep(0)
+                drained.set()
+        assert drained.is_set()
+        env.change(status="terminated", legal=(), outcome="ashore")
+    env.work = work
+    def jobs(f):
+        goal = watch_crossing(2) if f.facts.get("ticket") == 2 else option("stock", priority=29)
+        return Agenda((watch_crossing(), goal) if goal.name != "ferry" else (goal,), "watch")
+    records = []
+    director = Director(env, jobs, urgency=lambda f: 30, record=records.append, renewable=("ferry",))
+    run = asyncio.create_task(director.run(seconds=1))
+    await asyncio.wait_for(started.wait(), .65)
+    env.change(facts={"ticket": 1, "wind": "west"})
+    await asyncio.sleep(0)
+    assert not drained.is_set()
+    env.change(facts={} if after is None else {"ticket": after})
+    report = await run
+    assert report.reason == "terminated" and report.preemptions == report.invalidations == 1
+    assert env.calls == ["ferry", "ferry" if after == 2 else "stock"]
+    assert records[0].result.status == "cancelled" and records[1].renews is None
+
+
+async def test_entry_checks_do_not_interrupt_an_ordinary_inflight_effect():
+    env = Harbor()
+    env.change(facts={"ticket": 1})
+    async def work(name, frame):
+        env.change(facts={"ticket": 0})
+        await asyncio.sleep(.02)
+        env.change(status="terminated", legal=(), outcome="ashore")
+    env.work = work
+    agenda = lambda f: Agenda((watch_crossing(watch=False),), "wait")
+    report = await Director(env, agenda).run(seconds=.7)
+    assert report.confirmed == 1 and not report.preemptions and not report.invalidations
+
+
+def test_watches_require_a_real_predicate_and_boolean_flag():
+    with pytest.raises(ValueError):
+        option("ferry", watch_prerequisite=True)
+    with pytest.raises(ValueError):
+        watch_crossing(watch=1)

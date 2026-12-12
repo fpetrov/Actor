@@ -460,6 +460,26 @@ Its default is the goal's priority. Switching phase or owner always ends
 the task's authority, even with a floor of 100. No observed inventory change
 by itself confirms a command. See the [interleaving and selection tests](../runtime/tests/test_autonomy_director.py).
 
+## Stop work when the reason for doing it disappears
+
+By default, recipe prerequisites are entry checks. Set `watch_prerequisite=True` on a host-created `Goal` when the condition must also hold during execution. For example, the observer can assign a new ticket number to each ferry request.
+
+```python
+from actor_autonomy import Call, Check, Invoke, Recipe
+from actor_autonomy.director import Goal
+
+route = Recipe(
+    name="crossing",
+    prerequisite=(Check(fact="ticket", value=17),),
+    steps=(Call(action=Invoke(name="ferry")),),
+)
+goal = Goal(route, utility=1, incident="pass.17", watch_prerequisite=True)
+```
+
+The Director evaluates the check on newer observations. A missing value, wrong type or different ticket can end the trip even at unchanged priority. When cancellation wins, the queue drains the operation before the next decision. `Activity.invalidations` counts such same-boundary stops within `preemptions`. An operation that completed first keeps its receipt. Cancellation cannot undo a committed effect.
+
+Only opt in for a continuing condition. A purchase may consume its own budget before it returns. Leave that prerequisite at the default. The flag does not modify the recipe format, elevate priority or grant any new retry permission. Restarting an interrupted route still needs a host-approved renewable operation or a distinct incident.
+
 ## Keep a local advisor for an entire match
 
 An installed game policy can pass a `ReactionAdvisor` as the optional `advisor` of a [Reaction](../runtime/actor_runtime/reactions.py). The reaction still owns one installed Skill. Command selection stays synchronous. The advisor never receives a session from the runtime.

@@ -27,6 +27,9 @@ class Goal:
     # A completed subtask can enable a more valuable next action before
     # its own receipt arrives. Do not raise its rank in the initial choice.
     interrupt_floor: int | None = None
+    # Opt in only when the entry conditions describe a continuing need.
+    # A start condition such as enough coins can expire during success.
+    watch_prerequisite: bool = False
 
     def __post_init__(self):
         if (not isinstance(self.recipe, Recipe) or type(self.priority) is not int or not 0 <= self.priority <= 100
@@ -38,6 +41,8 @@ class Goal:
         if self.interrupt_floor is not None and (type(self.interrupt_floor) is not int
                                                   or not self.priority <= self.interrupt_floor <= 100):
             raise ValueError("Interruption floor must be between goal priority and 100")
+        if type(self.watch_prerequisite) is not bool or self.watch_prerequisite and not self.recipe.prerequisite:
+            raise ValueError("Watching a goal requires a boolean flag and a nonempty prerequisite")
 
     @property
     def name(self):
@@ -115,6 +120,7 @@ class Activity:
     renewable_stops: int = 0
     replanned: int = 0
     replanned_ok: int = 0
+    invalidations: int = 0
 
     @property
     def overhead(self):
@@ -225,7 +231,7 @@ class Director:
         task.add_done_callback(_drain)
         self._request = task, frame.boundary, frozenset(g.key for g in goals)
 
-    async def _change(self, initial, priority=None):
+    async def _change(self, initial, priority=None, guard=()):
         after = initial
         key = self.wake(initial) if priority is None else None
         last = self.urgency(initial) if priority is not None else 0
@@ -235,6 +241,8 @@ class Director:
                 return frame
             if frame.sequence <= after.sequence:
                 raise ValueError("Adapter did not advance its observation")
+            if guard and not meets(frame, guard):
+                return frame
             if priority is None:
                 if self.wake(frame) != key:
                     return frame
@@ -283,7 +291,8 @@ class Director:
         ticket = queue.submit(goal.recipe, priority=goal.priority)
         done = asyncio.create_task(ticket.wait())
         threshold = goal.priority if goal.interrupt_floor is None else goal.interrupt_floor
-        changed = asyncio.create_task(self._change(frame, threshold))
+        guard = goal.recipe.prerequisite if goal.watch_prerequisite else ()
+        changed = asyncio.create_task(self._change(frame, threshold, guard))
         try:
             await asyncio.wait((done, changed), return_when=asyncio.FIRST_COMPLETED)
             if changed.done() and not done.done():
@@ -293,6 +302,9 @@ class Director:
                     await asyncio.wait((done,), timeout=.15)
                 if not done.done() and ticket.cancel():
                     self.activity.preemptions += 1
+                    if (guard and event.status == "playing" and event.boundary == frame.boundary
+                            and not meets(event, guard)):
+                        self.activity.invalidations += 1
             return await asyncio.shield(done)
         except asyncio.CancelledError:
             ticket.cancel()
