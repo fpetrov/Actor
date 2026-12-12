@@ -49,6 +49,16 @@
       "entry": "scripts/minilm_age.py",
       "status": "benchmark"
     },
+    "pending-alarm": {
+      "code": "fae1c4f7691126092ca1679399d1cbdbda0e1cad",
+      "entry": "scripts/pending_latency.py",
+      "status": "profile"
+    },
+    "pending-original": {
+      "code": "79c7ebc713b19991049236dc253fa52a6c763743",
+      "entry": "scripts/pending_latency.py",
+      "status": "profile"
+    },
     "queue-after": {
       "code": "5d02d7ae845001b3928e2d37923260caa5b889ba",
       "entry": "scripts/receipt_latency.py",

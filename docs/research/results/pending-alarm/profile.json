@@ -1,0 +1,970 @@
+{
+  "samples": {
+    "1": [
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0868
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.9523
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.6478
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0662
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0402
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.7487
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.6777
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0802
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.047
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0646
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0606
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.5577
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.5628
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0538
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.375
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0778
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.111
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0543
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.9016
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0328
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0255
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0275
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.386
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0305
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.3781
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0334
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.4646
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.5805
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0302
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0311
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.6413
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.2494
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0401
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0318
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.2262
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0267
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.4943
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0615
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.1357
+        ],
+        "resolved": 1,
+        "vacant": 1
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.0421
+        ],
+        "resolved": 1,
+        "vacant": 1
+      }
+    ],
+    "8": [
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0658,
+          0.9522,
+          0.8741,
+          0.8204,
+          0.7868,
+          0.7562,
+          0.7258,
+          0.6982
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.9959,
+          0.9798,
+          0.9467,
+          0.9159,
+          0.8787,
+          0.8482,
+          0.8167,
+          0.7858
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0348,
+          1.0178,
+          0.993,
+          0.9679,
+          0.9418,
+          0.9182,
+          0.8954,
+          0.8729
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.9544,
+          0.9525,
+          0.9237,
+          0.8602,
+          0.824,
+          0.7942,
+          0.767,
+          0.7409
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.054,
+          0.9807,
+          0.939,
+          0.9077,
+          0.8773,
+          0.8417,
+          0.8085,
+          0.7806
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.0732,
+          0.063,
+          0.0364,
+          0.0479,
+          0.0204,
+          0.0052,
+          0.0063,
+          0.0068
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0578,
+          1.042,
+          1.0124,
+          0.9827,
+          0.9534,
+          0.9246,
+          0.8956,
+          0.867
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.8403,
+          0.8243,
+          0.785,
+          0.7545,
+          0.7258,
+          0.6976,
+          0.67,
+          0.6427
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0495,
+          1.0276,
+          1.0003,
+          0.9735,
+          0.9463,
+          0.9197,
+          0.893,
+          0.8649
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0441,
+          1.024,
+          0.9919,
+          0.9617,
+          0.9315,
+          0.9,
+          0.8715,
+          0.8433
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.9265,
+          0.9159,
+          0.8897,
+          0.8637,
+          0.8373,
+          0.8099,
+          0.7824,
+          0.7544
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.28,
+          0.2706,
+          0.2458,
+          0.2209,
+          0.1934,
+          0.17,
+          0.146,
+          0.1222
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0637,
+          1.0625,
+          1.0402,
+          1.019,
+          0.9975,
+          0.9762,
+          0.9545,
+          0.9328
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0393,
+          1.0202,
+          0.9873,
+          0.957,
+          0.927,
+          0.8917,
+          0.8625,
+          0.8326
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0624,
+          1.0642,
+          1.0368,
+          1.0098,
+          0.9807,
+          0.9534,
+          0.9275,
+          0.9005
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0575,
+          1.0406,
+          1.0074,
+          0.975,
+          0.9393,
+          0.9093,
+          0.877,
+          0.8462
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0373,
+          1.0309,
+          1.0033,
+          0.9763,
+          0.949,
+          0.9207,
+          0.8941,
+          0.868
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.042,
+          1.0414,
+          1.0196,
+          0.9973,
+          0.976,
+          0.9548,
+          0.9354,
+          0.9171
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0698,
+          1.0635,
+          1.0377,
+          1.0117,
+          0.9854,
+          0.9593,
+          0.9332,
+          0.9068
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0512,
+          1.0427,
+          1.0192,
+          0.9946,
+          0.9713,
+          0.9469,
+          0.923,
+          0.8996
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0282,
+          1.012,
+          0.9895,
+          0.9684,
+          0.947,
+          0.926,
+          0.9052,
+          0.8843
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.025,
+          1.0078,
+          0.9838,
+          0.9605,
+          0.9376,
+          0.9145,
+          0.8909,
+          0.8678
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.5996,
+          0.5892,
+          0.5678,
+          0.5467,
+          0.5252,
+          0.5035,
+          0.4825,
+          0.4617
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.2509,
+          0.2416,
+          0.2182,
+          0.1956,
+          0.173,
+          0.1515,
+          0.1285,
+          0.1043
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0241,
+          1.008,
+          0.9865,
+          0.9655,
+          0.9446,
+          0.9237,
+          0.9028,
+          0.8823
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.039,
+          1.0195,
+          0.9942,
+          0.964,
+          0.9417,
+          0.9198,
+          0.8983,
+          0.8771
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.7109,
+          0.6929,
+          0.6706,
+          0.6484,
+          0.6228,
+          0.6005,
+          0.579,
+          0.5579
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.027,
+          1.0102,
+          0.9862,
+          0.9636,
+          0.942,
+          0.9203,
+          0.8984,
+          0.8765
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.1458,
+          0.133,
+          0.1105,
+          0.0884,
+          0.0667,
+          0.045,
+          0.0655,
+          0.0474
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0004,
+          0.984,
+          0.9601,
+          0.9365,
+          0.9128,
+          0.889,
+          0.8661,
+          0.8427
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0605,
+          1.0447,
+          1.0173,
+          0.9941,
+          0.9712,
+          0.949,
+          0.9266,
+          0.9041
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0327,
+          1.0,
+          0.971,
+          0.9456,
+          0.9223,
+          0.8545,
+          0.8066,
+          0.7771
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0317,
+          1.0184,
+          0.9969,
+          0.9759,
+          0.9543,
+          0.9338,
+          0.9129,
+          0.8922
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.1103,
+          1.1336,
+          1.1137,
+          1.0935,
+          1.0744,
+          1.055,
+          1.0361,
+          1.0163
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.4692,
+          0.4483,
+          0.4264,
+          0.4051,
+          0.3841,
+          0.3599,
+          0.3385,
+          0.3146
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.6706,
+          0.651,
+          0.6284,
+          0.607,
+          0.5847,
+          0.5629,
+          0.54,
+          0.5193
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0336,
+          1.0199,
+          0.9986,
+          0.9772,
+          0.9563,
+          0.9352,
+          0.9141,
+          0.893
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0225,
+          1.001,
+          0.972,
+          0.9454,
+          0.919,
+          0.8934,
+          0.8683,
+          0.8414
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          1.0348,
+          1.0251,
+          1.0038,
+          0.9825,
+          0.9615,
+          0.9296,
+          0.9086,
+          0.887
+        ],
+        "resolved": 8,
+        "vacant": 8
+      },
+      {
+        "admitted": 1,
+        "excess_ms": [
+          0.3985,
+          0.3823,
+          0.359,
+          0.3366,
+          0.3139,
+          0.2912,
+          0.2691,
+          0.2474
+        ],
+        "resolved": 8,
+        "vacant": 8
+      }
+    ]
+  },
+  "submit_cancel_us": [
+    36.0495,
+    30.7292,
+    41.4805,
+    36.3294,
+    32.7148,
+    43.0742,
+    39.7565,
+    38.4036,
+    36.3333,
+    37.7826,
+    41.8463,
+    32.5039,
+    36.1445,
+    39.6849,
+    38.6289,
+    40.625,
+    31.0195,
+    36.5898,
+    31.6771,
+    31.5807,
+    29.3112,
+    30.0729,
+    32.5221,
+    28.6836,
+    29.6237,
+    32.0078,
+    27.9323,
+    30.013,
+    48.2487,
+    55.8516,
+    28.4141,
+    29.1081,
+    28.9544,
+    52.1237,
+    29.2539,
+    27.7852,
+    28.0221,
+    30.8203,
+    28.7773,
+    31.4219
+  ]
+}

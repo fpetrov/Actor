@@ -1,0 +1,12 @@
+{
+  "admission_ms": 35,
+  "burst": 32,
+  "capacities": [
+    1,
+    8
+  ],
+  "lifetime_ms": 10,
+  "occupied_ms": 75,
+  "repeats": 40,
+  "study": "actor.pending.v1"
+}

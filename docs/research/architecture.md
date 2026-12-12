@@ -218,3 +218,39 @@ The possible overlap is bounded by max(0, F + N − T) and min(F, N).
 Compute both endpoints per player before pooling. An in-job recipe wait
 is outside all three terms. The interval constrains elapsed time with
 a specific label. It does not measure wasted opportunities.
+
+## Can a waiting script lose its place on time?
+
+The queue checked the lifetime of an operation on admission to the
+actuator. An earlier job could keep an expired script in the pending
+buffer and leave its caller waiting indefinitely under repeated priority
+traffic. A full buffer could refuse useful work despite having only
+expired tickets.
+
+The [probe](../../scripts/pending_latency.py) holds a dispatch through two
+delays totalling 75 ms. Fill the pending buffer with 10 ms tickets, wait
+35 ms and attempt an ordinary replacement. Finish the active dispatch
+after the remaining delay. The measurement uses the actual queue and a
+local adapter with no ambient observations. A job's excess is the time
+from submission until its result was recorded, less 10 ms. It includes
+any delay in scheduling the callback. Widths alternate across 40 rounds.
+
+| Pending slots | Results due before release | Resolved by the 35 ms check, before → after | Replacement accepted, before → after | Median excess, ms | p95 excess, ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 40 | 0 → 40 | 0 → 40 | 68.29 → 1.03 | 69.69 → 1.09 |
+| 8 | 320 | 0 → 320 | 0 → 40 | 68.70 → 0.92 | 70.12 → 1.05 |
+
+Both runs kept every expired job out of the actuator. Each admitted
+replacement completed after the active job. The [new queue](../../runtime/actor_autonomy/jobs.py)
+arms a single timer for the first deadline behind an occupied actuator.
+Expiry never hands out the lease. Admission checks the monotonic clock
+even before a due timer gets its turn. Cleanup retains its own deadline.
+
+Run `python scripts/pending_latency.py --output build/expiry` once per
+isolated revision. See the [original measurements at 79c7ebc](results/pending-original/profile.json)
+and the [revised measurements at fae1c4f](results/pending-alarm/profile.json).
+Submitting then cancelling 32 ordinary tickets in a single turn cost a
+median 47.63 and 32.26 microseconds per ticket respectively. These serial
+timings include validation and fluctuating machine load during native
+game studies. They cannot establish a throughput advantage. A Director
+that keeps just one active ticket sees no pending expiry benefit.

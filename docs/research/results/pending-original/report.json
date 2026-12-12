@@ -1,0 +1,31 @@
+{
+  "cases": {
+    "1": {
+      "admitted": 0,
+      "excess_ms": {
+        "median": 68.2913,
+        "p95": 69.687
+      },
+      "resolved": 0,
+      "tickets": 40,
+      "trials": 40,
+      "vacant": 0
+    },
+    "8": {
+      "admitted": 0,
+      "excess_ms": {
+        "median": 68.6967,
+        "p95": 70.1189
+      },
+      "resolved": 0,
+      "tickets": 320,
+      "trials": 40,
+      "vacant": 0
+    }
+  },
+  "config_sha256": "54c48c713048b87cbef8ba86157b1181c1e19b97308a5f4b86927c47004acc8e",
+  "submit_cancel_us": {
+    "median": 47.6289,
+    "p95": 68.7253
+  }
+}
