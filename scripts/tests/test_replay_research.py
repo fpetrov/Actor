@@ -18,6 +18,8 @@ def test_select_only_offline_inputs_and_fixed_commands(tmp_path, monkeypatch):
         assert not {"--local", "--allow-remote", "--player", "--weights"} & set(case.command)
         manifest = runner.artifacts.verify(runner.RESULTS / case.name)
         assert set(case.include) <= manifest["files_sha256"].keys() | manifest["omitted_sha256"].keys()
+        if case.group == "render":
+            assert case.command == (ROOT / "scripts/vigil_frames.py", "replay", "--path", runner.RESULTS / case.name)
         if case.group in ("language", "witnesses"):
             if "--replay" in case.command:
                 i = case.command.index("--replay")

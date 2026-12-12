@@ -100,3 +100,45 @@ def test_unequal_deliveries_or_arbitrary_attachments_rejected():
     case.update(copies=0, words="hello")
     with pytest.raises(ValueError):
         paints.report(cfg, cases)
+
+def test_partial_room_does_not_replace_validated_setup_or_reuse_failed_logs(tmp_path, monkeypatch):
+    cfg, records = fixture()
+    root = tmp_path / "traces"
+    partial = paints.Checkpoints(root, cfg, False)
+    name = "1462-quiet"
+    dest = partial.fresh(name)
+    dest.mkdir()
+    assert partial.read(name) is None
+    # The retry gets an independent folder. Neither an incomplete run nor
+    # a changed display may supply evidence for a completed comparison.
+    attempt = partial.fresh(name)
+    assert attempt != dest
+    (attempt / "frames").mkdir(parents=True)
+    trace = attempt / "frames/paints.tsv"
+    trace.write_text("\n".join(records[name]["lines"]) + "\n")
+    with pytest.raises(FileExistsError):
+        paints.Checkpoints(root, cfg, False)
+    with pytest.raises(ValueError):
+        paints.Checkpoints(root, dict(cfg, display="960x540"), True)
+    partial.publish(name, attempt, records[name])
+    resume = paints.Checkpoints(root, cfg, True)
+    seen = []
+    monkeypatch.setattr(paints.vigil_room, "check_native_logs", lambda *args: seen.append(args))
+    assert resume.read(name) == records[name] and seen == [(attempt, 8, False)]
+    with pytest.raises(FileExistsError):
+        resume.publish(name, dest, records[name])
+    trace.write_text("changed")
+    with pytest.raises(ValueError, match="evidence"):
+        resume.read(name)
+
+
+def test_resuming_requires_hash_of_selected_room_and_plan(tmp_path):
+    cfg, records = fixture()
+    root = tmp_path / "traces"
+    name = "1463-busy"
+    partial = paints.Checkpoints(root, cfg, False)
+    partial.publish(name, partial.fresh(name), records[name])
+    path = root / (name + ".json")
+    path.write_text(path.read_text().replace("1463-busy", "1464-busy"))
+    with pytest.raises(ValueError, match="checkpoint"):
+        partial.read(name)

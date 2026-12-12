@@ -141,6 +141,9 @@ def check_derived(root, registry, manifests, configs):
         return manifests[label].get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
     if vigil_retrain.reference(root / "vigil-social-fit")[0] != configs["vigil-transitions"]:
         raise ValueError("Transition records for a different training set")
+    if "vigil-frames" in configs:
+        from vigil_readability import combine, verified
+        combine(verified(root / "vigil-frames-before"), verified(root / "vigil-frames"))
     if "vigil-choices" in configs:
         from vigil_choices import report as attribute
         cfg = configs["vigil-choices"]

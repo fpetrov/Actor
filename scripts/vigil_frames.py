@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from statistics import fmean
 import sys
+from uuid import uuid4
 
 from actor_research import artifacts as files, stats
 from actor_runtime.skills import SkillRegistry, SkillScheduler
@@ -20,6 +21,54 @@ PLAN = Path(__file__).resolve().parents[1] / "experiments/vigil-social/frames.js
 METRICS = ("gap_p95_ms", "gap_p99_ms", "over_25_fraction", "over_50_fraction", "label_mean_us",
            "label_p95_us", "label_p99_us", "collections")
 WARMUP = 3
+
+
+class Checkpoints:
+    """Only a completed trace from the same script, plan and binary may resume."""
+    def __init__(self, root, cfg, resume):
+        if root.is_symlink():
+            raise ValueError("Use a private diagnostics directory")
+        self.root = root
+        modules = (sys.modules[__name__], stats, files, actions, vigil_room, vigil_learning, vigil_study)
+        self.plan = dict(config=cfg, code={m.__name__: files.checksum(m.__file__) for m in modules})
+        plan = root / "measurement.json"
+        if resume:
+            if plan.is_symlink() or files.read_json(plan) != self.plan:
+                raise ValueError("Measurement configuration or source changed")
+        else:
+            root.mkdir(parents=True, exist_ok=False, mode=0o700)
+            files.save(plan, self.plan)
+
+    def fresh(self, name):
+        path = self.root / name
+        return path if not path.exists() else self.root / f"{name}-{uuid4().hex}"
+
+    def publish(self, name, dest, record):
+        target = self.root / (name + ".json")
+        if target.exists():
+            raise FileExistsError(target)
+        stage = self.root / (uuid4().hex + ".partial")
+        item = dict(plan=files.digest(self.plan), room=name, directory=dest.name, record=record)
+        files.save(stage, dict(item=item, checksum=files.digest(item)))
+        stage.rename(target)
+
+    def read(self, name):
+        path = self.root / (name + ".json")
+        if not path.exists():
+            return None
+        stored = files.read_json(path, 4_000_000)
+        item = stored["item"]
+        if (path.is_symlink() or files.digest(item) != stored["checksum"]
+                or item["plan"] != files.digest(self.plan) or item["room"] != name
+                or not re.fullmatch(re.escape(name) + r"(-[0-9a-f]{32})?", item["directory"])):
+            raise ValueError("Invalid room checkpoint")
+        dest = self.root / item["directory"]
+        trace = dest / "frames/paints.tsv"
+        if (dest.is_symlink() or trace.is_symlink() or trace.stat().st_size > 2_000_000
+                or item["record"]["lines"] != trace.read_text(encoding="utf-8-sig").splitlines()):
+            raise ValueError("Changed display evidence")
+        vigil_room.check_native_logs(dest, len(self.plan["config"]["plan"]["trades"]), False)
+        return item["record"]
 
 
 def order(plan, pilot):
@@ -198,12 +247,19 @@ async def measure(args):
     if args.output.exists():
         raise FileExistsError(args.output)
     private = args.output.with_name(args.output.name + "-logs")
-    private.mkdir(parents=True, exist_ok=False, mode=0o700)
+    checkpoints = Checkpoints(private, cfg, args.resume)
     records = {}
     for seed, arm in schedule:
         name = f"{seed}-{arm}"
+        previous = checkpoints.read(name)
+        if previous is not None:
+            records[name] = previous
+            print("Verified", name, flush=True)
+            continue
+        dest = checkpoints.fresh(name)
         print("Starting", name, flush=True)
-        records[name] = await collect(args.player, private / name, seed, args.display, plan, arm == "busy")
+        records[name] = await collect(args.player, dest, seed, args.display, plan, arm == "busy")
+        checkpoints.publish(name, dest, records[name])
     save(args.output, cfg, records)
 
 
@@ -221,6 +277,7 @@ if __name__ == "__main__":
     live.add_argument("--player", type=Path, required=True)
     live.add_argument("--display", default="1280x720")
     live.add_argument("--pilot", action="store_true")
+    live.add_argument("--resume", action="store_true", help="verify completed rooms and retain failed launches")
     live.add_argument("--output", type=Path, required=True)
     read = modes.add_parser("replay")
     read.add_argument("--path", type=Path, required=True)
