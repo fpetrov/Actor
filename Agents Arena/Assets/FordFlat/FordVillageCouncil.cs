@@ -432,9 +432,9 @@ namespace Actor.Presentation
                 previousFeet = feet;
             }
             if (exile == (rivalTraveller ?? watchHunter))
-                EndWatch(Vigil.VillageWins, "На сходе изгнали оборотня");
+                EndWatch(Vigil.VillageWins, "На сходе изгнали монстра");
             else if (CouncilSeats.Count <= 3)
-                EndWatch(Vigil.WolfWins, "Оборотень сравнялся с деревней числом голосов");
+                EndWatch(Vigil.WolfWins, "После изгнания деревня потеряла перевес голосов");
             else TellRunes(CouncilCondemned.name + " изгнан со схода · начинается охота", Time.timeSinceLevelLoad);
         }
 

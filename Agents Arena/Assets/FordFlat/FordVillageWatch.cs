@@ -27,6 +27,9 @@ namespace Actor.Presentation
         {
             Vigil.OnWatch => "Ночной дозор · день " + watchDay,
             Vigil.VillageWins => "Деревня устояла",
+            // A guest may never have seen the transformation. A missing vampire
+            // flag is not evidence of a werewolf.
+            Vigil.WolfWins when NetGuest && !carriesWolfMark => "Деревня пала",
             Vigil.WolfWins => vampireNight ? "Ночь вампира" : "Волчья ночь",
             _ => ""
         };

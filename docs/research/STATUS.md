@@ -400,3 +400,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Avoid stale follow-up commands
 
 - `100c4fa` passed 1,181 checks including interrupted standby in `actorctl`. In the [stale receipt probe](architecture.md#when-a-rejection-arrives-before-the-next-observation), the adapter change reduced duplicate steering requests from 24 to zero over 32 controlled schedules. Both versions confirmed all 32 ballots. The Vigil, portable autonomy and Vigil script test selection passed 1,393 cases. The ongoing inquiry series remains on `ed83b05`.
+
+## 2026-12-12 · Public council results
+
+- A civilian could read a werewolf ending after voting out a vampire. Use species-neutral results for expulsion and loss of majority, and a neutral defeat title for civilian guests. The research verdict parser accepts old recordings. The Play Mode online suite passed 187 checks, including four three-seat verdicts through the actual projection, two outcomes for each hidden form. The 35 Python verdict tests passed. Older experiments keep the original clients and strings.

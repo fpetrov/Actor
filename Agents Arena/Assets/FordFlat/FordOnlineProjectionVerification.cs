@@ -47,7 +47,10 @@ namespace Actor.Presentation
                 else if (suite == 2)
                     server.VerifyExpiredHunter(room, client);
                 else if (suite == 3)
+                {
                     server.VerifyMonsterTravelProjection(room, client);
+                    server.VerifyCouncilEndings(room, client);
+                }
                 else
                     server.VerifySpeechProjection(room, client);
             }
@@ -101,6 +104,44 @@ namespace Actor.Presentation
             room.Check(!client.hearthPrints.Exists(print=>print.kind==FordItem.None),"The civilian snapshot cannot reveal werewolf scent");
             room.Project(1);
             room.Check(client.hearthPrints.Exists(print=>print.kind==FordItem.None),"The transformed werewolf receives recent scent prints");
+        }
+
+        private void VerifyCouncilEndings(RoomProjectionCheck room, FordVillage client)
+        {
+            foreach (bool vampire in new[] { false, true })
+            foreach (bool expelMarked in new[] { false, true })
+            {
+                vigil = Vigil.VillageWins;
+                NetStartWatch();
+                vampireNight = vampire;
+                var guest = rivalTraveller == netSeats[1] ? 2 : 1;
+                var civilian = netSeats[guest];
+                var third = residents.Find(person => person != rivalTraveller && person != civilian);
+                foreach (var person in residents)
+                    Owner(person).lost = person != civilian && person != rivalTraveller && person != third;
+                civilian.at = CouncilBellDoor;
+                timeOfDay = .66f;
+                WithNetPeer(guest, () => room.Check(TryRingCouncil() && CouncilSeats.Count == 3,
+                    "A three-seat council convenes before either form is revealed"));
+                StepCouncil(RingSeconds + .1f);
+                StepCouncil(TalkSeconds + .1f);
+                var target = SeatFor(expelMarked ? rivalTraveller : third);
+                foreach (var seat in CouncilSeats)
+                    seat.ballot = seat == target ? Abstain : target.number - 1;
+                StepCouncil(VoteSeconds + .1f);
+                StepCouncil(VerdictSeconds + .1f);
+                room.Project(guest);
+                room.AsControlledGuest(() =>
+                {
+                    var result = client.VigilWatch();
+                    room.Check(result.Result == (expelMarked ? "village" : "monster") &&
+                        result.ResultText == (expelMarked ? "На сходе изгнали монстра" :
+                            "После изгнания деревня потеряла перевес голосов") &&
+                        client.WatchCaption == (expelMarked ? "Деревня устояла" : "Деревня пала") &&
+                        !client.vampireNight && result.Role == "villager",
+                        "Council reports the actual outcome without naming a hidden form, vampire=" + vampire);
+                });
+            }
         }
 
         private sealed class RoomProjectionCheck : IDisposable

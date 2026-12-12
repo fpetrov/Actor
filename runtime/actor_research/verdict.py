@@ -21,6 +21,9 @@ ENDINGS = {
     "Дозор дважды остановил монстра": ("village", "repelled"),
     "К рассвету в деревне остались неперевязанные раны": ("monster", "fallen"),
     "Заказы готовы, все жители пережили ночь": ("village", "ready"),
+    "На сходе изгнали монстра": ("village", "expelled"),
+    "После изгнания деревня потеряла перевес голосов": ("monster", "parity"),
+    # Earlier clients named a werewolf regardless of the actual hidden form.
     "На сходе изгнали оборотня": ("village", "expelled"),
     "Оборотень сравнялся с деревней числом голосов": ("monster", "parity"),
 }

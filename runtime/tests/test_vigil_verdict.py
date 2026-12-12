@@ -7,6 +7,16 @@ from actor_vigil import dialogue, pb
 from actor_vigil.play import View
 
 
+@pytest.mark.parametrize("old,neutral,expected", [
+    ("На сходе изгнали оборотня", "На сходе изгнали монстра", ("village", "expelled")),
+    ("Оборотень сравнялся с деревней числом голосов", "После изгнания деревня потеряла перевес голосов",
+     ("monster", "parity")),
+])
+def test_council_ending_keeps_previous_receipts_without_assuming_species(old, neutral, expected):
+    assert verdict.ENDINGS[old] == verdict.ENDINGS[neutral] == expected
+    assert verdict.METRICS.count("ending_" + expected[1]) == 1
+
+
 @pytest.mark.parametrize("tally,top", [
     ([0, 3, 2], (1,)), ([0, 2, 2, 1, 1], (1, 2)), ([2, 1, 1, 0, 0], ()), ([1, 1, 1, 0], ()),
     ([5, 0, 0, 0, 0, 0], ()), ([1, 1, 3, 1, 2, 0, 0], (2,)),
