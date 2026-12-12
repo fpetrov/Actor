@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from collections import Counter, deque
+from copy import copy
 from dataclasses import dataclass
+from functools import cached_property
 
 from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
 
@@ -56,7 +58,6 @@ class Ledger:
         self.memory = memory
         self.cursed = watch.role in ("werewolf", "vampire")
         self.others = tuple(sorted(n for n in self.names if n != self.me))
-        self.lexicon = vocabulary(self.names)
         self.model = None
         if not self.cursed and self.others and memory in ("evidence", "mixture"):
             # References are just slots in the protocol. Register potential
@@ -75,7 +76,7 @@ class Ledger:
         self.events = deque(maxlen=512)
         self.counts = Counter()
         self.estimates = {}
-        self.declared = {}
+        self.declared = 0
         self.conflicts = set()
         self.changed_claim = set()
         self.allies = set()
@@ -83,10 +84,17 @@ class Ledger:
         self.assignment = ""
         self._claimed = {}
         self._heard_by = set()
+        self._access = deque(maxlen=48)
         self._accused_by = set()
         self._defended = set()
         self._reset_day(watch.stamp.day)
         self._estimate()
+
+    @cached_property
+    def lexicon(self):
+        # A hypothetical listener only sees typed evidence. No need to
+        # build a second dictionary of utterances when modelling them.
+        return vocabulary(self.names)
 
     def _reset_day(self, day):
         self.day = day
@@ -142,6 +150,27 @@ class Ledger:
 
     def exposed(self, listener, statement):
         return (listener, statement.intent, statement.subject) in self._heard_by
+
+    def shared(self, listener):
+        """Subset I can place in their hearing. Never ask for their actual book."""
+        if listener not in self.others:
+            raise ValueError("Expected a different participant")
+        return tuple(row for row, audience in self._access if listener in audience)
+
+    def preview(self, r):
+        """Evidence-only forecast. Never install a hypothetical turn or alliance."""
+        future = copy(self)
+        future.model = self.model.branch() if self.model else None
+        future.direct = self.direct.copy()
+        future._claimed = self._claimed.copy()
+        future.current = self.current.copy()
+        future._accused_by = self._accused_by.copy()
+        future._defended = self._defended.copy()
+        future.conflicts = self.conflicts.copy()
+        future.changed_claim = self.changed_claim.copy()
+        future._evidence(r)
+        future._estimate()
+        return future.risk(r.subject), future.suspect()
 
     def accusers(self, who):
         return frozenset(s for s, p in self._accused_by if p == who)
@@ -211,15 +240,19 @@ class Ledger:
             listeners = set(attendees)
         else:
             listeners = {r.target} if r.target else set()
-        for ref in listeners | {r.speaker}:
-            if ref in self.others:
-                self._heard_by.add((ref, r.intent, r.subject))
+        audience = (listeners | {r.speaker}).intersection(self.others)
+        for ref in audience:
+            self._heard_by.add((ref, r.intent, r.subject))
+        if audience and (r.note.concern or r.intent == "deny"):
+            self._access.append((r, frozenset(audience)))
         if r.day != self.day:
             return
         if r.speaker == self.me:
             self.sent[r.intent] += 1
             self.channels_used[r.mode] += 1
             self.last_send, self.last_words = r.when, r.note
+            if not self.declared and r.note.first_hand and r.subject in self.others:
+                self.declared = r.subject
         if not r.target or self.me not in (r.target, r.speaker):
             return
         other = r.target if self.me == r.speaker else r.speaker

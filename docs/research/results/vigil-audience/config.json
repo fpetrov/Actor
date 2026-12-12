@@ -1,0 +1,18 @@
+{
+  "memory": [
+    "evidence",
+    "mixture",
+    "recent",
+    "direct"
+  ],
+  "order": "alternating",
+  "roster": 8,
+  "samples": 128,
+  "sizes": [
+    0,
+    8,
+    48
+  ],
+  "study": "vigil.audience.v1",
+  "warmup": 4
+}

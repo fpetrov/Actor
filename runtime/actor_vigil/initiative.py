@@ -7,6 +7,7 @@ import math
 from actor_autonomy.inference import PENDING
 
 from . import pb
+from .audience import Audience
 from .counsel import INVITES
 from .duties import BEAST
 from .dialogue import IDENTIFICATIONS, LANDMARKS, MILL, Proposal, SIGHT_CLAIM, Statement
@@ -56,8 +57,9 @@ def expected_audience(v, plan, others):
 
 class Initiative:
     """Choose at most once per opportunity. No provider waits in this loop."""
-    def __init__(self, ledger, *, select=None, max_choices=48):
+    def __init__(self, ledger, *, select=None, max_choices=48, audience=False):
         self.book, self.select = ledger, select
+        self.audience = Audience(ledger) if audience else None
         self.max_choices = max_choices
         self.handled = set()
         self.log = []
@@ -159,17 +161,22 @@ class Initiative:
             if b.direct and local and not any(b.sent[k] for k in IDENTIFICATIONS):
                 ref, kind = next(iter(b.direct.items()))
                 intent = SIGHT_CLAIM[kind]
-                candidates = [i for i in local if i != ref and not nearby[i].wounded
-                              and not b.exposed(i, Statement(intent, ref)) and b.trust(i) >= .45]
+                candidates = [i for i in local if i != ref and not nearby[i].wounded and b.trust(i) >= .45
+                              and (self.audience or not b.exposed(i, Statement(intent, ref)))]
                 question = next((r for r in reversed(b.turns)
                                  if r.day == b.day and r.speaker in candidates and r.target in (0, b.me)
                                  and r.mode != "council" and r.intent in ("ask", "follow_up")
                                  and r.number not in b.replied and now - r.when <= 6), None)
+                recipient, mode = 0, ""
                 if candidates:
                     recipient = question.speaker if question else candidates[0]
                     mode = reply_mode(question) if question else voice_to(recipient, ("aside", "whisper", "talk"))
-                    if not mode:
-                        return
+                    if self.audience:
+                        plan = self.audience.delivery(
+                            nearby, candidates, ref, requested=recipient if question else 0,
+                            modes=(mode,) if question else ("aside", "whisper", "talk"), danger=x["danger"])
+                        recipient, mode = (plan.listener, plan.mode) if plan else (0, "")
+                if mode:
                     report = propose(intent, mode, subject=ref, target=recipient,
                                      reply=question.number if question else 0)
                     options = (report, propose("ask", mode, target=recipient), None) if (
@@ -221,7 +228,7 @@ class Initiative:
             ids = sorted(b.names)
             if self.index % 2 == 0 and self.index + 1 < len(ids):
                 peer = ids[self.index + 1]
-                if peer in local:
+                if peer in local and not (self.audience and peer in self.audience.near_collection):
                     preference = ("aside", "whisper", "talk") if self.index == 0 else ("whisper", "talk")
                     mode = voice_to(peer, preference)
                     job = ("kit", "watch", "bell")[self.index // 2 % 3]
@@ -229,6 +236,13 @@ class Initiative:
                     choices = tuple(propose(intent, mode, target=peer) for intent in jobs)
                     yield Choice("introduction", 0, (*choices, None))
                     return
+        if (self.audience and b.cursed and w.runes and not b.declared and not self.cover
+                and v.phase == "day" and .33 <= w.clock < .56 and not b.accusers(b.me)
+                and (b.day, "covert", 0) not in self.handled):
+            story = self.audience.private_bluff(nearby, local)
+            if story:
+                message = propose("report", story.mode, target=story.listener, subject=story.subject)
+                yield Choice("covert", 0, (message, None))
         if b.cursed and w.runes and not b.sent["deny"]:
             # An unprompted denial can advertise how much I know.
             yield Choice("unprompted", 0, (None, propose("deny", "talk", target=local[0])))
@@ -281,9 +295,9 @@ class Initiative:
             if not others:
                 return
             # Never silently change a story to match the latest audience.
-            prior = next((r.subject for r in b.turns if r.speaker == b.me and r.note.first_hand), 0)
             if not self.cover:
-                self.cover = prior or min(others, key=lambda p: (p in b.allies, p not in pressed, p))
+                self.cover = b.declared or (self.audience.best_cover(others, pressed) if self.audience
+                        else min(others, key=lambda p: (p in b.allies, p not in pressed, p)))
             if self.cover not in others:
                 return
             if "report" not in public and left < 17:

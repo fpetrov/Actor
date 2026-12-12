@@ -1,0 +1,53 @@
+{
+  "comparison": {
+    "direct-0": {
+      "exact": 42,
+      "new_support": 0
+    },
+    "direct-48": {
+      "exact": 42,
+      "new_support": 0
+    },
+    "direct-8": {
+      "exact": 42,
+      "new_support": 0
+    },
+    "evidence-0": {
+      "exact": 42,
+      "new_support": 0
+    },
+    "evidence-48": {
+      "exact": 42,
+      "new_support": 16
+    },
+    "evidence-8": {
+      "exact": 42,
+      "new_support": 5
+    },
+    "mixture-0": {
+      "exact": 42,
+      "new_support": 0
+    },
+    "mixture-48": {
+      "exact": 42,
+      "new_support": 12
+    },
+    "mixture-8": {
+      "exact": 42,
+      "new_support": 6
+    },
+    "recent-0": {
+      "exact": 42,
+      "new_support": 0
+    },
+    "recent-48": {
+      "exact": 42,
+      "new_support": 0
+    },
+    "recent-8": {
+      "exact": 42,
+      "new_support": 0
+    }
+  },
+  "config_sha256": "86e2641e35dbc41dbc5919d6e10c1c01929fb902868f2d630ad79d38020c93a0"
+}

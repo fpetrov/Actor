@@ -45,3 +45,59 @@ The first three conditions were replayed twice. Both aggregate and 11,520 per-sc
 When the adversary usually told the truth, mixture still lost to shared by .025 Brier, paired 95% interval [.004, .046]. With a change of strategy it beat shared by .127 [−.150, −.105] in signed difference. Cautious slightly beat mixture on **both** new conditions. In matched scenes mixture increased suspicion of a marked accuser by .100 on average, while shared decreased it by .018. Explicit source modeling can prevent reflexive trust, but misspecified fidelity can misidentify a truthful adversary. The conservative response in a real game is to treat a claim as a reason to investigate, require corroboration before acting and keep an abstention option. Anonymity, strategic silence and undisclosed common causes remain important limits.
 
 A local M3 Pro timing sample over 4,611 applied updates (matched seeds 800–999, 10 events, `perf_counter_ns` around `Observer.apply`, including Python overhead) gave median / p95 of 4.4 / 5.2 µs for Roles and 20.9 / 24.6 µs for Mixture. This measures small ledgers in isolation. It excludes networking, frame projection and text interpretation.
+
+
+## Choosing an audience during a watch
+
+[Audience](../../runtime/actor_vigil/audience.py) is an optional policy for
+both roles. It can compare a short list of listeners before deciding what
+to say. A listener model is an ordinary civilian with the sender's memory
+rule. Reconstruct it from only the public roster and up to 48 of the
+sender's own receipts with evidence of mutual access. A speaker knows
+their own words. A named addressee heard a delivered direct message.
+A meeting includes the people known to be seated. An unseen bystander,
+the sender's private sighting, and the listener's real thoughts or ballot
+supply no evidence to this model.
+
+The policy predicts how much one additional first-hand claim would increase
+the listener's suspicion of the named person. Crossing the usual 0.64
+threshold adds one unit of utility. A listener who made the same claim, or
+already heard it from this source, gets zero. While choosing a mode, give
+potential bystanders half weight because their movement can change delivery.
+Prefer the quietest equally useful mode. Avoid a mode that would reach the
+visible suspect. If an unidentified creature is in view, restrict testimony
+to a direct aside. Alerts and calls for aid use separate rules. These are
+estimates before speaking. The authority still determines who hears.
+
+A marked traveller can make a false identification privately after collecting
+a rune. They avoid recruiting anyone they saw close by at the time, anyone
+already accusing them, and people who claim to be witnesses. A confirmed
+account constrains the story at the meeting. A potential witness could
+have missed the incident. This strategy can be wrong even about who saw it.
+
+### Cost and equivalence
+
+`python scripts/vigil_audience.py --samples 128 --output build/audience`
+runs a deliberately dense synthetic control. For each of seven possible
+listeners, compare six potential claims. The reference appends each
+proposed receipt to a full replay of the corresponding shared history.
+The optimized path evaluates evidence once per listener, skips history
+logging and branches the resulting model for the six alternatives.
+It never changes the held evidence. All 42 predictions matched exactly
+in each of twelve conditions, including repeated and conflicting reports.
+Identical estimates do not establish that a real listener was persuaded.
+
+| Memory | No history | 8 statements | 48 statements |
+| --- | ---: | ---: | ---: |
+| Evidence | 2.54 → 1.24 | 4.96 → 1.39 | 13.31 → 2.12 |
+| Reporting mixture | 3.35 → 2.21 | 11.79 → 3.69 | 25.75 → 5.35 |
+| Recent reports | 0.69 → 0.32 | 1.80 → 0.39 | 7.10 → 0.46 |
+| Direct sightings | 0.61 → 0.28 | 1.39 → 0.30 | 5.10 → 0.42 |
+
+[Wall times](results/vigil-audience/profile.json) are p95 milliseconds
+per set of 42, alternating implementation order after four warm-ups on
+the M3 Pro while two four-seat matches ran locally. These are CPU-side
+decisions for one actor. This excludes host transport, rendering, the
+initial selection of known statements and the cost of running a model.
+The in-game selector also caches estimates within a receipt revision.
+[Configuration and equivalence](results/vigil-audience/report.json).

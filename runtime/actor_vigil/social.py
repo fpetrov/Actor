@@ -16,11 +16,15 @@ from .play import distance
 from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
+CONDUCT = ("standard", "audience")
 
 
 class Perspective(keeper.Outlook):
-    def __init__(self, *, memory="evidence", select=None, clock=time.monotonic, sightings=()):
+    def __init__(self, *, memory="evidence", select=None, clock=time.monotonic, sightings=(), conduct="standard"):
         super().__init__(clock=clock)
+        if conduct not in CONDUCT:
+            raise ValueError("Unknown social conduct")
+        self.conduct = conduct
         self.memory, self.select = memory, select
         self.sightings = tuple(sightings)
         self.started = None
@@ -61,8 +65,11 @@ class Perspective(keeper.Outlook):
         if w.HasField("earshot"):
             if self.book is None:
                 self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings)
-                self.initiative = Initiative(self.book, select=self.select)
+                self.initiative = Initiative(self.book, select=self.select, audience=(
+                    self.conduct == "audience"))
             self.book.observe(v, now)
+            if self.initiative.audience:
+                self.initiative.audience.watch(v)
         if w.wounded and not self._hurt:
             self.incident += 1
         self._hurt = w.wounded
@@ -215,9 +222,10 @@ async def speak_while_working(agent, view, channel):
 
 
 async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
-                      record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic):
+                      record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic,
+                      conduct="standard"):
     """Run an isolated Director with a concurrent optional speech lane."""
-    perspective = Perspective(memory=memory, select=choice, clock=clock)
+    perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct)
     registry = SkillRegistry.discover()
     async with skill_lanes(session, registry, work=WORK, speech=("vigil.say",)) as lanes:
         env = duties.controller_port(session, perspective, scheduler=lanes["work"])
