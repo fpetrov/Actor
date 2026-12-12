@@ -235,6 +235,7 @@ class Initiative:
                            and (job != "kit" or x["item.bandage"] or x["coins"] >= 3))
                 response = "accept_" + job if willing else "decline"
             elif (r.intent == "stay" and r.target == b.me and b.risk(r.speaker) < .5
+                  and b.offers.get((r.speaker, b.me)) == ("stay", r.when)
                   and b.trust(r.speaker) >= .45 and not x["danger"] and not x["patient"]
                   and (not b.assignment or v.phase == "night")):
                 response = "along"
@@ -320,7 +321,7 @@ class Initiative:
                 and not b.sent["stay"] and not b.sent["along"]):
             # Choose just one initiator in each pair. Both sides have
             # the same public references even if their clocks differ.
-            ally = next((s for s in local if b.me < s and s in b.allies
+            ally = next((s for s in local if b.me < s and s in b.allies and s not in b.parted
                          and b.risk(s) < .45 and b.trust(s) >= .45), 0)
             if ally:
                 yield Choice("regroup", ally, (propose("stay", "talk", target=ally), None))

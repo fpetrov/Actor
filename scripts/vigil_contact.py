@@ -14,14 +14,14 @@ import time
 
 from actor_autonomy import director
 from actor_research import artifacts, contact
-from actor_runtime.skills import SkillRegistry, SkillScheduler
+from actor_runtime.skills import SkillRegistry, SkillScheduler, reserve_skill
 from actor_vigil import companion, dialogue, duties, initiative, jobs, keeper, play, skills, social, social_memory, strategy
 import vigil_learning
 import vigil_room as local
 import vigil_study
 
 
-CASES = ("standard", "companion", "warning")
+CASES = ("standard", "companion", "warning", "parting")
 SEED = 704
 
 
@@ -76,6 +76,9 @@ async def exercise(sessions, case, profile):
 
     async def lead():
         await asyncio.sleep(.9)
+        # Leave the inviter able to speak during the walk, even on a fast
+        # client. Use this same departure condition in all four exercises.
+        await local.wait_watch(leader, lambda w: "talk" in w.earshot.available, timeout=5.)
         task = dict(place="point", x=origin.x+96., y=origin.y, within=5.)
         result = await schedulers[leader].run("vigil.navigate", task)
         ensure(result.status == "succeeded", "Leader did not finish the marked walk")
@@ -90,20 +93,28 @@ async def exercise(sessions, case, profile):
             observer.sample(view, time.monotonic())
         return observer.finish(time.monotonic())
 
-    async def warn():
+    async def interrupt(voice):
         await local.wait_watch(guest, lambda w: play.distance(start, w.position) > 4 and w.route_remaining > 6,
                                timeout=6.)
-        text = dialogue.phrase(dialogue.Statement("danger"), {})
-        await say(witness, dict(voice="call", text=text))
-        await local.wait_watch(guest, lambda w: any(r.person != volunteer and r.words == text
+        if case == "parting":
+            text = "Не иди за мной."
+            speaker = host
+            receipt = await voice.run("vigil.say", dict(voice="talk", target=volunteer, text=text))
+            ensure(receipt.status == "succeeded", "Leader could not end the walk")
+        else:
+            text = dialogue.phrase(dialogue.Statement("danger"), {})
+            speaker = local.state(witness).earshot.self
+            await say(witness, dict(voice="call", text=text))
+        await local.wait_watch(guest, lambda w: any(r.person == speaker and r.words == text
+                                                   and (case != "parting" or r.target == volunteer)
                                                    for r in w.earshot.recent))
         return True
 
-    async with asyncio.TaskGroup() as group:
+    async with reserve_skill(schedulers[leader], "vigil.say") as lanes, asyncio.TaskGroup() as group:
         motion = group.create_task(lead())
         sample = group.create_task(monitor())
-        if case == "warning":
-            alert = group.create_task(warn())
+        if case in ("warning", "parting"):
+            alert = group.create_task(interrupt(lanes["reaction"]))
         activity = await agent.run(seconds=companion.WINDOW)
     ensure(activity.reason == "timeout", "Unexpected end of contact exercise")
     following = [r for r in records if r.choice == "accompany"]
@@ -112,10 +123,13 @@ async def exercise(sessions, case, profile):
            "Wrong partner or receipt")
     reached = sum(r.result.status == "succeeded" and r.result.confirmed > 0 for r in following)
     stopped = sum(r.result.reason in ("destination_changed", "cancelled", "operation_cancelled")
-                  and r.after.facts["heard_danger"] and not r.after.facts.get("companion_receipt") for r in following)
+                  and not r.after.facts.get("companion_receipt")
+                  and (case == "warning" and r.after.facts["heard_danger"]
+                       or case == "parting" and not r.after.facts["assignment"]) for r in following)
     result = dict(contact=sample.result(), overheard=2, volunteer=True, only_volunteer=True,
                   displacement=motion.result(), jobs=activity.jobs, attempts=len(following),
-                  arrivals=reached, stopped=stopped, alert=case == "warning" and alert.result())
+                  arrivals=reached, stopped=stopped, alert=case == "warning" and alert.result(),
+                  released=case == "parting" and alert.result() and not p.book.companion and not p.book.assignment)
     print(case, result, flush=True)
     validate(case, result)
     return result
@@ -134,12 +148,15 @@ def validate(case, result):
            "Incomplete or inconsistent contact coverage")
     ensure(result["overheard"] == 2 and result["volunteer"] is True and result["only_volunteer"] is True
            and 86 <= result["displacement"] <= 106 and result["alert"] is (case == "warning")
+           and result["released"] is (case == "parting")
            and 0 <= result["arrivals"] + result["stopped"] <= result["attempts"] <= result["jobs"],
            "Control or attribution mismatch")
     if case == "companion":
         ensure(record["reunions"] and result["arrivals"], "No confirmed reunion after separation")
-    if case == "warning":
+    if case in ("warning", "parting"):
         ensure(result["stopped"] > 0 and result["arrivals"] == 0, "No verified interruption on new information")
+    if case == "parting":
+        ensure(result["attempts"] == 1, "Restarted an unwanted walk")
 
 
 async def run(player, output, cases):

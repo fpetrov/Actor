@@ -9,7 +9,7 @@ from functools import cached_property
 from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
 
 from .clarification import DIRECT, SIMPLE, Draft, question
-from .dialogue import Statement, interpret, vocabulary
+from .dialogue import PARTINGS, Statement, interpret, normalize, vocabulary
 from .events import IDENTIFIED, SIGHTS
 from .requests import READINGS, listen
 
@@ -116,6 +116,7 @@ class Ledger:
         self.sponsors = {}
         self.recovered = {}
         self.companion = 0
+        self.parted = set()
         self._accused_by.clear()
         self._defended.clear()
         self.assignment = ""
@@ -294,6 +295,21 @@ class Ledger:
                 self.declared = r.subject
         if r.target not in self.names or r.speaker not in self.names or r.target == r.speaker:
             return
+        if r.intent == "part" and r.mode in DIRECT:
+            # Both parties can end this walk. A bystander can update their
+            # estimate, but cannot dismiss a different pair or an unrelated job.
+            for a, b in ((r.speaker, r.target), (r.target, r.speaker)):
+                if self.offers.get((a, b), (None,))[0] == "stay":
+                    del self.offers[a, b]
+                if self.volunteers.get(a) == "stay" and self.sponsors.get(a) == b:
+                    del self.volunteers[a], self.sponsors[a]
+                    if a == self.me and self.assignment == "stay":
+                        self.assignment = ""
+                if a == self.me:
+                    self.parted.add(b)
+                    if self.companion == b:
+                        self.companion = 0
+            return
         # A bystander can plan around a complete exchange. They acquire
         # neither the job nor an alliance by overhearing it.
         if r.intent.startswith("invite_") or r.intent == "stay":
@@ -313,6 +329,7 @@ class Ledger:
                 self.allies.add(other)
                 if job == "stay":
                     self.companion = other
+                    self.parted.discard(other)
                 if r.speaker == self.me:
                     self.assignment = job
 
@@ -344,6 +361,8 @@ class Ledger:
             issued = restated = False
             if row.kind in SIGHTS:
                 note = Statement(row.kind, row.person)
+            elif row.target and row.kind in DIRECT and normalize(row.words) in PARTINGS:
+                note = Statement("part")
             elif row.person == self.me and self.draft and self.draft.accepts(row, now):
                 note = self.draft.note
                 issued, restated = True, self.draft.again

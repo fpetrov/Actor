@@ -4,7 +4,7 @@ import asyncio
 import pytest
 from pydantic import ValidationError
 
-from actor_runtime.skills import SkillRegistry, SkillScheduler
+from actor_runtime.skills import SkillError, SkillRegistry, SkillScheduler
 from actor_vigil import companion, social, strategy
 from actor_vigil.skills import Walk
 from test_vigil_social import KIT, participant, said, scene, update
@@ -13,6 +13,7 @@ from vigil_cases import acknowledge, connection, observe
 
 REQUEST = said(2, "stay", target=1, age=1.)
 ACCEPT = said(1, "along", target=2)
+PART = dict(REQUEST, words="Не иди за мной.", age=0.)
 
 
 def pair(*lines, gap=90, seq=1, people=None, phase="night", **kwargs):
@@ -113,7 +114,46 @@ def test_guard_never_crosses_owners_receipts_or_a_local_deadline():
     assert not leg(view)
 
 
-@pytest.mark.parametrize("outcome", ["lost", "arrival", "alert", "wound", "rejected"])
+@pytest.mark.parametrize("speaker,target", [(1, 2), (2, 1)])
+@pytest.mark.parametrize("words", ["Разойдёмся!", "НЕ ИДИ за мной.", "Stop following me", "Let's split up."])
+def test_either_party_can_end_only_their_own_walk(speaker, target, words):
+    departure = dict(PART, person=speaker, target=target, words=words)
+    v = pair(REQUEST, ACCEPT, departure)
+    assert companion.acceptance(v, 2) is None
+    with pytest.raises(SkillError, match="acceptance"):
+        companion.Follow(v, 2, 2, lambda: 1.)
+    for me in (1, 2, 3):
+        p = listener()
+        frame = update(p, pair(REQUEST, ACCEPT, departure, me=me))
+        assert not p.book.assignment and not p.book.companion and not p.book.volunteers
+        assert not p.book.offers and "accompany" not in tasks(frame)
+    # A new invitation and a new acceptance can establish a new walk.
+    other = pair(REQUEST, ACCEPT, departure, REQUEST, ACCEPT)
+    assert companion.acceptance(other, 2).number == 5
+    assert update(listener(), other).facts["companion_receipt"] == 5
+
+
+@pytest.mark.parametrize("extra", [
+    dict(person=3), dict(target=3), dict(target=0), dict(words="Разойдёмся?"),
+    dict(words="«Не иди за мной»"), dict(words="Не говори ему «Разойдёмся»."),
+])
+def test_unsafe_or_unrelated_release_cannot_discharge_another_pair(extra):
+    view = pair(REQUEST, ACCEPT, dict(PART, **extra))
+    assert companion.acceptance(view, 2).number == 2
+    assert update(listener(), view).facts["companion_receipt"] == 2
+
+
+def test_a_withdrawn_invitation_no_longer_prompts_the_reply_or_accepts_a_late_echo():
+    p = listener()
+    v = pair(REQUEST, PART, phase="day")
+    frame = update(p, v)
+    p.initiative.voice(frame, v, p.clock())
+    assert all(d["choice"] != "along" for d in p.initiative.log)
+    frame = update(p, pair(REQUEST, PART, ACCEPT, phase="day", seq=2))
+    assert not p.book.assignment and "accompany" not in tasks(frame)
+
+
+@pytest.mark.parametrize("outcome", ["lost", "arrival", "alert", "wound", "rejected", "released"])
 async def test_installed_profile_starts_and_stops_navigation(registry, tmp_path, outcome):
     from test_vigil_social_brain import book, start
     path = tmp_path / "pair.json"
@@ -124,6 +164,8 @@ async def test_installed_profile_starts_and_stops_navigation(registry, tmp_path,
             rows = [REQUEST, ACCEPT]
             if mode == "alert":
                 rows.append(said(3, "alarm", mode="call"))
+            if mode == "released":
+                rows.append(PART)
             earshot = book(*(dict(r, number=i, day=1) for i, r in enumerate(rows, 1)))
             people = [] if mode == "lost" else [participant(2, 119 if mode == "arrival" else 193)]
             if mode == "wound":
@@ -181,3 +223,25 @@ def test_contact_fails_closed_on_wrong_source_and_partial_windows():
             log.sample(view, when)
     with pytest.raises(ValueError):
         log.finish(12.9)
+
+
+def test_ordinary_guard_keeps_the_earlier_alliance_but_stops_an_unwanted_trip():
+    p = social.Perspective(clock=lambda: 1.)
+    def see(*lines, seq):
+        return update(p, pair(REQUEST, ACCEPT, *lines, gap=120, seq=seq, inventory=[KIT]))
+    start = see(seq=1)
+    journey, = (g for g in social.Company()(start).goals if g.name == "accompany")
+    assert journey.watch_prerequisite and journey.feasible(start)
+    assert journey.feasible(see(dict(PART, person=3), seq=2))
+    stop = see(dict(PART, person=3), PART, seq=3)
+    assert p.book.allies == {2} and not journey.feasible(stop)
+    assert "accompany" not in tasks(stop) and not stop.facts["escort"]
+
+
+def test_parting_is_local_to_the_walk_and_preserves_other_agreements():
+    offer = said(2, "invite_bell", target=1, age=1.)
+    duty = said(1, "accept_bell", target=2)
+    for lines in [(offer, duty, PART), (offer, PART, duty)]:
+        p = listener()
+        update(p, pair(*lines))
+        assert p.book.assignment == "bell" and p.book.sponsors[1] == 2 and p.book.volunteers[1] == "bell"

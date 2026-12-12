@@ -11,7 +11,15 @@ import vigil_contact as study
 def result():
     return dict(contact=dict(initial="near", final="near", samples=45, reunions=1, near=10., apart=1.5,
                              unseen=.4, excluded=.1), jobs=2, attempts=2, arrivals=1, stopped=0, displacement=95.,
-                volunteer=True, only_volunteer=True, overheard=2, alert=False)
+                volunteer=True, only_volunteer=True, overheard=2, alert=False, released=False)
+
+
+def test_parting_requires_an_interruption_and_no_further_attempt():
+    data = dict(result(), attempts=1, arrivals=0, stopped=1, released=True)
+    study.validate("parting", data)
+    for change in (dict(attempts=2), dict(released=False), dict(alert=True), dict(stopped=0)):
+        with pytest.raises(RuntimeError):
+            study.validate("parting", dict(data, **change))
 
 
 def test_motion_alone_cannot_establish_reunion_and_interrupt_requires_a_danger():

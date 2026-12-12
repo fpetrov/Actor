@@ -242,7 +242,9 @@ class Perspective(keeper.Outlook):
                 fields.update(call_x=position[0], call_y=position[1])
         if warning and not b.cursed:
             fields["alert_post"] = warning.note.place
-        for ally in sorted(b.allies, key=lambda i: (self.partners is not None and i != b.companion, i)):
+        willing = b.allies - b.parted
+        fields.update({f"stay.{ally}": True for ally in willing})
+        for ally in sorted(willing, key=lambda i: (self.partners is not None and i != b.companion, i)):
             p = v.person(ally)
             if (p is not None and b.risk(ally) < .45 and b.trust(ally) >= .53 and not p.wounded
                     and distance(w.position, p.at) > 105):
@@ -317,8 +319,10 @@ class Company(keeper.Keeper):
             if x["heard_danger"] and x["alert_post"]:
                 goals = [g for g in goals if g.name != "survey" or x["survey"] != x["alert_post"]]
             if x["escort"] and not x.get("companion_receipt") and not x["heard_danger"] and x["item.bandage"]:
-                goals.append(keeper.scoped(objective("accompany", 4, approach("person", 34., target=x["escort"]),
-                                                     cooldown=22.), "ally." + str(x["escort"])))
+                ally = x["escort"]
+                trip = objective("accompany", 4, approach("person", 34., target=ally), cooldown=22.,
+                                 prerequisite=(Check(fact=f"stay.{ally}", value=True),))
+                goals.append(replace(keeper.scoped(trip, f"ally.{ally}"), watch_prerequisite=True))
         receipt = x.get("companion_receipt")
         if receipt and not any(g.priority >= 35 for g in goals):
             if x["together"]:

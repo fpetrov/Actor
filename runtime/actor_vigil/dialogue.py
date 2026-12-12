@@ -188,6 +188,14 @@ def normalize(words):
     return " ".join(words.casefold().replace("ё", "е").split())
 
 
+# These are not standalone requests to perform a task. A local recipient
+# and sender must both be explicit before a walk between them can end.
+PARTINGS = frozenset(normalize(text + end) for end in ("", ".", "!") for text in (
+    "Разойдёмся", "Не иди за мной", "Дальше я сам", "Дальше я сама",
+    "Stop following me", "Let's split up", "I'll go alone", "Don't follow me",
+))
+
+
 EXCHANGE = {
     "spare": frozenset(map(normalize, SPOKEN["spare"] + (
         "Поделишься повязкой?", "Поделишься запасной повязкой", "Can I have a spare bandage?",

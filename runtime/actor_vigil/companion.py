@@ -4,7 +4,7 @@ from __future__ import annotations
 from actor_runtime.skills import SkillError
 
 from .clarification import DIRECT
-from .dialogue import vocabulary
+from .dialogue import PARTINGS, normalize, vocabulary
 from .handbook import VOICE_RANGE
 from .play import BEAST, distance
 from .requests import listen
@@ -32,6 +32,8 @@ def acceptance(view, peer):
     for row in reversed(b.recent):
         if row.day != w.stamp.day or row.kind not in DIRECT:
             continue
+        if {row.person, row.target} == {b.self, peer} and normalize(row.words) in PARTINGS:
+            return None
         if echo is None:
             if (row.person == b.self and row.target and listen(row.words, _WORDS).intent == "along"):
                 if row.target != peer or not 0 <= row.age < WINDOW:
