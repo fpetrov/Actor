@@ -1,0 +1,141 @@
+{
+  "attributed": {
+    "columns": [
+      "identified",
+      "endorsed",
+      "denied",
+      "alibi",
+      "multiple",
+      "resident",
+      "testified",
+      "named_me",
+      "conflict"
+    ],
+    "spec": "actor.logit.v1",
+    "weights": [
+      0.2721531182932097,
+      1.0408325513694414,
+      1.348268532219616,
+      0.0,
+      0.152721492495958,
+      0.0,
+      1.7862563813699954,
+      0.6341433353493474,
+      0.0
+    ]
+  },
+  "full": {
+    "columns": [
+      "identified",
+      "endorsed",
+      "denied",
+      "alibi",
+      "multiple",
+      "resident",
+      "testified",
+      "named_me",
+      "conflict",
+      "rune_claim",
+      "other_claim",
+      "rune_witness",
+      "other_witness",
+      "opened",
+      "first_target"
+    ],
+    "spec": "actor.logit.v1",
+    "weights": [
+      0.2194148905997315,
+      0.9971920604555616,
+      1.2415927187710254,
+      0.0,
+      0.12928421375526933,
+      0.0,
+      1.0396602382886655,
+      0.43970253669722487,
+      0.0,
+      0.2194148905997315,
+      0.0,
+      1.0396602382886655,
+      0.0,
+      0.4153533430014604,
+      0.6047054565078872
+    ]
+  },
+  "order": {
+    "columns": [
+      "identified",
+      "endorsed",
+      "denied",
+      "alibi",
+      "multiple",
+      "resident",
+      "testified",
+      "named_me",
+      "conflict",
+      "opened",
+      "first_target"
+    ],
+    "spec": "actor.logit.v1",
+    "weights": [
+      0.10975591240669,
+      0.9910137609669469,
+      1.2608267277250549,
+      0.0,
+      0.12935342183668933,
+      0.0,
+      1.5694770887072778,
+      0.5433105195779234,
+      0.0,
+      0.617691010651858,
+      0.671531321830055
+    ]
+  },
+  "story": {
+    "columns": [
+      "identified",
+      "endorsed",
+      "denied",
+      "alibi",
+      "multiple",
+      "resident",
+      "testified",
+      "named_me",
+      "conflict",
+      "rune_claim",
+      "other_claim",
+      "rune_witness",
+      "other_witness"
+    ],
+    "spec": "actor.logit.v1",
+    "weights": [
+      0.3435583121849158,
+      1.040309184871656,
+      1.3029860921684302,
+      0.0,
+      0.1483204581283035,
+      0.0,
+      1.116872256622814,
+      0.49128707669915933,
+      0.0,
+      0.3435583121849158,
+      0.0,
+      1.116872256622814,
+      0.0
+    ]
+  },
+  "support": {
+    "columns": [
+      "identified",
+      "endorsed",
+      "denied",
+      "alibi"
+    ],
+    "spec": "actor.logit.v1",
+    "weights": [
+      -0.9803138535257151,
+      0.8266697859338756,
+      1.916589971137502,
+      0.0
+    ]
+  }
+}

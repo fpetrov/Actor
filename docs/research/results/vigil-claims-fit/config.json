@@ -1,0 +1,91 @@
+{
+  "arms": [
+    "both",
+    "direct",
+    "local",
+    "meeting",
+    "mixture",
+    "personal",
+    "recent",
+    "repeat",
+    "silent"
+  ],
+  "design": {
+    "features": {
+      "order": [
+        "opened",
+        "first_target"
+      ],
+      "source": [
+        "multiple",
+        "resident",
+        "testified",
+        "named_me",
+        "conflict"
+      ],
+      "story": [
+        "rune_claim",
+        "other_claim",
+        "rune_witness",
+        "other_witness"
+      ],
+      "support": [
+        "identified",
+        "endorsed",
+        "denied",
+        "alibi"
+      ]
+    },
+    "fit_panel": "channels",
+    "iterations": 320,
+    "l2": 0.02,
+    "models": {
+      "attributed": [
+        "support",
+        "source"
+      ],
+      "full": [
+        "support",
+        "source",
+        "story",
+        "order"
+      ],
+      "order": [
+        "support",
+        "source",
+        "order"
+      ],
+      "story": [
+        "support",
+        "source",
+        "story"
+      ],
+      "support": [
+        "support"
+      ]
+    },
+    "primary_panel": "agents",
+    "replication": "coordination",
+    "stress": "timing",
+    "study": "vigil.claims.v1",
+    "threshold": 0.64
+  },
+  "logs": "95dfc26a8765f21a44719933217daaaa272b648d15468bbec24ff43dbcf24592",
+  "panel": "channels",
+  "scores": "56a055efe6778c686c0b53305bfa7c689fb11f29af588194702ddcbfe998a113",
+  "seeds": [
+    702,
+    703,
+    704,
+    705,
+    706,
+    707,
+    708,
+    709,
+    710,
+    711,
+    712,
+    713
+  ],
+  "study": "vigil.claims.fit.v1"
+}

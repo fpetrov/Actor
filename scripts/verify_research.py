@@ -120,6 +120,27 @@ def check_panels(root, registry, manifests, configs, reports):
     return n
 
 
+def check_witnesses(root, registry, manifests, configs):
+    def origin(label):
+        return manifests[label].get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
+    design = artifacts.read_json(BASE / "experiments/vigil-social/claims.json")
+    for label, config in configs.items():
+        if not label.startswith("vigil-claims-"):
+            continue
+        is_fit = label == "vigil-claims-fit"
+        panel = design["fit_panel"] if is_fit else label.removeprefix("vigil-claims-")
+        inputs = registry["panels"][panel]
+        scores = vigil_results.archive_name(panel)
+        plan = configs[scores]["panel"]
+        expected = dict(study="vigil.claims.fit.v1" if is_fit else "vigil.claims.test.v1",
+                        design=design, panel=panel, seeds=plan["seeds"], arms=sorted(plan["arms"]),
+                        scores=origin(scores), logs=origin(inputs["logs"]))
+        if not is_fit:
+            expected.update(training=origin("vigil-claims-fit"))
+        if config != expected:
+            raise ValueError(f"Unrelated witness sample in {label}")
+
+
 def verify(docs=DOCS, *, history=False):
     registry = artifacts.read_json(docs / "evidence.json")
     root = docs / "results"
@@ -127,6 +148,7 @@ def verify(docs=DOCS, *, history=False):
     if configs["vigil-history-logs"] != artifacts.read_json(BASE / "experiments/vigil-social/history.json"):
         raise ValueError("Historical audit is missing launch groups")
     games = check_panels(root, registry, manifests, configs, reports)
+    check_witnesses(root, registry, manifests, configs)
     if vigil_results.render(root) != (docs / "explorer/studies.js").read_bytes():
         raise ValueError("Stale viewer. Regenerate with scripts/vigil_results.py")
     summary = dict(archives=len(manifests), diagnostics=legacy, games=games,

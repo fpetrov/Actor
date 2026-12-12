@@ -114,6 +114,11 @@
       "entry": "scripts/vigil_matrix.py",
       "status": "panel"
     },
+    "vigil-claims-fit": {
+      "code": "5e6a558d6791d9ffef64ac36094ee4e81839b1c4",
+      "entry": "scripts/vigil_claims.py",
+      "status": "field"
+    },
     "vigil-clean": {
       "code": "6759b12c13e4036658cdee691d5ff22d7ffa4bb0",
       "entry": "scripts/vigil_compare.py",

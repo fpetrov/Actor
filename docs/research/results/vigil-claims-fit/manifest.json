@@ -1,0 +1,31 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "e45b23ddb32660f242c42e61e874a208decf2812bba8851ba4178ceab6fbf223",
+  "files_sha256": {
+    "config.json": "ef87d29c8e5fe3ca941961a51e947e5aa4c36bf1f8df34624ec0222626a719ad",
+    "patterns.json": "c3eb89147ffa722a74337838243599fe08e5c5f103f2b4680e9a1ca311986cee",
+    "report.json": "e39650d06a0bb080bdfa27dfa4520442a36197d61f689139835360b47e41ac57",
+    "weights.json": "2dcf5f653caf12265a66decedc2cb73d6eebf4985a90d4b981d548dfe97612cb"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "2f487c7f533e078818e528cbd091562a51ee4c0607f9327f20ed1b65a6886f3d",
+  "source_sha256": {
+    "__main__": "d009f1c300676b0db44e1ab54ce060a697c649beb9b54ecca7c7eebe3bc73fe3",
+    "actor_autonomy.conditional": "03330a08bb1b5d25130a6b7942c4ef99f9df6ee35dc3b6fe5d1320e68d9c159f",
+    "actor_research.artifacts": "2c372f656c269fe73ed55d746e52be945a1c901e3fe6b151baceaac95de0f1f8",
+    "actor_research.perspectives": "409e3d2b42d5e3890e067383823f15684f836670337ff2cf59158350a3b8e6e8",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_research.witnesses": "a888df7e2be359d60f978811efa0760137effcbd84ceddd73c0eb6e6f807e964",
+    "actor_vigil.claims": "f0601da182e6244b97d0589e9ab80b244922e4585e3519548813a86b9da2759d",
+    "actor_vigil.dialogue": "d9d1f86409545b5c126c75d1b0d48f16c52bdab15e613ac6bf0d124536531742",
+    "actor_vigil.events": "f0ba333c3c4fa1cac5595b8212b0675099b68ec2b5e36793efe8a12b551a4e9a",
+    "actor_vigil.social_memory": "61c2fa90dddde9975eaf0c9facfe96e2eeed9bdaf207c6bfdc6e7256a6ecab72",
+    "verify_research": "d575934ff1b40ba31e652edc7dfa098e8516c602363efd75b46cbcbf0b9c9074",
+    "vigil_audit": "4151fac9410371b3feadde2058f440b4fae188896050c31d9e9e74dd4c846ce5",
+    "vigil_debrief": "057e2cdedfc5fa23bf0447ae6e02b2b7ebb941dac35e177fc97bf36de33bb2eb",
+    "vigil_matrix": "8d08d178d3e8cfc0452f40672c61363ff8e2b5e80323788f820d9225c44eb1fc"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}
