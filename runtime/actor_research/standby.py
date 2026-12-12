@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 from collections import Counter
-
-from actor_vigil.play import distance
+import math
 
 from . import bells
 
 METRICS = (
     "delegates", "sponsors", "marked_volunteers", "free_hand", "holding_kit", "spare_kits",
-    "ring_seen", "near_at_ring", "sponsor_near", "night_seen", "night_supplied", "night_ready",
+    "ring_seen", "ring_unlocated", "near_at_ring", "caller_near", "sponsor_near",
+    "night_seen", "night_supplied", "night_ready",
     "backup_selected", "standby_arrived", "early_aid", "after_council_aid",
 )
 START = .82
@@ -20,11 +20,22 @@ class Observer:
     """No position, target name, chat text, foreign evidence or later frames."""
     def __init__(self):
         self.rows = {}
+        self._belfry = self._scope = None
 
     def __call__(self, frame, view):
+        scope = frame.owner, frame.episode
+        if self._scope is None:
+            self._scope = scope
+        elif self._scope != scope:
+            raise ValueError("Never transfer a bell position between guests or watches")
         x = frame.facts
         if x["day"] != 1 or x["out"] or x["role"] != "villager":
             return
+        # VigilWork intentionally omits workplaces throughout a council.
+        # Remember only this guest's static landmark from the ordinary day.
+        # The position at the instant of ringing still comes from this frame.
+        if view.phase == "day" and view.work.HasField("belfry"):
+            self._belfry = view.work.belfry.x, view.work.belfry.y
         key = None
         if x.get("delegated") and x["clock"] >= .56:
             key = "delegate"
@@ -39,7 +50,10 @@ class Observer:
         if key == "delegate":
             row.update(volunteer=x["delegated"], sponsor=x["sponsor"])
         if key == "ring":
-            row.update(near=view.work.HasField("belfry") and distance(view.watch.position, view.work.belfry) <= 64)
+            here = view.watch.position
+            near = None if self._belfry is None or not view.watch.HasField("position") else (
+                math.hypot(here.x - self._belfry[0], here.y - self._belfry[1]) <= 64)
+            row.update(near=near)
         self.rows[key] = row
 
 
@@ -93,8 +107,10 @@ def counts(players, monster):
                            free_hand=row["hand"] == "empty", holding_kit=row["hand"] == "kit",
                            spare_kits=row["stock"] >= 2)
             elif key == "ring":
-                require(council and rev == council[0] and type(row["near"]) is bool)
-                out.update(ring_seen=1, near_at_ring=row["near"], sponsor_near=sponsor and row["near"])
+                require(council and rev == council[0] and (row["near"] is None or type(row["near"]) is bool))
+                near = row["near"] is True
+                out.update(ring_seen=1, ring_unlocated=row["near"] is None, near_at_ring=near,
+                           caller_near=near and council[1], sponsor_near=sponsor and near)
             else:
                 require(not council or rev > council[0])
                 out.update(night_seen=1, night_supplied=row["stock"] > 0, night_ready=row["hand"] == "kit")

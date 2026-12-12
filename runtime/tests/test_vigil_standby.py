@@ -14,6 +14,7 @@ def players():
     ringing = scene(me=3, phase="ringing", seq=3, start=.63, inventory=[KIT], selected=1)
     ringing.council.self = 6
     ringing.watch.position.CopyFrom(ringing.work.belfry)
+    ringing.work.ClearField("belfry")  # World hides work sites until after the verdict.
     see(ringing)
     see(scene(me=3, phase="night", seq=4, start=.82, inventory=[KIT], selected=1))
     see(scene(me=3, phase="night", seq=5, start=.84, selected=0))
@@ -35,7 +36,8 @@ def test_only_the_first_frame_is_retained_per_checkpoint():
     }
     counts = standby.counts(p, 2)
     assert set(counts) == set(standby.METRICS)
-    assert {k for k, v in counts.items() if v == 0} == {"free_hand", "backup_selected"}
+    assert {k for k, v in counts.items() if v == 0} == {
+        "free_hand", "backup_selected", "caller_near", "ring_unlocated"}
     assert max(counts.values()) == 1
 
 
@@ -66,3 +68,28 @@ def test_corrupted_or_cross_owner_rows_fail_closed(corrupt):
     corrupt(p)
     with pytest.raises(ValueError):
         standby.counts(p, 2)
+
+
+def test_absent_landmark_is_unknown_and_never_inferred_from_a_receipt():
+    p, observe = arranged("standby"), standby.Observer()
+    v = scene(phase="ringing", seq=4, start=.63)
+    v.council.self = 4
+    v.council.called_by_self = True
+    v.work.ClearField("belfry")
+    f = update(p, v)
+    observe(f, v)
+    assert observe.rows["ring"]["near"] is None
+    player = dict(ref=1, bell_window=observe.rows, councils=[dict(day=1, revision=4, own=True)], actions=[])
+    counts = standby.counts([player], 2)
+    assert counts["ring_unlocated"] == 1 and not counts["near_at_ring"] and not counts["caller_near"]
+
+
+def test_observed_landmark_is_not_inherited_from_another_guest():
+    from dataclasses import replace
+    p, observe = arranged("standby"), standby.Observer()
+    v = daytime()
+    frame = update(p, v)
+    observe(frame, v)
+    for wrong in (replace(frame, owner="another"), replace(frame, episode="next")):
+        with pytest.raises(ValueError):
+            observe(wrong, v)
