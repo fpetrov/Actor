@@ -299,7 +299,9 @@ class RuntimeSession:
 
     async def outgoing(self):
         while True:
-            message = await self.mailbox.get()
+            # The bridge enforces increasing IDs across *both* delivery modes.
+            # Protobuf returns command_id == 0 for a non-command control.
+            message = await self.mailbox.get(order_key=lambda item: item.command.command_id)
             if message is None:
                 return
             if message.WhichOneof("body") == "command":

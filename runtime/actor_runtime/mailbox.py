@@ -37,9 +37,18 @@ class OutboundMailbox:
             self.commands[key] = value
         self.ready.set()
 
-    async def get(self):
+    async def get(self, *, order_key=None):
+        """Merge surviving command streams by issue order, keeping controls first.
+
+        Latest replacements move to the end. Within each buffer the first
+        command therefore also has the lowest surviving ID in that buffer.
+        """
         while True:
             if self.controls:
+                if order_key is not None and self.commands:
+                    control = order_key(self.controls[0])
+                    if control and order_key(next(iter(self.commands.values()))) < control:
+                        return self.commands.popitem(last=False)[1]
                 return self.controls.popleft()
             if self.commands:
                 return self.commands.popitem(last=False)[1]

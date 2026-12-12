@@ -172,3 +172,23 @@ async def test_manifest_type_must_belong_to_its_declared_extension(
     with pytest.raises(ActorError, match="ManifestInvalid"):
         await negotiate(session, manifest)
     assert not session.ready.is_set()
+
+
+@pytest.mark.parametrize("issue,expected", [
+    ("LO", [1, 2]), ("OL", [1, 2]), ("LOL", [2, 3]), ("LLOO", [2, 3, 4]),
+    ("OLOLOL", [1, 3, 5, 6]), ("LOLOO", [2, 3, 4, 5]),
+])
+async def test_ordered_and_latest_share_the_bridge_sequence(session, issue, expected):
+    from actor_standard_communication import SEND_MESSAGE, SendMessageCommand
+
+    for mode in issue:
+        if mode == "L":
+            session.command(LOCOMOTION, Locomotion2DCommand(), ttl_ms=2000)
+        else:
+            session.command(SEND_MESSAGE, SendMessageCommand(), ttl_ms=2000)
+    outgoing = session.outgoing()
+    assert (await anext(outgoing)).HasField("hello")
+    actual = [(await anext(outgoing)).command.command_id for _ in expected]
+    assert actual == expected
+    assert not session.mailbox.commands and not session.mailbox.controls
+    await outgoing.aclose()
