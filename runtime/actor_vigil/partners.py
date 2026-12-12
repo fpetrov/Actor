@@ -97,8 +97,10 @@ class Partners:
                 select = interact("select", item="Bandage", slot=pocket(x, "Bandage"))
                 goals.append(objective("ready_backup", 1, select, priority=9, cooldown=18.))
             elif x["position_backup"]:
-                guard = objective("standby", 1, approach("belfry", 58.), priority=9, cooldown=180.,
-                                  prerequisite=(Check(fact="cover_bell", value=True),))
+                walk = approach("belfry", 58., standby_after=x["receipt"])
+                guard = objective("standby", 1, walk, priority=9, cooldown=180.,
+                                  prerequisite=(Check(fact="cover_bell", value=True),
+                                                Check(fact="receipt", value=x["receipt"])))
                 goals.append(replace(guard, watch_prerequisite=True))
             # A volunteer can be mistaken, incapacitated or dishonest. Stay
             # interruptible until the backup window, even while working.

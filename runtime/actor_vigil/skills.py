@@ -12,12 +12,13 @@ from .craft import Craft, craft
 from .events import FIELD
 from .guidance import guidance_skills
 from .handbook import handbook
-from .play import ACTION, MOVE, READ, SPEECH, Destination, Player, View, distance
+from .play import ACTION, BEAST, MOVE, READ, SPEECH, Destination, Player, View, distance
 
 
 class Walk(Destination):
     aid_receipt: int | None = Field(None, ge=1)
     follow_wound: bool = False
+    standby_after: int | None = Field(None, ge=1, lt=2**63)
 
     @model_validator(mode="after")
     def aid_route(self) -> Self:
@@ -25,7 +26,22 @@ class Walk(Destination):
             raise ValueError("A call for aid can only guard an approach to a point")
         if self.follow_wound and self.place != "person":
             raise ValueError("Guard a wound only when approaching a named person")
+        if self.standby_after is not None and self.place != "belfry":
+            raise ValueError("Only a walk to the belfry can guard a volunteer's shift")
         return self
+
+
+def covering(view, owner, receipt):
+    """A new receipt invalidates a plan. It can never prescribe the next action."""
+    w = view.watch
+    hand = view.pocket(w.selected)
+    return (view.phase == "day" and .56 <= w.clock < handbook().bellStart + .02
+            and w.role == "villager" and not (w.out or w.wounded or w.bleeding or w.changing)
+            and w.works >= 2 and not w.field_order_required
+            and hand is not None and hand.item == "Bandage" and view.total("Bandage") >= 2
+            and view.patient() is None and view.person(BEAST) is None and view.work.HasField("belfry")
+            and owner > 0 and w.earshot.self == owner and bool(w.earshot.recent)
+            and w.earshot.recent[-1].number == receipt and w.earshot.recent[-1].day == w.stamp.day)
 
 
 class Outcome(SkillModel):
@@ -207,6 +223,10 @@ class VigilSkill(ActorSkill):
                 def still_selected(v):
                     return (patient := v.patient()) is not None and patient.ref == target
                 current, effect = await player.walk(arguments, guard=still_selected), "arrived"
+            case Walk(standby_after=n) if n is not None:
+                def still_covering(v):
+                    return covering(v, initial.watch.earshot.self, n)
+                current, effect = await player.walk(arguments, guard=still_covering), "arrived"
             case Destination():
                 current, effect = await player.walk(arguments), "arrived"
             case Action():
@@ -275,7 +295,7 @@ def ready_in(model, v):
 def skill_package():
     def make(name, model, description, timeout):
         commands = {Walk: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
-        version = {Walk: "1.2.0", Rescue: "1.1.0"}.get(model, "1.0.0")
+        version = {Walk: "1.3.0", Rescue: "1.1.0"}.get(model, "1.0.0")
         return SkillDefinition(f"vigil.{name}", version, description, model, Outcome, VigilSkill,
             READ + commands, tuple(c.capability_id for c in commands), timeout_seconds=timeout,
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
@@ -287,6 +307,8 @@ def skill_package():
              "Only say intended words. A receipt confirms your own echo, never who else heard.", 5),
         make("navigate", Walk, "Walk to a visible place or point. Replan once if blocked. "
              "Person requires target. Add follow_wound to stop if the first visible patient changes. "
+             "Belfry standby_after uses your latest receipt number. Stop on a new receipt, "
+             "a patient, danger, a missing spare bandage or the end of the volunteer window. "
              "Roost indices start at zero. On a point approach, optional aid_receipt "
              "is the fresh local request number. Stop to reconsider on expiry, withdrawal or a visible patient.", 55),
         make("travel", travel.Travel, "Vampire at night. Walk, optionally flying once between known open "

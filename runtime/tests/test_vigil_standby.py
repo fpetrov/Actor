@@ -93,3 +93,79 @@ def test_observed_landmark_is_not_inherited_from_another_guest():
     for wrong in (replace(frame, owner="another"), replace(frame, episode="next")):
         with pytest.raises(ValueError):
             observe(wrong, v)
+
+
+@pytest.mark.parametrize("args", [
+    {"place": "shop"}, {"place": "belfry", "aid_receipt": 3}, {"place": "person", "target": 3},
+    {"place": "point", "x": 1., "y": 1.}, {"place": "belfry", "follow_wound": True},
+])
+def test_only_a_belfry_approach_can_watch_the_volunteer_window(args):
+    from actor_vigil.skills import Walk
+    with pytest.raises(ValueError):
+        Walk(standby_after=3, **args)
+
+
+@pytest.fixture
+async def guest(registry):
+    import asyncio
+    from vigil_cases import connection
+    client = await connection(registry)
+    try:
+        async with asyncio.timeout(3):
+            yield client
+    finally:
+        client.close()
+
+
+async def willing(guest, new=False, **overrides):
+    from vigil_cases import observe
+    from test_vigil_social import said
+    from test_vigil_social_brain import book
+    invitation = said(1, "invite_bell", target=2, mode="whisper", age=30.)
+    agreement = said(2, "accept_bell", target=1, mode="whisper", age=28.)
+    recent = [dict(invitation, day=1, number=1), dict(agreement, day=1, number=2)]
+    if new:
+        recent.append(dict(said(3, "alarm", mode="call"), day=1, number=3))
+    state = dict(work=dict(belfry=dict(x=400, y=100)), coins=0, clock=.58, works=2, selected=1,
+                 inventory=[dict(KIT, count=2)], earshot=book(*recent))
+    return await observe(guest, **{**state, **overrides})
+
+
+@pytest.mark.parametrize("change", [
+    dict(new=True), dict(clock=.65), dict(selected=0), dict(inventory=[KIT]),
+    dict(nearby=dict(people=[dict(ref=3, wounded=True, at=dict(x=111, y=100))])),
+    dict(nearby=dict(people=[dict(ref=10000, at=dict(x=138, y=100))])),
+])
+async def test_installed_company_releases_motion_when_backing_up_no_longer_makes_sense(guest, tmp_path, change):
+    import asyncio
+    from actor_runtime.skills import SkillRegistry, SkillScheduler
+    from actor_vigil import strategy
+    from test_vigil_social_brain import start
+    from vigil_cases import acknowledge
+
+    profile = tmp_path / "standby.json"
+    profile.write_bytes(strategy.build(mode="rules", conduct="standby").encode())
+    await willing(guest)
+    brain, ctx = await start(guest, company_profile=profile)
+    try:
+        job = await brain.decide(ctx)
+        assert job.skill_id == "vigil.navigate" and job.arguments["standby_after"] == 2
+        scheduler = SkillScheduler(guest, SkillRegistry.discover())
+        run = asyncio.create_task(scheduler.run(job.skill_id, job.arguments))
+        first = await acknowledge(guest)
+        assert first.destination.x == 400 and first.within == 58
+        await willing(guest, **change)
+        assert (await acknowledge(guest)).stop
+        result = await asyncio.wait_for(run, .6)
+        assert result.reason == "destination_changed" and result.commands_sent == 2
+    finally:
+        await brain.close()
+
+
+@pytest.mark.parametrize("receipt", [1, 3])
+async def test_stale_or_future_receipt_never_starts_a_walk(guest, receipt):
+    from actor_runtime.skills import SkillRegistry, SkillScheduler
+    await willing(guest)
+    scheduler = SkillScheduler(guest, SkillRegistry.discover())
+    result = await scheduler.run("vigil.navigate", dict(place="belfry", standby_after=receipt))
+    assert result.reason == "destination_changed" and result.commands_sent == 0

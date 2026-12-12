@@ -67,7 +67,7 @@ def verify(operation, before, after, result):
             "command_ownership_conflict", "workshop_cooling"}
         return Effect(False, result.reason if result.reason in {
             "route_blocked", "supply_needed", "missing_material", "workshop_cooling",
-            "dispatch_rejected", "observation_timeout", "watch_changed", "action_unavailable",
+            "dispatch_rejected", "observation_timeout", "watch_changed", "action_unavailable", "destination_changed",
             "patient_missing", "patient_recovered", "healing_unconfirmed", "aid_ambiguous"
         } else "skill_failed", after.sequence, retryable=safe)
     observed = result.output.get("revision", 0)

@@ -144,7 +144,7 @@ def test_only_sponsor_with_a_spare_moves_partway_after_selecting_a_bandage():
     f, tasks, _ = fields(p, daytime())
     stand = tasks["standby"]
     assert stand.watch_prerequisite and stand.priority < 10
-    assert stand.recipe.steps[0].action.arguments == {"place": "belfry", "within": 58.}
+    assert stand.recipe.steps[0].action.arguments == {"place": "belfry", "within": 58., "standby_after": 2}
     assert "standby" not in {g.name for g in social.Company(convene=False)(f).goals}
     assert "standby" not in fields(arranged("equipped"), daytime())[1]
     for v in [daytime(owner=1), daytime(stock=1), daytime(start=.625), daytime(rows=PROMISE[1:])]:
