@@ -286,6 +286,7 @@ class SkillContext:
                  clock: Callable[[], float] = time.monotonic):
         self._session, self._definition, self._lease, self._clock = session, definition, lease, clock
         self._requirements = {item.capability_id: item for item in definition.required_capabilities}
+        self._command_ids: deque[int] = deque(maxlen=64)
 
     @property
     def actor_id(self) -> str:
@@ -362,6 +363,55 @@ class SkillContext:
     def observation(self, capability_id: str, message_type: type[T], *, max_age_seconds: float | None = None) -> T:
         return self.observation_entry(capability_id, message_type, max_age_seconds=max_age_seconds).payload
 
+    async def _wait_signal(self, operation, timeout_seconds: float, code: str):
+        if (type(timeout_seconds) not in (float, int) or
+                not 0 < timeout_seconds <= 3600):
+            raise SkillError("invalid_duration", "Deadline must be positive and bounded")
+        self._live()
+        if not self._lease.active or self.cancelled:
+            raise SkillError("command_ownership_lost", "Waiting requires an active Skill")
+        pending = asyncio.create_task(operation())
+        waiters = (pending, asyncio.create_task(self._session.closed.wait()),
+                   asyncio.create_task(self._lease.cancellation.wait()))
+        try:
+            done, _ = await asyncio.wait(waiters, timeout=timeout_seconds, return_when=asyncio.FIRST_COMPLETED)
+            self._live()
+            if self.cancelled or not self._lease.active:
+                raise asyncio.CancelledError
+            if pending not in done:
+                raise SkillTimeout(code, "The expected signal did not arrive before its deadline")
+            return pending.result()
+        finally:
+            for task in waiters:
+                task.cancel()
+            await asyncio.gather(*waiters, return_exceptions=True)
+
+    async def wait_observation(self, capability_id: str, message_type: type[T], *,
+                               after_sequence: int, timeout_seconds: float = 30) -> CachedPayload:
+        """Wake on a newer snapshot of this owner and capability, including one already cached."""
+        self._require(capability_id, message_type, "observation")
+        if type(after_sequence) is not int or after_sequence < 0:
+            raise SkillError("invalid_sequence", "Expected a nonnegative observation sequence")
+        world = self._session.world
+
+        def newer():
+            entry = world.observations.get((self.actor_id, capability_id))
+            return entry is not None and entry.sequence > after_sequence
+
+        async def changed():
+            async with world.changed:
+                await world.changed.wait_for(newer)
+                return self.observation_entry(capability_id, message_type)
+
+        return await self._wait_signal(changed, timeout_seconds, "observation_timeout")
+
+    async def wait_command(self, command_id: int, *, timeout_seconds: float = 5) -> core.CommandResult:
+        """Return a detached dispatch receipt for this Skill. Verify gameplay effects separately."""
+        if type(command_id) is not int or command_id not in self._command_ids:
+            raise SkillError("command_access_denied", "Expected a recent command from this Skill")
+        return await self._wait_signal(lambda: self._session._wait_receipt(command_id),
+                                       timeout_seconds, "command_timeout")
+
     def events(self, capability_id: str, message_type: type[T], *, after_sequence: int = 0) -> list[CachedPayload]:
         self._live()
         self._require(capability_id, message_type, "event")
@@ -422,6 +472,7 @@ class SkillContext:
             raise SkillError("session_disconnected" if error.code == "SessionUnavailable" else "command_failed",
                              "Typed command could not be issued", {"capability_id": capability_id, "code": error.code}) from error
         self._lease.commands_sent += 1
+        self._command_ids.append(result)
         plan = self._session.executable_plan
         self._session.emit_trace("skill_command", command_id=result,
             skill_id=self._definition.skill_id, cleanup=cleanup,

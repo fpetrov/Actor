@@ -51,6 +51,10 @@ class RuntimeSession:
         self.next_command_id = 0
         self.pending_commands: OrderedDict[int, tuple[float, float]] = OrderedDict()
         self.command_results = deque(maxlen=64)
+        # Only a first, matching reply (or our own expiry) can satisfy a
+        # Skill. The diagnostic history also includes unsolicited/late replies.
+        self._receipts: OrderedDict[int, core.CommandResult] = OrderedDict()
+        self._receipt_changed = asyncio.Event()
         self.command_result_rtt_ms = deque(maxlen=2048)
         self.commands_sent = 0
         self.observation_frames = 0
@@ -140,12 +144,15 @@ class RuntimeSession:
             LOG.debug("Event payload content omitted capability=%s", item.capability_id)
             await self.world.notify()
         elif body == "command_result":
+            self.expire_results()
             pending = self.pending_commands.pop(message.command_result.command_id, None)
             if pending is not None:
                 self.command_result_rtt_ms.append((time.monotonic() - pending[1]) * 1000)
             result = core.CommandResult()
             result.CopyFrom(message.command_result)
             self.command_results.append(result)
+            if pending is not None:
+                self._record_receipt(result)
             self.emit_trace("command_result", command_id=result.command_id,
                             status=result.status, error_code=result.error.code)
             if result.status in (core.COMMAND_STATUS_REJECTED, core.COMMAND_STATUS_TIMED_OUT):
@@ -309,14 +316,31 @@ class RuntimeSession:
             message.sequence = self.last_sent_sequence
             yield message
 
+    def _record_receipt(self, result: core.CommandResult):
+        self._receipts[result.command_id] = result
+        if len(self._receipts) > 64:
+            self._receipts.popitem(last=False)
+        self._receipt_changed.set()
+        self._receipt_changed = asyncio.Event()
+
+    async def _wait_receipt(self, command_id: int) -> core.CommandResult:
+        """Wait for a recent transport reply. The caller owns the deadline."""
+        while command_id not in self._receipts:
+            await self._receipt_changed.wait()
+        result = core.CommandResult()
+        result.CopyFrom(self._receipts[command_id])
+        return result
+
     def expire_results(self):
         now = time.monotonic()
         for command_id, (deadline, _) in tuple(self.pending_commands.items()):
             if now >= deadline:
                 self.pending_commands.pop(command_id)
-                self.command_results.append(core.CommandResult(
+                result = core.CommandResult(
                     command_id=command_id, status=core.COMMAND_STATUS_TIMED_OUT,
-                    error=core.ProtocolError(code="CommandResultTimeout", message="Game result deadline elapsed")))
+                    error=core.ProtocolError(code="CommandResultTimeout", message="Game result deadline elapsed"))
+                self.command_results.append(result)
+                self._record_receipt(result)
 
     def summary(self):
         return self.privacy.public({"session_id": self.session_id,

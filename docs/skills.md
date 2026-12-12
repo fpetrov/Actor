@@ -52,10 +52,17 @@ Skills receive no raw gRPC transport or mutable WorldState. They declare typed `
 entry = context.observation_entry("some-game.pose", PoseObservation)
 pose = context.observation("some-game.pose", PoseObservation)
 events = context.events("some-game.changed", ChangedEvent, after_sequence=cursor)
-context.command("some-game.control", ControlCommand(...))
+number = context.command("some-game.control", ControlCommand(...))
+ack = await context.wait_command(number, timeout_seconds=1)
+if ack.status != core.COMMAND_STATUS_ACCEPTED:
+    raise SkillError("dispatch_failed", "The game did not accept the command")
+newer = await context.wait_observation("some-game.pose", PoseObservation,
+    after_sequence=entry.sequence, timeout_seconds=1)
 await context.wait_until(predicate, timeout_seconds=2)
 await context.sleep(0.05)
 ```
+
+The receipt confirms transport dispatch. Check the resulting game state or a correlated authority event before crediting success. A newer observation may already be cached and may show no progress. Use an absolute deadline around repeated checks. Both waits end on cancellation or disconnect. Command access is scoped to the most recent 64 commands of the active Skill. A late reply cannot reverse an expired dispatch. A superseded latest-value command can time out without a reply.
 
 Context has a monotonic `now()` and controlled `actor_id`. Installed Python Skills are trusted local code; the public context API is a capability/lifecycle boundary, rather than a Python sandbox.
 
