@@ -329,13 +329,19 @@ async def speak_while_working(agent, view, channel):
 
 async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
                       record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic,
-                      conduct="standard", reading="requests", clarify="passing", wording=None):
+                      conduct="standard", reading="requests", clarify="passing", wording=None, observe=None):
     """Run an isolated Director with a concurrent optional speech lane."""
     perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct, reading=reading,
                               clarify=clarify, wording=wording)
     registry = SkillRegistry.discover()
+
+    def project(owner):
+        frame = perspective(owner)
+        observe(frame, perspective.view)
+        return frame
+
     async with skill_lanes(session, registry, work=WORK, speech=("vigil.say",)) as lanes:
-        env = duties.controller_port(session, perspective, scheduler=lanes["work"])
+        env = duties.controller_port(session, perspective if observe is None else project, scheduler=lanes["work"])
         agent = Director(env, Company(convene=convene), wake=wake,
                          urgency=lambda frame: urgency(frame, convene=convene), select=select,
                          record=record, renewable=("vigil.navigate",) if renew else ())

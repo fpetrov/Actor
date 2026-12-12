@@ -226,6 +226,10 @@ def grade(players, *, meter=None):
         raise ValueError("Partial inventory tracking")
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     counts.update(exposure(players))
+    if any("stock" in p for p in players):
+        from . import stock
+        counts.update(stock.counts(players))
+        counts["stock_games"] += 1
     if any("care" in p for p in players):
         from . import care
         if not all(p.get("care") for p in players):

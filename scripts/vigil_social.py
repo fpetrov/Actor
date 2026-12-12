@@ -8,10 +8,10 @@ import sys
 import time
 
 from actor_autonomy import beliefs, director
-from actor_research import artifacts, care, conversations, repair, stats
+from actor_research import artifacts, care, conversations, repair, stats, stock
 from actor_runtime import skills
 from actor_vigil import (audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
-                         social, social_learning, social_memory, training, triage)
+                         sharing, social, social_learning, social_memory, training, triage)
 import vigil_guides
 import vigil_learning
 import vigil_room
@@ -35,6 +35,7 @@ async def play(session, options, *, policy=None, speaker=None):
     tape = training.Tape(duties.read(session))
     renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
+    diary = stock.Diary() if getattr(options, "stock", False) else None
     actions = []
     def record(d):
         tape(d)
@@ -44,6 +45,10 @@ async def play(session, options, *, policy=None, speaker=None):
             survey = dict(deal=x["procure"], spent=x["coins"] - d.after.facts["coins"],
                           delta=conversations.supply_changes(x["procure"], x, d.after.facts),
                           mirrors=d.after.facts["item.mirrorcharm"] - x["item.mirrorcharm"])
+        if d.choice in ("share_give", "share_take"):
+            survey = dict(stock_before=x["item.bandage"], exchange_peer=x["exchange_ref"],
+                          promise=x["exchange_receipt"], final_revision=d.after.facts["revision"],
+                          stock_delta=d.after.facts["item.bandage"] - x["item.bandage"])
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
                         **survey,
                         "job": d.result.job, "generation": d.before.generation, "segment": d.segment,
@@ -63,7 +68,7 @@ async def play(session, options, *, policy=None, speaker=None):
             conduct=getattr(options, "conduct", "standard"),
             **treatment,
             choice=advisor if speaker is None else speaker,
-            communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell)
+            communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell, observe=diary)
     finally:
         if isinstance(speaker, vigil_guides.LiveSpeaker):
             await speaker.close()
@@ -81,6 +86,7 @@ async def play(session, options, *, policy=None, speaker=None):
         "economy": True,
         "stock_deltas": True,
         "care": getattr(options, "conduct", "standard"),
+        **({"stock": diary.rows} if diary else {}),
         **({"dialogue": wording} if wording else {}),
         "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,
                    "retried": driver.activity.replanned, "finished": driver.activity.replanned_ok},
@@ -103,6 +109,8 @@ async def run(args, *, bundle=None):
               "build": vigil_study.identify(args.player)}
     if getattr(args, "conduct", "standard") != "standard":
         config["conduct"] = args.conduct
+    if getattr(args, "stock", False):
+        config["stock"] = True
     if getattr(args, "dialogue", None):
         if args.dialogue not in repair.MODES or args.silent or args.channels == "meeting":
             raise ValueError("Dialogue requires an enabled local channel and a named treatment")
@@ -149,7 +157,7 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners, repair, care, triage])
+                        audience, partners, repair, care, triage, sharing, stock])
     artifacts.verify(run.path)
 
 
@@ -165,6 +173,7 @@ if __name__ == "__main__":
     parser.add_argument("--dialogue", choices=repair.MODES)
     parser.add_argument("--seconds", type=int, default=285)
     parser.add_argument("--silent", action="store_true")
+    parser.add_argument("--stock", action="store_true", help="Record local bandage availability for offline grading")
     routes = parser.add_mutually_exclusive_group()
     routes.add_argument("--locked", action="store_true", help="alias for --routes neither")
     routes.add_argument("--routes", choices=ROUTES, default="both")

@@ -47,3 +47,21 @@ python scripts/vigil_stock.py --panel agents --root build/agent-rooms
 ```
 
 Test a voluntary alternative in play. A traveller short of supplies can ask someone close by, and that person can agree to set down a spare. Reuse ordinary physical drop and pickup. Neither hearing the request nor finding a bandage on the ground establishes who received it. Require two recent, addressed messages, no competing pickup, spare stock, a fresh view and separate inventory readbacks. Actionable injuries and imminent danger take priority. A bystander can still race to collect a loose item. Measure each stage before attempting a larger study.
+
+### How to check actual contact
+
+[Observer and scoring](../../runtime/actor_research/stock.py) · [Hand-off exercise](../../scripts/vigil_handoff.py) · [Player guide](../vigil-agents.md#как-передать-запасную-повязку)
+
+Use `--stock` only for a cohort where every arm enables the same observation. Each seat creates its own private diary at fresh views. Keep only revision, day, shortfall or surplus, and visible addressable neighbours in two distance bands. Nothing goes back to the controller. A missing revision in one diary prevents a pair at that revision. In [FordVillageOnline](../../Agents%20Arena/Assets/FordFlat/FordVillageOnline.cs), the authority increments `netSerial` once per batch and [encodes](../../Agents%20Arena/Assets/FordFlat/FordOnlineState.cs) the same number for every recipient of that batch. Urgent updates can reach one guest only. Never join by earshot counter, client clock or nearest time.
+
+* `stock_pairs` counts distinct ordered pairs per game day with a shared eligible revision. One has at least two bandages and can drop. The other has none, has pocket space and cannot readily buy. The latter means night, or fewer than three coins from .36 on the daylight clock. Exclude an unsafe, incomplete or occupied view, observed wounds and urgent calls. Exclude the last part of the day from .56 to nightfall so the bell stays a priority.
+* `talk_pairs` requires both to be addressable by ordinary local speech at a shared revision. `close_pairs` further requires both estimates of distance to be at most 38 pixels and no competing loose item nearby. Neither implies willingness or time to finish. Sampling can miss short encounters. Counts from different arms describe outcomes of those arms.
+* `spare_calls` and `lay_replies` count actual successful sends. `matched_exchanges` requires a verified one-unit debit and a later verified one-unit receipt, both between the same participants that day. Each action must refer to the appropriate directed messages in that player's local history. There are no transferable item serial numbers. These checks cannot rule out another identical drop between observations. `subsequent_help` means the recipient completed a rescue later that day. It cannot identify which bandage was used or establish causality.
+
+First run three controlled encounters at 705. A third shopper supplies a second bandage using ordinary purchases, drop and pickup. The two participants then have to decide what to say and do from their own views. In the final exercise a bystander intervenes before the requester can take the item. Reject a successful receipt assigned to the wrong person. Run a free pilot on 1600–1603 with the personal channel. Use contact and progress through these stages to decide whether a new full-watch intervention is warranted.
+
+```sh
+python scripts/vigil_handoff.py --player "$PLAYER" --output build/exchange-test
+python scripts/vigil_social.py --player "$PLAYER" --channels personal --seats 4 --seconds 285 \
+  --conduct sharing --stock --seeds 1600 1601 1602 1603 --output build/spare-pilot
+```

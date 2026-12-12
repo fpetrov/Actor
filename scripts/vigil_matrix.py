@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from actor_research import artifacts as files, care, conversations, repair, stats
+from actor_research import artifacts as files, care, conversations, repair, stats, stock
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -26,6 +26,7 @@ class Arm(BaseModel):
     channels: Literal["meeting", "local", "both", "personal"]
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
+    stock: bool = Field(default=False, exclude_if=lambda value: not value)
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
                      "signal", "greedy", "total", "pledges", "sharing"] = Field(
@@ -54,6 +55,8 @@ class Panel(BaseModel):
         if (any(a.dialogue for a in self.arms.values())
                 and any(not a.dialogue or a.silent or a.channels == "meeting" for a in self.arms.values())):
             raise ValueError("A wording comparison requires dialogue enabled in all arms")
+        if len({a.stock for a in self.arms.values()}) > 1:
+            raise ValueError("Record availability equally across treatments")
         return self
 
     def order(self):
@@ -108,6 +111,8 @@ def trajectories(folder, expected):
         raise ValueError("Unexpected conduct in aid log")
     if any(p.get("dialogue") != expected.get("dialogue") for p in participants):
         raise ValueError("Dialogue treatment mismatch")
+    if any(("stock" in p) != expected.get("stock", False) for p in participants):
+        raise ValueError("Stock instrumentation mismatch")
     if "routes" in expected or any("routes" in p for p in participants):
         # The scorer alone joins the owner's private allegiance and the
         # intervention. No agent learns who else has renewal enabled.
@@ -178,6 +183,8 @@ def cohort(rows):
             })
         if c.get("care_games"):
             metrics[seed].update({k: c[k] for k in care.COUNTS})
+        if c.get("stock_games"):
+            metrics[seed].update({k: c[k] for k in stock.COUNT})
         if c.get("reword_games"):
             metrics[seed].update({k: c[k] for k in repair.COUNTS})
         if c.get("economy"):
