@@ -168,6 +168,7 @@ doctor_process = subprocess.run([sys.executable, "-I", "-m", "actor_runtime.cont
 assert doctor_process.returncode == 0
 doctor = json.loads(doctor_process.stdout)
 assert doctor["authentication"] == "not_checked" and doctor["game_profiles"] == ["agents-arena", "vigil"]
+assert doctor["selected_profile"]["name"] == "agents-arena"
 assert doctor["optional_providers"] == {"codex_sdk": None, "jev_sdk": None}
 for package, basename in [("actor.metadata", "standard.v1"),
     ("extensions.vigil.metadata", "vigil.v1"),

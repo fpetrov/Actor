@@ -60,6 +60,39 @@ raise SystemExit(main(['doctor']))
     assert report["game_profiles"]==["agents-arena", "vigil"]
 
 
+def test_doctor_separates_required_profile_from_actual_client(tmp_path, capsys):
+    client = executable(tmp_path / "local Vigil")
+    command = ["doctor", "--game", "vigil", "--client", str(client)]
+    assert control.main(command) == 0
+    local = json.loads(capsys.readouterr().out)
+    assert local["selected_profile"] == dict(name="vigil", game_id="vigil", game_version="0.14.0",
+        match_policy="vigil", default_brain="vigil-pilot")
+    assert local["client"]["available"] and local["client"]["integrity"] == "unverified_local"
+    assert local["client"]["manifest_version"] is None
+    assert local["next_steps"] == ["actorctl join ROOMCODE --game vigil --brain vigil-pilot --client PATH"]
+    release = manifest(tmp_path, client, game_id="vigil", game_version="0.14.0")
+    assert control.main(command + ["--client-manifest", str(release)]) == 0
+    verified = json.loads(capsys.readouterr().out)
+    assert verified["selected_profile"] == local["selected_profile"]
+    assert verified["client"]["manifest_version"] == "0.14.0"
+    assert verified["next_steps"][0].endswith("--client-manifest PATH")
+    client.write_text("different")
+    assert control.main(command + ["--client-manifest", str(release)]) == 0
+    damaged = json.loads(capsys.readouterr().out)
+    assert damaged["client"] == {"available": False, "reason": "client_hash_mismatch"}
+    assert damaged["next_steps"] == verified["next_steps"]
+
+
+def test_doctor_distinguishes_a_missing_game_from_an_ambiguous_selection(monkeypatch, capsys):
+    monkeypatch.setattr(control, "profiles", lambda: {})
+    for args, reason in [([], "select_game"), (["--game", "nosuch"], "game_profile_unavailable")]:
+        assert control.main(["doctor", *args]) == 0
+        data = json.loads(capsys.readouterr().out)
+        assert data["selected_profile"] is None
+        assert data["client"] == {"available": False, "reason": reason}
+        assert not any("join" in cmd for cmd in data["next_steps"])
+
+
 def test_release_client_checksum_version_and_scope_are_validated(tmp_path):
     client=executable(tmp_path/"client")
     release=manifest(tmp_path,client)

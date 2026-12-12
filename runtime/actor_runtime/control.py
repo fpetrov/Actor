@@ -51,23 +51,30 @@ def installed(name):
 
 
 def doctor(args):
-    games=profiles()
-    game=select_profile(games, args.game)
-    next_steps=["actorctl doctor --game GAME"]
-    client={"available":False,"reason":"select_game"}
+    games = profiles()
+    game = select_profile(games, args.game)
+    selected = None
+    next_steps = ["actorctl doctor --game GAME"]
+    client = {"available": False, "reason": "game_profile_unavailable" if args.game else "select_game"}
     if game in games:
-        brain=games[game].default_brain
-        next_steps=(["actorctl codex status"] if brain=="codex" else []) + [
-            f"actorctl join ROOMCODE --game {game} --brain {brain} --client-manifest PATH"]
+        profile = games[game]
+        brain = profile.default_brain
+        selected = dict(name=game, game_id=profile.game_id, game_version=profile.game_version,
+                        match_policy=profile.match_policy, default_brain=brain)
         try:
-            path,client=resolve_client(games[game],client=args.client,manifest=args.client_manifest)
-            client.update(available=True,executable=str(path))
-        except (ActorError,ValueError,OSError) as error:
-            client={"available":False,"reason":error.code if isinstance(error,ActorError) else "client_manifest_invalid"}
+            path, client = resolve_client(profile, client=args.client, manifest=args.client_manifest)
+            client.update(available=True, executable=str(path))
+        except (ActorError, ValueError, OSError) as error:
+            reason = error.code if isinstance(error, ActorError) else "client_manifest_invalid"
+            client = {"available": False, "reason": reason}
+        # Keep the example generic and never drop a failed integrity check.
+        option = "--client" if args.client and not args.client_manifest else "--client-manifest"
+        next_steps = (["actorctl codex status"] if brain == "codex" else []) + [
+            f"actorctl join ROOMCODE --game {game} --brain {brain} {option} PATH"]
     result={"runtime_version":__version__,"python_supported":sys.version_info>=(3,12),
         "game_profiles":sorted(games),"brains":sorted(point.name for point in metadata.entry_points(group="actor.brains")),
         "optional_providers":{"codex_sdk":installed("openai-codex"),"jev_sdk":installed("typesafe-sdk")},
-        "authentication":"not_checked","client":client,
+        "authentication":"not_checked","client":client,"selected_profile":selected,
         "process_control":"posix_identity_guard" if os.name=="posix" else "foreground_owned_children_only",
         "next_steps":next_steps}
     # An old egg-info in a source checkout can precede the distribution
