@@ -1,0 +1,242 @@
+{
+  "code": "a31fa10",
+  "editor": "6000.6.4f1",
+  "host": "macOS arm64",
+  "playmode": [
+    {
+      "suite": "guild",
+      "passed": true,
+      "exit": 0,
+      "checks": 92,
+      "seconds": 127.07
+    },
+    {
+      "suite": "online",
+      "passed": true,
+      "exit": 0,
+      "checks": 68,
+      "seconds": 22.24
+    },
+    {
+      "suite": "jobs",
+      "passed": true,
+      "exit": 0,
+      "checks": 3,
+      "seconds": 17.72
+    },
+    {
+      "suite": "market",
+      "passed": true,
+      "exit": 0,
+      "checks": 45,
+      "seconds": 17.52
+    },
+    {
+      "suite": "council",
+      "passed": true,
+      "exit": 0,
+      "checks": 101,
+      "seconds": 34.52
+    },
+    {
+      "suite": "monster",
+      "passed": true,
+      "exit": 0,
+      "checks": 47,
+      "seconds": 17.65
+    },
+    {
+      "suite": "patrol",
+      "passed": true,
+      "exit": 0,
+      "checks": 30,
+      "seconds": 17.08
+    },
+    {
+      "suite": "touch",
+      "passed": true,
+      "exit": 0,
+      "checks": 35,
+      "seconds": 19.83
+    }
+  ],
+  "planning": {
+    "scope": "Real ObjectiveRunner and SkillScheduler, simulated 120ms Brain and 200ms work; no live game",
+    "repeats": 10,
+    "modes": {
+      "sequential": {
+        "median_inter_action_wait_ms": 122.70289607113227,
+        "median_elapsed_ms": 770.674520463217,
+        "samples": [
+          {
+            "elapsed_ms": 775.937124970369,
+            "inter_action_wait_ms": 122.76679195929319,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 770.811541005969,
+            "inter_action_wait_ms": 122.54729203414172,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 770.537499920465,
+            "inter_action_wait_ms": 122.67508404329419,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 769.4842090131715,
+            "inter_action_wait_ms": 122.24749999586493,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 768.9600830199197,
+            "inter_action_wait_ms": 122.32895893976092,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 773.9971659611911,
+            "inter_action_wait_ms": 124.1354999365285,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 773.1397080933675,
+            "inter_action_wait_ms": 123.96462506148964,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 770.4344999510795,
+            "inter_action_wait_ms": 122.93266598135233,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 770.0393340783194,
+            "inter_action_wait_ms": 122.01308307703584,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 772.4837498972192,
+            "inter_action_wait_ms": 122.73070809897035,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          }
+        ]
+      },
+      "plan_ahead": {
+        "median_inter_action_wait_ms": 2.406978979706764,
+        "median_elapsed_ms": 529.7904374892823,
+        "samples": [
+          {
+            "elapsed_ms": 531.2139170709997,
+            "inter_action_wait_ms": 2.7941660955548286,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 529.8806249629706,
+            "inter_action_wait_ms": 3.0573330586776137,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 532.5303330319002,
+            "inter_action_wait_ms": 2.5097079342231154,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 531.5395840443671,
+            "inter_action_wait_ms": 2.745417063124478,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 531.2478749547154,
+            "inter_action_wait_ms": 2.6737499283626676,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 528.4772079903632,
+            "inter_action_wait_ms": 2.212124993093312,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 528.9115000050515,
+            "inter_action_wait_ms": 2.304250025190413,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 527.0071669947356,
+            "inter_action_wait_ms": 1.270540989935398,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 529.3656249996275,
+            "inter_action_wait_ms": 1.3356669805943966,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          },
+          {
+            "elapsed_ms": 529.7002500155941,
+            "inter_action_wait_ms": 1.66787498164922,
+            "decisions": 3,
+            "actions": 2,
+            "peak_concurrent_decisions": 1,
+            "status": "succeeded"
+          }
+        ]
+      }
+    },
+    "inter_action_wait_reduction_percent": 98.03836824005245
+  }
+}

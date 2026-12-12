@@ -1,0 +1,25 @@
+# Actor research log
+
+This is an append-only record of checkpoints and changed conclusions. Earlier counts belong to the specified snapshots. See the [source audit](audit.md), [research review](literature.md) and [initial machine-readable evidence](baseline.json).
+
+## 2026-12-12 · From `6990bb5` to `a31fa10`
+
+The initial checkout was clean. Work is local on `codex/vigil-autonomy`. No remote room, release, production deployment or signing key is required.
+
+| Slice | Reproduction from repository root | Observed result |
+| --- | --- | --- |
+| Baseline protocol | `scripts/generate-proto.sh --check` | 56 artifacts checked |
+| Baseline .NET | `build/tools/dotnet/dotnet test Actor.sln --configuration Release --no-restore --nologo -m:1` | 409 SDK and 42 Control Plane tests passed |
+| Source Python | `PYTHONPATH=runtime:generated/python python -m pytest runtime/tests scripts/tests deploy/ford -q -o asyncio_mode=auto` | 1,910 passed, one skipped and 120 passing subtests in 156.87 s |
+| Local model | `HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=2 python -m pytest classifiers/minilm/tests runtime/tests/test_minilm_integration.py -q -o asyncio_mode=auto` | 20 passed with MiniLM v7 on CPU in 13.60 s |
+| Existing plan-ahead | `python runtime/benchmarks/plan_ahead.py --repeats 10 --output build/plan-ahead.json` | Real scheduler with simulated 120 ms deliberation and 200 ms work. Median inter-action gap 122.703 → 2.407 ms. Both arms used three decisions, two actions and one concurrent decision at peak. This isolates overlap, with no evidence yet on live idle time. |
+| Vigil | `python3 scripts/verify-vigil.py` | 421 checks across guild (92), online projection (68), jobs (3 covering all 48 orders), market (45), council (101), monsters (47), patrols (30), touch (35). These Play Mode checks include in-process authority and projection tests. |
+| Product | `python -m pytest deploy/ford/test_vigil_release.py` and `FordMacRelease.Build` in a disposable project | Two release tests. Local universal Vigil.app, both x86_64 and arm64, bundle 0.14.0, existing ID `com.actor.ford.flat`. Local download page checked in Chrome at five sizes. |
+
+Use Python 3.12 and an isolated editable environment, e.g. `python -m pip install -e 'runtime[dev,broadcast,codex,jev]' -e 'classifiers/minilm[test]'`. The pre-existing installed 0.8.0 wheel in this checkout predates the executable-plan sources and initially produced five import errors. A source-based run resolved this. The existing environment was left intact. Unity 6000.6.4f1 was run from a separate project to preserve the open editor and unsaved work. The checker accepts `--unity` and `--suites`, creates a new evidence directory, and fails on missing receipts, nonzero exits or timeouts. Loopback and local IPC are needed for integration tests.
+
+**Failures and corrections.** The original satchel scenario compared salt marks to ordinary footprints. `19b2e64` tests the existing salt capacity and lifetime. `04be0c7` removes the four test piles and the prefilled bag on every new watch, retaining the purse and earned items on reconnect. `36e3bab` names the game Vigil, preserves service/protocol identifiers and separates the new signed feed from the older application layout. No published binary was replaced. One rerun stopped after 87 guild checks when the patrol briefing intercepted T during dusk. `a31fa10` tests transformation after the call window and verifies patrols separately. All eight suites then passed.
+
+**Provider discovery.** The official `openai-codex==0.162.1` SDK reported an authenticated session. [model/list](https://learn.chatgpt.com/docs/app-server#list-models-modellist) including hidden entries exposed `gpt-6.1-terra`, `gpt-6.1-sol` and `gpt-6-astra` with low, medium, high, xhigh, max and ultra. The requested `gpt-6.2-sol` and `gpt-6.3-astra` did not appear on this surface. A listing does not establish completion, price or quota. No generations were made for discovery. Never substitute a different version under a requested model ID.
+
+**Next checks.** Verify Windows packaging, finish the game rules and capability crosswalk, then validate a guest-only adapter against real isolated room traffic. Compare local and hybrid policies under fixed budgets and held-out seeds. Do not infer human-level social ability or full-game performance from a toy simulation or a successful process start.
