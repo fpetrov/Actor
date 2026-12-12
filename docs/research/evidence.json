@@ -278,6 +278,16 @@
       "entry": "scripts/vigil_audit.py",
       "status": "audit"
     },
+    "vigil-horizons-channels": {
+      "code": "b59be194559538db424984e6cff472a78a9a3525",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
+    "vigil-horizons-coordination": {
+      "code": "b59be194559538db424984e6cff472a78a9a3525",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
     "vigil-inquiry": {
       "code": "ed83b05552256a8dc8dc2e6bb206e89b12ca5726",
       "entry": "scripts/vigil_matrix.py",

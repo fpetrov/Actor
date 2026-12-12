@@ -1,0 +1,646 @@
+{
+  "arms": {
+    "audience": {
+      "abstained": 62,
+      "models": {
+        "all_words": {
+          "abstained": 61,
+          "correct": 85,
+          "incorrect_name": 1,
+          "mean_squared_distance": 0.079866,
+          "named": 24
+        },
+        "before": {
+          "abstained": 62,
+          "correct": 62,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.218766,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 62,
+          "correct": 62,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.229765,
+          "named": 0
+        },
+        "public": {
+          "abstained": 62,
+          "correct": 86,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.078397,
+          "named": 24
+        },
+        "self_projection": {
+          "abstained": 30,
+          "correct": 63,
+          "incorrect_name": 32,
+          "mean_squared_distance": 0.166763,
+          "named": 33
+        },
+        "shared": {
+          "abstained": 62,
+          "correct": 86,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.078397,
+          "named": 24
+        }
+      },
+      "pairs": 96
+    },
+    "combined": {
+      "abstained": 54,
+      "models": {
+        "all_words": {
+          "abstained": 50,
+          "correct": 73,
+          "incorrect_name": 4,
+          "mean_squared_distance": 0.124429,
+          "named": 23
+        },
+        "before": {
+          "abstained": 54,
+          "correct": 55,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.225568,
+          "named": 1
+        },
+        "prior": {
+          "abstained": 54,
+          "correct": 54,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.236254,
+          "named": 0
+        },
+        "public": {
+          "abstained": 54,
+          "correct": 76,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.119494,
+          "named": 22
+        },
+        "self_projection": {
+          "abstained": 24,
+          "correct": 63,
+          "incorrect_name": 30,
+          "mean_squared_distance": 0.162833,
+          "named": 39
+        },
+        "shared": {
+          "abstained": 54,
+          "correct": 77,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.117674,
+          "named": 23
+        }
+      },
+      "pairs": 96
+    },
+    "partners": {
+      "abstained": 52,
+      "models": {
+        "all_words": {
+          "abstained": 52,
+          "correct": 88,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.065323,
+          "named": 36
+        },
+        "before": {
+          "abstained": 52,
+          "correct": 52,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.245028,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 52,
+          "correct": 52,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.252737,
+          "named": 0
+        },
+        "public": {
+          "abstained": 52,
+          "correct": 88,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.065323,
+          "named": 36
+        },
+        "self_projection": {
+          "abstained": 26,
+          "correct": 70,
+          "incorrect_name": 26,
+          "mean_squared_distance": 0.13845,
+          "named": 44
+        },
+        "shared": {
+          "abstained": 52,
+          "correct": 88,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.065323,
+          "named": 36
+        }
+      },
+      "pairs": 96
+    },
+    "repeat": {
+      "abstained": 52,
+      "models": {
+        "all_words": {
+          "abstained": 52,
+          "correct": 82,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.102288,
+          "named": 30
+        },
+        "before": {
+          "abstained": 52,
+          "correct": 52,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.237915,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 52,
+          "correct": 52,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.245515,
+          "named": 0
+        },
+        "public": {
+          "abstained": 52,
+          "correct": 82,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.102288,
+          "named": 30
+        },
+        "self_projection": {
+          "abstained": 26,
+          "correct": 70,
+          "incorrect_name": 26,
+          "mean_squared_distance": 0.142719,
+          "named": 44
+        },
+        "shared": {
+          "abstained": 52,
+          "correct": 82,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.102288,
+          "named": 30
+        }
+      },
+      "pairs": 96
+    },
+    "standard": {
+      "abstained": 52,
+      "models": {
+        "all_words": {
+          "abstained": 52,
+          "correct": 82,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.099458,
+          "named": 30
+        },
+        "before": {
+          "abstained": 52,
+          "correct": 52,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.226563,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 52,
+          "correct": 52,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.233316,
+          "named": 0
+        },
+        "public": {
+          "abstained": 52,
+          "correct": 82,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.099458,
+          "named": 30
+        },
+        "self_projection": {
+          "abstained": 26,
+          "correct": 70,
+          "incorrect_name": 26,
+          "mean_squared_distance": 0.141694,
+          "named": 44
+        },
+        "shared": {
+          "abstained": 52,
+          "correct": 82,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.099458,
+          "named": 30
+        }
+      },
+      "pairs": 96
+    }
+  },
+  "config_sha256": "82d11247ac2a815c9dc213a4340234eb7c9da151685597a308f8ff3dcfecfc61",
+  "groups": {
+    "all": {
+      "abstained": 272,
+      "models": {
+        "all_words": {
+          "abstained": 267,
+          "correct": 410,
+          "incorrect_name": 5,
+          "mean_squared_distance": 0.094273,
+          "named": 143
+        },
+        "before": {
+          "abstained": 272,
+          "correct": 273,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.230768,
+          "named": 1
+        },
+        "prior": {
+          "abstained": 272,
+          "correct": 272,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.239517,
+          "named": 0
+        },
+        "public": {
+          "abstained": 272,
+          "correct": 414,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.092992,
+          "named": 142
+        },
+        "self_projection": {
+          "abstained": 132,
+          "correct": 336,
+          "incorrect_name": 140,
+          "mean_squared_distance": 0.150492,
+          "named": 204
+        },
+        "shared": {
+          "abstained": 272,
+          "correct": 415,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.092628,
+          "named": 143
+        }
+      },
+      "pairs": 480
+    },
+    "both": {
+      "abstained": 0,
+      "models": {
+        "all_words": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "before": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "public": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "self_projection": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "shared": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        }
+      },
+      "pairs": 0
+    },
+    "changed": {
+      "abstained": 0,
+      "models": {
+        "all_words": {
+          "abstained": 0,
+          "correct": 1,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.0,
+          "named": 1
+        },
+        "before": {
+          "abstained": 0,
+          "correct": 1,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.001064,
+          "named": 1
+        },
+        "prior": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.216724,
+          "named": 0
+        },
+        "public": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.174637,
+          "named": 0
+        },
+        "self_projection": {
+          "abstained": 0,
+          "correct": 1,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.123486,
+          "named": 1
+        },
+        "shared": {
+          "abstained": 0,
+          "correct": 1,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.0,
+          "named": 1
+        }
+      },
+      "pairs": 1
+    },
+    "listener_only": {
+      "abstained": 0,
+      "models": {
+        "all_words": {
+          "abstained": 0,
+          "correct": 30,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.487516,
+          "named": 30
+        },
+        "before": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.672178,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.666667,
+          "named": 0
+        },
+        "public": {
+          "abstained": 0,
+          "correct": 30,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.491354,
+          "named": 30
+        },
+        "self_projection": {
+          "abstained": 0,
+          "correct": 88,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.02865,
+          "named": 88
+        },
+        "shared": {
+          "abstained": 0,
+          "correct": 30,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.491354,
+          "named": 30
+        }
+      },
+      "pairs": 88
+    },
+    "mistaken": {
+      "abstained": 0,
+      "models": {
+        "all_words": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "before": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "public": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "self_projection": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "shared": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        }
+      },
+      "pairs": 0
+    },
+    "neither": {
+      "abstained": 208,
+      "models": {
+        "all_words": {
+          "abstained": 204,
+          "correct": 296,
+          "incorrect_name": 4,
+          "mean_squared_distance": 0.005264,
+          "named": 92
+        },
+        "before": {
+          "abstained": 208,
+          "correct": 208,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.137427,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 208,
+          "correct": 208,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.137723,
+          "named": 0
+        },
+        "public": {
+          "abstained": 208,
+          "correct": 300,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.002298,
+          "named": 92
+        },
+        "self_projection": {
+          "abstained": 132,
+          "correct": 224,
+          "incorrect_name": 76,
+          "mean_squared_distance": 0.115623,
+          "named": 92
+        },
+        "shared": {
+          "abstained": 208,
+          "correct": 300,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.002298,
+          "named": 92
+        }
+      },
+      "pairs": 304
+    },
+    "observer_only": {
+      "abstained": 64,
+      "models": {
+        "all_words": {
+          "abstained": 63,
+          "correct": 84,
+          "incorrect_name": 1,
+          "mean_squared_distance": 0.008515,
+          "named": 21
+        },
+        "before": {
+          "abstained": 64,
+          "correct": 65,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.11181,
+          "named": 1
+        },
+        "prior": {
+          "abstained": 64,
+          "correct": 64,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.16402,
+          "named": 0
+        },
+        "public": {
+          "abstained": 64,
+          "correct": 84,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.007938,
+          "named": 20
+        },
+        "self_projection": {
+          "abstained": 0,
+          "correct": 24,
+          "incorrect_name": 64,
+          "mean_squared_distance": 0.39279,
+          "named": 24
+        },
+        "shared": {
+          "abstained": 64,
+          "correct": 85,
+          "incorrect_name": 0,
+          "mean_squared_distance": 0.005954,
+          "named": 21
+        }
+      },
+      "pairs": 88
+    },
+    "wrong_ballot": {
+      "abstained": 0,
+      "models": {
+        "all_words": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "before": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "prior": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "public": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "self_projection": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        },
+        "shared": {
+          "abstained": 0,
+          "correct": 0,
+          "incorrect_name": 0,
+          "mean_squared_distance": null,
+          "named": 0
+        }
+      },
+      "pairs": 0
+    }
+  },
+  "possible": 480,
+  "primary": {
+    "assignments": 65536,
+    "better": 1,
+    "blocks": 16,
+    "delta": 0.002083,
+    "extreme": 65536,
+    "leave_one_out": [
+      0.0,
+      0.002222
+    ],
+    "p": 1.0,
+    "tied": 15,
+    "worse": 0
+  }
+}
