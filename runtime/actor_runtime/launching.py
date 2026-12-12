@@ -19,6 +19,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from .errors import ActorError
 
 
+def _legacy_room(value: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9]{6}", value):
+        raise ActorError("room_invalid", "Room codes contain six ASCII letters/digits")
+    return value.upper()
+
+
 @dataclass(frozen=True)
 class GameLaunchProfile:
     game_id: str
@@ -28,6 +34,24 @@ class GameLaunchProfile:
     client_candidates: tuple[str, ...]
     client_arguments: Callable[..., list[str]]
     default: bool = False
+    normalize_room: Callable[[str], str] = _legacy_room
+
+
+def _public_label(value: object) -> bool:
+    return (isinstance(value, str) and 1 <= len(value) <= 128 and value.isprintable()
+            and value == value.strip() and not value.startswith("-"))
+
+
+def resolve_room(profile: GameLaunchProfile, raw: str) -> str:
+    """Route an opaque public room label through the selected game's codec."""
+    if not _public_label(raw):
+        raise ActorError("room_invalid", "Use a printable room label of 1–128 characters")
+    label = profile.normalize_room(raw)
+    if inspect.iscoroutine(label):
+        label.close()
+    if not _public_label(label):
+        raise ActorError("game_profile_invalid", "Game profile returned an invalid room label")
+    return label
 
 
 def select_profile(games, requested):
@@ -49,6 +73,8 @@ def profiles():
         if inspect.iscoroutine(value):value.close()
         if (not isinstance(value,GameLaunchProfile) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}",point.name)
                 or point.name in result or not callable(value.client_arguments) or inspect.iscoroutinefunction(value.client_arguments)
+                or not callable(value.normalize_room) or inspect.iscoroutinefunction(value.normalize_room)
+                or not isinstance(value.game_version, str) or not 1 <= len(value.game_version) <= 64
                 or not all(isinstance(item,str) and re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}",item)
                     for item in (value.game_id,value.match_policy,value.default_brain))):
             raise ActorError("game_profile_invalid","Installed game launch profiles must be unique and typed")

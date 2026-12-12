@@ -7,6 +7,7 @@ import signal
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -102,6 +103,42 @@ def test_release_client_checksum_version_and_scope_are_validated(tmp_path):
     with pytest.raises(ActorError,match="client_hash_mismatch"):resolve_client(game_profile(),manifest=release)
     release=manifest(tmp_path,client,game_version="0.8.0")
     with pytest.raises(ActorError,match="client_version_mismatch"):resolve_client(game_profile(),manifest=release)
+
+
+def test_custom_room_keeps_its_case_and_format_through_join(tmp_path, monkeypatch):
+    captured = []
+
+    def capture(*, room, **kwargs):
+        captured.append(room)
+        raise ActorError("fixture_complete", "Stop before starting a child")
+
+    game = replace(game_profile(), game_id="lab", default_brain="social-scripted",
+                   normalize_room=lambda value: value.removeprefix("room/"), client_arguments=capture)
+    monkeypatch.setattr(control, "profiles", lambda: {"lab": game})
+    monkeypatch.setattr(control, "process_identity", lambda pid: {"pid": pid})
+    run = tmp_path / "case-sensitive"
+    assert control.main(["join", "room/xY-13b_M9", "--game", "lab", "--client", str(executable(tmp_path / "client")),
+                         "--output", str(run)]) == 1
+    assert captured == ["xY-13b_M9"]
+    launch = json.loads((run / "launch.json").read_text())
+    assert launch["reason"] == "fixture_complete" and launch["cleanup_complete"]
+
+
+def test_room_selectors_are_bounded_and_reject_control_characters():
+    from actor_runtime.launching import resolve_room
+    from actor_vigil.launcher import game_profile as vigil
+
+    assert resolve_room(game_profile(), "abc123") == "ABC123"
+    assert resolve_room(vigil(), "abc234") == "ABC234"
+    for raw in ["abc123", "abc23", "Kbc234", "ßb234", "abc234\n"]:
+        with pytest.raises(ActorError, match="room_invalid"):
+            resolve_room(vigil(), raw)
+    for bad in ["", "a" * 129, "-flag", "x\x00", "x\ny", "x\u202Ey", "x ", None]:
+        with pytest.raises(ActorError, match="room_invalid"):
+            resolve_room(game_profile(), bad)
+        profile = replace(game_profile(), normalize_room=lambda _: bad)
+        with pytest.raises(ActorError, match="game_profile_invalid"):
+            resolve_room(profile, "ok")
 
 
 def test_arena_name_rules_are_game_owned_and_fail_before_starting_any_child(tmp_path,monkeypatch):

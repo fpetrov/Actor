@@ -15,7 +15,7 @@ import time
 
 from . import __version__
 from .errors import ActorError
-from .launching import profiles,select_profile,resolve_client,api_url,process_identity,owned_process,write_state,read_state
+from .launching import profiles,select_profile,resolve_client,resolve_room,api_url,process_identity,owned_process,write_state,read_state
 
 
 class _RegisteredSpawn:
@@ -115,8 +115,7 @@ def join(args):
         raise ActorError("brain_unavailable","Choose one installed Brain shown by actorctl doctor")
     if brain=="codex" and installed("openai-codex") is None:
         raise ActorError("codex_sdk_missing","Install the codex extra for this verified Runtime wheel, then actorctl codex login")
-    if not args.room.isascii() or len(args.room)!=6 or not args.room.isalnum():
-        raise ActorError("room_invalid","Room codes contain six ASCII letters/digits")
+    room = resolve_room(profile, args.room)
     if not 0<=args.port<=65535 or args.port and args.port<1024:
         raise ActorError("port_invalid","Local bridge port must be zero (automatic) or 1024–65535")
     client,integrity=resolve_client(profile,client=args.client,manifest=args.client_manifest,expected_sha256=args.client_sha256)
@@ -153,7 +152,7 @@ def join(args):
         previous_handlers[signum]=signal.signal(signum,spawning.interrupted)
     result=1
     try:
-        client_arguments=profile.client_arguments(room=args.room.upper(),player_name=args.player_name,
+        client_arguments=profile.client_arguments(room=room,player_name=args.player_name,
             endpoint=f"http://127.0.0.1:{port}",report=output/"client.json",log=output/"client.log",headless=args.headless,api_url=url)
         if (not isinstance(client_arguments,(tuple,list)) or len(client_arguments)>128 or
                 any(not isinstance(value,str) or "\x00" in value or len(value)>8192 for value in client_arguments)):
@@ -175,7 +174,7 @@ def join(args):
             game=spawning.spawn(command,register=processes.append,env=environment,stdout=log,stderr=subprocess.STDOUT)
         state["processes"]["client"]=process_identity(game.pid)
         state["state"]="running";write_state(output,state)
-        print(f"Joining {args.room.upper()} with {brain}. Diagnostics: {output}",flush=True)
+        print(f"Joining {room} with {brain}. Diagnostics: {output}",flush=True)
         print("Ctrl-C stops this owned Runtime and client. actorctl status --run PATH checks them.",flush=True)
         while server.poll() is None:
             if game.poll() is not None:raise ActorError("client_exited","Game client exited before Runtime completion")

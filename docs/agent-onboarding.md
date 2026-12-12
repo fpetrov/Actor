@@ -50,3 +50,21 @@ Ctrl-C also performs cleanup. On desktop Unix, saved PID, OS start time and comm
 State/report files contain diagnostics only; movement, commands and observations stay on gRPC. Do not publish raw client/runtime logs, private observations, player messages, model inputs or reasoning. Account credentials and the bridge token are not recorded in launch metadata. A successful launch or Skill is not an authoritative match outcome.
 
 The project Codex Skill is [`.agents/skills/actor-play`](../.agents/skills/actor-play/SKILL.md); the distributable original is [`skills/actor-play`](../skills/actor-play/SKILL.md). It teaches discovery, verified installation, login, join, status and shutdown. Codex loads repository `.agents/skills`; restart if its picker has not refreshed. Skill authoring/discovery follows the [official OpenAI documentation](https://developers.openai.com/codex/build-skills). No global Skill installation is required.
+
+## Add a game with its own room format
+
+Register a synchronous factory in the `actor.games` entry point group. Return a [GameLaunchProfile](../runtime/actor_runtime/launching.py) with your public game identifier, required version, installed policy and Brain, executable candidates and a function that builds the client's argument vector. `actorctl doctor --game NAME` reports the chosen profile separately from the verification result for the executable.
+
+`normalize_room` is an optional synchronous function taking a public room label and returning the label to pass to `client_arguments`. The default preserves the original six ASCII letters or digits and uppercases them. [Vigil](../runtime/actor_vigil/launcher.py) restricts its own alphabet. A case-sensitive simulator can instead accept identifiers like `xY-13b_M9`.
+
+```python
+import re
+from actor_runtime.errors import ActorError
+
+def lab_room(label: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{1,31}", label):
+        raise ActorError("room_invalid", "Choose an existing lab room")
+    return label
+```
+
+Pass `normalize_room=lab_room` when constructing your profile. Both input and output must contain 1–128 printable characters, with no leading dash or outer spaces. Keep credentials out of this argument. The launcher prints the resulting public label. The [supervisor tests](../runtime/tests/test_actorctl.py) exercise a mixed-case room through the CLI and failure before any child starts.
