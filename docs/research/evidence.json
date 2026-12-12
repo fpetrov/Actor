@@ -159,6 +159,11 @@
       "entry": "scripts/vigil_study.py",
       "status": "field"
     },
+    "vigil-corroboration-agents": {
+      "code": "84850acecc1d81d5ba49d2263ddd7c446e371ed2",
+      "entry": "scripts/vigil_corroboration.py",
+      "status": "field"
+    },
     "vigil-exchange": {
       "code": "964a9bea3947368a34042ba1f95f4ae24a8a9d0c",
       "entry": "scripts/vigil_exchange.py",
