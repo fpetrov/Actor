@@ -12,6 +12,7 @@ namespace Actor.Presentation
     {
         private void VerifyVoiceInterface(RoomProjectionCheck room)
         {
+            MeasureCouncilBurst();
             var keys = InputSystem.AddDevice<Keyboard>();
             try
             {
@@ -236,6 +237,47 @@ namespace Actor.Presentation
             Debug.Log(FormattableString.Invariant($"VIGIL_LABELS frames={frames} visible={visible} p50us={Us(50):F3} p95us={Us(95):F3} p99us={Us(99):F3} allocated={allocated}"));
             room.Check(visible >= frames && allocated == 0, "Warmed bubble layout avoids per-frame managed allocation");
             ClearVoiceLabels();
+        }
+
+        // Fixed geometry isolates the lettering and collision search from
+        // the scale of the editor's scene camera on a particular machine.
+        private void MeasureCouncilBurst()
+        {
+            var points = new Vector2[8];
+            var samples = new [] {
+                "Под подозрением — Марта",
+                "Я видел, как у мельницы Лев взял руну. Кто ещё был рядом? Я не уверен, что это был он.",
+                new string('Ш',MeetingLetters) };
+            foreach (var size in new [] { new Vector2(560,310),new Vector2(640,360),new Vector2(960,540) })
+            {
+                float bottom = size.y - (size.x == 560 ? 90 : 71);
+                var center = new Vector2(size.x * .5f,(bottom+43)*.5f);
+                councilFaces.Clear();
+                councilFlameBounds = new Rect(center.x-15,center.y-20,30,40);
+                for (int i=0; i<points.Length; i++)
+                {
+                    float angle = i * Mathf.PI / 4;
+                    points[i] = center + new Vector2(92*Mathf.Cos(angle),55*Mathf.Sin(angle));
+                    councilFaces.Add(new Rect(points[i].x-11,points[i].y-3,22,29));
+                }
+                foreach (string sample in samples)
+                {
+                    int overlaps=0, clipped=0;
+                    councilBubbles.Clear();
+                    var letter=WrapHearthLetter(new CouncilLetter(),sample,Mathf.Min(size.x*.30f,137));
+                    foreach (var head in points)
+                    {
+                        float width=Mathf.Max(HudMeasure("Аксинья")+15,letter.widest)+12;
+                        var p=SpeechPosition(head,width,19+letter.lines.Count*14,size.x,bottom);
+                        if (p.y<43 || p.yMax>bottom || p.x<4 || p.xMax>size.x-4) clipped++;
+                        foreach(var other in councilBubbles) if(p.Overlaps(other)) overlaps++;
+                        councilBubbles.Add(p);
+                    }
+                    Debug.Log($"VIGIL_COUNCIL_BURST w={size.x} letters={sample.Length} overlaps={overlaps} clipped={clipped}");
+                }
+            }
+            councilFaces.Clear();
+            councilBubbles.Clear();
         }
     }
 }
