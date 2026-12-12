@@ -255,6 +255,12 @@ def grade(players, *, meter=None):
             raise ValueError("Incomplete profession sample")
         counts.update(markets.counts(players))
         counts["profession_games"] += 1
+    if any("field_choices" in p for p in players):
+        from . import field_choices
+        for p in players:
+            if "field_choices" not in p:
+                raise ValueError("Incomplete field choice sample")
+            counts.update(field_choices.measure(p))
     if any("stock" in p for p in players):
         from . import stock
         counts.update(stock.counts(players))
@@ -471,6 +477,10 @@ def summary(rows):
             measured.update(field_no_goal_share=ratio("field_no_goal_s", "seconds"),
                             wake_timer_share=ratio("wake_timer", "rest_periods"),
                             wake_signal_share=ratio("wake_signal", "rest_periods"))
+            if totals["field_profiles"]:
+                if totals["field_profiles"] != totals["people"]:
+                    raise ValueError("Cannot pool incomplete field choice samples")
+                measured["field_choice_share"] = ratio("field_any_with_choice", "field_any_seconds")
     return rounded({**sums, "rates": {
         **measured,
         "village_win": ratio("village_wins", "games"), "civilian_survival": ratio("civilian_survivors", "villagers"),

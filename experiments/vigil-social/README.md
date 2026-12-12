@@ -461,3 +461,36 @@ Freeze [professions.json](professions.json) before collecting its starts. Use tw
 The [observer](../../runtime/actor_research/markets.py) captures the first affordable plan proposed to each owner's planner. It records the owner's pocket contents, active hand, purse, clock and proposed first deal in that owner's private file. Other agents cannot read it. Compute competing plans only when the room has closed. Verify the chosen first step exactly. Count all seats that requested any quote, including seats with no affordable plan. Record which confirmed cards offer ingredients, whether the first bag has one, and the number of actual retail, material and recipe attempts.
 
 Primary diagnostic is the number of first offers at which minimising cost and minimising visits select different first transactions on **the same bag**. Report by arm against the number of captured offers. The separate primary game outcome remains identified private findings by the owner's own vote. Compare each alternative with purchase and compare frugal directly with express using paired starts. Report whether one policy could afford a plan when buying direct was impossible. Count cancellations followed by a vote, confirmed spending, completed purchases, role outcomes and survival. Show sparse results as counts with the number of distinct starts. No causal comparison against the original panel, which has different seeds, software and professions. There is no untreated arm here. This is a test of policy separation during investigation, not of whether everyone should buy a mirror.
+
+### What was available at the start of an empty field pause?
+
+An additional descriptive measurement uses the same 36 profession games.
+All three arms observe every seat. Nothing here changes the starting order,
+spending policy, list of proposals, vote rule or the primary outcomes above.
+The early two-room check stays separate. No data from this measurement
+has yet been collected.
+
+The [observer](../../runtime/actor_research/field_choices.py) reads the
+same private frame that produced the empty agenda. It counts a field pause
+once when at least one of nine immediate interactions was in the guest's
+mask and the matching Skill was legal. The list is job, begin, salvage,
+pickup, ring, transform, interact, rescue and torch. Exclude rescue without
+a bandage and a transformed interaction still cooling down. Exclude free
+movement, speech, menus, spending, travel and other controls requiring a
+choice of arguments. Durations per control can overlap.
+
+Group time separately for civilians by day and night. For marked roles split
+daytime by whether all three runes have been found and night by human form,
+cooldown, visible people and nobody visible, in that priority order. The
+last two depend only on the nearby people available to the owner's adapter.
+An empty list cannot establish that the area is empty. Report duration of
+each stage, its share of field pauses without a goal, and duration starting
+with any of these controls enabled. The base is measured in owner seconds.
+If the denominator is empty report no rate.
+
+The first observation says what the interface allowed when the decision was
+made. It does not imply the control remained enabled, was a good choice or
+would have succeeded. An unrelated authority change can invalidate it
+before dispatch. The observer sends no commands. Each private summary must
+reconcile with the independent Director interval counters. Only aggregate
+seconds, counts and ratios are included in the public scores.

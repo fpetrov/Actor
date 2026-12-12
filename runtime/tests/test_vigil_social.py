@@ -622,3 +622,33 @@ def test_informal_endorsement_reaches_the_speech_lane_after_a_real_testimony(inf
     assert words["text"] == ("Мне кажется, это Андрей." if informal else "Под подозрением — Андрей")
     assert p.initiative.log[-1]["informal"] is informal
     assert p.initiative.log[-1]["topic"] == "endorse"
+
+
+async def test_field_recorder_runs_on_owner_mask_without_taking_control(registry):
+    import asyncio
+    from actor_research.field_choices import Observer
+    from vigil_cases import connection, observe
+
+    guest = await connection(registry)
+    first = asyncio.Event()
+    pauses = Observer()
+    try:
+        async with asyncio.timeout(3):
+            v = scene(role="werewolf")
+            await observe(guest, role="werewolf", clock=.75, runes=3, earshot=v.watch.earshot, players=4,
+                          available=[pb.ACTION_KIND_BEGIN, pb.ACTION_KIND_SAY])
+            play = asyncio.create_task(social.participate(
+                guest, seconds=2., communicate=False, record_pause=pauses,
+                observe=lambda f, v: first.set() if f.status == "playing" else None))
+            await first.wait()
+            await asyncio.sleep(.02)
+            await observe(guest, phase="ended", role="werewolf", result="village")
+            agent, _ = await play
+            assert agent.activity.outcome == "village" and agent.activity.jobs == 0
+            report = pauses.export()
+            assert report["periods"] == 1
+            sample = report["stages"]["day_ready"]
+            assert sample["seconds"] == sample["with_choice"] == sample["begin"] > 0
+            assert "say" not in sample
+    finally:
+        guest.close()

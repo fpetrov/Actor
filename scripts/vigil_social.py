@@ -9,7 +9,7 @@ import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import markets, rests
+from actor_research import field_choices, markets, rests
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, training, triage)
@@ -36,6 +36,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
     initial = duties.read(session)
     tape = training.Tape(initial)
     offers = markets.FirstOffer() if getattr(options, "trade_cycle", False) else None
+    pauses = field_choices.Observer() if offers is not None else None
     renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
     diary = stock.Diary() if getattr(options, "stock", False) else None
@@ -110,7 +111,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         raise ValueError("Use one speech selector at a time")
     try:
         driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
-            conduct=getattr(options, "conduct", "standard"),
+            conduct=getattr(options, "conduct", "standard"), record_pause=pauses,
             **treatment,
             choice=advisor if speaker is None else speaker,
             communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell,
@@ -137,6 +138,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         "assignment_day": book.day,
         "care": getattr(options, "conduct", "standard"),
         **({"market_sample": {"first": offers.first, "trade": initial.facts["trade"]}} if offers is not None else {}),
+        **({"field_choices": pauses.export()} if pauses is not None else {}),
         **({"aid_window": True} if aid_window else {}),
         **({"bell_window": cover.rows} if cover is not None else {}),
         **({"stock": diary.rows} if diary else {}),
@@ -235,7 +237,7 @@ async def run(args, *, bundle=None):
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
                         audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
-                        markets, rests])
+                        markets, rests, field_choices])
     artifacts.verify(run.path)
 
 
@@ -250,7 +252,7 @@ if __name__ == "__main__":
     parser.add_argument("--conduct", choices=social.CONDUCT, default="standard")
     parser.add_argument("--dialogue", choices=repair.MODES)
     parser.add_argument("--trade-cycle", action="store_true",
-                        help="rotate jobs by seed and record the first affordable mirror offer for offline comparison")
+                        help="rotate jobs and measure the first mirror offer and field controls during pauses")
     parser.add_argument("--seconds", type=int, default=285)
     parser.add_argument("--silent", action="store_true")
     parser.add_argument("--stock", action="store_true", help="Record local bandage availability for offline grading")

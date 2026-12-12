@@ -256,3 +256,23 @@ def test_interrupted_transaction_with_matching_effects_is_never_a_completed_purc
     p.update(economy=True, stock_deltas=True)
     with pytest.raises(ValueError, match="Partial inventory"):
         grade([p, {**player(2, "vampire"), "economy": True}])
+
+
+def test_field_time_profiles_cannot_silently_disappear_at_room_or_cohort_level():
+    from actor_research.field_choices import COLUMNS
+
+    one, two = player(1, "villager"), player(2, "vampire")
+    for p in (one, two):
+        p["summary"].update(waiting_s=1., waits={"watch": 1.}, pause_causes={"no_goal": 1.},
+                            retired_goals={}, longest_rest=1., rests=[
+                                dict(purpose="watch", cause="no_goal", wake="timer", seconds=1., count=1)])
+    original = grade([one, two])
+    row = {**dict.fromkeys(COLUMNS, 0), "seconds": 1.}
+    one["field_choices"] = dict(periods=1, stages={"day": row})
+    with pytest.raises(ValueError, match="Incomplete field"):
+        grade([one, two])
+    two["field_choices"] = dict(periods=1, stages={"day_short": dict(row, with_choice=1., pickup=1.)})
+    observed = grade([one, two])
+    assert summary([observed])["rates"]["field_choice_share"] == .5
+    with pytest.raises(ValueError, match="field choice"):
+        summary([observed, original])
