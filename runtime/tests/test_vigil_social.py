@@ -237,3 +237,35 @@ def test_late_unseen_casualty_only_triggers_investigation():
     p.clock = lambda: 35.
     f = update(p, scene(phase="night", inventory=[KIT], seq=3))
     assert not f.facts["return_id"]
+
+
+def test_overheard_pledge_selects_a_reachable_contact_without_creating_an_ally():
+    scout = said(3, "accept_watch", mode="whisper", target=2, age=40.)
+    helper = said(4, "accept_kit", mode="whisper", target=2, age=40.)
+    p = social.Perspective(clock=lambda: 50.)
+    crew = [participant(2), participant(3, x=116), participant(4, x=124)]
+    args = speak(p, scene(scout, helper, start=.60, people=crew), 50)
+    assert args["target"] == 3 and p.initiative.log[-1]["reply"] == 1
+    assert p.initiative.log[-1]["choice"] == "follow_up" and not p.book.allies
+    crew[0]["wounded"] = True
+    args = speak(p, scene(scout, helper, seq=2, start=.65, people=crew), 55)
+    assert args["target"] == 4 and p.initiative.log[-1]["reply"] == 2
+    assert p.initiative.log[-1]["choice"] == "summon" and not p.book.allies
+    distant = social.Perspective(clock=lambda: 50.)
+    args = speak(distant, scene(scout, helper, start=.65, people=crew[:2]), 50)
+    assert "target" not in args and distant.initiative.log[-1]["choice"] == "request"
+
+
+def test_witness_replies_to_challenge_without_making_it_a_second_sighting():
+    rows = (said(2, "", mode="sight_rune", age=30.), said(1, "report", 2, mode="council", age=5.),
+            said(3, "challenge", mode="council", age=1.))
+    p = social.Perspective(clock=lambda: 50.)
+    answer = speak(p, scene(*rows, phase="discussion", phase_seconds_left=12), 50)
+    assert interpret(answer["text"], p.book.lexicon) == Statement("confirm")
+    assert p.initiative.log[-1]["reply"] == 3
+    q = social.Perspective(clock=lambda: 50.)
+    update(q, scene(*rows[1:], phase="discussion", me=4))
+    before = q.book.estimates
+    echo = said(1, "confirm", mode="council")
+    update(q, scene(*rows[1:], echo, phase="discussion", me=4, seq=2))
+    assert q.book.estimates == before and q.book.witnesses(2) == {1}

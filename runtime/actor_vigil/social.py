@@ -86,7 +86,7 @@ class Perspective(keeper.Outlook):
         if b.cursed:
             who = next((r.subject for r in reversed(b.turns) if r.speaker == b.me
                         and r.intent in ("report", "accuse") and r.day == b.day), 0)
-        aid = b.recent(now, "alarm", "request", within=13.)
+        aid = b.recent(now, "alarm", "request", "summon", within=13.)
         warning = b.recent(now, "danger", "sight_beast", within=8.)
         fields.update(receipt=b.last, assignment=b.assignment, allies=len(b.allies),
                       suspected=who, risk_top=max(b.estimates.values(), default=0.),

@@ -109,6 +109,13 @@ class Initiative:
             return next((mode for mode in preference if ref in nearby and mode in nearby[ref].addressable), "")
         def can_warn():
             return "call" in w.earshot.available and any("call" in p.addressable for p in nearby.values())
+        def promised(mode, *intents):
+            # An overheard commitment suggests whom to ask. The speaker
+            # must still be addressable now and the claim can be false.
+            return next((r for r in reversed(b.turns)
+                         if r.day == b.day and r.intent in intents and r.speaker in nearby
+                         and mode in nearby[r.speaker].addressable and b.trust(r.speaker) >= .45
+                         and r.speaker not in b.direct), None)
         if w.wounded and not b.cursed and can_warn():
             yield Choice("wounded", int(x.get("injury", 1)), (propose("alarm", "call",
                          place=landmark(v, w.position)), None))
@@ -119,9 +126,16 @@ class Initiative:
             if x["danger"] and can_warn() and not b.sent["danger"]:
                 yield Choice("warning", 0, (propose("danger", "call",
                              place=landmark(v, v.person(BEAST).at)), None))
-            if x["patient"] and not x["item.bandage"] and can_warn() and not b.sent["request"]:
-                yield Choice("no_kit", 0, (propose("request", "call",
-                             place=landmark(v, v.person(x["patient"]).at)), None))
+            if (x["patient"] and not x["item.bandage"] and can_warn()
+                    and not b.sent["request"] and not b.sent["summon"]):
+                place = landmark(v, v.person(x["patient"]).at)
+                helper = promised("call", "accept_kit", "ready")
+                ask = propose("request", "call", place=place)
+                if helper and not nearby[helper.speaker].wounded:
+                    specific = propose("summon", "call", place=place, target=helper.speaker, reply=helper.number)
+                    yield Choice("no_kit", 0, (specific, ask, None))
+                else:
+                    yield Choice("no_kit", 0, (ask, None))
             if b.direct and local and not b.sent["report"] and not b.sent["change"]:
                 ref, kind = next(iter(b.direct.items()))
                 recipient = next((i for i in local if i != ref), 0)
@@ -144,6 +158,8 @@ class Initiative:
                 response = "accept_" + job if willing else "decline"
             elif r.intent == "stay" and r.target == b.me and b.risk(r.speaker) < .5:
                 response = "along"
+            elif r.intent in ("ask", "follow_up") and r.target == b.me and not b.direct:
+                response = "nothing"
             elif r.note.concern and r.subject == b.me and not b.sent["deny"]:
                 response = "deny"
             elif (r.note.first_hand and r.subject in b.names and not b.sent["challenge"]
@@ -188,8 +204,16 @@ class Initiative:
             ally = next((s for s in local if s in b.allies and b.risk(s) < .45), 0)
             if ally:
                 yield Choice("regroup", ally, (propose("stay", "talk", target=ally), None))
-        if v.phase == "day" and w.clock >= .53 and not b.sent["ask"] and not b.direct and not b.cursed:
-            yield Choice("encounter", 0, (propose("ask", "talk", target=local[0]), None))
+        if (v.phase == "day" and w.clock >= .53 and not b.sent["ask"] and not b.sent["follow_up"]
+                and not b.direct and not b.cursed):
+            scout = promised("talk", "accept_watch")
+            ask = propose("ask", "talk", target=local[0])
+            if scout and scout.mode != "aside":
+                # An earlier aside is not quoted in public.
+                follow = propose("follow_up", "talk", target=scout.speaker, reply=scout.number)
+                yield Choice("encounter", 0, (follow, ask, None))
+            else:
+                yield Choice("encounter", 0, (ask, None))
 
     def at_fire(self, v, now):
         b = self.book
@@ -201,6 +225,12 @@ class Initiative:
         public = {r.intent for r in b.turns if r.day == b.day and r.mode == "council" and r.speaker == b.me}
         def line(intent, ref=0, reply=0):
             return propose(intent, subject=ref, reply=reply)
+        floor = [r for r in b.turns if r.day == b.day and r.mode == "council"]
+        latest = next((r for r in reversed(floor) if r.note.first_hand), None)
+        check = next((r for r in reversed(floor) if r.intent == "challenge"), None)
+        if (check and latest and latest.speaker == b.me and latest.number < check.number
+                and check.speaker != b.me and "confirm" not in public):
+            yield Choice("clarify", 0, (line("confirm", reply=check.number), None))
         if pressed and "deny" not in public:
             claim = next((r.number for r in reversed(b.turns) if r.subject == b.me and r.speaker in pressed), 0)
             yield Choice("defence", 0, (line("deny", reply=claim), line("challenge", reply=claim), None))
@@ -244,9 +274,9 @@ class Initiative:
         inquiry = next((r for r in reversed(b.turns) if r.day == b.day and r.note.first_hand
                         and r.subject != b.me and r.speaker != b.me), None)
         if inquiry and "challenge" not in public and left >= 6:
-            if inquiry.mode == "council":
+            if inquiry.mode == "council" and (not check or check.number < inquiry.number):
                 yield Choice("challenge", 0, (line("challenge", reply=inquiry.number), None))
-            elif inquiry.subject in seated and inquiry.mode != "aside":
+            elif inquiry.subject in seated and inquiry.mode in ("talk", "whisper", "call"):
                 yield Choice("share", 0, (line("relay", inquiry.subject, inquiry.number), None))
         if public:
             return
