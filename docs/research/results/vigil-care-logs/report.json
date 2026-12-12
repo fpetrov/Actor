@@ -1,0 +1,54 @@
+{
+  "groups": {
+    "greedy": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "pledges": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "repeat": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "signal": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "standard": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "total": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    }
+  },
+  "logs_sha256": "d320eef057e6fbafde8b7d409f5f09cc8a8258f597230b11ee4eedac619b97cc",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 288,
+    "rooms": 72
+  }
+}

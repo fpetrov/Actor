@@ -244,3 +244,64 @@ The first application of the coverage check to the 72 scored watches stopped on 
 This is an amendment **after seeing the primary results**, before completing the coverage tables. Preserve all recorded approaches and the original private injury episode counts. Record approaches to an anonymous form and their observer-local episodes in separate columns. Never add such a handle to a set of distinct people or link it across observers. The counts of visible wounds can include anonymous observations that prompted no approach. A direct intervention with no named target still stops the analysis. Do not infer an identity from the role revealed at the end.
 
 Apply the same rule to the independent response study before launch. A correction to the live planner will be evaluated separately. These two frozen studies retain the original policy.
+
+## Results across 72 watches
+
+[Paired scores](results/vigil-care/report.json) · [Every start](results/vigil-care/cells.json) · [Patient counts](results/vigil-coverage-care/report.json) · [Native audit](results/vigil-care-logs/report.json) · [Compare starts](explorer/index.html#care/successful_rescues/total)
+
+Keep the nearest visible patient as the default. Minimum-distance matching reduced the count of potentially overlapping approaches from 30 to 16, but recorded nine treatments where the original controller recorded fifteen. Adding pledges returned to fifteen. Only one explicit offer was confirmed in that arm. The observed difference cannot be attributed to that one line.
+
+The frozen code at `9e47f4f` ran four controlled seats per room, before the extension of council time. One guest failed to join `1211-greedy` at launch. The unsealed attempt was retained separately and the same cell restarted from scratch. The scorer accepted exactly 72 terminal watches. All 288 client logs and 72 authority logs passed. No model service was used.
+
+| Strategy | Confirmed / attempted | Treatments of travellers / residents | Different travellers / residents treated | Repeats | Rooms with any treatment / 12 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | 15 / 18 | 7 / 8 | 4 / 6 | 5 | 5 |
+| Repeat | 15 / 17 | 11 / 4 | 6 / 3 | 6 | 5 |
+| Signal | 11 / 15 | 8 / 3 | 5 / 3 | 3 | 4 |
+| Greedy | 4 / 6 | 0 / 4 | 0 / 4 | 0 | 3 |
+| Total | 9 / 13 | 4 / 5 | 4 / 4 | 1 | 4 |
+| Pledges | 15 / 17 | 12 / 3 | 5 / 3 | 7 | 4 |
+
+Count each identified recipient once per watch. Of 69 confirmed treatments, 22 were for someone already helped in the same watch. These can be new injuries. Standard care reached ten different people, compared with eight with pledges. The repeat retained fifteen treatments but changed their split between travellers and residents. On seven of twelve starts, the controls disagreed on the treatment count.
+
+### Which comparisons held up?
+
+Each row subtracts the second condition from the first. The interval resamples starts in pairs. The additional two-sided sign-flip check enumerates all 4,096 assignments and adjusts the eight planned contrasts together using Holm's method. All eight adjusted values were 1.00. The repeat is a check on variability.
+
+| Comparison | Extra treatments per watch | Descriptive 95% interval | Higher / same / lower | Raw p |
+| --- | ---: | ---: | ---: | ---: |
+| Repeat vs standard | 0.00 | −1.00 to 1.00 | 4 / 5 / 3 | 1.000 |
+| Signal vs standard | −0.33 | −1.50 to 0.75 | 3 / 5 / 4 | .688 |
+| Greedy vs standard | −0.92 | −1.75 to −0.16 | 1 / 6 / 5 | .125 |
+| Total vs standard | −0.50 | −1.42 to 0.50 | 2 / 6 / 4 | .438 |
+| Pledges vs standard | 0.00 | −1.25 to 1.17 | 3 / 6 / 3 | 1.000 |
+| Greedy vs signal | −0.58 | −1.33 to 0.17 | 1 / 7 / 4 | .313 |
+| Total vs signal | −0.17 | −0.67 to 0.33 | 1 / 8 / 3 | .750 |
+| Total vs greedy | 0.42 | 0.00 to 1.00 | 3 / 9 / 0 | .250 |
+| Pledges vs total | 0.50 | −0.33 to 1.33 | 4 / 6 / 2 | .406 |
+
+The difference for greedy vs standard illustrates why the raw bootstrap interval alone is a weak basis for selection. Only six starts differed. Three of the four interventions that succeeded with greedy occurred on two starts, and none helped a player. Run `python scripts/vigil_contrasts.py --panel care` to repeat the paired check.
+
+### Demand and coordination
+
+| Strategy | Wounds seen / with effort | Civilian seconds / visible wound / own injury | Approaches / potential overlap | People targeted / several helpers | Redirected / successful action | Reclaimed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | 97 / 38 | 5,177 / 1,126 / 755 | 43 / 30 | 16 / 9 | 0 / 0 | 0 |
+| Repeat | 77 / 31 | 4,911 / 958 / 639 | 39 / 27 | 15 / 7 | 0 / 0 | 0 |
+| Signal | 77 / 27 | 4,912 / 1,091 / 815 | 36 / 22 | 14 / 5 | 0 / 0 | 0 |
+| Greedy | 79 / 19 | 4,912 / 1,111 / 1,017 | 27 / 13 | 11 / 6 | 1 / 1 | 3 |
+| Total | 73 / 25 | 4,910 / 1,023 / 814 | 36 / 16 | 16 / 4 | 4 / 1 | 3 |
+| Pledges | 105 / 33 | 5,175 / 1,323 / 1,077 | 38 / 18 | 16 / 7 | 1 / 0 | 2 |
+
+The 216 civilian histories contain 508 observer-local episodes, 173 with an effort. One of the latter was the [anonymous approach](#unidentified-forms-in-the-coverage-audit). The remaining efforts targeted 88 distinct people across rooms. Of these, 38 attracted several helpers in a single watch. Redirection can succeed by reaching a location alone. A potential overlap can end in a handoff. Neither count measures waste directly.
+
+| Strategy | Kit displays | Helper visible / heard, seconds | Backup seconds | Orders | Correct votes / abstentions | Surviving civilians / 36 | Village wins / 12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | 0 | 0 / 0 | 0 | 38 | 22 / 14 | 20 | 5 |
+| Repeat | 0 | 0 / 0 | 0 | 38 | 24 / 12 | 21 | 6 |
+| Signal | 12 | 0 / 0 | 0 | 35 | 24 / 12 | 18 | 6 |
+| Greedy | 11 | 80.81 / 0 | 0.31 | 38 | 24 / 12 | 18 | 6 |
+| Total | 14 | 155.27 / 0 | 2.85 | 38 | 24 / 12 | 20 | 6 |
+| Pledges | 16 | 114.07 / 4.48 | 4.66 | 38 | 22 / 14 | 16 | 5 |
+
+Helper time measures a policy considering the signal. The zero for Signal means that policy only displays the kit. All civilian agent votes against a person selected the marked participant. The only change to the winning side occurred at start 1220, where the two identical control policies also differed. The comparison gives no support for adopting a new default on village victories. The next test separates detection of a changed injury from allocation of another helper.

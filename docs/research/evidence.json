@@ -168,6 +168,21 @@
       "entry": "scripts/vigil_social.py",
       "status": "development"
     },
+    "vigil-care": {
+      "code": "9e47f4f7cdb19c3270056a3e90cd4b2774abe7fe",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-care-beliefs": {
+      "code": "34813feae02e5a0b0842a1175ed2e1b688cc1baa",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-care-logs": {
+      "code": "34813feae02e5a0b0842a1175ed2e1b688cc1baa",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
     "vigil-channel-beliefs": {
       "code": "c70deabb6be78a5a144170c387ec82367bb6c9dd",
       "entry": "scripts/vigil_debrief.py",
@@ -261,6 +276,11 @@
     "vigil-corroboration-coordination": {
       "code": "80563a4f98db2231cd6270171f7b751caab58376",
       "entry": "scripts/vigil_corroboration.py",
+      "status": "field"
+    },
+    "vigil-coverage-care": {
+      "code": "fac9821e0bc7030f6bf1cbc31e3bb04e11432c62",
+      "entry": "scripts/vigil_coverage.py",
       "status": "field"
     },
     "vigil-deliberation": {
@@ -689,6 +709,10 @@
     "agents": {
       "beliefs": "vigil-agent-beliefs",
       "logs": "vigil-agent-logs"
+    },
+    "care": {
+      "beliefs": "vigil-care-beliefs",
+      "logs": "vigil-care-logs"
     },
     "channels": {
       "beliefs": "vigil-channel-beliefs",

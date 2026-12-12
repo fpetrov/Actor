@@ -559,3 +559,9 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ### Declined player names
 
 - `5351a33` passed 4,145 Python tests and 120 subtests with the optional backends present. The separate language patch passed a 292-test subset. The [case-form fixture](listening.md#кого-подозревают) changed 0/208 to 208/208 on scripted suspicions and left 364 controls uninterpreted. It covers the guest list and the public resident names. Collisions between a direct handle and somebody else's accusative stay ambiguous. A late reply can defend the listener, but an opinion still carries no first-hand evidence.
+
+## 2026-12-13 · Who receives help
+
+- All [72 care watches](care.md#results-across-72-watches) completed under `9e47f4f` on the older clock. One unsealed admission failure was set aside and retried. [Checks](results/vigil-care-logs/report.json) covered 288 guests and 72 authorities. The main scorer and the private trajectories agreed.
+- `da0e7ec` records the one cancelled approach to a wounded anonymous form. `fac9821` preserves that effort separately in coverage v2. The observation has no stable patient identifier. Across all six conditions, 69 treatments reached 47 recipients counted once per watch. Standard and pledges each recorded 15, with ten and eight different recipients respectively. None of the eight contrasts survived the small paired check. Keep standard care.
+- Rechecked 620 private rooms across nine panels and 100 starts, plus all 20 secondary replays. Verified 139 archives against Git. Checked the offline reader at four widths. Next steps are to guard the live planner against treating a visual form as a persistent patient and to finish the memory × timing panel.
