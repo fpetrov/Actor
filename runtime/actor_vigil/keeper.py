@@ -1,0 +1,186 @@
+"""Owner-scoped observations for the watch and a field-care alternative to Duties."""
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import replace
+import time
+
+from actor_autonomy.director import Agenda, Director
+
+from . import duties
+from .duties import action, approach, interact, objective, use
+from .play import OBSERVATIONS, View, distance
+
+POSTS = ("workshop", "shop", "engineer", "belfry")
+
+
+def scoped(goal, key):
+    return replace(goal, incident=key)
+
+
+class Outlook:
+    """Remember visited posts and observed wounds. An unseen injury stays unresolved."""
+    def __init__(self, *, clock=time.monotonic):
+        self.clock = clock
+        self.origin = None
+        self.last = -1
+        self.wounds = Counter()
+        self.open = set()
+        self.visited = {}
+        self.profile = Counter()
+        self._previous = None
+        self._features = {}
+
+    def __call__(self, session):
+        frame = duties.read(session)
+        if self.origin is None:
+            self.origin = frame.boundary[:2]
+        if self.origin != frame.boundary[:2] or frame.sequence < self.last:
+            raise ValueError("A watch cannot cross owners or episodes")
+        if frame.sequence != self.last:
+            v = View.assemble([session.world.latest_entry(msg, capability_id=cap) for cap, msg in OBSERVATIONS])
+            self._features = self.update(frame, v)
+            self.last = frame.sequence
+        return replace(frame, facts={**frame.facts, **self._features})
+
+    def update(self, frame, v):
+        x = frame.facts
+        now = self.clock()
+        pos = v.watch.position
+        hostile = v.person(duties.BEAST)
+        danger = distance(pos, hostile.at) if hostile is not None and x["danger"] else -1.
+        if self._previous:
+            since, statuses = self._previous
+            for key in statuses:
+                self.profile[key] += min(.5, max(0., now - since))
+        conditions = {
+            "mobile": x["can_move"], "wounded": x["wounded"], "patient_visible": x["patient"],
+            "within_help": x["can.rescue"], "threat_close": 0 <= danger <= 120,
+            "patrol": 0 <= x["near.patrol"] <= 110,
+        }
+        self._previous = (now, tuple(k for k, flag in conditions.items() if flag))
+        for p in v.nearby.people:
+            if p.wounded and p.ref not in self.open:
+                self.wounds[p.ref] += 1
+                self.open.add(p.ref)
+                self.profile["injuries_seen"] += 1
+            elif not p.wounded and p.ref in self.open:
+                self.open.remove(p.ref)
+                self.profile["recoveries_seen"] += 1
+        patient = x["patient"]
+        # Candidate posts are ordinary public destinations. No map-wide scan
+        # or unseen character's position is used.
+        posts = []
+        for i, name in enumerate(POSTS):
+            if not v.work.HasField(name):
+                continue
+            pt = getattr(v.work, name)
+            d = distance(pos, pt)
+            if d <= 240:
+                self.visited[name] = now
+            age = now - self.visited.get(name, now - 120)
+            preference = (x["trade"] + i) % len(POSTS)
+            direction = (distance(hostile.at, pt) - danger if danger >= 0 else 0)
+            posts.append((name, d, age, preference, direction))
+        # For evasion avoid running towards the observed threat. A straight
+        # projection cannot promise safety along a path around buildings.
+        refuge = ""
+        if 0 <= danger <= 130:
+            def away(name):
+                pt = getattr(v.work, name)
+                return ((pt.x - pos.x) * (pos.x - hostile.at.x)
+                        + (pt.y - pos.y) * (pos.y - hostile.at.y)) >= 0
+            viable = [(delta / d, name) for name, d, _, _, delta in posts
+                      if d > 130 and delta > 95 and away(name)]
+            if viable:
+                refuge = max(viable)[1]
+        unvisited = [(age - .03 * d + preference * 6, name) for name, d, age, preference, _ in posts
+                     if d > 320 and age > 35]
+        scout = max(unvisited)[1] if unvisited else ""
+        return {"refuge": refuge, "survey": scout, "risk": round(danger), "visit_count": len(self.visited),
+                "local_aid": bool(patient and not v.nearby.partial and x["patients"] == 1 and x["can.rescue"]),
+                "patient_range": distance(pos, v.person(patient).at) if patient else -1.,
+                "free": 5 - len(v.watch.inventory), "has_work": v.work.HasField("workshop"),
+                "wound": f"patient.{patient}.{self.wounds[patient]}" if patient else "",
+                "clue_close": v.work.bell_clue.HasField("at") and distance(pos, v.work.bell_clue.at) <= 32,
+                "day_work_ready": v.work.workshop_cooldown <= 0}
+
+
+class Keeper(duties.Duties):
+    def __call__(self, frame):
+        x = frame.facts
+        agenda = super().__call__(frame)
+        if (x["role"] != "villager" or x["out"] or x["phase"] not in ("day", "night")
+                or x["bench"] or x["busy"] or x["changing"] or x["bleeding"]
+                or x["wounded"] or not x["can_move"]):
+            return agenda
+        goals = [g for g in agenda.goals if g.name not in ("rescue", "rally", "respond")]
+        if x["patient"] and x["item.bandage"]:
+            # Rescue at hand can succeed even at a fire where a pocket cannot
+            # stay selected. With several patients use an explicit handle.
+            if not x["local_aid"] and x["patient_range"] > 23:
+                step = approach("person", 18., target=x["patient"])
+                aid = objective("approach", 1, step, priority=88)
+            else:
+                step = interact("rescue") if x["local_aid"] else action("rescue", target=x["patient"])
+                aid = objective("rescue", 1, step, priority=97)
+            goals.append(scoped(aid, x["wound"]))
+        if x["refuge"] and not (x["can.use"] and x["in_reach"]):
+            goals.append(scoped(objective("shelter", 9, approach(x["refuge"], 36.),
+                                          priority=93, cooldown=4.), x["refuge"]))
+        if x["phase"] == "day":
+            self.prepare(x, goals)
+        else:
+            self.watch(x, goals)
+        return Agenda(tuple(goals), "watch" if x["item.bandage"] else "no_kit", 3.)
+
+    def prepare(self, x, goals):
+        if x["clock"] >= .70 or x["need_field"] or x["works"] < 2:
+            return
+        coins = x["coins"]
+        if x["item.bandage"] == 1 and coins >= 3:
+            goals.append(objective("reserve", 5.5, action("market", item="Bandage", max_spend=3)))
+        if x["item.bandage"] and not x["item.oil"] and x["free"] and coins >= 2:
+            goals.append(objective("lamp", 4, action("market", item="Oil", max_spend=2)))
+        if (x["clock"] < .59 and x["has_work"] and x["day_work_ready"] and x["free"]
+                and x["work_done"] == 0 and (not x["item.oil"] or x["item.bandage"] < 2)
+                and x["trade"] in (0, 2, 4)):
+            goals.append(objective("supplies", 3, action("craft"), cooldown=32.))
+
+    def watch(self, x, goals):
+        if x["bell_clue"] == "wounded" and not x["patient"] and x["item.bandage"] and not x["clue_close"]:
+            goals.append(objective("respond", 1, approach("bell_clue"), priority=70, cooldown=8.))
+        if not x["danger"] and x["item.bread"] and not x["fed"] and (x["patient"] or x["survey"]):
+            goals.append(objective("meal", 5, *use(x, "Bread"), cooldown=22.))
+        if not x["item.bandage"]:
+            if x["can.pickup"]:
+                goals.append(objective("collect", 3, interact("pickup"), cooldown=2.))
+            if x["can.salvage"]:
+                goals.append(objective("salvage", 3, interact("salvage"), cooldown=2.))
+            elif 28 < x["near.cache"] < 350 and not x["danger"]:
+                goals.append(objective("search", 2, approach("cache"), interact("salvage"), cooldown=6.))
+        if x["survey"] and not x["patient"] and x["item.bandage"] and not x["danger"]:
+            goals.append(scoped(objective("survey", 1, approach(x["survey"], 40.), cooldown=35.), x["survey"]))
+
+
+def urgency(frame):
+    x = frame.facts
+    if x["role"] == "villager" and not x["bleeding"]:
+        if x["local_aid"]:
+            return 97
+        if x["refuge"] and not (x["can.use"] and x["in_reach"]):
+            return 93
+        if x["patient"] and x["item.bandage"]:
+            return 88
+    return duties.urgency(frame)
+
+
+def wake(frame):
+    return duties.wake(frame), frame.facts["survey"], frame.facts["refuge"], frame.facts["wound"]
+
+
+def controller(session, *, convene=False, select=None, record=None, advice=None):
+    outlook = Outlook()
+    driver = Director(duties.controller_port(session, outlook), Keeper(convene=convene),
+                      wake=wake, urgency=urgency, select=select, record=record, advice=advice)
+    return driver, outlook
