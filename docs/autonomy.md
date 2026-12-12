@@ -65,3 +65,28 @@ actor-research verify build/induction
 ```
 
 [Measured reuse](research/results/relay-skills/report.json) covers four programs, two per good. Each had 32 demonstrations and 64/64 validation successes. A new library instance selected the weather-aware programs with seven guarded steps and five actual operations. On 96 unseen normal maps the mean first oil delivery fell from 9.00 to 7.875 ticks. The corresponding bread figures were 8.990 to 7.833. In dry and reversed conditions the selected versions took longer. All four completed every first delivery in three test conditions (1,152 attempts on the same 96 underlying maps). This benchmark concerns a single trip and a restricted set of features. It is not evidence of general code synthesis or a full-match win.
+
+## Select goals continuously
+
+`actor_autonomy.director.Director` combines a trusted agenda, an optional local scorer, an optional asynchronous adviser, a cheap observation key and a priority trigger. One instance owns one episode. This is a policy-level alternative for users of the engine port. Existing Actor Brains can continue to use the ObjectiveRunner. Never run the two controllers on the same actuator.
+
+```python
+from actor_autonomy import Call, Invoke, Recipe
+from actor_autonomy.director import Agenda, Director, Goal
+from actor_research.induction import fresh
+from actor_research.racing import bid
+
+async def participate():
+    def choices(frame):
+        goals = tuple(Goal(Recipe(name=op, steps=(Call(action=Invoke(name=op)),)), 1.)
+                      for op in frame.legal)
+        return Agenda(goals, wait_reason="other_couriers", reconsider=2.)
+
+    return await Director(fresh(3503), choices,
+                          select=lambda frame, names: bid(frame)).run(seconds=3, limit=64)
+```
+
+* Derive opportunities from the owner's current frame. The director evaluates prerequisites, completed goals, first actionable steps, cooldowns, priority and utility. Selectors see only the highest available priority tier. Invalid choices fall back to its highest-utility task.
+* Add `Advice(select=async_rank, budget=4, timeout=5, lifetime=12)` to speculate about the next task when at least two alternatives are available. Inference runs while a job owns the actuator. It gets a frame and goal IDs, never an environment handle. Dispatch always rebuilds the task from the latest agenda. A proposal must still be legal and belong to the same owner, episode, generation and offered set. There is at most one outstanding request. A non-cooperative adviser is quarantined after cancellation. Providers must also enforce their own token and billing limits.
+* Supply `wake(frame)` to distinguish meaningful changes from incidental timer ticks and `urgency(frame)` to interrupt when a newly higher priority appears. A reason and a finite wake deadline are mandatory for intentional rest. An observed non-effect can back off while another job runs. A partial or ambiguous failure suppresses that named job for the rest of the generation. Distinct recovery opportunities must have their own names and safeguards.
+* `record(Decision)` receives private before/after frames, choice source and job result. Keep the callback fast and owner-scoped. The returned `Activity` separates dispatch time, purposeful waiting, other overhead, interruptions, confirmed calls and selection sources. An elapsed budget, owner switch or disconnect cannot declare a winner.

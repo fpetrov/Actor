@@ -1,0 +1,207 @@
+import asyncio
+from dataclasses import replace
+
+import pytest
+
+from actor_autonomy import Call, Check, Effect, Frame, Invoke, Recipe, Wait
+from actor_autonomy.director import Advice, Agenda, Director, Goal
+from actor_research.induction import fresh
+from actor_research.racing import bid
+
+
+def option(name, value=1, priority=10, **kw):
+    return Goal(Recipe(name=name, steps=(Call(action=Invoke(name=name)),)), value, priority, **kw)
+
+
+class Harbor:
+    def __init__(self):
+        self.frame = Frame("captain", "watch", "day", 0, {"danger": False, "n": 0},
+                           ("stock", "ferry", "chart", "alert"))
+        self.event = asyncio.Event()
+        self.calls = []
+        self.work = None
+
+    def read(self):
+        return self.frame
+
+    def change(self, **kwargs):
+        self.frame = replace(self.frame, sequence=self.frame.sequence + 1, **kwargs)
+        self.event.set()
+        self.event = asyncio.Event()
+
+    async def wait_newer(self, initial):
+        while self.frame.sequence == initial.sequence:
+            await self.event.wait()
+        return self.frame
+
+    def validate(self, op):
+        if op.arguments:
+            raise ValueError("Unexpected arguments")
+
+    async def dispatch(self, op, frame, progress):
+        self.calls.append(op.name)
+        if self.work:
+            result = await self.work(op.name, frame)
+            if result:
+                return result
+        self.change(facts={**self.frame.facts, "n": len(self.calls)})
+        return Effect(True, "ack", self.frame.sequence)
+
+
+def agenda(frame):
+    return Agenda((option("stock", 5), option("ferry", 3), option("chart", 1)), "tide")
+
+
+async def test_speculates_with_a_mask_while_acting_and_rechecks_legality():
+    for answer in ("chart", "alert", "stock", None):
+        env = Harbor()
+        records = []
+        started = asyncio.Event()
+
+        async def choose(frame, names):
+            assert frame.owner == "captain" and names == ("ferry", "chart")
+            started.set()
+            return answer
+
+        async def work(name, frame):
+            await asyncio.wait_for(started.wait(), 1.)
+        env.work = work
+        driver = Director(env, agenda, advice=Advice(choose, budget=1), record=records.append)
+        stats = await driver.run(limit=2)
+        assert stats.reason == "budget" and stats.jobs == 2 and stats.confirmed == 2
+        assert stats.planner["requested"] == 1
+        assert env.calls == ["stock", "chart" if answer == "chart" else "stock"]
+        assert records[1].source == ("advice" if answer == "chart" else "utility")
+        with pytest.raises(ValueError):
+            await driver.run()
+
+
+async def test_advice_cannot_resurrect_an_earlier_mask():
+    env = Harbor()
+
+    async def choose(frame, offered):
+        return "chart"
+
+    async def work(name, f):
+        env.change(legal=("stock", "ferry"))
+    env.work = work
+    stats = await Director(env, agenda, advice=Advice(choose, 2)).run(limit=2)
+    assert env.calls == ["stock"] * 2 and stats.planner["unavailable"] == 1
+
+
+async def test_react_to_urgent_change_after_cleanup_and_drop_advisory():
+    env = Harbor()
+    cleaned = asyncio.Event()
+    started = asyncio.Event()
+    drained = asyncio.Event()
+
+    async def work(name, frame):
+        if name == "stock":
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                await asyncio.sleep(.01)
+                cleaned.set()
+        else:
+            assert name == "alert" and cleaned.is_set()
+            env.change(legal=(), status="terminated", outcome="saved")
+
+    async def slow(frame, options):
+        try:
+            await asyncio.Event().wait()
+        finally:
+            drained.set()
+
+    env.work = work
+    action = Director(env, lambda f: Agenda((option("alert", 1, 90), *agenda(f).goals), "safe")
+                      if f.facts["danger"] else agenda(f),
+                      urgency=lambda f: 90 if f.facts["danger"] else 0, advice=Advice(slow, budget=1))
+    task = asyncio.create_task(action.run(seconds=1))
+    await asyncio.wait_for(started.wait(), .5)
+    env.change(facts={"danger": True, "n": 0})
+    report = await task
+    assert env.calls == ["stock", "alert"] and report.preemptions == 1 and drained.is_set()
+    assert report.outcome == "saved" and report.reason == "terminated" and report.confirmed == 1
+    assert report.stops["cancelled"] == 1
+
+
+async def test_ambiguous_actions_do_not_repeat_in_the_same_generation():
+    env = Harbor()
+
+    async def fail(name, frame):
+        if name == "stock":
+            return Effect(False, "unknown", frame.sequence)
+        if name == "ferry":
+            env.change(generation="night")
+
+    env.work = fail
+    report = await Director(env, agenda).run(limit=3)
+    assert env.calls == ["stock", "ferry", "stock"]
+    assert report.stops["unknown"] == 2
+
+
+async def test_backoff_for_acknowledged_non_effect_and_wake_deadline():
+    env = Harbor()
+
+    async def fail_once(name, frame):
+        if len(env.calls) == 1:
+            return Effect(False, "occupied", frame.sequence, retryable=True)
+    env.work = fail_once
+    report = await Director(env, lambda f: Agenda((option("stock"),), "retry", 2)).run(seconds=1, limit=2)
+    assert env.calls == ["stock", "stock"] and report.stops["occupied"] == 1
+    assert report.waits["retry"] >= .24 and report.confirmed == 1
+
+
+async def test_wait_ignores_heartbeat_and_exits_on_changed_owner():
+    env = Harbor()
+    evaluations = 0
+
+    def unavailable(frame):
+        nonlocal evaluations
+        evaluations += 1
+        return Agenda((), "tide")
+    driver = Director(env, unavailable, wake=lambda f: f.facts["danger"])
+    task = asyncio.create_task(driver.run(seconds=1))
+    await asyncio.sleep(.01)
+    for i in range(8):
+        env.change(facts={"n": i, "danger": False})
+        await asyncio.sleep(0)
+    env.change(owner="other")
+    report = await task
+    assert report.reason == "owner_changed" and evaluations == 1 and not env.calls
+    assert report.waits["tide"] > 0 and report.outcome is None
+
+
+async def test_timeout_accounts_inflight_cancel_and_slow_advice_cannot_block():
+    env = Harbor()
+
+    async def wait(*args):
+        await asyncio.Event().wait()
+    env.work = wait
+    report = await Director(env, agenda, advice=Advice(wait, 1, timeout=.01)).run(seconds=.06)
+    assert report.reason == "timeout" and report.outcome is None and report.jobs == 1
+    assert report.acting > .03 and report.confirmed == 0 and report.operations == 1
+
+
+async def test_director_runs_an_entire_independent_match_with_a_local_selector():
+    env = fresh(3503)
+    rows = []
+    driver = Director(env, lambda f: Agenda(tuple(option(op) for op in f.legal), "others"),
+                      select=lambda f, legal: bid(f), record=rows.append)
+    summary = await driver.run(seconds=3)
+    assert summary.reason == "terminated" and summary.outcome in ("win", "draw", "loss")
+    assert summary.selected["local"] >= 4 and len(rows) == summary.jobs
+    assert all(r.choice in r.candidates for r in rows)
+    assert rows[-1].after.status == "terminated"
+
+
+def test_schema_wait_and_typed_masks():
+    f = Harbor().read()
+    wait = Wait(reason="tide", until=(Check(fact="danger", value=True),), timeout=1.)
+    assert Goal(Recipe(name="tide", steps=(wait,)), 0).feasible(f)
+    assert not option("unregistered").feasible(f)
+    with pytest.raises(ValueError):
+        Agenda((option("chart"), option("chart")), "wait")
+    with pytest.raises(ValueError):
+        Advice(None, 0)

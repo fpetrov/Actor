@@ -1,0 +1,333 @@
+"""Adaptive goal selection above the queue. One owner, one foreground job.
+
+Local control never waits on the advisory provider. An optional inference
+task may rank the next opportunities while the current job is executing.
+"""
+from __future__ import annotations
+
+import asyncio
+from collections import Counter
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+import math
+import time
+
+from .jobs import JobQueue, Result, meets
+from .port import Environment, Frame, identifier
+from .recipes import Recipe, Wait
+
+
+@dataclass(frozen=True)
+class Goal:
+    recipe: Recipe
+    utility: float
+    priority: int = 10
+    cooldown: float = 0.
+
+    def __post_init__(self):
+        if (not isinstance(self.recipe, Recipe) or type(self.priority) is not int or not 0 <= self.priority <= 100
+                or type(self.utility) not in (int, float) or not math.isfinite(self.utility)
+                or type(self.cooldown) not in (float, int) or not 0 <= self.cooldown <= 600):
+            raise ValueError("Invalid objective")
+
+    @property
+    def name(self):
+        return self.recipe.name
+
+    def feasible(self, f: Frame):
+        r = self.recipe
+        if not meets(f, r.prerequisite) or r.goal and meets(f, r.goal):
+            return False
+        for step in r.steps:
+            if isinstance(step, Wait):
+                if not meets(f, step.until):
+                    return True
+            elif meets(f, step.when):
+                return step.action.name in f.legal or (step.fallback is not None and step.fallback.name in f.legal)
+        return False
+
+
+@dataclass(frozen=True)
+class Agenda:
+    goals: tuple[Goal, ...]
+    wait_reason: str
+    reconsider: float = 3.
+
+    def __post_init__(self):
+        identifier(self.wait_reason)
+        if (type(self.goals) is not tuple or len(self.goals) > 64 or not all(isinstance(g, Goal) for g in self.goals)
+                or len({g.name for g in self.goals}) != len(self.goals)
+                or type(self.reconsider) not in (int, float) or not .01 <= self.reconsider <= 120):
+            raise ValueError("Use a bounded unique set of opportunities and a wake deadline")
+
+
+@dataclass(frozen=True)
+class Decision:
+    """Private handoff to the owner's recorder. No automatic persistence."""
+    before: Frame
+    candidates: tuple[str, ...]
+    choice: str
+    source: str
+    result: Result
+    after: Frame
+
+
+@dataclass
+class Activity:
+    reason: str = ""
+    outcome: str | None = None
+    elapsed: float = 0.
+    acting: float = 0.
+    waiting: float = 0.
+    jobs: int = 0
+    operations: int = 0
+    confirmed: int = 0
+    preemptions: int = 0
+    planner: Counter = field(default_factory=Counter)
+    selected: Counter = field(default_factory=Counter)
+    stops: Counter = field(default_factory=Counter)
+    waits: Counter = field(default_factory=Counter)
+
+    @property
+    def overhead(self):
+        return max(0., self.elapsed - self.acting - self.waiting)
+
+
+@dataclass(frozen=True)
+class Advice:
+    select: Callable[[Frame, tuple[str, ...]], Awaitable[str | None]]
+    budget: int
+    timeout: float = 10.
+    lifetime: float = 20.
+    min_interval: float = 1.
+
+    def __post_init__(self):
+        if (not callable(self.select) or type(self.budget) is not int or not 1 <= self.budget <= 256
+                or not 0 < self.timeout <= 300 or not 0 < self.lifetime <= 600
+                or not 0 <= self.min_interval <= 600):
+            raise ValueError("Invalid advisory budget")
+
+
+def _drain(future):
+    if not future.cancelled():
+        future.exception()
+
+
+class Director:
+    """Control one episode, including long deliberate waits and urgent changes.
+
+    The adapter supplies a cheap wake key for meaningful observations and a
+    priority threshold for emergencies. The scorer may abstain. Advice can
+    select only an originally proposed, still available top-priority goal.
+    """
+    def __init__(self, env: Environment, agenda: Callable[[Frame], Agenda], *,
+                 wake: Callable[[Frame], object] = lambda f: (f.facts, f.legal),
+                 urgency: Callable[[Frame], int] = lambda f: 0,
+                 select: Callable[[Frame, tuple[str, ...]], str | None] | None = None,
+                 advice: Advice | None = None,
+                 record: Callable[[Decision], None] | None = None):
+        self.env, self.agenda, self.wake, self.urgency = env, agenda, wake, urgency
+        self.select, self.advice, self.record = select, advice, record
+        self.activity = Activity()
+        self._started = False
+        self._request = None
+        self._last_request = -math.inf
+        self._disabled = False
+        self._failures = Counter()
+        self._until = {}
+
+    async def _cancel_advice(self, reason):
+        if self._request is None:
+            return
+        task, *_ = self._request
+        self._request = None
+        self.activity.planner[reason] += 1
+        task.cancel()
+        done, _ = await asyncio.wait((task,), timeout=.2)
+        if task not in done:
+            self._disabled = True
+            self.activity.planner["quarantined"] += 1
+
+    async def _preference(self, frame, names):
+        if self._request is None:
+            return None
+        task, boundary, offered = self._request
+        age = time.monotonic() - self._last_request
+        if frame.boundary != boundary or age > self.advice.lifetime:
+            await self._cancel_advice("stale")
+            return None
+        if not task.done():
+            return None
+        self._request = None
+        try:
+            choice = task.result()
+        except (TimeoutError, asyncio.CancelledError):
+            self.activity.planner["timeout"] += 1
+        except Exception:
+            self.activity.planner["error"] += 1
+        else:
+            if type(choice) is str and choice in offered and choice in names:
+                self.activity.planner["accepted"] += 1
+                return choice
+            self.activity.planner["abstained" if choice is None else "unavailable"] += 1
+        return None
+
+    def _prefetch(self, frame, names):
+        spec = self.advice
+        if (not spec or self._request is not None or self._disabled or len(names) < 2
+                or self.activity.planner["requested"] >= spec.budget
+                or time.monotonic() - self._last_request < spec.min_interval):
+            return
+
+        async def compute():
+            async with asyncio.timeout(spec.timeout):
+                return await spec.select(frame, names)
+
+        self.activity.planner["requested"] += 1
+        self._last_request = time.monotonic()
+        task = asyncio.create_task(compute(), name="actor-next-goal")
+        task.add_done_callback(_drain)
+        self._request = task, frame.boundary, names
+
+    async def _change(self, initial, priority=None):
+        after = initial
+        key = self.wake(initial) if priority is None else None
+        last = self.urgency(initial) if priority is not None else 0
+        while True:
+            frame = await self.env.wait_newer(after)
+            if frame.status != "playing" or frame.boundary != initial.boundary:
+                return frame
+            if frame.sequence <= after.sequence:
+                raise ValueError("Adapter did not advance its observation")
+            if priority is None:
+                if self.wake(frame) != key:
+                    return frame
+            else:
+                current = self.urgency(frame)
+                if current > max(priority, last):
+                    return frame
+                last = current
+            after = frame
+
+    async def _rest(self, frame, agenda):
+        now = time.monotonic()
+        delays = [v - now for v in self._until.values() if math.isfinite(v) and v > now]
+        delay = min([agenda.reconsider, *delays])
+        try:
+            async with asyncio.timeout(delay):
+                await self._change(frame)
+        except TimeoutError:
+            pass
+        finally:
+            duration = time.monotonic() - now
+            self.activity.waiting += duration
+            self.activity.waits[agenda.wait_reason] += duration
+
+    async def _work(self, queue, frame, goal):
+        ticket = queue.submit(goal.recipe, priority=goal.priority)
+        done = asyncio.create_task(ticket.wait())
+        changed = asyncio.create_task(self._change(frame, goal.priority))
+        try:
+            await asyncio.wait((done, changed), return_when=asyncio.FIRST_COMPLETED)
+            if changed.done() and not done.done():
+                event = changed.result()
+                # Allow the terminal readback of the last effective action.
+                if event.status == "terminated":
+                    await asyncio.wait((done,), timeout=.15)
+                if not done.done() and ticket.cancel():
+                    self.activity.preemptions += 1
+            return await asyncio.shield(done)
+        except asyncio.CancelledError:
+            ticket.cancel()
+            result = await ticket.wait()
+            self._account(goal, result)
+            raise
+        finally:
+            changed.cancel()
+            if not ticket.done:
+                ticket.cancel()
+            await asyncio.gather(done, changed, return_exceptions=True)
+
+    def _account(self, goal, result):
+        a = self.activity
+        a.jobs += 1
+        a.operations += result.calls
+        a.confirmed += result.confirmed
+        a.acting += result.acting
+        a.waiting += result.waiting
+        a.stops[result.reason] += 1
+        if result.status == "succeeded" and (result.confirmed or result.waiting > 0):
+            self._failures.pop(goal.name, None)
+            delay = goal.cooldown
+        elif result.status == "blocked" and not result.confirmed and result.reason != "postcondition_failed":
+            self._failures[goal.name] += 1
+            delay = min(30., .25 * 2**min(7, self._failures[goal.name] - 1))
+        else:
+            # Partially executed or ambiguous work cannot be restarted in
+            # this generation. A new task can still address the remaining need.
+            delay = math.inf
+        self._until[goal.name] = time.monotonic() + delay
+
+    async def run(self, *, seconds=300., limit=256) -> Activity:
+        if (self._started or type(limit) is not int or not 1 <= limit <= 4096
+                or type(seconds) not in (int, float) or not 0 < seconds <= 7200):
+            raise ValueError("Use one bounded run per owner and episode")
+        self._started = True
+        a = self.activity
+        start = time.monotonic()
+        origin = self.env.read().boundary
+        generation = origin[2]
+        deadline = asyncio.timeout(seconds)
+        try:
+            async with JobQueue(self.env) as queue, deadline:
+                while True:
+                    frame = self.env.read()
+                    if frame.boundary[:2] != origin[:2]:
+                        a.reason = "owner_changed"
+                        break
+                    if frame.status != "playing":
+                        a.reason, a.outcome = frame.status, frame.outcome
+                        break
+                    if a.jobs >= limit or not queue.healthy:
+                        a.reason = "budget" if a.jobs >= limit else "quarantined"
+                        break
+                    if frame.generation != generation:
+                        self._until.clear()
+                        self._failures.clear()
+                        generation = frame.generation
+                        await self._cancel_advice("stale")
+                        continue
+                    agenda = self.agenda(frame)
+                    now = time.monotonic()
+                    candidates = [g for g in agenda.goals if self._until.get(g.name, 0.) <= now and g.feasible(frame)]
+                    if not candidates:
+                        await self._rest(frame, agenda)
+                        continue
+                    priority = max(g.priority for g in candidates)
+                    tier = sorted((g for g in candidates if g.priority == priority), key=lambda g: -g.utility)
+                    names = tuple(g.name for g in tier)
+                    preference = await self._preference(frame, names)
+                    if self.env.read() != frame:
+                        continue
+                    source = "advice"
+                    if not preference:
+                        preference = self.select(frame, names) if self.select and len(names) > 1 else None
+                        source = "local"
+                    if type(preference) is not str or preference not in names:
+                        preference = names[0]
+                        source = "utility"
+                    goal = tier[names.index(preference)]
+                    a.selected[source] += 1
+                    self._prefetch(frame, tuple(name for name in names if name != preference))
+                    result = await self._work(queue, frame, goal)
+                    self._account(goal, result)
+                    if self.record is not None:
+                        self.record(Decision(frame, names, goal.name, source, result, self.env.read()))
+        except TimeoutError:
+            if not deadline.expired():
+                raise
+            a.reason = "timeout"
+        finally:
+            await self._cancel_advice("closed")
+            a.elapsed = time.monotonic() - start
+        return a
