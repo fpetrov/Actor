@@ -1,0 +1,8 @@
+{
+  "study": "duel.v1",
+  "train_starts": [50000, 60000, 70000, 80000],
+  "checkpoints": [128, 512, 2048, 4096],
+  "test_start": 90000,
+  "test_count": 128,
+  "draws": 2000
+}
