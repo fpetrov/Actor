@@ -305,3 +305,11 @@ The 216 civilian histories contain 508 observer-local episodes, 173 with an effo
 | Pledges | 16 | 114.07 / 4.48 | 4.66 | 38 | 22 / 14 | 16 | 5 |
 
 Helper time measures a policy considering the signal. The zero for Signal means that policy only displays the kit. All civilian agent votes against a person selected the marked participant. The only change to the winning side occurred at start 1220, where the two identical control policies also differed. The comparison gives no support for adopting a new default on village victories. The next test separates detection of a changed injury from allocation of another helper.
+
+### Preventing anonymous aid assignments
+
+The observation was real. An [online projection check](../../Agents%20Arena/Assets/FordFlat/FordOnlineProjectionVerification.cs) wounded a transformed character and inspected the other guest's view. It contained a wound on the temporary form, no addressable person at that location and no ordinary resident reference for the same subject.
+
+The current adapter distinguishes **seeing a wound** from **being able to follow a patient**. The controller still considers the anonymous figure when checking if the untargeted rescue action could reach somebody else. Only an ordinary visible resident can enter the ranking, reserve a helper, interrupt a call for help as a patient or leave a persistent location in memory. A new `vigil.rescue` 1.2 job rejects a temporary handle before a trip or purchase. The game itself keeps its usual physical interactions.
+
+The [five policies](../../runtime/tests/test_vigil_triage.py) previously selected the anonymous form when alone or first in a mixed group. All ten cases now pass, as do a memory check and the [command tests](../../runtime/tests/test_vigil_aid.py). The latter confirm an explicit recipient when a generic action might choose the wrong character. Play Mode passed 208 online checks and the adapter passed 1,018 tests. This tests the fix without revising a single historical match score. No new win-rate estimate is implied.

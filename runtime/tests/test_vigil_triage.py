@@ -129,3 +129,33 @@ def test_volunteering_needs_a_patient_a_witness_and_a_bandage_and_discloses_no_i
         assert bool(note and note.intent == "attend") == enabled
         if enabled:
             assert not note.subject and not note.concern and line["voice"] == "talk"
+
+
+@pytest.mark.parametrize("mode", ["standard", "signal", "greedy", "total", "pledges"])
+def test_a_temporary_appearance_cannot_become_a_patient_or_a_return_destination(mode):
+    from actor_vigil.play import BEAST
+    from actor_vigil.skills import Rescue, ready_in
+    mind = willing(mode)
+    first = night(members=[hurt(BEAST, 170)])
+    current, goals, _ = observe(mind, first)
+    assert current.facts["patient"] == 0 and not ready_in(Rescue, first)
+    assert first.person(BEAST).wounded and not goals.keys() & {"approach", "rescue"}
+    mind.clock = lambda: 11.
+    after, goals, _ = observe(mind, night(seq=2))
+    assert not after.facts["return_id"] and "return" not in goals
+    assert not mind.profile["injuries_seen"] and BEAST not in mind.wounds
+
+
+@pytest.mark.parametrize("mode", ["standard", "signal", "greedy", "total", "pledges"])
+def test_named_patient_is_still_found_without_an_ambiguous_hotkey(mode):
+    from actor_vigil.play import BEAST
+    mind = willing(mode)
+    mixed = night(members=[hurt(BEAST, 104), hurt(3, 112)])
+    mixed.watch.available.append(pb.ACTION_KIND_RESCUE)
+    frame, goals, _ = observe(mind, mixed)
+    assert frame.facts["wound"] == "patient.3.1" and frame.facts["patient"] == 3
+    assert frame.facts["patients"] == 2 and not frame.facts["local_aid"]
+    assert goals["rescue"].recipe.steps[0].action.arguments["target"] == 3
+    assert mind.profile["injuries_seen"] == 1 and BEAST not in mind.wounds
+    after, _, _ = observe(mind, night(members=[peer(), hurt(3), hurt(BEAST, 15)], seq=2))
+    assert after.facts["patient"] == 3 and not after.facts.get("redirected")

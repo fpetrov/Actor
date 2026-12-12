@@ -478,6 +478,19 @@ namespace Actor.Presentation
                            client.dustCircles.Count == 1 && client.watchSnares.Count == 1 && SeesDroppedBread() &&
                            client.stones[stone].phase == StonePhase.Spent,
                        "Tracks, both ends of the bolt, drops, trap, dust and the spent altar rehydrate on approach");
+            Owner(wolf).wounded = true;
+            room.Project(2);
+            room.AsControlledGuest(() =>
+            {
+                var prior = client.feet;
+                client.feet = civilian.at;
+                var visible = client.VigilNearby();
+                room.Check(visible.People.Any(p => p.Ref == BeastHandle && p.Wounded && p.Addressable.Count == 0) &&
+                           !visible.People.Any(p => p.Ref == client.NetResidentId(remote)),
+                           "A wound on a transformed figure is visible without a persistent patient handle");
+                client.feet = prior;
+            });
+            Owner(wolf).wounded = false;
             civilian.at = distant;
             room.Project(2);
             room.Check(client.hearthPrints.Count == 0 && client.watchBolts.Count == 0 && !SeesDroppedBread(),

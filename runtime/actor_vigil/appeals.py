@@ -65,7 +65,7 @@ class Approach:
     def __call__(self, view):
         w = view.watch
         if (self.scope != (w.stamp.round, w.stamp.day, w.earshot.self) or self.clock() > self.until
-                or any(p.wounded and not p.flying for p in view.nearby.people)):
+                or view.patient() is not None):
             return False
         if self.caller:
             for r in reversed(w.earshot.recent):

@@ -311,3 +311,18 @@ async def test_outlook_is_owner_only_and_cannot_dispatch_a_vote(guest):
     await observe(guest, phase="voting", players=4, earshot=v.watch.earshot)
     later = await s.run("vigil.consult", {"topic": "outlook"})
     assert later.output["card"]["status"] == "outside_forecast_window"
+
+
+async def test_wounded_appearance_is_not_a_persistent_person_or_a_named_rescue_cue(guest):
+    from actor_vigil import guidance, jobs
+    from actor_vigil.play import BEAST
+    policy = VigilMatchPolicy()
+    await observe(guest, "night", nearby={"people": [
+        {"ref": BEAST, "wounded": True, "at": {"x": 104}},
+        {"ref": 3, "wounded": True, "at": {"x": 123}}]})
+    store = WorkingKnowledge(policy.evaluate(guest).scope_id)
+    policy.observe(guest, store)
+    assert policy.last_wounds == {3}
+    assert [r["content"]["last_wounded"] for r in store.context() if "last_wounded" in r["content"]] == [3]
+    events = guidance.cues(jobs.read_view(guest)[1])
+    assert events["patients"] == {3} and events["danger"] == {BEAST}

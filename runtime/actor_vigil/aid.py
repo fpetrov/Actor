@@ -5,12 +5,12 @@ from actor_runtime.skills import SkillError
 
 from . import pb
 from .actions import Action
-from .play import Destination, Player, View
+from .play import Destination, Player, View, identified
 
 
 def patient(view: View, ref: int):
     person = view.person(ref)
-    if person is None:
+    if person is None or not identified(ref) or person.flying:
         raise SkillError("patient_missing", "The injured person left sight")
     if not person.wounded:
         raise SkillError("patient_recovered", "This person is no longer down")
@@ -20,7 +20,8 @@ def patient(view: View, ref: int):
 def direct(view, ref):
     # The generic hotkey can resolve to the helper or a different patient.
     # At a fire it can remain available while pocket selection is locked.
-    return (not view.nearby.partial and not view.watch.bleeding and view.available(pb.ACTION_KIND_RESCUE)
+    return (identified(ref) and not view.nearby.partial and not view.watch.bleeding
+            and view.available(pb.ACTION_KIND_RESCUE)
             and [p.ref for p in view.nearby.people if p.wounded] == [ref])
 
 

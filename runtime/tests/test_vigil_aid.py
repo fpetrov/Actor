@@ -61,7 +61,9 @@ async def test_a_direct_rescue_needs_recovery_and_consumption_together(guest, pe
     assert (result.status == "succeeded") == (reason == "")
 
 
-@pytest.mark.parametrize("extra,partial,bleeding", [([hurt(7)], False, False), ([], True, False), ([], False, True)])
+@pytest.mark.parametrize("extra,partial,bleeding", [
+    ([hurt(7)], False, False), ([hurt(duties.BEAST, x=105)], False, False), ([], True, False), ([], False, True)
+])
 async def test_ambiguous_hotkey_forces_an_explicit_target(guest, extra, partial, bleeding):
     await sight(guest, hurt(), *extra, partial=partial, bleeding=bleeding, selected=1,
                 available=[pb.ACTION_KIND_RESCUE, pb.ACTION_KIND_USE])
@@ -184,3 +186,9 @@ async def test_unguarded_company_profiles_keep_their_normal_route(guest, tmp_pat
         assert not choice.arguments.get("follow_wound")
     finally:
         await brain.close()
+
+
+@pytest.mark.parametrize("options", [{}, {"monitor": True}, {"allow_purchase": True}])
+def test_rescue_does_not_start_a_job_or_spend_coins_on_a_temporary_appearance(options):
+    with pytest.raises(ValidationError, match="resident handle"):
+        Rescue(target=duties.BEAST, **options)

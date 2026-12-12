@@ -9,7 +9,7 @@ from pydantic import Field, JsonValue, model_validator
 from . import WATCH, pb
 from .actions import Operation, counter_open, indexed_choices
 from .handbook import handbook
-from .play import READ, Destination, View, boundary
+from .play import BEAST, READ, Destination, View, boundary, identified
 from .supplies import Bag, diagnose
 
 EFFECTS = {
@@ -240,8 +240,8 @@ def cues(v: View, *, parallel_voice=False):
         "movement": v.watch.can_move, "available": tuple(
             k for k in v.watch.available if not side or k != pb.ACTION_KIND_SPEAK),
         "bench": v.work.workshop_cooldown > 0, "bell": v.watch.bell_open,
-        "patients": frozenset(p.ref for p in v.nearby.people if p.wounded),
-        "danger": frozenset(p.ref for p in v.nearby.people if p.ref == 10000),
+        "patients": frozenset(p.ref for p in v.nearby.people if p.wounded and identified(p.ref)),
+        "danger": frozenset(p.ref for p in v.nearby.people if p.ref == BEAST),
         "speech": () if side else tuple((s.number, s.words) for s in v.council.seats if s.words),
         "heard": v.watch.earshot.recent[-1].number if not side and v.watch.earshot.recent else 0,
     }

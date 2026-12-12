@@ -6,6 +6,8 @@ import math
 
 from actor_autonomy.allocation import Bid, allocate
 
+from .play import identified
+
 
 @dataclass(frozen=True, slots=True)
 class Point:
@@ -88,7 +90,7 @@ class Care:
             messages = {r.speaker for r in book.turns if r.day == book.day and r.mode != "council"
                         and r.intent in ("respond", "attend") and 0 <= now - r.when <= 4}
         for n in v.nearby.people:
-            if n.flying:
+            if n.flying or not identified(n.ref):
                 continue
             point = Point(n.ref, n.at.x, n.at.y)
             if n.wounded:

@@ -58,6 +58,8 @@ def from_view(v: View, owner: str, episode: str, *, stale=False) -> Frame:
              "puzzle": v.work.puzzle.stage, "grist": v.work.puzzle.progress, "runes": w.runes,
              "night_form": w.transformed, "bell": w.bell_open,
              "called_by_self": v.called_by_self,
+             # Keep even anonymous wounds here. The unaddressed rescue key
+             # may choose a different recipient when two wounds are visible.
              "patients": sum(p.wounded for p in v.nearby.people)}
     facts.update({"item." + i.id.lower(): v.total(i.id) for i in handbook().items})
     facts.update({f"pocket.{i}": p.item if (p := v.pocket(i)) else "" for i in range(1, 6)})

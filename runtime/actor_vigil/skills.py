@@ -12,7 +12,7 @@ from .craft import Craft, craft
 from .events import FIELD
 from .guidance import guidance_skills
 from .handbook import LOCAL_LETTERS, MEETING_LETTERS, handbook
-from .play import ACTION, BEAST, MOVE, READ, SPEECH, Destination, Player, View, distance
+from .play import ACTION, BEAST, MOVE, READ, SPEECH, Destination, Player, View, distance, identified
 
 
 class Walk(Destination):
@@ -84,6 +84,8 @@ class Rescue(SkillModel):
 
     @model_validator(mode="after")
     def monitored_target(self) -> Self:
+        if self.target is not None and not identified(self.target):
+            raise ValueError("A rescue needs a resident handle")
         if self.monitor and (self.target is None or self.allow_purchase):
             raise ValueError("Monitor a named patient with a bandage already in the bag")
         return self
@@ -190,12 +192,11 @@ async def rescue(player: Player, args: Rescue) -> View:
         return await aid.attend(player, args.target)
     if view.watch.bleeding and args.target is None:
         return await perform(player, Action(operation="rescue"))
-    patient = next((p for p in view.nearby.people if p.wounded and (
-        args.target is None or p.ref == args.target)), None)
+    patient = view.patient(args.target)
     if patient is None:
         raise SkillError("patient_missing", "No such visible wounded resident")
     view = await player.walk(Destination(place="person", target=patient.ref, within=16),
-                             guard=lambda v: (p := v.person(patient.ref)) is not None and p.wounded)
+                             guard=lambda v: v.patient(patient.ref) is not None)
     slot = next(p.slot for p in view.watch.inventory if p.item == "Bandage")
     if view.watch.selected != slot:
         await perform(player, Action(operation="select", slot=slot, item="Bandage"))
@@ -294,14 +295,14 @@ def ready_in(model, v):
     if model is Market:
         return v.phase != "night" and v.work.HasField("shop")
     if model is Rescue:
-        return w.bleeding or any(p.wounded for p in v.nearby.people)
+        return w.bleeding or v.patient() is not None
     return v.work.HasField("workshop") and v.work.workshop_cooldown <= 0
 
 
 def skill_package():
     def make(name, model, description, timeout):
         commands = {Walk: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
-        version = {Walk: "1.4.0", Rescue: "1.1.0"}.get(model, "1.0.0")
+        version = {Walk: "1.4.0", Rescue: "1.2.0"}.get(model, "1.0.0")
         return SkillDefinition(f"vigil.{name}", version, description, model, Outcome, VigilSkill,
             READ + commands, tuple(c.capability_id for c in commands), timeout_seconds=timeout,
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
@@ -338,7 +339,7 @@ def skill_package():
         make("craft", Craft, "Reach the nearest available workshop and complete the visible puzzle. "
              "Carpentry standard makes Snare, alternate makes Crossbow and Bolt.", 90),
         make("runes", Runes, "Marked traveller only. Reach and collect until the requested total, at most three.", 100),
-        make("rescue", Rescue, "Bandage own bleeding or a visible wounded resident, optionally by handle. "
+        make("rescue", Rescue, "Bandage own bleeding or a visible wounded resident. Exclude anonymous form 10000. "
              "With a bandage in hand and a named patient, monitor stops early on recovery or loss of sight. "
              "Buying a missing bandage requires allow_purchase and three coins.", 90),
     )

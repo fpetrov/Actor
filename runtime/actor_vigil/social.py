@@ -15,7 +15,7 @@ from .duties import action, approach, interact, objective
 from .handbook import handbook
 from .initiative import Initiative, destination
 from .partners import Partners
-from .play import distance
+from .play import distance, identified
 from .requests import READINGS
 from .social_memory import Ledger
 
@@ -140,6 +140,8 @@ class Perspective(keeper.Outlook):
         close = (recent is not None and now - recent[0] <= 6 and w.stamp.day == recent[1]
                  and math.hypot(x["x"] - recent[2], x["y"] - recent[3]) <= 90)
         for p in v.nearby.people:
+            if not identified(p.ref):
+                continue
             if p.wounded:
                 self._seen[p.ref] = (now, p.at.x, p.at.y)
             else:

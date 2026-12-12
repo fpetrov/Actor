@@ -10,7 +10,7 @@ from actor_autonomy.director import Agenda, Director
 
 from . import duties, jobs
 from .duties import action, approach, interact, objective, use
-from .play import distance
+from .play import distance, identified
 
 POSTS = ("workshop", "shop", "engineer", "belfry")
 
@@ -85,6 +85,8 @@ class Outlook:
         }
         self._previous = (now, tuple(k for k, flag in conditions.items() if flag))
         for p in v.nearby.people:
+            if not identified(p.ref):
+                continue
             if p.wounded and p.ref not in self.open:
                 self.wounds[p.ref] += 1
                 self.open.add(p.ref)

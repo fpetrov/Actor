@@ -21,6 +21,11 @@ SPEECH = CapabilityRequirement(VOICE, pb.VoiceCommand, "command")
 BEAST = 10000  # Anonymous visual handle. Never a participant in a private earshot.
 
 
+def identified(ref: int) -> bool:
+    """Only ordinary resident handles can be tracked across observations."""
+    return ref > 0 and ref != BEAST
+
+
 def distance(a, b) -> float:
     return math.hypot(a.x - b.x, a.y - b.y)
 
@@ -92,9 +97,10 @@ class View:
     def person(self, target: int):
         return next((p for p in self.nearby.people if p.ref == target), None)
 
-    def patient(self):
+    def patient(self, ref=None):
         """Use the same ordered visible candidates in the planner and the skill."""
-        return next((p for p in self.nearby.people if p.wounded and not p.flying), None)
+        return next((p for p in self.nearby.people if p.wounded and not p.flying and identified(p.ref)
+                     and (ref is None or p.ref == ref)), None)
 
     def closest(self, sites):
         return min(sites, key=lambda p: distance(self.watch.position, p), default=None)
