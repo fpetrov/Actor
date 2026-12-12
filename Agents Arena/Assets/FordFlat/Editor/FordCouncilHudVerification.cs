@@ -137,9 +137,26 @@ namespace Actor.Presentation.FordFlat.Editor
             Expect(Phase()=="Discussion" && (bool)Read(v,"CouncilTyping") && (string)Read(v,"councilDraft")=="Н"
                 && (float)Read(v,"CouncilPhaseLength")==60,
                 "A player still owns their draft past the old 23 second discussion limit");
+            var history=(Rect)Call(v,"CouncilJournalTab",width);
+            action=KeyTap(keys,Key.PageUp); while(action.MoveNext()) yield return null;
+            int latest=(int)Read(v,"voiceReading");
+            Expect((bool)Read(v,"councilJournal") && latest>=2,
+                "Page Up opens the current traveller's record at the most recently heard line");
+            action=KeyTap(keys,Key.LeftArrow); while(action.MoveNext()) yield return null;
+            InputSystem.QueueTextEvent(keys,'Я'); yield return null; yield return null;
+            Expect((int)Read(v,"voiceReading")==latest-1 && (string)Read(v,"councilDraft")=="Н",
+                "Browsing earlier testimony leaves the draft untouched");
+            var page=FordCouncilVerification.Photograph(v,directory,"02-personal-history",true);
+            while(page.MoveNext()) yield return null;
+            action=KeyTap(keys,Key.Enter); while(action.MoveNext()) yield return null;
+            Expect(!(bool)Read(v,"councilJournal") && (bool)Read(v,"CouncilTyping") &&
+                (string)Read(v,"councilDraft")=="Н" && (string)Read(second,"spoken")!="Н",
+                "Enter returns from history without sending a draft");
+            action=Click(history.center); while(action.MoveNext()) yield return null;
+            Expect((bool)Read(v,"councilJournal"),"A click opens personal history while typing");
             Call(v,"StepCouncil",(float)Read(v,"CouncilRemaining")+.1f); yield return null; yield return null;
-            Expect(Phase()=="Voting" && !(bool)Read(v,"CouncilTyping") && (string)Read(v,"councilDraft")=="",
-                "Voting automatically closes and clears an unfinished message");
+            Expect(Phase()=="Voting" && !(bool)Read(v,"CouncilTyping") && (string)Read(v,"councilDraft")=="" &&
+                !(bool)Read(v,"councilJournal"),"Voting closes the journal and clears an unfinished message");
             var trades=new HashSet<int>();
             var identities=new HashSet<Vector2Int>();
             foreach(var seat in people)
@@ -168,10 +185,14 @@ namespace Actor.Presentation.FordFlat.Editor
                         throw new InvalidDataException($"Council sampler reads the wrong art for trade {trade}, likeness {likeness}");
                 }
             record("All eighteen resident portraits map to their own complete atlas cell");
-            foreach(var size in new[]{new Vector2(360,360),new Vector2(620,360),new Vector2(961,541),new Vector2(1230,720), new Vector2(width,height)})
+            foreach(var size in new[]{new Vector2(320,360),new Vector2(360,360),new Vector2(444,360),new Vector2(620,360),new Vector2(961,541),new Vector2(1230,720), new Vector2(width,height)})
             {
                 var layout=(Rect)Call(v,"CouncilTray",size.x,size.y,people.Count);
                 var badge=(Rect)Call(v,"CouncilIdentity",size.x);
+                var tab=(Rect)Call(v,"CouncilJournalTab",size.x);
+                var clock=(Rect)Call(v,"CouncilHeader",size.x,true,true);
+                if (tab.xMax>=clock.xMin || clock.xMax>=badge.xMin || clock.width<120 || tab.yMax>43)
+                    throw new InvalidDataException("History covers the timer, a name or testimony at "+size);
                 CheckPortrait((Rect)Call(v,"CouncilIdentityPortrait",badge),badge);
                 var bounds=new List<Rect>();
                 for(int i=0;i<=people.Count;i++)
@@ -199,14 +220,24 @@ namespace Actor.Presentation.FordFlat.Editor
             action=KeyTap(keys,(Key)((int)Key.Digit1+target)); while(action.MoveNext()) yield return null;
             Expect((int)Read(v,"councilChoice")==target && (int)Read(second,"ballot")==-2,
                 "A numbered key selects a portrait without casting it");
+            action=Click(history.center); while(action.MoveNext()) yield return null;
+            action=KeyTap(keys,Key.Digit0); while(action.MoveNext()) yield return null;
+            Expect((bool)Read(v,"councilJournal") && (int)Read(v,"councilChoice")==target,
+                "A number key cannot change a selection while reading");
+            action=KeyTap(keys,Key.Enter); while(action.MoveNext()) yield return null;
+            Expect(!(bool)Read(v,"councilJournal") && (int)Read(v,"councilChoice")==target &&
+                (int)Read(second,"ballot")==-2,"Returning to the ballot preserves the choice without casting it");
             var photo=FordCouncilVerification.Photograph(v,directory,"03-selected-by-companion",true);
             while(photo.MoveNext()) yield return null;
             action=KeyTap(keys,Key.Digit0); while(action.MoveNext()) yield return null;
             var confirm=(Rect)Call(v,"CouncilCastButton",tray);
             action=Click(confirm.center); while(action.MoveNext()) yield return null;
             Expect((int)Read(second,"ballot")==-1,"The confirmation button casts a white stone for abstention");
+            action=KeyTap(keys,Key.PageUp); while(action.MoveNext()) yield return null;
+            Expect((bool)Read(v,"councilJournal"),"A voter can still read while waiting for others");
             action=KeyTap(keys,Key.F2); while(action.MoveNext()) yield return null;
-            Expect(ReferenceEquals(Me(),first) && (int)Read(first,"ballot")==-2 && (int)Read(second,"ballot")==-1 &&
+            Expect(!(bool)Read(v,"councilJournal") && ReferenceEquals(Me(),first) &&
+                (int)Read(first,"ballot")==-2 && (int)Read(second,"ballot")==-1 &&
                 (int)Read(v,"councilChoice")==-2,"The first villager gets a fresh private ballot after switching back");
             var identity=(Rect)Call(v,"CouncilIdentity",width);
             var identityPortrait=(Rect)Call(v,"CouncilIdentityPortrait",identity);

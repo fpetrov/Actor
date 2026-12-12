@@ -130,6 +130,15 @@ namespace Actor.Presentation
             CloseVoicePage();
         }
 
+        private void BrowseHeard(VoiceLayout r, Keyboard keys, Vector2 press)
+        {
+            var book = Book(localResident);
+            if (book.lines.Count == 0) return;
+            int delta = keys?.leftArrowKey.wasPressedThisFrame == true || r.prev.Contains(press) ? -1 :
+                keys?.rightArrowKey.wasPressedThisFrame == true || r.next.Contains(press) ? 1 : 0;
+            voiceReading = Mathf.Clamp(voiceReading + delta, book.lines[0].number, book.serial);
+        }
+
         private bool UpdateVoiceInput(Keyboard keys, Mouse mouse, float w, float h, float scale)
         {
             if (CouncilActive || CraftOpen || MarketOpen || hudHelp || !WatchRunning ||
@@ -174,14 +183,8 @@ namespace Actor.Presentation
             if (!CanWriteVoice) voiceJournal = true;
             if (voiceJournal)
             {
-                var book = Book(localResident);
                 if ((enter || r.write.Contains(point)) && CanWriteVoice) voiceJournal = false;
-                else if (book.lines.Count > 0)
-                {
-                    int delta = keys?.leftArrowKey.wasPressedThisFrame == true || r.prev.Contains(point) ? -1 :
-                        keys?.rightArrowKey.wasPressedThisFrame == true || r.next.Contains(point) ? 1 : 0;
-                    voiceReading = Mathf.Clamp(voiceReading + delta, book.lines[0].number, book.serial);
-                }
+                else BrowseHeard(r,keys,point);
                 return true;
             }
 

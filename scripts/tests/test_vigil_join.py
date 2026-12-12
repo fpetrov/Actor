@@ -78,3 +78,26 @@ async def test_cancelling_boot_releases_both_waiters():
     with pytest.raises(asyncio.CancelledError):
         await launch
     assert c.ended == {"connect", "wait"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scenario,channels", [("match", "personal"), ("council", "local"), ("smoke", "meeting")])
+async def test_council_camera_cannot_be_enabled_without_a_speaking_meeting(tmp_path, scenario, channels):
+    out = tmp_path / "captures"
+    with pytest.raises(SystemExit) as error:
+        await vigil_room.main(["--player", str(tmp_path / "missing"), "--output", str(out),
+                               "--scenario", scenario, "--channels", channels, "--council-display", "960x540"])
+    assert error.value.code == 2 and not out.exists()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("unsupported", [dict(display=None), dict(time_frames=True), dict(channels="local"),
+                                         dict(launcher_seconds=30)])
+async def test_read_only_council_view_is_isolated_from_other_room_probes(tmp_path, unsupported):
+    out = tmp_path / "conflict"
+    options = dict(display="1280x720", council_frames=True, seed=665)
+    options.update(unsupported)
+    with pytest.raises(ValueError, match="Council capture"):
+        async with vigil_room.room(Path(sys.executable), out, **options):
+            pytest.fail("Conflict reached the broker")
+    assert not out.exists()

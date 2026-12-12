@@ -109,13 +109,14 @@ namespace Actor.Presentation
             else DrawSpeechDraft(layout,book,pointer);
         }
 
-        private void DrawHeardPage(VoiceLayout r, Earshot book, Vector2 pointer)
+        private void DrawHeardPage(VoiceLayout r, Earshot book, Vector2 pointer, bool council = false)
         {
             bool any = book.lines.Count > 0;
             int index = any ? Mathf.Clamp(voiceReading - book.lines[0].number,0,book.lines.Count - 1) : 0;
             VoiceKey(r.prev,"‹",pointer,index > 0);
             VoiceKey(r.next,"›",pointer,index + 1 < book.lines.Count);
-            if (CanWriteVoice) VoiceKey(r.write,"К речи",pointer);
+            if (council) VoiceKey(r.write,"К сходу",pointer);
+            else if (CanWriteVoice) VoiceKey(r.write,"К речи",pointer);
             float x = r.next.xMax + 8, y = r.next.center.y - 8;
             if (!any)
             {

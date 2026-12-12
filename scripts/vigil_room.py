@@ -206,7 +206,7 @@ class Window:
 
 @asynccontextmanager
 async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None,
-               display=None, brain="vigil-pilot", model=None, time_frames=False, window=None):
+               display=None, brain="vigil-pilot", model=None, time_frames=False, window=None, council_frames=False):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
@@ -220,6 +220,8 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
         raise ValueError("Use one fresh play window without a recording or CLI probe")
     if time_frames and (not display or seed is None or launcher_seconds is not None):
         raise ValueError("Frame timing requires a visible, seeded local study")
+    if council_frames and (not display or time_frames or channels == "local" or launcher_seconds is not None):
+        raise ValueError("Council capture needs a visible discussion with speech enabled")
     exe = player.resolve(strict=True)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -277,8 +279,10 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
             rendering = ["-batchmode", "-nographics", "-disableaudio"]
             if display and number == 1:
                 w, h = display.split("x")
+                proof = ("--vigil-frame-proof" if time_frames else
+                         "--vigil-council-proof" if council_frames else "--vigil-voice-proof")
                 rendering = ["-disableaudio", "-screen-fullscreen", "0", "-screen-width", w, "-screen-height", h,
-                             "--vigil-frame-proof" if time_frames else "--vigil-voice-proof", str(output / "frames")]
+                             proof, str(output / "frames")]
             name = ("Марта", "Лев", "Луна", "Ян")[number-1] if display and number <= 4 else f"Pilot {number}"
             if window:
                 name = window.names(seats)[number-1]
@@ -756,31 +760,50 @@ async def callers(sessions, run):
                 owners=len(owners), confirmed_jobs=0, observed=len(council), passed=True)
 
 
-async def late_reply(speaker, listener, run, mind, name, duration):
-    """Simulate typed public text. Compute the answer entirely on seat 2's view."""
-    from actor_vigil.dialogue import Statement, interpret
+async def late_reply(speaker, listener, run, name, duration):
+    """Send typed public text. Let the ordinary speech lane decide if and when to respond."""
+    from actor_autonomy.director import Director
+    from actor_vigil import duties, social
+    from actor_vigil.dialogue import Statement, interpret, vocabulary
+    from actor_vigil.social_brain import CompanyBrain
 
-    def remaining(w):
-        return w.stamp.phase == "discussion" and 0 < w.phase_seconds_left <= 5
-    await wait_watch(speaker, remaining, timeout=duration + 10)
+    roster = {p.ref: p.name for p in state(speaker).earshot.participants}
+    lexicon = vocabulary(roster)
+    suspect = state(listener).earshot.self
     words = f"Думаю, что {name} — волк."
-    await run(0, operation="speak", text=words)
-    def heard(session, text):
-        return wait_watch(session, lambda w: w.stamp.phase == "discussion" and any(
-            r.words == text and r.kind == "council" and r.person != w.earshot.self for r in w.earshot.recent))
-    await heard(listener, words)
-    frame = mind(listener)
-    turn = mind.book.turns[-1]
-    reply = mind.initiative.voice(frame, mind.view, mind.clock())
-    if (not reply or reply.get("voice") != "council" or turn.note != Statement("accuse", mind.book.me)
-            or mind.initiative.log[-1]["reply"] != turn.number
-            or interpret(reply["text"], mind.book.lexicon) != Statement("deny")):
-        raise RuntimeError("No defence addressed the new suspicion")
-    await run(1, operation="speak", text=reply["text"])
-    receipt = await heard(speaker, reply["text"])
-    if not remaining(receipt):
-        raise RuntimeError("Late response missed discussion window")
-    return receipt.phase_seconds_left
+
+    def late(w):
+        return w.stamp.phase == "discussion" and 0 < w.phase_seconds_left <= 5
+
+    def denial(w):
+        return any(r.kind == "council" and r.person == suspect and
+                   interpret(r.words, lexicon) == Statement("deny") for r in w.earshot.recent)
+
+    mind = CompanyBrain().new_perspective()
+    async with skill_lanes(listener, SkillRegistry.discover(), work=social.WORK, speech=("vigil.say",)) as lanes:
+        env = duties.controller_port(listener, mind, scheduler=lanes["work"])
+        agent = Director(env, social.Company(convene=True))
+        async with asyncio.TaskGroup() as group:
+            voice = group.create_task(social.speak_while_working(agent, mind, lanes["speech"]))
+            try:
+                # No override or private instruction goes to the speaking agent.
+                await wait_watch(speaker, late, timeout=duration + 10)
+                await run(0, operation="speak", text=words)
+                heard = await wait_watch(listener, lambda w: any(
+                    r.words == words and r.kind == "council" and r.person != w.earshot.self for r in w.earshot.recent))
+                turn = next(r.number for r in heard.earshot.recent if r.words == words)
+                receipt = await wait_watch(speaker, lambda w: late(w) and denial(w))
+                await wait_watch(listener, lambda w: w.stamp.phase == "voting")
+            finally:
+                await lanes["speech"].cancel()
+                voice.cancel()
+    attempts = [a for a in mind.initiative.log if a["status"] != "withheld"]
+    replies = [a for a in attempts if a["choice"] == "deny" and a["reply"] == turn]
+    if (len(replies) != 1 or not 1 <= len(attempts) <= 4 or
+            any(a["status"] != "succeeded" or a["commands"] != 1 for a in attempts) or
+            len({(a["choice"], a["subject"]) for a in attempts}) != len(attempts)):
+        raise RuntimeError("The listener missed, repeated or failed to confirm a council statement")
+    return dict(defence_left=receipt.phase_seconds_left, agent_statements=len(attempts))
 
 
 async def exercise(sessions, scenario, channels=None):
@@ -891,20 +914,18 @@ async def exercise(sessions, scenario, channels=None):
             # A deliberately nonbinding statement. The test speaker will abstain.
             local_book = state(sessions[0]).earshot
             speaker = local_book.self
-            subject = state(sessions[2 if len(sessions) > 2 else 1]).earshot.self
-            words = phrase(Statement("report", subject), {p.ref: p.name for p in local_book.participants})
-            await run(0, operation="speak", text=words)
-            await wait_watch(sessions[1], lambda _: any(seat.words == words for seat in ballot(1).seats))
-            guesses = (await run(1, "consult", topic="outlook")).output["card"]["predictions"]
-            if not any(g["person"] == speaker and g["claim"] == g["declared"] == subject for g in guesses):
-                raise RuntimeError("The listener did not recover the speaker's declared target")
+            names = {p.ref: p.name for p in local_book.participants}
+            if len(sessions) > 2 or duration < 45:
+                subject = state(sessions[2 if len(sessions) > 2 else 1]).earshot.self
+                words = phrase(Statement("report", subject), names)
+                await run(0, operation="speak", text=words)
+                await wait_watch(sessions[1], lambda _: any(seat.words == words for seat in ballot(1).seats))
+                guesses = (await run(1, "consult", topic="outlook")).output["card"]["predictions"]
+                if not any(g["person"] == speaker and g["claim"] == g["declared"] == subject for g in guesses):
+                    raise RuntimeError("The listener did not recover the speaker's declared target")
             if duration >= 45:
-                from actor_vigil.social import Perspective
-                listener = Perspective()
-                listener(sessions[1])
-                suspect = state(sessions[1]).earshot.self
-                name = next(p.name for p in local_book.participants if p.ref == suspect)
-                timings["defence_left"] = await late_reply(*sessions[:2], run, listener, name, duration)
+                name = names[state(sessions[1]).earshot.self]
+                timings.update(await late_reply(*sessions[:2], run, name, duration))
         votes = await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting",
                                                 timeout=duration + 10) for s in sessions))
         if len({w.phase_duration_seconds for w in votes}) != 1:
@@ -941,8 +962,12 @@ async def main(argv=None):
                         default="vigil-pilot")
     parser.add_argument("--model", type=Path, help="strategy file for vigil-company or local weights for vigil-local")
     parser.add_argument("--seconds", type=int, default=340)
+    parser.add_argument("--council-display", choices=SIZES,
+                        help="Show one local guest and save its own council views to the private output")
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args(argv)
+    if args.council_display and (args.scenario != "council" or args.channels == "local"):
+        parser.error("Use --council-display only in a council with speech enabled")
     local = args.brain == "vigil-local"
     if local:
         if not args.model or args.scenario not in ("actorctl", "match"):
@@ -962,6 +987,7 @@ async def main(argv=None):
     onboard = args.scenario == "actorctl"
     async with room(args.player, args.output, args.seats,
                     launcher_seconds=args.seconds if onboard else None, seed=args.seed, channels=args.channels,
+                    display=args.council_display, council_frames=bool(args.council_display),
                     brain=args.brain, model=args.model) as sessions:
         if args.scenario in ("match", "actorctl"):
             # Keep one local copy of the weights even in an eight-player room.
@@ -977,6 +1003,12 @@ async def main(argv=None):
             report = await exercise(sessions, args.scenario, args.channels)
         else:
             report = await activities(sessions, args.scenario)
+    if args.council_display:
+        folder = args.output / "frames"
+        frames = ("01-statement", "02-response", "03-history", "04-ballot")
+        if (not (folder / "ready.txt").is_file() or any(not (folder / f"{f}.png").is_file() for f in frames)):
+            raise RuntimeError("The council capture did not record all four personal views")
+        report["frames"] = list(frames)
     if onboard:
         runtime = json.loads((args.output / "joined/runtime.json").read_text())
         guest = runtime["match"]

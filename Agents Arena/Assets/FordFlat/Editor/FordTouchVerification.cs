@@ -241,7 +241,14 @@ namespace Actor.Presentation.FordFlat.Editor
             Finger(91,reply,TouchPhase.Ended); yield return null; yield return null;
             var seat=Read(village,"CouncilLocalSeat");
             Check((string)Read(seat,"spoken")=="За мельницей слышался вой.","discussion touch posts the intended message above the local resident");
+            var historyTab=((Rect)Call(village,"CouncilJournalTab",width)).center;
+            Finger(94,historyTab,TouchPhase.Began); yield return null; yield return null;
+            Finger(94,historyTab,TouchPhase.Ended); yield return null; yield return null;
+            Check((bool)Read(village,"councilJournal") && (int)Read(village,"voiceReading")>0,
+                "a tap opens the traveller's speech history at the fire");
+            Capture("history");
             Call(village,"StepCouncil",(float)Read(village,"CouncilRemaining")+.1f); yield return null; yield return null;
+            Check(!(bool)Read(village,"councilJournal"),"voting starts with an unobscured ballot");
             int seats=((IList)Read(village,"CouncilSeats")).Count;
             var tray=(Rect)Call(village,"CouncilTray",width,height,seats);
             var blank=((Rect)Call(village,"CouncilCard",tray,seats,seats)).center;
@@ -249,6 +256,13 @@ namespace Actor.Presentation.FordFlat.Editor
             Finger(92,blank,TouchPhase.Ended); yield return null; yield return null;
             Check((int)Read(village,"councilChoice")==-1 && (int)Read(seat,"ballot")==-2,"tap selects abstention without casting prematurely");
             var confirm=((Rect)Call(village,"CouncilCastButton",tray)).center;
+            Finger(95,historyTab,TouchPhase.Began); yield return null; yield return null;
+            Finger(95,historyTab,TouchPhase.Ended); yield return null; yield return null;
+            Check((bool)Read(village,"councilJournal"),"touch can review the discussion before confirming");
+            Finger(96,historyTab,TouchPhase.Began); yield return null; yield return null;
+            Finger(96,historyTab,TouchPhase.Ended); yield return null; yield return null;
+            Check(!(bool)Read(village,"councilJournal") && (int)Read(village,"councilChoice")==-1 &&
+                (int)Read(seat,"ballot")==-2,"closing history by touch leaves abstention unconfirmed");
             Finger(93,confirm,TouchPhase.Began); yield return null; yield return null;
             Finger(93,confirm,TouchPhase.Ended); yield return null; yield return null;
             Check((int)Read(seat,"ballot")==-1,"confirmation casts exactly the selected ballot");

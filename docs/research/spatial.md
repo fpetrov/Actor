@@ -91,6 +91,10 @@ Existing game studies use the build recorded in each manifest. Their short meeti
 
 ## Reading and composing
 
+The same 24-entry personal record is available during discussion and voting through **Page Up** or **Услышано**. Opening it holds the unfinished message or tentative ballot in place. Closing it consumes that input. A change of phase or author closes the page. Spectators and rooms without council speech have no tab. The countdown remains visible.
+
+`python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario council --channels personal --seed 665 --council-display 1280x720 --output build/council-pictures` requests four local screenshots. One graphical guest records its own early statement, a late exchange, the open journal and the ballot. The other participants run headlessly. The optional flag requires a display and a client supporting `--vigil-council-proof`. Omit `--council-display` to exercise the same conversation without a window.
+
 ![A four-player view of the village, a private draft and three simultaneous public voices](figures/vigil-draft.png)
 
 [Player controls and map view](vigil.md#разговор-в-деревне). The game draws the existing bitmap alphabet into nine-slice plates from the editable atlas. The speech marks, feather, horn and lock identify the four modes even without color. The meeting retains its separate hearth layout. The name and an optional addressee stay on the first line. An unanchored line can outlive a speaker moving offscreen. A newly transformed player cannot be tracked by the tail of their last letter.

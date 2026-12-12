@@ -174,6 +174,63 @@ async def test_company_keeps_moving_while_a_new_listener_arrives(guest):
         await pending
 
 
+async def test_installed_company_hears_a_late_opinion_and_still_casts_a_sealed_vote(guest):
+    import asyncio
+    from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController
+    from actor_vigil.dialogue import Statement, interpret, vocabulary
+    from vigil_cases import acknowledge
+
+    brains = BrainRegistry.discover()
+    controller = MatchEpisodeController(guest, SkillRegistry.discover(),
+        lambda: brains.create("vigil-company"), VigilMatchPolicy(),
+        limits=EpisodeLimits(duration_seconds=6, restart_cooldown_seconds=.15))
+    names = {i: f"P{i}" for i in range(1, 5)}
+    seats = [dict(number=i, person_ref=i, name=name) for i, name in names.items()]
+    council = dict(self=1, seats=seats)
+    rows = [dict(number=1, day=1, kind="council", person=2, words="Кто что видел?")]
+
+    async def listen(left, ready=True):
+        await observe(guest, "discussion", players=4, earshot=book(*rows), council=council,
+                      phase_duration_seconds=60, phase_seconds_left=left,
+                      available=[pb.ACTION_KIND_SPEAK] if ready else [])
+
+    await listen(57)
+    pending = asyncio.create_task(controller.run())
+    try:
+        async with asyncio.timeout(4):
+            while not controller._reactions.started:
+                assert not pending.done()
+                await asyncio.sleep(.01)
+            assert not controller._reactions.attempts
+            rows[0]["age"] = 52.
+            rows.append(dict(number=2, day=1, kind="council", person=2, words="Думаю, что P1 — волк."))
+            await listen(5)
+            defence = await acknowledge(guest)
+            assert isinstance(defence, pb.VoiceCommand) and defence.voice == "council" and not defence.target
+            assert interpret(defence.text, vocabulary(names)) == Statement("deny")
+            rows.append(dict(number=3, day=1, kind="council", person=1, words=defence.text))
+            seats[0]["words"] = defence.text
+            await listen(4.8, ready=False)
+            while not controller._reactions.completed:
+                assert not pending.done()
+                await asyncio.sleep(.01)
+            await listen(2)
+            await observe(guest, "voting", players=4, earshot=book(*rows), council=council,
+                          phase_duration_seconds=18, phase_seconds_left=18, available=[pb.ACTION_KIND_VOTE])
+            ballot = await acknowledge(guest)
+            assert ballot.kind == pb.ACTION_KIND_VOTE and ballot.index != 1
+            await observe(guest, "voting", players=4, earshot=book(*rows), phase_seconds_left=17,
+                          phase_duration_seconds=18, council=dict(council, voted=True, own_choice=ballot.index))
+            await observe(guest, "ended", result="village")
+            assert (await pending).status == "completed"
+            reaction = controller.report()["reactions"]
+            assert reaction["commands"] == reaction["completed"] == reaction["attempts"] == 1
+            assert all(row["words"] not in str(controller.report()) for row in rows)
+    finally:
+        await controller.cancel()
+        await pending
+
+
 async def test_company_does_not_restart_a_conversation_or_bind_an_unrelated_brain(guest):
     registry = BrainRegistry.discover()
     policy = VigilMatchPolicy()

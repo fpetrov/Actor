@@ -12,6 +12,7 @@ namespace Actor.Presentation
         private string councilDraft = "";
         private float councilWaitForVoice;
         private Keyboard councilPen;
+        private bool councilJournal;
         private CouncilPhase councilHudPhase;
         private CouncilSeat councilHudOwner;
 #if UNITY_EDITOR
@@ -20,7 +21,9 @@ namespace Actor.Presentation
         private Vector3 councilTestView;
         private Vector2 councilTestPointer;
 #endif
-        private bool CouncilTyping => councilPen != null || phoneCouncil || councilTextKeyFrame == Time.frameCount;
+        private bool CouncilTyping => councilJournal || councilPen != null || phoneCouncil || councilTextKeyFrame == Time.frameCount;
+        private bool CanReadCouncil => MeetingsHeard && CouncilLocalSeat!=null &&
+            (councilPhase==CouncilPhase.Discussion || councilPhase==CouncilPhase.Voting) && Listening(localResident);
 
         private static void DrawCouncilStamp(int stamp, float x, float y)
         {
@@ -74,13 +77,14 @@ namespace Actor.Presentation
         }
         private void WriteCouncilCharacter(char letter)
         {
-            if (councilPhase!=CouncilPhase.Discussion || councilPen==null || char.IsControl(letter) ||
+            if (councilJournal || councilPhase!=CouncilPhase.Discussion || councilPen==null || char.IsControl(letter) ||
                 councilDraft.Length>=MeetingLetters) return;
             LoadLettering();
             if (letter!='<' && letter!='>' && glyphs.ContainsKey(letter)) councilDraft+=letter;
         }
         private void CloseCouncilDraft()
         {
+            councilJournal=false;
             if (phoneCouncil) { ClosePhoneKeyboard(); councilTextKeyFrame=Time.frameCount; }
             if (councilPen!=null)
             {
@@ -114,6 +118,43 @@ namespace Actor.Presentation
         private static readonly string[] ReplyWords={"Я был у брода. Кто шёл за мной?","За мельницей слышался вой.","Сегодня я никого не заподозрил."};
         private static readonly string[] ReplyIcons={"Focus","Fang","Hand"};
 
+        // Keep all three top controls clear of faces and conversation bubbles,
+        // including a 320-unit wide view with a second traveller.
+        private static Rect CouncilJournalTab(float w) => new(7,7,w>=444 ? 104 : 34,32);
+        private static Rect CouncilHeader(float w,bool identity,bool history)
+        {
+            float from=history ? CouncilJournalTab(w).xMax+5 : 4;
+            float until=identity ? CouncilIdentity(w).x-5 : w-4;
+            float width=Mathf.Min(196,until-from);
+            return new Rect(Mathf.Clamp(Mathf.Round((w-width)*.5f),from,until-width),7,width,31);
+        }
+
+        private bool ReadCouncilJournal(Keyboard keys,Vector2 pointer,float w,float h,bool enter,bool click)
+        {
+            if (!CanReadCouncil)
+            {
+                if (!councilJournal) return false;
+                CloseCouncilDraft();
+                return true;
+            }
+            var press=click ? pointer : Vector2.negativeInfinity;
+            bool toggle=keys?.pageUpKey.wasPressedThisFrame==true || CouncilJournalTab(w).Contains(press);
+            if (!councilJournal)
+            {
+                if (!toggle) return false;
+                voiceReading=Book(localResident).serial;
+                councilJournal=true;
+                return true;
+            }
+            // Consume even the closing click so it cannot post or cast a vote.
+            var layout=new VoiceLayout(w,h,MobileTouchActive);
+            if (toggle || enter || keys?.escapeKey.wasPressedThisFrame==true || layout.write.Contains(press) ||
+                layout.close.Contains(press) || click && !layout.page.Contains(press))
+                councilJournal=false;
+            else BrowseHeard(layout,keys,press);
+            return true;
+        }
+
         private bool UpdateCouncilHudInput(Keyboard keys,Mouse mouse,float w,float h,float scale)
         {
             var pointer=mouse==null ? new Vector2(-1000,-1000) : HudPoint(mouse.position.ReadValue(),scale);
@@ -136,8 +177,10 @@ namespace Actor.Presentation
 
             if (councilHudPhase!=councilPhase || councilHudOwner!=CouncilLocalSeat)
             {
+                bool reading=councilJournal;
                 CloseCouncilDraft(); councilChoice=Uncast; councilWaitForVoice=0;
                 councilHudPhase=councilPhase; councilHudOwner=CouncilLocalSeat;
+                if (reading) return true;
             }
             if (PollPhoneKeyboard(true)) return true;
             if (keys?.f2Key.wasPressedThisFrame==true || click && secondTraveller!=null && CouncilIdentity(w).Contains(pointer))
@@ -147,6 +190,7 @@ namespace Actor.Presentation
                 return true;
             }
             bool enter=keys?.enterKey.wasPressedThisFrame==true || keys?.numpadEnterKey.wasPressedThisFrame==true;
+            if (ReadCouncilJournal(keys,pointer,w,h,enter,click)) return true;
             var me=CouncilLocalSeat;
             if (MeetingsHeard && councilPhase==CouncilPhase.Discussion && me!=null)
             {
@@ -272,14 +316,14 @@ namespace Actor.Presentation
             var me=CouncilLocalSeat;
             var badge=CouncilIdentity(w);
             bool showIdentity=stage!=CouncilPhase.Ringing && (me!=null || secondTraveller!=null);
-            float wide=showIdentity ? Mathf.Min(196,badge.x-9) : 196;
-            float top=Mathf.Round((w-wide)*.5f);
-            if (showIdentity) top=Mathf.Max(4,Mathf.Min(top,badge.x-wide-5));
-            var head=new Rect(top,7,wide,31);
+            bool history=CanReadCouncil;
+            var head=CouncilHeader(w,showIdentity,history);
+            float top=head.x, wide=head.width;
+            if (history && wide<174) caption=stage==CouncilPhase.Voting ? "Голоса" : "Сход";
             HudPanel(head);
             DrawCouncilStamp(stage==CouncilPhase.Ringing ? 1+Mathf.RoundToInt(Mathf.Sin(Time.time*9)) :
                 stage==CouncilPhase.Discussion ? 4 : 5,top+6,11);
-            HudText(top+30,12,caption,HudPaper);
+            HudText(top+30,12,FitInk(caption,wide-63),HudPaper);
             int ticks=Mathf.CeilToInt(CouncilRemaining);
             HudText(head.xMax-31,12,ticks.ToString()+"с",HudGold);
             float full=CouncilRemaining+CouncilElapsed;
@@ -303,6 +347,26 @@ namespace Actor.Presentation
                 {
                     KeyCap(textX+10,badge.y+19,"F2");
                     if (badge.Contains(pointer)) Hover("Сменить путника","F2   У каждого свой голос");
+                }
+            }
+            if (history)
+            {
+                var tab=CouncilJournalTab(w);
+                HudPanel(tab);
+                if (tab.Contains(pointer))
+                {
+                    Bar(tab.x+3,tab.y+3,tab.width-6,tab.height-6,HudLeather);
+                    if (!MobileTouchActive) Hover("Услышано","Page Up   Журнал  ·  Стрелки   Листать");
+                }
+                VoiceSeal(Voice.Talk,tab.x+9,tab.y+8);
+                if (tab.width>34) HudText(tab.x+29,tab.y+8,"Услышано",HudPaper);
+                if (councilJournal && councilHudOwner==me && councilHudPhase==stage)
+                {
+                    var layout=new VoiceLayout(w,h,MobileTouchActive);
+                    HudPanel(layout.page);
+                    VoiceKey(layout.close,"×",pointer);
+                    DrawHeardPage(layout,Book(localResident),pointer,true);
+                    return;
                 }
             }
             float bottom=h-14;
