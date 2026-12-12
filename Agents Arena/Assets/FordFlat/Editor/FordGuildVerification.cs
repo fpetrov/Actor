@@ -147,6 +147,7 @@ namespace Actor.Presentation.FordFlat.Editor
             if (Array.IndexOf(Environment.GetCommandLineArgs(),"-fordJobsProof") >= 0)
             {
                 village.VerifyVillageJobs(Record);
+                File.WriteAllText(Path.Combine(output, "rules.json"), FordVillage.ExportVigilHandbook());
                 yield break;
             }
             if (Array.IndexOf(Environment.GetCommandLineArgs(),"-fordOnlineProof") >= 0)

@@ -1,0 +1,1636 @@
+{
+  "version": 1,
+  "pockets": 5,
+  "initialCoins": 3,
+  "dailyOrders": 2,
+  "orderReach": 24.0,
+  "shopReach": 34.0,
+  "bellStart": 0.62,
+  "bellEnd": 0.75,
+  "bellCooldown": 90.0,
+  "discussionSeconds": 23.0,
+  "votingSeconds": 18.0,
+  "flightSeconds": 1.8,
+  "flightCooldown": 42.0,
+  "roosts": [
+    "Старая часовня",
+    "Мельница",
+    "Лесная опушка",
+    "Переправа",
+    "Северный мост"
+  ],
+  "items": [
+    {
+      "id": "Oil",
+      "name": "Лампадное масло",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "Bread",
+      "name": "Ржаной хлеб",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "Bandage",
+      "name": "Льняная повязка",
+      "stack": 6,
+      "focusRadius": 29.0
+    },
+    {
+      "id": "Flour",
+      "name": "Мельничная мука",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "Crossbow",
+      "name": "Арбалет",
+      "stack": 1,
+      "focusRadius": 100.0
+    },
+    {
+      "id": "Bolt",
+      "name": "Тупой болт",
+      "stack": 12,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "Snare",
+      "name": "Верёвочный силок",
+      "stack": 3,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "WispSalt",
+      "name": "Соль блуждающих огней",
+      "stack": 6,
+      "focusRadius": 74.0
+    },
+    {
+      "id": "Resin",
+      "name": "Еловая смола",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "Cloth",
+      "name": "Льняной лоскут",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "Copper",
+      "name": "Медная проволока",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "Glass",
+      "name": "Стекольный осколок",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "SilverDust",
+      "name": "Серебряная пыль",
+      "stack": 6,
+      "focusRadius": 0.0
+    },
+    {
+      "id": "SunPowder",
+      "name": "Светосфера",
+      "stack": 2,
+      "focusRadius": 56.0
+    },
+    {
+      "id": "AshSeal",
+      "name": "Пепельная печать",
+      "stack": 1,
+      "focusRadius": 22.0
+    },
+    {
+      "id": "MirrorCharm",
+      "name": "Стекло личины",
+      "stack": 2,
+      "focusRadius": 39.0
+    }
+  ],
+  "shop": [
+    {
+      "item": "Resin",
+      "quantity": 1,
+      "coins": 2,
+      "ingredients": []
+    },
+    {
+      "item": "Cloth",
+      "quantity": 1,
+      "coins": 2,
+      "ingredients": []
+    },
+    {
+      "item": "Copper",
+      "quantity": 1,
+      "coins": 3,
+      "ingredients": []
+    },
+    {
+      "item": "Glass",
+      "quantity": 1,
+      "coins": 3,
+      "ingredients": []
+    },
+    {
+      "item": "SilverDust",
+      "quantity": 1,
+      "coins": 4,
+      "ingredients": []
+    },
+    {
+      "item": "Oil",
+      "quantity": 1,
+      "coins": 2,
+      "ingredients": []
+    },
+    {
+      "item": "Bread",
+      "quantity": 1,
+      "coins": 2,
+      "ingredients": []
+    },
+    {
+      "item": "Bandage",
+      "quantity": 1,
+      "coins": 3,
+      "ingredients": []
+    },
+    {
+      "item": "Bolt",
+      "quantity": 3,
+      "coins": 4,
+      "ingredients": []
+    },
+    {
+      "item": "Snare",
+      "quantity": 1,
+      "coins": 5,
+      "ingredients": []
+    },
+    {
+      "item": "WispSalt",
+      "quantity": 1,
+      "coins": 7,
+      "ingredients": []
+    },
+    {
+      "item": "SunPowder",
+      "quantity": 1,
+      "coins": 10,
+      "ingredients": []
+    },
+    {
+      "item": "Crossbow",
+      "quantity": 1,
+      "coins": 12,
+      "ingredients": []
+    },
+    {
+      "item": "MirrorCharm",
+      "quantity": 1,
+      "coins": 13,
+      "ingredients": []
+    },
+    {
+      "item": "AshSeal",
+      "quantity": 1,
+      "coins": 18,
+      "ingredients": []
+    }
+  ],
+  "recipes": [
+    {
+      "item": "Bandage",
+      "quantity": 2,
+      "coins": 1,
+      "ingredients": [
+        {
+          "item": "Cloth",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "Bolt",
+      "quantity": 3,
+      "coins": 1,
+      "ingredients": [
+        {
+          "item": "Copper",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "Snare",
+      "quantity": 1,
+      "coins": 1,
+      "ingredients": [
+        {
+          "item": "Cloth",
+          "count": 1
+        },
+        {
+          "item": "Resin",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "WispSalt",
+      "quantity": 1,
+      "coins": 1,
+      "ingredients": [
+        {
+          "item": "Resin",
+          "count": 1
+        },
+        {
+          "item": "SilverDust",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "SunPowder",
+      "quantity": 1,
+      "coins": 2,
+      "ingredients": [
+        {
+          "item": "Glass",
+          "count": 1
+        },
+        {
+          "item": "Resin",
+          "count": 1
+        },
+        {
+          "item": "Oil",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "Crossbow",
+      "quantity": 1,
+      "coins": 3,
+      "ingredients": [
+        {
+          "item": "Copper",
+          "count": 2
+        },
+        {
+          "item": "Resin",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "MirrorCharm",
+      "quantity": 1,
+      "coins": 3,
+      "ingredients": [
+        {
+          "item": "Glass",
+          "count": 1
+        },
+        {
+          "item": "Copper",
+          "count": 1
+        },
+        {
+          "item": "SilverDust",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "AshSeal",
+      "quantity": 1,
+      "coins": 3,
+      "ingredients": [
+        {
+          "item": "SilverDust",
+          "count": 2
+        },
+        {
+          "item": "Resin",
+          "count": 1
+        },
+        {
+          "item": "Cloth",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "trades": [
+    {
+      "id": "Lamplighter",
+      "name": "Фонарщик",
+      "workshop": "Масляный двор",
+      "puzzle": "Мера на фитиль",
+      "instruction": "Придержи кран и отпусти у латунной метки.",
+      "orders": [
+        {
+          "title": "Огни над водой",
+          "reward": "Oil",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми смоляной фитиль"
+            },
+            {
+              "site": "Переправа",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Зажги огонь для паромщика"
+            },
+            {
+              "site": "Звонница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь отметку о переправе"
+            }
+          ]
+        },
+        {
+          "title": "Свет на дальнем амбаре",
+          "reward": "Resin",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Южный масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми кожаный колпак"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Вычисти копоть из фонаря"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Запали вычищенный фонарь"
+            }
+          ]
+        },
+        {
+          "title": "Лампа для часовни",
+          "reward": "SilverDust",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Западный масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери восковую обмотку"
+            },
+            {
+              "site": "Лесная часовня",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Подгони обмотку под чашу"
+            },
+            {
+              "site": "Лесная часовня",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Зажги огонь на тропе"
+            }
+          ]
+        },
+        {
+          "title": "Смоляная мерка",
+          "reward": "Resin",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Западная мастерская",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Собери сосновую смолу"
+            },
+            {
+              "site": "Масляный двор",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь густоту смеси"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Отдай пекарю смолу для печи"
+            }
+          ]
+        },
+        {
+          "title": "Фонарь у брода",
+          "reward": "Glass",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Южный дом травницы",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми сухой дягиль для дыма"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Подай огонь на камнях"
+            },
+            {
+              "site": "Переправа",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Предупреди о мелководье"
+            }
+          ]
+        },
+        {
+          "title": "Масло и мука",
+          "reward": "Bread",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Водяная мельница",
+              "action": "Supply",
+              "supply": "Oil",
+              "instruction": "Смажь ось одной склянкой масла"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Послушай холостой ход"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Доставь пробу тёплого масла"
+            }
+          ]
+        },
+        {
+          "title": "Два сторожевых огня",
+          "reward": "Glass",
+          "coins": 7,
+          "steps": [
+            {
+              "site": "Масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми сухую лучину"
+            },
+            {
+              "site": "Северный мост",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Освети северный настил"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Освети амбарную тропу"
+            },
+            {
+              "site": "Лесная часовня",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь лучину путникам"
+            }
+          ]
+        },
+        {
+          "title": "Стекло перед дождём",
+          "reward": "Copper",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Восточная пекарня",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери отогретое стекло"
+            },
+            {
+              "site": "Переправа",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь стекло по раме"
+            },
+            {
+              "site": "Южный масляный двор",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Верни старую вставку фонарщику"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Baker",
+      "name": "Пекарь",
+      "workshop": "Пекарня",
+      "puzzle": "Печать на каравае",
+      "instruction": "Веди нож от точки по меткам на образце.",
+      "orders": [
+        {
+          "title": "Хлеб с восточного поля",
+          "reward": "Bread",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Восточный амбар",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми мешок с печатью"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь тонкость помола"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Выгрузи муку у печи"
+            }
+          ]
+        },
+        {
+          "title": "Каравай сторожу",
+          "reward": "Cloth",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Пекарня у площади",
+              "action": "Supply",
+              "supply": "Bread",
+              "instruction": "Заверни один каравай"
+            },
+            {
+              "site": "Северный мост",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь свёрток сторожу"
+            },
+            {
+              "site": "Звонница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Занеси дощечку в учёт"
+            }
+          ]
+        },
+        {
+          "title": "Пряная корка",
+          "reward": "Bandage",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Лесной дом травницы",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Собери сушёный дягиль"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Отмерь пряности у печи"
+            },
+            {
+              "site": "Переправа",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Доставь тёплый пряный хлеб"
+            }
+          ]
+        },
+        {
+          "title": "Пирог для плотников",
+          "reward": "Resin",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Южный масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми горшочек постного масла"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Смажь форму и забери пирог"
+            },
+            {
+              "site": "Плотницкий двор",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Доставь горячий пирог"
+            }
+          ]
+        },
+        {
+          "title": "Чистая закваска",
+          "reward": "Flour",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Колодец у площади",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Набери свежую воду"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь густоту закваски"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Поделись закваской"
+            }
+          ]
+        },
+        {
+          "title": "Амбарная печать",
+          "reward": "Copper",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Звонница",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми учётную дощечку"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь печати мешков"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Сдай оттиски пекарю"
+            }
+          ]
+        },
+        {
+          "title": "Хлеб на тропе",
+          "reward": "SilverDust",
+          "coins": 7,
+          "steps": [
+            {
+              "site": "Восточная пекарня",
+              "action": "Supply",
+              "supply": "Bread",
+              "instruction": "Заверни дорожный каравай"
+            },
+            {
+              "site": "Лесная часовня",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь хлеб под навесом"
+            },
+            {
+              "site": "Лесная часовня",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Закрой ящик от сырости"
+            },
+            {
+              "site": "Лесной дом травницы",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Сообщи о запасе травнице"
+            }
+          ]
+        },
+        {
+          "title": "Жаровня паромщика",
+          "reward": "Oil",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Переправа",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми остывшую жаровню"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь тягу жаровни"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь жаровню у брода"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Herbalist",
+      "name": "Травница",
+      "workshop": "Дом травницы",
+      "puzzle": "Сбор в ступке",
+      "instruction": "Растолки сбор в пропорциях с бирки.",
+      "orders": [
+        {
+          "title": "Чистая вода для настоя",
+          "reward": "Bandage",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Колодец у площади",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Набери воды для отвара"
+            },
+            {
+              "site": "Южный дом травницы",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь настой на осадок"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Отнеси тёплый настой пекарю"
+            }
+          ]
+        },
+        {
+          "title": "Перевязь у брода",
+          "reward": "Cloth",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Южный дом травницы",
+              "action": "Supply",
+              "supply": "Bandage",
+              "instruction": "Подготовь одну перевязь"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь перевязь на сухом камне"
+            },
+            {
+              "site": "Переправа",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Сообщи о запасе паромщику"
+            }
+          ]
+        },
+        {
+          "title": "Рябина под звон",
+          "reward": "WispSalt",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Лесная часовня",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Сними рябину у часовни"
+            },
+            {
+              "site": "Лесной дом травницы",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Отбери целые ягоды"
+            },
+            {
+              "site": "Звонница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Разложи рябину у звонницы"
+            }
+          ]
+        },
+        {
+          "title": "Полынь от мучных жуков",
+          "reward": "Flour",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Лесной дом травницы",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми горькую полынь"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Осмотри сырые мешки"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Отдай сбор мельнику"
+            }
+          ]
+        },
+        {
+          "title": "Соль для переправы",
+          "reward": "WispSalt",
+          "coins": 7,
+          "steps": [
+            {
+              "site": "Южный дом травницы",
+              "action": "Supply",
+              "supply": "WispSalt",
+              "instruction": "Запечатай щепоть светосоли"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь глубину по камням"
+            },
+            {
+              "site": "Переправа",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь щепоть паромщику"
+            }
+          ]
+        },
+        {
+          "title": "Дым для сырого двора",
+          "reward": "Resin",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Южный масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери смоляную лепёшку"
+            },
+            {
+              "site": "Южный дом травницы",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь состав благовония"
+            },
+            {
+              "site": "Лесной дом травницы",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Зажги огонь рядом с навесом"
+            }
+          ]
+        },
+        {
+          "title": "Сад у плотника",
+          "reward": "Copper",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Западная мастерская",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Подбери сухой рассадный короб"
+            },
+            {
+              "site": "Лесной дом травницы",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Отбери корни для посадки"
+            },
+            {
+              "site": "Южный дом травницы",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Поставь короб у грядки"
+            }
+          ]
+        },
+        {
+          "title": "Три сухих пакета",
+          "reward": "Glass",
+          "coins": 7,
+          "steps": [
+            {
+              "site": "Лесной дом травницы",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Раздели аптечный запас"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь пакет у печи"
+            },
+            {
+              "site": "Переправа",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь пакет у лодки"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Убери последний пакет на полку"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Miller",
+      "name": "Мельник",
+      "workshop": "Водяная мельница",
+      "puzzle": "Держать воду",
+      "instruction": "Держи затвор в полосе течения, иначе помол убывает.",
+      "orders": [
+        {
+          "title": "Сухое зерно",
+          "reward": "Flour",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Восточный амбар",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь зерно на сырость"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Доставь пробу до отсыревания"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Отнеси пробу муки пекарю"
+            }
+          ]
+        },
+        {
+          "title": "Стук оси",
+          "reward": "Copper",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Плотницкий двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери новый деревянный клин"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Послушай ось после подгонки"
+            },
+            {
+              "site": "Западная мастерская",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Сдай мерку старой посадки"
+            }
+          ]
+        },
+        {
+          "title": "Вода по зарубку",
+          "reward": "Oil",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Водяная мельница",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми мерную рейку"
+            },
+            {
+              "site": "Северный мост",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сними верхнюю отметку воды"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сними нижнюю отметку воды"
+            },
+            {
+              "site": "Переправа",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Передай обе отметки паромщику"
+            }
+          ]
+        },
+        {
+          "title": "Мука из запаса",
+          "reward": "Bread",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Водяная мельница",
+              "action": "Supply",
+              "supply": "Flour",
+              "instruction": "Отложи один мешок муки"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Отнеси отложенную муку"
+            },
+            {
+              "site": "Звонница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Передай дощечку с расходом"
+            }
+          ]
+        },
+        {
+          "title": "Масло на подшипник",
+          "reward": "Resin",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери горшочек машинного масла"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь шум смазанной оси"
+            },
+            {
+              "site": "Переправа",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Доставь остаток масла до загустения"
+            }
+          ]
+        },
+        {
+          "title": "Лодка за мешками",
+          "reward": "Cloth",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Переправа",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери запасную стропу"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Подгони стропу под мешок"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Доставь груз у восточной печи"
+            }
+          ]
+        },
+        {
+          "title": "Тихий жернов",
+          "reward": "SilverDust",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Лесная часовня",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери каменный пробник"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь звук жернова с пробником"
+            },
+            {
+              "site": "Южный дом травницы",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Передай каменную пыль травнице"
+            }
+          ]
+        },
+        {
+          "title": "Счёт двух печей",
+          "reward": "Flour",
+          "coins": 7,
+          "steps": [
+            {
+              "site": "Пекарня у площади",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Сними западный заказ"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Сними восточный заказ"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь запас для обеих печей"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Повесь на стену общий счёт"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BellKeeper",
+      "name": "Звонарь",
+      "workshop": "Звонница",
+      "puzzle": "Перезвон дозора",
+      "instruction": "Послушай звон и повтори на трёх верёвках.",
+      "orders": [
+        {
+          "title": "Испытание эха",
+          "reward": "Copper",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Звонница",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми дощечку для нот"
+            },
+            {
+              "site": "Лесная часовня",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Выслушай лесное эхо"
+            },
+            {
+              "site": "Лесной дом травницы",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Передай время сигнала без задержки"
+            }
+          ]
+        },
+        {
+          "title": "Звон при паводке",
+          "reward": "Oil",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Переправа",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери отметку паводка"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь, ушла ли вода"
+            },
+            {
+              "site": "Звонница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Занеси уровень в книгу"
+            }
+          ]
+        },
+        {
+          "title": "Тревога на севере",
+          "reward": "WispSalt",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Звонница",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми северный сигнальный клин"
+            },
+            {
+              "site": "Северный мост",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Зажги сигнальную чашу"
+            },
+            {
+              "site": "Восточный амбар",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Объясни амбарный условный огонь"
+            }
+          ]
+        },
+        {
+          "title": "Ремень колокола",
+          "reward": "Cloth",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Западная мастерская",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери крепёж для языка"
+            },
+            {
+              "site": "Звонница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь натяжение крепежа"
+            },
+            {
+              "site": "Южный масляный двор",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Сдай старый крепёж во двор"
+            }
+          ]
+        },
+        {
+          "title": "Мягкий вечерний звон",
+          "reward": "Bread",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Южный дом травницы",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми мягкую набивку"
+            },
+            {
+              "site": "Звонница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь слабый звон"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Предупреди печь о тихом сигнале"
+            }
+          ]
+        },
+        {
+          "title": "Ответ часовни",
+          "reward": "SilverDust",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Звонница",
+              "action": "Supply",
+              "supply": "Oil",
+              "instruction": "Заправь сигнальную лампу"
+            },
+            {
+              "site": "Лесная часовня",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Повтори огонь у часовни"
+            },
+            {
+              "site": "Северный мост",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Осмотри огонь с северного поста"
+            }
+          ]
+        },
+        {
+          "title": "Перекличка дворов",
+          "reward": "Glass",
+          "coins": 7,
+          "steps": [
+            {
+              "site": "Масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми метку масляного двора"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми метку восточной печи"
+            },
+            {
+              "site": "Плотницкий двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми метку плотников"
+            },
+            {
+              "site": "Звонница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Перенеси три метки в книгу"
+            }
+          ]
+        },
+        {
+          "title": "След на меди",
+          "reward": "Copper",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Водяная мельница",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми точильный порошок"
+            },
+            {
+              "site": "Звонница",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Осмотри трещину под ободком"
+            },
+            {
+              "site": "Западная мастерская",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Передай оттиск для оправы"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Carpenter",
+      "name": "Плотник",
+      "workshop": "Плотницкий двор",
+      "puzzle": "Ласточкин хвост",
+      "instruction": "Сдвигай гребёнку, пока шипы не войдут в гнёзда.",
+      "orders": [
+        {
+          "title": "Тихий настил",
+          "reward": "Resin",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Плотницкий двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери два сухих клина"
+            },
+            {
+              "site": "Северный мост",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Найди скрип у подхода"
+            },
+            {
+              "site": "Звонница",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Назови дозору безопасный подход"
+            }
+          ]
+        },
+        {
+          "title": "Ворот колодца",
+          "reward": "Copper",
+          "coins": 4,
+          "steps": [
+            {
+              "site": "Западная мастерская",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми берёзовую втулку"
+            },
+            {
+              "site": "Колодец у площади",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Проверь люфт ворота"
+            },
+            {
+              "site": "Масляный двор",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Отдай старую втулку на смазку"
+            }
+          ]
+        },
+        {
+          "title": "Лодочный шпангоут",
+          "reward": "Cloth",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Западная мастерская",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми рейку для лодки"
+            },
+            {
+              "site": "Переправа",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Подгони изгиб рейки"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Отметь место посадки"
+            }
+          ]
+        },
+        {
+          "title": "Стойка для мешков",
+          "reward": "Flour",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Восточный амбар",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Сними размер амбарной стойки"
+            },
+            {
+              "site": "Плотницкий двор",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь стойку по шаблону"
+            },
+            {
+              "site": "Водяная мельница",
+              "action": "Fresh",
+              "supply": "",
+              "instruction": "Отнеси распорку до высыхания клея"
+            }
+          ]
+        },
+        {
+          "title": "Подставка для печи",
+          "reward": "Bread",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Западный масляный двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Забери смоляную прокладку"
+            },
+            {
+              "site": "Восточная пекарня",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь ножки подставки"
+            },
+            {
+              "site": "Пекарня у площади",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Оставь второй комплект у печи"
+            }
+          ]
+        },
+        {
+          "title": "Фонарь с новым крюком",
+          "reward": "Glass",
+          "coins": 5,
+          "steps": [
+            {
+              "site": "Плотницкий двор",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Возьми выструганный крюк"
+            },
+            {
+              "site": "Масляный двор",
+              "action": "Supply",
+              "supply": "Oil",
+              "instruction": "Добавь склянку в комплект"
+            },
+            {
+              "site": "Переправа",
+              "action": "Light",
+              "supply": "",
+              "instruction": "Испытай подвес над водой"
+            }
+          ]
+        },
+        {
+          "title": "Навес над травами",
+          "reward": "Bandage",
+          "coins": 6,
+          "steps": [
+            {
+              "site": "Лесной дом травницы",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Сними размеры навеса"
+            },
+            {
+              "site": "Западная мастерская",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Подгони рейки по мерке"
+            },
+            {
+              "site": "Южный дом травницы",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Отнеси комплект к грядке"
+            }
+          ]
+        },
+        {
+          "title": "Шаблон двух берегов",
+          "reward": "SilverDust",
+          "coins": 7,
+          "steps": [
+            {
+              "site": "Северный мост",
+              "action": "Gather",
+              "supply": "",
+              "instruction": "Сними северную мерку"
+            },
+            {
+              "site": "Каменный брод",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сними мерку каменного брода"
+            },
+            {
+              "site": "Переправа",
+              "action": "Inspect",
+              "supply": "",
+              "instruction": "Сверь глубину у причала"
+            },
+            {
+              "site": "Плотницкий двор",
+              "action": "Deliver",
+              "supply": "",
+              "instruction": "Перенеси три мерки на шаблон"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

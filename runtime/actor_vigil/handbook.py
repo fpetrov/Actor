@@ -1,0 +1,125 @@
+"""The Unity catalog, loaded once. Only the current card belongs in a decision."""
+from __future__ import annotations
+
+from functools import lru_cache
+from importlib.resources import files
+from typing import Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
+
+
+class Rule(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True, allow_inf_nan=False)
+
+
+class Item(Rule):
+    id: str
+    name: str
+    stack: PositiveInt
+    focusRadius: float = Field(ge=0)
+
+
+class Ingredient(Rule):
+    item: str
+    count: PositiveInt
+
+
+class Offer(Rule):
+    item: str
+    quantity: PositiveInt
+    coins: PositiveInt
+    ingredients: tuple[Ingredient, ...]
+
+
+class Step(Rule):
+    site: str
+    action: Literal["Gather", "Deliver", "Light", "Inspect", "Fresh", "Supply"]
+    instruction: str
+    supply: str = ""
+
+
+class Order(Rule):
+    title: str
+    reward: str
+    coins: PositiveInt
+    steps: tuple[Step, ...] = Field(min_length=1)
+
+
+class Trade(Rule):
+    id: str
+    name: str
+    workshop: str
+    puzzle: str
+    instruction: str
+    orders: tuple[Order, ...] = Field(min_length=1)
+
+
+class Handbook(Rule):
+    version: Literal[1]
+    initialCoins: int = Field(ge=0)
+    pockets: PositiveInt
+    dailyOrders: PositiveInt
+    orderReach: float = Field(gt=0)
+    shopReach: float = Field(gt=0)
+    bellStart: float = Field(ge=0, lt=1)
+    bellEnd: float = Field(gt=0, le=1)
+    bellCooldown: float = Field(gt=0)
+    discussionSeconds: float = Field(gt=0)
+    votingSeconds: float = Field(gt=0)
+    flightSeconds: float = Field(gt=0)
+    flightCooldown: float = Field(gt=0)
+    roosts: tuple[str, ...]
+    items: tuple[Item, ...]
+    shop: tuple[Offer, ...]
+    recipes: tuple[Offer, ...]
+    trades: tuple[Trade, ...]
+
+    @model_validator(mode="after")
+    def references(self) -> Self:
+        known = {item.id for item in self.items}
+        if len(known) != len(self.items) or len({t.id for t in self.trades}) != len(self.trades):
+            raise ValueError("Duplicate item or trade")
+        if self.bellStart >= self.bellEnd:
+            raise ValueError("Invalid council interval")
+        for offer in (*self.shop, *self.recipes):
+            if offer.item not in known or any(part.item not in known for part in offer.ingredients):
+                raise ValueError("Unknown market item")
+        for trade in self.trades:
+            for order in trade.orders:
+                if order.reward not in known:
+                    raise ValueError("Unknown field reward")
+                for step in order.steps:
+                    if step.action == "Supply":
+                        if step.supply not in known:
+                            raise ValueError("Unknown required item")
+                    elif step.supply:
+                        raise ValueError("Unexpected supply")
+        return self
+
+    def order(self, trade: int, offer: int) -> Order:
+        if not 0 <= trade < len(self.trades) or not 0 <= offer < len(self.trades[trade].orders):
+            raise ValueError("Unknown order")
+        return self.trades[trade].orders[offer]
+
+    def card(self, trade: int, offer: int, stage: int) -> dict:
+        """Short owner-facing route, including upcoming material and timing gates."""
+        order = self.order(trade, offer)
+        if not 0 <= stage < len(order.steps):
+            raise ValueError("Unknown stage")
+        return {
+            "trade": self.trades[trade].id, "order": order.title, "step": stage + 1,
+            "remaining": [s.model_dump(exclude_defaults=True) for s in order.steps[stage:]],
+            "reward": {"coins": order.coins, "item": order.reward},
+        }
+
+    def source(self, item: str) -> tuple[tuple[str, int, Offer], ...]:
+        """IDs are zero-based market indices, shared with the client."""
+        if not any(kind.id == item for kind in self.items):
+            raise ValueError("Unknown item")
+        return tuple((op, i, row) for op, stock in (("buy", self.shop), ("make", self.recipes))
+                     for i, row in enumerate(stock) if row.item == item)
+
+
+@lru_cache(maxsize=1)
+def handbook() -> Handbook:
+    return Handbook.model_validate_json(files("actor_vigil").joinpath("rules.json").read_bytes())

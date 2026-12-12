@@ -13,6 +13,23 @@ ROOT = Path(__file__).resolve().parents[1]
 EDITOR = Path("/Applications/Unity/Hub/Editor/6000.6.4f1/Unity.app/Contents/MacOS/Unity")
 GUILD = ("guild", "online", "jobs", "market", "council")
 SUITES = (*GUILD, "monster", "patrol", "touch")
+HANDBOOK = ROOT / "runtime" / "actor_vigil" / "rules.json"
+
+
+def check_handbook(receipt: Path, *, refresh: bool = False) -> bool:
+    """Keep game knowledge in the Python wheel tied to the actual Unity catalog."""
+    try:
+        # JsonUtility widens single-precision timers. Keep microseconds without
+        # serializing artifacts such as 1.7999999523162842 in model prompts.
+        rules = json.loads((receipt / "rules.json").read_text(encoding="utf-8-sig"),
+                           parse_float=lambda value: round(float(value), 6))
+        if refresh:
+            HANDBOOK.parent.mkdir(exist_ok=True)
+            HANDBOOK.write_text(json.dumps(rules, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return rules == json.loads(HANDBOOK.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        print(f"Could not verify Vigil rules ({error})", flush=True)
+        return False
 
 
 def prepare(directory: Path) -> Path:
@@ -54,7 +71,11 @@ def main():
     parser.add_argument("--suites", nargs="+", choices=SUITES, default=SUITES)
     parser.add_argument("--timeout", type=int, default=600, help="seconds per suite, including project import")
     parser.add_argument("--output", type=Path, help="new results directory, default under build/")
+    parser.add_argument("--refresh-rules", action="store_true",
+                        help="replace the packaged public handbook after the jobs suite passes")
     args = parser.parse_args()
+    if args.refresh_rules and "jobs" not in args.suites:
+        parser.error("--refresh-rules requires the jobs suite")
     if not args.unity.is_file() or args.timeout <= 0:
         parser.error("Supply a Unity executable and a positive timeout")
     (ROOT / "build").mkdir(exist_ok=True)
@@ -69,6 +90,9 @@ def main():
         project = prepare(Path(folder))
         for suite in dict.fromkeys(args.suites):
             record = run(args.unity.resolve(), project, results, suite, args.timeout)
+            if suite == "jobs" and record["passed"]:
+                record["handbook_matches"] = check_handbook(results / suite, refresh=args.refresh_rules)
+                record["passed"] = record["handbook_matches"]
             print(json.dumps(record), flush=True)
             reports.append(record)
             (results / "summary.json").write_text(json.dumps(reports, indent=2) + "\n")
