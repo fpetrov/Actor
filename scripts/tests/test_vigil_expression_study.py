@@ -52,3 +52,24 @@ def test_formal_accusation_is_a_fixed_game_action():
 def test_impossible_exposures_are_rejected(slots):
     with pytest.raises(ValueError):
         study.bounds(True, "report", slots)
+
+
+def test_distinguish_a_new_speaker_from_the_same_traveller_asking_for_help_again():
+    rows = [["listener", False, "alarm", [[0, [0, 1], 2], [2, [0], 1]], 3],
+            ["listener", True, "report", [[1, [0], 1], [2, [0], 1]], 4]]
+    assert study.repeated_by(rows)["listener"] == dict(
+        other_speakers=7, same_speaker=3, same_speaker_alarm=3)
+    assert study.compare(rows)["listener"]["all"]["shared_intent"] == 10
+
+
+def test_private_collection_requires_separate_observed_injuries_even_if_words_differ():
+    people = [dict(ref=i + 1, events=[], speech=[]) for i in range(4)]
+    for revision in (1, 5):
+        people[0]["speech"].append(dict(status="succeeded", day=1, choice="alarm", target=0, trigger=1,
+                                         topic="wounded", voice="call", revision=revision))
+        people[0]["events"].append(dict(echo=True, day=1, source=1, target=0, intent="alarm",
+                                         voice="call", revision=revision + 1))
+    with pytest.raises(ValueError, match="new observed injury"):
+        study.collect(people)
+    people[0]["speech"][1]["trigger"] = 3
+    assert study.collect(people)

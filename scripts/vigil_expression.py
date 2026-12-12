@@ -35,6 +35,7 @@ def collect(people, _memory=None):
         echoed = [e for e in events if e["echo"]]
         if len(echoed) != len(said):
             raise ValueError("Missing self-echo")
+        last_injury = 0
         for u, echo in zip(said, echoed, strict=True):
             intent, day, voice = u["choice"], u["day"], u["voice"]
             if (voice not in VOICES or intent not in dialogue.SAYINGS or u.get("alternate")
@@ -43,6 +44,11 @@ def collect(people, _memory=None):
                     or (echo["source"], echo["day"], echo["intent"], echo["voice"], echo["target"])
                     != (owner["ref"], day, intent, voice, u["target"])):
                 raise ValueError("Not a canonical outgoing utterance")
+            if intent == "alarm":
+                injury = u.get("trigger")
+                if (u.get("topic") != "wounded" or type(injury) is not int or injury <= last_injury):
+                    raise ValueError("Repeat alarm without a new observed injury")
+                last_injury = injury
             # Exactly b.sent[intent] at the pre-proposal revision in both builds.
             prior = sum(e["revision"] <= u["revision"] and e["day"] == day and e["intent"] == intent
                         for e in echoed)
@@ -100,6 +106,21 @@ def bounds(council, intent, profile):
     return result
 
 
+def repeated_by(records):
+    """Partition extra lines within an intent group without inferring who spoke first.
+
+    One first use per speaker leaves n-1 extra speakers and the remaining
+    lines are repeated uses by those same speakers. No token or name match.
+    """
+    totals = defaultdict(Counter)
+    for space, council, intent, profile, n in records:
+        counts = bounds(council, intent, profile)
+        same = counts["lines"] - len(profile)
+        totals[space].update(other_speakers=(len(profile) - 1) * n, same_speaker=same * n,
+                             same_speaker_alarm=same * n if intent == "alarm" else 0)
+    return totals
+
+
 def compare(records):
     totals = defaultdict(Counter)
     for space, council, intent, profile, n in records:
@@ -126,13 +147,17 @@ def save(output, cfg, records):
     if cfg["study"] != STUDY or cfg["rooms"] != len(panel.arms) * len(panel.seeds):
         raise ValueError("Different cohort")
     summary = compare(records)
+    sources = repeated_by(records)
+    for space, values in summary.items():
+        if sources[space]["same_speaker"] + sources[space]["other_speakers"] != values["all"]["shared_intent"]:
+            raise ValueError("Unreconciled repeat totals")
     run = artifacts.Run(output, cfg)
     artifacts.save(output / "patterns.json", records)
     run.finish(dict(config_sha256=run.config, **summary),
                [sys.modules[__name__], dialogue, artifacts, vigil_audit, verify_research, vigil_debrief, vigil_matrix])
     artifacts.verify(output)
     for space, values in summary.items():
-        print(space, values["all"])
+        print(space, values["all"], dict(sources[space]))
 
 
 def execute(panel, root, scores, logs, output):
