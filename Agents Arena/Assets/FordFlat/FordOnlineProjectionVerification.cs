@@ -603,7 +603,32 @@ namespace Actor.Presentation
             Owner(wolf).bag.RestoreSelection(0);
             Owner(civilian).bag.RestorePocket(0, FordItem.WispSalt, 2);
             Owner(civilian).bag.RestoreSelection(0);
-            PlaceMark(wolf, civilian, FordItem.WispSalt, t, 27);
+            var altar = civilian.at;
+            civilian.at = flatView.StartAt;
+            wolf.at = civilian.at + Vector2.right * 8;
+            var distant = residents.First(p => p != civilian && p != wolf);
+            var previous = distant.at;
+            distant.at = civilian.at + Vector2.right * 950;
+            Owner(civilian).focus = wolf;
+            WithNetPeer(2, () => room.Check(NetMayAct(2) && CanHold(civilian) &&
+                                            IsValidFocus(wolf, UseRadius(FordItem.WispSalt), FordItem.WispSalt),
+                                            "A second reachable target is already focused before testing stale input"));
+            void SendSalt(int requested)
+            {
+                using var reader = new BinaryReader(new MemoryStream(BitConverter.GetBytes((ushort)requested)));
+                WithNetPeer(2, () => NetAction(2, NetUse, reader));
+            }
+            SendSalt(NetResidentId(distant));
+            SendSalt(ushort.MaxValue);
+            room.Check(Owner(civilian).bag.Total(FordItem.WispSalt) == 2 && Owner(wolf).markEnd <= t,
+                       "An invalid or distant explicit target never redirects to the previous focus");
+            distant.at = previous;
+            SendSalt(NetResidentId(wolf));
+            room.Check(Owner(civilian).bag.Total(FordItem.WispSalt) == 1 && Owner(wolf).markEnd > t,
+                       "An explicit valid target still receives the mark through the online command");
+            Owner(civilian).bag.RestorePocket(0, FordItem.WispSalt, 2);
+            Owner(civilian).bag.RestoreSelection(0);
+            civilian.at = altar;
             wolf.at = civilian.at + Vector2.right * 950;
             bridgeMended = true;
             worksites[0].orders = 2;

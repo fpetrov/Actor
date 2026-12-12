@@ -308,8 +308,17 @@ namespace Actor.Presentation
                 case NetPickup: PickUpItem(); break;
                 case JobCommand: NetVillageJobCommand(r); break;
                 case NetUse:
-                    var focus=NetResident(r.ReadUInt16()); var bag=Owner(localResident);
-                    if(IsValidFocus(focus,UseRadius(bag.bag.Equipped),bag.bag.Equipped)) bag.focus=focus;
+                    int requested=r.ReadUInt16();
+                    var bag=Owner(localResident);
+                    float radius=UseRadius(bag.bag.Equipped);
+                    if(requested!=0 && radius>0)
+                    {
+                        // A moving target can leave range in transit. Never redirect
+                        // an explicit use to the previous focus or a bystander.
+                        var focus=NetResident(requested);
+                        if(!IsValidFocus(focus,radius,bag.bag.Equipped)) return;
+                        bag.focus=focus;
+                    }
                     UseActiveItem(); break;
                 case NetRescue:
                     if (TryRescueNearby()) { action=CurrentBody.Find(wolfForm?"Idle"+heading:"Rescue"); actionStart=now; }
