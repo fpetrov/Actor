@@ -71,6 +71,22 @@ class Experience:
                 raise ValueError("Expected bounded finite credit")
 
 
+@dataclass(frozen=True, slots=True)
+class RivalTurn(Experience):
+    """A public transition to a rival's move in an alternating zero-sum game.
+
+    Rewards and progress belong to the mover. The next key and mask belong
+    to its opponent. Only use this in perfect-information replay. A named
+    marker prevents reloading the row as a same-owner experience by mistake.
+    """
+    perspective: Literal["rival"] = "rival"
+
+    def __post_init__(self):
+        Experience.__post_init__(self)
+        if self.status != "continue" or self.perspective != "rival":
+            raise ValueError("Rival turns require an observed opposing decision")
+
+
 class Imitation:
     def __init__(self):
         self._counts: dict[str, Counter] = defaultdict(Counter)
@@ -136,6 +152,8 @@ class Credit:
         discount = self.gamma ** sample.ticks
         cost = self.tick_cost * (sample.ticks if self.gamma == 1 else (1 - discount) / (1 - self.gamma))
         signal = self.progress_weight * sample.progress + self.outcome_weight * (sample.outcome or 0)
+        if isinstance(sample, RivalTurn):
+            continuation = -continuation
         return (self.gamma ** (sample.ticks - 1) * signal - cost
                 + (discount * continuation if sample.status == "continue" else 0))
 

@@ -275,3 +275,23 @@ caller. A normal reconsideration deadline simply rechecks the agenda.
 An empty agenda can mean either deliberate observation or missing policy
 coverage. Read the domain purpose, local affordances and outcome together
 before interpreting a pause as avoidable idle time.
+
+## Who moves next?
+
+[Experience and Values](../runtime/actor_autonomy/learning.py) use one
+owner's utility by default. A step extends to that owner's next decision,
+even if many other players move in between. Use this form for Vigil and
+other partially observed games. The adapter must never make a confidential
+opponent observation available to the speaker.
+
+In a public alternating two-player game with strictly opposite payoffs,
+a next decision may belong to the rival. `RivalTurn` marks **only** this
+case. The continuation then enters the Bellman target with the opposite
+sign. The legal mask and the next key must both use the next mover's
+perspective. Terminal outcomes still belong to the player who acted.
+For example, one step with no cost, immediate progress 0.1, discount
+0.5 and an opponent best reply worth +1 has target −0.4. An ordinary
+same-owner continuation would produce +0.6. Fit and online updates use
+the same rule. The marker survives `dataclasses.asdict` and prevents a
+silent conversion to plain `Experience`. This corrects the sign of a known
+reply. It cannot recover replies that are missing from the data.

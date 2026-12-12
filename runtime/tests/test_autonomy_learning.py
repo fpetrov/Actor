@@ -1,11 +1,11 @@
 """No estimator is allowed to manufacture a label or bypass today's action mask."""
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 import random
 
 import pytest
 
-from actor_autonomy.learning import Credit, Demonstration, Experience, Imitation, Values
+from actor_autonomy.learning import Credit, Demonstration, Experience, Imitation, RivalTurn, Values
 
 
 def terminal(reward=1., **fields):
@@ -47,6 +47,27 @@ def test_end_of_interval_credit_and_time_cost():
 def test_check_samples(changes):
     with pytest.raises(ValueError):
         terminal(**changes)
+
+
+def test_public_alternating_returns_use_the_rivals_best_reply_only_when_declared():
+    turn = RivalTurn("opening", ("a",), "a", 1, .1, "s", ("a", "b"))
+    own = Experience("again", ("a",), "a", 1, .1, "s", ("a", "b"))
+    answers = [terminal(-1.), terminal(1., action="b")]
+    for online in (False, True):
+        table = Values(Credit(.5, 0.))
+        batch = [*answers, turn, own]
+        if online:
+            for row in batch:
+                table.update(row)
+        else:
+            table.fit(batch, passes=2)
+        assert table.scores("opening", ("a",)) == {"a": -.4}
+        assert table.scores("again", ("a",)) == {"a": .6}
+    assert RivalTurn(**asdict(turn)) == turn
+    with pytest.raises(TypeError):
+        Experience(**asdict(turn))
+    with pytest.raises(ValueError):
+        replace(turn, next_key="", next_legal=(), status="terminated", outcome=1.)
 
 
 def test_synchronous_replay_support_truncation_and_online_update():
