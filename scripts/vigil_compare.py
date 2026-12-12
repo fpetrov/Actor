@@ -19,6 +19,7 @@ def measures(match, records):
     village = [p for p in players if p["role"] == "villager"]
     marked = [p for p in players if p["role"] != "villager"]
     if (len(marked) != 1 or not village or not match["completed"] or len(players) != len(records)
+            or match["winner"] not in {"village", "monster"} or marked[0]["role"] not in {"werewolf", "vampire"}
             or any(p["result"] != match["winner"] or p["exit"] != "terminated" for p in players)):
         raise ValueError("Only comparable full watches can be paired")
     opportunities = guided = changes = 0
@@ -26,6 +27,8 @@ def measures(match, records):
         rows, labels = training.restore(raw)
         team = training.TEAMS[participant["role"]]
         if (len(rows) != participant["jobs"] or not rows or rows[-1].status != "terminated"
+                or participant["won"] is not (team == match["winner"])
+                or type(participant["survived"]) is not bool
                 or rows[-1].outcome != (1 if team == match["winner"] else -1)
                 or any(row.key.split(":")[1] != team for row in rows)):
             raise ValueError("Unlinked team, outcomes or private traces")
@@ -42,6 +45,11 @@ def measures(match, records):
     for p in players:
         effects.update(p["effects"])
         stops.update(p["stops"])
+    # A planned pause for a council, recovery or nightfall need not be idle
+    # time. Preserve each class separately in the aggregate report.
+    def waits(person, *reasons):
+        return sum(person["waits"].get(reason, 0.) for reason in reasons)
+
     return {
         "village_won": int(match["winner"] == "village"),
         "villager_survival": mean("survived", village), "marked_survival": mean("survived", marked),
@@ -51,8 +59,12 @@ def measures(match, records):
         "waiting_villager": mean("waiting_s", village),
         "waiting_available_villager": fmean(max(0., r["waiting_s"] - r["waits"].get("recovery", 0.))
                                              for r in village),
+        "watch_seconds_villager": fmean(waits(r, "lookout", "watch", "no_kit") for r in village),
+        "council_seconds_villager": fmean(waits(r, "council", "ceremony") for r in village),
+        "working_share": sum(r["active_s"] for r in players) / sum(r["seconds"] for r in players),
         "overhead_seconds": mean("overhead_s"), "opportunities": opportunities,
         "guided": guided, "overrides": changes, "recovered": effects["rescue"] + effects["recover"],
+        "rescues": effects["rescue"], "shelters": effects["shelter"],
         "orders": effects["order"], "runes": effects["attune"], "attacks": effects["lunge"],
         "jobs": sum(r["jobs"] for r in players), "observed_timeout": stops["observation_timeout"],
     }
@@ -64,7 +76,7 @@ def check(folder):
     config = artifacts.read_json(folder / "config.json")
     if config["study"] != "vigil.director.v1" or not config["seeds"] or len(set(config["seeds"])) != len(config["seeds"]):
         raise ValueError("Expected a seeded native tactical experiment")
-    games, rows, roles = [], {}, {}
+    games, rows, roles, examples = [], {}, {}, []
     for seed in config["seeds"]:
         names = f"match-{seed}.json", f"private-{seed}.json"
         if not set(names) <= files.keys():
@@ -75,6 +87,15 @@ def check(folder):
         games.append(game)
         rows[seed] = measures(game, data)
         roles[seed] = game["fingerprint"]
+        if config["policy"] == "train":
+            examples.extend(training.restore(trace) for trace in data)
+    if examples:
+        if "policy.json" not in files:
+            raise ValueError("Missing checksummed training policy")
+        expected = {"study": "vigil.training.v1", "seeds": config["seeds"],
+                    "policy": training.Tactics().fit(examples).export()}
+        if artifacts.read_json(folder / "policy.json", limit=8_000_000) != expected:
+            raise ValueError("Fitted table differs from recorded training decisions")
     grade = vigil_study.summarize(games)
     saved = artifacts.read_json(folder / "report.json")
     if not all(saved[k] == v for k, v in grade.items()):
@@ -85,17 +106,50 @@ def check(folder):
 def delta(rows, reference):
     compared = {}
     for metric in ("village_won", "villager_survival", "waiting_available_villager", "confirmed_per_min",
-                   "recovered", "orders", "overrides"):
+                   "recovered", "orders", "overrides", "attacks", "rescues", "shelters", "interrupts",
+                   "watch_seconds_villager", "council_seconds_villager", "working_share", "observed_timeout"):
         def blocks(group):
             return {k: v[metric] for k, v in group.items()}
         compared[metric] = stats.paired(blocks(rows), blocks(reference))
     return compared
 
 
+def common_source(folders):
+    sources = [artifacts.verify(f)["source_sha256"] for f in folders]
+    if not sources[0] or any(code != sources[0] for code in sources[1:]):
+        raise ValueError("Native studies used different sources")
+    return sources[0]
+
+
+def routes(baseline, arms, output):
+    if len(arms) != 1:
+        raise ValueError("Expected a single renewal arm")
+    sources = common_source([baseline, *arms])
+    fixed, setups, first, summary, digest = check(baseline)
+    renew, identity, second, report, signature = check(arms[0])
+    if (fixed.get("keeper") is not True or "renew_routes" in fixed or fixed["policy"] != "rules"
+            or fixed["model_sha256"] is not None or not fixed.get("assembly_sha256")
+            or renew != {**fixed, "renew_routes": True} or identity != setups):
+        raise ValueError("Expected paired Keeper watches differing only in route renewal")
+    config = {"study": "vigil.routes.v1", "fixed": fixed, "renew": renew}
+    result = {
+        "fixed": {"summary": summary, "mean": means(first)},
+        "renew": {"summary": report, "mean": means(second), "vs_fixed": delta(second, first)},
+    }
+    return publish(output, config, setups, sources, {"fixed": digest, "renew": signature},
+                   {"fixed": first, "renew": second}, result)
+
+
+def means(rows):
+    return {k: fmean(s[k] for s in rows.values()) for k in next(iter(rows.values()))}
+
+
 def execute(train, baseline, arms, output):
+    sources = common_source([train, baseline, *arms])
     t, _, _, _, _ = check(train)
     base, setups, reference, _, _ = check(baseline)
-    if t["policy"] != "train" or base["policy"] != "rules" or not arms:
+    if (t["policy"] != "train" or base["policy"] != "rules" or not arms
+            or any(c.get(k) for c in [t, base] for k in ("keeper", "renew_routes", "model_sha256"))):
         raise ValueError("Training and rules are required before comparing other arms")
     weights = train / "policy.json"
     vigil_study.load_model(weights, base["seeds"])
@@ -116,12 +170,15 @@ def execute(train, baseline, arms, output):
             raise ValueError("Unpaired setups, duplicate arm or wrong fitted model")
         rows[name] = scores
         manifests[name] = checksum
-        participations[name] = {"summary": results,
-            "mean": {k: fmean(s[k] for s in scores.values()) for k in next(iter(scores.values()))},
-            "vs_rules": delta(scores, reference)}
+        participations[name] = {"summary": results, "mean": means(scores), "vs_rules": delta(scores, reference)}
+    return publish(output, config, setups, sources, manifests, rows, participations,
+                   training=artifacts.checksum(train / "manifest.json"))
+
+
+def publish(output, config, setups, sources, manifests, rows, participations, **extra):
     run = artifacts.Run(output, config)
     artifacts.save(run.path / "source-hashes.json", {"setups": setups, "manifests": manifests,
-                   "training": artifacts.checksum(train / "manifest.json")})
+                   "sources": sources, **extra})
     artifacts.save(run.path / "blocks.json", stats.rounded(rows))
     report = stats.rounded({"study": config["study"], "config_sha256": run.config, "arms": participations})
     run.finish(report, [sys.modules[__name__], artifacts, stats, training, learning, vigil_study])
@@ -131,9 +188,14 @@ def execute(train, baseline, arms, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--train", required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--train", type=Path)
+    mode.add_argument("--routes", action="store_true", help="compare fixed and renewable Keeper routes")
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--arms", required=True, type=Path, nargs="+")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    execute(**vars(args))
+    if args.routes:
+        routes(args.baseline, args.arms, args.output)
+    else:
+        execute(args.train, args.baseline, args.arms, args.output)
