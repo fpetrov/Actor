@@ -1,0 +1,53 @@
+{
+  "batch": 16,
+  "epochs": 12,
+  "inputs": {
+    "calibrate": "c653929735b92d2eafc740de53e00dd7f718b74f0bcba10966d2bb67c34dfbea",
+    "contrast": "128ace03cb1c41edfc134007c1cc46fe986be1c06fdabd9ea66431dd171a4047",
+    "test": "9e9f66550cab5a5c69fb3a9b9de6a2219ea371f6dcb5b75552a1d5fc856cd881",
+    "train": "e189a1a6266dd349a934ab4d6084ef17edb6b1c1047b7474e3fd8c895899a599"
+  },
+  "labels": [
+    "unknown",
+    "alarm",
+    "request",
+    "danger",
+    "ask",
+    "challenge",
+    "stay",
+    "invite_bell",
+    "invite_watch",
+    "invite_kit"
+  ],
+  "methods": [
+    "centroid",
+    "mini_probe_170",
+    "mini_probe_171",
+    "mini_probe_172",
+    "mini_tune_170",
+    "mini_tune_171",
+    "mini_tune_172",
+    "nearest",
+    "qwen_probe_170",
+    "qwen_probe_171",
+    "qwen_probe_172"
+  ],
+  "providers": {
+    "mini": {
+      "config.json": "21f0723a2b49ccaf7ccdd64a78dcc95c6b9c89d2ebf62920592cc8d60d92a248",
+      "model.safetensors": "fd10238301587a517815ea573d5923731d768c4ded9e99f972e4b941a77f09ff",
+      "special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+      "tokenizer.json": "f17212c38517cfedc9306b57eeffbaf58c4976fcb42e5a87b405f36a7b9a9eb2",
+      "tokenizer_config.json": "ccb4eb21a03e1442ee5c3f85431b9c307960a04579942537d74778dc8080a48c",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "qwen": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "scope": "7dd5e1e5ac27eddc347bfa038711b01c2842b96b42a5d0a6c7ca34ff8e5d1805",
+  "seeds": [
+    170,
+    171,
+    172
+  ],
+  "spec": "vigil.language.v1"
+}

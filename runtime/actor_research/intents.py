@@ -43,7 +43,7 @@ def cutoff(samples):
 
 
 def metrics(rows):
-    c = Counter()
+    c = Counter(examples=0, targets=0, activations=0, correct=0, wrong_label=0, false_alarm=0)
     for e, label in rows:
         c["examples"] += 1
         c["targets"] += e.target != "unknown"

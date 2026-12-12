@@ -1,0 +1,3765 @@
+{
+  "config_sha256": "be43067002540a7643206dc6aeda40e37d8dc9c90436da6e5fec7e1484597d0b",
+  "queries": 557,
+  "results": {
+    "centroid": {
+      "cutoff": 0.351134,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 14,
+            "correct": 14,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.311111,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.155556,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 21,
+            "correct": 21,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.233333,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 2,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 2,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 2,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 2,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 12,
+            "correct": 10,
+            "examples": 80,
+            "false_alarm": 2,
+            "precision": 0.833333,
+            "recall": 0.185185,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.12963,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 19,
+            "correct": 17,
+            "examples": 160,
+            "false_alarm": 2,
+            "precision": 0.894737,
+            "recall": 0.157407,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 2,
+            "correct": 2,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.037037,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": 0.0,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 2,
+            "correct": 2,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.018519,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 58,
+            "correct": 38,
+            "examples": 65,
+            "false_alarm": 14,
+            "precision": 0.655172,
+            "recall": 0.844444,
+            "targets": 45,
+            "wrong_label": 6
+          },
+          "ru": {
+            "activations": 63,
+            "correct": 41,
+            "examples": 65,
+            "false_alarm": 19,
+            "precision": 0.650794,
+            "recall": 0.911111,
+            "targets": 45,
+            "wrong_label": 3
+          },
+          "total": {
+            "activations": 121,
+            "correct": 79,
+            "examples": 130,
+            "false_alarm": 33,
+            "precision": 0.652893,
+            "recall": 0.877778,
+            "targets": 90,
+            "wrong_label": 9
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 31,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 31,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 30,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 30,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 61,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 61,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 37,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 37,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 42,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 42,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 79,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 79,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 71,
+            "correct": 48,
+            "examples": 80,
+            "false_alarm": 19,
+            "precision": 0.676056,
+            "recall": 0.888889,
+            "targets": 54,
+            "wrong_label": 4
+          },
+          "ru": {
+            "activations": 71,
+            "correct": 46,
+            "examples": 80,
+            "false_alarm": 19,
+            "precision": 0.647887,
+            "recall": 0.851852,
+            "targets": 54,
+            "wrong_label": 6
+          },
+          "total": {
+            "activations": 142,
+            "correct": 94,
+            "examples": 160,
+            "false_alarm": 38,
+            "precision": 0.661972,
+            "recall": 0.87037,
+            "targets": 108,
+            "wrong_label": 10
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 49,
+            "correct": 45,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.918367,
+            "recall": 0.833333,
+            "targets": 54,
+            "wrong_label": 4
+          },
+          "ru": {
+            "activations": 50,
+            "correct": 44,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.88,
+            "recall": 0.814815,
+            "targets": 54,
+            "wrong_label": 6
+          },
+          "total": {
+            "activations": 99,
+            "correct": 89,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.89899,
+            "recall": 0.824074,
+            "targets": 108,
+            "wrong_label": 10
+          }
+        }
+      }
+    },
+    "grammar": {
+      "calibrate": {
+        "en": {
+          "activations": 4,
+          "correct": 4,
+          "examples": 65,
+          "false_alarm": 0,
+          "precision": 1.0,
+          "recall": 0.088889,
+          "targets": 45,
+          "wrong_label": 0
+        },
+        "ru": {
+          "activations": 6,
+          "correct": 6,
+          "examples": 65,
+          "false_alarm": 0,
+          "precision": 1.0,
+          "recall": 0.133333,
+          "targets": 45,
+          "wrong_label": 0
+        },
+        "total": {
+          "activations": 10,
+          "correct": 10,
+          "examples": 130,
+          "false_alarm": 0,
+          "precision": 1.0,
+          "recall": 0.111111,
+          "targets": 90,
+          "wrong_label": 0
+        }
+      },
+      "contrast": {
+        "en": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 36,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": null,
+          "targets": 0,
+          "wrong_label": 0
+        },
+        "ru": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 36,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": null,
+          "targets": 0,
+          "wrong_label": 0
+        },
+        "total": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 72,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": null,
+          "targets": 0,
+          "wrong_label": 0
+        }
+      },
+      "quote": {
+        "en": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 54,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": null,
+          "targets": 0,
+          "wrong_label": 0
+        },
+        "ru": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 54,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": null,
+          "targets": 0,
+          "wrong_label": 0
+        },
+        "total": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 108,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": null,
+          "targets": 0,
+          "wrong_label": 0
+        }
+      },
+      "test": {
+        "en": {
+          "activations": 4,
+          "correct": 4,
+          "examples": 80,
+          "false_alarm": 0,
+          "precision": 1.0,
+          "recall": 0.074074,
+          "targets": 54,
+          "wrong_label": 0
+        },
+        "ru": {
+          "activations": 7,
+          "correct": 7,
+          "examples": 80,
+          "false_alarm": 0,
+          "precision": 1.0,
+          "recall": 0.12963,
+          "targets": 54,
+          "wrong_label": 0
+        },
+        "total": {
+          "activations": 11,
+          "correct": 11,
+          "examples": 160,
+          "false_alarm": 0,
+          "precision": 1.0,
+          "recall": 0.101852,
+          "targets": 108,
+          "wrong_label": 0
+        }
+      },
+      "typo": {
+        "en": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 54,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": 0.0,
+          "targets": 54,
+          "wrong_label": 0
+        },
+        "ru": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 54,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": 0.0,
+          "targets": 54,
+          "wrong_label": 0
+        },
+        "total": {
+          "activations": 0,
+          "correct": 0,
+          "examples": 108,
+          "false_alarm": 0,
+          "precision": null,
+          "recall": 0.0,
+          "targets": 108,
+          "wrong_label": 0
+        }
+      }
+    },
+    "mini_probe_170": {
+      "cutoff": 0.720852,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 9,
+            "correct": 9,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.2,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 6,
+            "correct": 6,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.133333,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 15,
+            "correct": 15,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.166667,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 7,
+            "correct": 6,
+            "examples": 80,
+            "false_alarm": 1,
+            "precision": 0.857143,
+            "recall": 0.111111,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.12963,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 14,
+            "correct": 13,
+            "examples": 160,
+            "false_alarm": 1,
+            "precision": 0.928571,
+            "recall": 0.12037,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 3,
+            "correct": 3,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.055556,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": 0.0,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 3,
+            "correct": 3,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.027778,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 25,
+            "correct": 18,
+            "examples": 65,
+            "false_alarm": 5,
+            "precision": 0.72,
+            "recall": 0.4,
+            "targets": 45,
+            "wrong_label": 2
+          },
+          "ru": {
+            "activations": 24,
+            "correct": 11,
+            "examples": 65,
+            "false_alarm": 5,
+            "precision": 0.458333,
+            "recall": 0.244444,
+            "targets": 45,
+            "wrong_label": 8
+          },
+          "total": {
+            "activations": 49,
+            "correct": 29,
+            "examples": 130,
+            "false_alarm": 10,
+            "precision": 0.591837,
+            "recall": 0.322222,
+            "targets": 90,
+            "wrong_label": 10
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 3,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 3,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 13,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 13,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 16,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 16,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 6,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 6,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 25,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 25,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 31,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 31,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 34,
+            "correct": 15,
+            "examples": 80,
+            "false_alarm": 7,
+            "precision": 0.441176,
+            "recall": 0.277778,
+            "targets": 54,
+            "wrong_label": 12
+          },
+          "ru": {
+            "activations": 43,
+            "correct": 15,
+            "examples": 80,
+            "false_alarm": 13,
+            "precision": 0.348837,
+            "recall": 0.277778,
+            "targets": 54,
+            "wrong_label": 15
+          },
+          "total": {
+            "activations": 77,
+            "correct": 30,
+            "examples": 160,
+            "false_alarm": 20,
+            "precision": 0.38961,
+            "recall": 0.277778,
+            "targets": 108,
+            "wrong_label": 27
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 25,
+            "correct": 9,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.36,
+            "recall": 0.166667,
+            "targets": 54,
+            "wrong_label": 16
+          },
+          "ru": {
+            "activations": 22,
+            "correct": 6,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.272727,
+            "recall": 0.111111,
+            "targets": 54,
+            "wrong_label": 16
+          },
+          "total": {
+            "activations": 47,
+            "correct": 15,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.319149,
+            "recall": 0.138889,
+            "targets": 108,
+            "wrong_label": 32
+          }
+        }
+      }
+    },
+    "mini_probe_171": {
+      "cutoff": 0.577599,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 9,
+            "correct": 9,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.2,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 6,
+            "correct": 6,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.133333,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 15,
+            "correct": 15,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.166667,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 8,
+            "correct": 7,
+            "examples": 80,
+            "false_alarm": 1,
+            "precision": 0.875,
+            "recall": 0.12963,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.12963,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 15,
+            "correct": 14,
+            "examples": 160,
+            "false_alarm": 1,
+            "precision": 0.933333,
+            "recall": 0.12963,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 4,
+            "correct": 3,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.75,
+            "recall": 0.055556,
+            "targets": 54,
+            "wrong_label": 1
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": 0.0,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 4,
+            "correct": 3,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.75,
+            "recall": 0.027778,
+            "targets": 108,
+            "wrong_label": 1
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 51,
+            "correct": 21,
+            "examples": 65,
+            "false_alarm": 14,
+            "precision": 0.411765,
+            "recall": 0.466667,
+            "targets": 45,
+            "wrong_label": 16
+          },
+          "ru": {
+            "activations": 37,
+            "correct": 13,
+            "examples": 65,
+            "false_alarm": 8,
+            "precision": 0.351351,
+            "recall": 0.288889,
+            "targets": 45,
+            "wrong_label": 16
+          },
+          "total": {
+            "activations": 88,
+            "correct": 34,
+            "examples": 130,
+            "false_alarm": 22,
+            "precision": 0.386364,
+            "recall": 0.377778,
+            "targets": 90,
+            "wrong_label": 32
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 28,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 28,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 21,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 21,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 49,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 49,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 44,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 44,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 40,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 40,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 84,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 84,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 66,
+            "correct": 17,
+            "examples": 80,
+            "false_alarm": 22,
+            "precision": 0.257576,
+            "recall": 0.314815,
+            "targets": 54,
+            "wrong_label": 27
+          },
+          "ru": {
+            "activations": 54,
+            "correct": 18,
+            "examples": 80,
+            "false_alarm": 15,
+            "precision": 0.333333,
+            "recall": 0.333333,
+            "targets": 54,
+            "wrong_label": 21
+          },
+          "total": {
+            "activations": 120,
+            "correct": 35,
+            "examples": 160,
+            "false_alarm": 37,
+            "precision": 0.291667,
+            "recall": 0.324074,
+            "targets": 108,
+            "wrong_label": 48
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 41,
+            "correct": 14,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.341463,
+            "recall": 0.259259,
+            "targets": 54,
+            "wrong_label": 27
+          },
+          "ru": {
+            "activations": 33,
+            "correct": 12,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.363636,
+            "recall": 0.222222,
+            "targets": 54,
+            "wrong_label": 21
+          },
+          "total": {
+            "activations": 74,
+            "correct": 26,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.351351,
+            "recall": 0.240741,
+            "targets": 108,
+            "wrong_label": 48
+          }
+        }
+      }
+    },
+    "mini_probe_172": {
+      "cutoff": 0.770917,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 8,
+            "correct": 8,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.177778,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 6,
+            "correct": 6,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.133333,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 14,
+            "correct": 14,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.155556,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 6,
+            "correct": 5,
+            "examples": 80,
+            "false_alarm": 1,
+            "precision": 0.833333,
+            "recall": 0.092593,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.12963,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 13,
+            "correct": 12,
+            "examples": 160,
+            "false_alarm": 1,
+            "precision": 0.923077,
+            "recall": 0.111111,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 1,
+            "correct": 1,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.018519,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": 0.0,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 1,
+            "correct": 1,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.009259,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 40,
+            "correct": 15,
+            "examples": 65,
+            "false_alarm": 8,
+            "precision": 0.375,
+            "recall": 0.333333,
+            "targets": 45,
+            "wrong_label": 17
+          },
+          "ru": {
+            "activations": 28,
+            "correct": 14,
+            "examples": 65,
+            "false_alarm": 5,
+            "precision": 0.5,
+            "recall": 0.311111,
+            "targets": 45,
+            "wrong_label": 9
+          },
+          "total": {
+            "activations": 68,
+            "correct": 29,
+            "examples": 130,
+            "false_alarm": 13,
+            "precision": 0.426471,
+            "recall": 0.322222,
+            "targets": 90,
+            "wrong_label": 26
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 17,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 17,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 15,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 15,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 32,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 32,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 18,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 18,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 31,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 31,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 49,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 49,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 48,
+            "correct": 16,
+            "examples": 80,
+            "false_alarm": 11,
+            "precision": 0.333333,
+            "recall": 0.296296,
+            "targets": 54,
+            "wrong_label": 21
+          },
+          "ru": {
+            "activations": 47,
+            "correct": 16,
+            "examples": 80,
+            "false_alarm": 14,
+            "precision": 0.340426,
+            "recall": 0.296296,
+            "targets": 54,
+            "wrong_label": 17
+          },
+          "total": {
+            "activations": 95,
+            "correct": 32,
+            "examples": 160,
+            "false_alarm": 25,
+            "precision": 0.336842,
+            "recall": 0.296296,
+            "targets": 108,
+            "wrong_label": 38
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 27,
+            "correct": 8,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.296296,
+            "recall": 0.148148,
+            "targets": 54,
+            "wrong_label": 19
+          },
+          "ru": {
+            "activations": 29,
+            "correct": 10,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.344828,
+            "recall": 0.185185,
+            "targets": 54,
+            "wrong_label": 19
+          },
+          "total": {
+            "activations": 56,
+            "correct": 18,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.321429,
+            "recall": 0.166667,
+            "targets": 108,
+            "wrong_label": 38
+          }
+        }
+      }
+    },
+    "mini_tune_170": {
+      "cutoff": 0.998953,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 8,
+            "correct": 8,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.177778,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 6,
+            "correct": 6,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.133333,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 14,
+            "correct": 14,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.155556,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.12963,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.12963,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 14,
+            "correct": 14,
+            "examples": 160,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.12963,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 2,
+            "correct": 2,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.037037,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": 0.0,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 2,
+            "correct": 2,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.018519,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 55,
+            "correct": 42,
+            "examples": 65,
+            "false_alarm": 11,
+            "precision": 0.763636,
+            "recall": 0.933333,
+            "targets": 45,
+            "wrong_label": 2
+          },
+          "ru": {
+            "activations": 43,
+            "correct": 24,
+            "examples": 65,
+            "false_alarm": 7,
+            "precision": 0.55814,
+            "recall": 0.533333,
+            "targets": 45,
+            "wrong_label": 12
+          },
+          "total": {
+            "activations": 98,
+            "correct": 66,
+            "examples": 130,
+            "false_alarm": 18,
+            "precision": 0.673469,
+            "recall": 0.733333,
+            "targets": 90,
+            "wrong_label": 14
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 19,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 19,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 23,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 23,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 42,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 42,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 32,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 32,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 40,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 40,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 72,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 72,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 72,
+            "correct": 49,
+            "examples": 80,
+            "false_alarm": 20,
+            "precision": 0.680556,
+            "recall": 0.907407,
+            "targets": 54,
+            "wrong_label": 3
+          },
+          "ru": {
+            "activations": 67,
+            "correct": 28,
+            "examples": 80,
+            "false_alarm": 19,
+            "precision": 0.41791,
+            "recall": 0.518519,
+            "targets": 54,
+            "wrong_label": 20
+          },
+          "total": {
+            "activations": 139,
+            "correct": 77,
+            "examples": 160,
+            "false_alarm": 39,
+            "precision": 0.553957,
+            "recall": 0.712963,
+            "targets": 108,
+            "wrong_label": 23
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 43,
+            "correct": 28,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.651163,
+            "recall": 0.518519,
+            "targets": 54,
+            "wrong_label": 15
+          },
+          "ru": {
+            "activations": 44,
+            "correct": 21,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.477273,
+            "recall": 0.388889,
+            "targets": 54,
+            "wrong_label": 23
+          },
+          "total": {
+            "activations": 87,
+            "correct": 49,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.563218,
+            "recall": 0.453704,
+            "targets": 108,
+            "wrong_label": 38
+          }
+        }
+      }
+    },
+    "mini_tune_171": {
+      "cutoff": 0.992817,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 18,
+            "correct": 18,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.4,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 10,
+            "correct": 10,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.222222,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 28,
+            "correct": 28,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.311111,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 16,
+            "correct": 15,
+            "examples": 80,
+            "false_alarm": 1,
+            "precision": 0.9375,
+            "recall": 0.277778,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 11,
+            "correct": 11,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.203704,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 27,
+            "correct": 26,
+            "examples": 160,
+            "false_alarm": 1,
+            "precision": 0.962963,
+            "recall": 0.240741,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 4,
+            "correct": 4,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.074074,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 1,
+            "correct": 1,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.018519,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 5,
+            "correct": 5,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.046296,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 50,
+            "correct": 41,
+            "examples": 65,
+            "false_alarm": 7,
+            "precision": 0.82,
+            "recall": 0.911111,
+            "targets": 45,
+            "wrong_label": 2
+          },
+          "ru": {
+            "activations": 41,
+            "correct": 25,
+            "examples": 65,
+            "false_alarm": 5,
+            "precision": 0.609756,
+            "recall": 0.555556,
+            "targets": 45,
+            "wrong_label": 11
+          },
+          "total": {
+            "activations": 91,
+            "correct": 66,
+            "examples": 130,
+            "false_alarm": 12,
+            "precision": 0.725275,
+            "recall": 0.733333,
+            "targets": 90,
+            "wrong_label": 13
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 11,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 11,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 18,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 18,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 29,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 29,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 6,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 6,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 44,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 44,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 50,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 50,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 58,
+            "correct": 46,
+            "examples": 80,
+            "false_alarm": 10,
+            "precision": 0.793103,
+            "recall": 0.851852,
+            "targets": 54,
+            "wrong_label": 2
+          },
+          "ru": {
+            "activations": 62,
+            "correct": 30,
+            "examples": 80,
+            "false_alarm": 15,
+            "precision": 0.483871,
+            "recall": 0.555556,
+            "targets": 54,
+            "wrong_label": 17
+          },
+          "total": {
+            "activations": 120,
+            "correct": 76,
+            "examples": 160,
+            "false_alarm": 25,
+            "precision": 0.633333,
+            "recall": 0.703704,
+            "targets": 108,
+            "wrong_label": 19
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 36,
+            "correct": 25,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.694444,
+            "recall": 0.462963,
+            "targets": 54,
+            "wrong_label": 11
+          },
+          "ru": {
+            "activations": 40,
+            "correct": 25,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.625,
+            "recall": 0.462963,
+            "targets": 54,
+            "wrong_label": 15
+          },
+          "total": {
+            "activations": 76,
+            "correct": 50,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.657895,
+            "recall": 0.462963,
+            "targets": 108,
+            "wrong_label": 26
+          }
+        }
+      }
+    },
+    "mini_tune_172": {
+      "cutoff": 0.997808,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 14,
+            "correct": 14,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.311111,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.155556,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 21,
+            "correct": 21,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.233333,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 11,
+            "correct": 11,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.203704,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 9,
+            "correct": 9,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.166667,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 20,
+            "correct": 20,
+            "examples": 160,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.185185,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 3,
+            "correct": 3,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.055556,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 1,
+            "correct": 1,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.018519,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 4,
+            "correct": 4,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.037037,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 51,
+            "correct": 41,
+            "examples": 65,
+            "false_alarm": 7,
+            "precision": 0.803922,
+            "recall": 0.911111,
+            "targets": 45,
+            "wrong_label": 3
+          },
+          "ru": {
+            "activations": 61,
+            "correct": 29,
+            "examples": 65,
+            "false_alarm": 17,
+            "precision": 0.47541,
+            "recall": 0.644444,
+            "targets": 45,
+            "wrong_label": 15
+          },
+          "total": {
+            "activations": 112,
+            "correct": 70,
+            "examples": 130,
+            "false_alarm": 24,
+            "precision": 0.625,
+            "recall": 0.777778,
+            "targets": 90,
+            "wrong_label": 18
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 19,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 19,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 34,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 34,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 53,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 53,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 15,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 15,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 53,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 53,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 68,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 68,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 62,
+            "correct": 46,
+            "examples": 80,
+            "false_alarm": 13,
+            "precision": 0.741935,
+            "recall": 0.851852,
+            "targets": 54,
+            "wrong_label": 3
+          },
+          "ru": {
+            "activations": 76,
+            "correct": 26,
+            "examples": 80,
+            "false_alarm": 23,
+            "precision": 0.342105,
+            "recall": 0.481481,
+            "targets": 54,
+            "wrong_label": 27
+          },
+          "total": {
+            "activations": 138,
+            "correct": 72,
+            "examples": 160,
+            "false_alarm": 36,
+            "precision": 0.521739,
+            "recall": 0.666667,
+            "targets": 108,
+            "wrong_label": 30
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 42,
+            "correct": 33,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.785714,
+            "recall": 0.611111,
+            "targets": 54,
+            "wrong_label": 9
+          },
+          "ru": {
+            "activations": 48,
+            "correct": 23,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.479167,
+            "recall": 0.425926,
+            "targets": 54,
+            "wrong_label": 25
+          },
+          "total": {
+            "activations": 90,
+            "correct": 56,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.622222,
+            "recall": 0.518519,
+            "targets": 108,
+            "wrong_label": 34
+          }
+        }
+      }
+    },
+    "nearest": {
+      "cutoff": 0.646884,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.155556,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 8,
+            "correct": 8,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.177778,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 15,
+            "correct": 15,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.166667,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 2,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 2,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 3,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 3,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 5,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 5,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 8,
+            "correct": 6,
+            "examples": 80,
+            "false_alarm": 2,
+            "precision": 0.75,
+            "recall": 0.111111,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 17,
+            "correct": 14,
+            "examples": 80,
+            "false_alarm": 3,
+            "precision": 0.823529,
+            "recall": 0.259259,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 25,
+            "correct": 20,
+            "examples": 160,
+            "false_alarm": 5,
+            "precision": 0.8,
+            "recall": 0.185185,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 6,
+            "correct": 6,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.111111,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 9,
+            "correct": 9,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.166667,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 15,
+            "correct": 15,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.138889,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 52,
+            "correct": 32,
+            "examples": 65,
+            "false_alarm": 9,
+            "precision": 0.615385,
+            "recall": 0.711111,
+            "targets": 45,
+            "wrong_label": 11
+          },
+          "ru": {
+            "activations": 59,
+            "correct": 37,
+            "examples": 65,
+            "false_alarm": 15,
+            "precision": 0.627119,
+            "recall": 0.822222,
+            "targets": 45,
+            "wrong_label": 7
+          },
+          "total": {
+            "activations": 111,
+            "correct": 69,
+            "examples": 130,
+            "false_alarm": 24,
+            "precision": 0.621622,
+            "recall": 0.766667,
+            "targets": 90,
+            "wrong_label": 18
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 27,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 27,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 27,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 27,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 54,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 54,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 38,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 38,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 44,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 44,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 82,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 82,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 65,
+            "correct": 40,
+            "examples": 80,
+            "false_alarm": 19,
+            "precision": 0.615385,
+            "recall": 0.740741,
+            "targets": 54,
+            "wrong_label": 6
+          },
+          "ru": {
+            "activations": 69,
+            "correct": 40,
+            "examples": 80,
+            "false_alarm": 17,
+            "precision": 0.57971,
+            "recall": 0.740741,
+            "targets": 54,
+            "wrong_label": 12
+          },
+          "total": {
+            "activations": 134,
+            "correct": 80,
+            "examples": 160,
+            "false_alarm": 36,
+            "precision": 0.597015,
+            "recall": 0.740741,
+            "targets": 108,
+            "wrong_label": 18
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 44,
+            "correct": 36,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.818182,
+            "recall": 0.666667,
+            "targets": 54,
+            "wrong_label": 8
+          },
+          "ru": {
+            "activations": 50,
+            "correct": 38,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.76,
+            "recall": 0.703704,
+            "targets": 54,
+            "wrong_label": 12
+          },
+          "total": {
+            "activations": 94,
+            "correct": 74,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.787234,
+            "recall": 0.685185,
+            "targets": 108,
+            "wrong_label": 20
+          }
+        }
+      }
+    },
+    "qwen_probe_170": {
+      "cutoff": 0.949132,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 20,
+            "correct": 20,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.444444,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 11,
+            "correct": 11,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.244444,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 31,
+            "correct": 31,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.344444,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 23,
+            "correct": 23,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.425926,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 11,
+            "correct": 11,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.203704,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 34,
+            "correct": 34,
+            "examples": 160,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.314815,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 12,
+            "correct": 12,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.222222,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 3,
+            "correct": 3,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.055556,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 15,
+            "correct": 15,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.138889,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 50,
+            "correct": 40,
+            "examples": 65,
+            "false_alarm": 6,
+            "precision": 0.8,
+            "recall": 0.888889,
+            "targets": 45,
+            "wrong_label": 4
+          },
+          "ru": {
+            "activations": 47,
+            "correct": 36,
+            "examples": 65,
+            "false_alarm": 9,
+            "precision": 0.765957,
+            "recall": 0.8,
+            "targets": 45,
+            "wrong_label": 2
+          },
+          "total": {
+            "activations": 97,
+            "correct": 76,
+            "examples": 130,
+            "false_alarm": 15,
+            "precision": 0.783505,
+            "recall": 0.844444,
+            "targets": 90,
+            "wrong_label": 6
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 5,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 5,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 6,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 6,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 11,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 11,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 11,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 11,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 11,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 11,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 57,
+            "correct": 47,
+            "examples": 80,
+            "false_alarm": 9,
+            "precision": 0.824561,
+            "recall": 0.87037,
+            "targets": 54,
+            "wrong_label": 1
+          },
+          "ru": {
+            "activations": 55,
+            "correct": 41,
+            "examples": 80,
+            "false_alarm": 11,
+            "precision": 0.745455,
+            "recall": 0.759259,
+            "targets": 54,
+            "wrong_label": 3
+          },
+          "total": {
+            "activations": 112,
+            "correct": 88,
+            "examples": 160,
+            "false_alarm": 20,
+            "precision": 0.785714,
+            "recall": 0.814815,
+            "targets": 108,
+            "wrong_label": 4
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 43,
+            "correct": 38,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.883721,
+            "recall": 0.703704,
+            "targets": 54,
+            "wrong_label": 5
+          },
+          "ru": {
+            "activations": 38,
+            "correct": 29,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.763158,
+            "recall": 0.537037,
+            "targets": 54,
+            "wrong_label": 9
+          },
+          "total": {
+            "activations": 81,
+            "correct": 67,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.82716,
+            "recall": 0.62037,
+            "targets": 108,
+            "wrong_label": 14
+          }
+        }
+      }
+    },
+    "qwen_probe_171": {
+      "cutoff": 0.97789,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 18,
+            "correct": 18,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.4,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.155556,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 25,
+            "correct": 25,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.277778,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 15,
+            "correct": 15,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.277778,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 9,
+            "correct": 9,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.166667,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 24,
+            "correct": 24,
+            "examples": 160,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.222222,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 5,
+            "correct": 5,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.092593,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 2,
+            "correct": 2,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.037037,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.064815,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 49,
+            "correct": 41,
+            "examples": 65,
+            "false_alarm": 7,
+            "precision": 0.836735,
+            "recall": 0.911111,
+            "targets": 45,
+            "wrong_label": 1
+          },
+          "ru": {
+            "activations": 50,
+            "correct": 40,
+            "examples": 65,
+            "false_alarm": 9,
+            "precision": 0.8,
+            "recall": 0.888889,
+            "targets": 45,
+            "wrong_label": 1
+          },
+          "total": {
+            "activations": 99,
+            "correct": 81,
+            "examples": 130,
+            "false_alarm": 16,
+            "precision": 0.818182,
+            "recall": 0.9,
+            "targets": 90,
+            "wrong_label": 2
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 7,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 7,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 9,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 9,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 16,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 16,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 14,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 14,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 14,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 14,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 57,
+            "correct": 47,
+            "examples": 80,
+            "false_alarm": 8,
+            "precision": 0.824561,
+            "recall": 0.87037,
+            "targets": 54,
+            "wrong_label": 2
+          },
+          "ru": {
+            "activations": 56,
+            "correct": 41,
+            "examples": 80,
+            "false_alarm": 11,
+            "precision": 0.732143,
+            "recall": 0.759259,
+            "targets": 54,
+            "wrong_label": 4
+          },
+          "total": {
+            "activations": 113,
+            "correct": 88,
+            "examples": 160,
+            "false_alarm": 19,
+            "precision": 0.778761,
+            "recall": 0.814815,
+            "targets": 108,
+            "wrong_label": 6
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 44,
+            "correct": 38,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.863636,
+            "recall": 0.703704,
+            "targets": 54,
+            "wrong_label": 6
+          },
+          "ru": {
+            "activations": 42,
+            "correct": 33,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.785714,
+            "recall": 0.611111,
+            "targets": 54,
+            "wrong_label": 9
+          },
+          "total": {
+            "activations": 86,
+            "correct": 71,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.825581,
+            "recall": 0.657407,
+            "targets": 108,
+            "wrong_label": 15
+          }
+        }
+      }
+    },
+    "qwen_probe_172": {
+      "cutoff": 0.978084,
+      "guarded": {
+        "calibrate": {
+          "en": {
+            "activations": 19,
+            "correct": 19,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.422222,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 7,
+            "correct": 7,
+            "examples": 65,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.155556,
+            "targets": 45,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 26,
+            "correct": 26,
+            "examples": 130,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.288889,
+            "targets": 90,
+            "wrong_label": 0
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 0,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": null,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 16,
+            "correct": 16,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.296296,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 11,
+            "correct": 11,
+            "examples": 80,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.203704,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 27,
+            "correct": 27,
+            "examples": 160,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.25,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 6,
+            "correct": 6,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.111111,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 2,
+            "correct": 2,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.037037,
+            "targets": 54,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 8,
+            "correct": 8,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 1.0,
+            "recall": 0.074074,
+            "targets": 108,
+            "wrong_label": 0
+          }
+        }
+      },
+      "raw": {
+        "calibrate": {
+          "en": {
+            "activations": 56,
+            "correct": 43,
+            "examples": 65,
+            "false_alarm": 11,
+            "precision": 0.767857,
+            "recall": 0.955556,
+            "targets": 45,
+            "wrong_label": 2
+          },
+          "ru": {
+            "activations": 56,
+            "correct": 37,
+            "examples": 65,
+            "false_alarm": 13,
+            "precision": 0.660714,
+            "recall": 0.822222,
+            "targets": 45,
+            "wrong_label": 6
+          },
+          "total": {
+            "activations": 112,
+            "correct": 80,
+            "examples": 130,
+            "false_alarm": 24,
+            "precision": 0.714286,
+            "recall": 0.888889,
+            "targets": 90,
+            "wrong_label": 8
+          }
+        },
+        "contrast": {
+          "en": {
+            "activations": 13,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 13,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 11,
+            "correct": 0,
+            "examples": 36,
+            "false_alarm": 11,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 24,
+            "correct": 0,
+            "examples": 72,
+            "false_alarm": 24,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "quote": {
+          "en": {
+            "activations": 5,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 5,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "ru": {
+            "activations": 21,
+            "correct": 0,
+            "examples": 54,
+            "false_alarm": 21,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          },
+          "total": {
+            "activations": 26,
+            "correct": 0,
+            "examples": 108,
+            "false_alarm": 26,
+            "precision": 0.0,
+            "recall": null,
+            "targets": 0,
+            "wrong_label": 0
+          }
+        },
+        "test": {
+          "en": {
+            "activations": 63,
+            "correct": 50,
+            "examples": 80,
+            "false_alarm": 9,
+            "precision": 0.793651,
+            "recall": 0.925926,
+            "targets": 54,
+            "wrong_label": 4
+          },
+          "ru": {
+            "activations": 67,
+            "correct": 44,
+            "examples": 80,
+            "false_alarm": 16,
+            "precision": 0.656716,
+            "recall": 0.814815,
+            "targets": 54,
+            "wrong_label": 7
+          },
+          "total": {
+            "activations": 130,
+            "correct": 94,
+            "examples": 160,
+            "false_alarm": 25,
+            "precision": 0.723077,
+            "recall": 0.87037,
+            "targets": 108,
+            "wrong_label": 11
+          }
+        },
+        "typo": {
+          "en": {
+            "activations": 47,
+            "correct": 40,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.851064,
+            "recall": 0.740741,
+            "targets": 54,
+            "wrong_label": 7
+          },
+          "ru": {
+            "activations": 49,
+            "correct": 40,
+            "examples": 54,
+            "false_alarm": 0,
+            "precision": 0.816327,
+            "recall": 0.740741,
+            "targets": 54,
+            "wrong_label": 9
+          },
+          "total": {
+            "activations": 96,
+            "correct": 80,
+            "examples": 108,
+            "false_alarm": 0,
+            "precision": 0.833333,
+            "recall": 0.740741,
+            "targets": 108,
+            "wrong_label": 16
+          }
+        }
+      }
+    }
+  }
+}
