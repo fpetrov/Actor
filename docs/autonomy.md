@@ -499,3 +499,21 @@ actor-research match docs/research/results/relay-skills build/new-run --include 
 The archive command creates a new local directory with the configuration, report and manifest. Review these before sharing. Repeat `--include FILE` for each extra file that is safe to distribute. The manifest lists checksums of omitted files. Archiving a subset again preserves the digest of the first run. Verification hashes the files it has, checks the configuration and reconstructs the original manifest from both lists. It cannot inspect absent files or authenticate the source.
 
 `match` compares the bytes of both configurations and reports. A selected file must exist in the replay, even if the reference records only its checksum. A timing profile, an SQLite database and a Unity match with the same starting seed can all vary independently of the result. Select deterministic evidence such as JSONL trajectories where the experiment supports it. Check module versions separately.
+
+## Choose among changing candidates
+
+The optional [conditional logit model](../runtime/actor_autonomy/conditional.py) ranks a set of 2–32 candidates using the same coefficients for each one. It accepts 1–64 binary features computed separately for each candidate. The environment chooses these features and removes ineligible options. Provide training labels only after the outcome becomes observable.
+
+```python
+from actor_autonomy.conditional import Observation, fit, pool
+
+columns = ("has_supplies", "on_route")
+ready, close, both = (1, 0), (0, 1), (1, 1)
+history = [Observation((ready, close, both), 2, count=6),
+           Observation((both, close), 0, count=2)]
+model = fit(columns, pool(history))
+probabilities = model.probabilities((close, both))
+assert probabilities[1] > probabilities[0]
+```
+
+`label` is the zero-based index of the observed outcome among the original choices. `pool` sorts candidate rows and combines equal observations. Rows with identical features share one score even if their observed labels differ. Do not encode the identity or list position of the answer. Store `model.export()` as data. Restore with `Model.restore` and compare `columns` with the game's expected order before applying it. The softmax distribution is conditional on the supplied options. It can be confident when the true candidate is missing or the environment changes. Recheck support and calibration on separate episodes. An adapter decides when to abstain.
