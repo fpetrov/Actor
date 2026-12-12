@@ -444,3 +444,10 @@ python scripts/vigil_matrix.py score --config experiments/vigil-social/transfer.
 ### Sharing and privacy
 
 [sharing.json](sharing.json) uses ordinary empty inventories. This [factorial comparison](../../docs/research/care.md#a-private-request-or-a-public-hint) changes whether the controller asks for and agrees to share a spare and whether a private reply is available. It applies the same availability observer in every arm. Read `exchange.contrasts.successful_rescues` in the report. `first` is the average effect of sharing, `second` of enabling aside, `open` and `personal` are effects of sharing in each channel set, and `sharing` compares private access while exchange is enabled.
+
+
+### Check the sensitivity of the two factorial comparisons
+
+In addition to the planned paired intervals, `python scripts/vigil_contrasts.py --panel coordination` and `--panel routes` give an exact sign-flip sensitivity check for bounded discrete outcomes. Use village victory and correct ballots per civilian for coordination, victory and survival for route renewal. Treat the two main effects, their interaction and the difference between the joint treatment and reference as one eight-contrast family per study. Each flip is applied to a complete start difference. Holm's adjustment includes zero effects. Exchangeability of signs is an additional assumption. Do not extend this calculation to waiting time measured continuously.
+
+The repeat is kept out of both the factorial estimate and this family. The coordination calculation also reports the change in estimates if start 931 is removed in its entirety. This is where [host audio was switched off](../../docs/research/reproduce.md#как-запускать-матчи-без-звука) during the original run. These supplementary diagnostics were defined while that panel was running. They do not replace the original analysis.

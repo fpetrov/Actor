@@ -25,6 +25,47 @@ def integers(panel, metric, unit, name):
     return [round(x * unit) for x in values]
 
 
+def robustness(panel, arms, outcomes, *, mixed=None):
+    """Supplementary checks. One sign flip per whole start, including tied starts."""
+    if (panel["reference"] != arms[0] or set(panel["arms"]) != {*arms, "repeat"}
+            or len(set(panel["seeds"])) != len(panel["seeds"]) or panel["seats"] != 4
+            or mixed is not None and mixed not in panel["seeds"]):
+        raise ValueError("Unrelated factorial comparison")
+    series, noise, restricted = {}, {}, {}
+    for metric in outcomes:
+        unit = 1 if metric == "village_win" else panel["seats"] - 1
+        values = {k: integers(panel, metric, unit, k) for k in panel["arms"]}
+        if any(x > unit for v in values.values() for x in v):
+            raise ValueError("Impossible bounded score")
+        rows = list(zip(*(values[k] for k in arms), strict=True))
+        noise[metric] = matched.contrast(
+            [x - y for x, y in zip(values["repeat"], values[arms[0]], strict=True)], unit=unit)
+        series.update({
+            metric + "/" + arms[1]: ([b + d - a - c for a, b, c, d in rows], 2 * unit),
+            metric + "/" + arms[2]: ([c + d - a - b for a, b, c, d in rows], 2 * unit),
+            metric + "/interaction": ([d - b - c + a for a, b, c, d in rows], unit),
+            metric + "/joint": ([d - a for a, b, c, d in rows], unit),
+        })
+    if mixed is not None:
+        for key, (deltas, denominator) in series.items():
+            other = [x for x, seed in zip(deltas, panel["seeds"], strict=True) if seed != mixed]
+            restricted[key] = sum(other) / (denominator * len(other))
+    return stats.rounded(dict(config=panel["config"], comparisons=len(series), starts=panel["seeds"],
+                              paired=matched.family(series), repeat=noise,
+                              **(dict(mixed=mixed, excluding_mixed=restricted) if mixed is not None else {})),
+                         digits=10)
+
+
+def coordination(panel):
+    return robustness(panel, ("standard", "audience", "partners", "combined"),
+                      ("village_win", "correct_ballots_per_civilian"), mixed=931)
+
+
+def routes(panel):
+    return robustness(panel, ("fixed", "village", "monster", "both"),
+                      ("village_win", "civilian_survival"))
+
+
 def transfer(panel):
     """Paired speech, ballot, direct difference and interaction on correct civilian votes."""
     names = ("rules", "speech", "ballot", "both")
@@ -76,7 +117,8 @@ def summarize(panel):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    reports = {"agents": summarize, "transfer": transfer, "verdict": verdict}
+    reports = {"agents": summarize, "transfer": transfer, "verdict": verdict,
+               "coordination": coordination, "routes": routes}
     p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")
     args = p.parse_args()

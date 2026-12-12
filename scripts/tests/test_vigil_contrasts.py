@@ -74,3 +74,31 @@ def test_resident_endorsement_analysis_uses_only_the_four_assigned_cells():
     sample["metrics"]["resident_correct"]["repeat"]["points"][0] = 1.5
     with pytest.raises(ValueError):
         table.verdict(sample)
+
+
+@pytest.mark.parametrize("study,kind,first,second", [
+    ("coordination", "correct_ballots_per_civilian", "audience", "partners"),
+    ("routes", "civilian_survival", "village", "monster"),
+])
+def test_robustness_preserves_half_units_and_separates_repeat_and_mixed_start(study, kind, first, second):
+    plan = artifacts.read_json(table.scores.PLANS / (study + ".json"))
+    n = len(plan["seeds"])
+    sample = dict(plan, config="f"*64, metrics={
+        k: {arm: dict(points=[int(arm in (first, "repeat")) / u] * n) for arm in plan["arms"]}
+        for k, u in (("village_win", 1), (kind, 3))})
+    r = getattr(table, study)(sample)
+    assert r["comparisons"] == 8 and r["repeat"]["village_win"]["better"] == n
+    assert r["paired"]["village_win/" + first]["delta"] == .5
+    assert r["paired"][kind + "/" + second]["delta"] == round(-1/6, 10)
+    assert r["paired"][kind + "/interaction"]["delta"] == round(-1/3, 10)
+    assert r["paired"][kind + "/joint"]["delta"] == 0
+    if study == "coordination":
+        sample["metrics"][kind][first]["points"][sample["seeds"].index(931)] = 1
+        new = table.coordination(sample)
+        assert r["excluding_mixed"] == new["excluding_mixed"]
+        assert r["paired"] != new["paired"]
+    else:
+        assert "mixed" not in r
+    sample["metrics"][kind]["repeat"]["points"][0] = 4/3
+    with pytest.raises(ValueError, match="Impossible"):
+        getattr(table, study)(sample)
