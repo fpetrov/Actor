@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import tempfile
 import unittest
+from unittest.mock import patch
 import room_broker
 
 from room_broker import Broker, Failure, GRACE
@@ -34,6 +35,23 @@ class RoomBrokerTest(unittest.TestCase):
 
     def call(self, method, path, args=None, auth="", remote="127.0.0.1"):
         return self.b.route(method, path, args or {}, remote, auth)
+
+    def test_only_local_play_requests_a_silent_authority(self):
+        for host, loopback, quiet, expect in [
+            ("127.0.0.1", "1", "1", True), ("127.0.0.1", "1", "0", False),
+            ("127.0.0.1", "0", "1", False), ("remote", "1", "1", False),
+        ]:
+            args = []
+            def launch(argv, **kwargs):
+                args.extend(argv)
+                return FakeWorker()
+            broker = Broker("/server", host, "http://127.0.0.1", 7790, 2,
+                            self.tmp.name, launch, lambda: self.clock)
+            self.addCleanup(broker.close)
+            with patch.dict("os.environ", FORD_QUIET=quiet, FORD_LOOPBACK_ONLY=loopback):
+                broker.route("POST", "/rooms", dict(protocol=room_broker.VERSION, name="Лес",
+                             playerName="Лада", capacity=4), "127.0.0.1", "")
+            self.assertEqual("-disableaudio" in args, expect)
 
     def create(self, name="Лес", capacity=2):
         return self.call("POST", "/rooms", {"protocol": room_broker.VERSION, "name": name, "playerName": "Лада", "capacity": capacity})

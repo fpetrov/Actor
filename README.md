@@ -8,6 +8,8 @@ The Vigil guest integration in this checkout uses a separate `vigil` extension. 
 
 [Autonomy SDK](docs/autonomy.md) · [Research guide](docs/research/README.md) · [Verify or replay experiments](docs/research/reproduce.md)
 
+[Play Vigil with local agents or follow one participant](docs/vigil-agents.md#сыграть-с-агентами-на-одном-компьютере). From the repository with the Runtime installed, run `python scripts/play_vigil.py --player /path/to/Vigil.app --seats 4`. Add `--watch` to follow one player or `--mute` to silence the visible window. Agents use the offline company policy by default. No public room or model account is needed.
+
 [Spatial speech and the council](docs/research/spatial.md) · [Channel comparison](docs/research/channels.md) · [Offline match explorer](docs/research/explorer/README.md)
 
 ## What ACTOR is

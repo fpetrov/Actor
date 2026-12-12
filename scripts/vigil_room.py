@@ -1,7 +1,7 @@
 """Bounded local room for exercising the real Vigil client, authority and Actor bridge.
 
-Only loopback URLs and our own child processes are used. Each participant has
-its own RuntimeServer and owner credential. A coordinator may grade both seats
+Only loopback URLs and our own child processes are used. Each agent has its
+own RuntimeServer and owner credential. A coordinator may grade both seats
 after the match but a policy receives just its own RuntimeSession.
 """
 from __future__ import annotations
@@ -10,6 +10,7 @@ import argparse
 import asyncio
 from collections import Counter
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 import json
 import math
 import os
@@ -28,9 +29,11 @@ from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController, MatchP
 from actor_runtime.server import RuntimeServer
 from actor_runtime.skills import SkillRegistry, SkillScheduler, skill_lanes
 from actor_vigil import ACT, COUNCIL, NAVIGATE, WATCH, WORK, pb
+from actor_vigil.actions import printable
 
 ROOT = Path(__file__).resolve().parents[1]
 CHANNELS = {"meeting": 1, "local": 2, "both": 3, "personal": 7}
+SIZES = ("1280x720", "960x540", "640x360", "1600x900")
 NATIVE_FAILURE = re.compile(
     rb"^(?:Unhandled Exception:|(?:[\w.]+)?Exception:|Fatal error|Crash!!!|Assertion failed|Error:|"
     rb"VIGIL_\w+_ERROR\b|\s*at Actor\.Presentation\.FordVillage\.)")
@@ -169,17 +172,52 @@ async def join_guest(server, client, number):
         await asyncio.gather(joined, stopped, return_exceptions=True)
 
 
+@dataclass
+class Window:
+    """One visible client. A human receives neither an Actor lease nor a token."""
+
+    human: str | None = None
+    size: str = SIZES[0]
+    mute: bool = False
+    process: asyncio.subprocess.Process | None = field(init=False, default=None)
+
+    def __post_init__(self):
+        name = self.human
+        if (self.size not in SIZES or type(self.mute) is not bool or name is not None
+                and (not isinstance(name, str) or not printable(name) or len(name) > 18 or name != name.strip()
+                     or name.startswith("-") or "·" in name)):
+            raise ValueError("Use a supported window size and 1–18 printable Vigil characters")
+
+    def names(self, seats):
+        agents = ("Марта", "Лев", "Луна", "Ян", "Рада", "Влас", "Ива", "Тим")
+        if self.human is None:
+            return agents[:seats]
+        choices = tuple(n for n in agents if n.casefold() != self.human.casefold())
+        return (*choices[:seats-1], self.human)
+
+    def render(self, number, seats):
+        visible = seats if self.human is not None else 1
+        if number != visible:
+            return ["-batchmode", "-nographics", "-disableaudio"]
+        w, h = self.size.split("x")
+        return ["-screen-fullscreen", "0", "-screen-width", w, "-screen-height", h,
+                *(["-disableaudio"] if self.mute else [])]
+
+
 @asynccontextmanager
 async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None,
-               display=None, brain="vigil-pilot", model=None, time_frames=False):
+               display=None, brain="vigil-pilot", model=None, time_frames=False, window=None):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
         raise ValueError("Use a nonnegative 32-bit authority seed")
     if channels is not None and channels not in CHANNELS:
         raise ValueError("Unknown channel treatment")
-    if display is not None and display not in {"1280x720", "960x540", "640x360", "1600x900"}:
+    if display is not None and display not in SIZES:
         raise ValueError("Unknown screen size")
+    if window is not None and (not isinstance(window, Window) or window.process is not None
+                               or display or time_frames or launcher_seconds is not None):
+        raise ValueError("Use one fresh play window without a recording or CLI probe")
     if time_frames and (not display or seed is None or launcher_seconds is not None):
         raise ValueError("Frame timing requires a visible, seeded local study")
     exe = player.resolve(strict=True)
@@ -198,6 +236,8 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
         broker_env["FORD_STUDY_SEED"] = str(seed)
     if channels is not None:
         broker_env["FORD_STUDY_CHANNELS"] = channels
+    if window:
+        broker_env["FORD_QUIET"] = "1"
     clients, servers, sessions = [], [], []
     registry = ExtensionRegistry.discover()
     with (output / "broker.log").open("wb") as log:
@@ -209,6 +249,15 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
             raise RuntimeError("Isolated room broker must be empty")
         code = None
         for number in range(1, seats + 1):
+            if window and window.human is not None and number == seats:
+                # The host is an agent. The ordinary player joins last.
+                window.process = await asyncio.create_subprocess_exec(
+                    str(exe), *window.render(number, seats), "-logFile", str(output / f"seat-{number}.log"),
+                    "--ford-api", api, "--ford-name", window.human, "--ford-join", code, env=clean,
+                    stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+                clients.append(window.process)
+                await wait_until(lambda: state(sessions[0]).players == seats, 70, "human guest", clients)
+                break
             if number == seats and launcher_seconds is not None:
                 config = output / "participation.json"
                 config.write_text(json.dumps({"participation": {"duration_seconds": launcher_seconds}}))
@@ -232,14 +281,19 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                 rendering = ["-screen-fullscreen", "0", "-screen-width", w, "-screen-height", h,
                              "--vigil-frame-proof" if time_frames else "--vigil-voice-proof", str(output / "frames")]
             name = ("Марта", "Лев", "Луна", "Ян")[number-1] if display and number <= 4 else f"Pilot {number}"
+            if window:
+                name = window.names(seats)[number-1]
+                rendering = window.render(number, seats)
             client = await asyncio.create_subprocess_exec(
                 str(exe), *rendering, "-logFile", str(output / f"seat-{number}.log"),
                 "--ford-api", api, "--ford-name", name, "--ford-capacity", str(seats),
                 "--control-mode", "actor", "--actor-endpoint", f"http://127.0.0.1:{server.port}",
-                *(["--ford-join", code] if code else ["--ford-create", "Local research"]),
+                *(["--ford-join", code] if code else ["--ford-create", "Локальный дозор" if window else "Local research"]),
                 env=dict(clean, ACTOR_BRIDGE_TOKEN=token), stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
             clients.append(client)
+            if window and window.human is None and number == 1:
+                window.process = client
             session = await join_guest(server, client, number)
             sessions.append(session)
             if code is None:

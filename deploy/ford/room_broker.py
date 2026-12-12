@@ -141,6 +141,8 @@ class Broker:
         args = [self.exe, "-batchmode", "-nographics", "-logFile", str(logpath),
                 "--ford-server", "--ford-code", code, "--ford-port", str(port),
                 "--ford-capacity", str(capacity)]
+        if self.host == "127.0.0.1" and os.getenv("FORD_LOOPBACK_ONLY") == "1" and os.getenv("FORD_QUIET") == "1":
+            args.append("-disableaudio")
         env = dict(os.environ, FORD_WORKER_KEY=secret, FORD_CALLBACK=self.callback + "/internal/" + code)
         try:
             proc = self.launch(args, env=env, cwd=str(Path(self.exe).resolve().parent),
