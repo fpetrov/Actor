@@ -1,0 +1,12 @@
+{
+  "study": "vigil.transit.v1",
+  "radius": 14,
+  "minimum_saving_s": 0.75,
+  "approach_factor": 1.15,
+  "reserve_s": 0.25,
+  "cooldowns_s": [0, 2, 8, 42],
+  "horizons_s": [4, 12, 60],
+  "failed_leg_s": 50,
+  "clock_rate": 180,
+  "latency_samples": 5000
+}
