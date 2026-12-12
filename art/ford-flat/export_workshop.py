@@ -170,7 +170,7 @@ class Glb:
         self.data={
             'asset':{'version':'2.0','generator':'Ford native-pixel workshop'},
             'extensionsUsed':['KHR_materials_unlit'],
-            'scene':0,'scenes':[{'name':'Bell at the Ford – building maquettes','nodes':[]}],
+            'scene':0,'scenes':[{'name':'Vigil – building maquettes','nodes':[]}],
             'meshes':[],'nodes':[],'bufferViews':[],'accessors':[],'materials':[],
             'samplers':[{'minFilter':9728,'magFilter':9728,'wrapS':33071,'wrapT':33071}],
             'textures':[],'images':[],

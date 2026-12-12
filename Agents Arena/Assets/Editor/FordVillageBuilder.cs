@@ -15,9 +15,9 @@ namespace Actor.Editor
     {
         private const string Art = "Assets/Art/Ford";
         private const string Map = Art + "/Map/";
-        private const string ScenePath = "Assets/Scenes/BellAtTheFord.unity";
+        private const string ScenePath = "Assets/Scenes/Vigil.unity";
 
-        [MenuItem("ACTOR/Ford/Rebuild village art scene")]
+        [MenuItem("ACTOR/Vigil/Rebuild village art scene")]
         public static void Build()
         {
             var paths = Directory.GetFiles(Art, "*.aseprite", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal).ToArray();
@@ -27,7 +27,7 @@ namespace Actor.Editor
             if (single && !Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, single ? NewSceneMode.Single : NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
-            var world = new GameObject("Bell at the Ford").AddComponent<FordVillage>();
+            var world = new GameObject("Vigil").AddComponent<FordVillage>();
             const string materialPath = Art + "/FordPixel.mat";
             var pixelMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             var lightShader = Shader.Find("Actor/Ford/Window Light");

@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 1237296761}
   - component: {fileID: 1237296760}
   m_Layer: 0
-  m_Name: Bell at the Ford
+  m_Name: Vigil
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

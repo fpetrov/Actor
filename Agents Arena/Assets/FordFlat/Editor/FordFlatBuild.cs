@@ -11,13 +11,13 @@ namespace Actor.Presentation.FordFlat.Editor
     public static class FordFlatBuild
     {
         internal const string Scene = "Assets/FordFlat/Scenes/FordFlatVillage.unity";
-        private const string Product = "Bell at the Ford 2D";
+        private const string Product = FordRelease.Product;
         private const string BuildFolder = "../build/ford-flat";
-        private const string SecondPlayerMenu = "ACTOR/Ford/Multiplayer/Open second player";
+        private const string SecondPlayerMenu = "ACTOR/Vigil/Multiplayer/Open second player";
         private const string SecondPlayerTitle = "Второй игрок";
         private static FordNetSession waitingForRoom;
 
-        [MenuItem("ACTOR/Ford/Play Bell at the Ford")]
+        [MenuItem("ACTOR/Vigil/Play Vigil")]
         public static void Play()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -25,13 +25,13 @@ namespace Actor.Presentation.FordFlat.Editor
             EditorApplication.EnterPlaymode();
         }
 
-        [MenuItem("ACTOR/Ford/Build flat village for macOS")]
+        [MenuItem("ACTOR/Vigil/Build flat village for macOS")]
         public static void Build()
         {
             FordOrbitMacBuild.BuildScene(Scene, Product, "com.actor.ford.flat", "-fordFlatPlayer", BuildFolder);
         }
 
-        [MenuItem("ACTOR/Ford/Build flat village for Windows x64")]
+        [MenuItem("ACTOR/Vigil/Build flat village for Windows x64")]
         public static void BuildWindows()
         {
             FordOrbitMacBuild.BuildScene(Scene, Product, "com.actor.ford.flat", "-fordWindowsPlayer",
@@ -48,7 +48,7 @@ namespace Actor.Presentation.FordFlat.Editor
             string executable = Path.GetFullPath(Path.Combine(project, BuildFolder, Product + ".app", "Contents", "MacOS", Product));
             if (Application.platform != RuntimePlatform.OSXEditor || !File.Exists(executable))
             {
-                EditorUtility.DisplayDialog(SecondPlayerTitle, "Для второго окна нужна сборка macOS. На Mac выберите ACTOR → Ford → Build flat village for macOS.", "OK");
+                EditorUtility.DisplayDialog(SecondPlayerTitle, "Для второго окна нужна сборка macOS. На Mac выберите ACTOR → Vigil → Build flat village for macOS.", "OK");
                 return;
             }
 

@@ -86,7 +86,7 @@ def signing_files(directory, keytool):
         subprocess.run([keytool, "-genkeypair", "-alias", KEY_ALIAS, "-keyalg", "RSA", "-keysize", "3072",
                         "-validity", "14000", "-storetype", "PKCS12", "-keystore", new_store,
                         "-storepass:file", new_pass, "-keypass:file", new_pass,
-                        "-dname", "CN=Bell at the Ford Android, O=ACTOR"], check=True)
+                        "-dname", "CN=Vigil Android, O=ACTOR"], check=True)
         new_store.chmod(0o600)
         os.link(new_store, store)
         os.link(new_pass, password)
@@ -114,7 +114,7 @@ def verify_package(apk, tools, java, project):
     badging = subprocess.check_output([tools / "aapt", "dump", "badging", apk], text=True)
     required = ("package: name='com.actor.ford.flat'", "sdkVersion:'26'", "targetSdkVersion:'36'",
                 "native-code: 'arm64-v8a'", "uses-permission: name='android.permission.INTERNET'",
-                "launchable-activity:")
+                "launchable-activity:", "application-label:'Vigil'")
     missing = [field for field in required if field not in badging]
     if missing or "application-debuggable" in badging:
         raise ValueError(f"Unexpected Android release metadata: missing {missing} or a debuggable application.")
@@ -173,7 +173,7 @@ def build(project, editor, output, keys):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--editor", type=Path, default=EDITOR)
-    parser.add_argument("--output", type=Path, default=ROOT / "build/ford-android-release/bell-at-the-ford-android.apk")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/ford-android-release/vigil-android.apk")
     parser.add_argument("--keys", type=Path, default=Path.home() / ".local/share/ford-release")
     parser.add_argument("--work", type=Path, help="Keep this isolated project and its import cache for another build.")
     args = parser.parse_args()

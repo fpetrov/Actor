@@ -12,7 +12,7 @@ internal static class FordInstallerTests
 {
     private static readonly string[] Files = {
         FordWindowsUpdateLayout.Game, FordWindowsUpdateLayout.Helper, "UnityPlayer.dll",
-        "Bell at the Ford 2D_Data/globalgamemanagers", "Bell at the Ford 2D_Data/Managed/Assembly-CSharp.dll"
+        "Vigil_Data/globalgamemanagers", "Vigil_Data/Managed/Assembly-CSharp.dll"
     };
     private static void Require(bool pass, string label)
     {

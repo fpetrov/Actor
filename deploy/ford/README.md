@@ -49,7 +49,7 @@ The native client verifier launches its own game instances and saves a receipt f
 
 ```sh
 python3 scripts/verify-ford-room.py motion build/ford-online/sample \
-  --player 'build/ford-flat/Bell at the Ford 2D.app/Contents/MacOS/Bell at the Ford 2D' \
+  --player 'build/ford-flat/Vigil.app/Contents/MacOS/Vigil' \
   --api https://185.114.157.174/ford-api --seconds 24 --draw
 ```
 

@@ -11,7 +11,7 @@ namespace Actor.Presentation.FordOrbit.Editor
     {
         const string Scene = "Assets/FordOrbit/Scenes/FordOrbitVillage.unity";
 
-        [MenuItem("ACTOR/Ford/Build orbit village for macOS")]
+        [MenuItem("ACTOR/Vigil/Build orbit village for macOS")]
         public static void Build()
         {
             BuildScene(Scene, "Ford Painted Village", "com.actor.fordorbit.painted", "-fordOrbitPlayer", "../build/ford-cels");

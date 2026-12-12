@@ -7,8 +7,8 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDER = "Bell at the Ford"
-EXE = "Bell at the Ford 2D.exe"
+FOLDER = "Vigil"
+EXE = "Vigil.exe"
 HELPER = "FordUpdater.exe"
 INVENTORY = "FordReleaseFiles.txt"
 HEADER = "Ford Windows player files v1"
@@ -33,8 +33,8 @@ def compile_helper(sdk, output, tests=False):
 
 
 def package(player, output, sdk):
-    expected = [EXE, "UnityPlayer.dll", "Bell at the Ford 2D_Data/Managed/Assembly-CSharp.dll",
-                "Bell at the Ford 2D_Data/globalgamemanagers"]
+    expected = [EXE, "UnityPlayer.dll", "Vigil_Data/Managed/Assembly-CSharp.dll",
+                "Vigil_Data/globalgamemanagers"]
     if not all((player / f).is_file() for f in expected):
         raise ValueError("A complete Ford Windows x64 player is required")
     output.parent.mkdir(parents=True, exist_ok=True)

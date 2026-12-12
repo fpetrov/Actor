@@ -11,7 +11,7 @@ namespace Actor.Presentation.FordFlat.Editor
     internal static class FordMacRelease
     {
 #if UNITY_STANDALONE_OSX
-        [MenuItem("ACTOR/Ford/Build universal macOS release")]
+        [MenuItem("ACTOR/Vigil/Build universal macOS release")]
         public static void Build()
         {
             var previous = UnityEditor.OSXStandalone.UserBuildSettings.architecture;

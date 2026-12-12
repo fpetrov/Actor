@@ -35,9 +35,19 @@ a:focus-visible,button:focus-visible { outline:3px solid #ffdda0; outline-offset
 }
 .fastenings { position:absolute; z-index:-1; bottom:98%; left:12%; width:76%; height:100vh; border-inline:3px solid #635449; box-shadow:inset 2px 0 #272625,inset -2px 0 #272625; pointer-events:none; }
 .pennant-face {
+  container-type:inline-size;
   position:absolute; inset:7% 14% 17%; display:flex; flex-direction:column; justify-content:center; align-items:stretch; text-align:center;
 }
-h1 img { display:block; width:100%; height:auto; image-rendering:pixelated; }
+h1 {
+  font:bold 54px/1 Georgia,"Times New Roman",serif;
+  font-size:27cqw; text-transform:uppercase; letter-spacing:.038em; padding-left:.038em;
+  color:#f2d6a0; text-shadow:0 2px #b87946,0 4px #5e3b2c,0 6px #171a1a;
+}
+h1::after {
+  content:""; display:block; margin:.16em auto 0; width:83%; height:.14em;
+  background:linear-gradient(90deg,transparent,#c28b52 34%,transparent 34% 66%,#c28b52 66%,transparent) center/100% 2px no-repeat,
+    linear-gradient(45deg,transparent 25%,#b67940 25% 50%,#eac282 50% 75%,transparent 75%) center/.12em .12em no-repeat;
+}
 .party { margin-top:12px; color:#d9c8a6; font:13px/1.6 var(--pixel); }
 .downloads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:clamp(20px,2.1vw,32px) 0 0; }
 .game-action:not(:first-child) .download-prefix,.game-action:not(:first-child) .down-glyph { display:none; }

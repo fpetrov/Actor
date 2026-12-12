@@ -2,7 +2,7 @@
 
 Current public site: **http://185.114.157.174/**. Source repository: **https://github.com/fpetrov/Actor** (public).
 
-The standalone **Bell at the Ford** village has its own room service on this VPS. The native player opens its room browser with **F4**, discovers rooms through HTTPS on port 443, and joins a dedicated village over DTLS on UDP 7790–7794. The client carries the public trust information. Operator paths, certificates, room lifetimes and verification commands are in the [Ford deployment guide](../deploy/ford/README.md). The [village controls](../art/ford-flat/README.md) describe the player flow.
+The standalone **Vigil** village has its own room service on this VPS. The native player opens its room browser with **F4**, discovers rooms through HTTPS on port 443, and joins a dedicated village over DTLS on UDP 7790–7794. The client carries the public trust information. Operator paths, certificates, room lifetimes and verification commands are in the [Ford deployment guide](../deploy/ford/README.md). The [village controls](../art/ford-flat/README.md) describe the player flow.
 
 On 2026-11-26 the new VPS started the published RC1 Linux Control Plane and Unity Dedicated Server builds from `bdc3131` on Ubuntu 24.04.5 LTS x86-64. Both release archive hashes matched the October receipt below. The new host started with a fresh SQLite database. The released macOS client needs `--api-url http://185.114.157.174` at launch. A public Sandbox session on this host passed all 13 movement checks over UDP, and a Social Deduction session accepted and released the Broadcast observer through the private operator endpoint.
 

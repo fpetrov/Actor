@@ -292,7 +292,7 @@ def map_layers(path):
                 result=Image.new('RGBA',walk.size);result.alpha_composite(im,(x,y));layers[names[layer]]=result
         offset+=size
     return layers
-layers=map_layers(Path(__file__).with_name('Bell-at-the-Ford.aseprite'))
+layers=map_layers(Path(__file__).with_name('Vigil.aseprite'))
 image=Image.alpha_composite(layers['Loam, frost and river'],shadow.filter(ImageFilter.GaussianBlur(1.0)))
 terrain=Image.alpha_composite(image,layers['Dusk']).convert('RGB')
 terrain.save(destination/'Ground.png')

@@ -25,19 +25,19 @@ def main():
     with tempfile.TemporaryDirectory(dir=args.archives) as stage:
         destination = Path(stage)
         for platform in ("macos", "windows-x64"):
-            name = f"bell-at-the-ford-{platform}.zip"
+            name = f"vigil-{platform}.zip"
             archive = args.archives / name
             size = archive.stat().st_size
             if not 0 < size <= 768 * 1024**2:
                 parser.error(f"{name} is outside the supported download size.")
             with zipfile.ZipFile(archive) as player:
                 if platform == "macos":
-                    prefix = "Bell at the Ford 2D.app/Contents/"
+                    prefix = "Vigil.app/Contents/"
                     helper = prefix + "Helpers/FordUpdater"
                     assemblies = prefix + "Resources/Data/Managed/"
                 else:
-                    helper = "Bell at the Ford/FordUpdater.exe"
-                    assemblies = "Bell at the Ford/Bell at the Ford 2D_Data/Managed/"
+                    helper = "Vigil/FordUpdater.exe"
+                    assemblies = "Vigil/Vigil_Data/Managed/"
                 player.getinfo(helper)
                 client = player.read(assemblies + "Assembly-CSharp.dll")
                 if any(text.encode("utf-16le") not in client for text in (version, public)):
@@ -49,7 +49,7 @@ def main():
             digest = sha.hexdigest()
             data = f"FORD-RELEASE-1\n{platform}\n{number}\n{version}\n{size}\n{digest}\n".encode("ascii")
             signature = subprocess.check_output(["openssl", "dgst", "-sha256", "-sign", args.key], input=data)
-            (destination / f"stable-{platform}.txt").write_bytes(data + base64.b64encode(signature) + b"\n")
+            (destination / f"vigil-stable-{platform}.txt").write_bytes(data + base64.b64encode(signature) + b"\n")
             checksums.append(f"{digest}  {name}\n")
         (destination / "SHA256SUMS").write_text("".join(checksums))
         for file in destination.iterdir():

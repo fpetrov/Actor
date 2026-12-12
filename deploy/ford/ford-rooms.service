@@ -1,5 +1,5 @@
 [Unit]
-Description=Bell at the Ford room broker and dedicated game servers
+Description=Vigil room broker and dedicated game servers
 After=network-online.target
 Wants=network-online.target
 

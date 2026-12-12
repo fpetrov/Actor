@@ -1,0 +1,55 @@
+"""Cross-check the public name against the actual packagers, client and download links."""
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import runpy
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "Agents Arena/Assets/FordFlat"
+
+
+class DownloadLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.files = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "a" and "data-platform" in attrs:
+            self.files[attrs["data-platform"]] = urlsplit(attrs["href"]).path
+
+
+def test_desktop_layout_matches_installer_and_game():
+    mac = runpy.run_path(str(ROOT / "scripts/ford-macos/package-release.py"))
+    win = runpy.run_path(str(ROOT / "scripts/ford-windows/package.py"))
+    release = (GAME / "FordRelease.cs").read_text()
+    product = re.search(r'const string Product = "([^"]+)";', release)[1]
+    assert product == "Vigil"
+    assert mac["PRODUCT"] == product + ".app"
+    assert win["FOLDER"] == product and win["EXE"] == product + ".exe"
+    layout = (GAME / "FordWindowsUpdateLayout.cs").read_text()
+    assert f'Game = "{win["EXE"]}"' in layout
+    assert f'Folder = "{win["FOLDER"]}"' in layout
+    assert f'Product = @"{product}"' in (GAME / "Editor/FordMacUpdater.m.txt").read_text()
+    for platform in ["FordAndroidRelease", "FordFlatBuild"]:
+        assert "FordRelease.Product" in (GAME / f"Editor/{platform}.cs").read_text()
+
+
+def test_website_client_and_release_share_download_channel():
+    links = DownloadLinks()
+    html = (ROOT / "web/frontend/ford/index.html").read_text()
+    links.feed(html)
+    assert links.files == {
+        "android": "/downloads/ford/vigil-android.apk",
+        "windows": "/downloads/ford/vigil-windows-x64.zip",
+        "macos": "/downloads/ford/vigil-macos.zip",
+    }
+    assert links.files["android"] in (GAME / "FordOnlineLobby.cs").read_text()
+    signer = (ROOT / "deploy/ford/sign_release.py").read_text()
+    updater = (GAME / "FordGameUpdate.cs").read_text()
+    nginx = (ROOT / "deploy/ford/website.conf").read_text()
+    for stem in ("vigil-stable-", "vigil-"):
+        assert all(stem in source for source in (signer, updater, nginx))
+    assert "vigil-stable/$1" in nginx
+    assert links.files["android"] in nginx

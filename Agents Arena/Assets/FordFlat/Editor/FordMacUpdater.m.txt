@@ -27,7 +27,7 @@ extern mode_t archive_entry_perm(struct archive_entry *);
 extern int64_t archive_entry_size(struct archive_entry *);
 enum { ARCHIVE_OK = 0, ARCHIVE_EOF = 1 };
 
-static NSString *const Product = @"Bell at the Ford 2D";
+static NSString *const Product = @"Vigil";
 static NSString *const Identifier = @"com.actor.ford.flat";
 
 static void fail(NSString *reason) {
@@ -222,7 +222,7 @@ int main(int argc, const char *argv[]) {
             uint32_t length = sizeof(executable);
             if (_NSGetExecutablePath(executable, &length) != 0 || !realpath(executable, resolved)) fail(@"Не удалось определить папку игры.");
             bundle = [[NSString stringWithUTF8String:resolved] stringByDeletingLastPathComponent].stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
-            if (!isFord(bundle)) fail(@"Не удалось найти «Колокол у брода» в папке приложения.");
+            if (!isFord(bundle)) fail(@"Не удалось найти «Vigil» в папке приложения.");
             if ([bundle.pathComponents containsObject:@"AppTranslocation"]) fail(@"Переместите игру в свою папку «Программы», откройте её оттуда и повторите обновление.");
             pid_t owner = getppid();
             if (otherPlayers(bundle, owner)) fail(@"Сначала закройте остальные окна этой копии игры.");

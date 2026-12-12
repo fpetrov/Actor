@@ -1,4 +1,4 @@
-"""Compare complete Bell at the Ford frame-zero paintings with the demo at equal world scale."""
+"""Compare complete Vigil frame-zero paintings with the demo at equal world scale."""
 import argparse
 import json
 from pathlib import Path

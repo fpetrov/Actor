@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 
 
-PRODUCT = "Bell at the Ford 2D.app"
+PRODUCT = "Vigil.app"
 MACHO_MAGIC = {bytes.fromhex(x) for x in (
     "feedface", "cefaedfe", "feedfacf", "cffaedfe", "cafebabe", "bebafeca", "cafebabf", "bfbafeca"
 )}
@@ -18,8 +18,8 @@ MACHO_MAGIC = {bytes.fromhex(x) for x in (
 
 def verify_app(app):
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-    if info["CFBundleIdentifier"] != "com.actor.ford.flat":
-        raise ValueError("Expected com.actor.ford.flat")
+    if info["CFBundleIdentifier"] != "com.actor.ford.flat" or info["CFBundleExecutable"] != Path(PRODUCT).stem:
+        raise ValueError("Expected the Vigil executable in com.actor.ford.flat")
     executables = [app / "Contents/MacOS" / info["CFBundleExecutable"], app / "Contents/Helpers/FordUpdater"]
     if any(not os.access(exe, os.X_OK) for exe in executables):
         raise ValueError("The game and its update helper must be executable")

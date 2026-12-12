@@ -77,7 +77,7 @@ internal static class FordUpdater
                 catch (Exception recovery) { message += Environment.NewLine + recovery.Message; }
             }
             if (Environment.OSVersion.Platform == PlatformID.Win32NT)
-                MessageBox(IntPtr.Zero, message, "Колокол у брода", 0x30);
+                MessageBox(IntPtr.Zero, message, "Vigil", 0x30);
             return 1;
         }
     }

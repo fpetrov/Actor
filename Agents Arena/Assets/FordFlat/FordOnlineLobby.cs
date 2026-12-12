@@ -103,7 +103,7 @@ namespace Actor.Presentation
             if (MobileTouchActive && !s.Busy && string.IsNullOrEmpty(s.RoomCode) && hit(layout.Download))
             {
                 EditLobbyField(LobbyField.None);
-                Application.OpenURL("https://agents.looksmaxxing.win/downloads/ford/bell-at-the-ford-android.apk");
+                Application.OpenURL("https://agents.looksmaxxing.win/downloads/ford/vigil-android.apk");
                 return true;
             }
             if (k!=null && writingField!=LobbyField.None)

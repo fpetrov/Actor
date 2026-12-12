@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-source = Image.open(ROOT / "docs/art-direction/concepts/bell-at-the-ford-gameplay-top-down.png").convert("RGB")
+source = Image.open(ROOT / "docs/art-direction/concepts/vigil-gameplay-top-down.png").convert("RGB")
 swatches = set()
 # Coordinates in fractions of the painting. Sample roof, windows and brook on their own
 # so that the more plentiful soil and grass cannot remove the golds and blue slates.

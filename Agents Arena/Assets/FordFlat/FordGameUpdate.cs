@@ -12,9 +12,9 @@ namespace Actor.Presentation
     internal sealed class FordGameUpdate : MonoBehaviour
     {
 #if UNITY_STANDALONE_OSX
-        private const string Platform = "macos", Root = "Bell at the Ford 2D.app";
+        private const string Platform = "macos", Root = FordRelease.Product + ".app";
 #else
-        private const string Platform = "windows-x64", Root = "Bell at the Ford";
+        private const string Platform = "windows-x64", Root = FordRelease.Product;
 #endif
         internal enum Stage { Check, Current, Offered, Download, Install, Failed }
         internal Stage State { get; private set; }
@@ -96,8 +96,8 @@ namespace Actor.Presentation
                 using (output)
                 {
                     string path = archive
-                        ? "releases/" + package.Number.ToString(CultureInfo.InvariantCulture) + "/bell-at-the-ford-" + Platform + ".zip"
-                        : "stable-" + Platform + ".txt";
+                        ? "releases/" + package.Number.ToString(CultureInfo.InvariantCulture) + "/vigil-" + Platform + ".zip"
+                        : "vigil-stable-" + Platform + ".txt";
                     using var web = new UnityWebRequest(FordRelease.Origin + path, "GET");
                     web.downloadHandler = new LimitedDownload(output, archive ? package.Bytes : FordRelease.MaxManifestBytes);
                     web.redirectLimit = 0;
@@ -212,7 +212,7 @@ namespace Actor.Presentation
         private void DrawUpdate(Rect page)
         {
             HudText(page.x+13,page.y+9,"Обновление игры",HudGold);
-            HudText(page.x+13,page.y+47,"Колокол у брода · "+FordRelease.VersionName,HudPaper);
+            HudText(page.x+13,page.y+47,FordRelease.Product+" · "+FordRelease.VersionName,HudPaper);
             DrawWrapped(page.x+13,page.y+78,gameUpdate.Message,page.width-26,HudMuted);
             if (gameUpdate.State == FordGameUpdate.Stage.Download)
             {

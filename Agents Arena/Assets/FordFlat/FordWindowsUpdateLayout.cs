@@ -9,8 +9,8 @@ namespace Actor.Presentation
 {
     internal static class FordWindowsUpdateLayout
     {
-        internal const string Folder = "Bell at the Ford";
-        internal const string Game = "Bell at the Ford 2D.exe";
+        internal const string Folder = "Vigil";
+        internal const string Game = "Vigil.exe";
         internal const string Helper = "FordUpdater.exe";
         internal const string Inventory = "FordReleaseFiles.txt";
         internal const string Receipt = "FordRollbackOrigin.txt";
@@ -67,8 +67,8 @@ namespace Actor.Presentation
                     directories.Add(name.Substring(0, slash));
             }
             if (!files.Contains(Game) || !files.Contains(Helper) || !files.Contains("UnityPlayer.dll") ||
-                !files.Contains("Bell at the Ford 2D_Data/globalgamemanagers") ||
-                !files.Contains("Bell at the Ford 2D_Data/Managed/Assembly-CSharp.dll"))
+                !files.Contains("Vigil_Data/globalgamemanagers") ||
+                !files.Contains("Vigil_Data/Managed/Assembly-CSharp.dll"))
                 throw new InvalidDataException("В выпуске отсутствуют обязательные файлы игры.");
             files.Add(Inventory);
             if (previousOf != null) files.Add(Receipt);
