@@ -153,3 +153,13 @@ results or an unfinished route. These deliberate immediate turns test a
 worst case for coalescing. They cannot estimate natural frequency. Keep
 confirmation for irreversible follow-up operations. Avoid imposing it
 globally unless movement commands are lost or completion improves.
+
+
+[First counterbalanced run](results/vigil-stops/report.json) on the 1.3.0 bridge, starts 711–713. All 384 legs reached the destination. No steering commands were replaced or rejected.
+
+| At each arrival | Accepted steering | Accepted stops | Stops replaced before send | Stops replaced at bridge | Median time for 8 legs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Continue immediately | 192 | 24 | 168 | 0 | 1,687.98 ms |
+| Await acknowledgement | 192 | 192 | 0 | 0 | 1,734.97 ms |
+
+For each seat subtract the two eager block times from the two confirmed times and divide by 16 legs. The mean extra time per leg over the four seats was 0.22, 6.79 and 6.27 ms by room. In each immediate block, the next turn replaced the seven intermediate stops inside Python. The last stop in every block reached the bridge. This leaves a separate question. Natural matches in the [advisor comparison](counsel.md) did produce `CommandSuperseded` from the bridge. An application dominated by queued jobs and cancellation can differ from one Skill walking all eight legs. The next check records the kind of motion command, cleanup flag and outcome during ordinary watches without saving destinations or message payloads.

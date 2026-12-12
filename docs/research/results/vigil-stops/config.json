@@ -1,0 +1,42 @@
+{
+  "build": {
+    "assembly": "3abe2f1a00b9d7ef295f4d9368f99e201608c240e78fbc5b74031173dacae6c7",
+    "executable": "2c6cbb9a7698c6f7255221c2f130786776439971f0bc247941bc933772757b19"
+  },
+  "legs": 8,
+  "offset": 24,
+  "order": [
+    [
+      "eager",
+      "confirm",
+      "confirm",
+      "eager"
+    ],
+    [
+      "confirm",
+      "eager",
+      "eager",
+      "confirm"
+    ],
+    [
+      "eager",
+      "confirm",
+      "confirm",
+      "eager"
+    ],
+    [
+      "confirm",
+      "eager",
+      "eager",
+      "confirm"
+    ]
+  ],
+  "radius": 7,
+  "seats": 4,
+  "seeds": [
+    711,
+    712,
+    713
+  ],
+  "study": "vigil.stops.v1"
+}

@@ -288,6 +288,11 @@
       "entry": "scripts/vigil_guides.py",
       "status": "field"
     },
+    "vigil-stops": {
+      "code": "ee9295cd7a89c7b39c19a748e172e7ff9a417b4a",
+      "entry": "scripts/vigil_stops.py",
+      "status": "profile"
+    },
     "vigil-supply": {
       "code": "774e1af6deeb2831b16ee5b09871c9bb20170a3b",
       "entry": "scripts/vigil_costs.py",

@@ -1,0 +1,626 @@
+{
+  "blocks": [
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1799.21,
+      "seat": 0,
+      "seed": 711
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1728.57,
+      "seat": 1,
+      "seed": 711
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1765.85,
+      "seat": 2,
+      "seed": 711
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1735.45,
+      "seat": 3,
+      "seed": 711
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1735.4,
+      "seat": 0,
+      "seed": 711
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1624.42,
+      "seat": 1,
+      "seed": 711
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1623.51,
+      "seat": 2,
+      "seed": 711
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1680.34,
+      "seat": 3,
+      "seed": 711
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1766.79,
+      "seat": 0,
+      "seed": 711
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1606.88,
+      "seat": 1,
+      "seed": 711
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1626.81,
+      "seat": 2,
+      "seed": 711
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1733.28,
+      "seat": 3,
+      "seed": 711
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1733.03,
+      "seat": 0,
+      "seed": 711
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1737.89,
+      "seat": 1,
+      "seed": 711
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1659.56,
+      "seat": 2,
+      "seed": 711
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1662.38,
+      "seat": 3,
+      "seed": 711
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1860.5,
+      "seat": 0,
+      "seed": 712
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1860.23,
+      "seat": 1,
+      "seed": 712
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1677.38,
+      "seat": 2,
+      "seed": 712
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1796.28,
+      "seat": 3,
+      "seed": 712
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1701.7,
+      "seat": 0,
+      "seed": 712
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1690.89,
+      "seat": 1,
+      "seed": 712
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1659.46,
+      "seat": 2,
+      "seed": 712
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1771.85,
+      "seat": 3,
+      "seed": 712
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1731.07,
+      "seat": 0,
+      "seed": 712
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1703.47,
+      "seat": 1,
+      "seed": 712
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1769.56,
+      "seat": 2,
+      "seed": 712
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1685.07,
+      "seat": 3,
+      "seed": 712
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1611.52,
+      "seat": 0,
+      "seed": 712
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1759.61,
+      "seat": 1,
+      "seed": 712
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1656.2,
+      "seat": 2,
+      "seed": 712
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1813.74,
+      "seat": 3,
+      "seed": 712
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1742.72,
+      "seat": 0,
+      "seed": 713
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1876.75,
+      "seat": 1,
+      "seed": 713
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1720.7,
+      "seat": 2,
+      "seed": 713
+    },
+    {
+      "block": 0,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1734.53,
+      "seat": 3,
+      "seed": 713
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1747.84,
+      "seat": 0,
+      "seed": 713
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1610.58,
+      "seat": 1,
+      "seed": 713
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1692.41,
+      "seat": 2,
+      "seed": 713
+    },
+    {
+      "block": 1,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1677.55,
+      "seat": 3,
+      "seed": 713
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1733.36,
+      "seat": 0,
+      "seed": 713
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1701.42,
+      "seat": 1,
+      "seed": 713
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1793.71,
+      "seat": 2,
+      "seed": 713
+    },
+    {
+      "block": 2,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1657.94,
+      "seat": 3,
+      "seed": 713
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1671.94,
+      "seat": 0,
+      "seed": 713
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1688.72,
+      "seat": 1,
+      "seed": 713
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 1,
+        "stop_local": 7
+      },
+      "legs": 8,
+      "mode": "eager",
+      "ms": 1716.35,
+      "seat": 2,
+      "seed": 713
+    },
+    {
+      "block": 3,
+      "counts": {
+        "steer_accepted": 8,
+        "stop_accepted": 8
+      },
+      "legs": 8,
+      "mode": "confirm",
+      "ms": 1632.94,
+      "seat": 3,
+      "seed": 713
+    }
+  ],
+  "config_sha256": "d0e3764acc983974f2de1feddd0cac15b525e8e0e78fe64b7a455a16bb00ec0c",
+  "results": {
+    "confirm": {
+      "blocks": 24,
+      "counts": {
+        "steer_accepted": 192,
+        "stop_accepted": 192
+      },
+      "legs": 192,
+      "median_ms": 1734.97
+    },
+    "eager": {
+      "blocks": 24,
+      "counts": {
+        "steer_accepted": 192,
+        "stop_accepted": 24,
+        "stop_local": 168
+      },
+      "legs": 192,
+      "median_ms": 1687.98
+    }
+  }
+}
