@@ -485,3 +485,9 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - Rechecked 452 native games, including 1,808 guest logs and 452 authority logs, with `e59ae77` across all six completed panels. A fresh full offline run matched all 55 selected studies. `3b1d745` adds optional [sensitivity summaries](reproduce.md#насколько-результат-зависит-от-стартов) for five panels.
 - `5281447` and `6008ca2` measured the [handoff between stale advice and urgent action](architecture.md#how-long-does-a-phase-change-wait-for-advice). Cleanup taking 260 ms had blocked the next dispatch by a median 201 ms. The revised median is 0.335 ms with the same 20 provider quarantines. A separate 20 of 20 late choices are now rejected. 92 focused tests passed.
+
+## 2026-12-12 · Restatement and follow-through
+
+- Frozen `bde2d27`, 12 paired starts × five [dialogue treatments](listening.md#что-дала-пауза), 60 watches, 240 guests. One incomplete start (`1102-original`) timed out during guest admission before play. The partial directory was kept outside the sample and the same cell restarted. No native exceptions in the 60 scored rooms. All 536 directed turns aligned. Independent audit of the seven complete panels covered 512 rooms and 2,048 guests.
+- Moving listeners recovered 6 of 17 requests to clarify and made 16 promises. Waiting listeners recovered 14/14 and made 24, at 5.56 person-seconds of extra listening per room. The paired difference was +0.67 promises at 8/12 positive and four tied starts, exact two-sided Holm p = 0.0234. The four contrasts concern promises only. Subsequent action evidence supports 13 and 17 completions respectively. No general claim about winning, free conversation or deliberate deception.
+- `05afb0b` audited and scored the companion reports. The Git check covers 121 archives and 357 files, retaining two legacy unresolved modules. The offline reader passed all seven panels at 320, 375, 768 and 1280 pixels.
