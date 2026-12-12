@@ -494,3 +494,47 @@ would have succeeded. An unrelated authority change can invalidate it
 before dispatch. The observer sends no commands. Each private summary must
 reconcile with the independent Director interval counters. Only aggregate
 seconds, counts and ratios are included in the public scores.
+
+## Four simultaneous requests on one resident model
+
+The PettingZoo wait experiment used concurrent timers. Local actors in
+Vigil share a serial scorer. Test whether a shared forward can actually
+help the last seat without mixing observations or making a first seat
+miss its deadline. Freeze this plan before running the alternatives.
+
+* Use Qwen3-0.6B at the pinned revision, one model at a time, two CPU
+  threads. Run CPU fp32, then Apple Metal fp16. No network or sampling.
+  Use the evidence instruction with direct label scoring. Do not
+  generate a dialogue or place two people's text in the same sequence.
+* Compare ordinary serial scoring, serial reuse of the fixed public
+  instruction, serial projection of just the offered label rows, and
+  joint projection over four **separate** rows. Fix the joint shape at
+  four by 192 tokens. All 327 existing control inputs fit within 183.
+  Use a per-row attention mask. No private prefix reuse. A partial last
+  group gets independent filler copies of a fixed control input.
+* Audit against full individual scoring on the 327 inputs from
+  `scripts/vigil_margin.py`. For the joint method, permute the group
+  assignment and row position and check again. Every target must change
+  neighbours. Check the maximum change to offered scores and any change
+  of action. Record raw and guarded results separately. As in the earlier
+  margin test, a top gap at or below 0.25 in a new method requires a full
+  serial recalculation. Charge the extra call, time and input. Do not
+  average raw or recomputed logits. Report prompt tokens and physical
+  padding separately.
+* After one warm-up group per method, run sixteen complete blocks of
+  four simultaneous choices per method, rotating the work in
+  `scripts/vigil_local.py`. Within each group use the same player order
+  for all methods. Cross all four rotations with each of four balanced
+  orders of methods. Keep all answers, including late ones. Report
+  first and last return, median, p95, time at each position, fraction
+  within 900 ms, active tokens, and extra calculations. Evaluate the
+  last return per paired block. Resample blocks together within device.
+  This is inference throughput, without room traffic or player deliberation.
+* Require zero changed guarded choices relative to individual scores and
+  zero neighbour-dependent choices across permutations. To recommend a
+  new method also require no fewer responses on time and an upper 95%
+  paired interval below zero for last return relative to the fastest
+  eligible existing approach. For joint scoring report the delay paid
+  at the first seat even when the last seat improves. A method that
+  misses the gate stays experimental. An apparent gain here does not
+  establish a change in live win rate or player activity.
