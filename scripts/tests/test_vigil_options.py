@@ -1,0 +1,41 @@
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT = Path(__file__).parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import vigil_options as check
+
+
+def sample():
+    return check.artifacts.read_json(ROOT / "docs/research/results/vigil-options/offers.json")
+
+
+def test_compare_actor_choices_and_every_pocket_to_a_disposable_unity_run():
+    expected = check.artifacts.read_json(ROOT / "docs/research/results/vigil-options/report.json")
+    report = check.grade(sample())
+    assert report["transitions"] == expected["transitions"]
+    assert report["operations"] == expected["operations"]
+    assert sum(m["trials"] for m in report["operations"].values()) == 512 * 23
+    for row in report["operations"].values():
+        assert 0 < row["accepted_full"] < row["accepted"]
+        assert row["money_only_errors"] >= row["ignoring_space_errors"] > 0
+
+
+@pytest.mark.parametrize("change", [
+    {"buy": 1}, {"selected": 1}, {"coins": True}, {"make": 1}, {"message": "hidden"},
+    {"items": ["Bread"] * 5}, {"counts": [1] * 5},
+])
+def test_receipt_rejects_changed_choice_or_invalid_pocket(change):
+    data = sample()
+    data["states"][0].update(change)
+    with pytest.raises(ValueError):
+        check.grade(data)
+
+
+def test_reject_changed_coin_even_when_all_choices_still_denied():
+    data = sample()
+    data["states"][0]["coins"] = 1
+    with pytest.raises(ValueError, match="selection differs"):
+        check.grade(data)

@@ -1,0 +1,22 @@
+{
+  "cases": 512,
+  "config_sha256": "028cbddd1ac75f95100418cc13b7f28c8c40843e04d5838b1e46b71b71890f72",
+  "operations": {
+    "buy": {
+      "accepted": 2470,
+      "accepted_full": 756,
+      "ignoring_space_errors": 2869,
+      "money_only_errors": 2869,
+      "trials": 7680
+    },
+    "make": {
+      "accepted": 156,
+      "accepted_full": 94,
+      "ignoring_space_errors": 176,
+      "money_only_errors": 3519,
+      "trials": 4096
+    }
+  },
+  "transitions": "0bc609bff1d4b25860959140947d29f6fd3fa3a64b6d51c9c350d4a8917ad1d1",
+  "unique": 511
+}

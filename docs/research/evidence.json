@@ -307,6 +307,11 @@
       "entry": "scripts/vigil_motion.py",
       "status": "profile"
     },
+    "vigil-options": {
+      "code": "9959752094bff5cd000029acc2ecfb9fa53ab16a",
+      "entry": "scripts/vigil_options.py",
+      "status": "benchmark"
+    },
     "vigil-play-smoke": {
       "code": "13a4926afcb0bf4c04393aa7bca675f93ef3142c",
       "entry": "scripts/vigil_checks.py",

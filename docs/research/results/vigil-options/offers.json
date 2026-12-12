@@ -1,0 +1,10247 @@
+{
+  "seed": 2239,
+  "sha256": "0bc609bff1d4b25860959140947d29f6fd3fa3a64b6d51c9c350d4a8917ad1d1",
+  "states": [
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1023,
+      "coins": 5,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2047,
+      "coins": 7,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 15,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 16,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 32767,
+      "coins": 18,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Cloth",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 1,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Cloth",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Copper",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Copper",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Cloth",
+        "Resin",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 5,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Cloth",
+        "Resin",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Resin",
+        "SilverDust",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 8,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Resin",
+        "SilverDust",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "Glass",
+        "Resin",
+        "Oil",
+        "None",
+        "None"
+      ],
+      "make": 16,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "Glass",
+        "Resin",
+        "Oil",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Copper",
+        "Resin",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 34,
+      "selected": 1
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Copper",
+        "Resin",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "Glass",
+        "Copper",
+        "SilverDust",
+        "None",
+        "None"
+      ],
+      "make": 66,
+      "selected": 1
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "Glass",
+        "Copper",
+        "SilverDust",
+        "None",
+        "None"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "SilverDust",
+        "Resin",
+        "Cloth",
+        "None",
+        "None"
+      ],
+      "make": 141,
+      "selected": 1
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "SilverDust",
+        "Resin",
+        "Cloth",
+        "None",
+        "None"
+      ],
+      "make": 13,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        2,
+        1,
+        6,
+        6,
+        6
+      ],
+      "items": [
+        "Cloth",
+        "Cloth",
+        "Flour",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        2,
+        1,
+        6,
+        6,
+        6
+      ],
+      "items": [
+        "Cloth",
+        "Cloth",
+        "Flour",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 1,
+      "selected": 2
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        2,
+        1,
+        6,
+        6,
+        5
+      ],
+      "items": [
+        "Cloth",
+        "Cloth",
+        "Flour",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        2,
+        1,
+        6,
+        6,
+        5
+      ],
+      "items": [
+        "Cloth",
+        "Cloth",
+        "Flour",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 1,
+      "selected": 2
+    },
+    {
+      "buy": 80,
+      "coins": 10,
+      "counts": [
+        3,
+        3,
+        2,
+        5,
+        2
+      ],
+      "items": [
+        "Snare",
+        "SilverDust",
+        "Bread",
+        "Bread",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 288,
+      "coins": 4,
+      "counts": [
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "items": [
+        "SunPowder",
+        "Flour",
+        "Oil",
+        "Crossbow",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        0,
+        2,
+        1,
+        0,
+        3
+      ],
+      "items": [
+        "None",
+        "MirrorCharm",
+        "Crossbow",
+        "None",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 21,
+      "coins": 18,
+      "counts": [
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "items": [
+        "Crossbow",
+        "Crossbow",
+        "SilverDust",
+        "Copper",
+        "Resin"
+      ],
+      "make": 40,
+      "selected": 3
+    },
+    {
+      "buy": 134,
+      "coins": 5,
+      "counts": [
+        4,
+        2,
+        4,
+        1,
+        2
+      ],
+      "items": [
+        "Bandage",
+        "SunPowder",
+        "Copper",
+        "Crossbow",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 2
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        0,
+        1,
+        2,
+        2,
+        1
+      ],
+      "items": [
+        "None",
+        "Glass",
+        "SunPowder",
+        "Snare",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        5,
+        2,
+        3,
+        6,
+        6
+      ],
+      "items": [
+        "Oil",
+        "SunPowder",
+        "Resin",
+        "Bread",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 546,
+      "coins": 16,
+      "counts": [
+        2,
+        1,
+        1,
+        2,
+        3
+      ],
+      "items": [
+        "Cloth",
+        "Snare",
+        "AshSeal",
+        "Oil",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        2,
+        5,
+        5,
+        1,
+        6
+      ],
+      "items": [
+        "Snare",
+        "Resin",
+        "SilverDust",
+        "Crossbow",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        2,
+        1,
+        1,
+        6
+      ],
+      "items": [
+        "AshSeal",
+        "Flour",
+        "SunPowder",
+        "Glass",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 133,
+      "coins": 10,
+      "counts": [
+        4,
+        2,
+        6,
+        5,
+        2
+      ],
+      "items": [
+        "Copper",
+        "Resin",
+        "Oil",
+        "Bandage",
+        "Copper"
+      ],
+      "make": 32,
+      "selected": 5
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        1,
+        3,
+        0,
+        2,
+        0
+      ],
+      "items": [
+        "Crossbow",
+        "SilverDust",
+        "None",
+        "Bandage",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1040,
+      "coins": 15,
+      "counts": [
+        6,
+        1,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Crossbow",
+        "WispSalt",
+        "AshSeal",
+        "SilverDust"
+      ],
+      "make": 8,
+      "selected": 2
+    },
+    {
+      "buy": 72,
+      "coins": 9,
+      "counts": [
+        3,
+        2,
+        3,
+        6,
+        4
+      ],
+      "items": [
+        "Snare",
+        "SunPowder",
+        "Bread",
+        "Cloth",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 2,
+      "counts": [
+        1,
+        6,
+        1,
+        6,
+        2
+      ],
+      "items": [
+        "Flour",
+        "Glass",
+        "Bolt",
+        "WispSalt",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 133,
+      "coins": 12,
+      "counts": [
+        5,
+        2,
+        3,
+        3,
+        1
+      ],
+      "items": [
+        "Bandage",
+        "Bandage",
+        "Bandage",
+        "Copper",
+        "Resin"
+      ],
+      "make": 32,
+      "selected": 5
+    },
+    {
+      "buy": 2049,
+      "coins": 15,
+      "counts": [
+        4,
+        1,
+        1,
+        6,
+        4
+      ],
+      "items": [
+        "Resin",
+        "AshSeal",
+        "SunPowder",
+        "Flour",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "Resin",
+        "MirrorCharm",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2304,
+      "coins": 10,
+      "counts": [
+        1,
+        4,
+        1,
+        3,
+        1
+      ],
+      "items": [
+        "SunPowder",
+        "Flour",
+        "AshSeal",
+        "Bolt",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 2,
+      "coins": 2,
+      "counts": [
+        1,
+        1,
+        6,
+        3,
+        6
+      ],
+      "items": [
+        "Crossbow",
+        "Cloth",
+        "Cloth",
+        "Snare",
+        "Resin"
+      ],
+      "make": 5,
+      "selected": 2
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        1,
+        5,
+        9,
+        0,
+        0
+      ],
+      "items": [
+        "SunPowder",
+        "Cloth",
+        "Bolt",
+        "None",
+        "None"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 513,
+      "coins": 5,
+      "counts": [
+        2,
+        3,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "Resin",
+        "Snare",
+        "Snare",
+        "Crossbow",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        5,
+        1,
+        2,
+        2
+      ],
+      "items": [
+        "AshSeal",
+        "Bandage",
+        "MirrorCharm",
+        "MirrorCharm",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        5,
+        0,
+        3,
+        0
+      ],
+      "items": [
+        "Cloth",
+        "WispSalt",
+        "None",
+        "Cloth",
+        "None"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 2194,
+      "coins": 11,
+      "counts": [
+        1,
+        2,
+        1,
+        5,
+        5
+      ],
+      "items": [
+        "MirrorCharm",
+        "SilverDust",
+        "SunPowder",
+        "Cloth",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1376,
+      "coins": 20,
+      "counts": [
+        5,
+        1,
+        3,
+        4,
+        1
+      ],
+      "items": [
+        "WispSalt",
+        "Bread",
+        "Oil",
+        "Bolt",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        1,
+        0,
+        0,
+        4,
+        1
+      ],
+      "items": [
+        "SunPowder",
+        "None",
+        "None",
+        "WispSalt",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 2,
+      "counts": [
+        2,
+        1,
+        5,
+        1,
+        6
+      ],
+      "items": [
+        "SilverDust",
+        "AshSeal",
+        "Flour",
+        "AshSeal",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 528,
+      "coins": 17,
+      "counts": [
+        2,
+        2,
+        3,
+        1,
+        5
+      ],
+      "items": [
+        "Snare",
+        "MirrorCharm",
+        "Snare",
+        "AshSeal",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1023,
+      "coins": 5,
+      "counts": [
+        4,
+        0,
+        0,
+        0,
+        2
+      ],
+      "items": [
+        "Copper",
+        "None",
+        "None",
+        "None",
+        "Glass"
+      ],
+      "make": 2,
+      "selected": 5
+    },
+    {
+      "buy": 2176,
+      "coins": 15,
+      "counts": [
+        3,
+        1,
+        12,
+        1,
+        1
+      ],
+      "items": [
+        "Bandage",
+        "SunPowder",
+        "Bolt",
+        "SunPowder",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 8260,
+      "coins": 17,
+      "counts": [
+        3,
+        1,
+        1,
+        3,
+        2
+      ],
+      "items": [
+        "Bread",
+        "MirrorCharm",
+        "Bread",
+        "Copper",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        4,
+        2,
+        1,
+        0,
+        4
+      ],
+      "items": [
+        "Bandage",
+        "Bandage",
+        "AshSeal",
+        "None",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 1544,
+      "coins": 12,
+      "counts": [
+        1,
+        1,
+        4,
+        1,
+        3
+      ],
+      "items": [
+        "Crossbow",
+        "Snare",
+        "WispSalt",
+        "MirrorCharm",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 35,
+      "coins": 3,
+      "counts": [
+        4,
+        2,
+        1,
+        4,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Resin",
+        "SunPowder",
+        "Oil",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        1,
+        0,
+        5,
+        4,
+        3
+      ],
+      "items": [
+        "Oil",
+        "None",
+        "Glass",
+        "Cloth",
+        "Snare"
+      ],
+      "make": 1,
+      "selected": 1
+    },
+    {
+      "buy": 1284,
+      "coins": 19,
+      "counts": [
+        4,
+        6,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "Flour",
+        "Glass",
+        "WispSalt",
+        "Copper",
+        "Bolt"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 2560,
+      "coins": 14,
+      "counts": [
+        1,
+        1,
+        2,
+        3,
+        2
+      ],
+      "items": [
+        "SunPowder",
+        "AshSeal",
+        "MirrorCharm",
+        "Flour",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        0,
+        1,
+        1,
+        5,
+        3
+      ],
+      "items": [
+        "None",
+        "Snare",
+        "Bandage",
+        "Cloth",
+        "Oil"
+      ],
+      "make": 1,
+      "selected": 2
+    },
+    {
+      "buy": 32,
+      "coins": 8,
+      "counts": [
+        6,
+        1,
+        4,
+        6,
+        5
+      ],
+      "items": [
+        "Oil",
+        "Crossbow",
+        "Flour",
+        "SilverDust",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 1040,
+      "coins": 15,
+      "counts": [
+        3,
+        2,
+        6,
+        6,
+        2
+      ],
+      "items": [
+        "WispSalt",
+        "SilverDust",
+        "Cloth",
+        "Oil",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        0,
+        2,
+        0,
+        1,
+        3
+      ],
+      "items": [
+        "None",
+        "Copper",
+        "None",
+        "AshSeal",
+        "Bolt"
+      ],
+      "make": 2,
+      "selected": 2
+    },
+    {
+      "buy": 312,
+      "coins": 17,
+      "counts": [
+        1,
+        2,
+        3,
+        9,
+        4
+      ],
+      "items": [
+        "AshSeal",
+        "Oil",
+        "Glass",
+        "Bolt",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1,
+      "coins": 20,
+      "counts": [
+        2,
+        3,
+        5,
+        1,
+        3
+      ],
+      "items": [
+        "Resin",
+        "Flour",
+        "Resin",
+        "Crossbow",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        3,
+        0,
+        0,
+        5
+      ],
+      "items": [
+        "SunPowder",
+        "Snare",
+        "None",
+        "None",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 293,
+      "coins": 14,
+      "counts": [
+        1,
+        4,
+        3,
+        9,
+        4
+      ],
+      "items": [
+        "Copper",
+        "Bolt",
+        "Oil",
+        "Bolt",
+        "Resin"
+      ],
+      "make": 2,
+      "selected": 2
+    },
+    {
+      "buy": 1600,
+      "coins": 20,
+      "counts": [
+        1,
+        6,
+        4,
+        2,
+        5
+      ],
+      "items": [
+        "Snare",
+        "Cloth",
+        "Bread",
+        "WispSalt",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 132,
+      "coins": 18,
+      "counts": [
+        1,
+        3,
+        6,
+        2,
+        3
+      ],
+      "items": [
+        "Crossbow",
+        "Copper",
+        "Resin",
+        "SunPowder",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 528,
+      "coins": 5,
+      "counts": [
+        1,
+        1,
+        6,
+        4,
+        1
+      ],
+      "items": [
+        "Crossbow",
+        "Crossbow",
+        "Bread",
+        "SilverDust",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        2,
+        1,
+        9,
+        3,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "SunPowder",
+        "Bolt",
+        "Glass",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        6,
+        0,
+        0,
+        1,
+        3
+      ],
+      "items": [
+        "SilverDust",
+        "None",
+        "None",
+        "MirrorCharm",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        3,
+        1,
+        1,
+        6,
+        1
+      ],
+      "items": [
+        "Oil",
+        "Crossbow",
+        "MirrorCharm",
+        "Bandage",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        8,
+        3,
+        6,
+        6,
+        1
+      ],
+      "items": [
+        "Bolt",
+        "Snare",
+        "Copper",
+        "Flour",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 1024,
+      "coins": 18,
+      "counts": [
+        4,
+        3,
+        6,
+        1,
+        1
+      ],
+      "items": [
+        "WispSalt",
+        "Snare",
+        "Bandage",
+        "Crossbow",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 384,
+      "coins": 12,
+      "counts": [
+        4,
+        2,
+        5,
+        1,
+        9
+      ],
+      "items": [
+        "Bandage",
+        "SunPowder",
+        "Bandage",
+        "Crossbow",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 1056,
+      "coins": 7,
+      "counts": [
+        3,
+        1,
+        1,
+        5,
+        2
+      ],
+      "items": [
+        "Oil",
+        "Oil",
+        "Crossbow",
+        "WispSalt",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "None",
+        "None",
+        "Crossbow",
+        "Snare",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 144,
+      "coins": 5,
+      "counts": [
+        3,
+        2,
+        1,
+        1,
+        6
+      ],
+      "items": [
+        "WispSalt",
+        "SilverDust",
+        "SunPowder",
+        "Bandage",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 1
+    },
+    {
+      "buy": 199,
+      "coins": 20,
+      "counts": [
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "items": [
+        "Bread",
+        "Copper",
+        "Bandage",
+        "Cloth",
+        "Resin"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "Bolt",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1028,
+      "coins": 10,
+      "counts": [
+        5,
+        5,
+        1,
+        2,
+        5
+      ],
+      "items": [
+        "Copper",
+        "Flour",
+        "WispSalt",
+        "WispSalt",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 33,
+      "coins": 7,
+      "counts": [
+        1,
+        5,
+        2,
+        1,
+        6
+      ],
+      "items": [
+        "Oil",
+        "Flour",
+        "Resin",
+        "MirrorCharm",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        4,
+        0,
+        3,
+        1,
+        1
+      ],
+      "items": [
+        "Flour",
+        "None",
+        "SilverDust",
+        "AshSeal",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 8192,
+      "coins": 17,
+      "counts": [
+        1,
+        1,
+        6,
+        6,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "MirrorCharm",
+        "WispSalt",
+        "WispSalt",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 8,
+      "coins": 8,
+      "counts": [
+        1,
+        2,
+        4,
+        2,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "SunPowder",
+        "Glass",
+        "SunPowder",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        4,
+        4,
+        9,
+        1,
+        0
+      ],
+      "items": [
+        "Bolt",
+        "WispSalt",
+        "Bolt",
+        "MirrorCharm",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 3072,
+      "coins": 15,
+      "counts": [
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "WispSalt",
+        "Flour",
+        "Crossbow",
+        "AshSeal",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1104,
+      "coins": 10,
+      "counts": [
+        4,
+        1,
+        5,
+        6,
+        4
+      ],
+      "items": [
+        "SilverDust",
+        "MirrorCharm",
+        "WispSalt",
+        "Cloth",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "items": [
+        "SunPowder",
+        "None",
+        "None",
+        "None",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 131,
+      "coins": 3,
+      "counts": [
+        1,
+        1,
+        4,
+        1,
+        3
+      ],
+      "items": [
+        "Resin",
+        "Crossbow",
+        "Bandage",
+        "AshSeal",
+        "Cloth"
+      ],
+      "make": 5,
+      "selected": 5
+    },
+    {
+      "buy": 18,
+      "coins": 12,
+      "counts": [
+        5,
+        4,
+        4,
+        5,
+        1
+      ],
+      "items": [
+        "SilverDust",
+        "Flour",
+        "Cloth",
+        "SilverDust",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        5,
+        0,
+        4,
+        2,
+        3
+      ],
+      "items": [
+        "Oil",
+        "None",
+        "WispSalt",
+        "Oil",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 360,
+      "coins": 20,
+      "counts": [
+        3,
+        2,
+        5,
+        3,
+        1
+      ],
+      "items": [
+        "Bolt",
+        "Oil",
+        "Bread",
+        "Glass",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 10436,
+      "coins": 14,
+      "counts": [
+        1,
+        1,
+        2,
+        4,
+        5
+      ],
+      "items": [
+        "SunPowder",
+        "MirrorCharm",
+        "Bread",
+        "Copper",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 32767,
+      "coins": 18,
+      "counts": [
+        0,
+        1,
+        3,
+        0,
+        3
+      ],
+      "items": [
+        "None",
+        "Bandage",
+        "Snare",
+        "None",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        4,
+        2,
+        3,
+        2,
+        5
+      ],
+      "items": [
+        "Bandage",
+        "SunPowder",
+        "Resin",
+        "Bread",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 298,
+      "coins": 13,
+      "counts": [
+        2,
+        4,
+        2,
+        3,
+        2
+      ],
+      "items": [
+        "Glass",
+        "Oil",
+        "Oil",
+        "Cloth",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 32767,
+      "coins": 19,
+      "counts": [
+        2,
+        0,
+        0,
+        0,
+        3
+      ],
+      "items": [
+        "SunPowder",
+        "None",
+        "None",
+        "None",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 512,
+      "coins": 18,
+      "counts": [
+        6,
+        1,
+        1,
+        2,
+        2
+      ],
+      "items": [
+        "Copper",
+        "AshSeal",
+        "Crossbow",
+        "Snare",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 64,
+      "coins": 2,
+      "counts": [
+        5,
+        6,
+        6,
+        4,
+        2
+      ],
+      "items": [
+        "Bandage",
+        "SilverDust",
+        "SilverDust",
+        "Bread",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        6,
+        0,
+        5,
+        3,
+        1
+      ],
+      "items": [
+        "Resin",
+        "None",
+        "Oil",
+        "Bandage",
+        "Glass"
+      ],
+      "make": 16,
+      "selected": 4
+    },
+    {
+      "buy": 1280,
+      "coins": 19,
+      "counts": [
+        2,
+        3,
+        2,
+        2,
+        5
+      ],
+      "items": [
+        "SunPowder",
+        "WispSalt",
+        "MirrorCharm",
+        "MirrorCharm",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 272,
+      "coins": 4,
+      "counts": [
+        1,
+        6,
+        9,
+        2,
+        5
+      ],
+      "items": [
+        "AshSeal",
+        "Oil",
+        "Bolt",
+        "SunPowder",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        1,
+        3,
+        0,
+        4,
+        0
+      ],
+      "items": [
+        "MirrorCharm",
+        "SilverDust",
+        "None",
+        "Bread",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 77,
+      "coins": 3,
+      "counts": [
+        1,
+        5,
+        4,
+        2,
+        5
+      ],
+      "items": [
+        "MirrorCharm",
+        "Resin",
+        "Glass",
+        "Copper",
+        "Bread"
+      ],
+      "make": 32,
+      "selected": 1
+    },
+    {
+      "buy": 112,
+      "coins": 4,
+      "counts": [
+        1,
+        2,
+        4,
+        4,
+        3
+      ],
+      "items": [
+        "WispSalt",
+        "Oil",
+        "SilverDust",
+        "Bread",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        0,
+        0,
+        1,
+        1,
+        3
+      ],
+      "items": [
+        "None",
+        "None",
+        "Crossbow",
+        "Snare",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        5,
+        5,
+        1,
+        2
+      ],
+      "items": [
+        "Crossbow",
+        "Bandage",
+        "Oil",
+        "Flour",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 9505,
+      "coins": 13,
+      "counts": [
+        2,
+        1,
+        3,
+        2,
+        5
+      ],
+      "items": [
+        "WispSalt",
+        "MirrorCharm",
+        "Oil",
+        "Resin",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        2,
+        5,
+        0,
+        6,
+        6
+      ],
+      "items": [
+        "SilverDust",
+        "Bandage",
+        "None",
+        "Resin",
+        "WispSalt"
+      ],
+      "make": 8,
+      "selected": 5
+    },
+    {
+      "buy": 78,
+      "coins": 9,
+      "counts": [
+        5,
+        5,
+        4,
+        6,
+        3
+      ],
+      "items": [
+        "Copper",
+        "Bread",
+        "Glass",
+        "Flour",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1,
+      "coins": 20,
+      "counts": [
+        2,
+        1,
+        1,
+        3,
+        4
+      ],
+      "items": [
+        "SunPowder",
+        "Crossbow",
+        "AshSeal",
+        "Resin",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 32767,
+      "coins": 20,
+      "counts": [
+        5,
+        5,
+        1,
+        0,
+        1
+      ],
+      "items": [
+        "Oil",
+        "Resin",
+        "Crossbow",
+        "None",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 8264,
+      "coins": 13,
+      "counts": [
+        1,
+        2,
+        1,
+        3,
+        2
+      ],
+      "items": [
+        "Bread",
+        "SunPowder",
+        "MirrorCharm",
+        "Flour",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 36,
+      "coins": 8,
+      "counts": [
+        2,
+        6,
+        6,
+        6,
+        5
+      ],
+      "items": [
+        "Oil",
+        "WispSalt",
+        "Oil",
+        "Bread",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 32767,
+      "coins": 18,
+      "counts": [
+        1,
+        0,
+        6,
+        1,
+        3
+      ],
+      "items": [
+        "AshSeal",
+        "None",
+        "Oil",
+        "Crossbow",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 330,
+      "coins": 17,
+      "counts": [
+        4,
+        1,
+        7,
+        4,
+        2
+      ],
+      "items": [
+        "Glass",
+        "Cloth",
+        "Bolt",
+        "Bread",
+        "MirrorCharm"
+      ],
+      "make": 1,
+      "selected": 1
+    },
+    {
+      "buy": 1096,
+      "coins": 17,
+      "counts": [
+        1,
+        2,
+        1,
+        3,
+        4
+      ],
+      "items": [
+        "WispSalt",
+        "Glass",
+        "Crossbow",
+        "Snare",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        1,
+        6,
+        0,
+        1,
+        1
+      ],
+      "items": [
+        "Crossbow",
+        "Cloth",
+        "None",
+        "Bandage",
+        "Crossbow"
+      ],
+      "make": 1,
+      "selected": 4
+    },
+    {
+      "buy": 6,
+      "coins": 3,
+      "counts": [
+        2,
+        8,
+        3,
+        3,
+        4
+      ],
+      "items": [
+        "SunPowder",
+        "Bolt",
+        "Copper",
+        "Flour",
+        "Cloth"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 120,
+      "coins": 19,
+      "counts": [
+        1,
+        5,
+        5,
+        2,
+        2
+      ],
+      "items": [
+        "Glass",
+        "Oil",
+        "Bread",
+        "SilverDust",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        0,
+        5,
+        3,
+        0,
+        4
+      ],
+      "items": [
+        "None",
+        "Copper",
+        "SilverDust",
+        "None",
+        "Bandage"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        2,
+        2,
+        3,
+        4
+      ],
+      "items": [
+        "MirrorCharm",
+        "Snare",
+        "SunPowder",
+        "SilverDust",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 1026,
+      "coins": 14,
+      "counts": [
+        2,
+        2,
+        2,
+        6,
+        4
+      ],
+      "items": [
+        "Flour",
+        "Cloth",
+        "WispSalt",
+        "Resin",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 2047,
+      "coins": 7,
+      "counts": [
+        5,
+        0,
+        4,
+        1,
+        0
+      ],
+      "items": [
+        "Bread",
+        "None",
+        "Copper",
+        "AshSeal",
+        "None"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 3090,
+      "coins": 17,
+      "counts": [
+        2,
+        6,
+        3,
+        1,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "Copper",
+        "WispSalt",
+        "SunPowder",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 1224,
+      "coins": 18,
+      "counts": [
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "Bread",
+        "SunPowder",
+        "Bandage",
+        "WispSalt",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Copper",
+        "Oil",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 2176,
+      "coins": 15,
+      "counts": [
+        6,
+        2,
+        3,
+        6,
+        1
+      ],
+      "items": [
+        "Bread",
+        "MirrorCharm",
+        "Bandage",
+        "Resin",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 275,
+      "coins": 7,
+      "counts": [
+        5,
+        5,
+        1,
+        8,
+        3
+      ],
+      "items": [
+        "Cloth",
+        "Resin",
+        "AshSeal",
+        "Bolt",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        12,
+        0,
+        2,
+        1,
+        2
+      ],
+      "items": [
+        "Bolt",
+        "None",
+        "Bandage",
+        "Crossbow",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 5,
+      "coins": 3,
+      "counts": [
+        2,
+        6,
+        2,
+        1,
+        4
+      ],
+      "items": [
+        "Copper",
+        "Bread",
+        "Resin",
+        "AshSeal",
+        "Flour"
+      ],
+      "make": 32,
+      "selected": 2
+    },
+    {
+      "buy": 23,
+      "coins": 10,
+      "counts": [
+        5,
+        6,
+        1,
+        2,
+        3
+      ],
+      "items": [
+        "Resin",
+        "Flour",
+        "Cloth",
+        "Copper",
+        "SilverDust"
+      ],
+      "make": 165,
+      "selected": 2
+    },
+    {
+      "buy": 43,
+      "coins": 18,
+      "counts": [
+        4,
+        6,
+        4,
+        3,
+        2
+      ],
+      "items": [
+        "Oil",
+        "Flour",
+        "Resin",
+        "Glass",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 3072,
+      "coins": 11,
+      "counts": [
+        1,
+        6,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "Cloth",
+        "MirrorCharm",
+        "SunPowder",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 35,
+      "coins": 2,
+      "counts": [
+        4,
+        5,
+        1,
+        4,
+        2
+      ],
+      "items": [
+        "Oil",
+        "Flour",
+        "Cloth",
+        "Resin",
+        "WispSalt"
+      ],
+      "make": 5,
+      "selected": 1
+    },
+    {
+      "buy": 16383,
+      "coins": 16,
+      "counts": [
+        2,
+        0,
+        1,
+        2,
+        5
+      ],
+      "items": [
+        "Resin",
+        "None",
+        "Flour",
+        "Resin",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        3,
+        3,
+        2,
+        4
+      ],
+      "items": [
+        "Crossbow",
+        "Snare",
+        "SilverDust",
+        "MirrorCharm",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 520,
+      "coins": 6,
+      "counts": [
+        3,
+        3,
+        3,
+        1,
+        2
+      ],
+      "items": [
+        "Snare",
+        "WispSalt",
+        "Glass",
+        "WispSalt",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 2,
+      "counts": [
+        3,
+        1,
+        2,
+        6,
+        1
+      ],
+      "items": [
+        "Bolt",
+        "SunPowder",
+        "Snare",
+        "SilverDust",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        4,
+        1,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "Bandage",
+        "Bread",
+        "SunPowder",
+        "Crossbow",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "items": [
+        "None",
+        "Copper",
+        "SunPowder",
+        "None",
+        "MirrorCharm"
+      ],
+      "make": 2,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        2,
+        3,
+        2,
+        1
+      ],
+      "items": [
+        "Snare",
+        "MirrorCharm",
+        "Bandage",
+        "Bandage",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 8201,
+      "coins": 17,
+      "counts": [
+        1,
+        2,
+        5,
+        1,
+        6
+      ],
+      "items": [
+        "AshSeal",
+        "Resin",
+        "Glass",
+        "MirrorCharm",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        1,
+        0,
+        2,
+        3,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "None",
+        "WispSalt",
+        "Cloth",
+        "SunPowder"
+      ],
+      "make": 1,
+      "selected": 3
+    },
+    {
+      "buy": 576,
+      "coins": 19,
+      "counts": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "SunPowder",
+        "Snare",
+        "Bread",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 129,
+      "coins": 14,
+      "counts": [
+        1,
+        6,
+        3,
+        1,
+        3
+      ],
+      "items": [
+        "Flour",
+        "Bread",
+        "Resin",
+        "Bandage",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1120,
+      "coins": 11,
+      "counts": [
+        1,
+        4,
+        1,
+        5,
+        4
+      ],
+      "items": [
+        "AshSeal",
+        "WispSalt",
+        "AshSeal",
+        "Bread",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 8,
+      "coins": 3,
+      "counts": [
+        1,
+        5,
+        6,
+        3,
+        6
+      ],
+      "items": [
+        "MirrorCharm",
+        "Glass",
+        "Resin",
+        "WispSalt",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 1155,
+      "coins": 18,
+      "counts": [
+        1,
+        5,
+        1,
+        2,
+        4
+      ],
+      "items": [
+        "Cloth",
+        "Resin",
+        "Bandage",
+        "WispSalt",
+        "Resin"
+      ],
+      "make": 5,
+      "selected": 2
+    },
+    {
+      "buy": 1023,
+      "coins": 5,
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "items": [
+        "AshSeal",
+        "Crossbow",
+        "SunPowder",
+        "Crossbow",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8211,
+      "coins": 16,
+      "counts": [
+        1,
+        6,
+        2,
+        3,
+        4
+      ],
+      "items": [
+        "MirrorCharm",
+        "Oil",
+        "Cloth",
+        "SilverDust",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 2,
+      "coins": 3,
+      "counts": [
+        1,
+        6,
+        3,
+        2,
+        2
+      ],
+      "items": [
+        "SunPowder",
+        "WispSalt",
+        "Snare",
+        "SunPowder",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 65,
+      "coins": 2,
+      "counts": [
+        2,
+        5,
+        2,
+        5,
+        5
+      ],
+      "items": [
+        "Snare",
+        "Bread",
+        "Copper",
+        "Resin",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 640,
+      "coins": 6,
+      "counts": [
+        1,
+        1,
+        4,
+        6,
+        6
+      ],
+      "items": [
+        "Snare",
+        "Snare",
+        "Bandage",
+        "SilverDust",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 200,
+      "coins": 3,
+      "counts": [
+        4,
+        1,
+        1,
+        4,
+        3
+      ],
+      "items": [
+        "Bandage",
+        "Glass",
+        "SunPowder",
+        "Flour",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        0,
+        2,
+        5,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "MirrorCharm",
+        "WispSalt",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        2,
+        6,
+        4,
+        1
+      ],
+      "items": [
+        "Oil",
+        "SunPowder",
+        "SilverDust",
+        "Glass",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 1064,
+      "coins": 20,
+      "counts": [
+        1,
+        5,
+        4,
+        1,
+        3
+      ],
+      "items": [
+        "Crossbow",
+        "Glass",
+        "WispSalt",
+        "Flour",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "Copper",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 1028,
+      "coins": 20,
+      "counts": [
+        4,
+        2,
+        3,
+        2,
+        2
+      ],
+      "items": [
+        "WispSalt",
+        "MirrorCharm",
+        "Copper",
+        "Copper",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 21,
+      "coins": 16,
+      "counts": [
+        5,
+        1,
+        2,
+        6,
+        2
+      ],
+      "items": [
+        "Resin",
+        "Copper",
+        "SilverDust",
+        "WispSalt",
+        "Copper"
+      ],
+      "make": 34,
+      "selected": 3
+    },
+    {
+      "buy": 2057,
+      "coins": 11,
+      "counts": [
+        1,
+        4,
+        1,
+        1,
+        5
+      ],
+      "items": [
+        "MirrorCharm",
+        "Resin",
+        "AshSeal",
+        "SunPowder",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 106,
+      "coins": 15,
+      "counts": [
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "Glass",
+        "Cloth",
+        "Oil",
+        "AshSeal",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        1,
+        1,
+        2,
+        5
+      ],
+      "items": [
+        "Crossbow",
+        "Crossbow",
+        "Bandage",
+        "Copper",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        0,
+        2,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "None",
+        "MirrorCharm",
+        "Bolt",
+        "Bolt",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 16,
+      "coins": 11,
+      "counts": [
+        1,
+        1,
+        1,
+        6,
+        4
+      ],
+      "items": [
+        "MirrorCharm",
+        "AshSeal",
+        "Crossbow",
+        "Bandage",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 3,
+      "coins": 3,
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "AshSeal",
+        "AshSeal",
+        "Resin",
+        "Flour"
+      ],
+      "make": 5,
+      "selected": 5
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        3,
+        1,
+        0,
+        0,
+        5
+      ],
+      "items": [
+        "Bandage",
+        "AshSeal",
+        "None",
+        "None",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 272,
+      "coins": 9,
+      "counts": [
+        12,
+        6,
+        1,
+        5,
+        3
+      ],
+      "items": [
+        "Bolt",
+        "Bandage",
+        "AshSeal",
+        "Bolt",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 592,
+      "coins": 12,
+      "counts": [
+        1,
+        3,
+        2,
+        1,
+        5
+      ],
+      "items": [
+        "MirrorCharm",
+        "Bread",
+        "Snare",
+        "AshSeal",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        2,
+        0,
+        0,
+        2,
+        4
+      ],
+      "items": [
+        "MirrorCharm",
+        "None",
+        "None",
+        "Snare",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 136,
+      "coins": 3,
+      "counts": [
+        2,
+        1,
+        6,
+        1,
+        2
+      ],
+      "items": [
+        "Bandage",
+        "AshSeal",
+        "SilverDust",
+        "Glass",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 3,
+      "coins": 3,
+      "counts": [
+        2,
+        6,
+        1,
+        6,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Cloth",
+        "SunPowder",
+        "Copper",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        0,
+        0,
+        6,
+        3,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "Oil",
+        "Glass",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 41,
+      "coins": 11,
+      "counts": [
+        12,
+        6,
+        3,
+        5,
+        2
+      ],
+      "items": [
+        "Bolt",
+        "Cloth",
+        "Glass",
+        "Resin",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 37,
+      "coins": 12,
+      "counts": [
+        5,
+        1,
+        6,
+        5,
+        1
+      ],
+      "items": [
+        "Copper",
+        "Resin",
+        "SilverDust",
+        "Oil",
+        "MirrorCharm"
+      ],
+      "make": 40,
+      "selected": 4
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        5,
+        0,
+        3,
+        1,
+        0
+      ],
+      "items": [
+        "Oil",
+        "None",
+        "Flour",
+        "WispSalt",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 9,
+      "coins": 7,
+      "counts": [
+        6,
+        1,
+        6,
+        6,
+        2
+      ],
+      "items": [
+        "WispSalt",
+        "Resin",
+        "WispSalt",
+        "Oil",
+        "Glass"
+      ],
+      "make": 16,
+      "selected": 1
+    },
+    {
+      "buy": 8193,
+      "coins": 14,
+      "counts": [
+        6,
+        1,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "Resin",
+        "Crossbow",
+        "MirrorCharm",
+        "MirrorCharm"
+      ],
+      "make": 4,
+      "selected": 4
+    },
+    {
+      "buy": 3200,
+      "coins": 15,
+      "counts": [
+        11,
+        1,
+        5,
+        1,
+        1
+      ],
+      "items": [
+        "Bolt",
+        "Bandage",
+        "WispSalt",
+        "Crossbow",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 24,
+      "coins": 6,
+      "counts": [
+        6,
+        3,
+        5,
+        6,
+        1
+      ],
+      "items": [
+        "Copper",
+        "SilverDust",
+        "Glass",
+        "Flour",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 196,
+      "coins": 13,
+      "counts": [
+        2,
+        2,
+        2,
+        1,
+        5
+      ],
+      "items": [
+        "Copper",
+        "Bread",
+        "SunPowder",
+        "Bandage",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 282,
+      "coins": 13,
+      "counts": [
+        5,
+        5,
+        4,
+        7,
+        1
+      ],
+      "items": [
+        "Glass",
+        "Cloth",
+        "SilverDust",
+        "Bolt",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 5,
+      "coins": 7,
+      "counts": [
+        1,
+        2,
+        1,
+        2,
+        4
+      ],
+      "items": [
+        "MirrorCharm",
+        "SunPowder",
+        "Flour",
+        "Resin",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 353,
+      "coins": 16,
+      "counts": [
+        7,
+        1,
+        4,
+        1,
+        2
+      ],
+      "items": [
+        "Bolt",
+        "AshSeal",
+        "Bread",
+        "Oil",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 9,
+      "coins": 5,
+      "counts": [
+        1,
+        3,
+        2,
+        1,
+        4
+      ],
+      "items": [
+        "Glass",
+        "Resin",
+        "SunPowder",
+        "Crossbow",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 9248,
+      "coins": 15,
+      "counts": [
+        6,
+        2,
+        2,
+        1,
+        10
+      ],
+      "items": [
+        "WispSalt",
+        "Oil",
+        "WispSalt",
+        "MirrorCharm",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        1,
+        6,
+        6,
+        5
+      ],
+      "items": [
+        "WispSalt",
+        "Copper",
+        "Oil",
+        "WispSalt",
+        "Cloth"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        6,
+        0,
+        2,
+        0,
+        0
+      ],
+      "items": [
+        "Glass",
+        "None",
+        "Snare",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2,
+      "coins": 2,
+      "counts": [
+        2,
+        3,
+        2,
+        2,
+        6
+      ],
+      "items": [
+        "Bolt",
+        "Cloth",
+        "WispSalt",
+        "WispSalt",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 272,
+      "coins": 17,
+      "counts": [
+        8,
+        10,
+        1,
+        2,
+        4
+      ],
+      "items": [
+        "Bolt",
+        "Bolt",
+        "SilverDust",
+        "SunPowder",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        9,
+        0,
+        3,
+        1,
+        0
+      ],
+      "items": [
+        "Bolt",
+        "None",
+        "Snare",
+        "Glass",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        6,
+        1,
+        4,
+        2,
+        4
+      ],
+      "items": [
+        "Resin",
+        "Copper",
+        "WispSalt",
+        "Bandage",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 3
+    },
+    {
+      "buy": 92,
+      "coins": 9,
+      "counts": [
+        4,
+        1,
+        2,
+        2,
+        5
+      ],
+      "items": [
+        "Copper",
+        "AshSeal",
+        "Bread",
+        "Glass",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        1,
+        0,
+        4,
+        0,
+        0
+      ],
+      "items": [
+        "Crossbow",
+        "None",
+        "Bolt",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 129,
+      "coins": 6,
+      "counts": [
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "Bandage",
+        "Resin",
+        "MirrorCharm",
+        "Resin",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 16,
+      "coins": 14,
+      "counts": [
+        5,
+        1,
+        4,
+        2,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "AshSeal",
+        "SilverDust",
+        "SunPowder",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 16383,
+      "coins": 15,
+      "counts": [
+        0,
+        2,
+        0,
+        0,
+        3
+      ],
+      "items": [
+        "None",
+        "MirrorCharm",
+        "None",
+        "None",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 772,
+      "coins": 8,
+      "counts": [
+        7,
+        2,
+        1,
+        2,
+        7
+      ],
+      "items": [
+        "Bolt",
+        "MirrorCharm",
+        "Snare",
+        "Copper",
+        "Bolt"
+      ],
+      "make": 2,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        3,
+        4,
+        3,
+        3,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Glass",
+        "Glass",
+        "Cloth",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        1,
+        5,
+        0,
+        1,
+        6
+      ],
+      "items": [
+        "SilverDust",
+        "Copper",
+        "None",
+        "Snare",
+        "Oil"
+      ],
+      "make": 2,
+      "selected": 4
+    },
+    {
+      "buy": 1188,
+      "coins": 12,
+      "counts": [
+        2,
+        6,
+        2,
+        4,
+        4
+      ],
+      "items": [
+        "WispSalt",
+        "Cloth",
+        "Bandage",
+        "Oil",
+        "Copper"
+      ],
+      "make": 1,
+      "selected": 4
+    },
+    {
+      "buy": 2,
+      "coins": 12,
+      "counts": [
+        1,
+        1,
+        3,
+        1,
+        2
+      ],
+      "items": [
+        "Crossbow",
+        "MirrorCharm",
+        "Snare",
+        "AshSeal",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 15,
+      "counts": [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "items": [
+        "Bolt",
+        "None",
+        "Crossbow",
+        "AshSeal",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 48,
+      "coins": 8,
+      "counts": [
+        5,
+        4,
+        1,
+        12,
+        6
+      ],
+      "items": [
+        "Oil",
+        "SilverDust",
+        "Crossbow",
+        "Bolt",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 260,
+      "coins": 4,
+      "counts": [
+        1,
+        12,
+        6,
+        5,
+        1
+      ],
+      "items": [
+        "Copper",
+        "Bolt",
+        "Cloth",
+        "Bolt",
+        "MirrorCharm"
+      ],
+      "make": 2,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        0,
+        0,
+        1,
+        1,
+        3
+      ],
+      "items": [
+        "None",
+        "None",
+        "SunPowder",
+        "Crossbow",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 30,
+      "coins": 7,
+      "counts": [
+        2,
+        3,
+        3,
+        6,
+        5
+      ],
+      "items": [
+        "Glass",
+        "SilverDust",
+        "Cloth",
+        "WispSalt",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        2,
+        5,
+        2,
+        6,
+        3
+      ],
+      "items": [
+        "Glass",
+        "Bandage",
+        "SunPowder",
+        "Glass",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1032,
+      "coins": 8,
+      "counts": [
+        1,
+        4,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "WispSalt",
+        "Glass",
+        "AshSeal",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 1792,
+      "coins": 13,
+      "counts": [
+        5,
+        2,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "Bolt",
+        "WispSalt",
+        "WispSalt",
+        "Snare",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 4,
+      "coins": 15,
+      "counts": [
+        4,
+        2,
+        6,
+        1,
+        1
+      ],
+      "items": [
+        "Flour",
+        "Flour",
+        "SilverDust",
+        "Copper",
+        "AshSeal"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        5,
+        2,
+        3,
+        1,
+        1
+      ],
+      "items": [
+        "Bread",
+        "Copper",
+        "Snare",
+        "Flour",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 836,
+      "coins": 14,
+      "counts": [
+        2,
+        1,
+        1,
+        9,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Copper",
+        "Bread",
+        "Bolt",
+        "Crossbow"
+      ],
+      "make": 2,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        4,
+        1,
+        6,
+        6,
+        4
+      ],
+      "items": [
+        "SilverDust",
+        "AshSeal",
+        "SilverDust",
+        "Bolt",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        5,
+        0,
+        0,
+        6,
+        0
+      ],
+      "items": [
+        "Glass",
+        "None",
+        "None",
+        "Oil",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 42,
+      "coins": 3,
+      "counts": [
+        1,
+        2,
+        3,
+        3,
+        6
+      ],
+      "items": [
+        "SunPowder",
+        "Glass",
+        "Oil",
+        "Cloth",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 0,
+      "coins": 10,
+      "counts": [
+        1,
+        6,
+        1,
+        6,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "SilverDust",
+        "AshSeal",
+        "Bandage",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        5,
+        0,
+        1,
+        0
+      ],
+      "items": [
+        "Crossbow",
+        "Copper",
+        "None",
+        "SilverDust",
+        "None"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 161,
+      "coins": 6,
+      "counts": [
+        2,
+        3,
+        1,
+        6,
+        6
+      ],
+      "items": [
+        "Resin",
+        "Oil",
+        "Bandage",
+        "Bread",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 5
+    },
+    {
+      "buy": 48,
+      "coins": 8,
+      "counts": [
+        1,
+        6,
+        4,
+        1,
+        6
+      ],
+      "items": [
+        "SilverDust",
+        "Flour",
+        "Oil",
+        "AshSeal",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 15,
+      "counts": [
+        5,
+        3,
+        1,
+        2,
+        0
+      ],
+      "items": [
+        "Glass",
+        "Oil",
+        "Crossbow",
+        "Snare",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 532,
+      "coins": 16,
+      "counts": [
+        4,
+        5,
+        1,
+        11,
+        5
+      ],
+      "items": [
+        "SilverDust",
+        "Copper",
+        "Snare",
+        "Bolt",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1026,
+      "coins": 17,
+      "counts": [
+        1,
+        1,
+        4,
+        3,
+        3
+      ],
+      "items": [
+        "WispSalt",
+        "Crossbow",
+        "Cloth",
+        "Cloth",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        0,
+        4,
+        6,
+        3,
+        0
+      ],
+      "items": [
+        "None",
+        "Glass",
+        "Copper",
+        "Snare",
+        "None"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 402,
+      "coins": 9,
+      "counts": [
+        3,
+        8,
+        1,
+        1,
+        3
+      ],
+      "items": [
+        "Bandage",
+        "Bolt",
+        "SilverDust",
+        "Bandage",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 1
+    },
+    {
+      "buy": 336,
+      "coins": 8,
+      "counts": [
+        2,
+        2,
+        2,
+        6,
+        4
+      ],
+      "items": [
+        "MirrorCharm",
+        "SunPowder",
+        "Bread",
+        "Bolt",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        1,
+        3,
+        1,
+        0,
+        2
+      ],
+      "items": [
+        "AshSeal",
+        "Bandage",
+        "MirrorCharm",
+        "None",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 10,
+      "coins": 6,
+      "counts": [
+        12,
+        4,
+        4,
+        6,
+        2
+      ],
+      "items": [
+        "Bolt",
+        "Glass",
+        "Cloth",
+        "Bread",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2058,
+      "coins": 20,
+      "counts": [
+        5,
+        5,
+        6,
+        2,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "Glass",
+        "Resin",
+        "MirrorCharm",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        0,
+        2,
+        9,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "Flour",
+        "Bolt",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        6,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Oil",
+        "SunPowder",
+        "MirrorCharm",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 160,
+      "coins": 6,
+      "counts": [
+        3,
+        6,
+        1,
+        5,
+        10
+      ],
+      "items": [
+        "Bandage",
+        "WispSalt",
+        "Crossbow",
+        "Oil",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "items": [
+        "Crossbow",
+        "None",
+        "Crossbow",
+        "None",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8,
+      "coins": 5,
+      "counts": [
+        1,
+        6,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "Bandage",
+        "AshSeal",
+        "MirrorCharm",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 8470,
+      "coins": 17,
+      "counts": [
+        5,
+        1,
+        5,
+        3,
+        1
+      ],
+      "items": [
+        "Bolt",
+        "MirrorCharm",
+        "SilverDust",
+        "Cloth",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 3
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        5,
+        0,
+        3,
+        0,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "None",
+        "Bread",
+        "None",
+        "Snare"
+      ],
+      "make": 1,
+      "selected": 1
+    },
+    {
+      "buy": 8258,
+      "coins": 19,
+      "counts": [
+        1,
+        5,
+        1,
+        6,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "Cloth",
+        "Bread",
+        "Flour",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 2368,
+      "coins": 10,
+      "counts": [
+        1,
+        5,
+        10,
+        1,
+        2
+      ],
+      "items": [
+        "SunPowder",
+        "Bread",
+        "Bolt",
+        "AshSeal",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        1,
+        4,
+        5,
+        1,
+        0
+      ],
+      "items": [
+        "Crossbow",
+        "Glass",
+        "Bread",
+        "AshSeal",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 9,
+      "counts": [
+        1,
+        2,
+        3,
+        1,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "SunPowder",
+        "Snare",
+        "Flour",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 90,
+      "coins": 5,
+      "counts": [
+        3,
+        4,
+        1,
+        1,
+        3
+      ],
+      "items": [
+        "Cloth",
+        "Glass",
+        "Glass",
+        "Bread",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 32767,
+      "coins": 18,
+      "counts": [
+        5,
+        0,
+        1,
+        2,
+        3
+      ],
+      "items": [
+        "Flour",
+        "None",
+        "Crossbow",
+        "Glass",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 201,
+      "coins": 4,
+      "counts": [
+        4,
+        5,
+        2,
+        2,
+        1
+      ],
+      "items": [
+        "Glass",
+        "Bandage",
+        "Resin",
+        "Bread",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1154,
+      "coins": 15,
+      "counts": [
+        6,
+        5,
+        5,
+        3,
+        1
+      ],
+      "items": [
+        "Bread",
+        "Cloth",
+        "WispSalt",
+        "Cloth",
+        "Bandage"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 32767,
+      "coins": 20,
+      "counts": [
+        11,
+        2,
+        3,
+        0,
+        4
+      ],
+      "items": [
+        "Bolt",
+        "Snare",
+        "Oil",
+        "None",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 104,
+      "coins": 9,
+      "counts": [
+        3,
+        1,
+        4,
+        5,
+        1
+      ],
+      "items": [
+        "Oil",
+        "AshSeal",
+        "Flour",
+        "Bread",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 680,
+      "coins": 20,
+      "counts": [
+        3,
+        5,
+        4,
+        1,
+        3
+      ],
+      "items": [
+        "Snare",
+        "Oil",
+        "Glass",
+        "Snare",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 1023,
+      "coins": 5,
+      "counts": [
+        0,
+        2,
+        1,
+        0,
+        2
+      ],
+      "items": [
+        "None",
+        "SunPowder",
+        "Cloth",
+        "None",
+        "SunPowder"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 34,
+      "coins": 7,
+      "counts": [
+        1,
+        4,
+        1,
+        6,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "Flour",
+        "Cloth",
+        "Resin",
+        "Oil"
+      ],
+      "make": 5,
+      "selected": 0
+    },
+    {
+      "buy": 9,
+      "coins": 13,
+      "counts": [
+        4,
+        1,
+        5,
+        6,
+        2
+      ],
+      "items": [
+        "Resin",
+        "AshSeal",
+        "Glass",
+        "Copper",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        0,
+        1,
+        0,
+        3,
+        3
+      ],
+      "items": [
+        "None",
+        "Bread",
+        "None",
+        "Cloth",
+        "Snare"
+      ],
+      "make": 1,
+      "selected": 4
+    },
+    {
+      "buy": 33,
+      "coins": 5,
+      "counts": [
+        4,
+        5,
+        2,
+        5,
+        2
+      ],
+      "items": [
+        "WispSalt",
+        "Flour",
+        "Oil",
+        "Resin",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        6,
+        3,
+        1,
+        3
+      ],
+      "items": [
+        "AshSeal",
+        "Oil",
+        "Oil",
+        "Bread",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        2,
+        3,
+        0,
+        1,
+        0
+      ],
+      "items": [
+        "Copper",
+        "Glass",
+        "None",
+        "Bread",
+        "None"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 19,
+      "coins": 12,
+      "counts": [
+        6,
+        1,
+        1,
+        1,
+        3
+      ],
+      "items": [
+        "Bandage",
+        "Cloth",
+        "AshSeal",
+        "Resin",
+        "SilverDust"
+      ],
+      "make": 141,
+      "selected": 4
+    },
+    {
+      "buy": 196,
+      "coins": 19,
+      "counts": [
+        6,
+        5,
+        5,
+        5,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Bread",
+        "Copper",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 1,
+      "selected": 1
+    },
+    {
+      "buy": 32767,
+      "coins": 18,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 516,
+      "coins": 15,
+      "counts": [
+        5,
+        3,
+        2,
+        2,
+        2
+      ],
+      "items": [
+        "Copper",
+        "Snare",
+        "Snare",
+        "MirrorCharm",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 896,
+      "coins": 5,
+      "counts": [
+        1,
+        1,
+        1,
+        3,
+        3
+      ],
+      "items": [
+        "Crossbow",
+        "SunPowder",
+        "Snare",
+        "Bandage",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        4,
+        0,
+        3,
+        0,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "None",
+        "Cloth",
+        "None",
+        "Resin"
+      ],
+      "make": 5,
+      "selected": 5
+    },
+    {
+      "buy": 101,
+      "coins": 4,
+      "counts": [
+        5,
+        5,
+        3,
+        2,
+        1
+      ],
+      "items": [
+        "Bread",
+        "Flour",
+        "Oil",
+        "Copper",
+        "Resin"
+      ],
+      "make": 32,
+      "selected": 2
+    },
+    {
+      "buy": 1028,
+      "coins": 17,
+      "counts": [
+        1,
+        6,
+        4,
+        2,
+        6
+      ],
+      "items": [
+        "AshSeal",
+        "Bread",
+        "Copper",
+        "WispSalt",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 528,
+      "coins": 16,
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "AshSeal",
+        "Snare",
+        "Crossbow",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 2082,
+      "coins": 13,
+      "counts": [
+        3,
+        2,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Oil",
+        "Cloth",
+        "AshSeal",
+        "SunPowder",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1,
+      "coins": 5,
+      "counts": [
+        1,
+        6,
+        10,
+        1,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Bandage",
+        "Bolt",
+        "Crossbow",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        0,
+        0,
+        5,
+        0,
+        5
+      ],
+      "items": [
+        "None",
+        "None",
+        "WispSalt",
+        "None",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 34,
+      "coins": 9,
+      "counts": [
+        2,
+        6,
+        1,
+        6,
+        5
+      ],
+      "items": [
+        "Cloth",
+        "Copper",
+        "SunPowder",
+        "WispSalt",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 32,
+      "coins": 4,
+      "counts": [
+        1,
+        4,
+        1,
+        3,
+        6
+      ],
+      "items": [
+        "AshSeal",
+        "WispSalt",
+        "Oil",
+        "Snare",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 1,
+      "coins": 8,
+      "counts": [
+        1,
+        1,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "AshSeal",
+        "MirrorCharm",
+        "Resin",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 784,
+      "coins": 6,
+      "counts": [
+        2,
+        2,
+        1,
+        3,
+        6
+      ],
+      "items": [
+        "Snare",
+        "WispSalt",
+        "SilverDust",
+        "Bolt",
+        "Resin"
+      ],
+      "make": 8,
+      "selected": 0
+    },
+    {
+      "buy": 514,
+      "coins": 20,
+      "counts": [
+        3,
+        6,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Glass",
+        "Snare",
+        "AshSeal",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        3,
+        5,
+        0,
+        3,
+        0
+      ],
+      "items": [
+        "Snare",
+        "SilverDust",
+        "None",
+        "Flour",
+        "None"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 772,
+      "coins": 17,
+      "counts": [
+        2,
+        1,
+        2,
+        8,
+        3
+      ],
+      "items": [
+        "MirrorCharm",
+        "AshSeal",
+        "Snare",
+        "Bolt",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        4,
+        2,
+        2,
+        3
+      ],
+      "items": [
+        "SunPowder",
+        "Resin",
+        "Snare",
+        "Snare",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        5,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "WispSalt",
+        "Resin",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8458,
+      "coins": 19,
+      "counts": [
+        12,
+        3,
+        4,
+        3,
+        1
+      ],
+      "items": [
+        "Bolt",
+        "Glass",
+        "Cloth",
+        "Bolt",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 1,
+      "coins": 6,
+      "counts": [
+        4,
+        6,
+        1,
+        1,
+        4
+      ],
+      "items": [
+        "Resin",
+        "Bread",
+        "AshSeal",
+        "AshSeal",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        4,
+        0,
+        6,
+        2,
+        0
+      ],
+      "items": [
+        "Glass",
+        "None",
+        "Bolt",
+        "SunPowder",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 131,
+      "coins": 8,
+      "counts": [
+        5,
+        1,
+        3,
+        1,
+        2
+      ],
+      "items": [
+        "Bandage",
+        "MirrorCharm",
+        "Flour",
+        "Cloth",
+        "Resin"
+      ],
+      "make": 5,
+      "selected": 0
+    },
+    {
+      "buy": 1040,
+      "coins": 19,
+      "counts": [
+        2,
+        3,
+        6,
+        1,
+        3
+      ],
+      "items": [
+        "Flour",
+        "Flour",
+        "Copper",
+        "SilverDust",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 16383,
+      "coins": 16,
+      "counts": [
+        0,
+        1,
+        0,
+        0,
+        4
+      ],
+      "items": [
+        "None",
+        "Copper",
+        "None",
+        "None",
+        "WispSalt"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 129,
+      "coins": 6,
+      "counts": [
+        6,
+        2,
+        2,
+        1,
+        4
+      ],
+      "items": [
+        "Bread",
+        "Bandage",
+        "Flour",
+        "Crossbow",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 704,
+      "coins": 20,
+      "counts": [
+        2,
+        1,
+        1,
+        1,
+        6
+      ],
+      "items": [
+        "Bandage",
+        "Bread",
+        "AshSeal",
+        "Snare",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 140,
+      "coins": 3,
+      "counts": [
+        4,
+        2,
+        1,
+        3,
+        4
+      ],
+      "items": [
+        "Glass",
+        "Snare",
+        "SunPowder",
+        "Bandage",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 32,
+      "coins": 2,
+      "counts": [
+        3,
+        1,
+        6,
+        1,
+        2
+      ],
+      "items": [
+        "Oil",
+        "Crossbow",
+        "Bolt",
+        "SunPowder",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        6,
+        5,
+        5,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "Bread",
+        "Flour",
+        "WispSalt",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        5,
+        0,
+        2,
+        1,
+        5
+      ],
+      "items": [
+        "Flour",
+        "None",
+        "Copper",
+        "Cloth",
+        "Copper"
+      ],
+      "make": 3,
+      "selected": 0
+    },
+    {
+      "buy": 12,
+      "coins": 5,
+      "counts": [
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "items": [
+        "Crossbow",
+        "Glass",
+        "Glass",
+        "Copper",
+        "Crossbow"
+      ],
+      "make": 2,
+      "selected": 3
+    },
+    {
+      "buy": 64,
+      "coins": 9,
+      "counts": [
+        1,
+        5,
+        1,
+        4,
+        5
+      ],
+      "items": [
+        "AshSeal",
+        "Bread",
+        "MirrorCharm",
+        "Flour",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 16,
+      "counts": [
+        0,
+        4,
+        3,
+        0,
+        2
+      ],
+      "items": [
+        "None",
+        "Bread",
+        "WispSalt",
+        "None",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 579,
+      "coins": 10,
+      "counts": [
+        2,
+        2,
+        3,
+        1,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Resin",
+        "Flour",
+        "Bread",
+        "Snare"
+      ],
+      "make": 4,
+      "selected": 5
+    },
+    {
+      "buy": 257,
+      "coins": 9,
+      "counts": [
+        1,
+        7,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "Crossbow",
+        "Bolt",
+        "AshSeal",
+        "Resin",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "Cloth",
+        "Snare",
+        "None"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 32,
+      "coins": 14,
+      "counts": [
+        5,
+        12,
+        1,
+        11,
+        2
+      ],
+      "items": [
+        "Oil",
+        "Bolt",
+        "Crossbow",
+        "Bolt",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        5,
+        3,
+        2,
+        2
+      ],
+      "items": [
+        "SunPowder",
+        "Cloth",
+        "Snare",
+        "MirrorCharm",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        0,
+        5,
+        1,
+        3,
+        0
+      ],
+      "items": [
+        "None",
+        "WispSalt",
+        "MirrorCharm",
+        "Bolt",
+        "None"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 512,
+      "coins": 17,
+      "counts": [
+        2,
+        11,
+        12,
+        1,
+        1
+      ],
+      "items": [
+        "Flour",
+        "Bolt",
+        "Bolt",
+        "Flour",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 64,
+      "coins": 3,
+      "counts": [
+        6,
+        1,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "SilverDust",
+        "Bread",
+        "Snare",
+        "AshSeal",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        1,
+        0,
+        8,
+        2,
+        0
+      ],
+      "items": [
+        "MirrorCharm",
+        "None",
+        "Bolt",
+        "SilverDust",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2050,
+      "coins": 19,
+      "counts": [
+        1,
+        6,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "Flour",
+        "MirrorCharm",
+        "Cloth",
+        "SunPowder"
+      ],
+      "make": 1,
+      "selected": 5
+    },
+    {
+      "buy": 640,
+      "coins": 14,
+      "counts": [
+        1,
+        3,
+        2,
+        2,
+        2
+      ],
+      "items": [
+        "Crossbow",
+        "Bandage",
+        "Bandage",
+        "Snare",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        1,
+        1,
+        5,
+        1,
+        3
+      ],
+      "items": [
+        "WispSalt",
+        "Resin",
+        "SilverDust",
+        "SunPowder",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 3136,
+      "coins": 17,
+      "counts": [
+        5,
+        1,
+        1,
+        3,
+        5
+      ],
+      "items": [
+        "Bread",
+        "SunPowder",
+        "Crossbow",
+        "WispSalt",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 3328,
+      "coins": 12,
+      "counts": [
+        1,
+        8,
+        6,
+        5,
+        4
+      ],
+      "items": [
+        "SunPowder",
+        "Bolt",
+        "Resin",
+        "WispSalt",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        0,
+        0,
+        1,
+        11,
+        0
+      ],
+      "items": [
+        "None",
+        "None",
+        "Bread",
+        "Bolt",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 1376,
+      "coins": 17,
+      "counts": [
+        4,
+        3,
+        4,
+        1,
+        7
+      ],
+      "items": [
+        "WispSalt",
+        "Snare",
+        "Bread",
+        "Oil",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        3,
+        1,
+        1,
+        3,
+        6
+      ],
+      "items": [
+        "Bandage",
+        "Snare",
+        "AshSeal",
+        "Snare",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 2047,
+      "coins": 7,
+      "counts": [
+        0,
+        3,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "None",
+        "Bolt",
+        "Bolt",
+        "Crossbow",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1602,
+      "coins": 9,
+      "counts": [
+        2,
+        3,
+        2,
+        2,
+        5
+      ],
+      "items": [
+        "Bread",
+        "WispSalt",
+        "Bread",
+        "Snare",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 16,
+      "coins": 5,
+      "counts": [
+        6,
+        4,
+        3,
+        3,
+        2
+      ],
+      "items": [
+        "Oil",
+        "SilverDust",
+        "WispSalt",
+        "Snare",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        0,
+        8,
+        3,
+        0,
+        3
+      ],
+      "items": [
+        "None",
+        "Bolt",
+        "Cloth",
+        "None",
+        "Resin"
+      ],
+      "make": 5,
+      "selected": 3
+    },
+    {
+      "buy": 2057,
+      "coins": 10,
+      "counts": [
+        1,
+        4,
+        2,
+        3,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Glass",
+        "MirrorCharm",
+        "Resin",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 2052,
+      "coins": 19,
+      "counts": [
+        3,
+        5,
+        6,
+        1,
+        3
+      ],
+      "items": [
+        "Copper",
+        "Copper",
+        "WispSalt",
+        "SunPowder",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        6,
+        0,
+        4,
+        3,
+        5
+      ],
+      "items": [
+        "Glass",
+        "None",
+        "Glass",
+        "Bread",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 192,
+      "coins": 5,
+      "counts": [
+        2,
+        1,
+        3,
+        2,
+        5
+      ],
+      "items": [
+        "WispSalt",
+        "AshSeal",
+        "Snare",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        3,
+        1,
+        4,
+        5,
+        1
+      ],
+      "items": [
+        "Copper",
+        "Crossbow",
+        "Bread",
+        "SilverDust",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        0,
+        3,
+        0,
+        1,
+        5
+      ],
+      "items": [
+        "None",
+        "Bread",
+        "None",
+        "WispSalt",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1024,
+      "coins": 17,
+      "counts": [
+        1,
+        5,
+        5,
+        6,
+        6
+      ],
+      "items": [
+        "Crossbow",
+        "Flour",
+        "WispSalt",
+        "Cloth",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2308,
+      "coins": 12,
+      "counts": [
+        6,
+        6,
+        3,
+        1,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Copper",
+        "Bolt",
+        "Copper",
+        "SunPowder"
+      ],
+      "make": 2,
+      "selected": 5
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        5,
+        0,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "Bread",
+        "None",
+        "AshSeal",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 612,
+      "coins": 12,
+      "counts": [
+        2,
+        5,
+        2,
+        5,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Oil",
+        "MirrorCharm",
+        "Bread",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        5,
+        1,
+        5,
+        3,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Bandage",
+        "Bandage",
+        "Bread",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        2,
+        4,
+        6,
+        0,
+        0
+      ],
+      "items": [
+        "Bread",
+        "Resin",
+        "Glass",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 257,
+      "coins": 5,
+      "counts": [
+        3,
+        3,
+        3,
+        1,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Snare",
+        "Bolt",
+        "Resin",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 416,
+      "coins": 6,
+      "counts": [
+        1,
+        1,
+        4,
+        6,
+        3
+      ],
+      "items": [
+        "AshSeal",
+        "Bolt",
+        "Bandage",
+        "Bandage",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 32767,
+      "coins": 19,
+      "counts": [
+        1,
+        0,
+        4,
+        5,
+        5
+      ],
+      "items": [
+        "Bandage",
+        "None",
+        "Copper",
+        "Glass",
+        "Oil"
+      ],
+      "make": 2,
+      "selected": 4
+    },
+    {
+      "buy": 1312,
+      "coins": 16,
+      "counts": [
+        1,
+        1,
+        6,
+        8,
+        4
+      ],
+      "items": [
+        "Oil",
+        "AshSeal",
+        "Oil",
+        "Bolt",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 192,
+      "coins": 6,
+      "counts": [
+        1,
+        2,
+        6,
+        2,
+        2
+      ],
+      "items": [
+        "WispSalt",
+        "WispSalt",
+        "Oil",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 99,
+      "coins": 2,
+      "counts": [
+        6,
+        3,
+        0,
+        0,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Flour",
+        "None",
+        "None",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 515,
+      "coins": 5,
+      "counts": [
+        5,
+        1,
+        4,
+        1,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Snare",
+        "Cloth",
+        "WispSalt",
+        "AshSeal"
+      ],
+      "make": 4,
+      "selected": 3
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        3,
+        4,
+        3,
+        2,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Bandage",
+        "Snare",
+        "SunPowder",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        12,
+        0,
+        1,
+        2,
+        5
+      ],
+      "items": [
+        "Bolt",
+        "None",
+        "Crossbow",
+        "Copper",
+        "Oil"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        6,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Flour",
+        "Snare",
+        "Crossbow",
+        "SilverDust"
+      ],
+      "make": 8,
+      "selected": 4
+    },
+    {
+      "buy": 1536,
+      "coins": 14,
+      "counts": [
+        1,
+        4,
+        3,
+        2,
+        4
+      ],
+      "items": [
+        "AshSeal",
+        "Flour",
+        "WispSalt",
+        "Snare",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2047,
+      "coins": 7,
+      "counts": [
+        8,
+        2,
+        0,
+        3,
+        0
+      ],
+      "items": [
+        "Bolt",
+        "Flour",
+        "None",
+        "Bolt",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 138,
+      "coins": 9,
+      "counts": [
+        1,
+        4,
+        2,
+        4,
+        6
+      ],
+      "items": [
+        "Bandage",
+        "Glass",
+        "Cloth",
+        "Flour",
+        "Flour"
+      ],
+      "make": 1,
+      "selected": 3
+    },
+    {
+      "buy": 9,
+      "coins": 13,
+      "counts": [
+        6,
+        2,
+        3,
+        2,
+        2
+      ],
+      "items": [
+        "Copper",
+        "Glass",
+        "Glass",
+        "MirrorCharm",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        4,
+        2,
+        4,
+        0,
+        0
+      ],
+      "items": [
+        "Resin",
+        "SunPowder",
+        "Oil",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 177,
+      "coins": 8,
+      "counts": [
+        4,
+        3,
+        3,
+        1,
+        4
+      ],
+      "items": [
+        "SilverDust",
+        "Snare",
+        "Oil",
+        "Resin",
+        "Bandage"
+      ],
+      "make": 8,
+      "selected": 1
+    },
+    {
+      "buy": 2054,
+      "coins": 14,
+      "counts": [
+        5,
+        1,
+        5,
+        1,
+        6
+      ],
+      "items": [
+        "Cloth",
+        "SunPowder",
+        "Copper",
+        "AshSeal",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        0,
+        1,
+        3,
+        4,
+        4
+      ],
+      "items": [
+        "None",
+        "WispSalt",
+        "SilverDust",
+        "WispSalt",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 8198,
+      "coins": 20,
+      "counts": [
+        2,
+        4,
+        1,
+        2,
+        6
+      ],
+      "items": [
+        "SunPowder",
+        "Copper",
+        "MirrorCharm",
+        "Cloth",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 520,
+      "coins": 8,
+      "counts": [
+        2,
+        1,
+        1,
+        5,
+        6
+      ],
+      "items": [
+        "Snare",
+        "Crossbow",
+        "AshSeal",
+        "Glass",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        4,
+        2,
+        0,
+        2,
+        0
+      ],
+      "items": [
+        "Bandage",
+        "MirrorCharm",
+        "None",
+        "Glass",
+        "None"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 258,
+      "coins": 4,
+      "counts": [
+        1,
+        8,
+        3,
+        6,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Bolt",
+        "Cloth",
+        "Flour",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 64,
+      "coins": 17,
+      "counts": [
+        1,
+        6,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Bread",
+        "Oil",
+        "Crossbow",
+        "AshSeal",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        1,
+        1,
+        0,
+        1,
+        3
+      ],
+      "items": [
+        "Crossbow",
+        "AshSeal",
+        "None",
+        "SilverDust",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 1105,
+      "coins": 8,
+      "counts": [
+        2,
+        3,
+        2,
+        6,
+        1
+      ],
+      "items": [
+        "Resin",
+        "WispSalt",
+        "Bread",
+        "SilverDust",
+        "SilverDust"
+      ],
+      "make": 8,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "Oil",
+        "Crossbow",
+        "Flour",
+        "Resin",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 8201,
+      "coins": 17,
+      "counts": [
+        2,
+        1,
+        2,
+        3,
+        4
+      ],
+      "items": [
+        "MirrorCharm",
+        "MirrorCharm",
+        "Resin",
+        "Snare",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 10752,
+      "coins": 17,
+      "counts": [
+        2,
+        6,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Glass",
+        "SunPowder",
+        "Crossbow",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 128,
+      "coins": 12,
+      "counts": [
+        1,
+        10,
+        3,
+        3,
+        3
+      ],
+      "items": [
+        "MirrorCharm",
+        "Bolt",
+        "Snare",
+        "Bandage",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 16383,
+      "coins": 15,
+      "counts": [
+        3,
+        4,
+        6,
+        0,
+        5
+      ],
+      "items": [
+        "Bread",
+        "Bolt",
+        "Cloth",
+        "None",
+        "Copper"
+      ],
+      "make": 3,
+      "selected": 0
+    },
+    {
+      "buy": 388,
+      "coins": 9,
+      "counts": [
+        1,
+        1,
+        1,
+        2,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "AshSeal",
+        "Bandage",
+        "Copper",
+        "Bolt"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 136,
+      "coins": 3,
+      "counts": [
+        4,
+        3,
+        2,
+        4,
+        5
+      ],
+      "items": [
+        "SilverDust",
+        "Flour",
+        "WispSalt",
+        "Bandage",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        2,
+        3,
+        2,
+        0,
+        0
+      ],
+      "items": [
+        "SunPowder",
+        "Glass",
+        "Bread",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1032,
+      "coins": 16,
+      "counts": [
+        1,
+        5,
+        2,
+        2,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "WispSalt",
+        "SunPowder",
+        "Glass",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 656,
+      "coins": 9,
+      "counts": [
+        1,
+        2,
+        6,
+        1,
+        3
+      ],
+      "items": [
+        "SunPowder",
+        "Snare",
+        "Resin",
+        "Bandage",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        6,
+        0,
+        0,
+        0,
+        1
+      ],
+      "items": [
+        "Resin",
+        "None",
+        "None",
+        "None",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 72,
+      "coins": 19,
+      "counts": [
+        5,
+        2,
+        5,
+        2,
+        4
+      ],
+      "items": [
+        "Bread",
+        "SunPowder",
+        "Glass",
+        "MirrorCharm",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8203,
+      "coins": 19,
+      "counts": [
+        1,
+        5,
+        1,
+        5,
+        5
+      ],
+      "items": [
+        "MirrorCharm",
+        "Resin",
+        "Flour",
+        "Glass",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1023,
+      "coins": 6,
+      "counts": [
+        0,
+        0,
+        5,
+        0,
+        11
+      ],
+      "items": [
+        "None",
+        "None",
+        "Bread",
+        "None",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 66,
+      "coins": 19,
+      "counts": [
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "items": [
+        "AshSeal",
+        "Bread",
+        "Crossbow",
+        "Cloth",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 384,
+      "coins": 13,
+      "counts": [
+        2,
+        5,
+        5,
+        6,
+        8
+      ],
+      "items": [
+        "MirrorCharm",
+        "Bolt",
+        "Bandage",
+        "Flour",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        11,
+        2,
+        1,
+        1,
+        0
+      ],
+      "items": [
+        "Bolt",
+        "MirrorCharm",
+        "Oil",
+        "Copper",
+        "None"
+      ],
+      "make": 2,
+      "selected": 3
+    },
+    {
+      "buy": 1154,
+      "coins": 14,
+      "counts": [
+        1,
+        1,
+        4,
+        3,
+        3
+      ],
+      "items": [
+        "AshSeal",
+        "WispSalt",
+        "Flour",
+        "Bandage",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 4
+    },
+    {
+      "buy": 4,
+      "coins": 6,
+      "counts": [
+        4,
+        1,
+        5,
+        3,
+        2
+      ],
+      "items": [
+        "Copper",
+        "AshSeal",
+        "Flour",
+        "Snare",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        0,
+        5,
+        1,
+        0,
+        4
+      ],
+      "items": [
+        "None",
+        "Cloth",
+        "SunPowder",
+        "None",
+        "Bolt"
+      ],
+      "make": 1,
+      "selected": 5
+    },
+    {
+      "buy": 33,
+      "coins": 4,
+      "counts": [
+        5,
+        3,
+        1,
+        2,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Oil",
+        "SunPowder",
+        "Resin",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Oil",
+        "Snare",
+        "AshSeal",
+        "MirrorCharm",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        5,
+        0,
+        2,
+        0,
+        5
+      ],
+      "items": [
+        "Resin",
+        "None",
+        "Bandage",
+        "None",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 72,
+      "coins": 16,
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        6
+      ],
+      "items": [
+        "Crossbow",
+        "Glass",
+        "Bread",
+        "AshSeal",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 5,
+      "coins": 9,
+      "counts": [
+        4,
+        1,
+        4,
+        4,
+        1
+      ],
+      "items": [
+        "Resin",
+        "AshSeal",
+        "Copper",
+        "Resin",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        0,
+        1,
+        0,
+        0,
+        2
+      ],
+      "items": [
+        "None",
+        "AshSeal",
+        "None",
+        "None",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 2,
+      "coins": 20,
+      "counts": [
+        1,
+        1,
+        1,
+        2,
+        3
+      ],
+      "items": [
+        "Crossbow",
+        "Crossbow",
+        "AshSeal",
+        "SunPowder",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 1057,
+      "coins": 17,
+      "counts": [
+        3,
+        2,
+        2,
+        3,
+        6
+      ],
+      "items": [
+        "Resin",
+        "Oil",
+        "WispSalt",
+        "Resin",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 1023,
+      "coins": 5,
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "None",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 33,
+      "coins": 15,
+      "counts": [
+        4,
+        3,
+        4,
+        1,
+        3
+      ],
+      "items": [
+        "Oil",
+        "Oil",
+        "Resin",
+        "Flour",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        3,
+        1,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "SilverDust",
+        "Bolt",
+        "MirrorCharm",
+        "Cloth",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 32767,
+      "coins": 20,
+      "counts": [
+        5,
+        0,
+        2,
+        5,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "None",
+        "Snare",
+        "Oil",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 194,
+      "coins": 7,
+      "counts": [
+        3,
+        1,
+        1,
+        4,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Crossbow",
+        "Bandage",
+        "Bread",
+        "SunPowder"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 13,
+      "coins": 9,
+      "counts": [
+        1,
+        3,
+        2,
+        2,
+        6
+      ],
+      "items": [
+        "Copper",
+        "Glass",
+        "Resin",
+        "MirrorCharm",
+        "Glass"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        6,
+        1
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "Bread",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 528,
+      "coins": 18,
+      "counts": [
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "Snare",
+        "SilverDust",
+        "AshSeal",
+        "Crossbow",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 22,
+      "coins": 13,
+      "counts": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "Crossbow",
+        "Cloth",
+        "AshSeal",
+        "Copper"
+      ],
+      "make": 1,
+      "selected": 4
+    },
+    {
+      "buy": 16383,
+      "coins": 15,
+      "counts": [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "items": [
+        "SunPowder",
+        "MirrorCharm",
+        "Crossbow",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 10276,
+      "coins": 17,
+      "counts": [
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "Copper",
+        "Oil",
+        "SunPowder",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 224,
+      "coins": 20,
+      "counts": [
+        2,
+        2,
+        3,
+        5,
+        2
+      ],
+      "items": [
+        "MirrorCharm",
+        "Oil",
+        "Bandage",
+        "Bread",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        1,
+        5,
+        3,
+        0,
+        2
+      ],
+      "items": [
+        "AshSeal",
+        "SilverDust",
+        "Bread",
+        "None",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 6,
+      "coins": 20,
+      "counts": [
+        6,
+        4,
+        12,
+        1,
+        12
+      ],
+      "items": [
+        "Glass",
+        "Cloth",
+        "Bolt",
+        "Copper",
+        "Bolt"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 196,
+      "coins": 5,
+      "counts": [
+        1,
+        4,
+        6,
+        4,
+        3
+      ],
+      "items": [
+        "Copper",
+        "Bread",
+        "Glass",
+        "Copper",
+        "Bandage"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 12,
+      "coins": 3,
+      "counts": [
+        3,
+        2,
+        1,
+        3,
+        5
+      ],
+      "items": [
+        "Glass",
+        "Glass",
+        "AshSeal",
+        "Snare",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8,
+      "coins": 12,
+      "counts": [
+        1,
+        5,
+        1,
+        1,
+        6
+      ],
+      "items": [
+        "AshSeal",
+        "Glass",
+        "Glass",
+        "AshSeal",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 386,
+      "coins": 20,
+      "counts": [
+        4,
+        5,
+        1,
+        4,
+        1
+      ],
+      "items": [
+        "Bandage",
+        "Flour",
+        "Bolt",
+        "Cloth",
+        "Crossbow"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "None",
+        "MirrorCharm",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1094,
+      "coins": 18,
+      "counts": [
+        2,
+        3,
+        6,
+        3,
+        1
+      ],
+      "items": [
+        "WispSalt",
+        "Copper",
+        "Cloth",
+        "Cloth",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 8449,
+      "coins": 15,
+      "counts": [
+        3,
+        2,
+        1,
+        1,
+        3
+      ],
+      "items": [
+        "Bolt",
+        "Flour",
+        "MirrorCharm",
+        "Resin",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        1,
+        0,
+        0,
+        0,
+        2
+      ],
+      "items": [
+        "Resin",
+        "None",
+        "None",
+        "None",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 384,
+      "coins": 17,
+      "counts": [
+        1,
+        9,
+        1,
+        2,
+        5
+      ],
+      "items": [
+        "Crossbow",
+        "Bolt",
+        "Flour",
+        "Flour",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1106,
+      "coins": 16,
+      "counts": [
+        5,
+        3,
+        4,
+        2,
+        4
+      ],
+      "items": [
+        "WispSalt",
+        "Cloth",
+        "SilverDust",
+        "Bread",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 16383,
+      "coins": 13,
+      "counts": [
+        0,
+        2,
+        0,
+        6,
+        6
+      ],
+      "items": [
+        "None",
+        "WispSalt",
+        "None",
+        "WispSalt",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1128,
+      "coins": 12,
+      "counts": [
+        3,
+        2,
+        3,
+        4,
+        4
+      ],
+      "items": [
+        "WispSalt",
+        "Bread",
+        "Glass",
+        "Oil",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 13,
+      "coins": 11,
+      "counts": [
+        5,
+        11,
+        1,
+        4,
+        5
+      ],
+      "items": [
+        "Copper",
+        "Bolt",
+        "Glass",
+        "Glass",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 32767,
+      "coins": 20,
+      "counts": [
+        4,
+        0,
+        0,
+        2,
+        2
+      ],
+      "items": [
+        "Bandage",
+        "None",
+        "None",
+        "MirrorCharm",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 2,
+      "counts": [
+        2,
+        6,
+        2,
+        1,
+        3
+      ],
+      "items": [
+        "MirrorCharm",
+        "Bread",
+        "Flour",
+        "Bandage",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 354,
+      "coins": 17,
+      "counts": [
+        4,
+        3,
+        1,
+        6,
+        2
+      ],
+      "items": [
+        "Bread",
+        "Bolt",
+        "Oil",
+        "SilverDust",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 276,
+      "coins": 5,
+      "counts": [
+        4,
+        5,
+        2,
+        2,
+        2
+      ],
+      "items": [
+        "Bolt",
+        "WispSalt",
+        "WispSalt",
+        "SilverDust",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 2
+    },
+    {
+      "buy": 592,
+      "coins": 10,
+      "counts": [
+        1,
+        6,
+        1,
+        4,
+        6
+      ],
+      "items": [
+        "Snare",
+        "Glass",
+        "Bread",
+        "SilverDust",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 5,
+      "coins": 9,
+      "counts": [
+        3,
+        2,
+        1,
+        1,
+        4
+      ],
+      "items": [
+        "Flour",
+        "Copper",
+        "Crossbow",
+        "SunPowder",
+        "Resin"
+      ],
+      "make": 32,
+      "selected": 5
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        0,
+        6,
+        0,
+        10,
+        2
+      ],
+      "items": [
+        "None",
+        "Bandage",
+        "None",
+        "Bolt",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        2,
+        3,
+        2,
+        3,
+        2
+      ],
+      "items": [
+        "SunPowder",
+        "Flour",
+        "MirrorCharm",
+        "SilverDust",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 274,
+      "coins": 20,
+      "counts": [
+        1,
+        3,
+        9,
+        2,
+        1
+      ],
+      "items": [
+        "AshSeal",
+        "Cloth",
+        "Bolt",
+        "SilverDust",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 17,
+      "coins": 4,
+      "counts": [
+        1,
+        1,
+        4,
+        2,
+        4
+      ],
+      "items": [
+        "Resin",
+        "SilverDust",
+        "Flour",
+        "Snare",
+        "Resin"
+      ],
+      "make": 8,
+      "selected": 5
+    },
+    {
+      "buy": 304,
+      "coins": 8,
+      "counts": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "Oil",
+        "MirrorCharm",
+        "SilverDust",
+        "Crossbow",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 1168,
+      "coins": 7,
+      "counts": [
+        4,
+        4,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "SilverDust",
+        "Bandage",
+        "Crossbow",
+        "WispSalt",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 511,
+      "coins": 4,
+      "counts": [
+        0,
+        3,
+        0,
+        1,
+        2
+      ],
+      "items": [
+        "None",
+        "Snare",
+        "None",
+        "SunPowder",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 40,
+      "coins": 5,
+      "counts": [
+        1,
+        1,
+        3,
+        4,
+        6
+      ],
+      "items": [
+        "Crossbow",
+        "Crossbow",
+        "Glass",
+        "Oil",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 8722,
+      "coins": 16,
+      "counts": [
+        3,
+        1,
+        6,
+        2,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "MirrorCharm",
+        "Bandage",
+        "Snare",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        4,
+        0,
+        5,
+        0,
+        12
+      ],
+      "items": [
+        "Resin",
+        "None",
+        "WispSalt",
+        "None",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 10,
+      "coins": 17,
+      "counts": [
+        1,
+        5,
+        4,
+        3,
+        3
+      ],
+      "items": [
+        "AshSeal",
+        "Flour",
+        "Glass",
+        "Cloth",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 33,
+      "coins": 19,
+      "counts": [
+        2,
+        6,
+        4,
+        2,
+        3
+      ],
+      "items": [
+        "MirrorCharm",
+        "Bandage",
+        "Oil",
+        "MirrorCharm",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 239,
+      "coins": 3,
+      "counts": [
+        2,
+        0,
+        3,
+        6,
+        0
+      ],
+      "items": [
+        "SilverDust",
+        "None",
+        "Cloth",
+        "Cloth",
+        "None"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 16,
+      "coins": 11,
+      "counts": [
+        6,
+        5,
+        1,
+        6,
+        3
+      ],
+      "items": [
+        "Cloth",
+        "SilverDust",
+        "Crossbow",
+        "Oil",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 257,
+      "coins": 4,
+      "counts": [
+        2,
+        6,
+        4,
+        2,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Glass",
+        "Resin",
+        "WispSalt",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 16383,
+      "coins": 16,
+      "counts": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "SilverDust",
+        "None",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 90,
+      "coins": 13,
+      "counts": [
+        3,
+        2,
+        2,
+        2,
+        1
+      ],
+      "items": [
+        "Glass",
+        "SilverDust",
+        "Bread",
+        "Cloth",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 580,
+      "coins": 19,
+      "counts": [
+        2,
+        1,
+        1,
+        10,
+        5
+      ],
+      "items": [
+        "Copper",
+        "AshSeal",
+        "Snare",
+        "Bolt",
+        "Bread"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        6,
+        6,
+        0,
+        5,
+        6
+      ],
+      "items": [
+        "Bolt",
+        "Oil",
+        "None",
+        "Bandage",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 69,
+      "coins": 14,
+      "counts": [
+        3,
+        3,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Bread",
+        "Copper",
+        "Resin",
+        "Resin"
+      ],
+      "make": 2,
+      "selected": 1
+    },
+    {
+      "buy": 0,
+      "coins": 2,
+      "counts": [
+        5,
+        5,
+        1,
+        2,
+        5
+      ],
+      "items": [
+        "Bandage",
+        "SilverDust",
+        "AshSeal",
+        "SunPowder",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 32767,
+      "coins": 19,
+      "counts": [
+        0,
+        0,
+        0,
+        1,
+        4
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "AshSeal",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 4,
+      "coins": 20,
+      "counts": [
+        1,
+        3,
+        1,
+        6,
+        5
+      ],
+      "items": [
+        "AshSeal",
+        "Snare",
+        "AshSeal",
+        "Copper",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 196,
+      "coins": 8,
+      "counts": [
+        3,
+        5,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "Bandage",
+        "Bread",
+        "Flour",
+        "Bread",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        1,
+        4,
+        2,
+        6
+      ],
+      "items": [
+        "MirrorCharm",
+        "AshSeal",
+        "Oil",
+        "SunPowder",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 16,
+      "coins": 11,
+      "counts": [
+        2,
+        3,
+        1,
+        6,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "Snare",
+        "Crossbow",
+        "Bandage",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 0,
+      "coins": 5,
+      "counts": [
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "items": [
+        "MirrorCharm",
+        "SunPowder",
+        "MirrorCharm",
+        "AshSeal",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        0,
+        7,
+        2,
+        0,
+        6
+      ],
+      "items": [
+        "None",
+        "Bolt",
+        "Flour",
+        "None",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 5
+    },
+    {
+      "buy": 9217,
+      "coins": 20,
+      "counts": [
+        1,
+        6,
+        1,
+        2,
+        4
+      ],
+      "items": [
+        "Resin",
+        "Oil",
+        "MirrorCharm",
+        "SunPowder",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 77,
+      "coins": 11,
+      "counts": [
+        4,
+        1,
+        2,
+        6,
+        5
+      ],
+      "items": [
+        "Glass",
+        "Resin",
+        "Copper",
+        "Glass",
+        "Bread"
+      ],
+      "make": 32,
+      "selected": 4
+    },
+    {
+      "buy": 32767,
+      "coins": 18,
+      "counts": [
+        4,
+        0,
+        3,
+        3,
+        6
+      ],
+      "items": [
+        "WispSalt",
+        "None",
+        "Bread",
+        "Oil",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 553,
+      "coins": 17,
+      "counts": [
+        4,
+        2,
+        1,
+        4,
+        5
+      ],
+      "items": [
+        "Oil",
+        "Snare",
+        "AshSeal",
+        "Resin",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 288,
+      "coins": 6,
+      "counts": [
+        2,
+        3,
+        1,
+        2,
+        3
+      ],
+      "items": [
+        "Bolt",
+        "Oil",
+        "SunPowder",
+        "WispSalt",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        1,
+        1,
+        0,
+        0,
+        8
+      ],
+      "items": [
+        "Bandage",
+        "Bolt",
+        "None",
+        "None",
+        "Bolt"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 18,
+      "coins": 20,
+      "counts": [
+        6,
+        1,
+        2,
+        3,
+        1
+      ],
+      "items": [
+        "Bread",
+        "SilverDust",
+        "SunPowder",
+        "Cloth",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 144,
+      "coins": 13,
+      "counts": [
+        1,
+        3,
+        3,
+        6,
+        2
+      ],
+      "items": [
+        "AshSeal",
+        "Bandage",
+        "SilverDust",
+        "Copper",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 3344,
+      "coins": 19,
+      "counts": [
+        8,
+        1,
+        5,
+        3,
+        4
+      ],
+      "items": [
+        "Bolt",
+        "SunPowder",
+        "WispSalt",
+        "SilverDust",
+        "Flour"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 48,
+      "coins": 20,
+      "counts": [
+        1,
+        6,
+        3,
+        6,
+        2
+      ],
+      "items": [
+        "SilverDust",
+        "Bread",
+        "Oil",
+        "WispSalt",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 0,
+      "coins": 0,
+      "counts": [
+        7,
+        1,
+        4,
+        2,
+        2
+      ],
+      "items": [
+        "Bolt",
+        "SunPowder",
+        "Bread",
+        "Resin",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 14,
+      "counts": [
+        1,
+        4,
+        2,
+        0,
+        0
+      ],
+      "items": [
+        "Crossbow",
+        "SilverDust",
+        "SilverDust",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1032,
+      "coins": 19,
+      "counts": [
+        4,
+        1,
+        6,
+        1,
+        3
+      ],
+      "items": [
+        "Glass",
+        "AshSeal",
+        "Glass",
+        "WispSalt",
+        "WispSalt"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 168,
+      "coins": 5,
+      "counts": [
+        1,
+        1,
+        6,
+        1,
+        1
+      ],
+      "items": [
+        "Crossbow",
+        "Glass",
+        "Bandage",
+        "Bandage",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 8191,
+      "coins": 12,
+      "counts": [
+        2,
+        0,
+        0,
+        1,
+        2
+      ],
+      "items": [
+        "Bandage",
+        "None",
+        "None",
+        "Crossbow",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 8260,
+      "coins": 18,
+      "counts": [
+        2,
+        4,
+        1,
+        1,
+        1
+      ],
+      "items": [
+        "Bread",
+        "Copper",
+        "MirrorCharm",
+        "AshSeal",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 110,
+      "coins": 14,
+      "counts": [
+        1,
+        1,
+        4,
+        5,
+        4
+      ],
+      "items": [
+        "Glass",
+        "Bread",
+        "Oil",
+        "Cloth",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        0,
+        1,
+        6,
+        0,
+        1
+      ],
+      "items": [
+        "None",
+        "Glass",
+        "Flour",
+        "None",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 261,
+      "coins": 4,
+      "counts": [
+        1,
+        1,
+        9,
+        2,
+        5
+      ],
+      "items": [
+        "Resin",
+        "AshSeal",
+        "Bolt",
+        "Copper",
+        "Bolt"
+      ],
+      "make": 34,
+      "selected": 4
+    },
+    {
+      "buy": 81,
+      "coins": 11,
+      "counts": [
+        4,
+        5,
+        6,
+        4,
+        1
+      ],
+      "items": [
+        "Bread",
+        "SilverDust",
+        "Bandage",
+        "Resin",
+        "MirrorCharm"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "MirrorCharm",
+        "Glass",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 35,
+      "coins": 17,
+      "counts": [
+        5,
+        2,
+        1,
+        3,
+        1
+      ],
+      "items": [
+        "Resin",
+        "Oil",
+        "AshSeal",
+        "Snare",
+        "Cloth"
+      ],
+      "make": 5,
+      "selected": 5
+    },
+    {
+      "buy": 642,
+      "coins": 19,
+      "counts": [
+        1,
+        2,
+        3,
+        4,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "Snare",
+        "Cloth",
+        "Flour",
+        "Bandage"
+      ],
+      "make": 1,
+      "selected": 2
+    },
+    {
+      "buy": 1023,
+      "coins": 5,
+      "counts": [
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      "items": [
+        "None",
+        "None",
+        "None",
+        "Bandage",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 0,
+      "coins": 1,
+      "counts": [
+        1,
+        4,
+        4,
+        3,
+        1
+      ],
+      "items": [
+        "Bandage",
+        "Cloth",
+        "Copper",
+        "WispSalt",
+        "WispSalt"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 1667,
+      "coins": 20,
+      "counts": [
+        2,
+        4,
+        1,
+        3,
+        1
+      ],
+      "items": [
+        "WispSalt",
+        "Cloth",
+        "Resin",
+        "Bandage",
+        "Snare"
+      ],
+      "make": 5,
+      "selected": 0
+    },
+    {
+      "buy": 768,
+      "coins": 14,
+      "counts": [
+        2,
+        5,
+        2,
+        1,
+        2
+      ],
+      "items": [
+        "SunPowder",
+        "Bolt",
+        "Snare",
+        "Crossbow",
+        "SunPowder"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 2,
+      "coins": 6,
+      "counts": [
+        6,
+        1,
+        2,
+        4,
+        1
+      ],
+      "items": [
+        "Glass",
+        "AshSeal",
+        "MirrorCharm",
+        "Flour",
+        "Cloth"
+      ],
+      "make": 1,
+      "selected": 5
+    },
+    {
+      "buy": 2,
+      "coins": 2,
+      "counts": [
+        6,
+        1,
+        5,
+        4,
+        1
+      ],
+      "items": [
+        "Glass",
+        "SunPowder",
+        "Cloth",
+        "SilverDust",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 16383,
+      "coins": 15,
+      "counts": [
+        4,
+        0,
+        0,
+        4,
+        0
+      ],
+      "items": [
+        "Cloth",
+        "None",
+        "None",
+        "Glass",
+        "None"
+      ],
+      "make": 1,
+      "selected": 4
+    },
+    {
+      "buy": 640,
+      "coins": 16,
+      "counts": [
+        1,
+        2,
+        1,
+        5,
+        1
+      ],
+      "items": [
+        "Snare",
+        "SunPowder",
+        "Crossbow",
+        "Bandage",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 1060,
+      "coins": 8,
+      "counts": [
+        3,
+        3,
+        5,
+        12,
+        5
+      ],
+      "items": [
+        "Oil",
+        "WispSalt",
+        "Oil",
+        "Bolt",
+        "Copper"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 2047,
+      "coins": 9,
+      "counts": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "items": [
+        "MirrorCharm",
+        "MirrorCharm",
+        "None",
+        "None",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 48,
+      "coins": 13,
+      "counts": [
+        5,
+        1,
+        1,
+        1,
+        4
+      ],
+      "items": [
+        "SilverDust",
+        "AshSeal",
+        "AshSeal",
+        "Crossbow",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 10,
+      "coins": 11,
+      "counts": [
+        5,
+        1,
+        5,
+        1,
+        3
+      ],
+      "items": [
+        "Cloth",
+        "Crossbow",
+        "Glass",
+        "Glass",
+        "Cloth"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 2047,
+      "coins": 8,
+      "counts": [
+        0,
+        5,
+        6,
+        1,
+        1
+      ],
+      "items": [
+        "None",
+        "SilverDust",
+        "Glass",
+        "AshSeal",
+        "Resin"
+      ],
+      "make": 8,
+      "selected": 0
+    },
+    {
+      "buy": 1332,
+      "coins": 12,
+      "counts": [
+        3,
+        5,
+        4,
+        8,
+        5
+      ],
+      "items": [
+        "WispSalt",
+        "Oil",
+        "SilverDust",
+        "Bolt",
+        "Copper"
+      ],
+      "make": 2,
+      "selected": 4
+    },
+    {
+      "buy": 768,
+      "coins": 18,
+      "counts": [
+        1,
+        6,
+        2,
+        3,
+        3
+      ],
+      "items": [
+        "Crossbow",
+        "Bread",
+        "Snare",
+        "Bolt",
+        "Snare"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 4095,
+      "coins": 11,
+      "counts": [
+        0,
+        5,
+        5,
+        3,
+        0
+      ],
+      "items": [
+        "None",
+        "Bread",
+        "Bread",
+        "WispSalt",
+        "None"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 132,
+      "coins": 17,
+      "counts": [
+        4,
+        2,
+        1,
+        2,
+        5
+      ],
+      "items": [
+        "Copper",
+        "MirrorCharm",
+        "AshSeal",
+        "Bandage",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 160,
+      "coins": 9,
+      "counts": [
+        2,
+        5,
+        1,
+        6,
+        3
+      ],
+      "items": [
+        "Bandage",
+        "Bandage",
+        "Oil",
+        "Glass",
+        "Bandage"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 4095,
+      "coins": 10,
+      "counts": [
+        4,
+        1,
+        3,
+        0,
+        2
+      ],
+      "items": [
+        "Oil",
+        "Bread",
+        "Bread",
+        "None",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 38,
+      "coins": 8,
+      "counts": [
+        2,
+        2,
+        5,
+        1,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "Copper",
+        "Oil",
+        "AshSeal",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 1,
+      "coins": 2,
+      "counts": [
+        2,
+        3,
+        4,
+        2,
+        1
+      ],
+      "items": [
+        "Snare",
+        "Copper",
+        "Flour",
+        "Resin",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 145,
+      "coins": 14,
+      "counts": [
+        2,
+        3,
+        5,
+        5,
+        1
+      ],
+      "items": [
+        "SilverDust",
+        "SilverDust",
+        "Resin",
+        "Bandage",
+        "Crossbow"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 274,
+      "coins": 16,
+      "counts": [
+        4,
+        5,
+        3,
+        5,
+        1
+      ],
+      "items": [
+        "Cloth",
+        "Bolt",
+        "SilverDust",
+        "Cloth",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 1
+    },
+    {
+      "buy": 33,
+      "coins": 4,
+      "counts": [
+        4,
+        1,
+        2,
+        3,
+        4
+      ],
+      "items": [
+        "Oil",
+        "MirrorCharm",
+        "Resin",
+        "Flour",
+        "Resin"
+      ],
+      "make": 0,
+      "selected": 2
+    },
+    {
+      "buy": 16383,
+      "coins": 17,
+      "counts": [
+        0,
+        1,
+        1,
+        4,
+        0
+      ],
+      "items": [
+        "None",
+        "SunPowder",
+        "AshSeal",
+        "SilverDust",
+        "None"
+      ],
+      "make": 0,
+      "selected": 0
+    },
+    {
+      "buy": 8,
+      "coins": 3,
+      "counts": [
+        2,
+        9,
+        6,
+        1,
+        5
+      ],
+      "items": [
+        "Glass",
+        "Bolt",
+        "Cloth",
+        "SunPowder",
+        "Glass"
+      ],
+      "make": 0,
+      "selected": 5
+    },
+    {
+      "buy": 8576,
+      "coins": 13,
+      "counts": [
+        6,
+        6,
+        2,
+        1,
+        2
+      ],
+      "items": [
+        "Cloth",
+        "Oil",
+        "Bolt",
+        "MirrorCharm",
+        "Bandage"
+      ],
+      "make": 1,
+      "selected": 0
+    },
+    {
+      "buy": 32767,
+      "coins": 20,
+      "counts": [
+        0,
+        4,
+        3,
+        2,
+        6
+      ],
+      "items": [
+        "None",
+        "Oil",
+        "Oil",
+        "Oil",
+        "Oil"
+      ],
+      "make": 0,
+      "selected": 4
+    },
+    {
+      "buy": 72,
+      "coins": 9,
+      "counts": [
+        4,
+        4,
+        6,
+        3,
+        1
+      ],
+      "items": [
+        "Glass",
+        "Bread",
+        "Oil",
+        "Flour",
+        "AshSeal"
+      ],
+      "make": 0,
+      "selected": 3
+    },
+    {
+      "buy": 13,
+      "coins": 6,
+      "counts": [
+        2,
+        5,
+        1,
+        4,
+        6
+      ],
+      "items": [
+        "Resin",
+        "Glass",
+        "Resin",
+        "Copper",
+        "SilverDust"
+      ],
+      "make": 0,
+      "selected": 1
+    }
+  ],
+  "version": 1
+}

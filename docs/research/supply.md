@@ -68,3 +68,20 @@ To reproduce, use the 1.3.0 executable, a fresh output directory per row group a
 python scripts/vigil_receipts.py --regular build/regular --unrung build/unrung \
   --retry-unrung build/retry-unrung --retry-regular build/retry-regular --output build/receipts
 ```
+
+## Replaying each trade in Unity
+
+[Play Mode generator](../../Agents%20Arena/Assets/FordFlat/VigilMarketParity.cs) · [Indexed actions](../../runtime/actor_vigil/actions.py) · [Unity inputs and masks](results/vigil-options/offers.json) · [Audit](results/vigil-options/report.json)
+
+Can the policy identify a trade that can be completed from this bag? Being near a shop only exposes the general operation. Even after checking materials and coins, the answer depends on which stack will be consumed first and whether there is space for the entire output.
+
+In an isolated Editor copy the market proof used seed 2239 and 512 generated states (511 distinct purse, pocket and selection tuples). They cover every empty purse from zero through eighteen coins, the exact ingredients with and without the fee, competing cloth stacks and a random sample biased toward full bags. Both counters were open. Every one of the 15 retail and 8 engineering choices started from a fresh copy of its original state. The oracle called Unity's normal `ApplyMarket`. Its only inputs were artificial in-game items and coin counts. It recorded the accepted indices and a single digest over the resulting purse, selected slot and five ordered item/count pairs after every attempt, including refusals.
+
+| Counter | Attempts | Accepted | Accepted with all five slots occupied | Errors using price alone | Errors checking price and materials | Errors checking the complete draft |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shop | 7,680 | 2,470 | 756 | 2,869 | 2,869 | 0 |
+| Engineer | 4,096 | 156 | 94 | 3,519 | 176 | 0 |
+
+Both Play Mode runs passed 46 checks and produced identical receipt bytes. [Python](../../scripts/vigil_options.py) reproduced the entire transition digest and every action mask. These are fixture counts. In particular, 3,045 errors from ignoring room in a pocket are **not** an estimate of how often that error occurs during play. Opportunities still depend on the particular guest, its current position, personal spending limits and the authority's response at dispatch.
+
+To regenerate, use the market suite in a [disposable copy](reproduce.md). Add `-vigilOffers` after `-fordMarketProof /absolute/output` when calling `Actor.Presentation.FordFlat.Editor.FordGuildVerification.Run`. Run `python scripts/vigil_options.py --receipt /absolute/output/offers.json --output build/trades`. For offline verification use `python scripts/replay_research.py --only vigil-options --output build/trade-replay`.

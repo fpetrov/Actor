@@ -413,3 +413,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - [Handbook v2](vigil.md#как-обновлять-знания) now exports the active scene's day length, watch thresholds, council and patrol timers, audibility and speech limits. Protocol 4 and Vigil extension 1.4.0 are unchanged. `vigil.consult` 1.2.0, navigation, reaction helpers and prompt limits consume the same public data. A deliberately modified cycle in the tests changed both the time estimate and the eligibility for travel.
 - Play Mode ran all 48 jobs and checked 168 routes at three speeds with no stalls. The online suite passed all 187 checks. The Python Vigil, autonomy and script selection passed 1,406 tests. Frozen panels retain their historical catalogue and client.
+
+## 2026-12-12 · Indexed operations from one player's view
+
+- `9959752` exposes `vigil.consult` 1.3.0 with `options` and `jobs.indexed_operations`. No polling of all menus on every movement frame. The [market parity audit](supply.md#replaying-each-trade-in-unity) compared 11,776 separate calls to the Unity handler, twice. The projected choices, final stacks, selection and coin counts all matched. The offline run matched three files. The expanded test selection passed 1,432 cases. The installed client exercises now include the menus and are still pending.

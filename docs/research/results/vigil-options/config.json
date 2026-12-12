@@ -1,0 +1,12 @@
+{
+  "catalogue": "62696cc00af948b60f42f587aebeb601ab1745cd0fde9bec02d73472c4b8cbcf",
+  "fixture_seed": 2239,
+  "receipt": "96eb57010b886a00a27ff942f0d49a1cbbf4e2873951d25f84d29436f0ebd91d",
+  "source": {
+    "FordSatchel.cs": "8fb86bd2954d98617ad3aa5cdaf7a672538223bbe971020f9411a238cfb84283",
+    "FordVillageMarket.cs": "f47a4eb86e47f8e97af7c3ddf773cf48d74f77f979e22171d2f49e041e352382",
+    "VigilMarketParity.cs": "769325b61397a3e64981e0f118c5b04a9026eeed98f93b81c676b485f92a4764"
+  },
+  "study": "vigil.market.parity.v1",
+  "unity": "6000.6.4f1"
+}
