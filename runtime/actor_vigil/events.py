@@ -9,6 +9,7 @@ from actor_runtime.extensions import type_url
 from . import CHANGE, COUNCIL, NEARBY, WATCH, WORK, pb
 from .actions import printable
 from .handbook import handbook
+from .supplies import valid_stack
 
 FIELD = frozenset(("day", "night"))
 PHASES = FIELD | {"lobby", "ringing", "discussion", "voting", "verdict",
@@ -88,8 +89,7 @@ def _accept(session, entry):
                 and 0 <= value.trade < len(handbook().trades) and value.HasField("position") and _personal(value)
                 and 0 <= value.selected <= handbook().pockets and 0 <= value.runes <= 3
                 and len({p.slot for p in value.inventory}) == len(value.inventory)
-                and all(1 <= p.slot <= handbook().pockets and p.count > 0 and p.item
-                        for p in value.inventory))
+                and all(valid_stack(p) for p in value.inventory))
     if entry.capability_id == NEARBY:
         return (len(value.people) <= 24 and len(value.sites) <= 44
                 and all(p.ref > 0 and p.HasField("at") and set(p.addressable) <= VOICES

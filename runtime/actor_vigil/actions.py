@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 from . import VOICE, pb
 from .handbook import handbook
 from .play import BEAST, Player, View
+from .supplies import Bag
 
 Operation = Literal["trade", "select", "swap", "drop", "pickup", "use", "rescue", "interact",
                     "transform", "torch", "fly", "salvage", "buy", "make", "job", "begin",
@@ -96,7 +97,7 @@ class Action(SkillModel):
             stock = handbook().shop if self.operation == "buy" else handbook().recipes
             offer = stock[self.index]
             if not affordable(view, offer):
-                raise SkillError("missing_material", "Insufficient coins or recipe ingredients")
+                raise SkillError("missing_material", "Check coins, recipe ingredients and remaining pocket space")
         return args
 
 
@@ -126,7 +127,7 @@ class Utterance(SkillModel):
 
 
 def affordable(view: View, offer) -> bool:
-    return view.watch.coins >= offer.coins and all(view.total(i.item) >= i.count for i in offer.ingredients)
+    return view.watch.coins >= offer.coins and Bag.read(view.watch).trade(offer) is not None
 
 
 def _torch_states(view: View):

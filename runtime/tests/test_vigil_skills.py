@@ -226,3 +226,22 @@ async def test_rune_interaction_waits_for_stable_arrival_and_server_increment(gu
         await altar(300, 1)
         result = await task
         assert result.status == "succeeded" and result.commands_sent == 3
+
+
+async def test_full_bag_rejects_buy_before_movement_and_making_can_free_the_last_pocket(guest):
+    inventory = [{"slot": k, "item": name, "count": 1}
+                 for k, name in enumerate(("Oil", "Cloth", "Glass", "Copper", "SilverDust"), 1)]
+    point = {"x": 100, "y": 100}
+    view = dict(work={"shop": point, "engineer": point}, available=[pb.ACTION_KIND_MAKE, pb.ACTION_KIND_BUY])
+    await observe(guest, **view, inventory=inventory)
+    actions = controller(guest)
+    failed = await actions.run("vigil.market", {"item": "Bread", "max_spend": 2})
+    assert failed.reason == "missing_material" and guest.next_command_id == 0
+    async with asyncio.timeout(2):
+        task = asyncio.create_task(actions.run("vigil.market", {
+            "item": "MirrorCharm", "operation": "make", "max_spend": 3}))
+        action = await acknowledge(guest)
+        assert action.kind == pb.ACTION_KIND_MAKE and action.index == 6
+        await observe(guest, coins=0, **view, inventory=inventory[:2] + [
+            {"slot": 3, "item": "MirrorCharm", "count": 1}])
+        assert (await task).status == "succeeded"

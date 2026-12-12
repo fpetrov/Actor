@@ -1,0 +1,6 @@
+{
+  "max_field_spend": 3,
+  "rules_sha256": "167e511e154c92fb39a0d107e31157efb7daa86786e9e02ca0c4f41d4ce41f14",
+  "study": "vigil.costs.v1",
+  "target": "MirrorCharm"
+}

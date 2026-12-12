@@ -1,0 +1,30 @@
+{
+  "comparison": {
+    "direct": {
+      "actions": 121,
+      "also_kit": 22,
+      "possible": 121,
+      "spend": 1573,
+      "visits": 121
+    },
+    "field_possible": 177,
+    "field_unavailable": 15,
+    "price": {
+      "actions": 357,
+      "also_kit": 96,
+      "possible": 151,
+      "spend": 1535,
+      "visits": 263
+    },
+    "save_over_direct": 322,
+    "visits": {
+      "actions": 209,
+      "also_kit": 28,
+      "possible": 151,
+      "spend": 1857,
+      "visits": 181
+    }
+  },
+  "config_sha256": "d87cf62a1ace5481cd613ec44dd6d3bea5129ca0463e1bd0ef9986d2fe78da8c",
+  "pairs": 192
+}

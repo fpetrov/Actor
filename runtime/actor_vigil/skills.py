@@ -54,7 +54,7 @@ async def market(player: Player, args: Market) -> View:
     view = player.view()
     op, index, offer = next(row for row in handbook().source(args.item) if row[0] == args.operation)
     if offer.coins > args.max_spend or not affordable(view, offer):
-        raise SkillError("missing_material", "Budget, coins or recipe ingredients are insufficient")
+        raise SkillError("missing_material", "Check budget, coins, recipe ingredients and remaining pocket space")
     if view.phase == "night":
         raise SkillError("market_closed", "Try after daybreak")
     await player.walk(Destination(place="shop" if op == "buy" else "engineer", within=18))

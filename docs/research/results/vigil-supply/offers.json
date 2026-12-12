@@ -1,0 +1,4984 @@
+[
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Oil": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Oil": 1,
+      "Resin": 1
+    },
+    "quotes": {},
+    "second": 3,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Bread": 1
+    },
+    "quotes": {},
+    "second": 5,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Copper": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 1,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 1,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 15,
+    "first": 1,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 1,
+    "items": {
+      "Oil": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 2,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 11,
+    "first": 2,
+    "items": {
+      "Bread": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 3,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 12,
+    "first": 3,
+    "items": {
+      "Oil": 1,
+      "Resin": 1
+    },
+    "quotes": {},
+    "second": 0,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 11,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 4,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 4,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 4,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 12,
+    "first": 5,
+    "items": {
+      "Bread": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 10,
+    "first": 5,
+    "items": {
+      "Bread": 1,
+      "Oil": 1
+    },
+    "quotes": {},
+    "second": 0,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 11,
+    "first": 5,
+    "items": {
+      "Bread": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 11,
+    "first": 5,
+    "items": {
+      "Bread": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 15,
+    "first": 6,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 15,
+    "first": 6,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 6,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 12,
+    "first": 6,
+    "items": {
+      "Bread": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 7,
+    "items": {
+      "Copper": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 7,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 14,
+    "first": 7,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 15,
+    "first": 7,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Lamplighter"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Cloth": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Bread": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Baker"
+  },
+  {
+    "coins": 14,
+    "first": 0,
+    "items": {
+      "Bread": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Bread": 1,
+      "Oil": 1
+    },
+    "quotes": {},
+    "second": 7,
+    "trade": "Baker"
+  },
+  {
+    "coins": 11,
+    "first": 1,
+    "items": {
+      "Bandage": 1,
+      "Cloth": 1
+    },
+    "quotes": {},
+    "second": 2,
+    "trade": "Baker"
+  },
+  {
+    "coins": 10,
+    "first": 1,
+    "items": {
+      "Cloth": 1,
+      "Flour": 1
+    },
+    "quotes": {},
+    "second": 4,
+    "trade": "Baker"
+  },
+  {
+    "coins": 11,
+    "first": 1,
+    "items": {
+      "Cloth": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Baker"
+  },
+  {
+    "coins": 11,
+    "first": 1,
+    "items": {
+      "Bread": 1,
+      "Cloth": 1
+    },
+    "quotes": {},
+    "second": 0,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 2,
+    "items": {
+      "Bandage": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Baker"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Bandage": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 2,
+    "items": {
+      "Bandage": 1,
+      "Oil": 1
+    },
+    "quotes": {},
+    "second": 7,
+    "trade": "Baker"
+  },
+  {
+    "coins": 11,
+    "first": 2,
+    "items": {
+      "Bandage": 1,
+      "Cloth": 1
+    },
+    "quotes": {},
+    "second": 1,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 3,
+    "items": {
+      "Flour": 1,
+      "Resin": 1
+    },
+    "quotes": {},
+    "second": 4,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Bread": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Bandage": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 4,
+    "items": {
+      "Copper": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Baker"
+  },
+  {
+    "coins": 11,
+    "first": 4,
+    "items": {
+      "Flour": 1,
+      "Oil": 1
+    },
+    "quotes": {},
+    "second": 7,
+    "trade": "Baker"
+  },
+  {
+    "coins": 10,
+    "first": 4,
+    "items": {
+      "Cloth": 1,
+      "Flour": 1
+    },
+    "quotes": {},
+    "second": 1,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 4,
+    "items": {
+      "Flour": 1,
+      "Resin": 1
+    },
+    "quotes": {},
+    "second": 3,
+    "trade": "Baker"
+  },
+  {
+    "coins": 14,
+    "first": 5,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Baker"
+  },
+  {
+    "coins": 14,
+    "first": 5,
+    "items": {
+      "Bread": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Baker"
+  },
+  {
+    "coins": 14,
+    "first": 5,
+    "items": {
+      "Bandage": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 5,
+    "items": {
+      "Copper": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 6,
+    "items": {
+      "Oil": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Baker"
+  },
+  {
+    "coins": 11,
+    "first": 6,
+    "items": {
+      "Cloth": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Baker"
+  },
+  {
+    "coins": 13,
+    "first": 6,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Baker"
+  },
+  {
+    "coins": 14,
+    "first": 6,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 7,
+    "items": {
+      "Bread": 1,
+      "Oil": 1
+    },
+    "quotes": {},
+    "second": 0,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 7,
+    "items": {
+      "Bandage": 1,
+      "Oil": 1
+    },
+    "quotes": {},
+    "second": 2,
+    "trade": "Baker"
+  },
+  {
+    "coins": 11,
+    "first": 7,
+    "items": {
+      "Flour": 1,
+      "Oil": 1
+    },
+    "quotes": {},
+    "second": 4,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 7,
+    "items": {
+      "Oil": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Baker"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Cloth": 1
+    },
+    "quotes": {},
+    "second": 1,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Bandage": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Bandage": 1,
+      "Resin": 1
+    },
+    "quotes": {},
+    "second": 5,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 14,
+    "first": 0,
+    "items": {
+      "Bandage": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 10,
+    "first": 1,
+    "items": {
+      "Cloth": 1,
+      "WispSalt": 1
+    },
+    "quotes": {},
+    "second": 2,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 1,
+    "quotes": {},
+    "second": 4,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 10,
+    "first": 1,
+    "items": {
+      "Cloth": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 9,
+    "first": 1,
+    "items": {
+      "Bandage": 1,
+      "Cloth": 1
+    },
+    "quotes": {},
+    "second": 0,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Flour": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 13,
+    "first": 2,
+    "items": {
+      "Resin": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 15,
+    "first": 2,
+    "items": {
+      "Glass": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 10,
+    "first": 2,
+    "items": {
+      "Cloth": 1,
+      "WispSalt": 1
+    },
+    "quotes": {},
+    "second": 1,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 3,
+    "quotes": {},
+    "second": 4,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 14,
+    "first": 3,
+    "items": {
+      "Copper": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Bandage": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 14,
+    "first": 3,
+    "items": {
+      "Flour": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 4,
+    "quotes": {},
+    "second": 5,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 4,
+    "quotes": {},
+    "second": 7,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 4,
+    "quotes": {},
+    "second": 1,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 4,
+    "quotes": {},
+    "second": 3,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 13,
+    "first": 5,
+    "items": {
+      "Copper": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 12,
+    "first": 5,
+    "items": {
+      "Bandage": 1,
+      "Resin": 1
+    },
+    "quotes": {},
+    "second": 0,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 13,
+    "first": 5,
+    "items": {
+      "Resin": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 5,
+    "quotes": {},
+    "second": 4,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 15,
+    "first": 6,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 10,
+    "first": 6,
+    "items": {
+      "Cloth": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 14,
+    "first": 6,
+    "items": {
+      "Copper": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 13,
+    "first": 6,
+    "items": {
+      "Copper": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 14,
+    "first": 7,
+    "items": {
+      "Bandage": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 15,
+    "first": 7,
+    "items": {
+      "Glass": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Herbalist"
+  },
+  {
+    "first": 7,
+    "quotes": {},
+    "second": 4,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 15,
+    "first": 7,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Herbalist"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Copper": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Miller"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Bread": 1
+    },
+    "quotes": {},
+    "second": 3,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 0,
+    "items": {
+      "Cloth": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Miller"
+  },
+  {
+    "coins": 15,
+    "first": 0,
+    "items": {
+      "Flour": 2
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 1,
+    "items": {
+      "Copper": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Miller"
+  },
+  {
+    "coins": 12,
+    "first": 1,
+    "items": {
+      "Copper": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Miller"
+  },
+  {
+    "coins": 13,
+    "first": 1,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Miller"
+  },
+  {
+    "coins": 13,
+    "first": 1,
+    "items": {
+      "Copper": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Miller"
+  },
+  {
+    "first": 2,
+    "quotes": {},
+    "second": 3,
+    "trade": "Miller"
+  },
+  {
+    "coins": 15,
+    "first": 2,
+    "items": {
+      "Cloth": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Miller"
+  },
+  {
+    "coins": 16,
+    "first": 2,
+    "items": {
+      "Flour": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Copper": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Miller"
+  },
+  {
+    "first": 3,
+    "quotes": {},
+    "second": 4,
+    "trade": "Miller"
+  },
+  {
+    "first": 3,
+    "quotes": {},
+    "second": 6,
+    "trade": "Miller"
+  },
+  {
+    "first": 3,
+    "quotes": {},
+    "second": 0,
+    "trade": "Miller"
+  },
+  {
+    "first": 3,
+    "quotes": {},
+    "second": 2,
+    "trade": "Miller"
+  },
+  {
+    "coins": 13,
+    "first": 4,
+    "items": {
+      "Cloth": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 4,
+    "items": {
+      "Flour": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Miller"
+  },
+  {
+    "coins": 12,
+    "first": 4,
+    "items": {
+      "Copper": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Miller"
+  },
+  {
+    "first": 4,
+    "quotes": {},
+    "second": 3,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 5,
+    "items": {
+      "Cloth": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 5,
+    "items": {
+      "Cloth": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Miller"
+  },
+  {
+    "coins": 15,
+    "first": 5,
+    "items": {
+      "Cloth": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Miller"
+  },
+  {
+    "coins": 13,
+    "first": 5,
+    "items": {
+      "Cloth": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Miller"
+  },
+  {
+    "coins": 15,
+    "first": 6,
+    "items": {
+      "Flour": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Miller"
+  },
+  {
+    "coins": 13,
+    "first": 6,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Miller"
+  },
+  {
+    "first": 6,
+    "quotes": {},
+    "second": 3,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 6,
+    "items": {
+      "Cloth": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Miller"
+  },
+  {
+    "coins": 15,
+    "first": 7,
+    "items": {
+      "Flour": 2
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Miller"
+  },
+  {
+    "coins": 16,
+    "first": 7,
+    "items": {
+      "Flour": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 7,
+    "items": {
+      "Flour": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Miller"
+  },
+  {
+    "coins": 15,
+    "first": 7,
+    "items": {
+      "Flour": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Miller"
+  },
+  {
+    "coins": 14,
+    "first": 0,
+    "items": {
+      "Copper": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Cloth": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Copper": 2
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 15,
+    "first": 1,
+    "items": {
+      "Oil": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 1,
+    "items": {
+      "Bread": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 16,
+    "first": 1,
+    "items": {
+      "Glass": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 14,
+    "first": 1,
+    "items": {
+      "Copper": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Cloth": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 2,
+    "items": {
+      "SilverDust": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Copper": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 15,
+    "first": 2,
+    "items": {
+      "Oil": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 12,
+    "first": 3,
+    "items": {
+      "Bread": 1,
+      "Cloth": 1
+    },
+    "quotes": {},
+    "second": 4,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 15,
+    "first": 3,
+    "items": {
+      "Cloth": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Cloth": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 14,
+    "first": 3,
+    "items": {
+      "Cloth": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 11,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 12,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 12,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "Cloth": 1
+    },
+    "quotes": {},
+    "second": 3,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 14,
+    "first": 5,
+    "items": {
+      "Glass": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 12,
+    "first": 5,
+    "items": {
+      "Copper": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 6,
+        "path": [
+          "buy.3",
+          "make.6"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 5,
+    "items": {
+      "SilverDust": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 11,
+    "first": 5,
+    "items": {
+      "Bread": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 15,
+    "first": 6,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 16,
+    "first": 6,
+    "items": {
+      "Glass": 1,
+      "Oil": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 15,
+    "first": 6,
+    "items": {
+      "Cloth": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 14,
+    "first": 6,
+    "items": {
+      "Glass": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 6,
+        "path": [
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 7,
+    "items": {
+      "Copper": 2
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 14,
+    "first": 7,
+    "items": {
+      "Copper": 1,
+      "WispSalt": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 12,
+    "first": 7,
+    "items": {
+      "Bread": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 15,
+    "first": 7,
+    "items": {
+      "Copper": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 7,
+        "path": [
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "BellKeeper"
+  },
+  {
+    "coins": 13,
+    "first": 0,
+    "items": {
+      "Copper": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 14,
+    "first": 0,
+    "items": {
+      "Flour": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 0,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 16,
+    "first": 0,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 13,
+    "first": 1,
+    "items": {
+      "Cloth": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 1,
+    "items": {
+      "Bread": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 13,
+    "first": 1,
+    "items": {
+      "Bandage": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 13,
+    "first": 1,
+    "items": {
+      "Copper": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 14,
+    "first": 2,
+    "items": {
+      "Cloth": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 2,
+    "items": {
+      "Cloth": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 16,
+    "first": 2,
+    "items": {
+      "Cloth": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 13,
+    "first": 2,
+    "items": {
+      "Cloth": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 13,
+    "first": 3,
+    "items": {
+      "Bread": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 14,
+    "first": 3,
+    "items": {
+      "Bandage": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 14,
+    "first": 3,
+    "items": {
+      "Flour": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 14,
+    "first": 3,
+    "items": {
+      "Cloth": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 11,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 15,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 13,
+    "first": 4,
+    "items": {
+      "Bread": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 5,
+    "items": {
+      "Bandage": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 5,
+    "items": {
+      "Glass": 1,
+      "Resin": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 5,
+    "items": {
+      "Cloth": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 11,
+    "first": 5,
+    "items": {
+      "Bread": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 16,
+    "first": 6,
+    "items": {
+      "Bandage": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 7,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 13,
+    "first": 6,
+    "items": {
+      "Bandage": 1,
+      "Copper": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.3",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 1,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 14,
+    "first": 6,
+    "items": {
+      "Bandage": 1,
+      "Flour": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 3,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 12,
+    "first": 6,
+    "items": {
+      "Bandage": 1,
+      "Glass": 1
+    },
+    "quotes": {
+      "price": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 10,
+        "path": [
+          "buy.2",
+          "buy.4",
+          "make.6"
+        ]
+      }
+    },
+    "second": 5,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 16,
+    "first": 7,
+    "items": {
+      "Resin": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 0,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 16,
+    "first": 7,
+    "items": {
+      "Cloth": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 2,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 15,
+    "first": 7,
+    "items": {
+      "Bread": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 4,
+    "trade": "Carpenter"
+  },
+  {
+    "coins": 16,
+    "first": 7,
+    "items": {
+      "Bandage": 1,
+      "SilverDust": 1
+    },
+    "quotes": {
+      "direct": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      },
+      "price": {
+        "cost": 9,
+        "path": [
+          "buy.3",
+          "buy.2",
+          "make.6"
+        ]
+      },
+      "visits": {
+        "cost": 13,
+        "path": [
+          "buy.13"
+        ]
+      }
+    },
+    "second": 6,
+    "trade": "Carpenter"
+  }
+]
