@@ -41,12 +41,16 @@ def owner_view(ctx):
             continue
         row = snapshots.get(cap)
         if (not row or row.entity_id != ctx.actor_id or row.type_url != type_url(cls)
-                or row.truncated or row.stale or row.expired or row.opaque or row.age_seconds >= 1.
+                or (row.truncated and not (cap == WATCH and row.history_omitted))
+                or row.stale or row.expired or row.opaque or row.age_seconds >= 1.
                 or row.sequence != w.sequence or row.revision != w.revision or not isinstance(row.value, dict)):
             return
         try:
             decoded = ParseDict(row.value, cls(), max_recursion_depth=12)
         except (ParseError, TypeError, ValueError):
+            return
+        if row.truncated and (not decoded.earshot.recent
+                              or decoded.earshot.recent[0].number <= row.history_omitted):
             return
         if values and decoded.stamp != values[0].stamp:
             return

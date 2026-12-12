@@ -22,11 +22,19 @@ class GameMetadata(BaseModel):
     protocol_minor: int
 
 
+class HistoryTail(BaseModel):
+    """One chronological repeated field, specified by its protobuf JSON names."""
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    capability_id: str = Field(min_length=1, max_length=256)
+    path: tuple[str, ...] = Field(min_length=1, max_length=4)
+
+
 class ContextSelection(BaseModel):
-    """Optional installed-policy selection, not a world-state summarizer."""
+    """Optional selection by a trusted installed policy. Never changes WorldState."""
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
     observation_capability_ids: tuple[str, ...] | None = Field(default=None, max_length=128)
     omit_default_fields: bool = False
+    history_tail: HistoryTail | None = None
 
 
 class PayloadSnapshot(BaseModel):
@@ -39,6 +47,7 @@ class PayloadSnapshot(BaseModel):
     age_seconds: float
     opaque: bool = False
     truncated: bool = False
+    history_omitted: int | None = Field(default=None, ge=1)
     value: JsonValue | None = None
     stale: bool = False
     event_id: str | None = None
@@ -151,19 +160,90 @@ def _preview(value, budget):
     return None
 
 
-def _record(source, now, max_payload_bytes, *, trigger=False, stale_after_seconds=3.0, omit_default_fields=False):
+def _bounded_history(payload, path, limit):
+    """Preserve the wire size guard even before JSON projection."""
+    if payload.ByteSize() > min(65536, 2 * limit):
+        return payload, 0
+    copy = type(payload)()
+    copy.CopyFrom(payload)
+    cursor = copy
+    for i, name in enumerate(path):
+        field = next((f for f in cursor.DESCRIPTOR.fields if f.json_name == name), None)
+        if (field is None or field.message_type is None or field.message_type.GetOptions().map_entry
+                or field.is_repeated != (i == len(path) - 1)):
+            return payload, 0
+        cursor = getattr(cursor, field.name)
+    if not 2 <= len(cursor) <= 128:
+        return payload, 0
+    removed = 0
+    while len(cursor) > 1 and copy.ByteSize() > limit:
+        del cursor[0]
+        removed += 1
+    return copy, removed
+
+
+def _shorten(value, path, excess):
+    """Return a new mapping with a shorter suffix of intact records, keeping at least the latest."""
+    if not isinstance(value, dict):
+        return value, 0
+    field = path[0]
+    items = value.get(field)
+    if len(path) > 1:
+        kept, removed = _shorten(items, path[1:], excess)
+        return ({**value, field: kept}, removed) if removed else (value, 0)
+    if (not isinstance(items, list) or not 2 <= len(items) <= 128
+            or not all(isinstance(row, dict) for row in items)):
+        return value, 0
+    removed = 0
+    while excess > 0 and removed < len(items) - 1:
+        excess -= _encoded_size(items[removed]) + 1
+        removed += 1
+    return {**value, field: items[removed:]}, removed
+
+
+def _reduce_history(context, tail, excess):
+    """Try losing older records before removing a whole observation."""
+    if tail is None:
+        return
+    for i, item in enumerate(context.observations):
+        if item.capability_id != tail.capability_id or item.value is None or item.opaque:
+            continue
+        # The outer loop checks the exact total again, including the new metadata.
+        value, n = _shorten(item.value, tail.path, excess)
+        if n:
+            records = list(context.observations)
+            records[i] = item.model_copy(update={"value": value, "truncated": True,
+                                                  "history_omitted": (item.history_omitted or 0) + n})
+            return context.model_copy(update={"observations": records})
+
+
+def _record(source, now, max_payload_bytes, *, trigger=False, stale_after_seconds=3.0,
+            omit_default_fields=False, history_tail=None):
     entry = getattr(source, "entry", source)
     opaque = isinstance(entry.payload, OpaquePayload)
     value = None
     truncated = False
+    removed = 0
     url = entry.payload.type_url if opaque else type_url(type(entry.payload))
     if not opaque:
-        if entry.payload.ByteSize() > max_payload_bytes and not trigger:
+        payload = entry.payload
+        tail = history_tail if (history_tail and not trigger and
+                                history_tail.capability_id == entry.capability_id) else None
+        wire_size = payload.ByteSize()
+        if tail and wire_size > max_payload_bytes:
+            payload, removed = _bounded_history(payload, tail.path, max_payload_bytes)
+            wire_size = payload.ByteSize()
+        if wire_size > max_payload_bytes and not trigger:
             truncated = True
         else:
-            value = MessageToDict(entry.payload, preserving_proto_field_name=False,
+            value = MessageToDict(payload, preserving_proto_field_name=False,
                                   always_print_fields_with_no_presence=not omit_default_fields)
-            if _encoded_size(value) > max_payload_bytes:
+            size = _encoded_size(value)
+            if tail and size > max_payload_bytes:
+                value, count = _shorten(value, tail.path, size - max_payload_bytes)
+                removed += count
+                size = _encoded_size(value)
+            if size > max_payload_bytes:
                 value, truncated = _preview(value, max_payload_bytes) if trigger else None, True
     assessment = getattr(source, "assessment", None)
     expiry = getattr(entry, "expires_at_unix_ms", 0)
@@ -179,7 +259,8 @@ def _record(source, now, max_payload_bytes, *, trigger=False, stale_after_second
     return PayloadSnapshot(capability_id=entry.capability_id[:256], entity_id=entry.entity_id[:128],
                            type_url=url[:512], sequence=entry.sequence, revision=entry.revision,
                            age_seconds=age, stale=age > stale_after_seconds,
-                           opaque=opaque, truncated=truncated, value=value,
+                           opaque=opaque, truncated=truncated or bool(removed), value=value,
+                           history_omitted=removed if removed and value is not None else None,
                            event_id=getattr(source, "id", None),
                            extension_id=getattr(source, "extension_id", None),
                            extension_version=getattr(source, "extension_version", None),
@@ -286,7 +367,7 @@ def build_decision_context(session, objective: Objective, catalog: list[dict], *
         selected_events = sorted(events, key=event_priority, reverse=True)[:max_events]
         selected_events.sort(key=_identity)
     observation_records = [_record(entry, now, max_payload_bytes, stale_after_seconds=stale_after_seconds,
-                                   omit_default_fields=selection.omit_default_fields)
+                                   omit_default_fields=selection.omit_default_fields, history_tail=selection.history_tail)
                            for entry in observations[:max_observations]]
     event_records = [_record(entry, now, max_event_payload_bytes, stale_after_seconds=stale_after_seconds)
                      for entry in selected_events]
@@ -327,7 +408,7 @@ def build_decision_context(session, objective: Objective, catalog: list[dict], *
     )
     # Trigger data and the previous result survive ordinary budget pressure.
     # A budget unable to contain those mandatory facts fails explicitly.
-    while _encoded_size(context.external_state()) > max_external_bytes:
+    while (excess := _encoded_size(context.external_state()) - max_external_bytes) > 0:
         if context.recent_events:
             if routed_events is not None:
                 priority_by_identity = {_identity(event): event_priority(event) for event in selected_events}
@@ -348,12 +429,16 @@ def build_decision_context(session, objective: Objective, catalog: list[dict], *
             context = context.model_copy(update={"working_knowledge": retained,
                 "knowledge_omitted": context.knowledge_omitted + len(context.working_knowledge)-len(retained)})
             continue
+        reduced = _reduce_history(context, selection.history_tail, excess)
+        if reduced is not None:
+            context = reduced
+            continue
         candidates = [("observations", i, _encoded_size(item.value))
                       for i, item in enumerate(context.observations) if item.value is not None]
         if candidates:
             field, index, _ = max(candidates, key=lambda item: item[1])
             values = list(getattr(context, field))
-            values[index] = values[index].model_copy(update={"value": None, "truncated": True})
+            values[index] = values[index].model_copy(update={"value": None, "truncated": True, "history_omitted": None})
             context = context.model_copy(update={field: values})
         elif context.observations:
             context = context.model_copy(update={"observations": context.observations[:-1],

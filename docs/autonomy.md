@@ -377,3 +377,35 @@ assert mine == "mill"
 Only Ava appears able to reach the mill. Taking the shortest journey first would leave it uncovered. Both exact modes choose maximum cardinality. The default `total` then minimises the sum of costs. `latest` first minimises the largest cost, helpful when a round ends with the last arrival. It breaks ties by the sum. `greedy` takes the cheapest remaining edge and serves as a comparison. Missing edges are forbidden. Inputs are bounded at 32 workers and 64 tasks. An observer may get different results from a neighbour who saw another person or missed a promise. The returned tuple grants no authority to command other players. Recheck the local offer, watch for progress and reclaim unattended work after a timeout.
 
 The [test oracle](../runtime/tests/test_autonomy_allocation.py) enumerates assignments for 1,024 small graphs per exact mode, including empty, sparse and rectangular cases. Sorting the identifiers keeps the result independent of observation order.
+
+## Keep an actionable observation when its history grows
+
+An installed match policy can nominate one chronological list of repeated
+message records, ordered oldest first. Use the protobuf JSON field names
+from the observation schema. A game can use its own capability and path.
+
+```python
+from actor_runtime.snapshots import ContextSelection, HistoryTail
+
+def context_selection(self, session):
+    return ContextSelection(
+        omit_default_fields=True,
+        history_tail=HistoryTail(capability_id="example.turn", path=("journal", "recent")),
+    )
+```
+
+When a payload or the entire decision would exceed its budget, the runtime
+can remove whole records from the beginning of the list. The snapshot keeps
+the latest record and all other fields together, or drops the value as usual
+if even that cannot fit. A shortened list has `truncated=True` and a positive
+`history_omitted` count for this projection alone. Keep checking the
+observer, revision, freshness and schema. Treat an ordinary truncation or
+a missing value as incomplete. Never infer the absence of an earlier event
+from a suffix.
+
+Only the selected observation is eligible. The world, routed triggers,
+unrelated capabilities and persisted memories keep their original semantics.
+The shortcut handles 2–128 records. Before JSON conversion a wire payload
+larger than the normal limit must fit both twice that limit and 64 KiB for
+the runtime to copy and reduce it. All output limits still apply. See
+[the voting tests](../runtime/tests/test_vigil_history.py).
