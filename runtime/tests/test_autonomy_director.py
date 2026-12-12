@@ -532,9 +532,14 @@ async def test_joint_rest_causes_preserve_signals_boundaries_and_terminal_observ
         env.change(**next(events))
         return env.read()
     env.wait_newer = fresh_frame
+    pauses = []
     director = Director(env, lambda f: Agenda((), "lookout" if f.generation == "day" else "late"),
-                        wake=lambda f: f.facts["danger"])
+                        wake=lambda f: f.facts["danger"], record_pause=pauses.append)
     stats = await director.run(seconds=1.)
+    assert [(p.before.generation, p.before.facts["danger"], p.wake) for p in pauses] == [
+        ("day", False, "signal"), ("day", True, "boundary"), ("night", True, "terminal")]
+    assert all(p.before.status == "playing" for p in pauses)
+    assert sum(p.seconds for p in pauses) == pytest.approx(stats.waiting)
     groups = stats.rest_summary()
     assert {(r["purpose"], r["cause"], r["wake"], r["count"]) for r in groups} == {
         ("lookout", "no_goal", "signal", 1), ("lookout", "no_goal", "boundary", 1),
@@ -547,7 +552,36 @@ async def test_adapter_timeout_during_a_scheduled_pause_remains_an_error():
     async def failed(_previous):
         raise TimeoutError("host gone")
     env.wait_newer = failed
-    director = Director(env, lambda _: Agenda((), "lookout"))
+    director = Director(env, lambda _: Agenda((), "lookout"),
+                        record_pause=lambda _: pytest.fail("recorder must not mask errors"))
     with pytest.raises(TimeoutError, match="host gone"):
         await director.run(seconds=1.)
     assert director.activity.rest_summary()[0]["wake"] == "error"
+
+
+async def test_reconsideration_records_the_original_frame_and_cancellation_skips_observer():
+    env = Harbor()
+    pulses = []
+    first = env.read()
+
+    def capture(pause):
+        pulses.append(pause)
+        env.change(status="terminated", legal=(), outcome="finished")
+
+    observer = Director(env, lambda _: Agenda((), "lookout", .01), record_pause=capture)
+    report = await observer.run(seconds=2)
+    assert report.outcome == "finished" and len(pulses) == 1
+    assert pulses[0].before == first and pulses[0].wake == "timer" and pulses[0].seconds > 0
+
+    blocked = Director(Harbor(), lambda _: Agenda((), "lookout", 30.), record_pause=capture)
+    result = await blocked.run(seconds=.02)
+    assert len(pulses) == 1 and result.rest_summary()[0]["wake"] == "cancelled"
+
+
+async def test_observer_failure_surfaces_without_changing_the_measured_interval():
+    def failing(_):
+        raise RuntimeError("cannot collect")
+    observer = Director(Harbor(), lambda _: Agenda((), "watch", .01), record_pause=failing)
+    with pytest.raises(RuntimeError, match="cannot collect"):
+        await observer.run(seconds=1.)
+    assert observer.activity.rest_summary()[0]["wake"] == "timer"

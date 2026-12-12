@@ -340,7 +340,7 @@ async def speak_while_working(agent, view, channel):
 async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
                       record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic,
                       conduct="standard", reading="requests", clarify="passing", wording=None, observe=None,
-                      informal=False):
+                      informal=False, record_pause=None):
     """Run an isolated Director with a concurrent optional speech lane."""
     perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct, reading=reading,
                               clarify=clarify, wording=wording, informal=informal)
@@ -355,7 +355,7 @@ async def participate(session, *, seconds=285., memory="evidence", communicate=T
         env = duties.controller_port(session, perspective if observe is None else project, scheduler=lanes["work"])
         agent = Director(env, Company(convene=convene), wake=wake,
                          urgency=lambda frame: urgency(frame, convene=convene), select=select,
-                         record=record, renewable=("vigil.navigate",) if renew else ())
+                         record=record, record_pause=record_pause, renewable=("vigil.navigate",) if renew else ())
         async with asyncio.TaskGroup() as group:
             if communicate:
                 voice = group.create_task(speak_while_working(agent, perspective, lanes["speech"]))

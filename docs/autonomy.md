@@ -329,6 +329,30 @@ before the deadline. A high event count may accompany a very short total
 duration. A single long pause may be purposeful. Neither metric measures
 whether the adapter could have offered a better task.
 
+Pass `record_pause=observe` to a Director to inspect the owner's choices
+at the start of a completed pause. The synchronous callback runs after
+the interval and before another choice. For example, a harbor adapter
+could group time by whether any work was legal when the agenda was empty.
+
+```python
+from collections import Counter
+from actor_autonomy.director import Pause
+
+seconds = Counter()
+
+def observe(interval: Pause):
+    if interval.cause == "no_goal":
+        available = "ferry" in interval.before.legal
+        seconds[interval.purpose, available] += interval.seconds
+```
+
+Use the original observation because a new event may already have changed
+the situation. A legal operation at the start may disappear mid-wait.
+The callback does not run for cancelled or failed waits, so those outcomes
+remain available only in the activity totals. Like the decision recorder,
+it is trusted owner-local code. Keep it quick, avoid storing the frame
+and propagate collection errors instead of quietly losing samples.
+
 ## Who moves next?
 
 [Experience and Values](../runtime/actor_autonomy/learning.py) use one

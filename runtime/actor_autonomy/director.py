@@ -118,6 +118,16 @@ class Decision:
     observed_transition: bool = False
 
 
+@dataclass(frozen=True)
+class Pause:
+    """What one owner knew at the start of an interval that ended normally."""
+    before: Frame
+    purpose: str
+    cause: str
+    wake: str
+    seconds: float
+
+
 @dataclass
 class Activity:
     reason: str = ""
@@ -200,12 +210,14 @@ class Director:
                  select: Callable[[Frame, tuple[str, ...]], str | None] | None = None,
                  advice: Advice | None = None,
                  renewable: tuple[str, ...] = (),
-                 record: Callable[[Decision], None] | None = None):
+                 record: Callable[[Decision], None] | None = None,
+                 record_pause: Callable[[Pause], None] | None = None):
         if type(renewable) is not tuple or len(renewable) > 128:
             raise ValueError("Supply a bounded tuple of idempotent operation names")
         self.renewable = frozenset(identifier(n) for n in renewable)
         self.env, self.agenda, self.wake, self.urgency = env, agenda, wake, urgency
         self.select, self.advice, self.record = select, advice, record
+        self.record_pause = record_pause
         self.activity = Activity()
         self._started = False
         self._request = None
@@ -331,6 +343,10 @@ class Director:
                     self.activity.retired_goals[goal.name] += duration
             self._rest_seconds += duration
             self.activity.longest_rest = max(self.activity.longest_rest, self._rest_seconds)
+        # Do not run recorder code while propagating cancellation or a host
+        # failure. Such intervals still appear in Activity.rest_summary().
+        if self.record_pause is not None:
+            self.record_pause(Pause(frame, agenda.wait_reason, cause, end, duration))
 
     async def _work(self, queue, frame, goal):
         ticket = queue.submit(goal.recipe, priority=goal.priority)
