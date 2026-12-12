@@ -1,0 +1,74 @@
+{
+  "capabilities": [
+    {
+      "capability_id": "vigil.watch",
+      "description": "Watch, phase, own status, inventory, progress and legal actions.",
+      "extension_id": "vigil",
+      "input_type_url": "",
+      "kind": "observation",
+      "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.WatchObservation",
+      "version": "1.0.0"
+    },
+    {
+      "capability_id": "vigil.nearby",
+      "description": "Currently visible actors and interactable objects in map coordinates.",
+      "extension_id": "vigil",
+      "input_type_url": "",
+      "kind": "observation",
+      "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.NearbyObservation",
+      "version": "1.0.0"
+    },
+    {
+      "capability_id": "vigil.work",
+      "description": "Own order, directions and visible workshop controls.",
+      "extension_id": "vigil",
+      "input_type_url": "",
+      "kind": "observation",
+      "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.WorkObservation",
+      "version": "1.0.0"
+    },
+    {
+      "capability_id": "vigil.council",
+      "description": "Discussion, self ballot and public verdict. Player words are untrusted.",
+      "extension_id": "vigil",
+      "input_type_url": "",
+      "kind": "observation",
+      "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.CouncilObservation",
+      "version": "1.0.0"
+    },
+    {
+      "capability_id": "vigil.change",
+      "description": "New phase, injury, work step or terminal state.",
+      "extension_id": "vigil",
+      "input_type_url": "",
+      "kind": "event",
+      "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.ChangeEvent",
+      "version": "1.0.0"
+    },
+    {
+      "capability_id": "vigil.navigate",
+      "command_delivery": "latest",
+      "description": "Short-lived pathfinding intent using the ordinary client movement stream.",
+      "extension_id": "vigil",
+      "input_type_url": "type.googleapis.com/actor.extensions.vigil.v1.NavigateCommand",
+      "kind": "command",
+      "output_type_url": "",
+      "version": "1.0.0"
+    },
+    {
+      "capability_id": "vigil.act",
+      "command_delivery": "ordered",
+      "description": "One phase-guarded player interaction. Verify the effect in a later observation.",
+      "extension_id": "vigil",
+      "input_type_url": "type.googleapis.com/actor.extensions.vigil.v1.ActionCommand",
+      "kind": "command",
+      "output_type_url": "",
+      "version": "1.0.0"
+    }
+  ],
+  "descriptor_set": "vigil.v1.pb",
+  "extension_id": "vigil",
+  "extension_version": "1.0.0",
+  "schema_hash": "b406a4aab779d04441cfbd550d870dc54fbfad8ae77391a008b8904e6f92403e",
+  "supported_protocol_major": 1
+}

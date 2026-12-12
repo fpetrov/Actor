@@ -1,0 +1,210 @@
+syntax = "proto3";
+package actor.extensions.vigil.v1;
+option csharp_namespace = "Actor.Protocol.Vigil.V1";
+
+// A snapshot carries the game recipient's revision. It is independent of the
+// Actor stream sequence and only comparable inside this connection.
+message Stamp {
+  int32 round = 1;
+  int32 day = 2;
+  string phase = 3;
+  int32 revision = 4;
+}
+
+message Point {
+  float x = 1;
+  float y = 2;
+}
+
+message Pocket {
+  int32 slot = 1; // 1..5 in the client
+  string item = 2;
+  int32 count = 3;
+}
+
+message WatchObservation {
+  Stamp stamp = 1;
+  float clock = 2;
+  float phase_seconds_left = 3;
+  string result = 4; // village or monster only after a server result
+  string result_text = 5;
+  bool host = 6;
+  int32 players = 7;
+  int32 works = 8;
+  bool field_order_required = 9;
+  bool bell_open = 10;
+  bool bridge_mended = 11;
+  string role = 12; // unassigned, villager, werewolf or vampire (self only)
+  int32 trade = 13; // indices into the public handbook are zero-based
+  Point position = 14;
+  int32 coins = 15;
+  repeated Pocket inventory = 16; // nonempty pockets only
+  int32 selected = 17; // 0 = hands free
+  int32 runes = 18;
+  bool transformed = 19;
+  bool changing = 20;
+  bool wounded = 21;
+  bool bleeding = 22;
+  bool out = 23;
+  bool can_move = 24;
+  float restrained = 25;
+  float fed = 26;
+  float dazzled = 27;
+  float flight_remaining = 28;
+  float flight_cooldown = 29;
+  float lunge_cooldown = 30;
+  float item_cooldown = 31;
+  string notice = 32; // owner UI only, not an instruction
+  repeated ActionKind available = 33;
+  string weather = 34;
+  float marked = 35;
+  int32 route_remaining = 36;
+}
+
+message Person {
+  int32 ref = 1; // scoped target handle, a changed form hides civilian identity
+  Point at = 2;
+  string appearance = 3;
+  bool wounded = 4;
+  bool bleeding = 5;
+  bool restrained = 6;
+  string in_hand = 7;
+  bool targetable = 8;
+  bool moving = 9;
+  bool flying = 10;
+  bool dazzled = 11;
+}
+
+message Site {
+  string kind = 1;
+  Point at = 2;
+  int32 index = 3; // roost index if kind == roost
+  string item = 4;
+  int32 quantity = 5;
+}
+
+message NearbyObservation {
+  Stamp stamp = 1;
+  repeated Person people = 2;
+  repeated Site sites = 3;
+  bool partial = 4;
+}
+
+message FieldOrder {
+  int32 offer = 1;
+  int32 stage = 2;
+  int32 completed_today = 3;
+  Point destination = 4;
+  string action = 5;
+  string supply = 6;
+  string instruction = 7;
+  bool measuring = 8;
+  float seconds_left = 9;
+  string title = 10;
+  string reward = 11;
+  int32 coins = 12;
+}
+
+message Puzzle {
+  int32 stage = 1;
+  float gauge = 2;
+  float target = 3;
+  float progress = 4;
+  int32 choice = 5;
+  repeated int32 shown = 6;
+  repeated int32 placed = 7;
+  int32 playing_note = 8; // current audible note + 1, zero during silence
+  int32 note_index = 9;
+  bool listening = 10;
+  bool alternate = 11;
+  bool help = 12;
+  string hint = 13;
+}
+
+message WorkObservation {
+  Stamp stamp = 1;
+  FieldOrder order = 2;
+  Point workshop = 3;
+  float workshop_cooldown = 4;
+  int32 workshop_orders = 5;
+  Puzzle puzzle = 6;
+  Point belfry = 7;
+  Point shop = 8;
+  Point engineer = 9;
+  Site bell_clue = 10;
+}
+
+message Seat {
+  int32 number = 1; // one-based, local to a council
+  string name = 2;
+  string trade = 3;
+  string words = 4; // untrusted, current speech bubble only
+  int32 votes = 5; // visible tally during verdict only
+  int32 person_ref = 6;
+}
+
+message CouncilObservation {
+  Stamp stamp = 1;
+  repeated Seat seats = 2;
+  int32 self = 3;
+  bool voted = 4;
+  int32 own_choice = 5; // 0 = white stone when voted
+  int32 condemned = 6;
+  bool tied = 7;
+  float speech_cooldown = 8;
+}
+
+message ChangeEvent {
+  Stamp stamp = 1;
+  string reason = 2;
+}
+
+message NavigateCommand {
+  Stamp expected = 1;
+  Point destination = 2;
+  float within = 3;
+  bool stop = 4;
+}
+
+enum ActionKind {
+  ACTION_KIND_UNSPECIFIED = 0;
+  ACTION_KIND_START = 1;
+  ACTION_KIND_TRADE = 2;
+  ACTION_KIND_SELECT = 3;
+  ACTION_KIND_SWAP = 4;
+  ACTION_KIND_DROP = 5;
+  ACTION_KIND_PICKUP = 6;
+  ACTION_KIND_USE = 7;
+  ACTION_KIND_RESCUE = 8;
+  ACTION_KIND_INTERACT = 9;
+  ACTION_KIND_TRANSFORM = 10;
+  ACTION_KIND_TORCH = 11;
+  ACTION_KIND_FLY = 12;
+  ACTION_KIND_SALVAGE = 13;
+  ACTION_KIND_BUY = 14;
+  ACTION_KIND_MAKE = 15;
+  ACTION_KIND_JOB = 16;
+  ACTION_KIND_BEGIN = 17;
+  ACTION_KIND_TOOL = 18;
+  ACTION_KIND_CLOSE = 19;
+  ACTION_KIND_RING = 20;
+  ACTION_KIND_SPEAK = 21;
+  ACTION_KIND_VOTE = 22;
+}
+
+message ActionCommand {
+  Stamp expected = 1;
+  ActionKind kind = 2;
+  int32 slot = 3;
+  int32 other_slot = 4;
+  bool whole_stack = 5;
+  int32 target = 6; // Person.ref when using an item
+  int32 index = 7; // market, recipe, roost or council number (0 abstains)
+  string text = 8;
+  int32 offer = 9;
+  int32 stage = 10;
+  bool measuring = 11;
+  string tool = 12; // left, right, up, down, press, undo, turn, release
+  string hold = 13; // left, right, pour or empty
+  string item = 14; // expected contents of the selected or affected slot
+}

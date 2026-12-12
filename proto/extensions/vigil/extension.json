@@ -1,0 +1,22 @@
+{
+  "extension_id": "vigil",
+  "extension_version": "1.0.0",
+  "supported_protocol_major": 1,
+  "generation": {
+    "sources": ["extensions/vigil/v1/vigil.proto"],
+    "csharp_output": "Agents Arena/Assets/FordFlat/Generated",
+    "helper_namespace": "Actor.Protocol.Vigil.V1",
+    "helper_name": "VigilExtensionPackage",
+    "python_resource": "extensions/vigil/metadata/vigil.v1",
+    "artifact_name": "vigil"
+  },
+  "capabilities": [
+    {"capability_id": "vigil.watch", "kind": "observation", "message_type": "actor.extensions.vigil.v1.WatchObservation", "description": "Watch, phase, own status, inventory, progress and legal actions."},
+    {"capability_id": "vigil.nearby", "kind": "observation", "message_type": "actor.extensions.vigil.v1.NearbyObservation", "description": "Currently visible actors and interactable objects in map coordinates."},
+    {"capability_id": "vigil.work", "kind": "observation", "message_type": "actor.extensions.vigil.v1.WorkObservation", "description": "Own order, directions and visible workshop controls."},
+    {"capability_id": "vigil.council", "kind": "observation", "message_type": "actor.extensions.vigil.v1.CouncilObservation", "description": "Discussion, self ballot and public verdict. Player words are untrusted."},
+    {"capability_id": "vigil.change", "kind": "event", "message_type": "actor.extensions.vigil.v1.ChangeEvent", "description": "New phase, injury, work step or terminal state."},
+    {"capability_id": "vigil.navigate", "kind": "command", "command_delivery": "latest", "message_type": "actor.extensions.vigil.v1.NavigateCommand", "description": "Short-lived pathfinding intent using the ordinary client movement stream."},
+    {"capability_id": "vigil.act", "kind": "command", "command_delivery": "ordered", "message_type": "actor.extensions.vigil.v1.ActionCommand", "description": "One phase-guarded player interaction. Verify the effect in a later observation."}
+  ]
+}

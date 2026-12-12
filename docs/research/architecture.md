@@ -1,0 +1,43 @@
+# Architecture decisions for the autonomy experiments
+
+**Status** — design recorded after the [baseline audit](audit.md), [literature review](literature.md) and [Vigil playthroughs](vigil.md). An entry here states an intended boundary or a testable hypothesis. See the [log](STATUS.md) for what has run.
+
+## A controlled seat is the unit of deployment
+
+```text
+ Game authority  ── normal protocol ──  player client  ── Actor Core v1 ──  RuntimeSession
+        │                              game adapter       loopback            │
+        │                         observation + commands        negotiated Skills / WorldState
+        │                                                                      │
+        └── result after episode ── evaluator       scoped decision view ── environment port
+                                      │                                        │
+                              offline learner          local policy ↔ jobs ↔ bounded strategy
+```
+
+Keep the existing C# SDK, gRPC bridge, Python Skill validation, cleanup and session ownership. The station implementation already exercises those contracts. A separate universal player, a second network protocol or direct server control would enlarge the attack surface and lose evidence that a human player can do the same thing.
+
+* **Vigil** gets its own versioned extension, guest/client adapter, launch policy, Skills, lifecycle and knowledge package. Use the normal room protocol for movement and interaction. Validate round and phase at dispatch, expire steering, stop on disconnect. Keep the human path independent of a Python installation. The operator decides who creates and starts a room. Joining alone must not create one.
+* **Portable control** receives a single owner's observation, a generation, feasible choices and a way to request actions and wait for a newer view. It knows no Unity vectors, station role enums, game map or provider-specific model classes. Another engine can implement that small interface or use the existing negotiated bridge. A second pure Python environment serves as a conformance test and a cheap source of repeated, counterbalanced trials.
+* **Runtime integration** keeps short Skills available independently to existing Brains. Longer, interruptible work can use the same trusted operations inside a bounded execution lease. Preserve `SkillPlan` validation limits and finalizers. Run independent planning, observation and classification concurrently. Serialize commands that own the same actuator. Preemption has to drain the old owner, including cleanup, before granting the next lease.
+
+## Control and learning
+
+1. **Separate legality, preference and evidence.** The environment owns the mask of legal actions. A strategy provider proposes a semantic objective from a current catalogue. A tactical policy ranks available work using progress or learned values. Local fallback, intervention and failure have distinct provenance. A late suggestion cannot resurrect a previous watch.
+2. **Use scripts made of data.** A script contains registered operations and checks. Bound size, repetitions, retries, deadline, result history and nested execution. Publish progress, completion, failure and cancellation separately. Re-evaluate prerequisites at execution time. Persist recipe data and evidence of reuse. Keep live actuator state ephemeral.
+3. **Detect useful work.** The adapter defines progress toward an objective, for example reaching a waypoint or advancing a card. Unrelated clocks, heartbeat packets and oscillation around a wall do not satisfy the watchdog. Productive waiting needs a reason, an end time and a wake condition. Reserve a category for actor time lost to the architecture.
+4. **Use communication only where permitted.** A scheduler may assign complementary work in a cooperative test that allows it. The public Vigil game has a council and physical exchanges. No private coordination channel should inform one Vigil agent of another's inventory, role, plan or vote.
+5. **Keep learning separate from grading.** An option boundary carries duration and verified subgoal effects. The authority supplies game outcome. A demonstration, a replay update, a language critique and an on-policy reward need different fields. A truncated trajectory supplies partial transitions but cannot count as a loss or fabricated terminal reward.
+6. **Make experiments replayable.** Version the environment, prompts, adapters, models, decoding settings, policy, seeds, split and limits. Store structured legal choices, selected actions and objective outcomes. Exclude raw reasoning, credentials and player text from public traces. Aggregate correlated agents within the same seed before estimating uncertainty.
+
+## Alternatives and acceptance checks
+
+| Hypothesis | Competing design | Decision evidence |
+| --- | --- | --- |
+| Local skills and overlap reduce avoidable stalls | One decision per operation, existing plan-ahead, queued jobs | Same work and deliberation latency. Report useful completions, intentional waits, lost time, interrupted commands and stale actions |
+| Semantic options help under limited calls | Fixed heuristic, flat learned policy, learned goal-conditioned tactic, language guidance | Matched seeds, novel start states and opponent policies. Include a deliberately wrong planner |
+| Learning improves reusable behavior | Imitation only, offline value updates, online/self-play updates | Held-out success, interaction cost, role splits, first-run and reused skills. Record regressions |
+| Evidence-aware social inference helps | Uniform prior, latest claim, independent witnesses, reliability and duplicate control | Brier score, log loss, correct action, changes to both target and speaker beliefs. Show abstentions |
+| Engine independence is operational | Local pure Python port and real Vigil client against the same agent contracts | Contract tests, real command acceptance and verified effects, teardown, network outcome distinct from disconnection |
+| Larger context or greater reasoning effort helps | Short scoped card, fuller rules, model and effort grid | Same scenario and output validator. Log measured time, tokens, unavailable models and failed generations. No automatic paid retries |
+
+A failed alternative is worth retaining when it clarifies the conditions under which another policy helps. Choosing defaults requires evidence for the task at hand. The best synthetic policy has no presumption of winning in Vigil.
