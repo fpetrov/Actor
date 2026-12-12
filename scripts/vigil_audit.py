@@ -16,6 +16,21 @@ from pydantic import BaseModel, ConfigDict, Field
 from actor_research import artifacts as files
 import vigil_matrix
 import vigil_room
+import verify_research
+
+
+def audited_panel(root, scores, logs, conditions):
+    """Bind a secondary analysis to both the scored trajectories and the process logs."""
+    source = files.verify(scores)
+    settings = files.read_json(scores / "config.json")
+    if vigil_matrix.Panel.model_validate(settings["panel"]) != conditions:
+        raise ValueError("Use a complete registered panel")
+    audit = files.verify(logs)
+    report = files.read_json(logs / "report.json")
+    verify_research.check_logs(files.read_json(logs / "config.json"), report, source, settings["panel"])
+    if inspect(panel_rooms(root, scores, settings)) != report:
+        raise ValueError("Process logs differ from the recorded audit")
+    return audit.get("source_manifest_sha256") or files.checksum(logs / "manifest.json")
 
 
 class Batch(BaseModel):

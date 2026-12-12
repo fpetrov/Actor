@@ -123,16 +123,8 @@ def evaluate(config, data):
 
 
 def execute(panel, root, scores, logs, output, trained=None):
-    source = artifacts.verify(scores)
-    settings = artifacts.read_json(scores / "config.json")
     conditions = plan(panel)
-    if vigil_matrix.Panel.model_validate(settings["panel"]) != conditions:
-        raise ValueError("Use a complete registered panel")
-    audit = reference(logs)
-    report = artifacts.read_json(logs / "report.json")
-    verify_research.check_logs(artifacts.read_json(logs / "config.json"), report, source, settings["panel"])
-    if vigil_audit.inspect(vigil_audit.panel_rooms(root, scores, settings)) != report:
-        raise ValueError("Process logs differ from the recorded audit")
+    audit = vigil_audit.audited_panel(root, scores, logs, conditions)
     design = artifacts.read_json(DESIGN)
     config = dict(study=TEST if trained else FIT, design=design, panel=panel,
                   seeds=conditions.seeds, arms=sorted(conditions.arms), scores=reference(scores), logs=audit)

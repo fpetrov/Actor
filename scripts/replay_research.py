@@ -67,6 +67,11 @@ def studies():
             files = ("patterns.json", "weights.json") if cohort == "fit" else ("blocks.json",)
             yield Case(name, "witnesses", (ROOT / "scripts/vigil_claims.py", "replay", "--path",
                                            RESULTS / name), files)
+    for cohort in ("channels", "agents"):
+        name = f"vigil-expression-{cohort}"
+        if (RESULTS / name).is_dir():
+            yield Case(name, "language", (ROOT / "scripts/vigil_expression.py", "replay",
+                                           "--path", RESULTS / name), ("patterns.json",))
     for ext in ("-before", "", "-1702", "-1703", "-1704"):
         name = "vigil-transit" + ext
         yield Case(name, "transit", (ROOT / "scripts/vigil_transit.py", "--config", DATA / "transit/v1.json",

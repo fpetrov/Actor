@@ -399,3 +399,9 @@ Reuse the paired four-turn design, then evaluate all 187 prior inputs and 140 ad
 python scripts/vigil_margin.py --local "$QWEN" --output build/margin
 python scripts/vigil_margin.py --replay build/margin --output build/margin-again
 ```
+
+## Spoken form and actual earshot
+
+The `channels` cohort motivated the form selector in `0de1768`. Apply the same selector without retuning to all 128 `agents` matches as a held-out check. Both recorded clients used the original frozen vocabulary and the same selection equation. Require the complete score, trajectory seals, native logs and exact self-echoes. Count equal form slots after the first within each listener, room, game day, street or council, and intention. Ignore the inserted name or landmark. Exclude the listener's own echo, NPC talk and private sightings. Keep the formal server accusation separate. Room-level pooling measures traffic even if the two senders never met.
+
+The primary check requires the largest possible new repeat count across non-formal listener receipts to be lower than the smallest possible original count. A listener may have heard a subset of a player's successive cries. Take extrema over every possible subset of the observed size, keeping each sender's actual number of successful calls. Do not use a global timestamp to align listeners. These are identification bounds conditional on the fixed deliveries. No inference on wins, real human perception or timing follows from them.
