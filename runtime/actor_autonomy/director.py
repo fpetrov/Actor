@@ -23,16 +23,24 @@ class Goal:
     utility: float
     priority: int = 10
     cooldown: float = 0.
+    incident: str | None = None
 
     def __post_init__(self):
         if (not isinstance(self.recipe, Recipe) or type(self.priority) is not int or not 0 <= self.priority <= 100
                 or type(self.utility) not in (int, float) or not math.isfinite(self.utility)
                 or type(self.cooldown) not in (float, int) or not 0 <= self.cooldown <= 600):
             raise ValueError("Invalid objective")
+        if self.incident is not None:
+            identifier(self.incident)
 
     @property
     def name(self):
         return self.recipe.name
+
+    @property
+    def key(self):
+        """Keep retry safety local to a stable, independently observed incident."""
+        return self.name, self.incident
 
     def feasible(self, f: Frame):
         r = self.recipe
@@ -148,7 +156,7 @@ class Director:
             self._disabled = True
             self.activity.planner["quarantined"] += 1
 
-    async def _preference(self, frame, names):
+    async def _preference(self, frame, goals):
         if self._request is None:
             return None
         task, boundary, offered = self._request
@@ -166,18 +174,20 @@ class Director:
         except Exception:
             self.activity.planner["error"] += 1
         else:
-            if type(choice) is str and choice in offered and choice in names:
+            if type(choice) is str and any(g.name == choice and g.key in offered for g in goals):
                 self.activity.planner["accepted"] += 1
                 return choice
             self.activity.planner["abstained" if choice is None else "unavailable"] += 1
         return None
 
-    def _prefetch(self, frame, names):
+    def _prefetch(self, frame, goals):
         spec = self.advice
-        if (not spec or self._request is not None or self._disabled or len(names) < 2
+        if (not spec or self._request is not None or self._disabled or len(goals) < 2
                 or self.activity.planner["requested"] >= spec.budget
                 or time.monotonic() - self._last_request < spec.min_interval):
             return
+
+        names = tuple(g.name for g in goals)
 
         async def compute():
             async with asyncio.timeout(spec.timeout):
@@ -187,7 +197,7 @@ class Director:
         self._last_request = time.monotonic()
         task = asyncio.create_task(compute(), name="actor-next-goal")
         task.add_done_callback(_drain)
-        self._request = task, frame.boundary, names
+        self._request = task, frame.boundary, frozenset(g.key for g in goals)
 
     async def _change(self, initial, priority=None):
         after = initial
@@ -257,16 +267,16 @@ class Director:
         a.waiting += result.waiting
         a.stops[result.reason] += 1
         if result.status == "succeeded" and (result.confirmed or result.waiting > 0):
-            self._failures.pop(goal.name, None)
+            self._failures.pop(goal.key, None)
             delay = goal.cooldown
         elif result.status == "blocked" and not result.confirmed and result.reason != "postcondition_failed":
-            self._failures[goal.name] += 1
-            delay = min(30., .25 * 2**min(7, self._failures[goal.name] - 1))
+            self._failures[goal.key] += 1
+            delay = min(30., .25 * 2**min(7, self._failures[goal.key] - 1))
         else:
             # Partially executed or ambiguous work cannot be restarted in
             # this generation. A new task can still address the remaining need.
             delay = math.inf
-        self._until[goal.name] = time.monotonic() + delay
+        self._until[goal.key] = time.monotonic() + delay
 
     async def run(self, *, seconds=300., limit=256) -> Activity:
         if (self._started or type(limit) is not int or not 1 <= limit <= 4096
@@ -299,14 +309,14 @@ class Director:
                         continue
                     agenda = self.agenda(frame)
                     now = time.monotonic()
-                    candidates = [g for g in agenda.goals if self._until.get(g.name, 0.) <= now and g.feasible(frame)]
+                    candidates = [g for g in agenda.goals if self._until.get(g.key, 0.) <= now and g.feasible(frame)]
                     if not candidates:
                         await self._rest(frame, agenda)
                         continue
                     priority = max(g.priority for g in candidates)
                     tier = sorted((g for g in candidates if g.priority == priority), key=lambda g: -g.utility)
                     names = tuple(g.name for g in tier)
-                    preference = await self._preference(frame, names)
+                    preference = await self._preference(frame, tier)
                     if self.env.read() != frame:
                         continue
                     source = "advice"
@@ -318,7 +328,7 @@ class Director:
                         source = "utility"
                     goal = tier[names.index(preference)]
                     a.selected[source] += 1
-                    self._prefetch(frame, tuple(name for name in names if name != preference))
+                    self._prefetch(frame, tuple(g for g in tier if g.name != preference))
                     result = await self._work(queue, frame, goal)
                     self._account(goal, result)
                     if self.record is not None:

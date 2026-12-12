@@ -205,3 +205,36 @@ def test_schema_wait_and_typed_masks():
         Agenda((option("chart"), option("chart")), "wait")
     with pytest.raises(ValueError):
         Advice(None, 0)
+
+
+async def test_ambiguous_effect_blocks_only_that_incident_even_after_revisiting():
+    env = Harbor()
+    targets = ["berth.a", "berth.b", "berth.a"]
+
+    def plan(f):
+        return Agenda((option("stock", 2, incident=targets[f.facts["n"]]), option("chart")), "tide")
+
+    async def lost(name, frame):
+        if name == "stock":
+            env.change(facts={"n": frame.facts["n"] + 1, "danger": False})
+            return Effect(False, "unknown", env.read().sequence)
+    env.work = lost
+    await Director(env, plan).run(limit=3, seconds=1)
+    assert env.calls == ["stock", "stock", "chart"]
+    with pytest.raises(ValueError):
+        option("ferry", incident="untrusted phrase")
+
+
+async def test_advice_cannot_follow_a_name_to_a_different_incident():
+    env = Harbor()
+
+    def plan(f):
+        return Agenda((option("stock", 3), option("ferry", 2),
+                       option("chart", 1, incident="mark." + str(f.facts["n"]))), "tide")
+
+    async def choose(frame, names):
+        assert names == ("ferry", "chart")
+        return "chart"
+
+    stats = await Director(env, plan, advice=Advice(choose, 1)).run(limit=2)
+    assert env.calls == ["stock"] * 2 and stats.planner["unavailable"] == 1
