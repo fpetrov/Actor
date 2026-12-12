@@ -537,3 +537,20 @@ assert probabilities[1] > probabilities[0]
 ```
 
 `label` is the zero-based index of the observed outcome among the original choices. `pool` sorts candidate rows and combines equal observations. Rows with identical features share one score even if their observed labels differ. Do not encode the identity or list position of the answer. Store `model.export()` as data. Restore with `Model.restore` and compare `columns` with the game's expected order before applying it. The softmax distribution is conditional on the supplied options. It can be confident when the true candidate is missing or the environment changes. Recheck support and calibration on separate episodes. An adapter decides when to abstain.
+
+## Decline a choice on unfamiliar evidence
+
+`actor_autonomy.conditional.Consensus` checks empirical support before a decision. It matches the full **unordered** multiset of binary feature rows. It returns an index in the current list only when all recorded outcomes on that set point to one unique row and the observation count meets the configured minimum.
+
+```python
+from actor_autonomy.conditional import Consensus, Observation
+
+clear, busy = (1, 0), (1, 1)
+history = [Observation((clear, busy), label=0, count=6)]
+guard = Consensus(("nearby", "occupied"), history, minimum=5)
+decision = guard.match((busy, clear))
+assert decision.index == 1
+assert guard.match((busy, clear, clear)).status == "unseen"
+```
+
+A missing index means that the policy should keep its fallback. Reasons include unknown option sets, too few observations, conflicting past outcomes and indistinguishable candidates. Count independent matches separately if that is the deployment requirement. Five observations from one game can all describe the same mistake. Matching examples alone cannot guarantee the correct answer under a new policy or player population.

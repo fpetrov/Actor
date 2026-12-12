@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from actor_autonomy.conditional import Model, Observation, fit, pool
+from actor_autonomy.conditional import Consensus, Match, Model, Observation, fit, pool
 
 
 A, B, C = (1, 0, 0), (0, 1, 0), (0, 0, 1)
@@ -68,3 +68,29 @@ def test_rejects_nonfinite_or_unbounded_training_and_changed_columns():
             Model(("x",), weights)
     with pytest.raises(ValueError):
         Model.restore({"columns": ["x"], "weights": [1.], "spec": "other"})
+
+def test_consensus_inspects_the_entire_option_set_and_never_uses_seat_order():
+    table = Consensus(NAMES, [Observation((A, B, C), 1, 4), Observation((B, C, A), 0)], minimum=5)
+    assert table.match((A, B, C)) == Match(1, "supported", 5)
+    assert table.match((C, A, B)) == Match(2, "supported", 5)
+    for other in ((A, B), (A, B, B), (A, B, C, A)):
+        assert table.match(other) == Match(None, "unseen", 0)
+
+
+def test_consensus_rejects_twin_labels_conflicting_outcomes_and_rare_examples():
+    table = Consensus(NAMES, [Observation((A, B, B), 1, 7), Observation((A, B), 0, 4),
+                              Observation((A, B, C), 1, 9), Observation((C, B, A), 0)], minimum=5)
+    assert table.match((B, A, B)) == Match(None, "ambiguous", 7)
+    assert table.match((A, B)) == Match(None, "rare", 4)
+    assert table.match((A, B, C)) == Match(None, "conflicting", 10)
+
+
+@pytest.mark.parametrize("bad", [True, 0, -3, 1.2, 1000001])
+def test_consensus_rejects_invalid_counts_and_dimensions(bad):
+    examples = [Observation((A, B), 0)]
+    with pytest.raises(ValueError):
+        Consensus(NAMES, examples, minimum=bad)
+    with pytest.raises(ValueError):
+        Consensus(NAMES[:2], examples, minimum=1)
+    with pytest.raises(ValueError):
+        Consensus(NAMES, [], minimum=1)

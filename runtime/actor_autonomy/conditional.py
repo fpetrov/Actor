@@ -129,3 +129,47 @@ def fit(columns: tuple[str, ...], examples: Iterable[Observation], *, l2=.02, it
                     grad[i] += delta
         weights = [w - rate * step for w, step in zip(weights, grad, strict=True)]
     return Model(columns, tuple(weights))
+
+@dataclass(frozen=True, slots=True)
+class Match:
+    """An eligible candidate index or the reason to keep the caller's fallback."""
+    index: int | None
+    status: str
+    observations: int
+
+
+class Consensus:
+    """Abstain outside a table of unambiguous, frequently observed option sets.
+
+    A feature pattern is the unordered multiset of *all* available rows.
+    An outcome on one set cannot silently license a different set. Frequency
+    is a count of observations, with no implied independence or guarantee.
+    """
+
+    def __init__(self, columns: tuple[str, ...], examples: Iterable[Observation], *, minimum: int):
+        _names(columns)
+        if type(minimum) is not int or not 1 <= minimum <= 1_000_000:
+            raise ValueError("Invalid minimum observation count")
+        self.columns, self.minimum = columns, minimum
+        patterns = {}
+        for observation in pool(examples):
+            _features(observation.rows, len(columns))
+            frequencies = patterns.setdefault(observation.rows, Counter())
+            frequencies[observation.rows[observation.label]] += observation.count
+        if not patterns:
+            raise ValueError("No observations for consensus")
+        self._patterns = {rows: (labels.total(), next(iter(labels)) if len(labels) == 1 else None)
+                          for rows, labels in patterns.items()}
+
+    def match(self, rows: Rows) -> Match:
+        _features(rows, len(self.columns))
+        count, candidate = self._patterns.get(tuple(sorted(rows)), (0, None))
+        if not count:
+            return Match(None, "unseen", 0)
+        if count < self.minimum:
+            return Match(None, "rare", count)
+        if candidate is None:
+            return Match(None, "conflicting", count)
+        if rows.count(candidate) != 1:
+            return Match(None, "ambiguous", count)
+        return Match(rows.index(candidate), "supported", count)
