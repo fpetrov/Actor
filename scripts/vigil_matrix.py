@@ -29,6 +29,8 @@ class Arm(BaseModel):
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
+    routes: Literal["both", "neither", "village", "monster"] = Field(
+        default="both", exclude_if=lambda value: value == "both")
 
 
 class Panel(BaseModel):
@@ -57,8 +59,12 @@ class Panel(BaseModel):
                 yield seed, name
 
     def settings(self, seed, arm, build, guides=None):
+        routes = self.arms[arm].routes
         expected = dict(study="vigil.social.v2", seats=self.seats, seconds=self.seconds, seeds=[seed],
-                        convene=True, renew=True, build=build, **self.arms[arm].model_dump(exclude={"guide"}))
+                        convene=True, renew=routes != "neither", build=build,
+                        **self.arms[arm].model_dump(exclude={"guide", "routes"}))
+        if routes in ("village", "monster"):
+            expected["routes"] = routes
         guide = self.arms[arm].guide
         if guide is not None:
             if not guides or guides.get(arm, {}).get("guide") != guide:
@@ -92,6 +98,14 @@ def trajectories(folder, expected):
     if not set(names) <= meta["files_sha256"].keys():
         raise ValueError("No checksummed trajectories to regrade")
     participants, match = (files.read_json(folder / name, 16_000_000) for name in names)
+    if "routes" in expected or any("routes" in p for p in participants):
+        # The scorer alone joins the owner's private allegiance and the
+        # intervention. No agent learns who else has renewal enabled.
+        for p in participants:
+            team = "village" if p["summary"]["role"] == "villager" else "monster"
+            enabled = expected["renew"] and expected.get("routes", "both") in ("both", team)
+            if p.get("routes", {}).get("enabled") is not enabled:
+                raise ValueError("Unexpected per-seat route treatment")
     if (len(participants) != expected["seats"] or match["seed"] != seed
             or match["winner"] != participants[0]["summary"]["result"]):
         raise ValueError("Unexpected seats, winner or start")
@@ -145,6 +159,15 @@ def cohort(rows):
                 "suspect_switches": c.get("switched", 0),
                 "belief_errors": c.get("deceived_into_switch", 0),
             })
+        if c.get("routed"):
+            row_values = metrics[seed]
+            row_values["successful_attacks"] = c.get("successful_attacks", 0)
+            for team, seats in (("civilian", c["villagers"]), ("marked", 1)):
+                for k in ("eligible", "retried", "finished"):
+                    row_values[team + "_" + k] = c[team + "_" + k]
+                for k in ("retired_s", "recovery_s", "waiting_s"):
+                    row_values[team + "_" + k] = c[team + "_" + k] / seats
+                row_values[team + "_confirmed_per_minute"] = 60 * c[team + "_confirmed"] / c[team + "_seconds"]
     return result, metrics
 
 
@@ -184,25 +207,37 @@ async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitt
         print("Verified", seed, name, flush=True)
 
 
-def conduct_effects(panel, reports):
+def factorial_effects(panel, reports, attribute, off, first, second, both):
     """Only form a factorial comparison when all other settings match."""
     base = panel.arms[panel.reference]
-    if base.conduct != "standard":
+    if getattr(base, attribute) != off:
         return {}
-    same = {name: arm.conduct for name, arm in panel.arms.items()
-            if arm.model_copy(update={"conduct": "standard"}) == base}
-    active = {name: conduct for name, conduct in same.items() if conduct != "standard"}
-    if len(active) != 3 or set(active.values()) != {"audience", "partners", "combined"}:
+    names = {}
+    for name, arm in panel.arms.items():
+        level = getattr(arm, attribute)
+        if level == off or arm.model_copy(update={attribute: off}) != base:
+            continue
+        if level in names:
+            return {}
+        names[level] = name
+    if set(names) != {first, second, both}:
         return {}
-    names = {conduct: name for name, conduct in active.items()}
-    order = (panel.reference, names["audience"], names["partners"], names["combined"])
+    order = (panel.reference, names[first], names[second], names[both])
+
     def column(group, key):
         return {index: data[key] for index, data in reports[group][1].items()}
+
     columns = next(iter(reports[panel.reference][1].values()))
     results = {key: stats.factorial(*(column(arm, key) for arm in order)) for key in columns}
-    return {"conduct": {"first": "audience", "second": "partners", "arms": order,
-                        "contrasts": results}}
+    return {attribute: {"first": first, "second": second, "arms": order, "contrasts": results}}
 
+
+def conduct_effects(panel, reports):
+    return factorial_effects(panel, reports, "conduct", "standard", "audience", "partners", "combined")
+
+
+def route_effects(panel, reports):
+    return factorial_effects(panel, reports, "routes", "neither", "village", "monster", "both")
 
 def score(panel, root, output):
     config = files.read_json(root / "panel.json")
@@ -231,6 +266,7 @@ def score(panel, root, output):
     files.save(out.path / "cells.json", stats.rounded({
         "manifest_sha256": hashes, "starts": setups, "values": {k: v[1] for k, v in reports.items()}}))
     out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
+                              **route_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
     files.verify(output)

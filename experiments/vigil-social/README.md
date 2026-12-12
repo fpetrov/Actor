@@ -227,3 +227,33 @@ python scripts/vigil_debrief.py --root build/coordination --scores build/coordin
 For a single unscored trial, pass `--conduct combined` to `vigil_social.py`.
 The run and scoring commands must use the same source snapshot. Any
 change in runner, build, protocol or teaching data needs a fresh root.
+
+## Which side benefits from route renewal?
+
+The earlier eight [route trials](../../docs/research/tactics.md#can-renewing-a-route-backfire)
+changed both sides together. A [separate factorial comparison](routes.json)
+uses new starts 980–991 with normal autonomous dialogue, personal channels,
+evidence memory and no language selector. Each start includes locked
+routes, a locked repeat for timing sensitivity, village-only renewal,
+marked-only renewal and renewal for everyone. The player computes
+eligibility from its own allegiance. No other role is disclosed.
+
+Primary measures are village win, controlled civilian survival and waiting
+after an interrupted objective has been retired. Also record recovery,
+total time waiting, confirmed operations per minute by team, attacks,
+rescues and the number of eligible, revisited and successful route jobs.
+A repeated goal counts as a new decision only for the same owner,
+episode, generation segment and incident key, linked to one earlier
+eligible cancellation. The scorer checks the private links and totals.
+An injured character may recover within the same night. Time awaiting
+treatment is not the same as time without any eligible job.
+
+Report paired marginal effects and their interaction for the two toggles.
+The repeat cannot increase the number of independent starts. A switch
+to one side changes the response of the other. The social controller in
+this study differs from the earlier nonspeaking control.
+
+```sh
+python scripts/vigil_matrix.py run --player "$PLAYER" --config experiments/vigil-social/routes.json --root build/renew
+python scripts/vigil_matrix.py score --config experiments/vigil-social/routes.json --root build/renew --output build/renew-scores
+```

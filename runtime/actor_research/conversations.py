@@ -34,6 +34,52 @@ def pauses(p, counts):
         counts["wait_" + purpose] += value
 
 
+def renewals(player, counts, civilian):
+    """Audit goal links within a single owner, phase generation and incident."""
+    summary, config = player["summary"], player["routes"]
+    team = "civilian" if civilian else "marked"
+    if (type(config["enabled"]) is not bool or len(player["actions"]) != summary["jobs"]
+            or any(type(config[k]) is not int for k in ("eligible", "retried", "finished"))):
+        raise ValueError("Incomplete route accounting")
+    waiting = {}
+    eligible = retried = finished = last = 0
+    generation, segment = None, -1
+    for event in player["actions"]:
+        if (type(event["segment"]) is not int or event["segment"] < max(segment, 0)
+                or event["segment"] == segment and event["generation"] != generation):
+            raise ValueError("Invalid renewal segment")
+        if event["segment"] != segment:
+            waiting.clear()
+            generation = event["generation"]
+            segment = event["segment"]
+        key = (event["goal"], event["incident"])
+        link = event["renews"]
+        if (type(event["job"]) is not int or event["job"] <= last or type(event["can_renew"]) is not bool
+                or link is not None and type(link) is not int or link != waiting.pop(key, None)):
+            raise ValueError("Broken renewal link")
+        last = event["job"]
+        if link is not None:
+            retried += 1
+            finished += int(event["ok"])
+        if event["can_renew"]:
+            if not config["enabled"] or event["reason"] != "cancelled" or event["ok"]:
+                raise ValueError("Renewal requires an eligible cancelled action")
+            waiting[key] = last
+            eligible += 1
+    if (eligible, retried, finished) != (config["eligible"], config["retried"], config["finished"]):
+        raise ValueError("Route counts differ from the private trace")
+    counts["routed"] += 1
+    counts[team + "_eligible"] += eligible
+    counts[team + "_retried"] += retried
+    counts[team + "_finished"] += finished
+    counts[team + "_retired_s"] += summary["pause_causes"].get("retired", 0.)
+    counts[team + "_recovery_s"] += summary["waits"].get("recovery", 0.)
+    counts[team + "_waiting_s"] += summary["waiting_s"]
+    counts[team + "_confirmed"] += summary["confirmed"]
+    counts[team + "_seconds"] += summary["seconds"]
+    counts["successful_attacks"] += summary["effects"].get("lunge", 0)
+
+
 def exposure(players):
     """Join only unique, successful sends after the game. No invented global message id.
 
@@ -103,6 +149,8 @@ def grade(players, *, meter=None):
         stats = p["summary"]
         if "pause_causes" in stats:
             pauses(p, counts)
+        if "routes" in p:
+            renewals(p, counts, civilian)
         for key, value in p.get("inference", {}).items():
             counts["model_" + key] += value
         if "advice" in p:
@@ -224,6 +272,8 @@ def grade(players, *, meter=None):
     counts["civilian_pairs"] = sum(monster not in pair for pair in agreements)
     if counts["profiled"] not in (0, len(players)):
         raise ValueError("Incomplete pause accounting")
+    if counts["routed"] not in (0, len(players)):
+        raise ValueError("Incomplete renewal accounting")
     if counts["model_used"] != counts["model_accepted"]:
         raise ValueError("Unaccounted local decisions")
     if meter is not None:

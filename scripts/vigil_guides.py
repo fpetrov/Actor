@@ -100,7 +100,8 @@ def fit(root, output):
     cfg = files.read_json(root / "config.json")
     if (cfg["study"] != "vigil.social.v2" or cfg.get("strategy") != {"guide": "explore"}
             or cfg["channels"] != "personal" or cfg["silent"] or not cfg["convene"] or not cfg["renew"]
-            or cfg["memory"] != "evidence" or not 2 <= len(cfg["seeds"]) == len(set(cfg["seeds"])) <= 48):
+            or cfg["memory"] != "evidence" or "routes" in cfg or "conduct" in cfg
+            or not 2 <= len(cfg["seeds"]) == len(set(cfg["seeds"])) <= 48):
         raise ValueError("Fit only the specified randomized full-channel exploration arm")
     games, matches, counts = [], [], Counter()
     for seed in cfg["seeds"]:

@@ -1,0 +1,15 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 8053,
+  "seeds": [980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991],
+  "reference": "fixed",
+  "arms": {
+    "fixed": {"channels": "personal", "routes": "neither"},
+    "repeat": {"channels": "personal", "routes": "neither"},
+    "village": {"channels": "personal", "routes": "village"},
+    "monster": {"channels": "personal", "routes": "monster"},
+    "both": {"channels": "personal", "routes": "both"}
+  }
+}

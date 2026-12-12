@@ -117,3 +117,42 @@ def test_only_effects_with_confirmed_readbacks_count_as_avoidance_or_a_backup():
     report = grade([p, player(2, "werewolf")])
     assert report["counts"]["identified_avoidance"] == report["counts"]["backup_assemble"] == 1
     assert "backup_convene" not in report["counts"]
+
+
+def routed():
+    s = player(1, "villager")
+    s["routes"] = dict(enabled=True, eligible=1, retried=1, finished=1)
+    s["summary"].update(jobs=3, waits={"recovery": 1.}, waiting_s=3., pause_causes={"retired": 2., "no_goal": 1.})
+    move = dict(goal="shelter", incident="ford", job=1, generation="night", segment=1, renews=None,
+                can_renew=True, reason="cancelled", ok=False)
+    result = dict(move, job=3, renews=1, can_renew=False, ok=True, reason="completed")
+    s["actions"] = [move, dict(result, job=2, incident="mill", renews=None), result]
+    return s
+
+
+def test_followups_track_incidents_within_one_generation_even_after_a_stop():
+    from collections import Counter
+    from actor_research.conversations import renewals
+    observer = routed()
+    counts = Counter()
+    renewals(observer, counts, True)
+    assert counts["civilian_finished"] == counts["civilian_retried"] == counts["civilian_eligible"] == 1
+    assert counts["civilian_recovery_s"] == 1. and counts["civilian_retired_s"] == 2.
+    observer["actions"][-1].update(segment=3, renews=None)
+    observer["routes"].update(retried=0, finished=0)
+    counts.clear()
+    renewals(observer, counts, True)
+    assert counts["civilian_eligible"] == 1 and counts["civilian_retried"] == 0
+
+
+@pytest.mark.parametrize("bad", [
+    {"renews": 2}, {"renews": None}, {"renews": True}, {"goal": "rescue"}, {"incident": "mill"},
+    {"segment": 3}, {"generation": "day"}, {"job": 1}, {"can_renew": True}, {"ok": False},
+])
+def test_never_link_a_different_job_generation_or_failed_effect(bad):
+    from collections import Counter
+    from actor_research.conversations import renewals
+    observer = routed()
+    observer["actions"][-1].update(bad)
+    with pytest.raises(ValueError):
+        renewals(observer, Counter(), True)

@@ -149,3 +149,31 @@ def test_factorial_contrasts_hold_other_rules_constant_and_preserve_blocks():
     reports["combined"][1].pop(p.seeds[-1])
     with pytest.raises(ValueError, match="blocks"):
         vm.conduct_effects(p, reports)
+
+
+def test_role_specific_route_renewal_preserves_other_watches_and_factorial_order():
+    protocol = Path(__file__).resolve().parents[2] / "experiments/vigil-social/routes.json"
+    p = vm.Panel.model_validate(vm.files.read_json(protocol))
+    assert len(list(p.order())) == 60
+    assert not p.settings(980, "fixed", {})["renew"]
+    assert "routes" not in p.settings(981, "both", {}) and "routes" not in p.model_dump()["arms"]["both"]
+    assert p.settings(981, "monster", {})["routes"] == "monster"
+    assert p.settings(981, "village", {})["routes"] == "village"
+    scores = {"fixed": 3., "repeat": 0., "village": 5., "monster": 2., "both": 6.}
+    reports = {name: ({}, {s: {"saved": level} for s in p.seeds}) for name, level in scores.items()}
+    results = vm.route_effects(p, reports)["routes"]
+    assert results["arms"] == ("fixed", "village", "monster", "both")
+    assert results["contrasts"]["saved"]["interaction"]["delta"] == 2.
+    assert not vm.conduct_effects(p, reports)
+    raw = p.model_dump()
+    raw["arms"]["monster"]["silent"] = True
+    assert not vm.route_effects(vm.Panel.model_validate(raw), reports)
+
+
+def test_legacy_locked_flag_and_mutually_exclusive_routes():
+    from argparse import Namespace
+    assert vm.vigil_social.route_mode(Namespace(locked=True)) == "neither"
+    assert vm.vigil_social.route_mode(Namespace(locked=False)) == "both"
+    assert vm.vigil_social.route_mode(Namespace(locked=False, routes="village")) == "village"
+    with pytest.raises(ValueError):
+        vm.vigil_social.route_mode(Namespace(locked=True, routes="monster"))

@@ -18,15 +18,28 @@ import vigil_room
 import vigil_study
 
 
+ROUTES = ("both", "neither", "village", "monster")
+
+
+def route_mode(options):
+    mode = getattr(options, "routes", "both")
+    if mode not in ROUTES or options.locked and mode != "both":
+        raise ValueError("Use one route treatment")
+    return "neither" if options.locked else mode
+
+
 async def play(session, options, *, policy=None, speaker=None):
     start = time.monotonic()
     tape = training.Tape(duties.read(session))
+    renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
     actions = []
     def record(d):
         tape(d)
         x = d.before.facts
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
+                        "job": d.result.job, "generation": d.before.generation, "segment": d.segment,
+                        "renews": d.renews, "can_renew": d.can_renew, "incident": d.incident,
                         "day": x["day"], "ok": d.result.status == "succeeded" and d.result.confirmed > 0,
                         "reason": d.result.reason, "patient": x["patient"], "heard_id": x["heard_id"],
                         "escort": x["escort"] if d.choice == "accompany" else 0,
@@ -40,7 +53,7 @@ async def play(session, options, *, policy=None, speaker=None):
         driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
             conduct=getattr(options, "conduct", "standard"),
             choice=advisor if speaker is None else speaker,
-            communicate=not options.silent, renew=not options.locked, record=record, convene=not options.no_bell)
+            communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell)
     finally:
         if isinstance(speaker, vigil_guides.LiveSpeaker):
             await speaker.close()
@@ -55,6 +68,8 @@ async def play(session, options, *, policy=None, speaker=None):
     if view.initiative.audience is not None:
         view.profile.update({"audience_" + k: n for k, n in view.initiative.audience.metrics.items()})
     return stats.rounded({
+        "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,
+                   "retried": driver.activity.replanned, "finished": driver.activity.replanned_ok},
         **({"advice": advisor.decisions, "sources": dict(sources)} if advisor is not None else {}),
         **({"inference": dict(metrics)} if metrics is not None else {}),
         "ref": book.me, "summary": summary, "actions": actions, "learn": training.records(rows, labels),
@@ -69,11 +84,13 @@ async def run(args, *, bundle=None):
             or any(not 0 <= k < 2**31 for k in args.seeds) or not 10 <= args.seconds <= 900):
         raise ValueError("Use 1–48 different seeds and 10–900 seconds per natural watch")
     config = {"study": "vigil.social.v2", "seats": args.seats, "seeds": args.seeds,
-              "memory": args.memory, "silent": args.silent, "renew": not args.locked,
+              "memory": args.memory, "silent": args.silent, "renew": route_mode(args) != "neither",
               "convene": not args.no_bell, "channels": args.channels, "seconds": args.seconds,
               "build": vigil_study.identify(args.player)}
     if getattr(args, "conduct", "standard") != "standard":
         config["conduct"] = args.conduct
+    if route_mode(args) in ("village", "monster"):
+        config["routes"] = route_mode(args)
     if bundle is None and getattr(args, "guide", None):
         engine = vigil_guides.model([args.guide], args.local, args.device)
         bundle = vigil_guides.Bundle(args.guide, decisions=args.decisions, fitted=args.fitted, test=args.seeds,
@@ -129,7 +146,9 @@ if __name__ == "__main__":
     parser.add_argument("--conduct", choices=social.CONDUCT, default="standard")
     parser.add_argument("--seconds", type=int, default=285)
     parser.add_argument("--silent", action="store_true")
-    parser.add_argument("--locked", action="store_true")
+    routes = parser.add_mutually_exclusive_group()
+    routes.add_argument("--locked", action="store_true", help="alias for --routes neither")
+    routes.add_argument("--routes", choices=ROUTES, default="both")
     parser.add_argument("--no-bell", action="store_true")
     parser.add_argument("--guide", help="rules, random, explore, ensemble, q, hybrid or a recorded probe name")
     parser.add_argument("--decisions", type=Path, help="verified offline language strategy folder")
