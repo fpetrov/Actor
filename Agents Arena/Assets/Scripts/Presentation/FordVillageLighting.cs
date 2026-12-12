@@ -8,7 +8,9 @@ namespace Actor.Presentation
     {
         [Serializable] public struct LightSource { public int x, y; }
 
-        [SerializeField, Min(4)] private float dayLengthSeconds = 180;
+        private const float DefaultDaySeconds = 180, WatchStart = .30f, WatchDawn = .25f, Moonrise = .755f;
+        [SerializeField, Min(4)] private float dayLengthSeconds = DefaultDaySeconds;
+        private float CycleSeconds => Mathf.Max(4, dayLengthSeconds);
         [SerializeField, Range(0, 1)] private float timeOfDay = 1f / 3f;
         [SerializeField, HideInInspector] private List<Vector2Int> burningTorches = new();
         public Texture2D lightOwners;
@@ -129,14 +131,14 @@ namespace Actor.Presentation
 
         private void AdvanceDay(float delta, bool skip)
         {
-            timeOfDay = Mathf.Repeat(timeOfDay + delta / Mathf.Max(4, dayLengthSeconds), 1);
+            timeOfDay = Mathf.Repeat(timeOfDay + delta / CycleSeconds, 1);
             if (skip)
             {
-                if (timeOfDay < .25f) timeOfDay = .25f;
+                if (timeOfDay < WatchDawn) timeOfDay = WatchDawn;
                 else if (timeOfDay < .50f) timeOfDay = .50f;
-                else if (timeOfDay < .755f) timeOfDay = .755f;
+                else if (timeOfDay < Moonrise) timeOfDay = Moonrise;
                 else if (timeOfDay < .94f) timeOfDay = .94f;
-                else timeOfDay = .25f;
+                else timeOfDay = WatchDawn;
             }
         }
 

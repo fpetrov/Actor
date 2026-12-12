@@ -72,14 +72,15 @@ def launch_site(v, roosts):
 
 def eligible(v):
     w = v.watch
+    clock = handbook().clock
     return (v.phase == "night" and w.role == "vampire" and w.transformed and w.can_move
             and not (w.wounded or w.out or w.changing or w.restrained > 0)
             and w.flight_remaining == 0 and w.flight_cooldown >= 0
-            and (.755 <= w.clock <= 1 or 0 <= w.clock < .25))
+            and (clock.night <= w.clock <= 1 or 0 <= w.clock < clock.dawn))
 
 
 def remaining(w):
-    return ((.25 - w.clock) % 1.) * 180
+    return handbook().clock.until_dawn(w.clock)
 
 
 def speed(w):

@@ -9,11 +9,11 @@ from dataclasses import dataclass
 import math
 
 from .dialogue import Statement
+from .handbook import LOCAL_LETTERS, VOICE_RANGE
 
 
 MODES = ("off", "passing", "pause")
 DIRECT = ("aside", "whisper", "talk")
-RADIUS = {"aside": 26, "whisper": 48, "talk": 144}
 # A restatement can never imply first-hand knowledge, accuse someone, or
 # consent to a commitment. Give one specific task instead of a preamble.
 SIMPLE = {
@@ -27,7 +27,7 @@ SIMPLE = {
 
 def question(text):
     text = text.strip()
-    return (4 <= len(text) <= 80 and text.endswith("?") and text.count("?") == 1
+    return (4 <= len(text) <= LOCAL_LETTERS and text.endswith("?") and text.count("?") == 1
             and any(c.isalpha() for c in text)
             and all(c.isalpha() or c in " ,'.!?—–-" for c in text))
 
@@ -124,6 +124,6 @@ def waiting(book, v, now):
             # down. Geometry remains the server's decision on the next send.
             # Distance only bounds a brief wait for a visible neighbour.
             here = v.watch.position
-            return math.hypot(here.x - peer.at.x, here.y - peer.at.y) <= RADIUS[r.mode]
+            return math.hypot(here.x - peer.at.x, here.y - peer.at.y) <= VOICE_RANGE[r.mode]
         return r.mode in peer.addressable
     return False

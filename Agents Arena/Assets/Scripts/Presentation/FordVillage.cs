@@ -436,8 +436,8 @@ namespace Actor.Presentation
             float oldClock = timeOfDay;
             UpdateDaylight(dt, time, worldInput && !WatchRunning && keys?.nKey.wasPressedThisFrame == true,
                 worldInput && (!flatView || ResidentCanAct(localResident)) && keys?.fKey.wasPressedThisFrame == true);
-            bool crossedDawn = oldClock < .25f && timeOfDay >= .25f;
-            bool skippedToNextDay = timeOfDay < oldClock && (timeOfDay >= .25f || oldClock < .25f);
+            bool crossedDawn = oldClock < WatchDawn && timeOfDay >= WatchDawn;
+            bool skippedToNextDay = timeOfDay < oldClock && (timeOfDay >= WatchDawn || oldClock < WatchDawn);
             if (crossedDawn || skippedToNextDay)
             {
                 if (flatView) ResolveWatchDawn();

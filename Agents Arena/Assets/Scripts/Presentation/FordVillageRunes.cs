@@ -32,7 +32,7 @@ namespace Actor.Presentation
         private float messageUntil;
         private readonly List<int> solidAltars = new(5);
         private readonly List<string> districts = new();
-        private bool MoonIsUp => timeOfDay >= .755f || timeOfDay < .25f;
+        private bool MoonIsUp => timeOfDay >= Moonrise || timeOfDay < WatchDawn;
         private float WalkSpeed => (wolfForm ? 94 : 78) * (flatView && localResident != null ? SatchelMovementScale : 1f);
         private Drawing CurrentBody => library[wolfForm && morph >= 1 ? MonsterDrawingName : Professions[profession]];
         private bool ChangingShape => wolfForm ? morph < 1 : morph > 0;

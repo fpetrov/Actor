@@ -310,8 +310,8 @@ namespace Actor.Presentation
                 }
                 if (me.wounded)
                 {
-                    float toDay=Mathf.Repeat(.25f-timeOfDay,1)*dayLengthSeconds;
-                    Status(me.patrolBleeding ? "Кровотечение" : "До рассвета",now+toDay,dayLengthSeconds,FordItem.Bandage);
+                    float toDay=Mathf.Repeat(WatchDawn-timeOfDay,1)*CycleSeconds;
+                    Status(me.patrolBleeding ? "Кровотечение" : "До рассвета",now+toDay,CycleSeconds,FordItem.Bandage);
                 }
             }
             count=n; label=caption; remaining=left; duration=span; icon=art;

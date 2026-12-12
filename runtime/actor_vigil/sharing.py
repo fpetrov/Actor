@@ -10,6 +10,7 @@ from . import pb
 from .actions import Action, perform
 from .clarification import DIRECT
 from .dialogue import EXCHANGE, normalize
+from .handbook import handbook
 from .play import BEAST, Destination, distance
 
 ITEM = "Bandage"
@@ -133,7 +134,7 @@ class Exchange:
         if not book or book.cursed or not w.HasField("earshot"):
             return {}
         if (not safe(v) or recent["heard_request"] or recent["heard_danger"]
-                or v.phase == "day" and .56 <= w.clock < .755):
+                or v.phase == "day" and .56 <= w.clock < handbook().clock.night):
             # Never revive an existing agreement after an interruption.
             self.cancelled = book.last
             return {}

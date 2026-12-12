@@ -8,7 +8,7 @@ from actor_runtime.extensions import type_url
 
 from . import CHANGE, COUNCIL, NEARBY, WATCH, WORK, pb
 from .actions import printable
-from .handbook import handbook
+from .handbook import LOCAL_LETTERS, MEETING_LETTERS, handbook
 from .supplies import valid_stack
 
 FIELD = frozenset(("day", "night"))
@@ -49,7 +49,7 @@ def _personal(watch):
                     and row.kind in {"sight_clear", "sight_marked"}):
                 return False
         elif (row.kind not in channels or not row.person or row.person == row.target
-              or not printable(row.words) or len(row.words) > (90 if row.kind == "council" else 80)
+              or not printable(row.words) or len(row.words) > (MEETING_LETTERS if row.kind == "council" else LOCAL_LETTERS)
               or row.kind == "council" and row.target
               or row.kind == "aside" and (not row.target or book.self not in (row.person, row.target))):
             return False

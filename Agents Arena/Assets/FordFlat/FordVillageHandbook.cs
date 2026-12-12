@@ -47,15 +47,45 @@ namespace Actor.Presentation
             public RuleOrder[] orders;
         }
 
+        [Serializable] private sealed class RuleClock
+        {
+            public float daySeconds, start = WatchStart, night = Moonrise, dawn = WatchDawn,
+                afterCouncil = HuntStarts, bellReach = BellReach, ringingSeconds = RingSeconds,
+                minimumVoteSeconds = MinimumVoteSeconds, verdictSeconds = VerdictSeconds,
+                patrolDusk = PatrolDusk, patrolBriefingSeconds = PatrolBriefingSeconds,
+                patrolReleaseSeconds = PatrolReleaseGrace;
+        }
+
+        [Serializable] private sealed class RuleVoice
+        {
+            public string id;
+            public float pixels, seconds;
+            public bool canTurn, addressedOnly;
+        }
+
+        [Serializable] private sealed class RuleSpeech
+        {
+            public int localLetters = LocalLetters, meetingLetters = MeetingLetters;
+            public float repeatSeconds = RepeatSeconds, meetingSeconds = MeetingCooldown,
+                meetingDisplaySeconds = MeetingDisplaySeconds;
+            public RuleVoice[] voices = StreetVoices.Select(mode => new RuleVoice
+            {
+                id = VoiceCode(mode), pixels = VigilAcoustics.Range(mode), seconds = VoiceDelay(mode),
+                canTurn = VigilAcoustics.CanTurn(mode), addressedOnly = mode == Voice.Aside
+            }).ToArray();
+        }
+
         [Serializable] private sealed class Handbook
         {
-            public int version = 1, pockets = FordSatchel.Size, initialCoins = StartingCoins,
+            public int version = 2, pockets = FordSatchel.Size, initialCoins = StartingCoins,
                 dailyOrders = DailyOrderLimit;
             public float orderReach = VillageJobReach, shopReach = MarketReach,
                 bellStart = BellOpens, bellEnd = BellCloses, bellCooldown = BellCooldown,
                 discussionSeconds = TalkSeconds, votingSeconds = VoteSeconds,
                 flightSeconds = BatFlightSeconds, flightCooldown = BatCooldown,
                 roostReach = RoostReach, walkSpeed = TravellerSpeed, changedSpeed = ChangedSpeed;
+            public RuleClock clock;
+            public RuleSpeech speech = new();
             public string[] roosts = RoostNames;
             public RuleItem[] items;
             public RuleSale[] shop, recipes;
@@ -69,10 +99,14 @@ namespace Actor.Presentation
                 {item = s.item.ToString(), count = s.count}).ToArray()
         };
 
-        public static string ExportVigilHandbook()
+        public static string ExportVigilHandbook() => ExportVigilHandbook(DefaultDaySeconds);
+        public string SceneHandbook() => ExportVigilHandbook(CycleSeconds);
+
+        private static string ExportVigilHandbook(float daySeconds)
         {
             var rules = new Handbook
             {
+                clock = new RuleClock {daySeconds = daySeconds},
                 items = Enum.GetValues(typeof(FordItem)).Cast<FordItem>().Where(item => item != FordItem.None)
                     .Select(item => new RuleItem
                     {

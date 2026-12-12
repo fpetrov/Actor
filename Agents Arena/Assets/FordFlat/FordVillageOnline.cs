@@ -261,7 +261,7 @@ namespace Actor.Presentation
             foreach(var stone in stones) { stone.phase=StonePhase.Dormant; stone.debris=false; if(stone.figure) stone.figure.enabled=false; if(stone.remains) stone.remains.enabled=false; }
             RaiseStones(); IndexSolidAltars();
             foreach(var fixture in torches) SetTorchLit(fixture,false);
-            vigil=Vigil.OnWatch; timeOfDay=.30f; watchResult=""; ++netRound;
+            vigil=Vigil.OnWatch; timeOfDay=WatchStart; watchResult=""; ++netRound;
             ResetMarketRound();
             net.SetRoundStarted(true); netNextState=0;
         }
@@ -374,7 +374,7 @@ namespace Actor.Presentation
             if(!CouncilActive && !WatchFinished)
             {
                 float old=timeOfDay; AdvanceDay(dt,false);
-                if(old<.25f && timeOfDay>=.25f)
+                if(old<WatchDawn && timeOfDay>=WatchDawn)
                 {
                     ResolveWatchDawn(); NewRuneDay(time);
                     foreach(var pair in netSeats) { var p=netPoses[pair.Value]; p.runes=0; p.wolf=false; netPoses[pair.Value]=p; }

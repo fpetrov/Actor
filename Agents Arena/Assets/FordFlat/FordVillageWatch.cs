@@ -98,7 +98,7 @@ namespace Actor.Presentation
             ResetVillageJobs();
             ResetCouncil();
             // A new watch starts in daylight, even if called after exploring the valley at night.
-            timeOfDay = .30f;
+            timeOfDay = WatchStart;
             ResetMarketRound();
             wolfForm = carriesWolfMark = otherPose.marked = otherPose.wolf = false;
             runeCount = otherPose.runes = 0;

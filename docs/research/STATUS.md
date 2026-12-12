@@ -408,3 +408,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Equal council limits for people and agents
 
 - The meeting accepted 90 characters from an agent but both human editors stopped at 80. Desktop typing, mobile normalization and the authority now share the meeting limit. Local speech remains at 80. Play Mode passed 102 council and 35 touch checks including a 91-key Cyrillic draft and both native input filters. The mobile test runs in the Editor, without a physical phone.
+
+## 2026-12-12 · One clock and one speech catalogue
+
+- [Handbook v2](vigil.md#как-обновлять-знания) now exports the active scene's day length, watch thresholds, council and patrol timers, audibility and speech limits. Protocol 4 and Vigil extension 1.4.0 are unchanged. `vigil.consult` 1.2.0, navigation, reaction helpers and prompt limits consume the same public data. A deliberately modified cycle in the tests changed both the time estimate and the eligibility for travel.
+- Play Mode ran all 48 jobs and checked 168 routes at three speeds with no stalls. The online suite passed all 187 checks. The Python Vigil, autonomy and script selection passed 1,406 tests. Frozen panels retain their historical catalogue and client.

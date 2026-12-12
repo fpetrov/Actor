@@ -22,7 +22,7 @@ namespace Actor.Presentation
             {
                 var me = CouncilLocalSeat;
                 if (me == null) return;
-                if (MeetingsHeard && councilPhase == CouncilPhase.Discussion && now >= me.speechUntil - 3.4f) actions.Add(Act.Speak);
+                if (MeetingsHeard && councilPhase == CouncilPhase.Discussion && now >= me.speechUntil - MeetingOverlap) actions.Add(Act.Speak);
                 if (councilPhase == CouncilPhase.Voting && me.ballot == Uncast) actions.Add(Act.Vote);
                 return;
             }

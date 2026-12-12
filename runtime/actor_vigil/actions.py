@@ -7,7 +7,7 @@ from actor_runtime.skills import SkillError, SkillModel
 from pydantic import Field, model_validator
 
 from . import VOICE, pb
-from .handbook import handbook
+from .handbook import LOCAL_LETTERS, MEETING_LETTERS, handbook
 from .play import BEAST, Player, View
 from .supplies import Bag
 from . import travel
@@ -33,7 +33,7 @@ class Action(SkillModel):
     whole_stack: bool = False
     target: int | None = Field(None, ge=1)
     index: int | None = Field(None, ge=0, le=64)
-    text: str | None = Field(None, min_length=1, max_length=90)
+    text: str | None = Field(None, min_length=1, max_length=MEETING_LETTERS)
     voice: Literal["talk", "whisper", "call", "aside"] | None = None
     tool: Literal["left", "right", "up", "down", "press", "turn", "undo"] | None = None
 
@@ -57,7 +57,7 @@ class Action(SkillModel):
             raise ValueError("Only speech takes text and only tool takes a workshop key")
         if (op == "say") != (self.voice is not None) or self.voice == "aside" and self.target is None:
             raise ValueError("Say requires a voice and aside requires a nearby target")
-        if self.text is not None and (not printable(self.text) or op == "say" and len(self.text) > 80):
+        if self.text is not None and (not printable(self.text) or op == "say" and len(self.text) > LOCAL_LETTERS):
             raise ValueError("Use a short, single line of plain speech")
         return self
 
@@ -111,7 +111,7 @@ class Action(SkillModel):
 class Utterance(SkillModel):
     """The speech-only lease cannot carry an inventory or movement operation."""
     voice: Literal["talk", "whisper", "call", "aside", "council"]
-    text: str = Field(min_length=1, max_length=90)
+    text: str = Field(min_length=1, max_length=MEETING_LETTERS)
     target: int | None = Field(None, ge=1)
 
     @model_validator(mode="after")

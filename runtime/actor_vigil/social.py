@@ -12,6 +12,7 @@ from actor_runtime.skills import SkillRegistry, skill_lanes
 
 from . import WATCH, appeals, clarification, duties, inquiry, jobs, keeper, pb, sharing, triage
 from .duties import action, approach, interact, objective
+from .handbook import handbook
 from .initiative import Initiative, destination
 from .partners import Partners
 from .play import distance
@@ -264,7 +265,7 @@ class Company(keeper.Keeper):
             if (x["assignment"] == "watch" and x["clock"] < .48 and not x["private_sighting"]
                     and 50 < x["near.rune"] <= 460):
                 goals.append(objective("observe", 1, approach("rune", 38.), priority=32, cooldown=18.))
-            if (x["assignment"] == "bell" and .54 <= x["clock"] < .75
+            if (x["assignment"] == "bell" and .54 <= x["clock"] < handbook().bellEnd
                     and not x["bell_near"] and not x["can.ring"]):
                 goals.append(objective("keep_promise", 1, approach("belfry"), priority=52))
         if x["item.bandage"] and not x["patient"]:

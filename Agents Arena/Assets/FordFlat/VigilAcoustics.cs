@@ -15,6 +15,7 @@ namespace Actor.Presentation
     // and a closed wall are all unwalkable but do not block speech in the same way.
     internal sealed class VigilAcoustics
     {
+        internal static bool CanTurn(Voice voice) => voice == Voice.Talk || voice == Voice.Call;
         internal static float Range(Voice voice) => voice switch
         {
             Voice.Talk => 144, Voice.Whisper => 48, Voice.Call => 256, Voice.Aside => 26, _ => 0
@@ -147,7 +148,7 @@ namespace Actor.Presentation
             if (budget <= 0 || !map.Contains(origin) || !map.Contains(listener) ||
                 (origin - listener).sqrMagnitude > budget * budget) return false;
             if (Travel(origin, listener, budget) <= budget) return true;
-            if (voice != Voice.Talk && voice != Voice.Call) return false;
+            if (!CanTurn(voice)) return false;
             if (!prepared || !origin.Equals(source) || voice != mode) Prepare(origin, voice, budget);
             for (int i = 0; i < corners.Length; ++i)
             {

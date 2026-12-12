@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import re
 
 from .actions import Utterance, printable
+from .handbook import MEETING_LETTERS
 
 # Actual public landmarks. Do not assume somebody else's workshop is mine.
 LANDMARKS = {"shop": "у лавки", "engineer": "у инженера", "belfry": "у звонницы", "mill": "у мельницы"}
@@ -286,7 +287,7 @@ def split_landmark(short):
 
 
 def interpret(words, lexicon):
-    if not 1 <= len(words) <= 90 or not printable(words):
+    if not 1 <= len(words) <= MEETING_LETTERS or not printable(words):
         return Statement("unknown")
     key = normalize(words)
     note = lexicon.get(key)

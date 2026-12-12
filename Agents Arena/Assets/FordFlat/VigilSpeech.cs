@@ -62,6 +62,13 @@ namespace Actor.Presentation
         private readonly Dictionary<Resident, Earshot> ears = new();
         private Channels channels = Channels.All;
         private const int LocalLetters = 80, MeetingLetters = 90;
+        private const float RepeatSeconds = 12, MeetingDisplaySeconds = 5, MeetingCooldown = 1.6f;
+        private const float MeetingOverlap = MeetingDisplaySeconds - MeetingCooldown;
+        private static float VoiceDelay(Voice mode) => mode switch
+        {
+            Voice.Call => 5, Voice.Whisper => 2, Voice.Talk or Voice.Aside => 2.5f,
+            _ => throw new ArgumentOutOfRangeException(nameof(mode))
+        };
         private bool MeetingsHeard => (channels & Channels.Meeting) != 0;
         private bool LocalHeard => (channels & Channels.Local) != 0;
         private bool PersonalHeard => (channels & Channels.Personal) != 0;
@@ -176,9 +183,9 @@ namespace Actor.Presentation
                 return true;
             }
             string name = VillageName(speaker);
-            book.ready = now + (mode == Voice.Call ? 5 : mode == Voice.Whisper ? 2 : 2.5f);
+            book.ready = now + VoiceDelay(mode);
             book.last = words;
-            book.repeatAfter = now + 12;
+            book.repeatAfter = now + RepeatSeconds;
             book.Hear(watchDay, mode, speaker, target, name, words);
             foreach (var other in residents)
             {

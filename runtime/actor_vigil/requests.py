@@ -5,6 +5,7 @@ import re
 
 from .actions import printable
 from .dialogue import Statement, interpret, normalize, split_landmark
+from .handbook import LOCAL_LETTERS
 
 READINGS = ("literal", "requests")
 
@@ -108,7 +109,7 @@ _PATTERNS = tuple(_build())
 
 
 def expansion(text):
-    if not printable(text) or len(text) > 80:
+    if not printable(text) or len(text) > LOCAL_LETTERS:
         return None
     key = normalize(text)
     # Questions about casualties or imminent danger are not eyewitness reports.
@@ -125,7 +126,7 @@ def expansion(text):
 def listen(words, lexicon):
     """Expand unknown requests without overriding roster collisions or testimony."""
     note = interpret(words, lexicon)
-    if note.intent != "unknown" or len(words) > 80 or not printable(words):
+    if note.intent != "unknown" or len(words) > LOCAL_LETTERS or not printable(words):
         return note
     key = normalize(words)
     if key in lexicon:

@@ -9,6 +9,7 @@ from actor_runtime.job_port import SkillPort
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 
 from . import jobs, travel
+from .handbook import handbook
 from .play import BEAST, View, distance
 
 
@@ -193,7 +194,7 @@ class Duties:
 
     def day(self, x, goals, marked):
         clock = x["clock"]
-        if not marked and self.convene and .56 <= clock < .75:
+        if not marked and self.convene and .56 <= clock < handbook().bellEnd:
             if x["can.ring"]:
                 call = objective("convene", 1, interact("ring"), priority=60)
                 goals.append(replace(call, transition=(Check(fact="called_by_self", value=True),

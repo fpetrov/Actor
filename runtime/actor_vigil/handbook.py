@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from importlib.resources import files
+from types import MappingProxyType
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
@@ -54,8 +55,53 @@ class Trade(Rule):
     orders: tuple[Order, ...] = Field(min_length=1)
 
 
+class Clock(Rule):
+    daySeconds: float = Field(ge=4)
+    start: float
+    night: float
+    dawn: float
+    afterCouncil: float
+    bellReach: float = Field(gt=0)
+    ringingSeconds: float = Field(gt=0)
+    minimumVoteSeconds: float = Field(gt=0)
+    verdictSeconds: float = Field(gt=0)
+    patrolDusk: float
+    patrolBriefingSeconds: float = Field(gt=0)
+    patrolReleaseSeconds: float = Field(gt=0)
+
+    def until_dawn(self, fraction: float) -> float:
+        return (self.dawn - fraction) % 1. * self.daySeconds
+
+
+class Voice(Rule):
+    id: Literal["talk", "whisper", "call", "aside"]
+    pixels: float = Field(gt=0)
+    seconds: float = Field(gt=0)
+    canTurn: bool
+    addressedOnly: bool
+
+
+class Speech(Rule):
+    localLetters: PositiveInt
+    meetingLetters: PositiveInt
+    repeatSeconds: float = Field(gt=0)
+    meetingSeconds: float = Field(gt=0)
+    meetingDisplaySeconds: float = Field(gt=0)
+    voices: tuple[Voice, ...] = Field(min_length=4, max_length=4)
+
+    @model_validator(mode="after")
+    def semantics(self) -> Self:
+        if (len({v.id for v in self.voices}) != len(self.voices)
+                or any(v.addressedOnly != (v.id == "aside") for v in self.voices)
+                or self.meetingSeconds > self.meetingDisplaySeconds or self.localLetters > self.meetingLetters):
+            raise ValueError("Inconsistent speech rules")
+        return self
+
+
 class Handbook(Rule):
-    version: Literal[1]
+    version: Literal[2]
+    clock: Clock
+    speech: Speech
     initialCoins: int = Field(ge=0)
     pockets: PositiveInt
     dailyOrders: PositiveInt
@@ -82,8 +128,11 @@ class Handbook(Rule):
         known = {item.id for item in self.items}
         if len(known) != len(self.items) or len({t.id for t in self.trades}) != len(self.trades):
             raise ValueError("Duplicate item or trade")
-        if self.bellStart >= self.bellEnd:
-            raise ValueError("Invalid council interval")
+        clock = self.clock
+        if not (0 <= clock.dawn < clock.start < self.bellStart < self.bellEnd <= clock.night
+                < clock.afterCouncil < 1 and self.bellStart <= clock.patrolDusk <= clock.night
+                and clock.minimumVoteSeconds <= self.votingSeconds):
+            raise ValueError("Invalid watch timeline")
         for offer in (*self.shop, *self.recipes):
             if offer.item not in known or any(part.item not in known for part in offer.ingredients):
                 raise ValueError("Unknown market item")
@@ -126,3 +175,9 @@ class Handbook(Rule):
 @lru_cache(maxsize=1)
 def handbook() -> Handbook:
     return Handbook.model_validate_json(files("actor_vigil").joinpath("rules.json").read_bytes())
+
+
+# Both input schemas and received-line validation use the same public limits.
+LOCAL_LETTERS = handbook().speech.localLetters
+MEETING_LETTERS = handbook().speech.meetingLetters
+VOICE_RANGE = MappingProxyType({v.id: v.pixels for v in handbook().speech.voices})

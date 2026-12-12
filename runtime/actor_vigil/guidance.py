@@ -51,6 +51,7 @@ class Answer(SkillModel):
 
 def rule_card(q: Question, v: View):
     book = handbook()
+    clock, speech = book.clock, book.speech
     if q.topic == "controls":
         available = [op for op in get_args(Operation) if v.available(pb.ActionKind.Value(
             "ACTION_KIND_" + op.upper()))]
@@ -66,15 +67,16 @@ def rule_card(q: Question, v: View):
     if q.topic == "timeline":
         w = v.watch
         card = {"phase": v.phase, "day": w.stamp.day, "clock": w.clock, "phaseSecondsLeft": w.phase_seconds_left,
-                "daySeconds": 180, "bellWindow": [book.bellStart, book.bellEnd], "bellOpen": w.bell_open,
-                "nightStarts": .755, "dawn": .25, "rules": "Estimates assume uninterrupted clock time. "
-                "Meetings stop the clock. After an ordinary verdict the watch may resume at .82. "
+                "daySeconds": clock.daySeconds, "bellWindow": [book.bellStart, book.bellEnd], "bellOpen": w.bell_open,
+                "nightStarts": clock.night, "dawn": clock.dawn, "start": clock.start,
+                "rules": "Estimates assume uninterrupted clock time. "
+                f"Meetings stop the clock. After an ordinary verdict the watch may resume at {clock.afterCouncil:g}. "
                 "Patrol and other travellers can cut travel short. Check the current phase before resuming."}
         if v.phase == "day":
-            card.update(secondsUntilBellWindow=round(max(0., book.bellStart - w.clock) * 180, 2),
-                        secondsUntilBellCloses=round(max(0., book.bellEnd - w.clock) * 180, 2))
+            card.update(secondsUntilBellWindow=round(max(0., book.bellStart - w.clock) * clock.daySeconds, 2),
+                        secondsUntilBellCloses=round(max(0., book.bellEnd - w.clock) * clock.daySeconds, 2))
         if v.phase == "night":
-            card["secondsUntilDawn"] = round((.25 - w.clock) % 1 * 180, 2)
+            card["secondsUntilDawn"] = round(clock.until_dawn(w.clock), 2)
         return card
     if q.topic == "contacts":
         # No player strings, unseen locations, identity guesses or global rosters.
@@ -110,7 +112,8 @@ def rule_card(q: Question, v: View):
                      "with a public landmark. A personal withdrawal only retracts that player's own cry. "
                      "On a point approach pass aid_receipt to vigil.navigate within 13 s. Silence is allowed."}
     if q.topic == "patrol":
-        return {"ringSeconds": 3, "briefingSeconds": 8, "releaseSeconds": 8,
+        return {"dusk": clock.patrolDusk, "ringSeconds": clock.ringingSeconds,
+                "briefingSeconds": clock.patrolBriefingSeconds, "releaseSeconds": clock.patrolReleaseSeconds,
                 "rules": "An exceptional patrol bell can interrupt dusk. There is no debate or vote. "
                          "Recheck position when movement becomes available. Patrols last until dawn. "
                          "With bleeding you can still move more slowly. Use rescue with a bandage. "
@@ -132,37 +135,42 @@ def rule_card(q: Question, v: View):
                 "coins": v.watch.coins, "reach": book.shopReach,
                 "buy": {s.item: s.coins for s in book.shop}, "make": {s.item: s.coins for s in book.recipes}}
     if q.topic == "speech":
-        return {"rules": "Use vigil.say with voice and text. Local limit 80. Walls block, "
-                "obstacles reduce range. Only talk and call turn corners. Whisper can be overheard nearby. "
+        return {"rules": f"Use vigil.say with voice and text. Local limit {speech.localLetters}. Walls block, "
+                "obstacles reduce range. Whisper can be overheard nearby. "
                 "An aside requires a single nearby target. Other addressed modes can be overheard. "
-                "When wounded you can call. Changed forms cannot speak. Council in discussion only, limit 90. "
+                "When wounded you can call. Changed forms cannot speak. "
+                f"Council in discussion only, limit {speech.meetingLetters}. "
                 "No receipt reveals who listened. Only sight entries are direct observations.",
                 "channels": list(v.watch.earshot.channels), "available": list(v.watch.earshot.available),
-                "pixels": {"talk": 144, "whisper": 48, "call": 256, "aside": 26},
-                "seconds": {"talk": 2.5, "whisper": 2, "call": 5, "aside": 2.5, "same_words": 12}}
+                "canTurnCorners": [mode.id for mode in speech.voices if mode.canTurn],
+                "pixels": {mode.id: mode.pixels for mode in speech.voices},
+                "seconds": {mode.id: mode.seconds for mode in speech.voices} | {"same_words": speech.repeatSeconds}}
     if q.topic == "council":
         return {"window": [book.bellStart, book.bellEnd], "discussionSeconds": book.discussionSeconds,
                 "votingSeconds": book.votingSeconds, "cooldown": book.bellCooldown,
-                "rules": "Bell once per day. Public speech every 1.6 s. Only others' seats or 0. "
+                "bellReach": clock.bellReach, "ringingSeconds": clock.ringingSeconds,
+                "minimumVoteSeconds": clock.minimumVoteSeconds, "verdictSeconds": clock.verdictSeconds,
+                "rules": f"Bell once per day. Public speech every {speech.meetingSeconds:g} s. Only others' seats or 0. "
+                         "Voting can finish early after everyone votes. "
                          "The top total must beat white stones including missed votes. "
-                         "Tied leaders above white are decided by lot. A civilian exile with <=3 "
-                         "voters loses for the village. Reported ballots are unverified."}
+                         "Tied leaders above white are decided by lot. A civilian exile with at most 3 "
+                         "seats loses for the village. Reported ballots are unverified."}
     if q.topic == "night":
         return {"roosts": list(book.roosts), "flightSeconds": book.flightSeconds,
                 "flightCooldown": book.flightCooldown, "roostReach": book.roostReach,
                 "walkSpeed": book.walkSpeed, "changedSpeed": book.changedSpeed,
                 "openRoosts": [site.index for site in v.nearby.sites if site.kind == "roost"]
                     if v.watch.role == "vampire" else [],
-                "rules": "Marked in human form collects 3 distinct runes. Transform after .755. "
+                "rules": f"Marked in human form collects 3 distinct runes. Transform at night from {clock.night:g}. "
                          "Werewolves see recent scent for 4.2 s. Vampires fly from one open roost to another. "
                          "Use vigil.travel for at most one flight. Use vigil.navigate to conserve it. "
                          "For manual flight choose a different open index and wait until fly is offered. "
-                         "No hand use while changed. Patrol can interrupt dusk. Night ends .25. "
+                         f"No hand use while changed. Patrol can interrupt dusk. Night ends {clock.dawn:g}. "
                          "Visible targets can disappear. A changing form masks civilian identity."}
     return {"watch": "One hidden monster. Reach 2 shared works including a field order. "
-                     "Only village workers contribute. Rescue civilians before dawn. Expel or stop "
-                     "the changed monster twice. The room alone resolves victory.",
-            "daySeconds": 180, "pockets": book.pockets, "ordersPerDay": book.dailyOrders,
+                     "Only village workers contribute. Rescue civilians before dawn. "
+                     "Expel the monster once or stop it twice in changed form. Only the room resolves victory.",
+            "daySeconds": clock.daySeconds, "pockets": book.pockets, "ordersPerDay": book.dailyOrders,
             "trade": book.trades[v.watch.trade].id, "items": list(EFFECTS)}
 
 
@@ -222,7 +230,7 @@ def guidance_skills():
         return View.read(ctx).phase != "ended"
 
     return (
-        SkillDefinition("vigil.consult", "1.1.0", "Read a short rule card for this traveller. Controls lists "
+        SkillDefinition("vigil.consult", "1.2.0", "Read a short rule card for this traveller. Controls lists "
                         "current operations. Contacts lists visible addressees. Use an exact item ID only for item.",
                         Question, Answer, Consult, READ, timeout_seconds=2, result_policy="session_only",
                         availability=coherent),

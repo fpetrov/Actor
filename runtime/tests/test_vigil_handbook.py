@@ -55,3 +55,67 @@ def test_unity_receipt_must_match_packaged_rules(tmp_path):
     assert verify(tmp_path)
     receipt.write_text(handbook().model_copy(update={"initialCoins": 99}).model_dump_json())
     assert not verify(tmp_path)
+
+
+def test_public_clock_spans_midnight_and_matches_first_watch_windows():
+    b = handbook()
+    c = b.clock
+    assert b.version == 2 and c.daySeconds == 180
+    assert (b.bellStart - c.start) * c.daySeconds == pytest.approx(57.6)
+    assert c.until_dawn(c.start) == pytest.approx(171)
+    assert c.until_dawn(c.afterCouncil) == pytest.approx(77.4)
+    assert c.until_dawn(0.) == c.until_dawn(1.) == 45
+    assert c.until_dawn(c.dawn) == 0
+    assert c.ringingSeconds + b.discussionSeconds + b.votingSeconds + c.verdictSeconds == 50
+    assert c.minimumVoteSeconds == 2 and c.bellReach == 32
+
+
+def test_speech_contract_matches_input_bounds_and_does_not_widen_asides():
+    from actor_vigil.actions import Utterance
+    from actor_vigil.handbook import VOICE_RANGE
+
+    speech = handbook().speech
+    assert (speech.localLetters, speech.meetingLetters) == (80, 90)
+    assert VOICE_RANGE == {"talk": 144, "whisper": 48, "call": 256, "aside": 26}
+    assert {v.id for v in speech.voices if v.canTurn} == {"talk", "call"}
+    assert {v.id for v in speech.voices if v.addressedOnly} == {"aside"}
+    for mode, n in (("talk", 80), ("council", 90)):
+        assert Utterance(voice=mode, text="Ш" * n).text == "Ш" * n
+        with pytest.raises(ValidationError):
+            Utterance(voice=mode, text="Ш" * (n+1))
+
+
+@pytest.mark.parametrize("patch", [
+    {"clock": {"night": .3}}, {"clock": {"patrolDusk": .9}}, {"clock": {"minimumVoteSeconds": 19}},
+    {"speech": {"meetingSeconds": 6}}, {"speech": {"localLetters": 91}},
+    {"voice": {"id": "aside"}}, {"voice": {"addressedOnly": True}}, {"voice": {"pixels": -1}},
+])
+def test_reject_inconsistent_phase_or_voice_contract(patch):
+    raw = handbook().model_dump(mode="json")
+    for group, values in patch.items():
+        entry = raw["speech"]["voices"][0] if group == "voice" else raw[group]
+        entry.update(values)
+    with pytest.raises(ValidationError):
+        Handbook.model_validate_json(json.dumps(raw))
+
+
+def test_guidance_and_flight_use_scene_values_instead_of_parallel_timers(monkeypatch):
+    from actor_vigil import guidance, travel, pb
+    from actor_vigil.play import View
+
+    raw = handbook().model_dump(mode="json")
+    raw["clock"].update(daySeconds=120., dawn=.2, night=.78)
+    raw["speech"]["voices"][0].update(pixels=123., seconds=4.)
+    b = Handbook.model_validate_json(json.dumps(raw))
+    for module in (travel, guidance):
+        monkeypatch.setattr(module, "handbook", lambda: b)
+    w = pb.WatchObservation(stamp=pb.Stamp(phase="night"), clock=.76,
+                            role="vampire", transformed=True, can_move=True)
+    v = View(1, w, pb.WorkObservation(), pb.NearbyObservation(), pb.CouncilObservation())
+    assert not travel.eligible(v)
+    w.clock = .95
+    timeline = guidance.rule_card(guidance.Question(topic="timeline"), v)
+    assert travel.eligible(v)
+    assert timeline["secondsUntilDawn"] == round(travel.remaining(w), 2) == 30
+    speech = guidance.rule_card(guidance.Question(topic="speech"), v)
+    assert speech["pixels"]["talk"] == 123 and speech["seconds"]["talk"] == 4

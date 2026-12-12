@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "pockets": 5,
   "initialCoins": 3,
   "dailyOrders": 2,
@@ -15,6 +15,57 @@
   "roostReach": 33.0,
   "walkSpeed": 78.0,
   "changedSpeed": 94.0,
+  "clock": {
+    "daySeconds": 180.0,
+    "start": 0.3,
+    "night": 0.755,
+    "dawn": 0.25,
+    "afterCouncil": 0.82,
+    "bellReach": 32.0,
+    "ringingSeconds": 3.0,
+    "minimumVoteSeconds": 2.0,
+    "verdictSeconds": 6.0,
+    "patrolDusk": 0.73,
+    "patrolBriefingSeconds": 8.0,
+    "patrolReleaseSeconds": 8.0
+  },
+  "speech": {
+    "localLetters": 80,
+    "meetingLetters": 90,
+    "repeatSeconds": 12.0,
+    "meetingSeconds": 1.6,
+    "meetingDisplaySeconds": 5.0,
+    "voices": [
+      {
+        "id": "talk",
+        "pixels": 144.0,
+        "seconds": 2.5,
+        "canTurn": true,
+        "addressedOnly": false
+      },
+      {
+        "id": "whisper",
+        "pixels": 48.0,
+        "seconds": 2.0,
+        "canTurn": false,
+        "addressedOnly": false
+      },
+      {
+        "id": "call",
+        "pixels": 256.0,
+        "seconds": 5.0,
+        "canTurn": true,
+        "addressedOnly": false
+      },
+      {
+        "id": "aside",
+        "pixels": 26.0,
+        "seconds": 2.5,
+        "canTurn": false,
+        "addressedOnly": true
+      }
+    ]
+  },
   "roosts": [
     "Старая часовня",
     "Мельница",

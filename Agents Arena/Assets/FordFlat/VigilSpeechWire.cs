@@ -49,7 +49,7 @@ namespace Actor.Presentation
                 if (person == localResident && mode < Voice.Council)
                 {
                     book.last = words;
-                    book.repeatAfter = at + 12;
+                    book.repeatAfter = at + RepeatSeconds;
                 }
             }
             if (ResidentFallen(localResident) || !WatchRunning)
@@ -66,7 +66,7 @@ namespace Actor.Presentation
                 var seat = SeatFor(row.speaker);
                 if (seat == null) continue;
                 seat.spoken = row.words;
-                seat.speechUntil = row.at + 5;
+                seat.speechUntil = row.at + MeetingDisplaySeconds;
             }
         }
     }

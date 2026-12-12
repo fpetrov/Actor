@@ -215,7 +215,7 @@ namespace Actor.Presentation
             value.Voted = me.ballot != Uncast;
             value.OwnChoice = value.Voted ? me.ballot + 1 : 0;
             float now = Time.timeSinceLevelLoad;
-            value.SpeechCooldown = NetLeft(me.speechUntil - 3.4f, now);
+            value.SpeechCooldown = NetLeft(me.speechUntil - MeetingOverlap, now);
             bool verdict = councilPhase == CouncilPhase.Verdict;
             if (verdict) { value.Condemned = CouncilCondemned?.number ?? 0; value.Tied = councilTied; }
             foreach (var seat in CouncilSeats)

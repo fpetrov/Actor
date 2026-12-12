@@ -28,6 +28,7 @@ namespace Actor.Presentation
 
         private const int Uncast = -2, Abstain = -1;
         private const float BellOpens = .62f, BellCloses = .75f, BellCooldown = 90f;
+        private const float BellReach = 32, MinimumVoteSeconds = 2;
         private const float RingSeconds = 3f, TalkSeconds = 23f, VoteSeconds = 18f, VerdictSeconds = 6f;
         private const float HuntStarts = .82f;
         private static readonly string[][] CouncilNames = {
@@ -65,7 +66,7 @@ namespace Actor.Presentation
         private bool CouncilBellOpen => WatchRunning && !CouncilActive && councilLastDay != watchDay &&
             Time.timeSinceLevelLoad >= councilReadyAt && timeOfDay >= BellOpens && timeOfDay < BellCloses;
         private float CouncilBellProgress => CouncilBellOpen ? 1 : !WatchRunning || councilLastDay == watchDay ||
-            timeOfDay < .25f || timeOfDay >= BellCloses ? 0 : Mathf.InverseLerp(.30f, BellOpens, timeOfDay);
+            timeOfDay < WatchDawn || timeOfDay >= BellCloses ? 0 : Mathf.InverseLerp(WatchStart, BellOpens, timeOfDay);
         private Vector2 CouncilBellDoor
         {
             get
@@ -74,11 +75,11 @@ namespace Actor.Presentation
                 return Vector2.negativeInfinity;
             }
         }
-        private bool CouncilBellNear => (CouncilBellDoor - feet).sqrMagnitude <= 32*32;
+        private bool CouncilBellNear => (CouncilBellDoor - feet).sqrMagnitude <= BellReach * BellReach;
         private bool CouncilCanRing => CouncilBellOpen && CouncilBellNear && ResidentCanAct(localResident) &&
             !ChangingShape && !wolfForm && !CraftOpen;
         private string CouncilBellHint => !WatchRunning ? WatchFinished ? "Дозор окончен" : "F3 · начать дозор" :
-            councilLastDay == watchDay ? "Следующий звон — завтра" : timeOfDay < .25f || timeOfDay >= BellCloses ?
+            councilLastDay == watchDay ? "Следующий звон — завтра" : timeOfDay < WatchDawn || timeOfDay >= BellCloses ?
             "Колокол умолкает до вечера" : !CouncilBellOpen ? "Звон откроется к вечеру" :
             !ResidentCanAct(localResident) ? "Нужен здоровый звонарь" : CouncilBellNear ? "C · созвать сход" : "Сход открыт · к звоннице";
 
@@ -188,7 +189,7 @@ namespace Actor.Presentation
                         var voter = CouncilSeats[councilBallot++];
                         if (!voter.isTraveller && voter.ballot == Uncast) voter.ballot = ChooseBallot(voter);
                     }
-                    if (councilTime >= VoteSeconds || councilTime >= 2 && AllCouncilVotesCast()) StartVerdict();
+                    if (councilTime >= VoteSeconds || councilTime >= MinimumVoteSeconds && AllCouncilVotesCast()) StartVerdict();
                     break;
                 case CouncilPhase.Verdict:
                     if (councilTime >= VerdictSeconds) CloseCouncil();
@@ -228,7 +229,7 @@ namespace Actor.Presentation
             var seat = CouncilLocalSeat;
             if (!MeetingsHeard || councilPhase != CouncilPhase.Discussion || seat == null ||
                 !Listening(localResident) || !ValidSpeech(text, MeetingLetters) ||
-                Time.timeSinceLevelLoad < seat.speechUntil - 3.4f) return false;
+                Time.timeSinceLevelLoad < seat.speechUntil - MeetingOverlap) return false;
             string words = text.Trim();
             if (NetGuest) { SendSpeech(Voice.Council, 0, words); return true; }
             foreach (var candidate in CouncilSeats)
@@ -245,7 +246,7 @@ namespace Actor.Presentation
         {
             if (!MeetingsHeard || councilPhase != CouncilPhase.Discussion) return;
             seat.spoken = words;
-            seat.speechUntil = Time.timeSinceLevelLoad + 5;
+            seat.speechUntil = Time.timeSinceLevelLoad + MeetingDisplaySeconds;
             HearAtFire(seat, words);
         }
 
