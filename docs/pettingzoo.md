@@ -1,5 +1,7 @@
 # Connect a discrete PettingZoo game
 
+For a complete learning experiment using this port, see [the ten-policy comparison](research/duel.md).
+
 Start with the [runnable example](../examples/pettingzoo/play.py). It uses
 an unmodified environment, two [Directors](autonomy.md) and separate
 random generators. No game engine, socket, graphics window, external

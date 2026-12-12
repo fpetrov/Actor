@@ -1,0 +1,32 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "d310365f050b2ed57528c02fd8e46d2920443ab4635892b441046051d3fb1b03",
+  "files_sha256": {
+    "config.json": "bab4e6b6a1f0bcf3908fd6ef8e3c79d437a779e68d85bb37f7170fec3aefdb7e",
+    "profile.json": "041214ab48a461123eb4af7e76fa55c63b5f3ef8f640d6db9f87a1c73581fadb",
+    "report.json": "9901d5c821e3a644b547dca46f8ac94094c7055dc1c59181a619e6e2a80ba856"
+  },
+  "omitted_sha256": {
+    "matches.jsonl": "943d1124b255e4dc59258be74a76714a97605a71ed34530cbf73eb77dafad313",
+    "training.jsonl": "95303e2b8ccfe69d959bb780b8f212ff2d9609d480e8e7c28118eb2f0be0d819"
+  },
+  "python": "3.12.3",
+  "source_manifest_sha256": "39830aa33ecd0810cf629ecd1bc59599943bf025b19f13e1aeedba4145c74ed3",
+  "source_sha256": {
+    "actor_autonomy.bounds": "5a0fe71e77a01f4f0e0b291241d5050f497295723d2d5dfcc3e33e34397e07c3",
+    "actor_autonomy.director": "c10dd8b868d81c3c3aeb9a422434cfcaab2c0c9346290abe13c3e825dcc92444",
+    "actor_autonomy.jobs": "f14edcf48c9e53df58d9af49ac23d28c5ce02bdcd1c8804a87d1542a81607aae",
+    "actor_autonomy.learning": "6928381001445c02fb58200101d974e86b0a20abdbcea687d9c17748bc157506",
+    "actor_autonomy.port": "a5045b56da1ca0d234031ca2e553eb53482025584190c80c455f65daa466ef5c",
+    "actor_autonomy.recipes": "e4258652b448b514b993f4c3e3c15a3f3bec399cada5d6d9aeb75aeffd41c72c",
+    "actor_autonomy.stream": "006634e064a1d5328a65c377d1b34bf094bfcf1ad6781f5b384c33bf02ab50cb",
+    "actor_pettingzoo": "f69769e8c65ac0bbc8e8e45d68865f3bfba4188220a91dec1ae87c0955499306",
+    "actor_research.artifacts": "95cd5c869b3ee091449aaff58be1f9db64bac97c15099110739e7d2be507e17c",
+    "actor_research.board": "a5175f4f506104f55b5652629cbf1d3a2b58c99f45e1be037904ae6bc912133c",
+    "actor_research.duel": "4c07ae4eec1176ac7874cc46b4e9f25e6fe6c14f4ed89589ebdbe87f9c53b9ce",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "pettingzoo.classic.tictactoe.tictactoe": "f27621d1a3b49a6befabc7ae7d36965ae8246f485542b14598cdbbf06b53eb2c"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

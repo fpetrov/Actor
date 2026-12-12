@@ -1,0 +1,2124 @@
+{
+  "config_sha256": "d310365f050b2ed57528c02fd8e46d2920443ab4635892b441046051d3fb1b03",
+  "games": 63488,
+  "held_out": {
+    "random": {
+      "bounded": {
+        "by_fit": {
+          "50000": 0.875,
+          "60000": 0.875,
+          "70000": 0.855469,
+          "80000": 0.921875
+        },
+        "by_seat": {
+          "0": 0.986328,
+          "1": 0.777344
+        },
+        "draws": 103,
+        "games": 1024,
+        "losses": 9,
+        "score": 0.881836,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.0,
+            0.009766
+          ],
+          "delta": 0.003906
+        },
+        "wins": 912
+      },
+      "clone": {
+        "by_fit": {
+          "50000": 0.929688,
+          "60000": 0.894531,
+          "70000": 0.886719,
+          "80000": 0.894531
+        },
+        "by_seat": {
+          "0": 0.980469,
+          "1": 0.822266
+        },
+        "draws": 93,
+        "games": 1024,
+        "losses": 4,
+        "score": 0.901367,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.017578,
+            0.059595
+          ],
+          "delta": 0.023438
+        },
+        "wins": 927
+      },
+      "mentor": {
+        "by_fit": {
+          "50000": 0.933594,
+          "60000": 0.898438,
+          "70000": 0.894531,
+          "80000": 0.898438
+        },
+        "by_seat": {
+          "0": 0.984375,
+          "1": 0.828125
+        },
+        "draws": 94,
+        "games": 1024,
+        "losses": 1,
+        "score": 0.90625,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.008789,
+            0.061523
+          ],
+          "delta": 0.02832
+        },
+        "wins": 929
+      },
+      "online": {
+        "by_fit": {
+          "50000": 0.871094,
+          "60000": 0.828125,
+          "70000": 0.941406,
+          "80000": 0.78125
+        },
+        "by_seat": {
+          "0": 0.976562,
+          "1": 0.734375
+        },
+        "draws": 104,
+        "games": 1024,
+        "losses": 22,
+        "score": 0.855469,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.053711,
+            0.00979
+          ],
+          "delta": -0.022461
+        },
+        "wins": 898
+      },
+      "random": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": 0.0,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": 0.242188,
+          "1": -0.242188
+        },
+        "draws": 168,
+        "games": 1024,
+        "losses": 428,
+        "score": 0.0,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.908203,
+            -0.84668
+          ],
+          "delta": -0.87793
+        },
+        "wins": 428
+      },
+      "raw": {
+        "by_fit": {
+          "50000": 0.371094,
+          "60000": 0.433594,
+          "70000": 0.421875,
+          "80000": 0.398438
+        },
+        "by_seat": {
+          "0": 0.552734,
+          "1": 0.259766
+        },
+        "draws": 112,
+        "games": 1024,
+        "losses": 248,
+        "score": 0.40625,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.546875,
+            -0.400366
+          ],
+          "delta": -0.47168
+        },
+        "wins": 664
+      },
+      "refit": {
+        "by_fit": {
+          "50000": 0.910156,
+          "60000": 0.847656,
+          "70000": 0.867188,
+          "80000": 0.875
+        },
+        "by_seat": {
+          "0": 0.949219,
+          "1": 0.800781
+        },
+        "draws": 96,
+        "games": 1024,
+        "losses": 16,
+        "score": 0.875,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.031274,
+            0.024414
+          ],
+          "delta": -0.00293
+        },
+        "wins": 912
+      },
+      "rival": {
+        "by_fit": {
+          "50000": 0.867188,
+          "60000": 0.875,
+          "70000": 0.847656,
+          "80000": 0.921875
+        },
+        "by_seat": {
+          "0": 0.978516,
+          "1": 0.777344
+        },
+        "draws": 103,
+        "games": 1024,
+        "losses": 11,
+        "score": 0.87793,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "wins": 910
+      },
+      "shared": {
+        "by_fit": {
+          "50000": 0.890625,
+          "60000": 0.941406,
+          "70000": 0.898438,
+          "80000": 0.839844
+        },
+        "by_seat": {
+          "0": 0.912109,
+          "1": 0.873047
+        },
+        "draws": 26,
+        "games": 1024,
+        "losses": 42,
+        "score": 0.892578,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.023462,
+            0.051782
+          ],
+          "delta": 0.014648
+        },
+        "wins": 956
+      },
+      "tactic": {
+        "by_fit": {
+          "50000": 0.910156,
+          "60000": 0.910156,
+          "70000": 0.910156,
+          "80000": 0.910156
+        },
+        "by_seat": {
+          "0": 0.984375,
+          "1": 0.835938
+        },
+        "draws": 84,
+        "games": 1024,
+        "losses": 4,
+        "score": 0.910156,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.009766,
+            0.069336
+          ],
+          "delta": 0.032227
+        },
+        "wins": 936
+      }
+    },
+    "search": {
+      "bounded": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": -0.21875,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": -0.109375
+        },
+        "draws": 968,
+        "games": 1024,
+        "losses": 56,
+        "score": -0.054688,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.125,
+            0.125
+          ],
+          "delta": 0.125
+        },
+        "wins": 0
+      },
+      "clone": {
+        "by_fit": {
+          "50000": -0.03125,
+          "60000": -0.03125,
+          "70000": -0.03125,
+          "80000": -0.03125
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": -0.0625
+        },
+        "draws": 992,
+        "games": 1024,
+        "losses": 32,
+        "score": -0.03125,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.125977,
+            0.167969
+          ],
+          "delta": 0.148438
+        },
+        "wins": 0
+      },
+      "mentor": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": -0.03125,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": -0.015625
+        },
+        "draws": 1016,
+        "games": 1024,
+        "losses": 8,
+        "score": -0.007812,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.162109,
+            0.182617
+          ],
+          "delta": 0.171875
+        },
+        "wins": 0
+      },
+      "online": {
+        "by_fit": {
+          "50000": -0.082031,
+          "60000": -0.082031,
+          "70000": -0.101562,
+          "80000": -0.421875
+        },
+        "by_seat": {
+          "0": -0.052734,
+          "1": -0.291016
+        },
+        "draws": 848,
+        "games": 1024,
+        "losses": 176,
+        "score": -0.171875,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.015649,
+            0.03125
+          ],
+          "delta": 0.007812
+        },
+        "wins": 0
+      },
+      "random": {
+        "by_fit": {
+          "50000": -0.875,
+          "60000": -0.875,
+          "70000": -0.875,
+          "80000": -0.875
+        },
+        "by_seat": {
+          "0": -0.773438,
+          "1": -0.976562
+        },
+        "draws": 128,
+        "games": 1024,
+        "losses": 896,
+        "score": -0.875,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.734375,
+            -0.653296
+          ],
+          "delta": -0.695312
+        },
+        "wins": 0
+      },
+      "raw": {
+        "by_fit": {
+          "50000": -0.773438,
+          "60000": -0.785156,
+          "70000": -0.828125,
+          "80000": -0.832031
+        },
+        "by_seat": {
+          "0": -0.712891,
+          "1": -0.896484
+        },
+        "draws": 200,
+        "games": 1024,
+        "losses": 824,
+        "score": -0.804688,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.649414,
+            -0.598633
+          ],
+          "delta": -0.625
+        },
+        "wins": 0
+      },
+      "refit": {
+        "by_fit": {
+          "50000": -0.125,
+          "60000": -0.09375,
+          "70000": -0.089844,
+          "80000": -0.460938
+        },
+        "by_seat": {
+          "0": -0.089844,
+          "1": -0.294922
+        },
+        "draws": 827,
+        "games": 1024,
+        "losses": 197,
+        "score": -0.192383,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.041992,
+            0.015625
+          ],
+          "delta": -0.012695
+        },
+        "wins": 0
+      },
+      "rival": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": -0.71875,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": -0.25,
+          "1": -0.109375
+        },
+        "draws": 840,
+        "games": 1024,
+        "losses": 184,
+        "score": -0.179688,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "wins": 0
+      },
+      "shared": {
+        "by_fit": {
+          "50000": -0.308594,
+          "60000": -0.1875,
+          "70000": -0.746094,
+          "80000": -0.625
+        },
+        "by_seat": {
+          "0": -0.363281,
+          "1": -0.570312
+        },
+        "draws": 546,
+        "games": 1024,
+        "losses": 478,
+        "score": -0.466797,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.323242,
+            -0.251929
+          ],
+          "delta": -0.287109
+        },
+        "wins": 0
+      },
+      "tactic": {
+        "by_fit": {
+          "50000": -0.113281,
+          "60000": -0.113281,
+          "70000": -0.113281,
+          "80000": -0.113281
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": -0.226562
+        },
+        "draws": 908,
+        "games": 1024,
+        "losses": 116,
+        "score": -0.113281,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.02832,
+            0.106445
+          ],
+          "delta": 0.066406
+        },
+        "wins": 0
+      }
+    },
+    "tactic": {
+      "bounded": {
+        "by_fit": {
+          "50000": 0.113281,
+          "60000": 0.113281,
+          "70000": 0.179688,
+          "80000": 0.113281
+        },
+        "by_seat": {
+          "0": 0.384766,
+          "1": -0.125
+        },
+        "draws": 763,
+        "games": 1024,
+        "losses": 64,
+        "score": 0.129883,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.010742,
+            0.025391
+          ],
+          "delta": 0.017578
+        },
+        "wins": 197
+      },
+      "clone": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": 0.0,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": 0.0
+        },
+        "draws": 1024,
+        "games": 1024,
+        "losses": 0,
+        "score": 0.0,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.148438,
+            -0.076172
+          ],
+          "delta": -0.112305
+        },
+        "wins": 0
+      },
+      "mentor": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": 0.0,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": 0.0
+        },
+        "draws": 1024,
+        "games": 1024,
+        "losses": 0,
+        "score": 0.0,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.148438,
+            -0.076172
+          ],
+          "delta": -0.112305
+        },
+        "wins": 0
+      },
+      "online": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": 0.5,
+          "80000": -0.5
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": 0.0
+        },
+        "draws": 768,
+        "games": 1024,
+        "losses": 128,
+        "score": 0.0,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.148438,
+            -0.076172
+          ],
+          "delta": -0.112305
+        },
+        "wins": 128
+      },
+      "random": {
+        "by_fit": {
+          "50000": -0.910156,
+          "60000": -0.910156,
+          "70000": -0.910156,
+          "80000": -0.910156
+        },
+        "by_seat": {
+          "0": -0.835938,
+          "1": -0.984375
+        },
+        "draws": 84,
+        "games": 1024,
+        "losses": 936,
+        "score": -0.910156,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -1.071289,
+            -0.972656
+          ],
+          "delta": -1.022461
+        },
+        "wins": 4
+      },
+      "raw": {
+        "by_fit": {
+          "50000": -0.820312,
+          "60000": -0.855469,
+          "70000": -0.789062,
+          "80000": -0.78125
+        },
+        "by_seat": {
+          "0": -0.683594,
+          "1": -0.939453
+        },
+        "draws": 159,
+        "games": 1024,
+        "losses": 848,
+        "score": -0.811523,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.962891,
+            -0.887671
+          ],
+          "delta": -0.923828
+        },
+        "wins": 17
+      },
+      "refit": {
+        "by_fit": {
+          "50000": 0.050781,
+          "60000": 0.050781,
+          "70000": 0.101562,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": 0.101562,
+          "1": 0.0
+        },
+        "draws": 972,
+        "games": 1024,
+        "losses": 0,
+        "score": 0.050781,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.094751,
+            -0.027344
+          ],
+          "delta": -0.061523
+        },
+        "wins": 52
+      },
+      "rival": {
+        "by_fit": {
+          "50000": 0.113281,
+          "60000": 0.113281,
+          "70000": 0.109375,
+          "80000": 0.113281
+        },
+        "by_seat": {
+          "0": 0.349609,
+          "1": -0.125
+        },
+        "draws": 745,
+        "games": 1024,
+        "losses": 82,
+        "score": 0.112305,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "wins": 197
+      },
+      "shared": {
+        "by_fit": {
+          "50000": -0.5,
+          "60000": -0.675781,
+          "70000": 0.0625,
+          "80000": -0.945312
+        },
+        "by_seat": {
+          "0": -0.109375,
+          "1": -0.919922
+        },
+        "draws": 277,
+        "games": 1024,
+        "losses": 637,
+        "score": -0.514648,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.662109,
+            -0.591797
+          ],
+          "delta": -0.626953
+        },
+        "wins": 110
+      },
+      "tactic": {
+        "by_fit": {
+          "50000": 0.0,
+          "60000": 0.0,
+          "70000": 0.0,
+          "80000": 0.0
+        },
+        "by_seat": {
+          "0": 0.0,
+          "1": 0.0
+        },
+        "draws": 1024,
+        "games": 1024,
+        "losses": 0,
+        "score": 0.0,
+        "vs_rival": {
+          "blocks": 128,
+          "ci95": [
+            -0.148438,
+            -0.076172
+          ],
+          "delta": -0.112305
+        },
+        "wins": 0
+      }
+    }
+  },
+  "study": "duel.v1",
+  "training": {
+    "50000": {
+      "128": {
+        "coverage": {
+          "edges": 589,
+          "mean_width": 1.762355,
+          "nonloss_covered": 0.117354,
+          "random_actions": 999,
+          "resolved": 0.113998,
+          "self_actions": 946,
+          "states": 378,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.400487,
+            "regret": 0.614454,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.195619,
+            "regret": 0.296372,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -0.75
+          },
+          "mentor": {
+            "blunder": 0.205354,
+            "regret": 0.306106,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -0.75
+          },
+          "online": {
+            "blunder": 0.390178,
+            "regret": 0.591645,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.421902,
+            "regret": 0.649567,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.388791,
+            "regret": 0.592743,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.402847,
+            "regret": 0.618289,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.409187,
+            "regret": 0.628245,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "2048": {
+        "coverage": {
+          "edges": 2025,
+          "mean_width": 0.162863,
+          "nonloss_covered": 0.880475,
+          "random_actions": 15652,
+          "resolved": 0.899487,
+          "self_actions": 15028,
+          "states": 626,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.023429,
+            "regret": 0.030804,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.04941,
+            "regret": 0.051475,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.009145,
+            "regret": 0.00944,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "online": {
+            "blunder": 0.100973,
+            "regret": 0.142448,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.363163,
+            "regret": 0.555673,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.095465,
+            "regret": 0.140391,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.0316,
+            "regret": 0.046202,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.151749,
+            "regret": 0.2143,
+            "states": 4520,
+            "worst_first": -0.710053,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "4096": {
+        "coverage": {
+          "edges": 2093,
+          "mean_width": 0.002969,
+          "nonloss_covered": 0.999489,
+          "random_actions": 31223,
+          "resolved": 0.998515,
+          "self_actions": 30427,
+          "states": 627,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.000885,
+            "regret": 0.00177,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "clone": {
+            "blunder": 0.050885,
+            "regret": 0.052655,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.0,
+            "regret": 0.0,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "online": {
+            "blunder": 0.05236,
+            "regret": 0.076549,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.305483,
+            "regret": 0.458321,
+            "states": 4520,
+            "worst_first": -0.993827,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.045664,
+            "regret": 0.074071,
+            "states": 4520,
+            "worst_first": -0.222222,
+            "worst_second": -0.666667
+          },
+          "rival": {
+            "blunder": 0.002212,
+            "regret": 0.004425,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "shared": {
+            "blunder": 0.077316,
+            "regret": 0.101032,
+            "states": 4520,
+            "worst_first": -0.287037,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "512": {
+        "coverage": {
+          "edges": 1354,
+          "mean_width": 1.18847,
+          "nonloss_covered": 0.340697,
+          "random_actions": 3887,
+          "resolved": 0.390178,
+          "self_actions": 3840,
+          "states": 583,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.250383,
+            "regret": 0.364395,
+            "states": 4520,
+            "worst_first": -0.98,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.07469,
+            "regret": 0.092153,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.087965,
+            "regret": 0.105428,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.313305,
+            "regret": 0.472538,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.413186,
+            "regret": 0.636969,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.311114,
+            "regret": 0.47191,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.270206,
+            "regret": 0.396608,
+            "states": 4520,
+            "worst_first": -0.98,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.306279,
+            "regret": 0.452137,
+            "states": 4520,
+            "worst_first": -0.977778,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      }
+    },
+    "60000": {
+      "128": {
+        "coverage": {
+          "edges": 564,
+          "mean_width": 1.769283,
+          "nonloss_covered": 0.110969,
+          "random_actions": 977,
+          "resolved": 0.112389,
+          "self_actions": 979,
+          "states": 362,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.389948,
+            "regret": 0.599417,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.197979,
+            "regret": 0.294322,
+            "states": 4520,
+            "worst_first": -0.6,
+            "worst_second": -0.875
+          },
+          "mentor": {
+            "blunder": 0.206829,
+            "regret": 0.303171,
+            "states": 4520,
+            "worst_first": -0.6,
+            "worst_second": -0.875
+          },
+          "online": {
+            "blunder": 0.404914,
+            "regret": 0.620685,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.417735,
+            "regret": 0.643028,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.395554,
+            "regret": 0.604979,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.393488,
+            "regret": 0.606497,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.393982,
+            "regret": 0.609056,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "2048": {
+        "coverage": {
+          "edges": 2031,
+          "mean_width": 0.179625,
+          "nonloss_covered": 0.881241,
+          "random_actions": 15629,
+          "resolved": 0.896208,
+          "self_actions": 15130,
+          "states": 627,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.019912,
+            "regret": 0.027729,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "clone": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.014602,
+            "regret": 0.015487,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.146018,
+            "regret": 0.211799,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.370243,
+            "regret": 0.567986,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.128621,
+            "regret": 0.203105,
+            "states": 4520,
+            "worst_first": -0.5,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.02115,
+            "regret": 0.031976,
+            "states": 4520,
+            "worst_first": -0.468254,
+            "worst_second": -0.166667
+          },
+          "shared": {
+            "blunder": 0.145708,
+            "regret": 0.209071,
+            "states": 4520,
+            "worst_first": -0.92963,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "4096": {
+        "coverage": {
+          "edges": 2093,
+          "mean_width": 0.003711,
+          "nonloss_covered": 0.998212,
+          "random_actions": 31360,
+          "resolved": 0.998144,
+          "self_actions": 30138,
+          "states": 627,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.000442,
+            "regret": 0.000885,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "clone": {
+            "blunder": 0.04469,
+            "regret": 0.04646,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.0,
+            "regret": 0.0,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "online": {
+            "blunder": 0.083333,
+            "regret": 0.128171,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.307743,
+            "regret": 0.465958,
+            "states": 4520,
+            "worst_first": -0.994709,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.091298,
+            "regret": 0.14705,
+            "states": 4520,
+            "worst_first": -0.148148,
+            "worst_second": -0.833333
+          },
+          "rival": {
+            "blunder": 0.000885,
+            "regret": 0.00177,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "shared": {
+            "blunder": 0.048938,
+            "regret": 0.064248,
+            "states": 4520,
+            "worst_first": -0.3,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "512": {
+        "coverage": {
+          "edges": 1344,
+          "mean_width": 1.198491,
+          "nonloss_covered": 0.332141,
+          "random_actions": 3881,
+          "resolved": 0.381827,
+          "self_actions": 3897,
+          "states": 581,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.255399,
+            "regret": 0.3736,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.08413,
+            "regret": 0.102773,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.08944,
+            "regret": 0.108083,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.302706,
+            "regret": 0.456425,
+            "states": 4520,
+            "worst_first": -0.985891,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.41289,
+            "regret": 0.637222,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.2791,
+            "regret": 0.435236,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.274042,
+            "regret": 0.405222,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.31516,
+            "regret": 0.465383,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      }
+    },
+    "70000": {
+      "128": {
+        "coverage": {
+          "edges": 558,
+          "mean_width": 1.760376,
+          "nonloss_covered": 0.113523,
+          "random_actions": 976,
+          "resolved": 0.115358,
+          "self_actions": 985,
+          "states": 356,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.397176,
+            "regret": 0.618754,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.197507,
+            "regret": 0.287522,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.195737,
+            "regret": 0.285752,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.40143,
+            "regret": 0.610724,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.41916,
+            "regret": 0.646387,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.393305,
+            "regret": 0.601609,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.40278,
+            "regret": 0.629078,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.406504,
+            "regret": 0.633156,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "2048": {
+        "coverage": {
+          "edges": 2025,
+          "mean_width": 0.160388,
+          "nonloss_covered": 0.873069,
+          "random_actions": 15503,
+          "resolved": 0.896889,
+          "self_actions": 14983,
+          "states": 627,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.030029,
+            "regret": 0.043392,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.043805,
+            "regret": 0.045575,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.009292,
+            "regret": 0.009292,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.097198,
+            "regret": 0.148525,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.364885,
+            "regret": 0.559028,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.085606,
+            "regret": 0.135016,
+            "states": 4520,
+            "worst_first": -0.5,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.043481,
+            "regret": 0.066342,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.143224,
+            "regret": 0.207973,
+            "states": 4520,
+            "worst_first": -0.764815,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "4096": {
+        "coverage": {
+          "edges": 2087,
+          "mean_width": 0.026041,
+          "nonloss_covered": 0.980845,
+          "random_actions": 31144,
+          "resolved": 0.981258,
+          "self_actions": 30451,
+          "states": 627,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.011209,
+            "regret": 0.015192,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.04469,
+            "regret": 0.04646,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.002212,
+            "regret": 0.002212,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.069248,
+            "regret": 0.107301,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.311365,
+            "regret": 0.466835,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.062832,
+            "regret": 0.103982,
+            "states": 4520,
+            "worst_first": -0.037037,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.020088,
+            "regret": 0.026047,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.067802,
+            "regret": 0.09323,
+            "states": 4520,
+            "worst_first": -0.5,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "512": {
+        "coverage": {
+          "edges": 1370,
+          "mean_width": 1.139729,
+          "nonloss_covered": 0.355255,
+          "random_actions": 3873,
+          "resolved": 0.415043,
+          "self_actions": 3854,
+          "states": 589,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.24901,
+            "regret": 0.37418,
+            "states": 4520,
+            "worst_first": -0.96,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.05941,
+            "regret": 0.068378,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.065605,
+            "regret": 0.074572,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.312401,
+            "regret": 0.46034,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.415221,
+            "regret": 0.63906,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.287419,
+            "regret": 0.433319,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.276591,
+            "regret": 0.422705,
+            "states": 4520,
+            "worst_first": -0.96,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.313953,
+            "regret": 0.483512,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      }
+    },
+    "80000": {
+      "128": {
+        "coverage": {
+          "edges": 542,
+          "mean_width": 1.754067,
+          "nonloss_covered": 0.11646,
+          "random_actions": 960,
+          "resolved": 0.119255,
+          "self_actions": 996,
+          "states": 345,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.395841,
+            "regret": 0.604867,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.216711,
+            "regret": 0.313584,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.226445,
+            "regret": 0.323319,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.425539,
+            "regret": 0.649602,
+            "states": 4520,
+            "worst_first": -0.987654,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.420486,
+            "regret": 0.648685,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.427744,
+            "regret": 0.652966,
+            "states": 4520,
+            "worst_first": -0.844444,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.40174,
+            "regret": 0.616077,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.400339,
+            "regret": 0.613437,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "2048": {
+        "coverage": {
+          "edges": 2029,
+          "mean_width": 0.194285,
+          "nonloss_covered": 0.853403,
+          "random_actions": 15600,
+          "resolved": 0.881425,
+          "self_actions": 15101,
+          "states": 627,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.036165,
+            "regret": 0.046431,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -0.5
+          },
+          "clone": {
+            "blunder": 0.050885,
+            "regret": 0.052655,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.012389,
+            "regret": 0.012389,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "online": {
+            "blunder": 0.119174,
+            "regret": 0.173673,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.371106,
+            "regret": 0.566718,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.114684,
+            "regret": 0.171483,
+            "states": 4520,
+            "worst_first": -0.8,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.045634,
+            "regret": 0.060147,
+            "states": 4520,
+            "worst_first": -0.222222,
+            "worst_second": -0.583333
+          },
+          "shared": {
+            "blunder": 0.151182,
+            "regret": 0.214975,
+            "states": 4520,
+            "worst_first": -0.722222,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "4096": {
+        "coverage": {
+          "edges": 2090,
+          "mean_width": 0.011134,
+          "nonloss_covered": 0.987741,
+          "random_actions": 31224,
+          "resolved": 0.992825,
+          "self_actions": 30772,
+          "states": 627,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.003245,
+            "regret": 0.003245,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "clone": {
+            "blunder": 0.04823,
+            "regret": 0.05,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.0,
+            "regret": 0.0,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "online": {
+            "blunder": 0.093289,
+            "regret": 0.139528,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.303028,
+            "regret": 0.454999,
+            "states": 4520,
+            "worst_first": -0.981481,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.096631,
+            "regret": 0.143991,
+            "states": 4520,
+            "worst_first": -0.444444,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.00413,
+            "regret": 0.00413,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": 0.0
+          },
+          "shared": {
+            "blunder": 0.076793,
+            "regret": 0.099625,
+            "states": 4520,
+            "worst_first": -0.861905,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      },
+      "512": {
+        "coverage": {
+          "edges": 1366,
+          "mean_width": 1.142822,
+          "nonloss_covered": 0.351041,
+          "random_actions": 3896,
+          "resolved": 0.418692,
+          "self_actions": 3968,
+          "states": 583,
+          "transitions": 16167
+        },
+        "exact": {
+          "bounded": {
+            "blunder": 0.243046,
+            "regret": 0.362294,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "clone": {
+            "blunder": 0.066357,
+            "regret": 0.075634,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "mentor": {
+            "blunder": 0.071667,
+            "regret": 0.080944,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          },
+          "online": {
+            "blunder": 0.322256,
+            "regret": 0.475827,
+            "states": 4520,
+            "worst_first": -0.992593,
+            "worst_second": -1.0
+          },
+          "random": {
+            "blunder": 0.42035,
+            "regret": 0.647581,
+            "states": 4520,
+            "worst_first": -0.924868,
+            "worst_second": -0.994792
+          },
+          "raw": {
+            "blunder": 0.416195,
+            "regret": 0.642544,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "refit": {
+            "blunder": 0.323311,
+            "regret": 0.482205,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "rival": {
+            "blunder": 0.2575,
+            "regret": 0.386925,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "shared": {
+            "blunder": 0.306281,
+            "regret": 0.465339,
+            "states": 4520,
+            "worst_first": -1.0,
+            "worst_second": -1.0
+          },
+          "tactic": {
+            "blunder": 0.047345,
+            "regret": 0.049115,
+            "states": 4520,
+            "worst_first": 0.0,
+            "worst_second": -1.0
+          }
+        }
+      }
+    }
+  },
+  "versions": {
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.4",
+    "pettingzoo": "1.28.0",
+    "pydantic": "2.14.1",
+    "pygame-ce": "2.5.8"
+  }
+}

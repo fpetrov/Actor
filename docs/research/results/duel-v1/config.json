@@ -1,0 +1,18 @@
+{
+  "checkpoints": [
+    128,
+    512,
+    2048,
+    4096
+  ],
+  "draws": 2000,
+  "study": "duel.v1",
+  "test_count": 128,
+  "test_start": 90000,
+  "train_starts": [
+    50000,
+    60000,
+    70000,
+    80000
+  ]
+}
