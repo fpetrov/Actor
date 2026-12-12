@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import positions
+from actor_research import markets, positions
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -30,6 +30,7 @@ class Arm(BaseModel):
     stock: bool = Field(default=False, exclude_if=lambda value: not value)
     aid_window: bool = Field(default=False, exclude_if=lambda value: not value)
     bell_window: bool = Field(default=False, exclude_if=lambda value: not value)
+    trade_cycle: bool = Field(default=False, exclude_if=lambda value: not value)
     endorsement: Literal["formal", "village", "monster", "both"] | None = Field(
         default=None, exclude_if=lambda value: value is None)
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
@@ -66,6 +67,8 @@ class Panel(BaseModel):
             raise ValueError("A wording comparison requires dialogue enabled in all arms")
         if len({a.stock for a in self.arms.values()}) > 1:
             raise ValueError("Record availability equally across treatments")
+        if len({a.trade_cycle for a in self.arms.values()}) > 1:
+            raise ValueError("Rotate professions equally across treatments")
         if len({a.aid_window for a in self.arms.values()}) > 1:
             raise ValueError("Collect rescue delays equally across treatments")
         if len({a.bell_window for a in self.arms.values()}) > 1:
@@ -136,6 +139,7 @@ def trajectories(folder, expected):
     if any(("bell_window" in p) != expected.get("bell_window", False) for p in participants):
         raise ValueError("Missing or unexpected bell observations")
     morning.check_assignment(participants, seed, expected.get("first_jobs"))
+    markets.check_assignment(participants, seed, expected.get("trade_cycle", False))
     verdict.check_assignment(participants, expected.get("endorsement"))
     if "routes" in expected or any("routes" in p for p in participants):
         # The scorer alone joins the owner's private allegiance and the
@@ -238,6 +242,8 @@ def cohort(rows):
             metrics[seed].update({k: c[k] for k in stock.COUNT})
         if c.get("verdict_games"):
             metrics[seed].update({k: c[k] for k in verdict.METRICS})
+        if c.get("profession_games"):
+            metrics[seed].update({k: c[k] for k in (*markets.METRICS, *markets.TRADES)})
         if c.get("morning_seats"):
             if c["morning_seats"] != c["villagers"]:
                 raise ValueError("Each civilian belongs in the preparation denominator")

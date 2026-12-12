@@ -247,6 +247,12 @@ def grade(players, *, meter=None):
                                            for p in players)):
             raise ValueError("Missing or inconsistent opening policy")
         counts.update(morning.counts(players, morning.Opening(tuple(profile))))
+    if any("market_sample" in p for p in players):
+        from . import markets
+        if not all("market_sample" in p for p in players):
+            raise ValueError("Incomplete profession sample")
+        counts.update(markets.counts(players))
+        counts["profession_games"] += 1
     if any("stock" in p for p in players):
         from . import stock
         counts.update(stock.counts(players))

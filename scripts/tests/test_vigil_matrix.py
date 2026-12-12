@@ -417,3 +417,21 @@ def test_bell_readiness_requires_equal_capture_and_a_matched_kit_control():
     del invalid["arms"]["repeat"]["bell_window"]
     with pytest.raises(ValueError, match="equally"):
         vm.Panel.model_validate(invalid)
+
+
+def test_job_rotation_is_applied_to_every_treatment_in_the_same_panel():
+    plain = plan()
+    assert "trade_cycle" not in plain.settings(1, "open", {})
+    trial = dict(channels="personal", trade_cycle=True, conduct="frugal")
+    with pytest.raises(ValueError, match="Rotate professions"):
+        plan(arms={"open": trial, "other": dict(trial, trade_cycle=False)})
+    cycle = plan(arms={"open": trial, "other": dict(trial, conduct="express")})
+    assert cycle.settings(1, "open", {})["trade_cycle"] is True
+
+
+def test_each_profession_gets_two_lobby_assignments_at_each_position():
+    config = Path(__file__).parents[2] / "experiments/vigil-social/professions.json"
+    panel = vm.Panel.model_validate_json(config.read_text())
+    assert len(list(panel.order())) == 36 and all(a.trade_cycle for a in panel.arms.values())
+    for i in range(panel.seats):
+        assert sorted(vm.morning.trade(s, i) for s in panel.seeds) == sorted(list(range(6)) * 2)

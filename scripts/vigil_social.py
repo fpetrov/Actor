@@ -9,6 +9,7 @@ import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
+from actor_research import markets
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, training, triage)
@@ -32,7 +33,9 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
     start = time.monotonic()
     wording = getattr(options, "dialogue", None)
     treatment = repair.settings(wording) if wording else {}
-    tape = training.Tape(duties.read(session))
+    initial = duties.read(session)
+    tape = training.Tape(initial)
+    offers = markets.FirstOffer() if getattr(options, "trade_cycle", False) else None
     renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
     diary = stock.Diary() if getattr(options, "stock", False) else None
@@ -48,6 +51,8 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
     if window is not None:
         treatment.update(select=window.controller.select)
     def observe(frame, view):
+        if offers is not None:
+            offers(frame, view)
         if cover is not None:
             cover(frame, view)
         if observer is not None:
@@ -109,7 +114,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
             **treatment,
             choice=advisor if speaker is None else speaker,
             communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell,
-            observe=observe if any((diary, window, tally, cover)) or observer is not None else None)
+            observe=observe if any((diary, window, tally, cover, offers)) or observer is not None else None)
     finally:
         if isinstance(speaker, vigil_guides.LiveSpeaker):
             await speaker.close()
@@ -131,6 +136,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         "convene_transitions": driver.activity.observed_transitions["convene"],
         "assignment_day": book.day,
         "care": getattr(options, "conduct", "standard"),
+        **({"market_sample": {"first": offers.first, "trade": initial.facts["trade"]}} if offers is not None else {}),
         **({"aid_window": True} if aid_window else {}),
         **({"bell_window": cover.rows} if cover is not None else {}),
         **({"stock": diary.rows} if diary else {}),
@@ -164,6 +170,9 @@ async def run(args, *, bundle=None):
         config["aid_window"] = True
     if getattr(args, "bell_window", False):
         config["bell_window"] = True
+    rotate = getattr(args, "trade_cycle", False)
+    if rotate:
+        config["trade_cycle"] = True
     if getattr(args, "endorsement", None) is not None:
         if args.endorsement not in verdict.MODES or args.silent or args.channels == "local":
             raise ValueError("Endorsement comparison requires a speaking council")
@@ -192,7 +201,7 @@ async def run(args, *, bundle=None):
     for index, seed in enumerate(args.seeds):
         async with vigil_room.room(args.player, run.path / f"room-{seed}", seats=args.seats,
                                    seed=seed, channels=args.channels) as sessions:
-            await vigil_learning.ready(sessions, tuple(morning.trade(seed, i) if first_jobs is not None
+            await vigil_learning.ready(sessions, tuple(morning.trade(seed, i) if first_jobs is not None or rotate
                                                        else i % 6 for i in range(args.seats)))
             fingerprint = vigil_study.setup(sessions)
             worker = bundle.worker(len(sessions)) if bundle else None
@@ -211,6 +220,7 @@ async def run(args, *, bundle=None):
         if index == 0 and startup is not None:
             meter["startup"] = stats.rounded(startup)
         morning.check_assignment(participants, seed, first_jobs)
+        markets.check_assignment(participants, seed, rotate)
         verdict.check_assignment(participants, config.get("endorsement"))
         scores = conversations.grade(participants, meter=meter)
         match = {"seed": seed, "fingerprint": fingerprint, "winner": participants[0]["summary"]["result"],
@@ -224,7 +234,8 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby])
+                        audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
+                        markets])
     artifacts.verify(run.path)
 
 
@@ -238,6 +249,8 @@ if __name__ == "__main__":
     parser.add_argument("--memory", choices=social_memory.MEMORIES, default="evidence")
     parser.add_argument("--conduct", choices=social.CONDUCT, default="standard")
     parser.add_argument("--dialogue", choices=repair.MODES)
+    parser.add_argument("--trade-cycle", action="store_true",
+                        help="rotate jobs by seed and record the first affordable mirror offer for offline comparison")
     parser.add_argument("--seconds", type=int, default=285)
     parser.add_argument("--silent", action="store_true")
     parser.add_argument("--stock", action="store_true", help="Record local bandage availability for offline grading")

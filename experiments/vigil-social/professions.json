@@ -1,0 +1,13 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 22731,
+  "seeds": [2262, 2263, 2264, 2265, 2266, 2267, 2268, 2269, 2270, 2271, 2272, 2273],
+  "reference": "purchase",
+  "arms": {
+    "purchase": {"channels": "personal", "conduct": "purchase", "trade_cycle": true},
+    "frugal": {"channels": "personal", "conduct": "frugal", "trade_cycle": true},
+    "express": {"channels": "personal", "conduct": "express", "trade_cycle": true}
+  }
+}
