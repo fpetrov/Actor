@@ -61,6 +61,13 @@ def inventory(root, registry):
         if (config.get("study") not in ("vigil.history.v1", "vigil.logs.v1")
                 and report.get("config_sha256") != manifest["config_sha256"]):
             raise ValueError(f"Results are not linked to the input for {name}")
+        if config.get("study") == "vigil.checks.v1":
+            cases = config["cases"]
+            if (not cases or report["checks"].keys() != cases.keys() or report["rooms"] != len(cases)
+                    or report["guests"] != sum(c["seats"] for c in cases.values()) or report["affected_rooms"]
+                    or config["runner"] != manifest["source_sha256"]["__main__"]):
+                raise ValueError("Incomplete native checks or mismatched runner")
+            vigil_results.digest(report["logs_sha256"])
         manifests[name], configs[name], reports[name] = manifest, config, report
     return manifests, configs, reports, legacy
 

@@ -685,7 +685,7 @@ async def exercise(sessions, scenario, channels=None):
             "confirmed": dict(counts), "passed": True}
 
 
-async def main():
+async def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
@@ -699,7 +699,7 @@ async def main():
     parser.add_argument("--model", type=Path, help="strategy file for vigil-company or local weights for vigil-local")
     parser.add_argument("--seconds", type=int, default=265)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     local = args.brain == "vigil-local"
     if local:
         if not args.model or args.scenario not in ("actorctl", "match"):

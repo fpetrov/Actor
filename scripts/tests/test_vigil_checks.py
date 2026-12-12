@@ -1,0 +1,96 @@
+"""Accepted rooms bind settings and private logs without publishing either transcript."""
+import asyncio
+from pathlib import Path
+import sys
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import vigil_checks as gate
+
+
+def test_recheck_each_finished_case_even_on_resume_and_reject_changed_code(tmp_path, monkeypatch):
+    cases = {"start": gate.CONTROLS["start"]}
+    monkeypatch.setitem(gate.GROUPS, "controls", cases)
+    version = {"assembly": "a"*64, "executable": "b"*64}
+    monkeypatch.setattr(gate.vigil_study, "identify", lambda _: version.copy())
+    root = tmp_path / "private"
+    launches = []
+
+    async def play(argv):
+        launches.append(argv)
+        folder = Path(argv[argv.index("--output") + 1])
+        folder.mkdir()
+        (folder / "secret-code.log").write_text("VIGIL_STUDY seeded-v1\nVIGIL_CHANNELS 7\nPrivateOnly\n")
+        for n in range(4):
+            (folder / f"seat-{n+1}.log").write_text("PrivateOnly\n")
+        gate.files.save(folder / "summary.json", dict(schema="vigil.smoke.v1", players=4, seed=652,
+            channels="personal", private_roles=True, empty_start=True, expected_rejections=3,
+            observed_motion=54, expiry_drift=0.2, other="PrivateOnly"))
+
+    monkeypatch.setattr(gate.vigil_room, "main", play)
+    def resume():
+        asyncio.run(gate.run(root, "controls", Path("game"), ["start"], None))
+
+    resume()
+    resume()
+    assert len(launches) == 1
+    output = tmp_path / "scores"
+    gate.score(root, "controls", Path("game"), output)
+    gate.files.verify(output)
+    for path in output.iterdir():
+        assert all(label not in path.read_text() for label in ["secret-code", "PrivateOnly", str(tmp_path)])
+    assert gate.files.read_json(output / "report.json")["checks"]["start"]["empty_start"]
+    version["assembly"] = "c"*64
+    with pytest.raises(ValueError):
+        resume()
+    version["assembly"] = "a"*64
+    guest = root / "start" / "seat-2.log"
+    guest.write_text("Changed but still no errors\n")
+    with pytest.raises(ValueError):
+        resume()
+    guest.write_text("SomethingException: Failed\n")
+    with pytest.raises(ValueError):
+        gate.score(root, "controls", Path("game"), tmp_path / "repeat")
+    assert not (tmp_path / "repeat").exists()
+    assert len(launches) == 1
+
+
+def test_control_requires_full_burst_private_pair_and_missing_listener():
+    c = gate.CONTROLS["full"]
+    good = dict(schema="vigil.speech.v1", seed=c.seed, channels=c.channels, players=8, passed=True,
+                burst_deliveries=64, burst_ms=148., personal=2, overheard=6, away_pixels=300, warning_received=7)
+    assert gate.assess(c, good, {})["burst_deliveries"] == 64
+    for updated in [dict(passed=False), dict(burst_deliveries=63), dict(personal=3), dict(overheard=7),
+                    dict(warning_received=8), dict(away_pixels=118), dict(channels="local"), dict(burst_ms="text")]:
+        with pytest.raises(ValueError):
+            gate.assess(c, {**good, **updated}, {})
+
+
+def test_keep_proposal_sources_and_timing_but_drop_extra_text_or_key():
+    c = gate.BRAINS["hybrid"]
+    profile = {"hybrid": "4"*64}
+    wall = dict.fromkeys(("waiting", "suspended", "restart", "decision", "command", "read_only",
+                          "episode_other", "between"), 1.)
+    good = dict(schema="vigil.participation.v1", passed=True, players=4, channels=c.channels, seed=c.seed,
+                brain=c.brain, terminal=4, timed_players=4, winner="village", reasons={"watch_result": 4},
+                elapsed=2., decisions=16, wall_person_seconds=wall, parallel_person_seconds=dict(continuation=0.,
+                reaction=2.), completed_with_commands={"PrivateOnly": 3}, actorctl="completed", cleanup=True,
+                strategies={profile["hybrid"]: 4}, proposals=dict(q=3, ensemble=5, PrivateOnly=29))
+    data = gate.assess(c, good, profile)
+    assert "PrivateOnly" not in str(data)
+    assert data["proposals"] == {"q": 3, "ensemble": 5}
+    for updated in (dict(terminal=3), dict(cleanup=False), dict(strategies={"4"*64: 2}), dict(timed_players=2)):
+        with pytest.raises(ValueError):
+            gate.assess(c, {**good, **updated}, profile)
+
+
+def test_group_invariants_and_controller_invitations():
+    assert len(gate.CASES) == sum(map(len, gate.GROUPS.values()))
+    for name, case in gate.CASES.items():
+        assert case.channels in gate.vigil_room.CHANNELS and 2 <= case.seats <= 8
+        if case.profile:
+            assert case.controls(gate.vigil_room.ROOT)[0] == "--model"
+        else:
+            assert case.controls(gate.vigil_room.ROOT) == []
+        assert case.launcher == (case.scenario == "actorctl")
