@@ -48,7 +48,7 @@ namespace Actor.Presentation
         private Vector2 hudPress;
         private float pocketFocus = -1, pocketHighlight, runeImprint;
         private Resident hudTraveller;
-        private bool HudConsumesInput => OnlineMenuOpen || MarketOpen || hudHelp || hudClosedOn == Time.frameCount;
+        private bool HudConsumesInput => OnlineMenuOpen || MarketOpen || hudHelp || voicePage || hudClosedOn == Time.frameCount;
 
         // The letterforms and world props both use their original integer grid. Very small
         // editor previews may use a reduced canvas; standalone's minimum window fits at 1x.
@@ -95,7 +95,7 @@ namespace Actor.Presentation
 #endif
                 ForgetHudPress();
                 // Android reports lost focus while showing our native input sheet.
-                if (phoneKeyboard==null) CloseCouncilDraft();
+                if (phoneKeyboard==null) { CloseCouncilDraft(); CloseVoicePage(); }
             }
         }
 
@@ -114,7 +114,8 @@ namespace Actor.Presentation
             var key = Keyboard.current;
             var mouse = Mouse.current;
             float scale = HudScale, w = HudSurface.width / scale, h = HudSurface.height / scale;
-            if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { CloseMarket(); ForgetHudPress(); return; }
+            if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { CloseVoicePage(); CloseMarket(); ForgetHudPress(); return; }
+            if (UpdateVoiceInput(key,mouse,w,h,scale)) { ForgetHudPress(); return; }
             if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { CloseMarket(); hudHelp=false; ForgetHudPress(); return; }
             if (CraftOpen) { CloseMarket(); hudHelp = false; ForgetHudPress(); return; }
             var pointer = mouse == null ? new Vector2(-1000, -1000) : HudPoint(mouse.position.ReadValue(),scale);
@@ -297,9 +298,14 @@ namespace Actor.Presentation
                 DrawTravelPurse(pointer);
                 DrawVillageJobHud(w,h,pointer);
                 if (FordNetSession.Active) { DrawLobbyTab(); }
-                DrawBelt(w,h,pointer);
-                DrawMonsterHud(w,h);
-                if (!WatchFinished) DrawVillageActions(w,h,pointer);
+                if (!voicePage)
+                {
+                    DrawBelt(w,h,pointer);
+                    DrawMonsterHud(w,h);
+                    if (!WatchFinished) DrawVillageActions(w,h,pointer);
+                }
+                if (!hudHelp && WatchRunning && localResident != null && !ResidentFallen(localResident))
+                    DrawVigilVoices(w,h,pointer);
                 if (hudHelp) DrawHearthGuide(w,h); else DrawHoverNote(w,h,pointer);
             }
             finally
@@ -715,7 +721,7 @@ namespace Actor.Presentation
             {
                 Row("F4","Участники и код комнаты");
                 Row("F3","Хозяин начинает дозор");
-                Row("Enter","Говорить у костра");
+                Row("Enter  ·  Tab","Говорить · Выбрать голос");
                 Row("1–9  ·  0","Житель · Воздержаться");
                 Row("Enter","Запечатать свой голос");
             }

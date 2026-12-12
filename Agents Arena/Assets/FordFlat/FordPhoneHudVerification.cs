@@ -43,6 +43,13 @@ namespace Actor.Presentation
                 var thumbControls=new List<Rect>{turnLeft,turnRight};
                 for(int i=0;i<4;i++) thumbControls.Add(WorldActionCell(w,h,i));
                 Group(canvas,thumbControls);
+                Group(canvas,new List<Rect>{VoiceTab(),LobbyTab(),HelpTab(w)});
+                var voice = new VoiceLayout(w,h,true);
+                Group(voice.page,new List<Rect>{voice.Mode(0),voice.Mode(1),voice.Mode(2),voice.Mode(3),
+                    voice.close,voice.audience,voice.history,voice.field,voice.send});
+                Group(voice.page,new List<Rect>{voice.close,voice.prev,voice.next,voice.write});
+                Check(!VoiceTab().Overlaps(new Rect((w-273)/2,38,273,38)) && !VoiceTab().Overlaps(BellDial(w)),
+                    "speech tab collides with the personal order or bell");
                 Check(turnLeft.xMin>w*.5f && turnRight.xMin>turnLeft.xMax,"turns must sit side-by-side on the right");
                 Check(turnRight.y==turnLeft.y && WorldActionCell(w,h,3).yMin-turnLeft.yMax>=6,"action and rotation rows need a thumb gap");
                 Check(turnLeft.width>=48 && turnLeft.height>=40 && w-turnLeft.xMin<=126,"turn controls must remain reachable");
@@ -98,12 +105,12 @@ namespace Actor.Presentation
                 writingField=LobbyField.Room;
                 ApplyPhoneLobbyText(new string('А',45));
                 Check(newRoomName.Length==32,"room name limit");
-                Check(PhoneCouncilText("Привет\n🌿!")== "Привет!" &&
+                Check(PhoneCouncilText("Привет\n🌿!")== "Привет!" && PhoneCouncilText("Ё<ж>")=="Ёж" &&
                     PhoneCouncilText(new string('Я',100)).Length==CouncilDraftLimit,
                     "IME-composed discussion text and length limit");
             }
             finally { writingField=oldField; lobbyName=name; newRoomName=room; joinCode=code; }
-            return layouts+" surfaces, right-hand turns and action rows, lobby, five pockets, 2–8 voters, chat, craft, guide and native text normalization";
+            return layouts+" surfaces, right-hand turns and action rows, lobby, five pockets, 2–8 voters, speech, personal history, craft, guide and native text normalization";
         }
     }
 }

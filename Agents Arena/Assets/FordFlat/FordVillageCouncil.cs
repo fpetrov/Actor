@@ -91,6 +91,8 @@ namespace Actor.Presentation
 
         private void ResetCouncil()
         {
+            CloseVoicePage();
+            ClearVoiceLabels();
             ears.Clear();
             ResetPatrolNight();
             councilPhase = CouncilPhase.None;

@@ -98,13 +98,16 @@ async def wait_watch(session, predicate, *, timeout=10):
 
 
 @asynccontextmanager
-async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None):
+async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None,
+               display=None):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
         raise ValueError("Use a nonnegative 32-bit authority seed")
     if channels is not None and channels not in CHANNELS:
         raise ValueError("Unknown channel treatment")
+    if display is not None and display not in {"1280x720", "960x540", "640x360", "1600x900"}:
+        raise ValueError("Unknown screen size")
     exe = player.resolve(strict=True)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -148,9 +151,15 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
             server = RuntimeServer(registry, token, port=0, command_timeout_ms=800)
             await server.start()
             servers.append(server)
+            rendering = ["-batchmode", "-nographics"]
+            if display and number == 1:
+                w, h = display.split("x")
+                rendering = ["-screen-fullscreen", "0", "-screen-width", w, "-screen-height", h,
+                             "--vigil-voice-proof", str(output / "frames")]
+            name = ("Марта", "Лев", "Луна", "Ян")[number-1] if display and number <= 4 else f"Pilot {number}"
             client = await asyncio.create_subprocess_exec(
-                str(exe), "-batchmode", "-nographics", "-logFile", str(output / f"seat-{number}.log"),
-                "--ford-api", api, "--ford-name", f"Pilot {number}", "--ford-capacity", str(seats),
+                str(exe), *rendering, "-logFile", str(output / f"seat-{number}.log"),
+                "--ford-api", api, "--ford-name", name, "--ford-capacity", str(seats),
                 "--control-mode", "actor", "--actor-endpoint", f"http://127.0.0.1:{server.port}",
                 *(["--ford-join", code] if code else ["--ford-create", "Local research"]),
                 env=dict(clean, ACTOR_BRIDGE_TOKEN=token), stdin=asyncio.subprocess.DEVNULL,

@@ -1,0 +1,232 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Actor.Presentation
+{
+    public sealed partial class FordVillage
+    {
+        private sealed class VoiceLabel
+        {
+            public Heard row;
+            public readonly CouncilLetter letter = new();
+            public string heading, words, title;
+            public float titleLimit, until;
+            public Rect panel;
+            public Vector2 head;
+            public bool anchored;
+        }
+
+        private readonly List<VoiceLabel> voiceLabels = new(Earshot.Limit);
+        private readonly List<VoiceLabel> voiceShown = new(4);
+        private readonly List<Rect> voiceFaces = new(24);
+        private readonly Stack<VoiceLabel> voicePool = new(Earshot.Limit);
+        private Resident voiceReader;
+        private int voiceCursor;
+
+        private void ClearVoiceLabels()
+        {
+            voiceReader = null;
+            voiceCursor = 0;
+            foreach (var label in voiceLabels) RecycleLabel(label);
+            voiceLabels.Clear();
+            voiceShown.Clear();
+        }
+
+        private void RecycleLabel(VoiceLabel label)
+        {
+            label.row = default;
+            label.words = label.title = label.heading = label.letter.words = null;
+            label.letter.lines.Clear();
+            label.titleLimit = label.until = 0;
+            voicePool.Push(label);
+        }
+
+        private void SyncVoiceLabels(Earshot book, float now)
+        {
+            if (voiceReader != localResident || voiceCursor > book.serial)
+            {
+                ClearVoiceLabels();
+                voiceReader = localResident;
+            }
+            for (int i = voiceLabels.Count - 1; i >= 0; --i)
+            {
+                var label = voiceLabels[i];
+                if (label.until > now || label.until == 0 && now - label.row.at < 18) continue;
+                RecycleLabel(label);
+                voiceLabels.RemoveAt(i);
+            }
+            if (voiceCursor == book.serial) return;
+            foreach (var entry in book.lines)
+            {
+                if (entry.number <= voiceCursor || entry.mode == Voice.Council || now - entry.at > 10) continue;
+                if (voiceLabels.Count >= Earshot.Limit)
+                {
+                    RecycleLabel(voiceLabels[0]);
+                    voiceLabels.RemoveAt(0);
+                }
+                var label = voicePool.Count > 0 ? voicePool.Pop() : new VoiceLabel();
+                label.row = entry;
+                label.words = LetterText(entry);
+                label.heading = LetterHeading(entry);
+                voiceLabels.Add(label);
+            }
+            voiceCursor = book.serial;
+        }
+
+        private bool VisibleHead(Resident person, float w, float h, out Vector2 head, out Rect face)
+        {
+            head = default;
+            face = default;
+            if (person == null || !person.figure || !person.figure.enabled || ResidentFallen(person) ||
+                NetGuest && person != localResident && !netInSight.Contains(person)) return false;
+            var anchor = person.figure.transform.position;
+            var top = CouncilScreenPoint(anchor + villageCamera.transform.up * 1.02f);
+            if (top.z <= 0) return false;
+            head = HudPoint(top,HudScale);
+            if (head.x < 0 || head.x > w || head.y < -20 || head.y > h) return false;
+            var baseAt = HudPoint(CouncilScreenPoint(anchor),HudScale);
+            float size = Mathf.Max(12,baseAt.y - head.y);
+            face = new Rect(head.x - size * .4f,head.y - 1,size * .8f,size * .95f);
+            return true;
+        }
+
+        private void ProtectVoiceArea(float w, float h)
+        {
+            voiceFaces.Clear();
+            foreach (var p in residents)
+                if (VisibleHead(p,w,h,out _,out var face)) voiceFaces.Add(face);
+            voiceFaces.Add(new Rect(0,40,135,44));
+            voiceFaces.Add(new Rect(w/2-140,36,280,44));
+            voiceFaces.Add(new Rect(w-108,45,108,64));
+            if (!MobileTouchActive || voicePage) return;
+            voiceFaces.Add(new Rect(0,h-142,122,142));
+            voiceFaces.Add(new Rect(w-133,h-149,133,149));
+        }
+
+        // Place whole panels. An overfull screen delays the next line.
+        // Never pile two speakers' words on top of one another.
+        private bool PlaceVoiceLabel(VoiceLabel label, float w, float h, float bottom)
+        {
+            float maxLine = Mathf.Clamp(Mathf.Floor(w * .29f), 157, 208);
+            var letter = WrapHearthLetter(label.letter,label.words,maxLine);
+            if (label.titleLimit != maxLine)
+            {
+                label.title = FitInk(label.heading,maxLine-21);
+                label.titleLimit = maxLine;
+            }
+            float width = Mathf.Max(80,Mathf.Max(letter.widest+16,HudMeasure(label.title)+36));
+            float height = 26 + letter.lines.Count*14;
+            float top = 42;
+            if (height > bottom-top || width > w-10) return false;
+            foreach (var drawn in voiceShown)
+                if (drawn.row.speaker == label.row.speaker) return false;
+
+            // Never follow the civilian speaker's label into a changed form.
+            var person = label.row.speaker;
+            Vector2 head = new(10,top+height+2);
+            label.anchored = label.row.mode < Voice.Council && person != null &&
+                !ResidentIsWolf(person) && !NetMorphing(person) && !(person == localResident && ChangingShape) &&
+                VisibleHead(person,w,h,out head,out _);
+            if (!label.anchored) head = new Vector2(10,top+height+2);
+            label.head = head;
+            float best = float.PositiveInfinity;
+            var panel = new Rect();
+            for (int iy = -2; iy <= 3; ++iy)
+                for (int ix = -3; ix <= 3; ++ix)
+                {
+                    float x = Mathf.Clamp(head.x - width * .5f + ix*(width*.5f + 3),5,w-width-5);
+                    float y = Mathf.Clamp(head.y - height - 7 + iy*(height*.5f + 4),top,bottom-height);
+                    var p = new Rect(Mathf.Round(x),Mathf.Round(y),width,height);
+                    var padded = new Rect(p.x-3,p.y-4,width+6,height+8);
+                    bool blocked = false;
+                    foreach (var drawn in voiceShown)
+                        if (padded.Overlaps(drawn.panel)) { blocked = true; break; }
+                    if (blocked) continue;
+                    float dx = head.x-Mathf.Clamp(head.x,p.x+12,p.xMax-12);
+                    float dy = head.y-Mathf.Clamp(head.y,p.y,p.yMax);
+                    float cost = dx*dx + dy*dy + .04f*(p.center-head).sqrMagnitude;
+                    if (label.anchored && p.yMax > head.y) cost += 385;
+                    if (cost >= best) continue;
+                    var tail = new Vector2(head.x - dx, head.y > p.center.y ? p.yMax + 3 : p.y - 3);
+                    foreach (var face in voiceFaces)
+                    {
+                        if (p.Overlaps(face)) cost += 95 * IntersectionArea(p,face);
+                        if (label.anchored && !face.Contains(head) &&
+                            (face.Contains(Vector2.Lerp(tail,head,.33f)) ||
+                             face.Contains(Vector2.Lerp(tail,head,.66f)))) cost += 12000;
+                        if (cost >= best) break;
+                    }
+                    if (cost >= best) continue;
+                    panel = p;
+                    best = cost;
+                }
+            if (float.IsInfinity(best) || best > 42000) return false;
+            label.panel = panel;
+            return true;
+        }
+
+        private void LayoutVoiceLabels(Earshot book, float w, float h, float bottom, float now)
+        {
+            SyncVoiceLabels(book,now);
+            voiceShown.Clear();
+            if (voiceLabels.Count == 0) return;
+            ProtectVoiceArea(w,h);
+            int cap = w < 640 ? 3 : 4;
+            // Keep current letters legible, surface a new warning next, then
+            // drain ordinary lines in order. The journal remains complete.
+            for (int pass = 0; pass < 3; ++pass)
+                foreach (var label in voiceLabels)
+                {
+                    if (voiceShown.Count >= cap) return;
+                    int priority = label.until > 0 ? 0 : label.row.mode == Voice.Call ? 1 : 2;
+                    if (priority != pass || !PlaceVoiceLabel(label,w,h,bottom)) continue;
+                    if (label.until == 0)
+                        label.until = now + Mathf.Clamp(2.7f + label.words.Length*.058f,3.9f,7.4f);
+                    voiceShown.Add(label);
+                }
+        }
+
+        private void DrawVoiceLabels(Earshot book, float w, float h, float bottom)
+        {
+            LayoutVoiceLabels(book,w,h,bottom,Time.timeSinceLevelLoad);
+            foreach (var label in voiceShown)
+            {
+                if (!label.anchored) continue;
+                var p = label.panel;
+                Vector2 head = label.head;
+                float x = Mathf.Round(Mathf.Clamp(head.x,p.x+11,p.xMax-11));
+                float y = head.y > p.center.y ? p.yMax + 3 : p.y - 3;
+                // Short stepped stitches link displaced labels to real heads.
+                var start = new Vector2(x,y);
+                int steps = Mathf.Min(28,Mathf.CeilToInt(Vector2.Distance(start,head)/4));
+                for (int i = 1; i < steps; ++i)
+                {
+                    var point = Vector2.Lerp(start,head,(float)i/steps);
+                    bool covered = false;
+                    foreach (var face in voiceFaces)
+                        if (face.Contains(point)) { covered = true; break; }
+                    if (covered) continue;
+                    Bar(Mathf.Round(point.x),Mathf.Round(point.y),2,2,HudInk);
+                    Bar(Mathf.Round(point.x),Mathf.Round(point.y),1,1,VoiceTint(label.row.mode));
+                }
+                Diamond(Mathf.Round(head.x),Mathf.Round(head.y)-2,VoiceTint(label.row.mode));
+            }
+            foreach (var label in voiceShown)
+            {
+                var p = label.panel;
+                Voice mode = label.row.mode;
+                VoiceFrame(mode,p);
+                if (label.anchored)
+                {
+                    bool above = label.head.y > p.center.y;
+                    float x = Mathf.Round(Mathf.Clamp(label.head.x,p.x+11,p.xMax-11));
+                    VoiceTile(mode,new Rect(x-5,above ? p.yMax-3 : p.y-5,11,8),20,above ? 0 : 10,11,8);
+                }
+                VoiceSeal(mode,p.x+6,p.y+4);
+                HudText(p.x+25,p.y+4,label.title,VoiceTint(mode));
+                for (int i = 0; i < label.letter.lines.Count; ++i)
+                    HudText(p.x+8,p.y+19+i*14,label.letter.lines[i],HudPaper);
+            }
+        }
+    }
+}

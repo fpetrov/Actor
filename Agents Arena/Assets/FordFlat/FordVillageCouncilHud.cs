@@ -78,7 +78,7 @@ namespace Actor.Presentation
             if (councilPhase!=CouncilPhase.Discussion || councilPen==null || char.IsControl(letter) ||
                 councilDraft.Length>=CouncilDraftLimit) return;
             LoadLettering();
-            if (glyphs.ContainsKey(letter)) councilDraft+=letter;
+            if (letter!='<' && letter!='>' && glyphs.ContainsKey(letter)) councilDraft+=letter;
         }
         private void CloseCouncilDraft()
         {
@@ -91,7 +91,7 @@ namespace Actor.Presentation
             councilPen=null;
             councilDraft="";
         }
-        private void OnDisable() { CloseCouncilDraft(); EditLobbyField(LobbyField.None); }
+        private void OnDisable() { CloseCouncilDraft(); CloseVoicePage(); EditLobbyField(LobbyField.None); }
 
         private void SendCouncilDraft()
         {
@@ -149,7 +149,7 @@ namespace Actor.Presentation
             }
             bool enter=keys?.enterKey.wasPressedThisFrame==true || keys?.numpadEnterKey.wasPressedThisFrame==true;
             var me=CouncilLocalSeat;
-            if (councilPhase==CouncilPhase.Discussion && me!=null)
+            if (MeetingsHeard && councilPhase==CouncilPhase.Discussion && me!=null)
             {
                 var bark=CouncilBark(w,h);
                 if (councilPen!=null)
@@ -307,10 +307,12 @@ namespace Actor.Presentation
                 }
             }
             float bottom=h-14;
-            if (stage==CouncilPhase.Discussion && me!=null) bottom=CouncilBark(w,h).y-4;
+            if (MeetingsHeard && stage==CouncilPhase.Discussion && me!=null) bottom=CouncilBark(w,h).y-4;
             if (stage==CouncilPhase.Voting) bottom=CouncilTray(w,h,CouncilSeats.Count).y-4;
             DrawCouncilSpeech(w,bottom,stage,pointer);
-            if (stage==CouncilPhase.Discussion && me!=null) DrawCouncilBark(w,h,pointer);
+            if (stage==CouncilPhase.Discussion && !MeetingsHeard)
+                FloatingCaption(w/2,h-40,"Сход без реплик · затем голосование",HudMuted,w-20);
+            else if (stage==CouncilPhase.Discussion && me!=null) DrawCouncilBark(w,h,pointer);
             else if (stage==CouncilPhase.Voting) DrawCouncilBallots(w,h,pointer);
             else if (stage==CouncilPhase.Verdict) DrawCouncilVerdict(w,h);
         }
@@ -454,8 +456,12 @@ namespace Actor.Presentation
         {
             int index=seat.number-1;
             while (councilLetters.Count<=index) councilLetters.Add(new CouncilLetter());
-            var letter=councilLetters[index];
-            string message=seat.spoken;
+            return WrapHearthLetter(councilLetters[index],seat.spoken,width);
+        }
+
+        private static CouncilLetter WrapHearthLetter(CouncilLetter letter,string message,float width)
+        {
+            LoadLettering();
             if (letter.words==message && letter.limit==width) return letter;
             letter.lines.Clear();
             letter.words=message; letter.limit=width; letter.widest=0;

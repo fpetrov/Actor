@@ -151,6 +151,8 @@ namespace Actor.Presentation
                        client.Book(client.localResident).serial == 8 && netBuffer.Length < 32768;
             }
             room.Check(all, "Eight simultaneous speakers each receive eight ordered lines in bounded packets");
+            room.Project(1);
+            room.AsControlledGuest(() => client.VerifyVoiceInterface(room));
             var longRun = new Earshot();
             for (int i = 0; i < 500; ++i)
                 longRun.Hear(1, Voice.Talk, Person(1), null, "Марта", "Строка");

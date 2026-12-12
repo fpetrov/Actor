@@ -144,3 +144,7 @@ The median uses all 36 gaps per arm. Outside dispatch includes first-plan time, 
 ## 2026-12-12 · Held-out tactics
 
 [All five arms](tactics.md) verified. The frozen hybrid rerun succeeded. All 20 held-out watches ended for the marked side. Field care improved controlled civilian survival to 11/12 from 8/12 and confirmed operations to 126 from 76. It also produced 34 interrupted jobs and just one rescue. Do not promote on aggregate activity alone. `3c82fcc` adds private v4 delivery. The complete additional four-seat loopback council checks retained four votes in each of the combined and silent-meeting arms. Four attempts at speech were rejected in the latter.
+
+## 2026-12-12 · Readable speech
+
+[Actual client frames and Play Mode timings](spatial.md#reading-and-composing). Four distinct personal histories across four guests at two desktop sizes. Added input isolation, a fallback journal for late lines, mobile composition and market priority. A wound could have widened a pending whisper to a call. The fixed build discards the draft and passes 147 Play Mode checks. Next compare autonomous exchanges and practical changes to work, warnings, aid and ballots.

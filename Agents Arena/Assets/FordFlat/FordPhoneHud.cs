@@ -63,7 +63,7 @@ namespace Actor.Presentation
             var result=new System.Text.StringBuilder(CouncilDraftLimit);
             foreach (char letter in text)
             {
-                if (!char.IsControl(letter) && glyphs.ContainsKey(letter)) result.Append(letter);
+                if (!char.IsControl(letter) && letter!='<' && letter!='>' && glyphs.ContainsKey(letter)) result.Append(letter);
                 if (result.Length==CouncilDraftLimit) break;
             }
             return result.ToString();

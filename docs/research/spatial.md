@@ -74,3 +74,15 @@ done
 ```
 
 The initial test destination depended on trade and fell inside the call radius. The fixed watermill entrance is a public destination. Across separate clients on the M3 Pro (seed 611), the full-room burst delivered all 64 copies including eight echoes to authors. The measured time to all eight owners' readbacks was 141 ms. The addressed whisper had six additional listeners. The aside had just two participants. A traveller who walked 305 px away missed the call received by the other seven. The local and combined arms each delivered 16/16, with two bystanders, zero personal copies and 3/4 warning recipients after the walk. The meeting-only arm rejected all four local commands. These samples test delivery. Inference quality and player outcomes require independent matches.
+
+## Reading and composing
+
+![A four-player view of the village, a private draft and three simultaneous public voices](figures/vigil-draft.png)
+
+[Player controls and map view](vigil.md#разговор-в-деревне). The game draws the existing bitmap alphabet into nine-slice plates from the editable atlas. The speech marks, feather, horn and lock identify the four modes even without color. The meeting retains its separate hearth layout. The name and an optional addressee stay on the first line. An unanchored line can outlive a speaker moving offscreen. A newly transformed player cannot be tracked by the tail of their last letter.
+
+Up to four plates fit, or three below 640 logical pixels. The search penalizes crossing heads and rejects collisions between plates. An existing line stays for 3.9–7.4 seconds depending on length. Calls get priority for new slots. A second line from the same speaker queues. Entries too old to surface still have their place in the personal 24-entry journal until displaced. Losing speech permissions discards a draft. A stale addressee blocks sending until the player changes their selection.
+
+`python scripts/vigil_voices.py --player "$PLAYER" --display 1280x720 --output build/voices-pictures` opens one window and three headless guests on loopback. The room script moves characters and sends authored lines through ordinary Skills. The optional client flag `--vigil-voice-proof` captures five actual frames, including an unsent draft and the journal. It only runs in desktop Actor mode against a loopback broker. It requires a display. The 960×540 and 1280×720 runs produced personal counts of 5, 4, 3 and 4. The figures show the 1280×720 trial. These are rendering tests, independent of the social policy.
+
+The extended `online` Play Mode suite passed 147 checks. It enters Cyrillic through the Input System, changes audience, injures a writer, reaches a market, replaces a watch, detaches a line after transformation and queues eight speakers on 560×310, 640×360 and 967×541 boards. After warm-up 512 four-line layout passes took 42.5 / 43.0 / 49.7 µs at p50 / p95 / p99 with zero managed allocation on the calling thread. This timing excludes networking, text arrival and drawing. Use `VIGIL_LABELS` in the log to compare machines.

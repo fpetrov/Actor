@@ -23,7 +23,7 @@ namespace Actor.Presentation
             mobileTouch.Dispose(); mobileTouch=null; MobileTouchActive=false;
         }
         private const int TouchWorld=0, TouchMenu=1, TouchBench=2;
-        private int TouchMode => OnlineMenuOpen || WaitingForOnlineWorld(FordNetSession.Active) || hudHelp || CouncilActive || MarketOpen
+        private int TouchMode => OnlineMenuOpen || WaitingForOnlineWorld(FordNetSession.Active) || hudHelp || CouncilActive || MarketOpen || voicePage
             ? TouchMenu : CraftOpen ? TouchBench+work.bench.trade : TouchWorld;
         private int laidOutMode;
         private void PollMobileControls()

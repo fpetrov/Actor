@@ -406,7 +406,7 @@ namespace Actor.Presentation
         {
             var keys=vigilControl ? null : Keyboard.current;
             if (!vigilControl) UpdateFlatHudInput();
-            if(keys?.f3Key.wasPressedThisFrame==true && !OnlineMenuOpen && !CouncilActive && !CraftOpen) NetSendCommand(NetStart);
+            if(keys?.f3Key.wasPressedThisFrame==true && !HudConsumesInput && !CouncilActive && !CraftOpen) NetSendCommand(NetStart);
             NetCraftFrame(time,dt,!vigilControl && !OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !WatchFinished && ResidentCanAct(localResident));
             if (vigilControl) PumpVigilControl();
             bool canInput=!OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !CraftConsumesInput && !CraftOpen && !WatchFinished;
@@ -425,7 +425,7 @@ namespace Actor.Presentation
                 if(keys.fKey.wasPressedThisFrame) NetSendCommand(NetTorch);
             }
             if(CouncilSpectating && keys?.f2Key.wasPressedThisFrame==true && !CouncilTyping) CycleCouncilObserver();
-            UpdateView(dt,OnlineMenuOpen || CouncilTyping || CraftOpen ? null : keys);
+            UpdateView(dt,HudConsumesInput || CouncilTyping || CraftOpen ? null : keys);
             NetStepMovement(time,dt,canInput);
             if(!CouncilActive) flatView.Zoom(villageCamera,canInput?(Mouse.current?.scroll.ReadValue().y??0):0,dt);
             flatView.Pose(viewCos,viewSin,upright); UpdateCamera(dt);
