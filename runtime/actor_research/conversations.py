@@ -89,12 +89,19 @@ def exposure(players):
     counts = Counter()
     proposals, receipts = defaultdict(list), defaultdict(set)
     people = {p["ref"] for p in players}
+    # A target or bystander may hear an unfamiliar wording and classify
+    # it differently. Collapse such keys on both sides before comparison
+    # and withhold ambiguous repeats from the audience estimate.
+    changed = {(p["ref"], u["day"], u["voice"], u["target"])
+               for p in players for u in p["speech"] if u.get("alternate") and u["status"] == "succeeded"}
+    def key_for(k):
+        return k[:4] + ("variant", 0) if k[:4] in changed else k
     for p in players:
         for u in p["speech"]:
             if u["status"] != "succeeded" or "audience" not in u:
                 continue
             key = (p["ref"], u["day"], u["voice"], u["target"], u["choice"], u["subject"])
-            proposals[key].append(set(u["audience"]))
+            proposals[key_for(key)].append(set(u["audience"]))
         for e in p["events"]:
             if e["echo"] or e["voice"].startswith("sight_") or e["source"] not in people:
                 continue
@@ -102,7 +109,7 @@ def exposure(players):
                    0 if e["intent"] == "deny" else e["subject"])
             if e["voice"] == "aside" and key[3] != p["ref"]:
                 raise ValueError("A private aside escaped its audience")
-            receipts[key].add(p["ref"])
+            receipts[key_for(key)].add(p["ref"])
     if any(p["evicted"] for p in players):
         return {"audience_incomplete": 1}
     for key, guesses in proposals.items():
@@ -177,6 +184,9 @@ def grade(players, *, meter=None):
         raise ValueError("Partial economy telemetry")
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     counts.update(exposure(players))
+    if any("dialogue" in p for p in players):
+        from .repair import measure
+        counts.update(measure(players))
     modes, moves, goals, topics = Counter(), Counter(), Counter(), Counter()
     agreements = set()
     for p in players:

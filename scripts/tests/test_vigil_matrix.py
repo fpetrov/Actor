@@ -189,3 +189,18 @@ def test_predeclared_budget_contrast_requires_matching_arms():
     assert result["frugal_minus_express"]["mirror_before_vote"]["delta"] == -1
     panel.arms["express"] = panel.arms["express"].model_copy(update={"routes": "neither"})
     assert not vm.cost_effects(panel, reports)
+
+
+def test_wording_trials_have_two_controls_and_three_incremental_contrasts():
+    p = vm.Panel.model_validate_json((Path(__file__).parents[2] / "experiments/vigil-social/reword.json").read_text())
+    assert len(list(p.order())) == 60 and "dialogue" not in plan().settings(1, "open", {})
+    reports = {name: ({}, {k: {"pledges": i} for k in p.seeds}) for i, name in enumerate(vm.repair.MODES)}
+    assert p.settings(1100, "literal", {})["dialogue"] == "literal"
+    changes = vm.repair_effects(p, reports)["clarification"]
+    assert changes["passing_minus_expanded"]["pledges"]["delta"] == 1
+    assert changes["pause_minus_passing"]["pledges"]["delta"] == 1
+    assert changes["pause_minus_original"]["pledges"]["delta"] == 4
+    p.arms["pause"] = p.arms["pause"].model_copy(update={"conduct": "combined"})
+    assert not vm.repair_effects(p, reports)
+    with pytest.raises(ValueError):
+        plan(arms={"open": {"channels": "personal"}, "few": {"channels": "personal", "dialogue": "literal"}})

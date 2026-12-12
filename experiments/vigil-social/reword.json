@@ -1,0 +1,15 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 7197,
+  "seeds": [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111],
+  "reference": "original",
+  "arms": {
+    "original": {"channels": "personal", "dialogue": "original"},
+    "literal": {"channels": "personal", "dialogue": "literal"},
+    "expanded": {"channels": "personal", "dialogue": "expanded"},
+    "passing": {"channels": "personal", "dialogue": "passing"},
+    "pause": {"channels": "personal", "dialogue": "pause"}
+  }
+}

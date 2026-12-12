@@ -8,7 +8,7 @@ import sys
 import time
 
 from actor_autonomy import beliefs, director
-from actor_research import artifacts, conversations, stats
+from actor_research import artifacts, conversations, repair, stats
 from actor_runtime import skills
 from actor_vigil import (audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          social, social_learning, social_memory, training)
@@ -30,6 +30,8 @@ def route_mode(options):
 
 async def play(session, options, *, policy=None, speaker=None):
     start = time.monotonic()
+    wording = getattr(options, "dialogue", None)
+    treatment = repair.settings(wording) if wording else {}
     tape = training.Tape(duties.read(session))
     renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
@@ -57,6 +59,7 @@ async def play(session, options, *, policy=None, speaker=None):
     try:
         driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
             conduct=getattr(options, "conduct", "standard"),
+            **treatment,
             choice=advisor if speaker is None else speaker,
             communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell)
     finally:
@@ -74,6 +77,7 @@ async def play(session, options, *, policy=None, speaker=None):
         view.profile.update({"audience_" + k: n for k, n in view.initiative.audience.metrics.items()})
     return stats.rounded({
         "economy": True,
+        **({"dialogue": wording} if wording else {}),
         "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,
                    "retried": driver.activity.replanned, "finished": driver.activity.replanned_ok},
         **({"advice": advisor.decisions, "sources": dict(sources)} if advisor is not None else {}),
@@ -95,6 +99,10 @@ async def run(args, *, bundle=None):
               "build": vigil_study.identify(args.player)}
     if getattr(args, "conduct", "standard") != "standard":
         config["conduct"] = args.conduct
+    if getattr(args, "dialogue", None):
+        if args.dialogue not in repair.MODES or args.silent or args.channels == "meeting":
+            raise ValueError("Dialogue requires an enabled local channel and a named treatment")
+        config["dialogue"] = args.dialogue
     if route_mode(args) in ("village", "monster"):
         config["routes"] = route_mode(args)
     if bundle is None and getattr(args, "guide", None):
@@ -137,7 +145,7 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners])
+                        audience, partners, repair])
     artifacts.verify(run.path)
 
 
@@ -150,6 +158,7 @@ if __name__ == "__main__":
     parser.add_argument("--channels", choices=vigil_room.CHANNELS, required=True)
     parser.add_argument("--memory", choices=social_memory.MEMORIES, default="evidence")
     parser.add_argument("--conduct", choices=social.CONDUCT, default="standard")
+    parser.add_argument("--dialogue", choices=repair.MODES)
     parser.add_argument("--seconds", type=int, default=285)
     parser.add_argument("--silent", action="store_true")
     routes = parser.add_mutually_exclusive_group()

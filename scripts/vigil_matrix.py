@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from actor_research import artifacts as files, conversations, stats
+from actor_research import artifacts as files, conversations, repair, stats
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -31,6 +31,8 @@ class Arm(BaseModel):
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
+    dialogue: Literal["original", "literal", "expanded", "passing", "pause"] | None = Field(
+        default=None, exclude_if=lambda value: value is None)
 
 
 class Panel(BaseModel):
@@ -48,6 +50,9 @@ class Panel(BaseModel):
         if (len(set(self.seeds)) != len(self.seeds) or self.reference not in self.arms
                 or len(self.seeds) * len(self.arms) > 144):
             raise ValueError("Require distinct seeds, a reference arm and at most 144 games")
+        if (any(a.dialogue for a in self.arms.values())
+                and any(not a.dialogue or a.silent or a.channels == "meeting" for a in self.arms.values())):
+            raise ValueError("A wording comparison requires dialogue enabled in all arms")
         return self
 
     def order(self):
@@ -98,6 +103,8 @@ def trajectories(folder, expected):
     if not set(names) <= meta["files_sha256"].keys():
         raise ValueError("No checksummed trajectories to regrade")
     participants, match = (files.read_json(folder / name, 16_000_000) for name in names)
+    if any(p.get("dialogue") != expected.get("dialogue") for p in participants):
+        raise ValueError("Dialogue treatment mismatch")
     if "routes" in expected or any("routes" in p for p in participants):
         # The scorer alone joins the owner's private allegiance and the
         # intervention. No agent learns who else has renewal enabled.
@@ -159,6 +166,8 @@ def cohort(rows):
                 "suspect_switches": c.get("switched", 0),
                 "belief_errors": c.get("deceived_into_switch", 0),
             })
+        if c.get("reword_games"):
+            metrics[seed].update({k: c[k] for k in repair.COUNTS})
         if c.get("economy"):
             for k in ("mirrors", "mirror_coins", "mirror_checks", "mirror_marks", "mirror_clear",
                       "mirror_witness", "mirror_alibi", "mirror_trades", "mirror_before_vote"):
@@ -256,6 +265,21 @@ def cost_effects(panel, reports):
         k: stats.paired(column("frugal", k), column("express", k)) for k in columns}}
 
 
+def repair_effects(panel, reports):
+    if not all(name in panel.arms and panel.arms[name].dialogue == name for name in repair.MODES):
+        return {}
+    if any(arm.model_copy(update={"dialogue": "original"}) != panel.arms["original"]
+           for arm in panel.arms.values()):
+        return {}
+    def column(name, key):
+        return {i: data[key] for i, data in reports[name][1].items()}
+    return {"clarification": {
+        left + "_minus_" + right: {
+            k: stats.paired(column(left, k), column(right, k)) for k in next(iter(reports[left][1].values()))}
+        for left, right in (("expanded", "literal"), ("passing", "expanded"),
+                            ("pause", "passing"), ("pause", "original"))}}
+
+
 def score(panel, root, output):
     config = files.read_json(root / "panel.json")
     if config["panel"] != panel.model_dump() or config["source"] != source():
@@ -284,6 +308,7 @@ def score(panel, root, output):
         "manifest_sha256": hashes, "starts": setups, "values": {k: v[1] for k, v in reports.items()}}))
     out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
                               **route_effects(panel, reports), **cost_effects(panel, reports),
+                              **repair_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
     files.verify(output)
