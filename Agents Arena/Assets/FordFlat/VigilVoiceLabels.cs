@@ -29,11 +29,15 @@ namespace Actor.Presentation
         private readonly List<Rect> voiceFaces = new(24);
         private readonly Stack<VoiceLabel> voicePool = new(Earshot.Limit);
         private Resident voiceReader;
+        private Earshot voiceRecord;
+        private int voiceCouncilDay=-1;
         private int voiceCursor;
 
         private void ClearVoiceLabels()
         {
             voiceReader = null;
+            voiceRecord = null;
+            voiceCouncilDay = -1;
             voiceCursor = 0;
             foreach (var label in voiceLabels) RecycleLabel(label);
             voiceLabels.Clear();
@@ -51,12 +55,16 @@ namespace Actor.Presentation
             voicePool.Push(label);
         }
 
-        private void SyncVoiceLabels(Earshot book, float now)
+        private void SyncVoiceLabels(Earshot book, float now, bool council = false)
         {
-            if (voiceReader != localResident || voiceCursor > book.serial)
+            int day = council ? councilLastDay : -1;
+            if (voiceReader != localResident || voiceRecord != book || voiceCursor > book.serial ||
+                voiceCouncilDay != day)
             {
                 ClearVoiceLabels();
                 voiceReader = localResident;
+                voiceRecord = book;
+                voiceCouncilDay = day;
             }
             // Only text that occupied a panel in the previous interval was
             // readable. A resize, the journal or moving faces can hide it.
@@ -70,14 +78,16 @@ namespace Actor.Presentation
                 var label = voiceLabels[i];
                 float age = now - label.row.at;
                 // Bound stale, hidden panels even if a reader never closes the journal.
-                if (label.started ? label.readingLeft > 0 && age < 26 : age < 18) continue;
+                bool fresh = council ? age < TalkSeconds : age < (label.started ? 26 : 18);
+                if (fresh && (!label.started || label.readingLeft > 0)) continue;
                 RecycleLabel(label);
                 voiceLabels.RemoveAt(i);
             }
             if (voiceCursor == book.serial) return;
             foreach (var entry in book.lines)
             {
-                if (entry.number <= voiceCursor || entry.mode == Voice.Council || now - entry.at > 10) continue;
+                if (entry.number <= voiceCursor || (entry.mode == Voice.Council) != council ||
+                    (council ? entry.day != day : now - entry.at > 10)) continue;
                 if (voiceLabels.Count >= Earshot.Limit)
                 {
                     RecycleLabel(voiceLabels[0]);
@@ -86,7 +96,7 @@ namespace Actor.Presentation
                 var label = voicePool.Count > 0 ? voicePool.Pop() : new VoiceLabel();
                 label.row = entry;
                 label.words = LetterText(entry);
-                label.heading = LetterHeading(entry);
+                label.heading = council ? entry.name : LetterHeading(entry);
                 voiceLabels.Add(label);
             }
             voiceCursor = book.serial;
@@ -148,6 +158,7 @@ namespace Actor.Presentation
         // Never pile two speakers' words on top of one another.
         private bool PlaceVoiceLabel(VoiceLabel label, float w, float h, float bottom)
         {
+            bool council = label.row.mode == Voice.Council;
             float maxLine = Mathf.Clamp(Mathf.Floor(w * .29f), 157, 208);
             var letter = WrapHearthLetter(label.letter,label.words,maxLine);
             if (label.titleLimit != maxLine)
@@ -155,9 +166,10 @@ namespace Actor.Presentation
                 label.title = FitInk(label.heading,maxLine-21);
                 label.titleLimit = maxLine;
             }
-            float width = Mathf.Max(80,Mathf.Max(letter.widest+16,HudMeasure(label.title)+36));
-            float height = 26 + letter.lines.Count*14;
-            float top = 42;
+            float width = council ? Mathf.Max(letter.widest+12,HudMeasure(label.title)+27) :
+                Mathf.Max(80,Mathf.Max(letter.widest+16,HudMeasure(label.title)+36));
+            float height = (council ? 19 : 26) + letter.lines.Count*14;
+            float top = council ? 43 : 42;
             if (height > bottom-top || width > w-10) return false;
             foreach (var drawn in voiceShown)
                 if (drawn.row.speaker == label.row.speaker) return false;
@@ -165,7 +177,9 @@ namespace Actor.Presentation
             // Never follow the civilian speaker's label into a changed form.
             var person = label.row.speaker;
             Vector2 head = new(10,top+height+2);
-            label.anchored = label.row.mode < Voice.Council && person != null &&
+            if (council)
+                label.anchored = person != null && councilHeads.TryGetValue(person,out head);
+            else label.anchored = label.row.mode < Voice.Council && person != null &&
                 !ResidentIsWolf(person) && !NetMorphing(person) && !(person == localResident && ChangingShape) &&
                 VisibleHead(person,w,h,out head,out _);
             if (!label.anchored) head = new Vector2(10,top+height+2);
@@ -200,12 +214,18 @@ namespace Actor.Presentation
             return true;
         }
 
-        private void LayoutVoiceLabels(Earshot book, float w, float h, float bottom, float now)
+        private void LayoutVoiceLabels(Earshot book, float w, float h, float bottom, float now, bool council = false)
         {
-            SyncVoiceLabels(book,now);
+            SyncVoiceLabels(book,now,council);
             voiceShown.Clear();
             if (voiceLabels.Count == 0) return;
-            ProtectVoiceArea(w,h);
+            if (council) ProtectFacesAndFire();
+            else ProtectVoiceArea(w,h);
+            AdmitVoiceLabels(w,h,bottom);
+        }
+
+        private void AdmitVoiceLabels(float w, float h, float bottom)
+        {
             int cap = w < 640 ? 3 : 4;
             // Keep the order in which readers first saw these labels. A
             // waiting line may predate one already on screen. Inserting it

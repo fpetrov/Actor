@@ -243,7 +243,6 @@ namespace Actor.Presentation
         // the scale of the editor's scene camera on a particular machine.
         private void MeasureCouncilBurst()
         {
-            var points = new Vector2[8];
             var samples = new [] {
                 "Под подозрением — Марта",
                 "Я видел, как у мельницы Лев взял руну. Кто ещё был рядом? Я не уверен, что это был он.",
@@ -252,32 +251,71 @@ namespace Actor.Presentation
             {
                 float bottom = size.y - (size.x == 560 ? 90 : 71);
                 var center = new Vector2(size.x * .5f,(bottom+43)*.5f);
-                councilFaces.Clear();
-                councilFlameBounds = new Rect(center.x-15,center.y-20,30,40);
-                for (int i=0; i<points.Length; i++)
+                voiceFaces.Clear();
+                councilHeads.Clear();
+                voiceFaces.Add(new Rect(center.x-15,center.y-20,30,40));
+                for (int i=0; i<8; i++)
                 {
                     float angle = i * Mathf.PI / 4;
-                    points[i] = center + new Vector2(92*Mathf.Cos(angle),55*Mathf.Sin(angle));
-                    councilFaces.Add(new Rect(points[i].x-11,points[i].y-3,22,29));
+                    var point = center + new Vector2(92*Mathf.Cos(angle),55*Mathf.Sin(angle));
+                    councilHeads[residents[i]] = point;
+                    voiceFaces.Add(new Rect(point.x-11,point.y-3,22,29));
                 }
                 foreach (string sample in samples)
                 {
-                    int overlaps=0, clipped=0;
-                    councilBubbles.Clear();
-                    var letter=WrapHearthLetter(new CouncilLetter(),sample,Mathf.Min(size.x*.30f,137));
-                    foreach (var head in points)
+                    int overlaps=0, clipped=0, duplicate=0, last=0;
+                    var test = new Earshot();
+                    var seen = new HashSet<int>();
+                    for (int i=0; i<8; ++i)
+                        test.Hear(councilLastDay,Voice.Council,residents[i],null,"Аксинья",sample);
+                    test.Hear(councilLastDay,Voice.Talk,residents[0],null,"Аксинья","Вне схода.");
+                    float start=Time.timeSinceLevelLoad;
+                    for (int step=0; step<60; step++)
                     {
-                        float width=Mathf.Max(HudMeasure("Аксинья")+15,letter.widest)+12;
-                        var p=SpeechPosition(head,width,19+letter.lines.Count*14,size.x,bottom);
-                        if (p.y<43 || p.yMax>bottom || p.x<4 || p.xMax>size.x-4) clipped++;
-                        foreach(var other in councilBubbles) if(p.Overlaps(other)) overlaps++;
-                        councilBubbles.Add(p);
+                        SyncVoiceLabels(test,start + step,true);
+                        voiceShown.Clear();
+                        AdmitVoiceLabels(size.x,size.y,bottom);
+                        if (step==0 && (QueuedCouncilLines(test)!=8-voiceShown.Count ||
+                                        QueuedCouncilLines(Book(localResident))!=0))
+                            throw new InvalidOperationException("Pending line count crossed the current journal");
+                        for (int i=0; i<voiceShown.Count; i++)
+                        {
+                            var label=voiceShown[i];
+                            var p=label.panel;
+                            if (seen.Add(label.row.number)) last=step;
+                            if (!label.anchored || label.row.mode!=Voice.Council || p.y<43 || p.yMax>bottom ||
+                                p.x<4 || p.xMax>size.x-4) clipped++;
+                            for (int j=0; j<i; j++)
+                            {
+                                if (p.Overlaps(voiceShown[j].panel)) overlaps++;
+                                if (label.row.speaker==voiceShown[j].row.speaker) duplicate++;
+                            }
+                        }
                     }
-                    Debug.Log($"VIGIL_COUNCIL_BURST w={size.x} letters={sample.Length} overlaps={overlaps} clipped={clipped}");
+                    Debug.Log($"VIGIL_COUNCIL_BURST w={size.x} letters={sample.Length} seen={seen.Count} " +
+                        $"overlaps={overlaps} clipped={clipped} duplicate={duplicate} last={last}");
+                    if (seen.Count!=8 || overlaps+clipped+duplicate!=0 || QueuedCouncilLines(test)!=0)
+                        throw new InvalidOperationException("Unreadable or out-of-scope meeting lines");
                 }
             }
-            councilFaces.Clear();
-            councilBubbles.Clear();
+            var consecutive=new Earshot();
+            var author=residents[0];
+            consecutive.Hear(councilLastDay,Voice.Council,author,null,"Сосед","Сначала это.");
+            consecutive.Hear(councilLastDay,Voice.Council,author,null,"Сосед","Затем это.");
+            float when=Time.timeSinceLevelLoad;
+            for (int turn=0; turn<2; turn++)
+            {
+                SyncVoiceLabels(consecutive,when+turn*5,true);
+                voiceShown.Clear();
+                AdmitVoiceLabels(960,540,469);
+                if (voiceShown.Count!=1 || voiceShown[0].row.number!=turn+1)
+                    throw new InvalidOperationException("A second council line covered the first");
+            }
+            SyncVoiceLabels(consecutive,when+6);
+            if (voiceLabels.Count!=0) throw new InvalidOperationException("Council bubbles followed a player outside");
+            voiceFaces.Clear();
+            councilHeads.Clear();
+            ClearVoiceLabels();
         }
     }
 }

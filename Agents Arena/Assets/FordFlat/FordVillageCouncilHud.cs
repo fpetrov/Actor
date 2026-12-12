@@ -121,6 +121,15 @@ namespace Actor.Presentation
         // Keep all three top controls clear of faces and conversation bubbles,
         // including a 320-unit wide view with a second traveller.
         private static Rect CouncilJournalTab(float w) => new(7,7,w>=444 ? 104 : 34,32);
+        private int QueuedCouncilLines(Earshot book)
+        {
+            if (voiceReader!=localResident || voiceRecord!=book || voiceCouncilDay!=councilLastDay) return 0;
+            int queued=0;
+            foreach (var label in voiceLabels)
+                if (!label.started) queued++;
+            return queued;
+        }
+
         private static Rect CouncilHeader(float w,bool identity,bool history)
         {
             float from=history ? CouncilJournalTab(w).xMax+5 : 4;
@@ -359,7 +368,11 @@ namespace Actor.Presentation
                     if (!MobileTouchActive) Hover("Услышано","Page Up   Журнал  ·  Стрелки   Листать");
                 }
                 VoiceSeal(Voice.Talk,tab.x+9,tab.y+8);
-                if (tab.width>34) HudText(tab.x+29,tab.y+8,"Услышано",HudPaper);
+                int queued=stage==CouncilPhase.Discussion && !councilJournal ?
+                    QueuedCouncilLines(Book(localResident)) : 0;
+                if (tab.width>34)
+                    HudText(tab.x+29,tab.y+8,queued>0 ? "Ещё "+queued : "Услышано",queued>0 ? HudGold : HudPaper);
+                if (queued>0) Diamond(tab.xMax-5,tab.y+4,HudGold);
                 if (councilJournal && councilHudOwner==me && councilHudPhase==stage)
                 {
                     var layout=new VoiceLayout(w,h,MobileTouchActive);
@@ -372,7 +385,7 @@ namespace Actor.Presentation
             float bottom=h-14;
             if (MeetingsHeard && stage==CouncilPhase.Discussion && me!=null) bottom=CouncilBark(w,h).y-4;
             if (stage==CouncilPhase.Voting) bottom=CouncilTray(w,h,CouncilSeats.Count).y-4;
-            DrawCouncilSpeech(w,bottom,stage,pointer);
+            DrawCouncilSpeech(w,h,bottom,stage,pointer);
             if (stage==CouncilPhase.Discussion && !MeetingsHeard)
                 FloatingCaption(w/2,h-40,"Сход без реплик · затем голосование",HudMuted,w-20);
             else if (stage==CouncilPhase.Discussion && me!=null) DrawCouncilBark(w,h,pointer);
@@ -506,20 +519,12 @@ namespace Actor.Presentation
             HudText(p.x+48,p.y+28,FitInk(tally,p.width-53),HudGold);
         }
 
-        private readonly List<Rect> councilBubbles=new();
+        private readonly Dictionary<Resident,Vector2> councilHeads = new(8);
         private sealed class CouncilLetter
         {
             public string words;
             public float limit, widest;
             public readonly List<string> lines=new();
-        }
-        private readonly List<CouncilLetter> councilLetters=new();
-
-        private CouncilLetter WrapCouncilSpeech(CouncilSeat seat,float width)
-        {
-            int index=seat.number-1;
-            while (councilLetters.Count<=index) councilLetters.Add(new CouncilLetter());
-            return WrapHearthLetter(councilLetters[index],seat.spoken,width);
         }
 
         private static CouncilLetter WrapHearthLetter(CouncilLetter letter,string message,float width)
@@ -551,9 +556,6 @@ namespace Actor.Presentation
             return letter;
         }
 
-        private readonly List<Rect> councilFaces=new();
-        private Rect councilFlameBounds;
-
         private static float IntersectionArea(Rect a,Rect b)
         {
             float dx=Mathf.Min(a.xMax,b.xMax)-Mathf.Max(a.xMin,b.xMin);
@@ -561,47 +563,23 @@ namespace Actor.Presentation
             return Mathf.Max(0,dx)*Mathf.Max(0,dy);
         }
 
-        private Rect SpeechPosition(Vector2 head,float width,float height,float w,float bottom)
-        {
-            // Try the space at both shoulders and above the cap. Keeping the fire, faces and
-            // other letters clear costs much more than using a slightly longer parchment tail.
-            var best=new Rect(0,0,width,height);
-            float bestCost=float.PositiveInfinity;
-            float maxY=Mathf.Max(43,bottom-height);
-            for(int row=-2;row<=2;row++)
-                for(int column=-3;column<=3;column++)
-                {
-                    float x=Mathf.Clamp(head.x-width*.5f+column*(width*.52f+4),4,Mathf.Max(4,w-width-4));
-                    float y=Mathf.Clamp(head.y-height-5+row*(height*.55f+3),43,maxY);
-                    var trial=new Rect(Mathf.Round(x),Mathf.Round(y),width,height);
-                    var end=new Vector2(Mathf.Clamp(head.x,trial.xMin,trial.xMax),Mathf.Clamp(head.y,trial.yMin,trial.yMax));
-                    float cost=(end-head).sqrMagnitude + .05f*(trial.center-head).sqrMagnitude;
-                    if (trial.center.y>head.y) cost+=45;
-                    cost+=IntersectionArea(trial,councilFlameBounds)*90;
-                    foreach(var face in councilFaces) cost+=IntersectionArea(trial,face)*90;
-                    foreach(var other in councilBubbles) cost+=IntersectionArea(trial,other)*120;
-                    if(cost>=bestCost) continue;
-                    best=trial;
-                    bestCost=cost;
-                }
-            return best;
-        }
-
         private void ProtectFacesAndFire()
         {
-            councilFaces.Clear();
+            voiceFaces.Clear();
+            councilHeads.Clear();
             foreach(var seat in CouncilSeats)
             {
                 if (!CouncilPortraitFigure(seat.person)) continue;
                 CouncilHead(seat,out var head,out var feetAt);
+                councilHeads[seat.person]=head;
                 float tall=Mathf.Max(10,feetAt.y-head.y);
-                councilFaces.Add(new Rect(head.x-tall*.37f-2,head.y-3,tall*.74f+4,tall*.85f+4));
+                voiceFaces.Add(new Rect(head.x-tall*.37f-2,head.y-3,tall*.74f+4,tall*.85f+4));
             }
             var screen=CouncilScreenPoint(World(councilFireAt));
             float fireHeight=Screen.height*1.4f/(2*villageCamera.orthographicSize*HudScale);
             var basePoint=HudPoint(screen,HudScale);
-            councilFlameBounds=new Rect(basePoint.x-fireHeight*.62f,basePoint.y-fireHeight,
-                fireHeight*1.24f,fireHeight+6);
+            voiceFaces.Add(new Rect(basePoint.x-fireHeight*.62f,basePoint.y-fireHeight,
+                fireHeight*1.24f,fireHeight+6));
         }
 
         private static readonly Color32[] CouncilSeals={
@@ -638,41 +616,32 @@ namespace Actor.Presentation
             }
         }
 
-        private void DrawCouncilSpeech(float w,float bottom,CouncilPhase stage,Vector2 pointer)
+        private void DrawCouncilSpeech(float w,float h,float bottom,CouncilPhase stage,Vector2 pointer)
         {
-            if (stage!=CouncilPhase.Discussion) return;
-            councilBubbles.Clear();
-            ProtectFacesAndFire();
+            if (stage!=CouncilPhase.Discussion || !CanReadCouncil) return;
+            // The most recent words per portrait are still used on the ballot.
+            // Draw from the recipient's ordered journal to keep earlier turns.
+            LayoutVoiceLabels(Book(localResident),w,h,bottom,Time.timeSinceLevelLoad,true);
             var hover=CouncilSeatAt(pointer);
-            float time=Time.timeSinceLevelLoad;
-            foreach(var seat in CouncilSeats)
+            if (hover!=null)
+                Hover(hover.name+" · "+TradeNames[hover.trade],
+                    hover==CouncilLocalSeat ? null : "Щёлкните, чтобы назвать подозреваемого");
+            foreach(var label in voiceShown)
             {
-                if (!CouncilPortraitFigure(seat.person)) continue;
-                CouncilHead(seat,out var head,out var foot);
-                if (head.x<-10 || head.x>w+10 || head.y>bottom+15) continue;
-                bool speaking=!string.IsNullOrEmpty(seat.spoken) && seat.speechUntil>time;
-                if (!speaking)
-                {
-                    if (seat==hover)
-                        Hover(seat.name+" · "+TradeNames[seat.trade],
-                            stage==CouncilPhase.Discussion && seat!=CouncilLocalSeat ? "Щёлкните, чтобы назвать подозреваемого" : null);
-                    continue;
-                }
-                LoadLettering();
-                float lineWidth=Mathf.Min(w*.30f,137);
-                var letter=WrapCouncilSpeech(seat,lineWidth);
-                float width=Mathf.Max(HudMeasure(seat.name)+15,letter.widest);
-                var p=SpeechPosition(head,width+12,19+letter.lines.Count*14,w,bottom);
-                councilBubbles.Add(p);
-                DrawBarkTail(p,head);
+                var seat=SeatFor(label.row.speaker);
+                if (seat==null) continue;
+                var p=label.panel;
+                var head=label.head;
+                var letter=label.letter;
+                if (label.anchored) DrawBarkTail(p,head);
                 Bar(p.x+2,p.y,p.width-4,p.height,HudInk);
                 Bar(p.x,p.y+2,p.width,p.height-4,HudInk);
                 Bar(p.x+1,p.y+2,p.width-2,p.height-4,FolioPaper);
                 Bar(p.x+3,p.y+1,p.width-6,1,HudPaper);
                 Bar(p.x+2,p.yMax-2,p.width-4,1,FolioRule);
                 VoiceSeal(seat.number,p.x+8,p.y+8);
-                VoiceSeal(seat.number,head.x,head.y-5);
-                HudText(p.x+15,p.y+1,seat.name,FolioRust);
+                if (label.anchored) VoiceSeal(seat.number,head.x,head.y-5);
+                HudText(p.x+15,p.y+1,label.title,FolioRust);
                 for(int i=0;i<letter.lines.Count;i++) HudText(p.x+6,p.y+15+i*14,letter.lines[i],FolioInk);
             }
         }

@@ -106,6 +106,20 @@ Up to four plates fit, or three below 640 logical pixels. The search penalizes c
 The extended `online` Play Mode suite passed 161 checks. It enters Cyrillic through the Input System, changes audience, injures a writer, reaches a market, replaces a watch, detaches a line after transformation and queues eight speakers on 560×310, 640×360 and 967×541 boards. After warm-up 512 four-line layout passes took 42.7 / 50.2 / 52.9 µs at p50 / p95 / p99 with zero GC.Alloc events on the calling thread. This timing excludes networking, text arrival and drawing. Use `VIGIL_LABELS` in the log to compare machines.
 
 
+### Eight speakers at the fire
+
+The previous meeting HUD drew the latest words on each portrait. It assigned a high cost to collisions but still accepted the cheapest overlapping placement. Two lines by one person could also replace one another before a reader finished. Commit `4cd3a9d` adds a repeatable Play Mode probe to the online suite. It fixes eight heads on an ellipse around a protected fire, then delivers eight equal-length statements together. The short phrase has 23 letters, a sentence has 86 and the width stress case has 90 capital Cyrillic Ш characters.
+
+| Logical view | Overlapping pairs before, short / sentence / stress | Overlapping pairs after | Last appearance starts at second, short / sentence / stress |
+| --- | --- | --- | --- |
+| 560 × 310, touch | 1 / 10 / 13 | 0 / 0 / 0 | 10 / 24 / 24 |
+| 640 × 360 | 0 / 4 / 6 | 0 / 0 / 0 | 5 / 8 / 8 |
+| 960 × 540 | 0 / 1 / 2 | 0 / 0 / 0 | 5 / 8 / 8 |
+
+The new parchment layout uses the same bounded queue as the map and the original wax seals for identity. Only lines from the current recipient's book and the current meeting qualify. The test advances in one-second steps. All 72 statements reached the screen, none were clipped and two consecutive statements by one person kept their order. The control inserts a local line to catch leakage into the council layout. These are placement checks on fixed geometry, independent of network latency or frame rate.
+
+The cost is waiting for space, especially on a phone. The journal receives the latest statement immediately. **Ещё** shows how many lines are waiting for a panel. Late statements can remain in the journal when voting starts. Open the journal to read them without changing the ballot.
+
 ## Cost of a crowded room
 
 [Full Play Mode measurements](results/vigil-wire/online-metrics.json) · [Fixture](../../Agents%20Arena/Assets/FordFlat/VigilTrafficVerification.cs) · [Wire code](../../Agents%20Arena/Assets/FordFlat/VigilSpeechWire.cs)
