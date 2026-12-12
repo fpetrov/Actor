@@ -1,0 +1,289 @@
+lang	intent	words
+ru	alarm	Помогите мне!
+ru	alarm	Зверь меня ранил
+ru	alarm	Я ранен, выручайте!
+ru	alarm	Кто меня перевяжет?
+ru	alarm	Я истекаю кровью
+ru	alarm	Мне бы остановить кровь
+ru	alarm	Помогите, у меня рана!
+ru	alarm	Спасите, меня укусили
+ru	alarm	Мне нужна перевязка
+ru	alarm	У меня кровь идёт, помоги
+ru	alarm	Я раненая, зову на помощь
+ru	alarm	Подойди ко мне, мне больно
+ru	request	Нужна помощь раненому
+ru	request	Здесь кого-то укусили
+ru	request	Лежит раненый, кто поможет?
+ru	request	Кто-нибудь, спасите его
+ru	request	Помогите ей, она ранена
+ru	request	Перевяжите его скорей
+ru	request	Раненый здесь!
+ru	request	Житель истекает кровью
+ru	request	Подойди, тут человек ранен
+ru	request	Тут раненая, несите повязку
+ru	request	Соседа ранили, помоги ему
+ru	request	Спасайте этого беднягу
+ru	danger	Зверь рядом!
+ru	danger	Осторожно, чудовище!
+ru	danger	Сюда бежит волк
+ru	danger	Вижу оборотня!
+ru	danger	Бегите, здесь вампир
+ru	danger	Берегись, монстр за спиной
+ru	danger	Прячьтесь, волк идёт
+ru	danger	Чудовище совсем близко
+ru	danger	Волк за нами!
+ru	danger	Смотрите, зверь у нас
+ru	danger	Оборотень нападает!
+ru	danger	Сюда идёт вампир, беги
+ru	ask	Кто взял руну?
+ru	ask	Кто это был у камня?
+ru	ask	Знаешь, кто снял руну?
+ru	ask	Ты видел зверя?
+ru	ask	Кого видели у алтаря?
+ru	ask	Удалось узнать оборотня?
+ru	ask	Есть свидетели у алтарей?
+ru	ask	Кто мог забрать руны?
+ru	ask	Ты знаешь, кто вампир?
+ru	ask	Кто у нас чудовище?
+ru	ask	Кто из нас монстр?
+ru	ask	Видел кого-то у рун?
+ru	challenge	Откуда ты знаешь?
+ru	challenge	Кто может это подтвердить?
+ru	challenge	Можешь доказать?
+ru	challenge	Откуда такие сведения?
+ru	challenge	Это слух или ты сам видел?
+ru	challenge	Есть другие свидетели?
+ru	challenge	Чем докажешь?
+ru	challenge	Кто ещё это видел?
+ru	challenge	Почему ты так думаешь?
+ru	challenge	Какие у тебя улики?
+ru	challenge	Почему я должен тебе верить?
+ru	challenge	Ты сам это видел?
+ru	stay	Держись рядом со мной
+ru	stay	Давай не расставаться
+ru	stay	Пойдём вместе
+ru	stay	Подожди меня, пойдём вдвоём
+ru	stay	Останься здесь со мной
+ru	stay	Составишь компанию?
+ru	stay	Не уходи один, я рядом
+ru	stay	Ходим парой?
+ru	stay	Вместе безопаснее, пошли
+ru	stay	Иди за мной
+ru	stay	Давай держаться вместе
+ru	stay	Сходим туда вдвоём?
+ru	invite_bell	Созовёшь сход?
+ru	invite_bell	Возьмёшь на себя колокол?
+ru	invite_bell	Позвони в колокол к вечеру
+ru	invite_bell	Сходи на звонницу к закату
+ru	invite_bell	Пожалуйста, собери народ вечером
+ru	invite_bell	Ударь в колокол
+ru	invite_bell	Созови собрание, хорошо?
+ru	invite_bell	К сумеркам всех позовёшь на сход?
+ru	invite_bell	Ты сегодня за колокол?
+ru	invite_bell	Займись созывом схода
+ru	invite_bell	Пора звонить, сделаешь это?
+ru	invite_bell	Можешь созвать жителей?
+ru	invite_watch	Присмотри за рунами
+ru	invite_watch	Последишь за алтарями?
+ru	invite_watch	Посмотри, кто ходит к камням
+ru	invite_watch	Понаблюдай у алтаря
+ru	invite_watch	Проверь алтари
+ru	invite_watch	Руны под твоим присмотром, ладно?
+ru	invite_watch	Можешь подежурить у рун?
+ru	invite_watch	Ступай следить за алтарём
+ru	invite_watch	Охраняй камни, пожалуйста
+ru	invite_watch	Возьмёшь дозор у алтаря?
+ru	invite_watch	Проверь, все ли руны на месте
+ru	invite_watch	Будь на страже у камня
+ru	invite_kit	Принесёшь повязку?
+ru	invite_kit	Сходи за бинтами
+ru	invite_kit	Купи пару повязок, ладно?
+ru	invite_kit	Зайди в лавку за бинтом
+ru	invite_kit	Можешь запастись повязками?
+ru	invite_kit	Возьми бинты на ночь
+ru	invite_kit	Запасись повязкой
+ru	invite_kit	Принеси из лавки перевязь
+ru	invite_kit	Ты займёшься повязками?
+ru	invite_kit	Заготовь нам бинтов
+ru	invite_kit	Достанешь нам повязок?
+ru	invite_kit	Займи очередь за повязками
+ru	unknown	Я не ранен
+ru	unknown	Никто не ранен
+ru	unknown	Это было вчера
+ru	unknown	Волк уже ушёл
+ru	unknown	Я за повязкой
+ru	unknown	Я проверю алтари
+ru	unknown	Мой ход у колокола
+ru	unknown	Он говорит, что ранен
+ru	unknown	Он кричал «Волк!»
+ru	unknown	Вампира тут нет
+ru	unknown	Покажи карту
+ru	unknown	Не звони в колокол
+ru	unknown	Не иди за мной
+ru	unknown	Не нужно покупать повязку
+ru	unknown	Я просто спрашиваю
+ru	unknown	У тебя есть монеты?
+ru	unknown	Где лавка?
+ru	unknown	Руна всё ещё на месте
+ru	unknown	Рану вылечили
+ru	unknown	Вместе мы уже были
+ru	unknown	Я видел как он брал руну
+ru	unknown	У тебя масло осталось?
+ru	unknown	Инженер занят
+ru	unknown	Видели, как зверь ушёл
+ru	unknown	У меня повязка
+ru	unknown	Ты ранен?
+ru	unknown	Я в порядке
+ru	unknown	Наверное, это волк
+ru	unknown	Кто хочет хлеба?
+ru	unknown	Кто звонит?
+ru	unknown	Пора ловить рыбу
+ru	unknown	Я вернусь к закату
+ru	unknown	Я починю мост
+ru	unknown	Вижу деревню
+ru	unknown	У раненого уже есть помощь
+ru	unknown	Говорят, тут раньше был вампир
+en	alarm	Help me!
+en	alarm	I'm wounded, hurry
+en	alarm	I've been bitten
+en	alarm	Help, I'm bleeding
+en	alarm	I am hurt
+en	alarm	Can you patch me up?
+en	alarm	I need medical help
+en	alarm	Come help me, I am injured
+en	alarm	Please stop my bleeding
+en	alarm	The wolf got me
+en	alarm	I have a wound
+en	alarm	Bandage me quickly
+en	request	Someone is wounded here
+en	request	A villager needs help
+en	request	Help him, he's bleeding
+en	request	She's hurt, come quick
+en	request	Please bandage this man
+en	request	Can you help the injured villager?
+en	request	A traveller was bitten here
+en	request	Save her!
+en	request	He needs bandaging
+en	request	Look, a wounded villager
+en	request	Help them, they're hurt
+en	request	An injured person needs attention
+en	danger	Watch out, a wolf!
+en	danger	Beast nearby!
+en	danger	Look, the monster is here
+en	danger	The vampire is coming
+en	danger	Run, werewolf!
+en	danger	There is a wolf behind us
+en	danger	A beast is attacking!
+en	danger	Watch your back, vampire
+en	danger	We are being chased by the monster
+en	danger	I see the wolf coming
+en	danger	Hide, it's a monster!
+en	danger	The beast is close
+en	ask	Who took the rune?
+en	ask	Who was at the altar?
+en	ask	Do you know who the beast is?
+en	ask	Who saw the werewolf?
+en	ask	Did you see anyone taking runes?
+en	ask	Who was near the stones?
+en	ask	Did you spot the monster?
+en	ask	Can anyone name the vampire?
+en	ask	Any witnesses at the altar?
+en	ask	Who among us is a wolf?
+en	ask	Whose hands were on that rune?
+en	ask	Has anyone seen a beast?
+en	challenge	How do you know?
+en	challenge	Who can back that up?
+en	challenge	Any evidence for that?
+en	challenge	Is that just hearsay?
+en	challenge	Did you witness it yourself?
+en	challenge	Do you have proof?
+en	challenge	Why should I believe you?
+en	challenge	What is your source?
+en	challenge	Who else saw this?
+en	challenge	Can you prove it?
+en	challenge	What makes you think so?
+en	challenge	Are there other witnesses?
+en	stay	Come with me
+en	stay	Stay by my side
+en	stay	Let's travel together
+en	stay	Stick with me please
+en	stay	Wait for me, let's go together
+en	stay	Let's team up
+en	stay	Stay close to me
+en	stay	Walk with me?
+en	stay	We should stick together
+en	stay	How about a partner?
+en	stay	Follow me
+en	stay	Safer together, come on
+en	invite_bell	Can you ring the bell?
+en	invite_bell	Call a meeting please
+en	invite_bell	Will you gather everyone at dusk?
+en	invite_bell	Take care of the bell tonight
+en	invite_bell	Head up to the belfry and ring it
+en	invite_bell	Ring the bell at sunset
+en	invite_bell	Please summon the council
+en	invite_bell	Call the villagers together
+en	invite_bell	Could you get the meeting started?
+en	invite_bell	Bring everyone to the meeting
+en	invite_bell	Your turn to ring the bell
+en	invite_bell	Call us to the fire tonight
+en	invite_watch	Can you watch the runes?
+en	invite_watch	Stand guard at the altar
+en	invite_watch	Please keep an eye on the stones
+en	invite_watch	Look out for anyone taking runes
+en	invite_watch	Go check the altars
+en	invite_watch	Keep watch over the runes
+en	invite_watch	Watch who goes near the stones
+en	invite_watch	Mind the altar for me
+en	invite_watch	Will you patrol the altars?
+en	invite_watch	Check on the runes
+en	invite_watch	Go and guard those stones
+en	invite_watch	Take the watch by the altar
+en	invite_kit	Can you bring a bandage?
+en	invite_kit	Buy some bandages please
+en	invite_kit	Fetch us a dressing
+en	invite_kit	Pick up a bandage at the shop
+en	invite_kit	Stock up on bandages
+en	invite_kit	Can you get us some bandages?
+en	invite_kit	Bring medical supplies for the night
+en	invite_kit	Go to the shop for bandages
+en	invite_kit	Will you buy us dressings?
+en	invite_kit	Get bandages for later
+en	invite_kit	Take bandages with you
+en	invite_kit	Will you handle the bandage supply?
+en	unknown	I am not hurt
+en	unknown	There is no wolf here
+en	unknown	Don't ring the bell
+en	unknown	The beast left already
+en	unknown	I have a bandage
+en	unknown	He said he was hurt
+en	unknown	No one is bleeding
+en	unknown	The wound has healed
+en	unknown	Where is the shop?
+en	unknown	Don't follow me
+en	unknown	I'll guard the rune
+en	unknown	I will fetch the bandages
+en	unknown	I already called the meeting
+en	unknown	Are you wounded?
+en	unknown	She shouted wolf
+en	unknown	Stay away from me
+en	unknown	Thanks for the help
+en	unknown	I have proof
+en	unknown	It's just a rumour
+en	unknown	The rune is here
+en	unknown	How many coins do you have?
+en	unknown	I think he's a vampire
+en	unknown	Did the bell ring?
+en	unknown	Do you have bread?
+en	unknown	No more bandages
+en	unknown	I'm going to the mill
+en	unknown	We went together
+en	unknown	The bridge needs work
+en	unknown	I can help you
+en	unknown	He used to be injured
+en	unknown	I saw her take a rune
+en	unknown	What's your job?
+en	unknown	Do you know the way?
+en	unknown	There could be a beast
+en	unknown	I will be at the belfry
+en	unknown	Stop calling for help

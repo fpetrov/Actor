@@ -1,0 +1,161 @@
+lang	intent	words
+ru	alarm	Мне в одиночку кровь не остановить!
+ru	alarm	Ранен, нужна перевязка!
+ru	alarm	Укусили меня, спасайте!
+ru	alarm	Кто-нибудь, помогите мне
+ru	alarm	С меня кровь хлещет
+ru	alarm	Я ранен!
+ru	request	Скорей сюда, ранен человек!
+ru	request	Перевязку бы этой девушке
+ru	request	Помоги раненому, он здесь
+ru	request	У нас тут пострадавший
+ru	request	Эй, его укусили! Помогите!
+ru	request	Нужна повязка
+ru	danger	Волк!
+ru	danger	Бегом в укрытие, чудовище здесь!
+ru	danger	У нас за спиной оборотень
+ru	danger	Прямо на нас несётся вампир
+ru	danger	Осторожнее, зверь идёт сюда
+ru	danger	Он тут, этот монстр!
+ru	ask	Кому попалась на глаза тварь?
+ru	ask	Заметили кого у алтарей?
+ru	ask	Так кто же снял эту руну?
+ru	ask	Кто видел зверя?
+ru	ask	Есть догадки насчёт волка?
+ru	ask	Имя вампира кто-нибудь знает?
+ru	challenge	А ты откуда знаешь?
+ru	challenge	Кто ещё видел это своими глазами?
+ru	challenge	Есть чем подтвердить твои слова?
+ru	challenge	Кто тебе такое рассказал?
+ru	challenge	Сам видел или с чужих слов?
+ru	challenge	Какие тому доказательства?
+ru	stay	Идём вместе
+ru	stay	Можно с тобой?
+ru	stay	Далеко не отходи от меня
+ru	stay	Давай вдвоём, так спокойнее
+ru	stay	Побудешь рядом?
+ru	stay	Пошли, я с тобой
+ru	invite_bell	За колоколом сегодня ты, договорились?
+ru	invite_bell	Ударишь в колокол?
+ru	invite_bell	Скликай народ на сход
+ru	invite_bell	К вечеру позови всех к костру
+ru	invite_bell	Можешь позвонить, когда солнце сядет?
+ru	invite_bell	Пожалуйста, созови сход
+ru	invite_watch	Не спускай глаз с алтаря
+ru	invite_watch	Стереги руны до заката
+ru	invite_watch	Обойди все алтари, пожалуйста
+ru	invite_watch	Будешь в дозоре у камней?
+ru	invite_watch	Разведай, что там с рунами
+ru	invite_watch	Присмотришь за рунами?
+ru	invite_kit	Забеги в лавку за повязкой
+ru	invite_kit	Закупишь бинтов впрок?
+ru	invite_kit	Прихвати нам пару повязок
+ru	invite_kit	За бинтами сходишь?
+ru	invite_kit	К ночи раздобудь перевязочный материал
+ru	invite_kit	Принесёшь повязку к закату?
+ru	unknown	Сейчас не надо никого спасать
+ru	unknown	Я уже не ранен
+ru	unknown	Мне помогли с перевязкой
+ru	unknown	Ты же не ранен?
+ru	unknown	Через час мы пойдём вместе
+ru	unknown	Никого не вижу у алтаря
+ru	unknown	А зачем тебе бинт?
+ru	unknown	Кто умеет звонить в колокол?
+ru	unknown	Зверь пробежал мимо и скрылся
+ru	unknown	Слышал, что по ночам тут вампир
+ru	unknown	Он кричал, будто ранен
+ru	unknown	Давай лучше порознь
+ru	unknown	Я присмотрю за алтарями
+ru	unknown	Мне поручили созвать сход
+ru	unknown	Я позвонил в колокол
+ru	unknown	По-моему, Ян оборотень
+ru	unknown	Он ранен или здоров?
+ru	unknown	Хватит бегать за мной
+ru	unknown	Скажи «Волк за спиной!»
+ru	unknown	Сколько стоят повязки?
+ru	unknown	Зачем ты взял руну?
+ru	unknown	Давайте не будем созывать сход
+ru	unknown	Огни горят, всё хорошо
+ru	unknown	Кто ещё не голосовал?
+ru	unknown	Перевязывать некого
+ru	unknown	Что было на вчерашнем собрании?
+en	alarm	I'm hurt!
+en	alarm	Could someone tend to my wound?
+en	alarm	It bit me, please help
+en	alarm	I'm bleeding out over here
+en	alarm	I got clawed, come save me
+en	alarm	Anyone got a dressing for my cut?
+en	request	We need help
+en	request	Come here, she's been hurt
+en	request	One of us is wounded
+en	request	That traveller is bleeding badly
+en	request	Could you look after this injured man?
+en	request	Quick, save the poor woman
+en	danger	Wolf!
+en	danger	That beast is right behind you
+en	danger	Out of the way, here comes the vampire
+en	danger	Get inside, there's a werewolf outside
+en	danger	A monster is heading this way
+en	danger	Watch it, wolf right here
+en	ask	Have you seen who's been at the altar?
+en	ask	Who saw the wolf?
+en	ask	Whom did you spot by the runes?
+en	ask	Anyone know which of us is the vampire?
+en	ask	Did you catch who snatched the rune?
+en	ask	Who do you think the beast is?
+en	challenge	Who else can vouch for that?
+en	challenge	And how would you know?
+en	challenge	Was that a first-hand account?
+en	challenge	Do you have anything to back it up?
+en	challenge	Did you see it with your own eyes?
+en	challenge	Where's the proof?
+en	stay	Can I tag along?
+en	stay	Keep close, let's go as a pair
+en	stay	How about we travel together?
+en	stay	Come along with me
+en	stay	Don't wander off without me
+en	stay	Let's not split up
+en	invite_bell	Make sure that bell rings at dusk
+en	invite_bell	Can you call everyone to the fire?
+en	invite_bell	Summon the village at sunset
+en	invite_bell	Ring our bell tonight, would you?
+en	invite_bell	Go start the meeting
+en	invite_bell	Will you call the council for me?
+en	invite_watch	Watch over those altars, please
+en	invite_watch	Check that the runes are still there
+en	invite_watch	Do a round by the stones for us
+en	invite_watch	Will you keep an eye on the altar?
+en	invite_watch	Guard our runes until sunset
+en	invite_watch	Take a look around the shrines
+en	invite_kit	Bring us some spare bandages
+en	invite_kit	Please buy dressings for tonight
+en	invite_kit	Could you make a bandage run?
+en	invite_kit	Grab a bandage before nightfall
+en	invite_kit	Do the shopping for medical supplies
+en	invite_kit	Stop by the store for bandages
+en	unknown	Nobody here needs help
+en	unknown	I don't think there is a wolf
+en	unknown	I'm fine now, thanks
+en	unknown	You don't have to fetch bandages
+en	unknown	That beast ran off long ago
+en	unknown	Have you already rung the bell?
+en	unknown	The vampire was here last night
+en	unknown	He told me to stay with him
+en	unknown	Repeat after me, I'm hurt
+en	unknown	I won't ask you to follow me
+en	unknown	The villager is safe now
+en	unknown	I rang the bell at sunset
+en	unknown	My job is to guard the altar
+en	unknown	Have you ever been bitten?
+en	unknown	Who needs a bandage?
+en	unknown	How much for a dressing?
+en	unknown	What time is the council?
+en	unknown	My friend asked who took the rune
+en	unknown	I bought a bandage for you
+en	unknown	Did you help him?
+en	unknown	I hope you're not injured
+en	unknown	We should travel separately
+en	unknown	If the wolf shows up, hide
+en	unknown	The wolf could be any of us
+en	unknown	She saw someone at the mill
+en	unknown	How do you know my name?

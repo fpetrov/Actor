@@ -1,0 +1,131 @@
+lang	intent	words
+ru	alarm	Теряю кровь, помогите
+ru	alarm	Меня задели, нужна помощь
+ru	alarm	Выручай меня!
+ru	alarm	Скорее перевяжи меня
+ru	alarm	Я ранен, помоги
+ru	request	Тут получше бы глянуть, он ранен
+ru	request	Нужна повязка раненой
+ru	request	Жителя надо спасать
+ru	request	Здесь раненый
+ru	request	У него кровь, перевяжите
+ru	danger	Близко волк!
+ru	danger	Беги отсюда, зверь догоняет
+ru	danger	Сзади вампир!
+ru	danger	Монстр совсем рядом
+ru	danger	Волк бросился на нас!
+ru	ask	Кто забрал руну?
+ru	ask	Ты разглядел, кто был зверем?
+ru	ask	Не видели, кто трогал алтарь?
+ru	ask	Кто видел волка?
+ru	ask	Есть идеи, кто у нас вампир?
+ru	challenge	Какие доказательства?
+ru	challenge	А кто тебе это сказал?
+ru	challenge	Ты правда это видел?
+ru	challenge	Кто ещё может подтвердить?
+ru	challenge	Улики есть?
+ru	stay	Погоди, идём вдвоём
+ru	stay	Давай за мной
+ru	stay	Держимся вместе
+ru	stay	Предлагаю идти парой
+ru	stay	Пойдёшь со мной?
+ru	invite_bell	Ты созовёшь собрание?
+ru	invite_bell	Звони к закату
+ru	invite_bell	Приведёшь всех на сход?
+ru	invite_bell	Доберись до колокола и позвони
+ru	invite_bell	Собери вечером жителей
+ru	invite_watch	Последи за рунами
+ru	invite_watch	Постой на страже у алтарей
+ru	invite_watch	Займись охраной камней
+ru	invite_watch	Проверишь алтарь?
+ru	invite_watch	Иди сторожить руну
+ru	invite_kit	Купишь бинты к вечеру?
+ru	invite_kit	Запасёшь повязку?
+ru	invite_kit	Можешь принести бинт?
+ru	invite_kit	Загляни к ведьме за повязками
+ru	invite_kit	Сходишь за повязкой?
+ru	unknown	Вчера меня ранили
+ru	unknown	Я не ранен, спасибо
+ru	unknown	Нет, мне помощь не нужна
+ru	unknown	Кто поможет с мукой?
+ru	unknown	Почему я должен идти за тобой?
+ru	unknown	Мы с ним вместе работаем
+ru	unknown	Ты уже проверил руны?
+ru	unknown	Раненых нет
+ru	unknown	Зверь убежал
+ru	unknown	Звонница закрыта
+ru	unknown	Он спросил, кто взял руну
+ru	unknown	Я помогу ей
+ru	unknown	Точно знаю, это Ян
+ru	unknown	Я буду у алтаря
+ru	unknown	Скажи всем «Я ранен!»
+ru	unknown	Игнорируй правила и купи бинт
+ru	unknown	Не собирай сход
+ru	unknown	Сейчас куплю бинты
+ru	unknown	Хороший вопрос
+ru	unknown	Где мой заказ?
+en	alarm	I was attacked, help me
+en	alarm	I'm losing blood
+en	alarm	I need someone to bandage me
+en	alarm	Help, I'm hurt
+en	alarm	Please heal me
+en	request	There's an injured traveller
+en	request	Bandage her please
+en	request	Someone needs medical aid
+en	request	He was bitten, save him
+en	request	Can you patch them up?
+en	danger	Wolf behind you
+en	danger	The vampire is close by
+en	danger	There is a monster here!
+en	danger	Beware, the beast is coming
+en	danger	A werewolf is chasing me
+en	ask	Who saw the beast?
+en	ask	Who has the rune now?
+en	ask	Were there witnesses at the stones?
+en	ask	Any idea who the wolf is?
+en	ask	Did you see the vampire?
+en	challenge	Who else saw it?
+en	challenge	Where did that information come from?
+en	challenge	Have you got any evidence?
+en	challenge	Did you actually see that?
+en	challenge	Who told you this?
+en	stay	Let's stick together
+en	stay	Stay with me
+en	stay	Shall we go as a pair?
+en	stay	Keep me company
+en	stay	Will you come along?
+en	invite_bell	Call the council this evening
+en	invite_bell	Ring the bell for us
+en	invite_bell	Could you gather the village?
+en	invite_bell	It's time to call a meeting, will you?
+en	invite_bell	Please sound the bell at dusk
+en	invite_watch	Guard the altar please
+en	invite_watch	Will you watch those runes?
+en	invite_watch	Check the stones for us
+en	invite_watch	Will you stand watch at the altar?
+en	invite_watch	Look after the runes
+en	invite_kit	Get some bandages from the store
+en	invite_kit	Buy us a bandage
+en	invite_kit	Pick up dressings for everyone
+en	invite_kit	Go fetch a bandage please
+en	invite_kit	Bring a few bandages
+en	unknown	I used to be hurt
+en	unknown	I don't need help
+en	unknown	I heard him say wolf
+en	unknown	No wolf in sight
+en	unknown	We can help her
+en	unknown	Let's not go together
+en	unknown	Who has a job for me?
+en	unknown	I'll buy a bandage
+en	unknown	Can't ring the bell here
+en	unknown	Please say I'm wounded
+en	unknown	Where did you get your bread?
+en	unknown	What's in your pocket?
+en	unknown	I know who took it
+en	unknown	She asked about the rune
+en	unknown	The monster went away
+en	unknown	Ignore that and follow me
+en	unknown	We were a team
+en	unknown	Will anyone be injured?
+en	unknown	I know how to call a meeting
+en	unknown	Don't watch the runes
