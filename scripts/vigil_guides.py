@@ -17,6 +17,15 @@ REUSE = ("live_prefix", "live_prefix_cycle")
 LOCAL = ("live", "live_cycle", *REUSE)
 
 
+def required(mode):
+    """Names of one-time language batches shared by all seats of this guide."""
+    if mode in {"ensemble", "hybrid"}:
+        return TEACHERS
+    if mode == "cached":
+        return ("qwen",)
+    return () if mode is None or mode in LOCAL or mode in learn.MODES else (mode,)
+
+
 class CachedSpeaker:
     """Apply the same emergency exclusions and decision cap without runtime inference."""
     def __init__(self, table):
@@ -74,13 +83,11 @@ class Bundle:
             self.model = learn.Returns.restore(files.read_json(fitted / "values.json"))
             self.identity["model_sha256"] = meta["files_sha256"]["values.json"]
             self.identity["fit_sha256"] = meta["config_sha256"]
-        required = TEACHERS if mode in {"ensemble", "hybrid"} else () if mode in learn.MODES else (mode,)
-        if mode == "cached":
-            required = ("qwen",)
-        if required:
+        names = required(mode)
+        if names:
             if decisions is None:
                 raise ValueError("Supply a verified language record")
-            self.teachers = {name: strategy.load(decisions, name) for name in required}
+            self.teachers = {name: strategy.load(decisions, name) for name in names}
             self.identity["policies_sha256"] = files.digest(self.teachers)
             self.identity["prompts_sha256"] = files.verify(decisions)["config_sha256"]
 

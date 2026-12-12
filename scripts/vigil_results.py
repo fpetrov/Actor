@@ -49,8 +49,7 @@ def digest(value):
     return value
 
 
-def project(name, plan, cells, report):
-    """Independently reconstruct the means and intervals before export."""
+def check_blocks(plan, cells, report):
     seeds = [str(s) for s in plan.seeds]
     ref, arms = plan.reference, list(plan.arms)
     keys = {f"{s}-{a}" for s in seeds for a in arms}
@@ -65,6 +64,12 @@ def project(name, plan, cells, report):
         if (report["totals"][arm]["counts"]["games"] != len(seeds)
                 or set(seeds) != cells["values"][arm].keys()):
             raise ValueError("Mismatched starting blocks")
+    return seeds, ref, arms
+
+
+def project(name, plan, cells, report):
+    """Independently reconstruct the means and intervals before export."""
+    seeds, ref, arms = check_blocks(plan, cells, report)
     out = {}
     for metric in COMMON + EXTRA[name]:
         samples = {arm: {int(s): measured(cells["values"][arm][s][metric]) for s in seeds}
