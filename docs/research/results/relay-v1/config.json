@@ -1,0 +1,29 @@
+{
+  "checkpoints": [
+    20,
+    60,
+    120,
+    240,
+    480
+  ],
+  "conditions": [
+    "normal",
+    "reversed",
+    "calm"
+  ],
+  "draws": 2000,
+  "opponent": "weather",
+  "study": "relay.v1",
+  "test": {
+    "count": 192,
+    "start": 20000
+  },
+  "train": {
+    "count": 480,
+    "start": 2000
+  },
+  "validation": {
+    "count": 64,
+    "start": 7000
+  }
+}

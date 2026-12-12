@@ -23,3 +23,7 @@
 *.dll filter=lfs diff=lfs merge=lfs -text
 *.pb -text
 *.bytes -text
+docs/research/results/**/*.json text eol=lf
+docs/research/explorer/studies.js text eol=lf
+experiments/**/*.json text eol=lf
+examples/vigil/*.json text eol=lf

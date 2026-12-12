@@ -168,7 +168,7 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
     guide = guidance.Guide.create(cfg, model)
     replies, previous = await collect(cfg, run, lambda p: questionnaire(cfg, guide, p),
                                       allow_remote=allow_remote, local=local, replay=replay)
-    with (run.path / "matches.jsonl").open("x") as stream:
+    with run.records("matches.jsonl") as stream:
         report = evaluate(cfg, guide, model, replies, stream)
     report.update({"config_sha256": run.config, "training": counts})
     if replay is not None:

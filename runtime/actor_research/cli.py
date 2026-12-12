@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .artifacts import read_json, verify
+from .artifacts import archive, match, read_json, verify
 
 
 def main(argv=None):
@@ -35,10 +35,26 @@ def main(argv=None):
     intents.add_argument("--replay", type=Path)
     check = sub.add_parser("verify", help="verify a completed directory against its checksums")
     check.add_argument("path", type=Path)
+    publish = sub.add_parser("archive", help="copy config and report to a new local directory")
+    publish.add_argument("path", type=Path)
+    publish.add_argument("--output", type=Path, required=True)
+    publish.add_argument("--include", action="append", default=[], metavar="FILE",
+                         help="add a verified file by name, repeat for more")
+    compare = sub.add_parser("match", help="compare a deterministic replay with saved checksums")
+    compare.add_argument("reference", type=Path)
+    compare.add_argument("replay", type=Path)
+    compare.add_argument("--include", action="append", default=[], metavar="FILE",
+                         help="also match this file in the replay, even if omitted in the reference")
     args = p.parse_args(argv)
     if args.command == "verify":
         check = verify(args.path)
-        print(f"Verified {len(check['files_sha256'])} files")
+        print(f"Verified {len(check['files_sha256'])} files. Omitted {len(check.get('omitted_sha256', {}))}.")
+    elif args.command == "archive":
+        result = archive(args.path, args.output, include=args.include)
+        print(f"Copied {len(result['files_sha256'])} files. Omitted {len(result['omitted_sha256'])}.")
+    elif args.command == "match":
+        count = match(args.reference, args.replay, include=args.include)
+        print(f"Matched {count} files by SHA-256.")
     elif args.command == "intents":
         from .intents import execute
         execute(args.data, args.output, mini=args.mini, local=args.local, device=args.device,

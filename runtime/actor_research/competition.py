@@ -165,7 +165,7 @@ def execute(config, output):
     arms, curve, interactions, costs = train(cfg, run)
     report = {"study": cfg.study, "config_sha256": run.config, "interactions": interactions,
               "validation": curve, "conditions": {}, "opponent": cfg.opponent}
-    with (run.path / "matches.jsonl").open("x") as f:
+    with run.records("matches.jsonl") as f:
         for condition in cfg.conditions:
             t0 = time.perf_counter()
             groups = defaultdict(list)

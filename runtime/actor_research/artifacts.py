@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import sys
 
 
@@ -43,7 +44,7 @@ def read_json(path, limit=1_048_576):
 
 
 def save(path, data):
-    with Path(path).open("x", encoding="utf-8") as f:
+    with Path(path).open("x", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2, sort_keys=True, allow_nan=False, ensure_ascii=False)
         f.write("\n")
 
@@ -55,6 +56,10 @@ class Run:
         self.path.mkdir(parents=True, mode=0o700, exist_ok=False)
         save(self.path / "config.json", config)
         self.config = digest(config)
+
+    def records(self, name):
+        """Use the same wire bytes for bilingual trajectories on every OS."""
+        return (self.path / name).open("x", encoding="utf-8", newline="\n")
 
     def finish(self, report, modules, *, timing=None):
         save(self.path / "report.json", report)
@@ -75,22 +80,70 @@ class Run:
         return manifest
 
 
+def _hashmap(values, *, filenames):
+    if type(values) is not dict:
+        raise ValueError("Expected a checksum table")
+    for name, expected in values.items():
+        if (type(name) is not str or not name or len(name) > 255 or not name.isprintable()
+                or filenames and (name in {".", "..", "manifest.json"} or Path(name).name != name
+                                  or "\\" in name or ":" in name)
+                or type(expected) is not str or not re.fullmatch(r"[0-9a-f]{64}", expected)):
+            raise ValueError("Invalid study checksum record")
+    return values
+
+
+def _verify_archive(manifest, files):
+    """The published partition must reconstruct the original manifest exactly.
+
+    This checks consistency with the saved digest. It neither authenticates
+    a publisher nor verifies the actual bytes of files kept private.
+    """
+    source = dict(manifest)
+    expected = source.pop("source_manifest_sha256", None)
+    omitted = _hashmap(source.pop("omitted_sha256", None), filenames=True)
+    if files.keys() & omitted.keys():
+        raise ValueError("A published file cannot also be omitted")
+    source["files_sha256"] = {**files, **omitted}
+    raw = json.dumps(source, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+    # Earlier Windows producers used the platform text newline.
+    if expected != sha256(raw.encode()).hexdigest() and not (
+            source.get("system") == "Windows"
+            and expected == sha256(raw.replace("\n", "\r\n").encode()).hexdigest()):
+        raise ValueError("Archived hashes do not reconstruct the original manifest")
+
+
 def verify(path):
     folder = Path(path)
-    manifest = read_json(folder / "manifest.json")
-    if manifest["spec"] != "actor.study.v1":
+    doc = folder / "manifest.json"
+    if doc.is_symlink():
+        raise ValueError("Invalid study manifest")
+    manifest = read_json(doc)
+    if not isinstance(manifest, dict) or manifest.get("spec") != "actor.study.v1":
         raise ValueError("Unknown manifest protocol")
-    files = manifest["files_sha256"]
+    files = _hashmap(manifest.get("files_sha256"), filenames=True)
+    _hashmap(manifest.get("source_sha256"), filenames=False)
     if not {"report.json", "config.json"} <= set(files):
         raise ValueError("Missing study inputs or results")
+    if "source_manifest_sha256" in manifest or "omitted_sha256" in manifest:
+        _verify_archive(manifest, files)
     for name, expected in files.items():
         item = folder / name
-        if (Path(name).name != name or item.is_symlink() or not item.is_file()
-                or checksum(item) != expected):
+        if item.is_symlink() or not item.is_file() or checksum(item) != expected:
             raise ValueError("Study artifact mismatch")
-    if digest(read_json(folder / "config.json")) != manifest["config_sha256"]:
+    if digest(read_json(folder / "config.json")) != manifest.get("config_sha256"):
         raise ValueError("Study configuration mismatch")
     return manifest
+
+
+def match(reference, replay, *, include=()):
+    """Check a deterministic replay, including selected regenerated rows."""
+    original, actual = verify(reference), verify(replay)
+    expected = {**original.get("omitted_sha256", {}), **original["files_sha256"]}
+    keys = {"config.json", "report.json", *include}
+    if (not keys.issubset(expected)
+            or any(actual["files_sha256"].get(name) != expected[name] for name in keys)):
+        raise ValueError("Study replay differs from the selected reference files")
+    return len(keys)
 
 
 def archive(path, destination, *, include=()):
@@ -112,6 +165,6 @@ def archive(path, destination, *, include=()):
     omitted.update({k: v for k, v in files.items() if k not in keep})
     save(folder / "manifest.json", {
         **manifest, "files_sha256": {k: files[k] for k in keep}, "omitted_sha256": omitted,
-        "source_manifest_sha256": checksum(Path(path) / "manifest.json"),
+        "source_manifest_sha256": manifest.get("source_manifest_sha256") or checksum(Path(path) / "manifest.json"),
     })
     return verify(folder)

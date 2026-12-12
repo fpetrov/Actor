@@ -1,0 +1,15 @@
+{
+  "demonstration": {
+    "count": 32,
+    "start": 81000
+  },
+  "study": "relay.skills.v1",
+  "test": {
+    "count": 96,
+    "start": 83000
+  },
+  "validation": {
+    "count": 64,
+    "start": 82000
+  }
+}

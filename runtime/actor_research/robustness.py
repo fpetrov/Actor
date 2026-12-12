@@ -117,7 +117,7 @@ def execute(config, output):
     report = {"study": cfg.study, "config_sha256": run.config, "opponent": "bids",
               "torch": str(torch.__version__), "algorithms": NEURAL, "folds": [], "conditions": {}}
     costs = []
-    with (run.path / "matches.jsonl").open("x") as f:
+    with run.records("matches.jsonl") as f:
         for start, held in zip(cfg.train_starts, cfg.test_starts, strict=True):
             t0 = time.perf_counter()
             arms, fits, weights = plans(range(start, start + cfg.train_size))

@@ -228,7 +228,7 @@ def rescore(output, cfg):
     """Require every planned fit, seat, seed and reference exactly once."""
     count = cfg.checkpoints[-1]
     results = defaultdict(lambda: defaultdict(list))
-    with (Path(output) / "training.jsonl").open() as training, (Path(output) / "matches.jsonl").open() as games:
+    with (Path(output) / "training.jsonl").open(encoding="utf-8") as training, (Path(output) / "matches.jsonl").open(encoding="utf-8") as games:
         for fit in cfg.train_starts:
             for i in range(count):
                 row = _line(training)
@@ -286,7 +286,7 @@ async def execute(config, output):
     versions = {k: version(k) for k in ("pettingzoo", "gymnasium", "pygame-ce", "numpy", "pydantic")}
     snapshots = {}
     make = tictactoe_v3.env
-    with (run.path / "training.jsonl").open("x") as training, (run.path / "matches.jsonl").open("x") as games:
+    with run.records("training.jsonl") as training, run.records("matches.jsonl") as games:
         for fit in cfg.train_starts:
             policies, snapshots[fit] = await train(cfg, fit, make, training)
             for opponent, strategy in OPPONENTS.items():

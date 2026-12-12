@@ -3,14 +3,17 @@
   "config_sha256": "2caa00bc661c1b03764ebba9d2ac990ef5df2baa45a2cd79f752d3fe7c0447b2",
   "files_sha256": {
     "config.json": "91f2478e002471aeeb1214005ca93c994668056c23246ee64ccb2b99974e25f9",
-    "matches.jsonl": "08ad1b713840c96d12a6a07a15f586aba92e1d643da3d7cd66f55047eb8e2e62",
-    "nets-30000.json": "459883477bfe837dd1a08a16064e0849b1eaf216340a7415819fef7120d83c4a",
-    "nets-33000.json": "fa9555d6737b81a1f3bef50d38dd2241b433ab343f06358aa6bba11ef8fc3716",
-    "nets-36000.json": "b46ae2bdd6fd37208958c96adfb6846c82b417e069944defbd59b9224105e8e3",
     "profile.json": "4e1977c0b8da9628991c1023398b169dca8e20aaaaafa9f2ab1e188f186ce981",
     "report.json": "88fdfa5d544e03467f1bed04f7b669fb76238914490ee59f5b24a9680b9bd1be"
   },
+  "omitted_sha256": {
+    "matches.jsonl": "08ad1b713840c96d12a6a07a15f586aba92e1d643da3d7cd66f55047eb8e2e62",
+    "nets-30000.json": "459883477bfe837dd1a08a16064e0849b1eaf216340a7415819fef7120d83c4a",
+    "nets-33000.json": "fa9555d6737b81a1f3bef50d38dd2241b433ab343f06358aa6bba11ef8fc3716",
+    "nets-36000.json": "b46ae2bdd6fd37208958c96adfb6846c82b417e069944defbd59b9224105e8e3"
+  },
   "python": "3.12.3",
+  "source_manifest_sha256": "a62f90a052cde7effbce89cb6a260ca1baa1ee01a8282e8a3bd39251290d8537",
   "source_sha256": {
     "actor_autonomy.learning": "1d90958bb05336adac9f18da3650c1d57b24dbd35151e7d36de7211741683ae7",
     "actor_autonomy.neural": "fe324a9fe2e321c766197d230e44f692e0684eadd5a35ac90b57f0f1d51a1e18",

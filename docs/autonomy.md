@@ -470,3 +470,32 @@ An installed game policy can pass a `ReactionAdvisor` as the optional `advisor` 
 * `async close()` drains background work and releases resources once per participation. Clean up independently of a successful verdict. The controller samples the final totals after closing. Cleanup has a five-second limit.
 
 The allowance subtracts completed episodes, reported usage of the active foreground Brain and previously measured advice. A second provider can finish while a call is running. The match limit is checked between updates and is not a hard reservation for two concurrent providers. Bound the advisor independently, and account for any issued calls until settled. With a deterministic, token-free foreground policy, one outstanding request and a known upper bound per request, the local advisor can refuse work unless its whole input fits. The controller keeps detailed reaction counts private until an authoritative result. Foreground provider telemetry and the optional `reactions.advice` group are separate. `participation.measured_tokens` includes both.
+
+## Decide whether to take a connection
+
+When an adapter knows more than one way to reach a destination it can compare estimated times with [transit.choose](../runtime/actor_autonomy/transit.py). All durations are seconds from the current decision. Offer only connections visible and available to this participant.
+
+```python
+from actor_autonomy.transit import Transfer, choose
+
+links = [Transfer("west", "park", access=2, crossing=1, onward=3, ready_in=1),
+         Transfer("near", "hill", access=1, crossing=1, onward=1, ready_in=4)]
+route = choose(11, links, horizon=9, minimum_saving=1, access_factor=1.2, reserve=0.5)
+assert route.on_time and route.transfer.entry == "west"
+assert route.estimate == 7.5 and route.saving == 3.5
+```
+
+The shorter ride to the hill would require standing still for three seconds. The planner discards it. The accepted ride adds 20% uncertainty on both walking legs and half a second for overhead. If `route.transfer is None` the adapter may keep walking. Check `on_time` before promising to arrive. The planner accepts up to 256 options, uses stable tie breaks and holds no reservations. Verify access again before paying, and obtain a fresh position after crossing. A receipt for the fare alone cannot establish arrival. See [measurements on the village paths](research/transit.md).
+
+## Publish a subset and check a replay
+
+```sh
+actor-research induce --config experiments/relay/skills.json --output build/new-run
+actor-research archive build/new-run --output build/share
+actor-research verify build/share
+actor-research match docs/research/results/relay-skills build/new-run --include reuse.jsonl
+```
+
+The archive command creates a new local directory with the configuration, report and manifest. Review these before sharing. Repeat `--include FILE` for each extra file that is safe to distribute. The manifest lists checksums of omitted files. Archiving a subset again preserves the digest of the first run. Verification hashes the files it has, checks the configuration and reconstructs the original manifest from both lists. It cannot inspect absent files or authenticate the source.
+
+`match` compares the bytes of both configurations and reports. A selected file must exist in the replay, even if the reference records only its checksum. A timing profile, an SQLite database and a Unity match with the same starting seed can all vary independently of the result. Select deterministic evidence such as JSONL trajectories where the experiment supports it. Check module versions separately.

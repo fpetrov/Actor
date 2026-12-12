@@ -63,7 +63,7 @@ async def execute(config, output):
     path = run.path / "library.sqlite"
     db = library.Library(path)
     report = {"study": cfg.study, "config_sha256": run.config, "skills": {}}
-    with (run.path / "reuse.jsonl").open("x") as log:
+    with run.records("reuse.jsonl") as log:
         for good in relay.GOODS:
             spec = vocabulary(good)
             versions = {}

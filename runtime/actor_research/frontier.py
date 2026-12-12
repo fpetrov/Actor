@@ -103,7 +103,7 @@ async def execute(config, output):
     fits, records = {}, defaultdict(lambda: defaultdict(list))
     total, tested = 0, 0
     make = tictactoe_v3.env
-    with (run.path / "training.jsonl").open("x") as train, (run.path / "matches.jsonl").open("x") as out:
+    with run.records("training.jsonl") as train, run.records("matches.jsonl") as out:
         for fit in cfg.train_starts:
             fits[fit] = {}
             for arm in ARMS:

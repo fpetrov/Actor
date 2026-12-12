@@ -159,7 +159,7 @@ def execute(config, output):
         raise ValueError("Scene budget exceeded")
     run = artifacts.Run(output, cfg.model_dump())
     report = {"study": cfg.study, "config_sha256": run.config, "conditions": {}}
-    with (run.path / "scenes.jsonl").open("x") as out:
+    with run.records("scenes.jsonl") as out:
         for condition in SHIFT if cfg.study == "testimony.shift.v1" else CONDITIONS:
             results = {k: [] for k in MODES}
             for seed in cfg.scenes.seeds:
