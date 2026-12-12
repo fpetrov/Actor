@@ -1,0 +1,78 @@
+{
+  "bursts": {
+    "cycle": {
+      "guarded": {
+        "by_position": [
+          16,
+          11,
+          2,
+          0
+        ],
+        "on_time": 29,
+        "p50": 0.943399,
+        "p95": 1.657558,
+        "reused": 15904,
+        "tokens": 43920,
+        "total": 64
+      },
+      "original": {
+        "by_position": [
+          16,
+          14,
+          1,
+          0
+        ],
+        "on_time": 31,
+        "p50": 0.916886,
+        "p95": 1.726426,
+        "reused": 0,
+        "tokens": 36528,
+        "total": 64
+      },
+      "rechecks": 16,
+      "same": 64
+    },
+    "direct": {
+      "guarded": {
+        "by_position": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "on_time": 64,
+        "p50": 0.271493,
+        "p95": 0.42153,
+        "reused": 4544,
+        "tokens": 15584,
+        "total": 64
+      },
+      "original": {
+        "by_position": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "on_time": 64,
+        "p50": 0.209226,
+        "p95": 0.340859,
+        "reused": 0,
+        "tokens": 10368,
+        "total": 64
+      },
+      "rechecks": 32,
+      "same": 64
+    }
+  },
+  "candidate": false,
+  "changed": [],
+  "charged": 55726,
+  "compatible": true,
+  "config_sha256": "9c46fb3c10df209940e381bb64ff08e0d4cf71bb22a77cce4568b4e4804ddf14",
+  "held_out": 140,
+  "original": 49628,
+  "rechecks": 39,
+  "unstable": [],
+  "verified": 327
+}

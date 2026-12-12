@@ -143,6 +143,11 @@
       "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
       "status": "benchmark"
     },
+    "vigil-margin": {
+      "code": "46c3b6d5ebd4617e69b611bf1d5195e9b2d2b522",
+      "entry": "scripts/vigil_margin.py",
+      "status": "profile"
+    },
     "vigil-prefix-cpu": {
       "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
       "entry": "scripts/vigil_prefix.py",
