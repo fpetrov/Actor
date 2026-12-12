@@ -80,3 +80,32 @@ async def test_time_is_not_progress_and_disconnection_does_not_score(guest):
         guest.close()
         assert (await job.wait()).reason == "truncated"
         assert not env.read().outcome
+
+
+@pytest.mark.parametrize("close", [False, True])
+async def test_projected_wait_ignores_dropped_owner_frames_and_wakes_on_close(guest, close):
+    env = port(guest)
+    first = env.read()
+    await observe(guest, owner="different-seat")
+    assert guest.world.last_sequence > first.sequence == env.read().sequence
+    real = asyncio.create_task(env.wait_newer(first))
+    try:
+        # A succession of filtered frames must not resolve a waiter with
+        # the previous observation or cause a read loop.
+        for _ in range(4):
+            await observe(guest, owner="different-seat")
+            await asyncio.sleep(0)
+        done, _ = await asyncio.wait([real], timeout=.02)
+        assert not done
+        if close:
+            guest.close()
+        else:
+            await observe(guest, phase="night")
+        result = await asyncio.wait_for(real, 1)
+        if close:
+            assert result.status == "truncated"
+        else:
+            assert result.sequence == guest.world.last_sequence and result.facts["phase"] == "night"
+    finally:
+        real.cancel()
+        await asyncio.gather(real, return_exceptions=True)

@@ -47,17 +47,30 @@ class SkillPort:
         world = self.session.world
 
         async def watch():
-            async with world.changed:
-                await world.changed.wait_for(lambda: world.last_sequence > after.sequence)
+            cursor = after.sequence
+            while True:
+                async with world.changed:
+                    await world.changed.wait_for(lambda: world.last_sequence > cursor)
+                    cursor = world.last_sequence
+                # A transport frame may be unrelated to the projection, or
+                # every envelope may have failed the installed owner filter.
+                # Consume that cursor exactly once even if the job view did
+                # not advance. The close task still wakes either case.
+                value = self.read()
+                if (value.sequence > after.sequence or value.boundary != after.boundary
+                        or value.status != "playing"):
+                    return value
 
         tasks = asyncio.create_task(watch()), asyncio.create_task(self.session.closed.wait())
         try:
             await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            if self.session.closed.is_set():
+                return self.read()
+            return tasks[0].result()
         finally:
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
-        return self.read()
 
     async def dispatch(self, operation: Operation, expected: Frame, progress: Progress) -> Effect:
         self.validate(operation)
