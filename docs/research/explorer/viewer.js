@@ -1,0 +1,195 @@
+/* Operational names are kept in the archives. The page presents only published comparisons. */
+(() => {
+  "use strict";
+  const studies = window.VIGIL_STUDIES;
+  const get = id => document.getElementById(id);
+  const studyPicker = get("study");
+  const metricPicker = get("metric");
+  const series = {
+    channels: ["Каналы общения и память", "В базовом варианте доступны разговоры рядом, на сходе и с глазу на глаз. Агенты помнят источники сведений.", "both", "belief_brier"],
+    agents: ["Советы моделей и обучение", "Стратегии выбирают намерения из доступных вариантов. Ответы моделей получены заранее. Все четверо играют с одним типом стратегии.", "hybrid", "correct_ballots_per_civilian"],
+    live: ["Локальная модель во время игры", "Одна локальная Qwen обслуживает четыре отдельных контекста. База использует подготовленную таблицу ответов.", "live", "speech_changes"],
+    coordination: ["Осведомлённость и поручения", "Меняются представления о слушателях и распределение работы между партнёрами. Каждому доступно только его наблюдение.", "combined", "confirmed_per_minute"],
+    routes: ["Возврат к прерванному пути", "После прерывания разрешено заново оценить цель движения. Варианты различаются стороной, которая получила эту возможность.", "both", "civilian_survival"],
+    inquiry: ["Расследование с зеркалом", "Мирные пытаются получить зеркало через лавку или инженера. Важен результат, который успел получить сам голосующий.", "express", "mirror_before_vote"],
+    reword: ["Уточнение просьб", "Встречный может не узнать просьбу. Варьируются формулировки, распознавание и возможность попросить собеседника повторить.", "pause", "recovered"],
+    care: ["Помощь раненым", "Участники ориентируются на видимые предметы и услышанные обещания. Два агента могут одновременно идти к одному раненому.", "pledges", "successful_rescues"]
+  };
+  const names = {
+    personal: "Все каналы", meeting: "Только сход", local: "Только рядом", both: "Рядом и на сходе",
+    silent: "Молчание", direct: "Личные улики", recent: "Четыре обвинения", mixture: "Смесь гипотез", repeat: "Повтор базы",
+    rules: "Правила", random: "Случайный выбор", ensemble: "Четыре учителя", q: "Обучение Q", hybrid: "Гибрид",
+    terra_low: "Terra · low", terra_high: "Terra · high", terra_brief: "Terra · кратко", sol_low: "Sol · low",
+    sol_high: "Sol · high", astra_low: "Astra · low", astra_high: "Astra · high", qwen: "Qwen",
+    qwen_brief: "Qwen · кратко", qwen_rotate: "Qwen · сдвиг", qwen_cycle: "Qwen · цикл",
+    cached: "Таблица", live: "В игре", cycle: "В игре · цикл", standard: "Обычная игра",
+    audience: "Слушатели", partners: "Партнёры", combined: "Вместе", fixed: "Без возврата", village: "Только мирные",
+    monster: "Только монстр", purchase: "Готовое зеркало", frugal: "Меньше монет", express: "Меньше визитов",
+    original: "Знакомые фразы", literal: "Точные совпадения", expanded: "Больше вариантов", passing: "На ходу",
+    pause: "С паузой", signal: "Предмет в руке", greedy: "Ближайшие пары", total: "Сумма расстояний", pledges: "С учётом обещаний"
+  };
+  const metrics = {
+    village_win: ["Победы деревни", "Доля партий с победой мирных по решению сервера.", "%"],
+    belief_brier: ["Ошибка прогноза роли", "Средняя оценка Брайера у мирных в конце партии. Меньшее значение означает более точное распределение подозрений.", "Brier"],
+    civilian_survival: ["Выживание мирных", "Доля выживших среди трёх управляемых мирных участников.", "%"],
+    correct_ballots_per_civilian: ["Верные голоса мирных", "Число мирных, чей последний подтверждённый голос был против монстра, делённое на число мирных. В знаменатель входят и те, кто не голосовал.", "%"],
+    initiated: ["Начатые разговоры", "Первые реплики без ссылки на предыдущую, включая предложения помощи, вопросы, предупреждения и показания. Это отдельные обращения, а не обязательно разные беседы."],
+    lines: ["Принятые реплики", "Реплики агентов за партию. Каждая отправка учитывается один раз независимо от числа слушателей."],
+    overheard_used: ["Ответы на подслушанное", "Сколько раз сторонний слушатель отреагировал на чужое обращение репликой или действием."],
+    agreements: ["Взаимные союзы", "Пары участников, которые к концу партии считают друг друга союзниками. Исполнение поручений проверяется отдельно."],
+    orders: ["Выполненные заказы", "Полевые заказы, завершённые управляемыми мирными за партию."],
+    rescues: ["Спасения", "Подтверждённые спасения за партию. При частых ранениях может быть больше возможностей помочь."],
+    work_share: ["Доля времени в действиях", "Время выполнения задач, делённое на суммарное время участников. Ожидание во время схода может быть оправданным.", "%"],
+    alternatives: ["Изменённые решения", "Сколько предложений стратегии отличались от выбора по правилам."],
+    adjusted_ballots: ["Изменённые решения о голосе", "Выбор советника отличался от предложения правил. Фактический голос проверяют отдельно."],
+    speech_changes: ["Изменения в речи", "Предложения изменить выбор речевого действия за партию."],
+    live_tokens: ["Токены во время игры", "Завершённые вычисления локальной модели за партию, включая ответы, пришедшие слишком поздно. Подготовка таблиц сюда не входит."],
+    confirmed_per_minute: ["Действия в минуту", "Подтверждённые операции на минуту участия. Операции могут иметь разную ценность."],
+    retired_share: ["Ожидание после отмены", "Все доступные цели временно исключены для текущего состояния.", "%"],
+    no_goal_share: ["Время без предложенной цели", "Может включать ожидание на обязательной церемонии.", "%"],
+    mean_longest_rest: ["Самая длинная пауза", "Среднее по участникам от их самой длинной паузы между заданиями.", "с"],
+    audience_forecasts: ["Прогнозы для собеседников"], avoided: ["Избегание встреч"], covert_claims: ["Скрытые заявления"],
+    interruptions: ["Прерывания заданий"], successful_attacks: ["Успешные действия монстра"],
+    civilian_retried: ["Повторы пути мирных"], marked_retried: ["Повторы пути монстра"],
+    civilian_recovery_s: ["Восстановление мирного", "Среднее на управляемого мирного за партию.", "с"],
+    civilian_waiting_s: ["Ожидание мирного", "Среднее на управляемого мирного за партию.", "с"],
+    mirror_before_vote: ["Проверки до голосования", "Личные результаты с установленным участником до подтверждённого голоса владельца зеркала в тот же день."],
+    mirrors: ["Полученные зеркала"], mirror_checks: ["Проверки зеркалом"], mirror_coins: ["Монеты на расследование"],
+    mirror_marks: ["Найденные метки"], mirror_clear: ["Проверки без метки"],
+    mirror_unconfirmed: ["Изменения без квитанции"], mirror_unchanged: ["Попытки без изменения запасов"],
+    first_questions: ["Первые вопросы"], not_understood: ["Непонятые вопросы"], repeats: ["Просьбы повторить"],
+    recovered: ["Уточнённые вопросы"], answered_questions: ["Вопросы с ответом"], pledges: ["Принятые поручения"],
+    listening_s: ["Время на уточнение", "Сумма по участникам за партию.", "с"],
+    successful_rescues: ["Спасения мирными"], patient_visits: ["Попытки подойти к раненому"],
+    overlap_visits: ["Возможные дубли помощи"], resident_rescues: ["Спасения жителей"], player_rescues: ["Спасения путников"],
+    unsuccessful_aid: ["Помощь без подтверждения"], offers_spoken: ["Предложения помочь"],
+    backup_wait_s: ["Ожидание подстраховки", "Сумма по участникам за партию.", "с"]
+  };
+
+  if (!studies || !Object.keys(studies).length) return;
+  const elem = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const select = (box, keys, labels, active) => {
+    box.replaceChildren(...keys.map(id => new Option(labels[id][0], id)));
+    box.value = keys.includes(active) ? active : keys[0];
+  };
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const equal = (a, b) => Math.abs(a - b) < 1e-7;
+  const rounded = (v, digits) => {
+    const x = Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v;
+    return x.toLocaleString("ru-RU", {maximumFractionDigits: digits}).replace("-", "−");
+  };
+  let current, activeMetric, chosen, asMean, asDelta;
+  const label = key => current === "routes" && key === "both" ? "Обе стороны" : names[key] || key;
+  function focusVariant(key) {
+    const {reference, seeds, metrics: all} = studies[current];
+    const rows = all[activeMetric];
+    chosen = key !== reference && Object.hasOwn(rows, key) ? key :
+      Object.keys(rows).find(x => x !== reference);
+    for (const button of get("forest").querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.value === chosen));
+    }
+    get("detailTitle").textContent = label(reference) + " → " + label(chosen);
+    let higher = 0, lower = 0;
+    const pairs = seeds.map((s, i) => {
+      const a = rows[reference].points[i], b = rows[chosen].points[i];
+      const sign = equal(a, b) ? 0 : b > a ? 1 : -1;
+      higher += Number(sign > 0);
+      lower += Number(sign < 0);
+      const tile = elem("div", null, "pair " + (sign ? sign > 0 ? "more" : "less" : "same"));
+      const nums = elem("b");
+      nums.append(asMean(a), elem("strong", sign ? sign > 0 ? "↗" : "↘" : "="), asMean(b));
+      tile.append(elem("span", "Старт " + s), nums);
+      return tile;
+    });
+    get("seeds").replaceChildren(...pairs);
+    get("summary").replaceChildren(...["Выше · " + higher, "Ниже · " + lower,
+      "Совпало · " + (seeds.length - higher - lower)].map(t => elem("span", t)));
+    const hash = [current, activeMetric, chosen].join("/");
+    if (location.hash !== "#" + hash) {
+      try { history.replaceState(null, "", "#" + hash); } catch { /* Read-only file previews. */ }
+    }
+  }
+
+  function render(key) {
+    const data = studies[current];
+    activeMetric = metricPicker.value;
+    const [title, description, unit] = metrics[activeMetric];
+    const rows = data.metrics[activeMetric], ref = data.reference;
+    const digits = unit === "%" ? 1 : unit === "Brier" ? 4 : 2;
+    const num = x => rounded(unit === "%" ? x * 100 : x, digits);
+    asMean = x => num(x) + (unit === "%" ? "%" : unit === "с" ? " с" : "");
+    asDelta = x => (x > 0 && num(x) !== "0" ? "+" : "") + num(x);
+    const suffix = unit === "%" ? ", п. п." : unit === "с" ? ", с" : "";
+    get("measure").textContent = title;
+    get("definition").textContent = description || "Среднее число за одну партию.";
+    get("comparison").textContent = "Разница с базой" + suffix;
+    const ids = [ref, ...data.arms.filter(k => k !== ref)];
+    const extent = Math.max(0, ...ids.flatMap(k => [...(rows[k].ci || []), rows[k].delta || 0].map(Math.abs)));
+    const domain = extent > 0 ? extent * 1.1 : 1;
+    const axis = x => 50 + 50 * (x / domain);
+    get("ticks").replaceChildren(...[-domain, 0, domain].map(x => elem("span", extent || x === 0 ? asDelta(x) : "")));
+    get("forest").replaceChildren(...ids.map(id => {
+      const reference = id === ref;
+      const {points, ci, delta} = rows[id];
+      const row = elem(reference ? "div" : "button", null, "row" + (reference ? " base" : ""));
+      const mark = elem("span", null, "mark");
+      mark.setAttribute("aria-hidden", "true");
+      const change = elem("span", reference ? "База" : asDelta(delta), "delta");
+      if (!reference) {
+        row.type = "button";
+        row.value = id;
+        const bar = elem("span", null, "range");
+        bar.style.left = axis(ci[0]) + "%";
+        bar.style.width = (axis(ci[1]) - axis(ci[0])) + "%";
+        mark.append(bar);
+        change.append(elem("small", " [" + asDelta(ci[0]) + " … " + asDelta(ci[1]) + "]"));
+        row.addEventListener("click", () => focusVariant(id));
+        row.setAttribute("aria-label", label(id) + ". Среднее " + asMean(mean(points)) +
+          ". Разница " + asDelta(delta) + suffix + ". Интервал от " + asDelta(ci[0]) + " до " + asDelta(ci[1]));
+      }
+      const point = elem("span", null, "point");
+      point.style.left = axis(reference ? 0 : delta) + "%";
+      mark.append(point);
+      row.append(elem("span", label(id), "label"), elem("span", asMean(mean(points))), mark, change);
+      return row;
+    }));
+    const repeat = rows.repeat;
+    const count = repeat ? repeat.points.filter((v, i) => !equal(v, rows[ref].points[i])).length : 0;
+    get("repeat").textContent = repeat ? "Два запуска базы дали разные значения в " + count + " из " +
+      data.seeds.length + " пар. Выберите строку, чтобы проверить каждый старт." :
+      "Выберите строку, чтобы посмотреть обе партии каждого старта.";
+    focusVariant(key);
+  }
+
+  function changeStudy(key, metric) {
+    current = studyPicker.value;
+    const panel = studies[current];
+    const [, context, defaultArm, defaultMetric] = series[current];
+    const n = panel.seeds.length, m = panel.arms.length;
+    get("count").textContent = n + " × " + m + " = " + n * m + " партий";
+    get("context").textContent = context;
+    get("source").href = "../results/" + panel.archive + "/report.json";
+    get("protocol").href = "../../../experiments/vigil-social/" + current + ".json";
+    get("config").textContent = panel.config;
+    get("assembly").textContent = panel.assembly;
+    select(metricPicker, Object.keys(panel.metrics), metrics,
+      Object.hasOwn(panel.metrics, metric) ? metric : defaultMetric);
+    render(key !== panel.reference && panel.arms.includes(key) ? key : defaultArm);
+  }
+  studyPicker.addEventListener("change", () => changeStudy());
+  metricPicker.addEventListener("change", () => render(chosen));
+  function restore() {
+    const [page, metric, arm] = location.hash.slice(1).split("/");
+    select(studyPicker, Object.keys(studies), series, page);
+    changeStudy(arm, metric);
+  }
+  window.addEventListener("hashchange", restore);
+  restore();
+  get("notice").hidden = true;
+  get("content").hidden = false;
+})();

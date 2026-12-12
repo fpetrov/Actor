@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Actor · Результаты Vigil</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="studies.js" defer></script>
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <nav aria-label="Источники">
+    <span class="brand">Actor <span>/</span> Vigil</span>
+    <a id="protocol" href="../../../experiments/vigil-social/README.md">Условия</a>
+    <a id="source" href="../STATUS.md">Данные</a>
+  </nav>
+  <main>
+    <header>
+      <h1>Итоги дозоров</h1>
+      <p id="count"></p>
+    </header>
+    <div id="notice" role="alert">Для просмотра нужны локальные файлы с проверенными результатами.</div>
+    <article id="content" hidden>
+      <div class="controls">
+        <label>Серия<select id="study"></select></label>
+        <label>Показатель<select id="metric"></select></label>
+      </div>
+      <p id="context"></p>
+      <section aria-labelledby="measure">
+        <h2 id="measure"></h2>
+        <p class="muted" id="definition"></p>
+        <div class="head row" aria-hidden="true">
+          <span>Вариант</span>
+          <span>Среднее</span>
+          <span id="comparison"></span>
+          <span>Разница и 95% интервал</span>
+        </div>
+        <div id="forest" role="group" aria-label="Выберите вариант для сравнения по стартам"></div>
+        <div id="scale" class="row" aria-hidden="true"><span></span><span></span><span id="ticks"></span><span></span></div>
+        <p class="note" id="repeat"></p>
+      </section>
+      <section id="detail" aria-labelledby="detailTitle">
+        <h2 id="detailTitle"></h2>
+        <div id="summary" aria-live="polite"></div>
+        <div id="seeds" aria-label="Значения по стартам"></div>
+      </section>
+      <details>
+        <summary>Как читать сравнение</summary>
+        <p>Каждая строка показывает среднее по всем стартам одной серии. Точка показывает среднюю разницу с базой, отрезок — 95% интервал. Для расчёта 2 000 раз выбирали с возвращением целые пары партий с одинаковым началом. Края соответствуют квантилям 2,5% и 97,5%.</p>
+        <p>Четыре участника одной партии зависят друг от друга. Единица сравнения здесь — начальные условия, которым соответствует номер старта. В карточках ниже показаны значения для базы и выбранного варианта в этом порядке. Стрелки показывают численное изменение. Для ошибки прогноза предпочтительно меньшее значение.</p>
+        <p>Малые серии и множество проверок повышают риск случайных находок. Даже совпавшие начальные условия допускают различия во времени сообщений и действий. Повтор базы помогает оценить этот разброс. Интервалы описывают результаты заданных стратегий на этих стартах. Игры из разных серий здесь не объединяются.</p>
+        <div class="hashes">Конфигурация <code id="config"></code> Сборка <code id="assembly"></code></div>
+      </details>
+    </article>
+  </main>
+  <footer>Actor · Локальные эксперименты<a href="../STATUS.md">Журнал исследований</a></footer>
+</body>
+</html>

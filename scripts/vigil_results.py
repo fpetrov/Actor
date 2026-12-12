@@ -1,0 +1,137 @@
+"""Build a local exploration table from complete, public, paired native panels."""
+from __future__ import annotations
+
+import argparse
+from collections.abc import Mapping
+import json
+import math
+from pathlib import Path
+import re
+
+from actor_research import artifacts, stats
+from vigil_matrix import Panel
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs" / "research"
+PLANS = ROOT / "experiments" / "vigil-social"
+
+# Only these quantities can enter a browser. No generic copy of a report,
+# participant record, room path, prompt, receipt, name, or player utterance.
+COMMON = ("village_win", "belief_brier", "civilian_survival", "correct_ballots_per_civilian",
+          "initiated", "lines", "overheard_used", "agreements", "orders", "rescues", "work_share")
+EXTRA = {
+    "channels": (),
+    "agents": ("alternatives", "adjusted_ballots"),
+    "live": ("live_tokens", "speech_changes"),
+    "coordination": ("confirmed_per_minute", "retired_share", "no_goal_share", "mean_longest_rest",
+                     "audience_forecasts", "avoided", "covert_claims"),
+    "routes": ("confirmed_per_minute", "interruptions", "successful_attacks", "civilian_retried",
+               "marked_retried", "civilian_recovery_s", "civilian_waiting_s"),
+    "inquiry": ("mirror_before_vote", "mirrors", "mirror_checks", "mirror_coins", "mirror_marks",
+                "mirror_clear", "mirror_unconfirmed", "mirror_unchanged"),
+    "reword": ("first_questions", "not_understood", "repeats", "recovered", "answered_questions",
+               "pledges", "listening_s"),
+    "care": ("successful_rescues", "patient_visits", "overlap_visits", "resident_rescues",
+             "player_rescues", "unsuccessful_aid", "offers_spoken", "backup_wait_s"),
+}
+
+
+def measured(value):
+    if type(value) not in (float, int) or not -1e9 < value < 1e9 or not math.isfinite(value):
+        raise ValueError("Expected a finite scalar")
+    return value
+
+
+def digest(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+        raise ValueError("Invalid provenance digest")
+    return value
+
+
+def project(name, plan, cells, report):
+    """Independently reconstruct the means and intervals before export."""
+    seeds = [str(s) for s in plan.seeds]
+    ref, arms = plan.reference, list(plan.arms)
+    keys = {f"{s}-{a}" for s in seeds for a in arms}
+    if (not isinstance(cells, Mapping) or keys != cells["manifest_sha256"].keys()
+            or set(seeds) != cells["starts"].keys() or set(arms) != cells["values"].keys()
+            or set(arms) != report["totals"].keys() or set(arms) - {ref} != report["paired"].keys()):
+        raise ValueError("Incomplete or unexpected comparison")
+    for field in ("manifest_sha256", "starts"):
+        for v in cells[field].values():
+            digest(v)
+    for arm in arms:
+        if (report["totals"][arm]["counts"]["games"] != len(seeds)
+                or set(seeds) != cells["values"][arm].keys()):
+            raise ValueError("Mismatched starting blocks")
+    out = {}
+    for metric in COMMON + EXTRA[name]:
+        samples = {arm: {int(s): measured(cells["values"][arm][s][metric]) for s in seeds}
+                   for arm in arms}
+        values = {}
+        for arm, sample in samples.items():
+            row = {"points": list(sample.values())}
+            if arm != ref:
+                stored = report["paired"][arm][metric]
+                check = stats.paired(sample, samples[ref])
+                # Each published cell and the stored comparison were rounded
+                # separately to six decimal places after the original estimate.
+                ci = [measured(x) for x in stored["ci95"]]
+                delta = measured(stored["delta"])
+                if (stored["blocks"] != len(seeds) or len(ci) != 2 or ci[0] > ci[1]
+                        or abs(delta - check["delta"]) > 1.51e-6
+                        or any(abs(x - y) > 1.51e-6 for x, y in zip(ci, check["ci95"], strict=True))):
+                    raise ValueError("Inconsistent paired contrast")
+                row.update(ci=ci, delta=delta)
+            values[arm] = row
+        out[metric] = values
+    return dict(reference=ref, arms=arms, seeds=plan.seeds, seats=plan.seats, metrics=out)
+
+
+def archive_name(name):
+    # vigil-reword is already the reserved archive of reformulated phrases.
+    return "vigil-" + name + ("-panel" if name == "reword" else "")
+
+
+def read_panel(root, name):
+    folder = root / archive_name(name)
+    if folder.is_symlink():
+        raise ValueError("Use an ordinary score folder")
+    manifest = artifacts.verify(folder)
+    if "cells.json" not in manifest["files_sha256"]:
+        raise ValueError("The verified archive has no public cells")
+    cfg = artifacts.read_json(folder / "config.json")
+    plan = Panel.model_validate(artifacts.read_json(PLANS / (name + ".json")))
+    report = artifacts.read_json(folder / "report.json", 8_000_000)
+    if (report["config_sha256"] != manifest["config_sha256"]
+            or Panel.model_validate(cfg["panel"]) != plan):
+        raise ValueError("The archived treatments differ from the protocol")
+    result = project(name, plan, artifacts.read_json(folder / "cells.json", 8_000_000), report)
+    result.update(config=digest(manifest["config_sha256"]), assembly=digest(cfg["build"]["assembly"]),
+                  archive=archive_name(name))
+    return result
+
+
+def render(root):
+    panels = {k: read_panel(root, k) for k in EXTRA if (root / archive_name(k)).exists()}
+    if not panels:
+        raise ValueError("No complete native comparison")
+    data = json.dumps(panels, separators=(",", ":"), allow_nan=False, ensure_ascii=True)
+    return ("// Generated by scripts/vigil_results.py from verified public scores.\n"
+            "window.VIGIL_STUDIES=" + data.replace("<", "\\u003c") + ";\n").encode("ascii")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results", type=Path, default=DOCS / "results")
+    parser.add_argument("--check", action="store_true", help="compare with the committed data without writing")
+    args = parser.parse_args()
+    path = DOCS / "explorer" / "studies.js"
+    data = render(args.results)
+    if args.check:
+        if data != path.read_bytes():
+            parser.error("Regenerate the viewer after archiving the completed experiments")
+    else:
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(data)
+    print(f"Verified {len(data)} bytes of paired scores")
