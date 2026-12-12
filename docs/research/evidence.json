@@ -512,6 +512,21 @@
       "entry": "scripts/vigil_reading.py",
       "status": "benchmark"
     },
+    "vigil-waiting-coordination": {
+      "code": "7baa879f13d91dccdb33932fa62c197f8e4f12c2",
+      "entry": "scripts/vigil_waiting.py",
+      "status": "field"
+    },
+    "vigil-waiting-inquiry": {
+      "code": "7baa879f13d91dccdb33932fa62c197f8e4f12c2",
+      "entry": "scripts/vigil_waiting.py",
+      "status": "field"
+    },
+    "vigil-waiting-routes": {
+      "code": "7baa879f13d91dccdb33932fa62c197f8e4f12c2",
+      "entry": "scripts/vigil_waiting.py",
+      "status": "field"
+    },
     "vigil-withdrawal": {
       "code": "733b5c8a4c80eb6b149f09344d9d418a2b690242",
       "entry": "scripts/vigil_exchange.py",

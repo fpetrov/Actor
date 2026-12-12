@@ -1,0 +1,25 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "80ff97f1386fbdcd0ea11a561dbdec0fa3a6e99c1bf64b5312461ad29bc11688",
+  "files_sha256": {
+    "blocks.json": "0ca210bb5d0f9c9db88538d70f8cbd8cf3bcef974853e77ca26f819120ff2ed7",
+    "config.json": "823860d6bc075de1ddfafcf4267f72d5ed61414470ab3f9ec5101895cca81ede",
+    "report.json": "98abc16078595af346997848b560e8467c7ecdbe6c4bf42a8d0c1b2b974e6158"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "d9eb230565394dc0fba2fd83fbc15fc3fa60f1c16062e71a600133aeb931da0e",
+  "source_sha256": {
+    "__main__": "b2788f7818aa40021ea26ac4929a64bf3bff3595d97f08ad6d9659a98f9b70c4",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "actor_research.conversations": "9e82d653f9c7141c482d1406d115af9c152e6b1445477c8fbdfe35471e8b5bef",
+    "actor_research.rests": "ba470f56be18a87628f430066ad96fe7fb578c24c159b7125f7613ee9640db4f",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "verify_research": "8d732e05c065f730d8820a986276c31bbdcb0e5886ad36e678a3361f1bec13d5",
+    "vigil_audit": "3338c01a0a5fb416f7b73b2577a2907136f8b0a0a960ecfb19572414bccabb2f",
+    "vigil_debrief": "1b5b07f4b1cb82e5ab0361f0bfe43f0992b83c0ef2f24b83e88ae6752cde4d3e",
+    "vigil_matrix": "61b90fd1a15a93da75941969c56a761ea991498f3b3f44aeffdf33129a846524"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

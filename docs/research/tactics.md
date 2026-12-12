@@ -219,3 +219,55 @@ All [240 guest and 60 authority logs](results/vigil-routes-logs/report.json) pas
 Keep the ability to re-evaluate an interrupted goal. In comparisons of social policies, hold the setting constant for both sides. Treat it as a change in the capability of each side, especially the marked player. A successful reply to a cry for help may interrupt the very route that made help possible. For future comparisons, judge confirmed help on the same injury, time lost on obsolete approaches and survival together.
 
 [Inspect outcomes by start](explorer/index.html#routes/civilian_survival/both) · [Independent role and belief check](results/vigil-routes-beliefs/report.json). Run `python scripts/vigil_contrasts.py --panel routes` for the discrete checks. With the original private rooms available, run `python scripts/vigil_followthrough.py --root build/autonomy/routepanel --scores docs/research/results/vigil-routes --logs docs/research/results/vigil-routes-logs --output build/followthrough-new`.
+
+## How often was there no task in the field?
+
+Across three completed panels the controller spent **51.49%** of owner time
+with an empty agenda. Only **15.01–19.64%** of owner time combined that
+state with a field purpose. Most of the 51.49% required a different
+explanation. Waiting for the council or ceremony to advance accounted for
+25.60% of all time, and recovery for another 10.22%, across causes.
+Speech and listening could continue during a pause.
+
+| Panel | Rooms | Player seconds | Empty agenda | Field and empty | Civilian field and empty | Marked field and empty |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Coordination](results/vigil-waiting-coordination/report.json) | 80 | 48,675 | 55.39% | 15.25–18.30% | 11.77–12.71% | 25.70–35.05% |
+| [Routes](results/vigil-waiting-routes/report.json) | 60 | 33,659 | 47.32% | 14.99–22.67% | 13.41–19.26% | 19.70–32.92% |
+| [Investigation](results/vigil-waiting-inquiry/report.json) | 60 | 35,510 | 50.09% | 14.71–18.61% | 11.36–12.80% | 24.75–36.04% |
+| Pooled | 200 | 117,843 | 51.49% | 15.01–19.64% | 12.12–14.61% | 23.70–34.74% |
+
+Each percentage uses the measured wall time of the indicated participants,
+including operation time and the short startup and shutdown intervals.
+Adding player seconds across four concurrent owners measures exposure.
+It would overstate the time a single human spent playing. The pooled
+denominator comes from unrounded samples. Summing the rounded rows adds
+one second. No player or message identifiers are needed in the public data.
+
+The [measurement](../../scripts/vigil_waiting.py) verifies room logs,
+trajectory fingerprints, game scores and durations. Each retained range
+is [bounded separately per player](architecture.md#interruptible-observation-between-jobs)
+before grouping by side, starting block and treatment. For the 800
+participants these ranges span 17,692.63 to 23,145.06 seconds in total.
+The ranges express uncertainty about the intersection of two counters.
+They are independent of sampling uncertainty. The interventions differ
+across panels, so the pooled rate is descriptive.
+
+Marked characters waited more often on the map in every panel. A key
+question for policy design is whether this reflects inactivity or a
+reason to wait hidden. The tags `nightfall` and `lookout` also cover
+cooldowns and observation. Simply filling those intervals with movement
+could give away a role. A useful follow-up would count visible, actionable
+opportunities while keeping the waiting option available.
+
+To reproduce the aggregates without private trajectories, run
+`python scripts/replay_research.py --group witnesses --output build/wait-study`.
+For a new local capture run
+
+```sh
+python scripts/vigil_waiting.py --panel routes --root build/autonomy/routepanel \
+  --scores docs/research/results/vigil-routes --logs docs/research/results/vigil-routes-logs \
+  --output build/route-waits
+```
+
+Use the score and log directories from that capture. The published
+directories above accept only the original matching raw data.
