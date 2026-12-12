@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from .artifacts import archive, match, read_json, verify
@@ -45,8 +46,18 @@ def main(argv=None):
     compare.add_argument("replay", type=Path)
     compare.add_argument("--include", action="append", default=[], metavar="FILE",
                          help="also match this file in the replay, even if omitted in the reference")
+    usage = sub.add_parser("usage", help="audit measured language work and optionally price it offline")
+    usage.add_argument("path", type=Path)
+    usage.add_argument("--probe", action="append", help="restrict to this named batch, repeat for an ensemble")
+    usage.add_argument("--matches", type=int, default=1, help="amortise each selected batch over this many games")
+    usage.add_argument("--prices", type=Path, help="explicit per-million rate sheet in one currency")
     args = p.parse_args(argv)
-    if args.command == "verify":
+    if args.command == "usage":
+        from .usage import Prices, audit
+        prices = Prices.model_validate(read_json(args.prices)) if args.prices else None
+        result = audit(args.path, probes=args.probe, matches=args.matches, prices=prices)
+        print(json.dumps(result, indent=2, sort_keys=True))
+    elif args.command == "verify":
         check = verify(args.path)
         print(f"Verified {len(check['files_sha256'])} files. Omitted {len(check.get('omitted_sha256', {}))}.")
     elif args.command == "archive":
