@@ -17,6 +17,7 @@ from actor_autonomy import transit
 from actor_research import artifacts as files, stats
 from actor_vigil import handbook as rules, travel
 from actor_vigil.play import distance
+import vigil_catalogue
 
 
 class Record(BaseModel):
@@ -194,18 +195,10 @@ def profile(matrix, design):
 def rules_digest(book, version, design):
     if book.clock.daySeconds != design.clock_rate:
         raise ValueError("Scene duration differs from the measured clock")
-    if version == book.version:
-        return files.digest(book.model_dump(mode="json"))
-    if version == 1 and book.version == 2:
-        # Historical matrices use only the public v1 fields. Preserve every
-        # one of them so any change of physics still breaks the replay.
-        previous = book.model_dump(mode="json", exclude={"clock", "speech"})
-        previous["version"] = 1
-        return files.digest(previous)
-    raise ValueError("Unknown travel handbook version")
+    return files.digest(vigil_catalogue.catalogue(book, version))
 
 
-def main(config, matrix, output, rules_version=2):
+def main(config, matrix, output, rules_version=3):
     design = Design.model_validate(files.read_json(config))
     data = files.read_json(matrix)
     world = Matrix.model_validate(data)
@@ -219,7 +212,7 @@ def main(config, matrix, output, rules_version=2):
                   stalled=world.ticks.count(-1), blocked=sum(1 for k, ready in enumerate(world.boarding)
                   if not ready and world.points[k % len(world.points)].roost >= 0), first=first, retry=retry)
     timing = profile(world, design)
-    out.finish(report, [sys.modules[__name__], transit, travel, rules, stats, files], timing=timing)
+    out.finish(report, [sys.modules[__name__], transit, travel, rules, stats, files, vigil_catalogue], timing=timing)
     files.verify(output)
     print(report["points"], report["stalled"], report["blocked"], first["recommended"],
           retry and retry["recommended"], timing)
@@ -229,7 +222,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--matrix", required=True, type=Path)
-    parser.add_argument("--rules-version", type=int, choices=(1, 2), default=2,
-                        help="use 1 to replay the archived matrices collected before handbook v2")
+    parser.add_argument("--rules-version", type=int, choices=(1, 2, 3), default=3,
+                        help="original rule catalogue version, use 1 to replay the archived matrices")
     parser.add_argument("--output", required=True, type=Path)
     main(**vars(parser.parse_args()))

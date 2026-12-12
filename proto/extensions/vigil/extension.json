@@ -1,6 +1,6 @@
 {
   "extension_id": "vigil",
-  "extension_version": "1.4.0",
+  "extension_version": "1.5.0",
   "supported_protocol_major": 1,
   "generation": {
     "sources": ["extensions/vigil/v1/vigil.proto"],

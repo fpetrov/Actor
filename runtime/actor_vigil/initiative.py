@@ -83,7 +83,15 @@ class Initiative:
         if v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK):
             if b.channels_used["council"] >= 4 or now - b.last_send < 2.4:
                 return
-            yield from self.at_fire(v, now)
+            for choice in self.at_fire(v, now):
+                # In a longer discussion leave room for a late accusation
+                # or a question from a player still composing their point.
+                if v.discussion_seconds >= 45:
+                    response = choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect")
+                    if not response and (now - b.last_send < 5 or
+                                         b.channels_used["council"] >= 3 and w.phase_seconds_left > 12):
+                        continue
+                yield choice
         elif v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
             if sum(b.channels_used.values()) - b.channels_used["council"] >= 9:
                 return
@@ -339,8 +347,12 @@ class Initiative:
         b = self.book
         left = v.watch.phase_seconds_left
         seated = {s.person_ref for s in v.council.seats}
-        if left > 22.5 - .42 * self.index:
+        length = v.discussion_seconds
+        elapsed = length - left
+        extended = length >= 45
+        if elapsed < .5 + (.85 if extended else .42) * self.index:
             return
+        opening = 15 if extended else 6
         def spoken_against(who):
             return [r for r in b.turns if r.day == b.day and r.mode != "aside" and r.speaker != b.me
                     and r.subject == who and r.note.concern]
@@ -370,13 +382,13 @@ class Initiative:
                 return
             # Change only when the bluff becomes eligible. Both policies
             # keep the ordinary stagger, defence, audience and silence rules.
-            if "report" not in public and (self.early_cover or left < 17):
+            if "report" not in public and (self.early_cover or elapsed > opening):
                 lie = line("report", self.cover)
                 # More than one independent witness against me makes a
                 # confident counter-accusation a poor bluff.
                 choices = (None, lie) if len(pressed) >= 2 else (lie, None)
                 yield Choice("cover", 0, choices)
-            if "report" in public and "accuse" not in public and left < 11:
+            if "report" in public and "accuse" not in public and left < (20 if extended else 11):
                 yield Choice("divert", 0, (line("accuse", self.cover), None))
             return
         if b.direct:
@@ -421,7 +433,7 @@ class Initiative:
                 yield Choice("share", 0, (line("relay", inquiry.subject, inquiry.number), None))
         if public:
             return
-        if left > 17 and not any(r.day == b.day and r.mode == "council"
+        if elapsed < opening and not any(r.day == b.day and r.mode == "council"
                                    and r.intent in ("ask", "report", "change") for r in b.turns):
             yield Choice("inquire", 0, (line("ask"), None))
         if 9 < left < 14 and v.total("Bandage") and not any(

@@ -101,6 +101,7 @@ def rule_card(q: Question, v: View):
     if q.topic == "timeline":
         w = v.watch
         card = {"phase": v.phase, "day": w.stamp.day, "clock": w.clock, "phaseSecondsLeft": w.phase_seconds_left,
+                "phaseDurationSeconds": w.phase_duration_seconds,
                 "daySeconds": clock.daySeconds, "bellWindow": [book.bellStart, book.bellEnd], "bellOpen": w.bell_open,
                 "nightStarts": clock.night, "dawn": clock.dawn, "start": clock.start,
                 "rules": "Estimates assume uninterrupted clock time. "
@@ -180,7 +181,7 @@ def rule_card(q: Question, v: View):
                 "pixels": {mode.id: mode.pixels for mode in speech.voices},
                 "seconds": {mode.id: mode.seconds for mode in speech.voices} | {"same_words": speech.repeatSeconds}}
     if q.topic == "council":
-        return {"window": [book.bellStart, book.bellEnd], "discussionSeconds": book.discussionSeconds,
+        return {"window": [book.bellStart, book.bellEnd], "discussionSeconds": v.discussion_seconds,
                 "votingSeconds": book.votingSeconds, "cooldown": book.bellCooldown,
                 "bellReach": clock.bellReach, "ringingSeconds": clock.ringingSeconds,
                 "minimumVoteSeconds": clock.minimumVoteSeconds, "verdictSeconds": clock.verdictSeconds,

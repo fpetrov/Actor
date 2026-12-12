@@ -10,6 +10,7 @@ from actor_runtime.skills import CapabilityRequirement, SkillContext, SkillError
 from pydantic import Field, model_validator
 
 from . import ACT, COUNCIL, NAVIGATE, NEARBY, VOICE, WATCH, WORK, pb
+from .handbook import handbook
 
 OBSERVATIONS = ((WATCH, pb.WatchObservation), (WORK, pb.WorkObservation),
                 (NEARBY, pb.NearbyObservation), (COUNCIL, pb.CouncilObservation))
@@ -56,6 +57,18 @@ class View:
     @property
     def phase(self):
         return self.watch.stamp.phase
+
+    @property
+    def discussion_seconds(self):
+        """Prefer the current authority clock over the installed defaults."""
+        if self.phase == "discussion":
+            duration = self.watch.phase_duration_seconds
+            if 0 < duration <= 120:
+                return duration
+            # Captured watches before extension 1.5 have no duration field.
+            if self.watch.phase_seconds_left <= 23:
+                return 23.
+        return handbook().discussionSeconds
 
     @property
     def at_council(self):

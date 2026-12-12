@@ -60,6 +60,7 @@ message WatchObservation {
   float marked = 35;
   int32 route_remaining = 36;
   Earshot earshot = 37; // personal to this seat, only while participating
+  float phase_duration_seconds = 38; // complete length of the current timed council phase, zero otherwise
 }
 
 // This directory uses admission names and stable civilian handles. It

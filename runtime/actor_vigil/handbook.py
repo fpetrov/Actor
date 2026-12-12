@@ -99,7 +99,7 @@ class Speech(Rule):
 
 
 class Handbook(Rule):
-    version: Literal[2]
+    version: Literal[3]
     clock: Clock
     speech: Speech
     initialCoins: int = Field(ge=0)

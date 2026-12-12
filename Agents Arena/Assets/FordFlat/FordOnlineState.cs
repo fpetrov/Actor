@@ -73,6 +73,9 @@ namespace Actor.Presentation
             NetWriteVillageExtensions(w,recipient,t);
             NetWritePatrols(w,t,viewpoint);
             NetWriteSpeech(w,recipient,t);
+            // Room protocol 4 already sends elapsed phase time. Keep that
+            // layout intact and append the discussion length for new guests.
+            if(councilPhase==CouncilPhase.Discussion) w.Write((byte)TalkSeconds);
             net.SendState(peer,netBuffer.GetBuffer(),true,(int)netBuffer.Length);
         }
 
@@ -179,8 +182,17 @@ namespace Actor.Presentation
             if(r.BaseStream.Position<r.BaseStream.Length) NetReadPatrols(r,t);
             else EndPatrols();
             if(wire>=3) NetReadSpeech(r,t);
+            if(councilPhase==CouncilPhase.Discussion)
+                netTalkSeconds=ReadDiscussionLength(r);
             netReceived=true;
             vigilLastSnapshot=Time.realtimeSinceStartupAsDouble;
+        }
+
+        private static float ReadDiscussionLength(BinaryReader reader)
+        {
+            if(reader.BaseStream.Position==reader.BaseStream.Length) return LegacyTalkSeconds;
+            int seconds=reader.ReadByte();
+            return seconds>=1 && seconds<=120 ? seconds : LegacyTalkSeconds;
         }
 
         // F4 can admit someone from a solo watch, with a local companion, an NPC wolf, or a workbench open.

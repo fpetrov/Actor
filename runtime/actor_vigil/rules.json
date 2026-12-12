@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "pockets": 5,
   "initialCoins": 3,
   "dailyOrders": 2,
@@ -8,7 +8,7 @@
   "bellStart": 0.62,
   "bellEnd": 0.75,
   "bellCooldown": 90.0,
-  "discussionSeconds": 23.0,
+  "discussionSeconds": 60.0,
   "votingSeconds": 18.0,
   "flightSeconds": 1.8,
   "flightCooldown": 42.0,

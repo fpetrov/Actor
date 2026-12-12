@@ -29,7 +29,9 @@ namespace Actor.Presentation
         private const int Uncast = -2, Abstain = -1;
         private const float BellOpens = .62f, BellCloses = .75f, BellCooldown = 90f;
         private const float BellReach = 32, MinimumVoteSeconds = 2;
-        private const float RingSeconds = 3f, TalkSeconds = 23f, VoteSeconds = 18f, VerdictSeconds = 6f;
+        private const float RingSeconds = 3f, TalkSeconds = 60f, VoteSeconds = 18f, VerdictSeconds = 6f;
+        private const float LegacyTalkSeconds = 23f;
+        private float netTalkSeconds = TalkSeconds;
         private const float HuntStarts = .82f;
         private static readonly string[][] CouncilNames = {
             new[] { "Илья", "Фадей", "Тихон" }, new[] { "Лука", "Тимофей", "Емельян" },
@@ -58,7 +60,7 @@ namespace Actor.Presentation
         private float CouncilElapsed => councilTime;
         private float CouncilRemaining => Mathf.Max(0, CouncilPhaseLength - councilTime);
         private float CouncilPhaseLength => councilPhase switch {
-            CouncilPhase.Ringing => RingSeconds, CouncilPhase.Discussion => TalkSeconds,
+            CouncilPhase.Ringing => RingSeconds, CouncilPhase.Discussion => NetGuest ? netTalkSeconds : TalkSeconds,
             CouncilPhase.Voting => VoteSeconds, CouncilPhase.Verdict => VerdictSeconds,
             CouncilPhase.PatrolRinging => RingSeconds, CouncilPhase.PatrolBriefing => PatrolBriefingSeconds, _ => 0
         };

@@ -219,15 +219,35 @@ namespace Actor.Presentation
                        "A remote participant hears the fire and sees the existing meeting bubble");
             room.AsControlledGuest(() =>
             {
-                var receipt = client.VigilWatch().Earshot;
+                var opened = client.VigilWatch();
+                room.Check(opened.PhaseDurationSeconds == 60 && opened.PhaseSecondsLeft == 60,
+                           "A remote player starts with a full minute for discussion");
+                var receipt = opened.Earshot;
                 room.Check(receipt.Recent.Count == 1 && receipt.Recent[0].Kind == "council" &&
                            receipt.Recent[0].Person == NetResidentId(Person(2)) &&
                            receipt.Self == NetResidentId(Person(5)) && receipt.Available.Count == 0,
                            "The bridge distinguishes one personally heard meeting line from local affordances");
             });
-            StepCouncil(TalkSeconds + .1f);
+            using (var legacy = new BinaryReader(new MemoryStream(Array.Empty<byte>())))
+                room.Check(ReadDiscussionLength(legacy) == 23, "A legacy snapshot keeps the former discussion clock");
+            StepCouncil(55f);
+            WithNetPeer(3, () => room.Check(CouncilSpeak("Скажите, кто видел?"),
+                       "A different player may still speak after 55 seconds"));
+            room.Project(5);
+            room.AsControlledGuest(() =>
+            {
+                var late = client.VigilWatch();
+                room.Check(late.Stamp.Phase == "discussion" && late.PhaseSecondsLeft == 5 &&
+                           late.PhaseDurationSeconds == 60 &&
+                           client.CouncilSeats.Exists(s => s.spoken == "Скажите, кто видел?"),
+                           "A guest receives a late message with five seconds still on the clock");
+            });
+            StepCouncil(CouncilRemaining + .1f);
             room.Check(councilPhase == CouncilPhase.Voting && !SpeakAtMeeting() && !Local(Voice.Call, "Поздно"),
                        "Voting still starts on time and closes both composition paths");
+            room.Project(5);
+            room.AsControlledGuest(() => room.Check(client.VigilWatch().PhaseDurationSeconds == 18 &&
+                client.VigilWatch().PhaseSecondsLeft == 18, "The ballot still gets up to eighteen seconds"));
             vigil = Vigil.VillageWins;
             NetStartWatch();
             room.Project(1);

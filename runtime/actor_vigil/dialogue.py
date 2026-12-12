@@ -260,10 +260,13 @@ _PLACES = {
 _ALARM = re.compile(r"(?:я )?ранен[а]?|помогите(?: мне)?|на помощь|help(?: me)?|i am hurt|i'm hurt")
 _AID = re.compile(r"нужна (?:помощь|повязка)|здесь раненый|раненый|(?:we |i )?need (?:help|a bandage)")
 _WARNING = re.compile(r"(?:осторожно[, !]+)?(?:зверь|монстр|волк|вампир|wolf|beast|monster)(?: рядом)?")
+_DENIAL = re.compile(r"я не (?:зверь|волк|вампир)|i(?: am|'m) not (?:a|the) (?:wolf|beast)")
 _SHORT = (
     ("ask", re.compile(r"кто (?:снял|взял|забрал) руну|кто был у алтар(?:я|ей)|"
-                       r"кто видел (?:зверя|волка|руну)|who took the rune|who saw the (?:wolf|beast)")),
-    ("challenge", re.compile(r"кто еще это видел|откуда ты знаешь|how do you know|who else saw it")),
+                       r"кто что видел|кто видел (?:зверя|волка|руну)|who took the rune|"
+                       r"who saw the (?:wolf|beast)|did anyone see anything")),
+    ("challenge", re.compile(r"кто еще это видел|откуда ты (?:это )?знаешь|почему ты так думаешь|"
+                             r"how do you know|who else saw it|why do you think so")),
     ("stay", re.compile(r"(?:давай )?(?:пойдем|идем|держимся) вместе|stay with me|let's stick together")),
     ("invite_watch", re.compile(r"проверишь алтар(?:и|ь)|присмотришь за рунами|can you watch the runes")),
     ("invite_kit", re.compile(r"принесешь повязку|сходишь за повязкой|can you bring a bandage")),
@@ -280,6 +283,12 @@ _CLAIMS = (
     ("mirror", re.compile(r"my mirror showed " + _NAME + r" is marked")),
     ("alibi", re.compile(r"зеркало показало[, ]+" + _NAME + r" без метки")),
     ("alibi", re.compile(r"my mirror cleared " + _NAME)),
+    # An opinion has a target, but is neither a sighting nor a cast vote.
+    ("accuse", re.compile(r"(?:я )?подозреваю[:,]? " + _NAME)),
+    ("accuse", re.compile(r"(?:(?:я )?думаю|(?:мне )?кажется),? (?:что )?" + _NAME
+                          + r" (?:[—-] )?(?:зверь|волк|вампир)")),
+    ("accuse", re.compile(r"i suspect " + _NAME)),
+    ("accuse", re.compile(r"i think (?:that )?" + _NAME + r" is (?:a|the) (?:wolf|beast)")),
     # The speaker names a suspect but does not claim first-hand access.
     ("relay", re.compile(_NAME + r" (?:[—-] )?(?:зверь|волк|вампир|(?:взял|снял)а? руну)")),
     ("relay", re.compile(_NAME + r" (?:is (?:a|the) (?:wolf|beast)|took the rune)")),
@@ -305,7 +314,11 @@ def interpret(words, lexicon):
     for intent, pattern in _SHORT:
         if pattern.fullmatch(short):
             return Statement(intent)
-    if "?" in key or {"не", "нет", "not", "no"} & set(key.split()):
+    if "?" in key:
+        return Statement("unknown")
+    if _DENIAL.fullmatch(short):
+        return Statement("deny")
+    if {"не", "нет", "not", "no"} & set(key.split()):
         return Statement("unknown")
     for intent, pattern in _CLAIMS:
         match = pattern.fullmatch(short)

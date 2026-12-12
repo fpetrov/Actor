@@ -7,7 +7,7 @@
       "input_type_url": "",
       "kind": "observation",
       "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.WatchObservation",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "capability_id": "vigil.nearby",
@@ -16,7 +16,7 @@
       "input_type_url": "",
       "kind": "observation",
       "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.NearbyObservation",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "capability_id": "vigil.work",
@@ -25,7 +25,7 @@
       "input_type_url": "",
       "kind": "observation",
       "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.WorkObservation",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "capability_id": "vigil.council",
@@ -34,7 +34,7 @@
       "input_type_url": "",
       "kind": "observation",
       "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.CouncilObservation",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "capability_id": "vigil.change",
@@ -43,7 +43,7 @@
       "input_type_url": "",
       "kind": "event",
       "output_type_url": "type.googleapis.com/actor.extensions.vigil.v1.ChangeEvent",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "capability_id": "vigil.navigate",
@@ -53,7 +53,7 @@
       "input_type_url": "type.googleapis.com/actor.extensions.vigil.v1.NavigateCommand",
       "kind": "command",
       "output_type_url": "",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "capability_id": "vigil.act",
@@ -63,7 +63,7 @@
       "input_type_url": "type.googleapis.com/actor.extensions.vigil.v1.ActionCommand",
       "kind": "command",
       "output_type_url": "",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "capability_id": "vigil.voice",
@@ -73,12 +73,12 @@
       "input_type_url": "type.googleapis.com/actor.extensions.vigil.v1.VoiceCommand",
       "kind": "command",
       "output_type_url": "",
-      "version": "1.4.0"
+      "version": "1.5.0"
     }
   ],
   "descriptor_set": "vigil.v1.pb",
   "extension_id": "vigil",
-  "extension_version": "1.4.0",
-  "schema_hash": "645f538b98b376108230559af0b7a4c115448c59414b625a5db5365ba14ceb1e",
+  "extension_version": "1.5.0",
+  "schema_hash": "50ae7925cba8538838852384c6840242db8b5350289d7c0ff5994c3209069561",
   "supported_protocol_major": 1
 }

@@ -60,13 +60,14 @@ def test_unity_receipt_must_match_packaged_rules(tmp_path):
 def test_public_clock_spans_midnight_and_matches_first_watch_windows():
     b = handbook()
     c = b.clock
-    assert b.version == 2 and c.daySeconds == 180
+    assert b.version == 3 and c.daySeconds == 180
     assert (b.bellStart - c.start) * c.daySeconds == pytest.approx(57.6)
     assert c.until_dawn(c.start) == pytest.approx(171)
     assert c.until_dawn(c.afterCouncil) == pytest.approx(77.4)
     assert c.until_dawn(0.) == c.until_dawn(1.) == 45
     assert c.until_dawn(c.dawn) == 0
-    assert c.ringingSeconds + b.discussionSeconds + b.votingSeconds + c.verdictSeconds == 50
+    assert (b.discussionSeconds, b.votingSeconds) == (60, 18)
+    assert c.ringingSeconds + b.discussionSeconds + b.votingSeconds + c.verdictSeconds == 87
     assert c.minimumVoteSeconds == 2 and c.bellReach == 32
 
 

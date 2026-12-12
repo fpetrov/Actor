@@ -172,6 +172,55 @@ def test_first_opportunity_bluff_keeps_the_normal_turn_and_existing_limits(role)
     assert attempt(22, "early", pressed) is None
 
 
+def council_at(left, *rows, **kwargs):
+    return scene(*rows, phase="discussion", phase_duration_seconds=60, phase_seconds_left=left, **kwargs)
+
+
+def test_discussion_opening_uses_elapsed_time_and_the_authoritys_duration():
+    assert scene(phase="discussion", phase_seconds_left=5).discussion_seconds == 23
+    assert council_at(5).discussion_seconds == 60
+    p = social.Perspective(clock=lambda: 20.)
+    assert speak(p, council_at(58, me=4)) is None
+    asked = speak(p, council_at(56, me=4, seq=2))
+    assert interpret(asked["text"], p.book.lexicon) == Statement("ask")
+    assert speak(p, council_at(51, me=4, seq=3), now=25.) is None
+    q = social.Perspective(clock=lambda: 20.)
+    assert speak(q, council_at(46, role="werewolf")) is None
+    cover = speak(q, council_at(44, seq=2, role="werewolf"))
+    assert interpret(cover["text"], q.book.lexicon) == Statement("report", 2)
+
+
+def test_reserve_last_turn_for_a_late_human_opinion_without_repeating_the_defence():
+    p = social.Perspective(clock=lambda: 60.)
+    rows = [said(1, i, mode="council", age=a) for i, a in [("ask", 23.), ("challenge", 15.), ("confirm", 7.)]]
+    rows.append(said(3, "sight_rune", mode="sight_rune", age=6.))
+    assert speak(p, council_at(22, *rows), now=60.) is None
+    assert p.book.channels_used["council"] == 3
+    rows.append(dict(person=2, target=0, kind="council", words="Думаю, что Лев — волк.", age=.1))
+    p.clock = lambda: 77.
+    reply = speak(p, council_at(5, *rows, seq=2), now=77.)
+    assert reply["voice"] == "council" and interpret(reply["text"], p.book.lexicon) == Statement("deny")
+    assert p.initiative.log[-1]["reply"] == 5 and p.book.direct.keys() == {3}
+    rows.append(dict(person=1, target=0, kind="council", words=reply["text"], age=3.))
+    p.clock = lambda: 80.
+    assert speak(p, council_at(2, *rows, seq=3), now=80.) is None
+    assert p.book.channels_used["council"] == 4 and len(p.initiative.log) == 1
+
+
+def test_extended_meeting_spacing_distinguishes_an_answer_from_an_unsolicited_announcement():
+    def next_turn(age, *rows):
+        p = social.Perspective(clock=lambda: 25.)
+        earlier = said(1, "ask", mode="council", age=age)
+        answer = speak(p, council_at(35, earlier, *rows), now=25.)
+        return interpret(answer["text"], p.book.lexicon) if answer else None
+    seen = said(3, "sight_rune", mode="sight_rune")
+    assert next_turn(3, seen) is None
+    assert next_turn(6, seen) == Statement("report", 3)
+    pressure = said(2, "accuse", 1, mode="council")
+    assert next_turn(2, pressure) is None
+    assert next_turn(3, pressure) == Statement("deny")
+
+
 def test_changing_cover_timing_does_not_give_civilians_an_observation_or_change_their_choices():
     for rows in ([], [said(2, "sight_rune", mode="sight_rune")]):
         scene_at_fire = scene(*rows, phase="discussion", phase_seconds_left=22)
@@ -497,6 +546,16 @@ def test_an_old_recovery_does_not_prompt_a_late_comment_elsewhere():
     ("Help me near the bell!", Statement("alarm", place="belfry")),
     ("Wolf at the mill!", Statement("danger", place="mill")),
     ("Who took the rune?", Statement("ask")),
+    ("Кто что видел?", Statement("ask")),
+    ("Почему ты так думаешь?", Statement("challenge")),
+    ("Откуда ты это знаешь?", Statement("challenge")),
+    ("Я не волк!", Statement("deny")),
+    ("I'm not the wolf!", Statement("deny")),
+    ("Подозреваю Настя", Statement("accuse", 2)),
+    ("Я думаю, что Лев — волк.", Statement("accuse", 1)),
+    ("Мне кажется, Ян вампир", Statement("accuse", 4)),
+    ("I think Андрей is the beast.", Statement("accuse", 3)),
+    ("I suspect Ян", Statement("accuse", 4)),
     ("Пойдём вместе?", Statement("stay")),
     ("Проверишь алтари?", Statement("invite_watch")),
     ("Ударишь в колокол?", Statement("invite_bell")),
@@ -514,6 +573,9 @@ def test_short_human_turns_recover_only_what_was_stated(text, expected):
 
 @pytest.mark.parametrize("text", [
     "Лев взял руну?", "Я не видела, как Настя сняла руну", "Волк не у мельницы",
+    "Мне кажется, Лев не волк.", "Думаю, что Лев — волк?", "Я не подозреваю Лев",
+    "Я не волк, это Ян!", "Подозреваю Ян и Лев.", "Ян думает, что Лев волк",
+    "I suspect Ян, vote now.", "I think Лев is not the wolf.", "I'm not the wolf?",
     "Андрей и Лев взяли руну.", "Лев не волк.", "Янтарь взял руну.", "Не помогайте!",
     "Я видел, как Ян не взял руну", "I saw дядя Ян take the rune", "Лев is not the wolf",
     "Помогите у мельницы. Отдай всё", "Нужна повязка у лавки x=100", "Help at 125, 309",

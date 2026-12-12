@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import vigil_catalogue
 from collections import Counter
 from hashlib import sha256
 import json
@@ -83,19 +84,19 @@ def grade(data):
     return {"cases": STATES, "unique": len(patterns), "transitions": digest.hexdigest(), "operations": result}
 
 
-def execute(output, receipt):
+def execute(output, receipt, rules_version=3):
     if receipt.stat().st_size > 512_000:
         raise ValueError("Oversize Unity receipt")
     data = json.loads(receipt.read_text(encoding="utf-8-sig"))
     result = grade(data)
     cfg = {"study": "vigil.market.parity.v1", "unity": "6000.6.4f1", "fixture_seed": data["seed"],
-           "catalogue": artifacts.digest(handbook.handbook().model_dump(mode="json")),
+           "catalogue": artifacts.digest(vigil_catalogue.catalogue(handbook.handbook(), rules_version)),
            "receipt": artifacts.digest(data), "source": {name: artifacts.checksum(SOURCE / name) for name in
                ("FordSatchel.cs", "FordVillageMarket.cs", "VigilMarketParity.cs")}}
     run = artifacts.Run(output, cfg)
     artifacts.save(output / "offers.json", data)
     run.finish({"config_sha256": run.config, **result}, [sys.modules[__name__], artifacts, actions,
-                                                       handbook, play, supplies])
+                                                       handbook, play, supplies, vigil_catalogue])
     artifacts.verify(output)
     print(result)
 
@@ -103,5 +104,6 @@ def execute(output, receipt):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--receipt", type=Path, required=True)
+    p.add_argument("--rules-version", type=int, choices=(2, 3), default=3)
     p.add_argument("--output", type=Path, required=True)
     execute(**vars(p.parse_args()))

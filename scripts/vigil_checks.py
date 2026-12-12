@@ -129,7 +129,7 @@ def plan(group, player):
     return dict(study="vigil.checks.v1", group=group, cases={n: asdict(c) for n, c in cases.items()},
                 profiles=profiles, weights=qwen.REVISION if group in ("local", "shared") else None,
                 recipe=files.checksum(base / "examples/vigil/provision.json") if group == "controls" else None,
-                seconds=285, build=vigil_study.identify(player), source=vigil_matrix.source(),
+                seconds=340, build=vigil_study.identify(player), source=vigil_matrix.source(),
                 runner=files.checksum(__file__),
                 **({"table": files.checksum(play_vigil.__file__)} if group in ("play", "shared") else {}))
 
@@ -240,17 +240,24 @@ def assess(c, row, profiles):
     if s in ("economy", "council"):
         require(row["schema"] == "vigil.exercise.v1" and row["scenario"] == s)
         confirmed = row["confirmed"]
+        times = {}
         if s == "economy":
             require(confirmed["select"] in (1, 2))
             expected = dict(market=2, swap=1, drop=1, pickup=1, use=1, select=confirmed["select"],
                             consult=5, navigate=2, make=1)
         else:
             expected = dict(navigate=1, ring=1, vote=n, consult=3)
+            times = numbers(row, "discussion", "voting")
+            require(times == dict(discussion=60, voting=18))
             if c.channels != "local":
-                expected["speak"] = 1
+                times.update(numbers(row, "defence_left"))
+                require(0 < times["defence_left"] <= 5)
+                expected["speak"] = 3
                 expected["consult"] += 1
+            else:
+                require("defence_left" not in row)
         require(confirmed == expected)
-        return dict(confirmed=numbers(confirmed, *expected))
+        return dict(confirmed=numbers(confirmed, *expected), **times)
     attempts = row["attempts"]
     require(len(attempts) == (1 if s == "runes" else n) and all(x["status"] == "succeeded" for x in attempts))
     if s == "macro":

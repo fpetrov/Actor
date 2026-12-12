@@ -756,11 +756,39 @@ async def callers(sessions, run):
                 owners=len(owners), confirmed_jobs=0, observed=len(council), passed=True)
 
 
+async def late_reply(speaker, listener, run, mind, name, duration):
+    """Simulate typed public text. Compute the answer entirely on seat 2's view."""
+    from actor_vigil.dialogue import Statement, interpret
+
+    def remaining(w):
+        return w.stamp.phase == "discussion" and 0 < w.phase_seconds_left <= 5
+    await wait_watch(speaker, remaining, timeout=duration + 10)
+    words = f"Думаю, что {name} — волк."
+    await run(0, operation="speak", text=words)
+    def heard(session, text):
+        return wait_watch(session, lambda w: w.stamp.phase == "discussion" and any(
+            r.words == text and r.kind == "council" and r.person != w.earshot.self for r in w.earshot.recent))
+    await heard(listener, words)
+    frame = mind(listener)
+    turn = mind.book.turns[-1]
+    reply = mind.initiative.voice(frame, mind.view, mind.clock())
+    if (not reply or reply.get("voice") != "council" or turn.note != Statement("accuse", mind.book.me)
+            or mind.initiative.log[-1]["reply"] != turn.number
+            or interpret(reply["text"], mind.book.lexicon) != Statement("deny")):
+        raise RuntimeError("No defence addressed the new suspicion")
+    await run(1, operation="speak", text=reply["text"])
+    receipt = await heard(speaker, reply["text"])
+    if not remaining(receipt):
+        raise RuntimeError("Late response missed discussion window")
+    return receipt.phase_seconds_left
+
+
 async def exercise(sessions, scenario, channels=None):
     """Bounded player actions with explicit readbacks in one isolated watch."""
     await start_watch(sessions)
     schedulers = [SkillScheduler(s, SkillRegistry.discover()) for s in sessions]
     counts = Counter()
+    timings = {}
 
     async def run(i, skill="interact", **args):
         result = await schedulers[i].run("vigil." + skill, args)
@@ -845,7 +873,12 @@ async def exercise(sessions, scenario, channels=None):
         await run(0, "navigate", place="belfry")
         await wait_watch(sessions[0], lambda v: pb.ACTION_KIND_RING in v.available, timeout=80)
         await run(0, operation="ring")
-        await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "discussion") for s in sessions))
+        discussion = await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "discussion")
+                                             for s in sessions))
+        durations = {w.phase_duration_seconds for w in discussion}
+        if len(durations) != 1:
+            raise RuntimeError("The guests received different discussion clocks")
+        duration = timings["discussion"] = durations.pop() or 23
         if [i for i in range(len(sessions)) if ballot(i).called_by_self] != [0]:
             raise RuntimeError("Expected exactly one private bell receipt")
         if channels == "local":
@@ -858,14 +891,25 @@ async def exercise(sessions, scenario, channels=None):
             # A deliberately nonbinding statement. The test speaker will abstain.
             local_book = state(sessions[0]).earshot
             speaker = local_book.self
-            subject = state(sessions[1]).earshot.self
+            subject = state(sessions[2 if len(sessions) > 2 else 1]).earshot.self
             words = phrase(Statement("report", subject), {p.ref: p.name for p in local_book.participants})
             await run(0, operation="speak", text=words)
             await wait_watch(sessions[1], lambda _: any(seat.words == words for seat in ballot(1).seats))
             guesses = (await run(1, "consult", topic="outlook")).output["card"]["predictions"]
             if not any(g["person"] == speaker and g["claim"] == g["declared"] == subject for g in guesses):
                 raise RuntimeError("The listener did not recover the speaker's declared target")
-        await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting", timeout=35) for s in sessions))
+            if duration >= 45:
+                from actor_vigil.social import Perspective
+                listener = Perspective()
+                listener(sessions[1])
+                suspect = state(sessions[1]).earshot.self
+                name = next(p.name for p in local_book.participants if p.ref == suspect)
+                timings["defence_left"] = await late_reply(*sessions[:2], run, listener, name, duration)
+        votes = await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting",
+                                                timeout=duration + 10) for s in sessions))
+        if len({w.phase_duration_seconds for w in votes}) != 1:
+            raise RuntimeError("The guests received different voting clocks")
+        timings["voting"] = votes[0].phase_duration_seconds
         closed = (await run(1, "consult", topic="outlook")).output["card"]
         if closed["status"] != "outside_forecast_window" or closed["predictions"]:
             raise RuntimeError("Forecast should close when the sealed ballot opens")
@@ -881,7 +925,7 @@ async def exercise(sessions, scenario, channels=None):
         await asyncio.gather(*(run(i, operation="vote", index=0) for i in range(1, len(sessions))))
         await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "verdict", timeout=22) for s in sessions))
     return {"schema": "vigil.exercise.v1", "scenario": scenario, "players": len(sessions),
-            "confirmed": dict(counts), "passed": True}
+            "confirmed": dict(counts), "passed": True, **timings}
 
 
 async def main(argv=None):
@@ -896,7 +940,7 @@ async def main(argv=None):
     parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company", "vigil-local"],
                         default="vigil-pilot")
     parser.add_argument("--model", type=Path, help="strategy file for vigil-company or local weights for vigil-local")
-    parser.add_argument("--seconds", type=int, default=265)
+    parser.add_argument("--seconds", type=int, default=340)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args(argv)
     local = args.brain == "vigil-local"

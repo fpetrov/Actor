@@ -71,11 +71,16 @@ def test_control_requires_full_burst_private_pair_and_missing_listener():
 def test_council_requires_readback_after_close_and_after_a_public_statement(name):
     c = gate.CONTROLS[name]
     receipts = dict(navigate=1, ring=1, vote=c.seats, consult=3)
+    times = dict(discussion=60, voting=18)
     if name == "council":
-        receipts.update(consult=4, speak=1)
+        receipts.update(consult=4, speak=3)
+        times["defence_left"] = 4.1
     row = dict(schema="vigil.exercise.v1", scenario=c.scenario, players=c.seats, passed=True,
-               seed=c.seed, channels=c.channels, confirmed=receipts)
-    assert gate.assess(c, row, {}) == dict(confirmed=receipts)
+               seed=c.seed, channels=c.channels, confirmed=receipts, **times)
+    assert gate.assess(c, row, {}) == dict(confirmed=receipts, **times)
+    for changed in (dict(discussion=23), dict(voting=60), dict(defence_left=0), dict(defence_left=5.1)):
+        with pytest.raises(ValueError):
+            gate.assess(c, dict(row, **changed), {})
     for changed in (dict(consult=receipts["consult"] - 1), dict(speak=0), dict(vote=1)):
         with pytest.raises(ValueError):
             gate.assess(c, dict(row, confirmed={**receipts, **changed}), {})

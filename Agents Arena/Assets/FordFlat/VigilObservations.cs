@@ -29,6 +29,7 @@ namespace Actor.Presentation
             var value = new VA.WatchObservation
             {
                 Stamp = VigilStamp(), Clock = timeOfDay, PhaseSecondsLeft = CouncilActive ? CouncilRemaining : 0,
+                PhaseDurationSeconds = CouncilActive ? CouncilPhaseLength : 0,
                 Result = vigil == Vigil.VillageWins ? "village" : vigil == Vigil.WolfWins ? "monster" : "",
                 ResultText = WatchFinished ? watchResult ?? "" : "",
                 Players = net.Peers.Length, Host = net.OwnerPeer == net.LocalPeer,

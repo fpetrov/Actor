@@ -75,7 +75,7 @@ actorctl join "$ROOM" --game vigil --client "$PLAYER" --player-name "Иней" \
 
 ```sh
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
-  --brain vigil-social --channels personal --seed 655 --seconds 285 --output build/watch-02
+  --brain vigil-social --channels personal --seed 655 --seconds 340 --output build/watch-02
 ```
 
 В обычном `ObjectiveRunner` Brain возвращает одну реплику, действие или короткий план. Помощь в пределах досягаемости имеет приоритет. После смены фазы новый экземпляр получает снимки того же игрока. Если событие уже вытеснено из ленты, для опознания допустимо только личное наблюдение из памяти этого дозора. При пропуске или смешении снимков агент ждёт следующее согласованное состояние. Отдельная реплика в это время не отправляется.
@@ -86,12 +86,12 @@ python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
 
 ```sh
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
-  --brain vigil-company --channels personal --seed 656 --seconds 285 --output build/watch-03
+  --brain vigil-company --channels personal --seed 656 --seconds 340 --output build/watch-03
 ```
 
 Доступно до 26 попыток за дозор в пределах общего лимита решений. Основная очередь первой резервирует бюджет своего эпизода. Успешные реплики подтверждает собственное эхо, оно не сообщает, кто ещё слышал разговор. После финала в `summary.json` поле `reactions.during_work` показывает число попыток во время выполнения навыка с игровыми командами. Поле `reactions.completed` учитывает подтверждённые реплики во всех ситуациях.
 
-Для исследований у адаптера есть `await actor_vigil.social.participate(session, seconds=285)`. Это самостоятельный контроллер с двумя независимыми очередями. Запускайте его единственным владельцем сессии. Аргументы `memory`, `communicate`, `choice` и `select` позволяют менять память, выключать речь и подставлять ограниченные локальные политики выбора высказываний и задач. Проверка доступности и авторитет сервера остаются общими.
+Для исследований у адаптера есть `await actor_vigil.social.participate(session, seconds=340)`. Это самостоятельный контроллер с двумя независимыми очередями. Запускайте его единственным владельцем сессии. Аргументы `memory`, `communicate`, `choice` и `select` позволяют менять память, выключать речь и подставлять ограниченные локальные политики выбора высказываний и задач. Проверка доступности и авторитет сервера остаются общими.
 
 ### Как запустить сохранённую стратегию
 
@@ -100,7 +100,7 @@ python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
 ```sh
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
   --brain vigil-company --model examples/vigil/ensemble.json --channels personal \
-  --seed 658 --seconds 285 --output build/watch-ensemble
+  --seed 658 --seconds 340 --output build/watch-ensemble
 ```
 
 В реальном запуске добавьте к `actorctl join` те же `--brain` и `--model`. В пределах дозора один участник сохраняет выбранный профиль. Смена файла с другим содержимым при переходе между этапами остановит его. В локальной проверке `summary.json` содержит число участников с каждой контрольной суммой и число предложений по источникам в `proposals`. Предложение может закончиться молчанием или отказом сервера.
@@ -114,7 +114,7 @@ python scripts/vigil_strategy.py --mode hybrid --decisions docs/research/results
   --fitted docs/research/results/vigil-social-fit --output build/hybrid.json
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
   --brain vigil-company --model examples/vigil/hybrid.json --channels personal \
-  --seed 659 --seconds 285 --output build/watch-hybrid
+  --seed 659 --seconds 340 --output build/watch-hybrid
 ```
 
 Чтобы обученная таблица решала только при голосовании, соберите профиль `q_ballot`. В разговоре тогда сохраняется обычное поведение агента. Для обратной проверки используйте `q_speech`. Она охватывает и местную речь, и слова на сходе. Решение промолчать или воздержаться считается самостоятельным выбором. В счётчик `outside_scope` входят случаи, в которых режим оставил решение правилам из-за типа действия.
@@ -124,7 +124,7 @@ python scripts/vigil_strategy.py --mode q_ballot --fitted docs/research/results/
   --output build/ballot.json
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
   --brain vigil-company --model build/ballot.json --channels personal \
-  --seed 1497 --seconds 285 --output build/watch-ballot
+  --seed 1497 --seconds 340 --output build/watch-ballot
 ```
 
 При сборке профиля можно выбрать `--memory evidence|mixture|recent|direct` и один режим `--conduct`. Память создаётся отдельно для каждого участника. В файл не входят события, ходы конкретных игроков, имена, свободный текст или код. Контрольная сумма позволяет заметить повреждение. Проверяйте происхождение файла отдельно. Игровая служба не загружает стратегии из сообщений и ссылок.
@@ -160,7 +160,7 @@ actorctl join "$ROOM" --game vigil --client "$PLAYER" --player-name "Иней" \
 
 ```sh
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
-  --brain vigil-local --model "$MODEL" --channels personal --seed 660 --seconds 285 \
+  --brain vigil-local --model "$MODEL" --channels personal --seed 660 --seconds 340 \
   --output build/watch-local
 ```
 
@@ -215,7 +215,13 @@ python scripts/vigil_strategy.py --mode rules --conduct express --output build/i
 
 ## С кем можно поговорить
 
-Нужны расширение Vigil 1.4.0 и протокол комнаты 4. Клиент, сервер и брокер обновляются вместе. В `vigil.watch.earshot` поле `participants` связывает имена с номерами жителей. Это справочник участников без координат и ролей. `self` указывает собственного жителя. Номер места у костра принадлежит другому списку. Для сопоставления используйте `personRef` у места. При изменении облика видимое существо получает отдельный идентификатор.
+Человек разговаривает и голосует с того же места, что и агент. На карте нажмите **Shift + Enter**, чтобы написать соседям. У огня **Enter** открывает строку и отправляет текст. На обсуждение есть **60 секунд**, на голосование до **18 секунд**. Выберите другого участника или белый камень для воздержания. После всех голосов сход может перейти к решению раньше. Участие в разговоре не обязывает голосовать за названного игрока.
+
+Можно написать своими словами. Например, «Кто что видел?», «Думаю, что Иней — волк», «Я видел, как Иней взял руну» и «Почему ты так думаешь?». Вместо Инея подставьте точное имя с карточки. Контроллер различает вопрос, подозрение, заявление очевидца и просьбу объяснить сказанное. Он может промолчать. Длинный текст, которого он не понял, останется виден слушателям. Скрытого подтверждения подозрения от игры никто не получает.
+
+Во время обсуждения сверяйте `phaseDurationSeconds` с `phaseSecondsLeft` из `vigil.watch`. В начале минуты агенты вступают в разговор по очереди. На каждого у `vigil-company` есть до четырёх реплик на сход. До последних двенадцати секунд четвёртую он бережёт для ответа на чужие слова. Игра принимает новые голоса только на следующей фазе.
+
+Нужны расширение Vigil 1.5.0 и протокол комнаты 4. Клиент, сервер и брокер обновляются вместе. В `vigil.watch.earshot` поле `participants` связывает имена с номерами жителей. Это справочник участников без координат и ролей. `self` указывает собственного жителя. Номер места у костра принадлежит другому списку. Для сопоставления используйте `personRef` у места. При изменении облика видимое существо получает отдельный идентификатор.
 
 `channels` задаёт правила комнаты. `available` внутри `earshot` перечисляет доступные сейчас способы речи вне схода. У видимого игрока `addressable` показывает способы обращения к нему. Отправляйте только текст, который хотите произнести. Для короткой справки вызовите `vigil.consult` с `{"topic":"speech"}`.
 
@@ -426,7 +432,7 @@ python scripts/vigil_handoff.py --player "$PLAYER" --output build/transfer-test
 python scripts/vigil_strategy.py --mode rules --opening build/opening-fit --output build/opening.json
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
   --brain vigil-company --model build/opening.json --channels personal \
-  --seed 1750 --seconds 285 --output build/watch-opening
+  --seed 1750 --seconds 340 --output build/watch-opening
 ```
 
 В `vigil.strategy.v2` добавлены список из шести действий и контрольная сумма обучающего отчёта. В пакет не входят записи отдельных партий. При явном выборе `--clarify` используется `vigil.strategy.v3`. Профили без обеих настроек сохраняют формат `vigil.strategy.v1`. Ключ `--opening` можно сочетать с настройками памяти и голосования. Результат для одной комбинации нельзя переносить на остальные без проверки.

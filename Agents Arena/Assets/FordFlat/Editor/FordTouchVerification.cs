@@ -241,7 +241,7 @@ namespace Actor.Presentation.FordFlat.Editor
             Finger(91,reply,TouchPhase.Ended); yield return null; yield return null;
             var seat=Read(village,"CouncilLocalSeat");
             Check((string)Read(seat,"spoken")=="За мельницей слышался вой.","discussion touch posts the intended message above the local resident");
-            Call(village,"StepCouncil",24f); yield return null; yield return null;
+            Call(village,"StepCouncil",(float)Read(village,"CouncilRemaining")+.1f); yield return null; yield return null;
             int seats=((IList)Read(village,"CouncilSeats")).Count;
             var tray=(Rect)Call(village,"CouncilTray",width,height,seats);
             var blank=((Rect)Call(village,"CouncilCard",tray,seats,seats)).center;

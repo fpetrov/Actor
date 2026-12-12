@@ -83,7 +83,10 @@ def test_replay_projects_the_old_catalogue_but_cannot_ignore_changes_in_movement
     prior = bench.files.read_json(Path(__file__).parents[2] /
                                   "docs/research/results/vigil-transit/config.json")["rules_sha256"]
     assert bench.rules_digest(book, 1, design()) == prior
-    assert bench.rules_digest(book, 2, design()) == bench.files.digest(book.model_dump(mode="json"))
+    archived = bench.files.read_json(Path(__file__).resolve().parents[2] /
+                                     "docs/research/results/vigil-options/config.json")
+    assert bench.rules_digest(book, 2, design()) == archived["catalogue"]
+    assert bench.rules_digest(book, 3, design()) == bench.files.digest(book.model_dump(mode="json"))
     changed = book.model_copy(update={"changedSpeed": book.changedSpeed + 1})
     assert bench.rules_digest(changed, 1, design()) != prior
     clock = book.clock.model_copy(update={"daySeconds": 200.})

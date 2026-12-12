@@ -383,7 +383,7 @@ async def speak_while_working(agent, view, channel):
         await agent.env.wait_newer(frame)
 
 
-async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
+async def participate(session, *, seconds=340., memory="evidence", communicate=True, select=None,
                       record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic,
                       conduct="standard", reading="requests", clarify="passing", wording=None, observe=None,
                       informal=False, record_pause=None):
