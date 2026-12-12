@@ -121,7 +121,14 @@ def aggregate(plan, blocks, cells, totals):
     return stats.rounded(dict(all=describe(overall), sides={s: describe(combined[s]) for s in SIDES}, arms=arms))
 
 
+def design(panel):
+    if panel not in PANELS:
+        raise ValueError("Require a panel specified in the waiting protocol")
+    return dict(study="vigil.waiting.v1", panel=panel)
+
+
 def run(panel, scores, logs, output, root=None, replay=None):
+    cfg = design(panel)
     plan = vigil_matrix.Panel.model_validate(artifacts.read_json(BASE / f"experiments/vigil-social/{panel}.json"))
     raw = artifacts.read_json(scores / "config.json")["panel"]
     if plan != vigil_matrix.Panel.model_validate(raw):
@@ -129,8 +136,7 @@ def run(panel, scores, logs, output, root=None, replay=None):
     scored, checked = artifacts.verify(scores), artifacts.verify(logs)
     verify_research.check_logs(artifacts.read_json(logs / "config.json"), artifacts.read_json(logs / "report.json"),
                                scored, raw)
-    cfg = dict(study="vigil.waiting.v1", panel=panel,
-               scores=scored.get("source_manifest_sha256") or artifacts.checksum(scores / "manifest.json"),
+    cfg.update(scores=scored.get("source_manifest_sha256") or artifacts.checksum(scores / "manifest.json"),
                logs=checked.get("source_manifest_sha256") or artifacts.checksum(logs / "manifest.json"))
     if replay:
         if ("blocks.json" not in artifacts.verify(replay)["files_sha256"]

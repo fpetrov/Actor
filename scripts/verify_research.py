@@ -151,6 +151,42 @@ def check_panels(root, registry, manifests, configs, reports):
     return n
 
 
+ANALYSES = ("horizons", "intentions", "overlap", "waiting")
+ANALYSIS_PREFIXES = tuple(f"vigil-{name}-" for name in ANALYSES)
+ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES)
+
+
+def check_analysis(root, registry, origin, configs, label):
+    """Bind both parent archives and replay the released blocks without private logs."""
+    import vigil_horizons
+    import vigil_waiting
+
+    if not label.startswith(ANALYSIS_PREFIXES):
+        raise ValueError(f"Incorrect archive name for {label}")
+    _, method, panel = label.split("-", 2)
+    if panel not in registry["panels"]:
+        raise ValueError(f"Unknown analysis or missing parent panel in {label}")
+    scores = vigil_results.archive_name(panel)
+    logs = registry["panels"][panel]["logs"]
+    declared, overlap = method == "intentions", method == "overlap"
+    cfg = (vigil_waiting.design(panel) if method == "waiting"
+           else vigil_horizons.design(panel, declared, overlap))
+    cfg.update(scores=origin(scores), logs=origin(logs))
+    if artifacts.digest(cfg) != artifacts.digest(configs[label]):
+        raise ValueError(f"Different design or parents for {label}")
+    plan = vigil_results.Panel.model_validate(configs[scores]["panel"])
+    blocks = artifacts.read_json(root / label / "blocks.json", 3_000_000)
+    if method == "waiting":
+        cells = artifacts.read_json(root / scores / "cells.json", 8_000_000)["values"]
+        totals = artifacts.read_json(root / scores / "report.json", 8_000_000)["totals"]
+        report = vigil_waiting.aggregate(plan, blocks, cells, totals)
+    else:
+        report = vigil_horizons.summarize(panel, plan, blocks, declared, overlap)
+    expected = dict(config_sha256=artifacts.digest(cfg), **report)
+    if artifacts.digest(expected) != artifacts.digest(artifacts.read_json(root / label / "report.json", 8_000_000)):
+        raise ValueError(f"Released blocks did not reproduce {label}")
+
+
 def check_derived(root, registry, manifests, configs):
     def origin(label):
         return manifests[label].get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
@@ -233,6 +269,8 @@ def check_derived(root, registry, manifests, configs):
             raise ValueError("Policy attribution did not reproduce")
     design = artifacts.read_json(BASE / "experiments/vigil-social/claims.json")
     for label, config in configs.items():
+        if label.startswith(ANALYSIS_PREFIXES) or config.get("study") in ANALYSIS_STUDIES:
+            check_analysis(root, registry, origin, configs, label)
         if label.startswith("vigil-corroboration-"):
             from vigil_corroboration import config as expected_guard
             if config != expected_guard(label.removeprefix("vigil-corroboration-"), root):

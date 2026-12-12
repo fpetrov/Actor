@@ -95,10 +95,25 @@ def aggregate(plan, blocks):
             groups={k: totals(v) for k, v in overall.items()}, arms={k: totals(v) for k, v in arms.items()}))
 
 
-def run(panel, output, root=None, replay=None, declared=False, overlap=False):
+def design(panel, declared=False, overlap=False):
     allowed = ambiguity.DESIGNS if overlap else DECLARATIONS if declared else PANELS
     if panel not in allowed or declared and overlap:
         raise ValueError("Require a panel specified in the forecast protocol")
+    protocol = "vigil.intentions.v1" if declared else "vigil.horizons.v1"
+    prospective = panel == "timing" or declared and panel in ("professions", "transfer")
+    if overlap:
+        protocol, prospective = "vigil.overlap.v1", panel == "transfer"
+    return dict(study=protocol, panel=panel, prospective=prospective)
+
+
+def summarize(panel, plan, blocks, declared=False, overlap=False):
+    if overlap:
+        return ambiguity.aggregate(panel, plan, blocks)
+    return (intentions.aggregate if declared else aggregate)(plan, blocks)
+
+
+def run(panel, output, root=None, replay=None, declared=False, overlap=False):
+    config = design(panel, declared, overlap)
     plan = vigil_matrix.Panel.model_validate(files.read_json(REPO / f"experiments/vigil-social/{panel}.json"))
     folder = REPO / "docs/research/results"
     registry = files.read_json(folder.parent / "evidence.json")
@@ -110,12 +125,7 @@ def run(panel, output, root=None, replay=None, declared=False, overlap=False):
         raise ValueError("Different forecast panel")
     verify_research.check_logs(files.read_json(logs / "config.json"), files.read_json(logs / "report.json"),
                                source, settings)
-    protocol = "vigil.intentions.v1" if declared else "vigil.horizons.v1"
-    prospective = panel == "timing" or declared and panel in ("professions", "transfer")
-    if overlap:
-        protocol, prospective = "vigil.overlap.v1", panel == "transfer"
-    config = dict(study=protocol, panel=panel, prospective=prospective,
-                  scores=source["source_manifest_sha256"], logs=audit["source_manifest_sha256"])
+    config.update(scores=source["source_manifest_sha256"], logs=audit["source_manifest_sha256"])
     if replay:
         if ("blocks.json" not in files.verify(replay)["files_sha256"]
                 or files.read_json(replay / "config.json") != config):
@@ -129,10 +139,7 @@ def run(panel, output, root=None, replay=None, declared=False, overlap=False):
         else:
             _, data = vigil_debrief.samples(root, scores, intentions.evaluate if declared else horizons.evaluate)
             blocks = stats.rounded(data)
-    if overlap:
-        report = ambiguity.aggregate(panel, plan, blocks)
-    else:
-        report = (intentions.aggregate if declared else aggregate)(plan, blocks)
+    report = summarize(panel, plan, blocks, declared, overlap)
     out = files.Run(output, config)
     files.save(output / "blocks.json", blocks)
     out.finish(dict(config_sha256=out.config, **report),

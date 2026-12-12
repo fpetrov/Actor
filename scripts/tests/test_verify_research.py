@@ -83,3 +83,48 @@ def test_history_reads_blobs_without_importing_versioned_modules(monkeypatch):
         src.check({"x": entry}, {"x": manifest}, {})
     with pytest.raises(ValueError, match="entry point"):
         src.module_path("__main__", {"entry": "../scripts/example.py"})
+
+
+@pytest.mark.parametrize(("method", "panel"), [
+    ("horizons", "channels"), ("intentions", "coordination"), ("overlap", "agents"), ("waiting", "inquiry"),
+])
+def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
+    registry = artifacts.read_json(lab.DOCS / "evidence.json")
+    label = f"vigil-{method}-{panel}"
+    scores = lab.vigil_results.archive_name(panel)
+    configs = {k: artifacts.read_json(ROOT / k / "config.json") for k in (label, scores)}
+
+    def origin(k):
+        return artifacts.verify(ROOT / k)["source_manifest_sha256"]
+
+    def check():
+        lab.check_analysis(ROOT, registry, origin, configs, label)
+
+    check()
+    for field, bad in [("study", "vigil.other.v1"), ("scores", "a" * 64), ("logs", "b" * 64),
+                       ("panel", "missing"), ("prospective", True)]:
+        configs[label][field] = bad
+        with pytest.raises(ValueError, match="design or parents"):
+            check()
+        configs[label] = artifacts.read_json(ROOT / label / "config.json")
+
+    # Even a self-consistent manifest would not justify an extra conclusion.
+    original = artifacts.read_json
+
+    def alter_report(path, *args, **kwargs):
+        result = original(path, *args, **kwargs)
+        if path == ROOT / label / "report.json":
+            result["fabricated"] = 1
+        return result
+
+    monkeypatch.setattr(artifacts, "read_json", alter_report)
+    with pytest.raises(ValueError, match="did not reproduce"):
+        check()
+
+
+@pytest.mark.parametrize("label", ["misc", "vigil-horizons-unknown", "vigil-waiting-channels",
+                                    "vigil-unknown-inquiry", "vigil-horizons-agents"])
+def test_reject_unsupported_diagnostic_or_unknown_parent(label):
+    registry = artifacts.read_json(lab.DOCS / "evidence.json")
+    with pytest.raises(ValueError, match="archive name|missing parent|protocol"):
+        lab.check_analysis(ROOT, registry, None, {}, label)
