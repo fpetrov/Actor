@@ -1,0 +1,48 @@
+{
+  "plan": {
+    "arms": {
+      "express": {
+        "channels": "personal",
+        "conduct": "express",
+        "memory": "evidence",
+        "silent": false,
+        "trade_cycle": true
+      },
+      "frugal": {
+        "channels": "personal",
+        "conduct": "frugal",
+        "memory": "evidence",
+        "silent": false,
+        "trade_cycle": true
+      },
+      "purchase": {
+        "channels": "personal",
+        "conduct": "purchase",
+        "memory": "evidence",
+        "silent": false,
+        "trade_cycle": true
+      }
+    },
+    "order_seed": 22731,
+    "reference": "purchase",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      2262,
+      2263,
+      2264,
+      2265,
+      2266,
+      2267,
+      2268,
+      2269,
+      2270,
+      2271,
+      2272,
+      2273
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "scores": "922177257ded1e9fe46b8ab79f0ed855870ffbb23056bc426c1b8774a883b911",
+  "study": "vigil.perspectives.v1"
+}

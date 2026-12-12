@@ -271,3 +271,26 @@ python scripts/vigil_waiting.py --panel routes --root build/autonomy/routepanel 
 
 Use the score and log directories from that capture. The published
 directories above accept only the original matching raw data.
+
+### What the idle player could do in the moment
+
+[Protocol](../../experiments/vigil-social/README.md#what-was-available-at-the-start-of-an-empty-field-pause) · [Time accounting](results/vigil-waiting-professions/report.json) · [Counts by treatment](results/vigil-professions/report.json) · [Measurement](../../runtime/actor_research/field_choices.py)
+
+The 36 watches rotating professions recorded exact joint times for all 144 guests. Their 22,296.16 player seconds included 12,278.47 seconds with an empty agenda (55.07%). Restricting this to field pauses left **3,060.76 seconds (13.73%)**. Separate counters alone would have placed it between 13.73% and 16.36%. The observed share was 9.01% for the 108 villagers and 27.87% for the 36 marked travellers. These are measures on a different cohort from the 200 earlier rooms.
+
+| State at start of pause | Seconds | Share of field time without a goal | Seconds starting with an immediate control |
+| --- | ---: | ---: | ---: |
+| Villager, day | 308.37 | 10.08% | 162.94 |
+| Villager, night | 1,199.06 | 39.17% | 151.33 |
+| Marked, day, fewer than three runes | 0 | 0% | 0 |
+| Marked, day, three runes | 819.99 | 26.79% | 0 |
+| Marked, night, human form | 0 | 0% | 0 |
+| Marked, transformed, cooling down | 206.60 | 6.75% | 22.18 |
+| Marked, ready, another person visible | 37.39 | 1.22% | 0 |
+| Marked, ready, nobody visible | 489.34 | 15.99% | 118.79 |
+
+The observer found at least one of the nine immediate controls at the beginning of 455.24 seconds of pauses (14.87%). Torch accounted for 431.32 seconds, begin work for 12.61 and rescue for 17.49. These controls can overlap. The [game](../../Agents%20Arena/Assets/FordFlat/VigilActions.cs) offers the torch action when a nearby light is already lit or a traveller can supply oil. The option alone says little about whether changing the light helps. The available rescue time was all on the marked side. Rescue can include self-treatment. The table cannot identify missed chances to save another person.
+
+Of 7,587 waits across all purposes, a changed signal woke the controller 5,381 times, a timer 1,406 times, a boundary 658 times and the end of a watch 142 times. This measures what brought the controller back to a decision. It says nothing about whether an equivalent action could have been taken sooner.
+
+The next useful comparison concerns **intentions away from the current spot**. Walking elsewhere, speaking, spending and choosing a menu entry all require additional decisions. Automatically toggling a torch would increase action counts while answering none of those questions. For the marked role, waiting for dusk with three runes accounted for over a quarter of all such field time. For villagers, most of it fell at night. A new policy should test those distinct situations separately and retain a way to wait.

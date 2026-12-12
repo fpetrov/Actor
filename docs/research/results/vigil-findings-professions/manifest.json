@@ -1,0 +1,30 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "d5990e1d0b4a7d36740fc0bcee63337ca8630fff53e6e2e45c1fa329d7b9d3ea",
+  "files_sha256": {
+    "blocks.json": "ae481d63ca3b47ab2c2976d1ff8052a9ca513d4fc342fda368b8694ac4e7c248",
+    "config.json": "e33f7e5e22ce1b6eed126912cab8f21ec96f42b07ddf39bafd70533b42e44cb1",
+    "report.json": "16601bbf73b5b6d76e3b95ac794bdb72d953cd5cbbb7ae8ce8b78260d931014f"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "79a50f1fe0ca25f33c661b5983a6a2653f923f84d56239eae76aa2858f95f1bf",
+  "source_sha256": {
+    "__main__": "565c62d11efade96eddc29aa2325d0f568294309706064cbfa1764ea8ad00a17",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "actor_research.conversations": "ec185d42933c6199eda27a4bae1608cf069e44793027b7011c828a3bb33b3099",
+    "actor_research.markets": "67664cf2f1441ae122b7d804777c7997b9724e3c98af4570e52d2b57a5a07e7e",
+    "actor_research.perspectives": "075690b78d6f97e18d43028c16f91ec6d683cccc7447a184d8adbaa24d05f8eb",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_vigil.handbook": "982aae4cd297164b249770ccb3fc3b3898b7c0785aa200b100ca89c3f1c1bb02",
+    "actor_vigil.social_memory": "e4c302616555d1d03f28b5f188ddba7f96755895cfdb3132bbb747ce308d7f77",
+    "actor_vigil.supplies": "f81dcc4e8418e25bf963c8ee289d07f949d7efc1f7a9018b6a2e2ae34884528a",
+    "verify_research": "eb3a8b3c96985e2788d74d51a04bbe9efe7b0a68f65dead0442c24c453181cdd",
+    "vigil_analysis": "93a0702d8848f94794c65333c05de852a34458c7c47cdd2bcdee5579260031b9",
+    "vigil_audit": "7f741b1ad631bf30bae60de6fa030282437ae35139dbeae9e7f2898ab2ac8157",
+    "vigil_debrief": "1b5b07f4b1cb82e5ab0361f0bfe43f0992b83c0ef2f24b83e88ae6752cde4d3e",
+    "vigil_matrix": "6b78e1b80f2f18a8ca95af92fd906f43618541589f6c60d5958aeb6de407aa49"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

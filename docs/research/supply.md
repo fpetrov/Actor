@@ -164,3 +164,43 @@ python scripts/replay_research.py --only vigil-findings --output build/check-inv
 The [rotation protocol](../../experiments/vigil-social/README.md#do-mirror-policies-choose-different-routes-when-professions-rotate) varies the profession independently of the public directory. Compare price and travel at the first affordable offer for each investigator, on the same inventory. A person can request prices without ever receiving a feasible proposal. The direct policy will not offer an engineering plan even if one is feasible. A missing proposal therefore says little about whether a different policy could afford an exchange.
 
 During collection we added a secondary check of what happens after each initial offer. Group the observed inventories by whether the cheapest and fewest-visit plans start with the same transaction. Count investigators who start procurement, those whose first attempt matches their own offer, and those whose matching first attempt has a receipt. Count eventual mirror ownership through verified transactions and timely private identification separately. Replanning after that initial offer is allowed. A changed first step does not prove a malfunction. The [replay](../../scripts/vigil_findings.py) uses the recorded trade verified against the start and lobby seat, checks totals against each room and publishes no private inventory. Reapplying this analysis to the earlier fixed-seat panel reproduced the original report and all 60 per-room rows exactly.
+
+### Results across 36 matched watches
+
+[Prices and decisions](explorer/index.html#professions/different_first/frugal) · [Scores](results/vigil-professions/report.json) · [Audit](results/vigil-professions-logs/report.json) · [Beliefs](results/vigil-professions-beliefs/report.json) · [Investigation stages](results/vigil-findings-professions/report.json)
+
+All 36 authorities and 144 guests finished without a reported native error. Each policy ran on the same twelve starts. **The policies really did choose different transactions.** Five first offers per policy separated the price and visit rules, always on starts 2264, 2266, 2267, 2269 and 2271. All five owners per policy attempted their own first offer. Three per policy received confirmation for that first step. Among these five, one owner per policy identified a person in time, always on start 2266. These three observations share a start.
+
+| Per 12 watches | Purchase | Frugal | Express |
+| --- | ---: | ---: | ---: |
+| Travellers who requested a quote | 16 | 16 | 16 |
+| Completed funding orders with a component reward / completed | 11 / 26 | 11 / 27 | 11 / 26 |
+| First feasible offers / distinct starts with an offer | 7 / 5 | 11 / 8 | 10 / 7 |
+| First bags containing a component | 5 | 9 | 8 |
+| Different first transaction / offers | 5 / 7 | 5 / 11 | 5 / 10 |
+| Feasible only through engineering at that offer | 0 | 4 | 3 |
+| Attempts at ready-made / ingredient / recipe transactions | 7 / 0 / 0 | 2 / 15 / 7 | 7 / 6 / 3 |
+| Confirmed transactions / attempts | 5 / 7 | 18 / 24 | 13 / 16 |
+| Cancellations followed directly by a vote | 2 | 6 | 3 |
+| Coins spent / spent without a verified mirror | 65 / 0 | 77 / 23 | 90 / 7 |
+| Mirrors obtained / checked before a ballot | 5 / 2 | 5 / 3 | 7 / 4 |
+| Identified as marked / cleared | 0 / 2 | 0 / 3 | 1 / 3 |
+| Correct ballots by controlled villagers / 36 | 18 | 18 | 18 |
+| Controlled villagers alive / 36 | 11 | 23 | 14 |
+| Marked travellers alive / 12 | 8 | 8 | 8 |
+| Village victories / 12 | 3 | 5 | 4 |
+
+**Opportunity.** The 16 quote holders in each arm comprised four bakers, four herbalists, three carpenters, two lamplighters, two bell keepers and one miller. Everyone with an offer started procurement. No first offer came after the bell window opened. The marks on the funding cards describe rewards. Only the first quoted inventory establishes which items remained in the bag.
+
+**Cost of an unfinished recipe.** In the price arm, four owners on different starts spent a combined 23 coins without a verified mirror. That money bought ingredients. All six unconfirmed transactions in this arm had no net effect on the recorded items or purse. The corresponding figures for the visit arm were seven coins on one start and three attempts with no change. Direct buyers left no such spending. Optimising the price of a complete plan can still put more coins at risk while the plan is in progress.
+
+**Findings.** Timely checks occurred on 2266 and 2267 in all three arms, additionally on 2268 in both engineering arms, and on 2264 in express. That last watch produced the only positive identification. An exploratory join within the private owner's history showed that this investigator could afford a recipe at the first offer and could not buy direct then. They made two statements about the finding. [Public blocks](results/vigil-findings-professions/blocks.json) support totals, not an independent replay of the private owner join.
+
+Express minus purchase was +0.167 timely findings per room (paired bootstrap 95% interval 0 to +0.417). Frugal minus purchase was +0.083 (0 to +0.25), and frugal minus express was −0.083 (−0.25 to 0). The three two-sided paired sign tests all have Holm-adjusted `p = 1`. The [per-start table](results/vigil-professions/cells.json) includes zero-finding rooms. Twelve starts give little precision here. The three strategies are alternatives for research.
+
+**Information.** With actions held fixed, removing the private finding loses the correct suspect on one of two exposed civilian ballots in purchase, one of three in frugal and two of four in express. Independently removing other people's mirror reports and alibis loses one correct suspect in each arm. These effects can overlap. None of the three arms produced more correct civilian votes overall.
+
+```sh
+python scripts/replay_research.py --only vigil-findings-professions --output build/check-rotated
+python scripts/vigil_contrasts.py --panel professions
+```

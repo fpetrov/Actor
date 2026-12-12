@@ -278,6 +278,11 @@
       "entry": "scripts/vigil_findings.py",
       "status": "field"
     },
+    "vigil-findings-professions": {
+      "code": "dd484a5a96da137a76d39663cdc5e6789e056072",
+      "entry": "scripts/vigil_findings.py",
+      "status": "field"
+    },
     "vigil-frames": {
       "code": "b2cca93e813ce5fa641a1c050bd96164aa9b31d8",
       "entry": "scripts/vigil_frames.py",
@@ -335,6 +340,11 @@
     },
     "vigil-intentions-coordination": {
       "code": "be62583c5d0ac204329f5773e6408192f2944e2b",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
+    "vigil-intentions-professions": {
+      "code": "dd484a5a96da137a76d39663cdc5e6789e056072",
       "entry": "scripts/vigil_horizons.py",
       "status": "field"
     },
@@ -431,6 +441,21 @@
       "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
       "entry": "scripts/vigil_prefix.py",
       "status": "profile"
+    },
+    "vigil-professions": {
+      "code": "b9f7e6b6f3535309b668c98a333f098450fcae0a",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-professions-beliefs": {
+      "code": "fc793d062fe71dbc692760d50443788429403b1c",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-professions-logs": {
+      "code": "fc793d062fe71dbc692760d50443788429403b1c",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     },
     "vigil-provision": {
       "code": "b52cb97e6902bbe23c7166bdf58a973915ed9f9d",
@@ -592,6 +617,11 @@
       "entry": "scripts/vigil_waiting.py",
       "status": "field"
     },
+    "vigil-waiting-professions": {
+      "code": "dd484a5a96da137a76d39663cdc5e6789e056072",
+      "entry": "scripts/vigil_waiting.py",
+      "status": "field"
+    },
     "vigil-waiting-routes": {
       "code": "7baa879f13d91dccdb33932fa62c197f8e4f12c2",
       "entry": "scripts/vigil_waiting.py",
@@ -640,6 +670,10 @@
     "live": {
       "beliefs": "vigil-live-beliefs",
       "logs": "vigil-live-logs"
+    },
+    "professions": {
+      "beliefs": "vigil-professions-beliefs",
+      "logs": "vigil-professions-logs"
     },
     "reword": {
       "beliefs": "vigil-reword-panel-beliefs",
