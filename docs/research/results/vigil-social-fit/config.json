@@ -1,0 +1,35 @@
+{
+  "build": {
+    "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+    "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+  },
+  "input_manifest": "3d5fc840e6367f9e4b0f6bbb823bb19972534ac18eb149aff94fcac68165b866",
+  "seats": 4,
+  "seeds": [
+    800,
+    801,
+    802,
+    803,
+    804,
+    805,
+    806,
+    807,
+    808,
+    809,
+    810,
+    811,
+    812,
+    813,
+    814,
+    815,
+    816,
+    817,
+    818,
+    819,
+    820,
+    821,
+    822,
+    823
+  ],
+  "study": "vigil.fit.social.v1"
+}

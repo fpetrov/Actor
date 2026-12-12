@@ -2,7 +2,7 @@
 
 ## Observation that motivated this comparison
 
-We inspected the first 16 completed watches from the social exploration series, starts 800–815. For each of the 48 controlled villagers, examine the next goal after a cancelled approach. A cancellation is often the expected consequence of a priority change. The log records a treatment only after both consumption and recovery have been observed.
+We inspected the [first 16 completed watches](results/vigil-approaches/report.json) from the [social exploration series](results/vigil-social-fit/report.json), starts 800–815. For each of the 48 controlled villagers we examined the next goal after a cancelled approach. A cancellation is often the expected consequence of a priority change. The log records a treatment only after both consumption and recovery have been observed. After all 24 games finished we verified the source manifest and repeated the count on the original subset with [vigil_care.py](../../scripts/vigil_care.py).
 
 - Out of 69 approaches, 48 were cancelled. Of these, eight led directly to confirmed aid for the same person, three to confirmed aid for another person, one to an unsuccessful rescue and 25 to a shelter attempt. Six led to other goals. Five lack a next decision in the same phase. Earlier traces do not identify separate injuries to the same person.
 - There were 39 confirmed rescues, 16 of ordinary residents and 23 of controlled players. Repeated injuries are possible. The village can lose at dawn after failing to reach just one resident.
