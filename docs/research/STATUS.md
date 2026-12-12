@@ -435,3 +435,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Historical travel rules
 
 - The full offline replay agreed on 39 studies but five travel experiments failed hash comparison after the v2 handbook change. The only changed report field was the configuration hash. Comparing the entire public v1 export in `c747c7b` with the v2 data excluding its two new sections verified the earlier schema. The replay now [selects that schema](transit.md#повтор-после-обновления-справочника) explicitly. The five repeated runs matched 15 files. The test changes movement speed and the clock to make sure the check detects a relevant difference. No archived result changed.
+
+## 2026-12-12 · Workshop asset title
+
+- A second title check included binary assets. The building exporter had the current name but the committed GLB still carried the previous scene label. Two exports reproduced the same 9 models and 1,023 triangles. The JSON outside the scene name and the entire binary payload matched the prior asset. The three release checks now read the committed GLB, too. The subsequent scan found no old title strings in 3,701 tracked files across UTF-8 and both UTF-16 byte orders.

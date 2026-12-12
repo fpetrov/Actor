@@ -1,8 +1,10 @@
 """Cross-check the public name against the actual packagers, client and download links."""
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import runpy
+import struct
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,6 +36,18 @@ def test_desktop_layout_matches_installer_and_game():
     assert f'Product = @"{product}"' in (GAME / "Editor/FordMacUpdater.m.txt").read_text()
     for platform in ["FordAndroidRelease", "FordFlatBuild"]:
         assert "FordRelease.Product" in (GAME / f"Editor/{platform}.cs").read_text()
+
+
+def test_exported_building_scene_carries_the_public_name():
+    model = ROOT / "art/ford-flat/models/Ford-Buildings.glb"
+    with model.open("rb") as src:
+        magic, version, size, length, kind = struct.unpack("<4sIII4s", src.read(20))
+        assert (magic, version, size, kind) == (b"glTF", 2, model.stat().st_size, b"JSON")
+        assert 0 < length < size - 20 and length % 4 == 0
+        manifest = json.loads(src.read(length))
+    scene = manifest["scenes"][manifest["scene"]]
+    assert scene["name"] == "Vigil – building maquettes"
+    assert len(scene["nodes"]) == 9
 
 
 def test_website_client_and_release_share_download_channel():

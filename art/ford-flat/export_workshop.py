@@ -20,6 +20,7 @@ import special_buildings as landmarks
 
 
 DEFAULT = Path(__file__).resolve().parent/'models/Ford-Buildings.glb'
+SCENE_NAME = 'Vigil – building maquettes'
 NAMES = ('Bakehouse','HerbCottage','Granary','Watermill','Belfry','Shrine','Carpentry','FerryHouse','OilHouse')
 PPU = 32
 
@@ -170,7 +171,7 @@ class Glb:
         self.data={
             'asset':{'version':'2.0','generator':'Ford native-pixel workshop'},
             'extensionsUsed':['KHR_materials_unlit'],
-            'scene':0,'scenes':[{'name':'Vigil – building maquettes','nodes':[]}],
+            'scene':0,'scenes':[{'name':SCENE_NAME,'nodes':[]}],
             'meshes':[],'nodes':[],'bufferViews':[],'accessors':[],'materials':[],
             'samplers':[{'minFilter':9728,'magFilter':9728,'wrapS':33071,'wrapT':33071}],
             'textures':[],'images':[],
@@ -231,6 +232,7 @@ def verify(path):
     length,kind=struct.unpack_from('<I4s',raw,12)
     assert kind==b'JSON' and length%4==0
     gltf=json.loads(raw[20:20+length]);start=20+length
+    assert gltf['scenes'][gltf['scene']]['name']==SCENE_NAME
     blen,kind=struct.unpack_from('<I4s',raw,start)
     assert kind==b'BIN\x00' and blen%4==0
     buf=raw[start+8:]
