@@ -293,6 +293,11 @@
       "entry": "scripts/vigil_guides.py",
       "status": "field"
     },
+    "vigil-spare-pilot": {
+      "code": "e5972e4740e065db1a6dc0a2fdc9cde6cfe4bcc7",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-stops": {
       "code": "ee9295cd7a89c7b39c19a748e172e7ff9a417b4a",
       "entry": "scripts/vigil_stops.py",

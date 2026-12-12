@@ -1,0 +1,22 @@
+{
+  "build": {
+    "assembly": "3abe2f1a00b9d7ef295f4d9368f99e201608c240e78fbc5b74031173dacae6c7",
+    "executable": "2c6cbb9a7698c6f7255221c2f130786776439971f0bc247941bc933772757b19"
+  },
+  "channels": "personal",
+  "conduct": "sharing",
+  "convene": true,
+  "memory": "evidence",
+  "renew": true,
+  "seats": 4,
+  "seconds": 285,
+  "seeds": [
+    1600,
+    1601,
+    1602,
+    1603
+  ],
+  "silent": false,
+  "stock": true,
+  "study": "vigil.social.v2"
+}

@@ -70,7 +70,13 @@ python scripts/vigil_social.py --player "$PLAYER" --channels personal --seats 4 
 
 [Three four-guest exercises on start 705](results/vigil-handoff/report.json) began with empty bags. The fixture purchased two bandages, consolidated them and staged contact. The two decision-makers selected their own speech and jobs from separate observations. In all three cases one requested a bandage, one agreed, the donor laid down one and kept one. In both ordinary deliveries the intended recipient picked it up. A directed aside produced zero receipts for the two bystanders, whereas whisper produced four (two lines each). In the third room a scripted bystander won the race and the recipient received nothing. The advisor did not credit the transfer to the intended recipient.
 
-This establishes a possible exchange, with control over the audience but no reservation on the ground. Frequency and utility still require unscripted meetings. The fixture's forced purchases and gathering cannot answer either question.
+This establishes a possible exchange, with control over the audience but no reservation on the ground. The fixture's forced purchases and gathering cannot establish its frequency or utility.
+
+### Four unscripted watches
+
+The [pilot aggregate](results/vigil-spare-pilot/report.json) on `e5972e4` covers 16 guests on starts 1600–1603. There were two eligible pairs on the same day, both within ordinary speech and both close. The same traveller lacked a kit in both pairs. One request and one reply led to one debit and one verified receipt. The controllers spent 1.41 seconds in exchange waits in total. Nobody who received a gift confirmed a subsequent rescue. There were nine rescues in the four watches, five for guests and four for ordinary residents. The village won one game.
+
+In the local pilot records, both lines at 1601 were asides. The giver had two before the drop and one after. The other participant started with zero and ended the exchange with one. The two bystanders received neither line. Neither side of the exchange could read the other inventory. The pilot's older aggregate does not retain recipient-level counts. The follow-up scorer at `0cdeed1` counts directed, private, overheard and monster receipts separately. An extended rendezvous range would not have exposed another eligible pair in these four samples. Keep the current contact rule for the registered comparison below.
 
 
 ## When an injured person is visible
