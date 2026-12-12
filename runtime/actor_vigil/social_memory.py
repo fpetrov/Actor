@@ -10,6 +10,7 @@ from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
 
 from .dialogue import Statement, interpret, vocabulary
 from .events import IDENTIFIED, SIGHTS
+from .requests import READINGS, listen
 
 
 def person(ref):
@@ -45,7 +46,10 @@ class Ledger:
     An attribution of knowledge to another player predicts exposure, not
     whether the other player believes the claim. No remote book is inspected.
     """
-    def __init__(self, watch, episode, *, memory="evidence", sightings=()):
+    def __init__(self, watch, episode, *, memory="evidence", sightings=(), reading="requests"):
+        if reading not in READINGS:
+            raise ValueError("Unknown listening mode")
+        self.read = listen if reading == "requests" else interpret
         book = watch.earshot
         self.me = book.self
         self.names = {p.ref: p.name for p in book.participants}
@@ -324,7 +328,7 @@ class Ledger:
             if row.kind in SIGHTS:
                 note = Statement(row.kind, row.person)
             else:
-                note = interpret(row.words, self.lexicon)
+                note = self.read(row.words, self.lexicon)
                 if note.intent == "deny":
                     note = Statement("deny", row.person)
             r = Receipt(row.number, row.day, now - row.age, row.kind, row.person, row.target, note)

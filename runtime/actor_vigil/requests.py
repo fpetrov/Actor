@@ -4,7 +4,9 @@ from __future__ import annotations
 import re
 
 from .actions import printable
-from .dialogue import Statement, normalize
+from .dialogue import Statement, interpret, normalize, split_landmark
+
+READINGS = ("literal", "requests")
 
 ACTS = frozenset(("alarm", "request", "danger", "ask", "challenge", "stay",
                   "invite_bell", "invite_watch", "invite_kit"))
@@ -118,3 +120,23 @@ def expansion(text):
         if form.fullmatch(short):
             return Statement(intent)
     return None
+
+
+def listen(words, lexicon):
+    """Expand unknown requests without overriding roster collisions or testimony."""
+    note = interpret(words, lexicon)
+    if note.intent != "unknown" or len(words) > 80 or not printable(words):
+        return note
+    key = normalize(words)
+    if key in lexicon:
+        return note
+    extra = expansion(words)
+    if extra is not None:
+        return extra
+    if "?" not in key:
+        bare, place = split_landmark(key.rstrip("!. "))
+        if place:
+            extra = expansion(bare)
+            if extra and extra.intent in ("alarm", "request", "danger"):
+                return Statement(extra.intent, place=place)
+    return note

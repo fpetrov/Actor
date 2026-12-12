@@ -180,6 +180,14 @@ _CLAIMS = (
 )
 
 
+def split_landmark(short):
+    """Match a complete public place suffix. No free coordinates or player names."""
+    for label, ref in _PLACES.items():
+        if short.endswith(" " + label):
+            return short[:-len(label)].rstrip("!., "), ref
+    return short, ""
+
+
 def interpret(words, lexicon):
     if not 1 <= len(words) <= 90 or not printable(words):
         return Statement("unknown")
@@ -198,13 +206,9 @@ def interpret(words, lexicon):
         if match:
             subject = getattr(lexicon, "names", {}).get(match["who"], 0)
             return Statement(intent, subject) if subject else Statement("unknown")
-    place = ""
-    for label, ref in _PLACES.items():
-        if short.endswith(" " + label):
-            short, place = short[:-len(label)].rstrip("!., "), ref
-            if short in ("помогите, я", "помогите! я", "help, i'm", "help! i'm"):
-                return Statement("alarm", place=place)
-            break
+    short, place = split_landmark(short)
+    if place and short in ("помогите, я", "помогите! я", "help, i'm", "help! i'm"):
+        return Statement("alarm", place=place)
     for intent, pattern in (("alarm", _ALARM), ("request", _AID), ("danger", _WARNING)):
         if pattern.fullmatch(short):
             return Statement(intent, place=place)

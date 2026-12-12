@@ -14,6 +14,7 @@ from .duties import action, approach, interact, objective
 from .initiative import Initiative, destination
 from .partners import Partners
 from .play import distance
+from .requests import READINGS
 from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
@@ -21,8 +22,12 @@ CONDUCT = ("standard", "audience", "partners", "combined", *inquiry.MODES)
 
 
 class Perspective(keeper.Outlook):
-    def __init__(self, *, memory="evidence", select=None, clock=time.monotonic, sightings=(), conduct="standard"):
+    def __init__(self, *, memory="evidence", select=None, clock=time.monotonic, sightings=(), conduct="standard",
+                 reading="requests"):
         super().__init__(clock=clock)
+        if reading not in READINGS:
+            raise ValueError("Unknown listening mode")
+        self.reading = reading
         if conduct not in CONDUCT:
             raise ValueError("Unknown social conduct")
         self.conduct = conduct
@@ -68,7 +73,7 @@ class Perspective(keeper.Outlook):
         self.profile["survival_s"] = (now if self.eliminated is None else self.eliminated) - self.started
         if w.HasField("earshot"):
             if self.book is None:
-                self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings)
+                self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings, reading=self.reading)
                 self.initiative = Initiative(self.book, select=self.select,
                     audience=self.conduct in ("audience", "combined"))
             self.book.observe(v, now)
@@ -261,9 +266,9 @@ async def speak_while_working(agent, view, channel):
 
 async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
                       record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic,
-                      conduct="standard"):
+                      conduct="standard", reading="requests"):
     """Run an isolated Director with a concurrent optional speech lane."""
-    perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct)
+    perspective = Perspective(memory=memory, select=choice, clock=clock, conduct=conduct, reading=reading)
     registry = SkillRegistry.discover()
     async with skill_lanes(session, registry, work=WORK, speech=("vigil.say",)) as lanes:
         env = duties.controller_port(session, perspective, scheduler=lanes["work"])
