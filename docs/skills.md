@@ -67,12 +67,17 @@ An accepted receipt confirms transport dispatch. Check the resulting game state 
 | Outcome | Meaning |
 | --- | --- |
 | `CommandSupersededBeforeSend` (rejected) | The Runtime replaced this queued value with a newer one. |
-| `CommandExpiredBeforeSend` (timed out) | The writer discarded a stale command before dispatch. |
+| `CommandExpiredBeforeSend` (timed out) | A queued command expired. An active waiter can withdraw it even if the writer stalls. |
 | `CommandSuperseded` (rejected) | The bridge received a newer value before game-thread dispatch. |
 | `CommandResultTimeout` or `CommandResultEvicted` (timed out) | The reply deadline or tracking capacity was exceeded. The gameplay effect is unknown. |
 | `SkillTimeout("command_timeout", ...)` | The caller's own wait ended. The command can still take effect. |
 
-Never replay a non-idempotent action just because confirmation is missing. Reconcile against an authoritative observation before deciding what to do next.
+While the caller is waiting, the queue checks the original issue time and TTL.
+After dispatch the Runtime allows one TTL for the reply, measured on its
+monotonic clock. The game still enforces the original execution deadline.
+Neither wait needs a heartbeat. Never replay a non-idempotent action just
+because confirmation is missing. Reconcile against an authoritative
+observation before deciding what to do next.
 
 Context has a monotonic `now()` and controlled `actor_id`. Installed Python Skills are trusted local code; the public context API is a capability/lifecycle boundary, rather than a Python sandbox.
 

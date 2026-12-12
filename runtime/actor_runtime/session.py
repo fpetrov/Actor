@@ -324,8 +324,7 @@ class RuntimeSession:
             if message.WhichOneof("body") == "command":
                 command = message.command
                 if int(time.time() * 1000) - command.issued_at_unix_ms >= command.ttl_ms:
-                    self.commands_expired_before_send += 1
-                    self._discard(command.command_id, "CommandExpiredBeforeSend")
+                    self._unsent_timeout(command.command_id)
                     continue
                 self.commands_sent += 1
                 now = time.monotonic()
@@ -341,6 +340,10 @@ class RuntimeSession:
             message.session_id = self.session_id
             message.sequence = self.last_sent_sequence
             yield message
+
+    def _unsent_timeout(self, command_id):
+        self.commands_expired_before_send += 1
+        self._discard(command_id, "CommandExpiredBeforeSend")
 
     def _discard(self, command_id, code):
         self._resolve(self._discarded, command_id, code)
@@ -360,9 +363,12 @@ class RuntimeSession:
     def _wait_receipt(self, command_id: int):
         """Subscribe before the next event loop turn, even during a burst of replacements."""
         value = self._receipts.get(command_id) or self._discarded.get(command_id)
+        envelope = None
         if value is None:
-            queued = chain(self.mailbox.commands.values(), self.mailbox.controls)
-            if command_id in self.pending_commands or any(m.command.command_id == command_id for m in queued):
+            if command_id not in self.pending_commands:
+                queued = chain(self.mailbox.commands.values(), self.mailbox.controls)
+                envelope = next((m for m in queued if m.command.command_id == command_id), None)
+            if command_id in self.pending_commands or envelope is not None:
                 # At most one shared signal per queued or pending command. A
                 # cancelled caller cannot cancel another caller's subscription.
                 if command_id not in self._receipt_waiters:
@@ -372,12 +378,38 @@ class RuntimeSession:
                 value = "CommandResultEvicted"
 
         async def detached() -> core.CommandResult:
-            result = await asyncio.shield(value) if isinstance(value, asyncio.Future) else value
+            result = value
+            if isinstance(value, asyncio.Future):
+                result = await self._wait_for_dispatch(command_id, envelope, value)
             if isinstance(result, str):
                 return _local_result(command_id, result)
             return core.CommandResult.FromString(result)
 
         return detached()
+
+    async def _wait_for_dispatch(self, key, envelope, waiter):
+        """Bound an active wait even when the writer or peer falls silent."""
+        while not waiter.done():
+            sent = self.pending_commands.get(key)
+            if sent is not None:
+                remaining = sent[0] - time.monotonic()
+                if remaining <= 0:
+                    self.expire_results()
+                    break
+            elif envelope is not None:
+                command = envelope.command
+                remaining = (command.issued_at_unix_ms + command.ttl_ms - int(time.time() * 1000)) / 1000
+                if remaining <= 0:
+                    if not self.mailbox.discard(envelope):
+                        return "CommandResultEvicted"
+                    self._unsent_timeout(key)
+                    break
+            else:
+                return "CommandResultEvicted"
+            # Cancellation or timeout affects only this subscription. If the
+            # writer advanced in the meantime, use the new reply deadline.
+            await asyncio.wait((waiter,), timeout=remaining)
+        return waiter.result()
 
     def expire_results(self):
         now = time.monotonic()

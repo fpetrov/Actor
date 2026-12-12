@@ -275,3 +275,37 @@ async def test_lost_reply_slot_is_unknown_and_not_an_unsent_command(session):
     assert (await session._wait_receipt(1)).error.code == "CommandResultEvicted"
     assert not session.command_result_rtt_ms and session.commands_sent == 65
     await outgoing.aclose()
+
+
+@pytest.mark.parametrize("mode", ["latest", "ordered", "dispatched"])
+async def test_watched_expiry_does_not_require_a_heartbeat_or_writable_stream(session, mode):
+    from actor_standard_communication import SEND_MESSAGE, SendMessageCommand
+
+    if mode == "ordered":
+        key = session.command(SEND_MESSAGE, SendMessageCommand(), ttl_ms=40)
+    else:
+        key = session.command(LOCOMOTION, Locomotion2DCommand(), ttl_ms=40)
+    queued_at = time.monotonic()
+    first = asyncio.create_task(session._wait_receipt(key))
+    other = asyncio.create_task(session._wait_receipt(key))
+    outgoing = session.outgoing()
+    if mode == "dispatched":
+        assert (await anext(outgoing)).HasField("hello")
+        await asyncio.sleep(.005)
+        assert (await anext(outgoing)).command.command_id == key
+    answers = await asyncio.wait_for(asyncio.gather(first, other), .35)
+    assert time.monotonic() - queued_at >= .03
+    assert not session.pending_commands and not session._receipt_waiters
+    assert not session.mailbox.commands
+    assert not session.command_result_rtt_ms
+    for result in answers:
+        assert result.status == core.COMMAND_STATUS_TIMED_OUT
+        assert result.error.code == ("CommandResultTimeout" if mode == "dispatched" else "CommandExpiredBeforeSend")
+    assert session.commands_sent == len(session.command_results) == (mode == "dispatched")
+    assert session.commands_expired_before_send == (mode != "dispatched")
+    if mode != "dispatched":
+        assert (await anext(outgoing)).HasField("hello")
+    assert not session.mailbox.controls
+    next_key = session.command(LOCOMOTION, Locomotion2DCommand())
+    assert (await anext(outgoing)).command.command_id == next_key
+    await outgoing.aclose()

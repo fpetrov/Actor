@@ -41,6 +41,18 @@ class OutboundMailbox:
         self.ready.set()
         return previous
 
+    def discard(self, value):
+        """Withdraw this exact envelope if a stalled writer has not taken it."""
+        for key, item in self.commands.items():
+            if item is value:
+                del self.commands[key]
+                return True
+        for index, item in enumerate(self.controls):
+            if item is value:
+                del self.controls[index]
+                return True
+        return False
+
     async def get(self, *, order_key=None):
         """Merge surviving command streams by issue order, keeping controls first.
 
