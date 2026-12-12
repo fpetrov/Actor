@@ -1,0 +1,758 @@
+{
+  "blocked": 2,
+  "config_sha256": "9bf10457a283f8161a0aa3ea7449121ae3ccd5ce5619bd3c4feb3845d75651fa",
+  "first": {
+    "grid": {
+      "0/12": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 654,
+          "flights": 857,
+          "inaccessible": 60,
+          "mean_s": 7.98062,
+          "missed": 244,
+          "p95_s": 20.011667,
+          "regret_s": 2.087844,
+          "slower_than_walk": 183,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 450,
+          "flights": 522,
+          "inaccessible": 59,
+          "mean_s": 7.869908,
+          "missed": 228,
+          "p95_s": 17.133333,
+          "regret_s": 1.977132,
+          "slower_than_walk": 122,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 710,
+          "flights": 1692,
+          "inaccessible": 86,
+          "mean_s": 10.748837,
+          "missed": 440,
+          "p95_s": 24.596667,
+          "regret_s": 4.856061,
+          "slower_than_walk": 877,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 800,
+          "flights": 857,
+          "inaccessible": 0,
+          "mean_s": 5.892777,
+          "missed": 66,
+          "p95_s": 11.281667,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 2.193305,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "0/4": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 294,
+          "flights": 364,
+          "inaccessible": 43,
+          "mean_s": 8.029774,
+          "missed": 1335,
+          "p95_s": 17.015,
+          "regret_s": 0.856431,
+          "slower_than_walk": 94,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 212,
+          "flights": 258,
+          "inaccessible": 37,
+          "mean_s": 8.011663,
+          "missed": 1370,
+          "p95_s": 16.7,
+          "regret_s": 0.838319,
+          "slower_than_walk": 74,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 294,
+          "flights": 374,
+          "inaccessible": 43,
+          "mean_s": 8.057911,
+          "missed": 1337,
+          "p95_s": 17.096667,
+          "regret_s": 0.884567,
+          "slower_than_walk": 100,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 250,
+          "flights": 254,
+          "inaccessible": 9,
+          "mean_s": 7.173344,
+          "missed": 1327,
+          "p95_s": 15.166667,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.912738,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "0/60": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 662,
+          "flights": 869,
+          "inaccessible": 60,
+          "mean_s": 7.973996,
+          "missed": 0,
+          "p95_s": 20.011667,
+          "regret_s": 2.10185,
+          "slower_than_walk": 183,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 450,
+          "flights": 522,
+          "inaccessible": 59,
+          "mean_s": 7.869908,
+          "missed": 0,
+          "p95_s": 17.133333,
+          "regret_s": 1.997763,
+          "slower_than_walk": 122,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 722,
+          "flights": 1804,
+          "inaccessible": 86,
+          "mean_s": 11.170437,
+          "missed": 0,
+          "p95_s": 24.596667,
+          "regret_s": 5.298291,
+          "slower_than_walk": 967,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 820,
+          "flights": 889,
+          "inaccessible": 0,
+          "mean_s": 5.872146,
+          "missed": 0,
+          "p95_s": 11.281667,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 2.213936,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "2/12": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 414,
+          "flights": 552,
+          "inaccessible": 9,
+          "mean_s": 7.549084,
+          "missed": 203,
+          "p95_s": 16.4,
+          "regret_s": 0.574771,
+          "slower_than_walk": 90,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 246,
+          "flights": 282,
+          "inaccessible": 9,
+          "mean_s": 7.477502,
+          "missed": 203,
+          "p95_s": 15.096667,
+          "regret_s": 0.503189,
+          "slower_than_walk": 32,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 257,
+          "flights": 838,
+          "inaccessible": 9,
+          "mean_s": 9.247428,
+          "missed": 423,
+          "p95_s": 16.266667,
+          "regret_s": 2.273115,
+          "slower_than_walk": 467,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 531,
+          "flights": 580,
+          "inaccessible": 9,
+          "mean_s": 6.974313,
+          "missed": 103,
+          "p95_s": 12.666667,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 1.111769,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "2/4": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 25,
+          "flights": 27,
+          "inaccessible": 9,
+          "mean_s": 8.043552,
+          "missed": 1566,
+          "p95_s": 15.3,
+          "regret_s": -0.019415,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.023115,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 25,
+          "flights": 28,
+          "inaccessible": 9,
+          "mean_s": 8.043869,
+          "missed": 1566,
+          "p95_s": 15.3,
+          "regret_s": -0.019098,
+          "slower_than_walk": 1,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 12,
+          "flights": 12,
+          "inaccessible": 9,
+          "mean_s": 8.062967,
+          "missed": 1566,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.023115,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "2/60": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 433,
+          "flights": 576,
+          "inaccessible": 9,
+          "mean_s": 7.521089,
+          "missed": 0,
+          "p95_s": 16.033333,
+          "regret_s": 0.750828,
+          "slower_than_walk": 91,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 252,
+          "flights": 288,
+          "inaccessible": 9,
+          "mean_s": 7.459619,
+          "missed": 0,
+          "p95_s": 14.666667,
+          "regret_s": 0.689359,
+          "slower_than_walk": 32,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 269,
+          "flights": 944,
+          "inaccessible": 9,
+          "mean_s": 9.65185,
+          "missed": 0,
+          "p95_s": 16.6,
+          "regret_s": 2.881589,
+          "slower_than_walk": 551,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 574,
+          "flights": 637,
+          "inaccessible": 0,
+          "mean_s": 6.770261,
+          "missed": 0,
+          "p95_s": 12.466667,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 1.315821,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "42/12": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "42/4": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "42/60": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "8/12": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 39,
+          "flights": 68,
+          "inaccessible": 9,
+          "mean_s": 8.074577,
+          "missed": 319,
+          "p95_s": 15.3,
+          "regret_s": 0.210289,
+          "slower_than_walk": 14,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.221794,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.221794,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 128,
+          "flights": 147,
+          "inaccessible": 9,
+          "mean_s": 7.864288,
+          "missed": 220,
+          "p95_s": 14.266667,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 337,
+          "p95_s": 15.3,
+          "regret_s": 0.221794,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "8/4": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 1578,
+          "p95_s": 15.3,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      },
+      "8/60": {
+        "estimate": {
+          "early": 0,
+          "faster_than_walk": 46,
+          "flights": 88,
+          "inaccessible": 9,
+          "mean_s": 8.078347,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.406572,
+          "slower_than_walk": 24,
+          "trips": 1892
+        },
+        "guard": {
+          "early": 0,
+          "faster_than_walk": 4,
+          "flights": 12,
+          "inaccessible": 9,
+          "mean_s": 8.076815,
+          "missed": 0,
+          "p95_s": 15.263333,
+          "regret_s": 0.405039,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "nearest": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.414306,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "reference": {
+          "early": 0,
+          "faster_than_walk": 178,
+          "flights": 220,
+          "inaccessible": 0,
+          "mean_s": 7.671776,
+          "missed": 0,
+          "p95_s": 13.83,
+          "regret_s": 0.0,
+          "slower_than_walk": 0,
+          "trips": 1892
+        },
+        "walk": {
+          "early": 0,
+          "faster_than_walk": 0,
+          "flights": 0,
+          "inaccessible": 9,
+          "mean_s": 8.086082,
+          "missed": 0,
+          "p95_s": 15.3,
+          "regret_s": 0.414306,
+          "slower_than_walk": 0,
+          "trips": 1892
+        }
+      }
+    },
+    "primary": "0/60",
+    "recommended": "walk"
+  },
+  "legs": 1936,
+  "points": 44,
+  "retry": null,
+  "stalled": 9
+}

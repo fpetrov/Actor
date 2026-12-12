@@ -258,3 +258,18 @@ The 166 Vigil tests passed before adding the strategy study. A focused run of 60
 - No such signature appeared in the 20 two-seat training and validation rooms and 12 four-seat tests of provision skills, the 12 short altar reproductions, the 36 corrected tactical and route runs, the 24 social training watches or the later four-seat social CLI pilot.
 - A [separate audit](results/vigil-channel-logs/report.json) verified the [published cell hashes](results/vigil-channels/cells.json), frozen settings, channel flags and seeded authority acknowledgement in all 108 rooms. Zero flagged process logs out of 108 workers and 432 guests. Missing, extra, aliased or empty guest logs reject the check. A clean log cannot establish match completeness or successful learning.
 - [Recheck procedure](../../experiments/vigil-social/README.md#rechecking-native-process-logs). Keep private logs in the ignored build directory. The public digest covers an ordered cohort and its process contents. There was no commitment to the raw logs before this retrospective scan.
+
+## 2026-12-12 · Time-limited transfers
+
+[Route design](../../experiments/transit/README.md) registered in `3991412`,
+then `c747c7b` measured the steering. `e05fae5` implements the portable
+cost comparison. `7d8333b` fixed nine stalls on the road from the ferry
+while preserving the other 1,927 travel times. `497a869` adds an
+owner-only skill and a second, shorter approach where proximity alone
+is insufficient. [Route results](transit.md) selected the more conservative
+policy on the second approach. It cost 6.49 seconds on average against
+7.90 walking and 9.18 for the nearest roost. The registered first pass
+rejected all flight choices due to blocked access. Repeat checks on seed
+1701 produced identical score files. Independent layouts of altars 1702
+through 1704 gave the same selection. Full client timing and the 128-game
+strategy panel are pending. No in-flight change enters a frozen comparison.

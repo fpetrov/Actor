@@ -1,0 +1,23 @@
+{
+  "approach_factor": 1.15,
+  "clock_rate": 180,
+  "cooldowns_s": [
+    0,
+    2,
+    8,
+    42
+  ],
+  "failed_leg_s": 50.0,
+  "horizons_s": [
+    4,
+    12,
+    60
+  ],
+  "latency_samples": 5000,
+  "matrix_sha256": "5af9984b8908510ac06e9b0df10454332ab0c1e30d35ab2475c2088ee00a4e59",
+  "minimum_saving_s": 0.75,
+  "radius": 14.0,
+  "reserve_s": 0.25,
+  "rules_sha256": "0580b1099b32fba22e83b28156dd7d362ae9bdba0a4bd9dde8ade15c052ab931",
+  "study": "vigil.transit.v1"
+}
