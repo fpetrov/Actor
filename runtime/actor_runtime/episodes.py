@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from .errors import ActorError
 from .knowledge import WorkingKnowledge
 from .objectives import Objective, ObjectiveRunner, ObjectiveStatus
+from .reactions import MatchReactions
 from .skills import SkillScheduler
 from .telemetry import provider_telemetry
 
@@ -92,7 +93,7 @@ class MatchPolicyRegistry:
             raise ActorError("match_policy_invalid", "Lifecycle policies need synchronous read-only evaluation")
         if any(getattr(policy, method, None) is not None and (
                 not callable(getattr(policy, method)) or inspect.iscoroutinefunction(getattr(policy, method)))
-                for method in ("observe", "skill_available", "context_selection")):
+                for method in ("observe", "skill_available", "context_selection", "reaction")):
             raise ActorError("match_policy_invalid", "Optional lifecycle policy hooks must be synchronous")
         return policy
 
@@ -102,6 +103,7 @@ class MatchEpisodeController:
                  event_router=None, memory=None, config=None, limits=None):
         self.session, self.registry, self.brain_factory, self.policy = session, registry, brain_factory, policy
         self.scheduler = scheduler or SkillScheduler(session, registry)
+        self._reactions = MatchReactions(self.scheduler)
         self.router = event_router if event_router is not None else session.event_router
         self.memory, self.config = memory, config
         self.limits = limits or EpisodeLimits()
@@ -189,6 +191,7 @@ class MatchEpisodeController:
         self._tokens += tokens if type(tokens) is int and tokens > 0 else 0
 
     async def _stop_runner(self, task, reason):
+        await self._reactions.pause()
         if self.runner is not None and task is not None and not task.done():
             await self.runner.cancel(reason=reason)
         if task is not None:
@@ -284,6 +287,7 @@ class MatchEpisodeController:
                 if active is not None and (directive.state != "active" or directive.episode_key != episode_key):
                     await self._stop_runner(active, "episode_superseded")
                 if active is not None and active.done():
+                    await self._reactions.pause()
                     result = await active
                     self._collect_runner(active)
                     active = None
@@ -306,6 +310,9 @@ class MatchEpisodeController:
                     if any(brain is previous for previous in self._providers):
                         raise ActorError("brain_provider_reused", "Every bounded episode requires a fresh Brain instance")
                     self._providers.append(brain)
+                    factory = getattr(self.policy, "reaction", None)
+                    if factory is not None:
+                        await self._reactions.attach(factory(brain))
                     episode_key = directive.episode_key
                     def guard(key=episode_key):
                         current = self._directive()
@@ -317,13 +324,19 @@ class MatchEpisodeController:
                     if self.config is not None:
                         episode_config = self.config.model_copy(update={"brain": self.config.brain.model_copy(update={
                             "max_decisions": min(self.config.brain.max_decisions, remaining_decisions)})})
-                    self.runner = ObjectiveRunner(self.session, self.registry, brain, scheduler=self.scheduler,
+                    self.runner = ObjectiveRunner(self.session, self._reactions.catalog or self.registry, brain,
+                        scheduler=self.scheduler,
                         event_router=self.router, config=episode_config, memory=self.memory,
                         max_decisions=min(12, remaining_decisions),
                         manage_router=False, run_finalizers=False, execution_guard=guard,
                         working_knowledge=self.knowledge,
                         context_selection=getattr(self.policy, "context_selection", None))
                     active = asyncio.create_task(self.runner.run(Objective(text=episode_text)))
+                if active is not None and self._reactions.spec:
+                    # Reserve the entire foreground budget until this episode
+                    # is collected. A side call may spend only the excess.
+                    spare = self.limits.max_decisions - self._decisions - self.runner.max_decisions
+                    self._decisions += int(self._reactions.poll(active, spare=spare))
                 await self._update()
         except asyncio.CancelledError:
             self._cancel.set()
@@ -334,6 +347,8 @@ class MatchEpisodeController:
             try:
                 await self._bounded_cleanup(self.scheduler.cancel(), "participation_skill_cancel")
                 await self._bounded_cleanup(self._stop_runner(active, reason), "participation_episode_close", timeout=12)
+                if self._reactions.spec:
+                    await self._bounded_cleanup(self._reactions.close(), "participation_reaction_close")
                 self.scheduler.execution_guard = None
                 if self.runner is not None:
                     final_status = ObjectiveStatus.CANCELLED if status == "cancelled" or self._cancel.is_set() else (
@@ -387,6 +402,7 @@ class MatchEpisodeController:
                 restore(report.get("result", {}).get("skill_results", []), identifiers["results"])
         return self.session.privacy.public({"participation": self.result.model_dump(mode="json") if self.result else None,
             "episodes": reports,
+            **({"reactions": self._reactions.report()} if self._authority_terminal and self._reactions.spec else {}),
             "episode_count": len(self._reports), "decision_count": self._decisions,
             "provider_telemetry": provider_telemetry(self._reports),
             "measured_tokens": self._tokens, "active_episode": self.runner is not None and self.runner._running,

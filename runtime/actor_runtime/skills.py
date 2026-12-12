@@ -679,37 +679,51 @@ class SkillScheduler:
             await asyncio.shield(task)
 
 
-@asynccontextmanager
-async def skill_lanes(session: RuntimeSession, registry: SkillRegistry, *, guard=None, **lanes):
+def skill_lanes(session: RuntimeSession, registry: SkillRegistry, *, guard=None, **lanes):
     """Let trusted code partition one foreground lease into disjoint command sets.
 
     A lane runs one Skill at a time, including its cleanup. Different lanes
     may read the same observations. A normal Scheduler remains exclusive.
     No implicit parallelism is available to a prompt or a SkillPlan.
     """
+    return _partition(session, registry, guard, lanes)
+
+
+def reserve_skill(scheduler: SkillScheduler, skill_id: str):
+    """Loan one disjoint actuator while preserving a caller's foreground scheduler."""
+    registry = scheduler.registry
+    groups = {"main": tuple(k for k in registry.definitions if k != skill_id), "reaction": (skill_id,)}
+    return _partition(scheduler.session, registry, scheduler.execution_guard, groups, primary=scheduler)
+
+
+@asynccontextmanager
+async def _partition(session, registry, guard, lanes, *, primary=None):
     if not 2 <= len(lanes) <= 8 or guard is not None and (
             not callable(guard) or inspect.iscoroutinefunction(guard)):
         raise ValueError("Use 2–8 named lanes and an optional synchronous execution guard")
     token = object()
-    schedulers = {}
+    definitions = {}
     assigned, owned = set(), set()
     for name, names in lanes.items():
         if (not name.isidentifier() or type(names) is not tuple or not 1 <= len(names) <= 128
                 or any(type(n) is not str for n in names)
                 or len(names) != len(set(names)) or assigned.intersection(names)):
             raise ValueError("Provide distinct, nonempty tuples of installed Skill identifiers")
-        scheduler = SkillScheduler(session, registry)
-        scheduler._partition = token
-        scheduler._lane = {n: registry.definition(n) for n in names}
-        claims = {c for d in scheduler._lane.values() for c in d.owned_command_capabilities}
+        definitions[name] = {n: registry.definition(n) for n in names}
+        claims = {c for d in definitions[name].values() for c in d.owned_command_capabilities}
         if claims & owned:
             raise ValueError("Two lanes cannot own the same command capability")
         owned.update(claims)
         assigned.update(names)
+    if session in _FOREGROUND or primary is not None and primary._partition is not None:
+        raise SkillError("command_ownership_conflict", "A foreground skill already owns this session")
+    schedulers = {}
+    for name, group in definitions.items():
+        scheduler = primary if primary is not None and name == "main" else SkillScheduler(session, registry)
+        scheduler._partition = token
+        scheduler._lane = group
         scheduler.execution_guard = guard
         schedulers[name] = scheduler
-    if session in _FOREGROUND:
-        raise SkillError("command_ownership_conflict", "A foreground skill already owns this session")
     _FOREGROUND[session] = token
     try:
         yield dict(schedulers)
@@ -721,5 +735,7 @@ async def skill_lanes(session: RuntimeSession, registry: SkillRegistry, *, guard
         def release(_):
             if _FOREGROUND.get(session) is token:
                 _FOREGROUND.pop(session)
+                if primary is not None:
+                    primary._partition = None
         drain.add_done_callback(release)
         await asyncio.shield(drain)
