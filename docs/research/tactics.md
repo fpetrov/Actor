@@ -168,3 +168,32 @@ exploration and the abandoned three-room hybrid prefix. The 12 isolated altar
 reproductions, 32 provision rooms and all 36 corrected runs had zero flagged
 client or worker logs. Only full terminal checks on the corrected cohort
 qualify a watch for the results above.
+
+## When an interrupted walk ends in aid
+
+The [new design](../../experiments/vigil-social/routes.json) randomizes order
+within twelve starts (980–991). Four cells switch re-evaluation on for
+neither side, villagers, the marked seat or both. A fifth plays the original
+control again to assess run-to-run variation. Every guest uses the same
+personal channels and evidence memory. Use `d167091` for collection.
+The [paired tests](../../scripts/vigil_contrasts.py) treat a start as one
+block and adjust eight contrasts together. Report village outcome and
+survival alongside waiting, physical recovery and each side's route counters.
+
+On two separate [villager-only pilots](results/vigil-routes-pilot/report.json)
+(970, 971), neither village won. Out of 34 eligible cancellations, villagers
+retried 20 and finished two (approach and shelter). Three renewed walks to a
+patient that **did not finish** were followed immediately by a confirmed
+rescue for that same recorded injury. The one completed renewed approach
+also led to a rescue. A higher-priority action may interrupt walking as
+soon as help is within reach.
+
+The [supplementary check](../../scripts/vigil_followthrough.py) was specified
+after the pilots, before the main results. Count the next settled job of the
+same owner within the same uninterrupted phase segment. Record separately
+success, failure, a different job and the end of observation in that segment.
+Approach and rescue must refer to the same patient and locally numbered
+injury. For pursuit the old trace supports only a following lunge, without a
+verified target link. All renewed jobs, including other movement, must sum
+to the independent per-match totals for repetitions and completions. An
+adjacent rescue does not by itself prove that re-evaluation caused it.

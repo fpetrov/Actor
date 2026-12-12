@@ -288,6 +288,11 @@
       "entry": "scripts/vigil_reword.py",
       "status": "benchmark"
     },
+    "vigil-routes-pilot": {
+      "code": "d167091e9a0cd78afbe8ca44098e7194b5359785",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-setup": {
       "code": "0436ee097d5d203bae905e53ff9d3ddd2687ec95",
       "entry": "scripts/vigil_study.py",

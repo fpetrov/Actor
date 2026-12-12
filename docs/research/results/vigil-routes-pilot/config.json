@@ -1,0 +1,19 @@
+{
+  "build": {
+    "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+    "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+  },
+  "channels": "personal",
+  "convene": true,
+  "memory": "evidence",
+  "renew": true,
+  "routes": "village",
+  "seats": 4,
+  "seconds": 285,
+  "seeds": [
+    970,
+    971
+  ],
+  "silent": false,
+  "study": "vigil.social.v2"
+}

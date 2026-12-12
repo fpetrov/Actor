@@ -173,6 +173,20 @@ def check_derived(root, registry, manifests, configs):
             if configs[label]["plan"] != design or configs[label]["split"] != split:
                 raise ValueError("Incorrect reserved starts for first-job evaluation")
             vigil_morning.verify(root / label)
+    label = "vigil-route-followthrough"
+    if label in configs:
+        import vigil_followthrough
+        cfg = configs[label]
+        key = "vigil-routes"
+        if cfg != dict(study=vigil_followthrough.STUDY, scores=origin(key),
+                       logs=origin(registry["panels"]["routes"]["logs"])):
+            raise ValueError("Mismatched route follow-through inputs")
+        plan = vigil_results.Panel.model_validate(configs[key]["panel"])
+        blocks = artifacts.read_json(root / label / "blocks.json")
+        cells = artifacts.read_json(root / key / "cells.json", 8_000_000)["values"]
+        result = vigil_followthrough.report(plan, blocks, cells)
+        if dict(config_sha256=artifacts.digest(cfg), **result) != artifacts.read_json(root / label / "report.json"):
+            raise ValueError("Route follow-through did not reproduce")
     for label, panel in (("vigil-choices", "agents"), ("vigil-transfer-choices", "transfer")):
         if label not in configs:
             continue
