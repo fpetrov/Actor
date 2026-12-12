@@ -112,11 +112,14 @@ class Letters:
             current = rotated([current])[0]
         return [math.fsum(scores[o]) / len(case.options) for o in case.options], tokens
 
+    def evaluate(self, case, style, cycle):
+        return (self.cyclic_logits if cycle else self.logits)(case, style)
+
     def answer(self, cases, style, *, cycle=False):
         start = time.perf_counter()
         choices, tokens = {}, 0
         for key, case in zip(public_batch(cases), cases, strict=True):
-            scores, n = (self.cyclic_logits if cycle else self.logits)(case, style)
+            scores, n = self.evaluate(case, style, cycle)
             index = (min(range(len(scores)), key=lambda i: (-scores[i], case.options[i])) if cycle
                      else max(range(len(scores)), key=scores.__getitem__))
             choices[key] = LETTERS[index]

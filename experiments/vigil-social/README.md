@@ -388,3 +388,14 @@ The [registered feature sets](claims.json) follow inspection of the channel comp
 - Train a shared conditional logit model per feature set. Minimize mean negative log probability of the true seat plus 0.01 times the squared norm using 320 deterministic full-batch updates from zero. Publish coefficients and a pooled histogram of unlabeled feature patterns with target frequencies, without timestamps, seats, messages, start identifiers or links to individuals. Verify the original model by fitting again from this histogram.
 - The primary comparison on the separate `agents` panel is the change in role Brier score for `attributed` versus `evidence` on eligible ballots. Lower is better. The main diagnostic is `story` versus `attributed`. Repeat both on `coordination`. Stress-test order dependence in `timing`. Compare with uniform probabilities and the recent-claims rule. Recompute `story` and `full` after mapping every first-person sight claim to the same public rune wording. This changes only the observer's interpretation. It does not simulate how a whole room would react to other dialogue.
 - Pool eligible votes within each start and pair the starts. Report missing exposure, choices over threshold 0.64, correct and mistaken choices and abstentions. A tie has no vote. These shadow choices are never counted as actual outcomes. Use a learned rule for a live trial only if the primary Brier contrast favours it in both independent panels without an increase in the number of mistaken votes. The story and order variants remain diagnostic regardless of apparent gains.
+
+### Ambiguous Metal decisions
+
+One Metal choice changed at index 112 with the original two highest scores tied. The largest absolute change among the first 187 comparisons was 0.125. Test the following mitigation as a **new** policy. If the leading margin of a split forward is at most 0.25, recompute in full and charge both passes. For a cyclic choice use the margin after averaging and recompute every rotation together. The threshold is twice the observed maximum drift. It is an empirical guard, with no guarantee for new prompts.
+
+Reuse the paired four-turn design, then evaluate all 187 prior inputs and 140 additional inputs from flag patterns 10011011, 00011010, 11111001 and 01000101. Repeat the last 35 in reverse. Report all changes, recheck counts, tokens and deadline coverage. Require zero changes, no net losses by method and at least one extra timely decision before considering integration. The comparison is on Metal only, after selecting the threshold from the earlier run.
+
+```sh
+python scripts/vigil_margin.py --local "$QWEN" --output build/margin
+python scripts/vigil_margin.py --replay build/margin --output build/margin-again
+```
