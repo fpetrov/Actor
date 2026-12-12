@@ -122,15 +122,18 @@ namespace Actor.Presentation
                 UseActiveItem();
                 Check(Owner(another).markEnd>Time.timeSinceLevelLoad && Bag.Total(FordItem.WispSalt)==1,"salt is consumed and marks only the selected villager");
                 float now=Time.timeSinceLevelLoad;
-                for(int i=0;i<30;i++)
+                for(int i=0;i<40;i++)
                 {
-                    another.at+=Vector2.right*(i<14 ? 8:-8);
+                    another.at+=Vector2.right*(i%16<8 ? 8:-8);
                     AdvancePrints(now+i*.04f);
                 }
-                int tracks=hearthPrints.FindAll(t=>t.walker==another).Count;
-                Check(tracks==PrintsPerResident && hearthPrints.TrueForAll(p=>p.ink.enabled),"moving quarry leaves a bounded, visible trail");
-                AdvancePrints(now+SaltSeconds+PrintLife+1);
-                Check(hearthPrints.Count==0,"aged footprints fade and return to the drawing pool");
+                var tracks=hearthPrints.FindAll(t=>t.walker==another && t.kind==FordItem.WispSalt);
+                Check(tracks.Count==30 && tracks.TrueForAll(p=>p.ink.enabled),
+                    "salt keeps the last 30 visible prints independently of scent");
+                AdvancePrints(now+8);
+                Check(hearthPrints.Exists(p=>p.kind==FordItem.WispSalt),"salt tracks outlast ordinary prints");
+                AdvancePrints(now+12);
+                Check(!hearthPrints.Exists(p=>p.kind==FordItem.WispSalt),"aged salt prints return to the drawing pool");
                 first.at=lane+Vector2.right*120;
                 another.at=lane+Vector2.right*124;
                 RefreshFocus(false);
