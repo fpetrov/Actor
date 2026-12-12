@@ -225,3 +225,147 @@ async def test_only_match_controller_may_keep_a_local_scorer_across_episodes(tmp
     with pytest.raises(ActorError, match="one voice policy"):
         policy.reaction(registry.create("vigil-company"))
     await lane.advisor.close()
+
+
+@pytest.mark.parametrize("interrupt", ["no_target", "out_of_range", "silenced", "changing"])
+async def test_losing_a_conversation_for_one_observation_invalidates_even_a_ready_answer(child, interrupt):
+    advisor = local.LocalAdvisor("only-on-this-machine")
+    await ready(child, advisor)
+    p = social.Perspective(select=advisor, clock=lambda: 20.)
+    first = participant(2)
+    assert speak(p, scene(people=[first])) is None
+    await asyncio.wait_for(child.ready.wait(), 1.)
+    child.stdout.feed_data(b"2 142\n")
+    await advisor._pending
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    assert advisor.speaker.gate.active
+    unavailable = dict(no_target={}, out_of_range=dict(people=[participant(2, x=300, addressable=[])]),
+                       silenced=dict(people=[first], voices=[]), changing=dict(people=[first], changing=True))
+    assert speak(p, scene(seq=2, **unavailable[interrupt])) is None
+    assert not advisor.speaker.gate.active
+    proposal = speak(p, scene(seq=3, people=[first]))
+    assert proposal["target"] == 2 and interpret(proposal["text"], p.book.lexicon).intent == "invite_kit"
+    assert p.initiative.log[-1]["source"] == "rules"
+    assert advisor.usage().accepted == 0 and advisor.usage().total_tokens == 142
+    await advisor.close()
+
+
+async def test_reserved_last_request_can_finish_but_rules_need_no_extra_observation(child):
+    advisor = local.LocalAdvisor("only-on-this-machine")
+    await ready(child, advisor)
+    advisor.prepare(1024)
+    p = social.Perspective(select=advisor, clock=lambda: 20.)
+    assert speak(p, scene(people=[participant(2)])) is None
+    await asyncio.wait_for(child.ready.wait(), 1.)
+    child.stdout.feed_data(b"2 142\n")
+    await advisor._pending
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    assert advisor.remaining == 882
+    result = speak(p, scene(seq=2, people=[participant(2)]))
+    assert interpret(result["text"], p.book.lexicon).intent == "invite_bell"
+    # A new invitation presents a different choice token. No model capacity
+    # remains, so the first observation already yields the rule proposal.
+    heard = said(3, "invite_watch", target=1)
+    proposed = speak(p, scene(heard, seq=3, people=[participant(3)]), now=24.)
+    assert proposed and proposed["target"] == 3
+    assert p.initiative.log[-1]["source"] == "rules"
+    assert advisor.speaker.gate.metrics["requested"] == advisor.usage().accepted == 1
+    await advisor.close()
+
+
+@pytest.mark.parametrize("late", [False, True])
+async def test_installed_match_delivers_only_current_advice_but_meters_both_across_episodes(
+        registry, child, monkeypatch, late):
+    from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController
+    from actor_runtime.skills import SkillRegistry
+    from actor_vigil import pb
+    from actor_vigil.match import VigilMatchPolicy
+    from vigil_cases import acknowledge, connection, observe
+    from test_vigil_social_brain import book
+
+    guest = await connection(registry)
+    brains = BrainRegistry.discover()
+    monkeypatch.setattr(local, "folder", lambda path: "only-on-this-machine")
+    controller = MatchEpisodeController(guest, SkillRegistry.discover(),
+        lambda: brains.create("vigil-local", model="only-on-this-machine"), VigilMatchPolicy(),
+        limits=EpisodeLimits(duration_seconds=7, max_tokens=1024, restart_cooldown_seconds=.01))
+    public = dict(clock=.57, works=2, coins=0, work={"belfry": {"x": 400, "y": 100}},
+                  available=[pb.ACTION_KIND_SAY], earshot=book(available=("talk",)))
+    child.stdout.feed_data(b"v1 cpu\n")
+    await observe(guest, **public)
+    pending = asyncio.create_task(controller.run())
+    try:
+        async with asyncio.timeout(5):
+            step = await acknowledge(guest)
+            assert isinstance(step, pb.NavigateCommand) and not step.stop
+            advisor = controller._reactions.advisor
+            await advisor._boot
+            public["nearby"] = {"people": [dict(ref=2, addressable=["talk"], at=dict(x=105, y=100))]}
+            await observe(guest, **public)
+            await child.ready.wait()
+            request, = child.written
+            assert wire.parse(request).task == "ask" and b"only-on-this-machine" not in request
+            if not late:
+                child.stdout.feed_data(b"0 142\n")
+                await advisor._pending
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
+                await observe(guest, **public)
+                voice = await acknowledge(guest)
+                assert isinstance(voice, pb.VoiceCommand) and voice.target == 2
+                assert controller.scheduler.working_skill_metadata()["skill_id"] == "vigil.navigate"
+                echo = dict(kind=voice.voice, person=1, target=voice.target, number=1, day=1, words=voice.text)
+                await observe(guest, **{**public, "earshot": book(echo, cooldown=2.3), "available": []})
+                while not controller._reactions.completed:
+                    assert not pending.done()
+                    await asyncio.sleep(.01)
+            await observe(guest, "voting", earshot=book(), council={"self": 1})
+            while len(controller._providers) < 2:
+                assert not pending.done()
+                await asyncio.sleep(.01)
+            assert controller._reactions.advisor is advisor
+            assert "reactions" not in controller.report()
+            if late:
+                assert advisor.abandoned == 1
+                child.stdout.feed_data(b"0 142\n")
+            await observe(guest, "ended", result="village", works=2)
+            result = await pending
+            assert result.status == "completed" and result.episodes >= 2
+            assert result.measured_tokens == 142
+            report = controller.report()
+            reaction = report["reactions"]
+            assert reaction["during_work"] == reaction["completed"] == reaction["commands"] == int(not late)
+            assert reaction["advice"]["accepted"] == int(not late)
+            assert reaction["advice"]["computed"] == reaction["advice"]["requested"] == 1
+            assert reaction["advice"]["input_tokens"] == result.measured_tokens
+            assert reaction["advice"]["abandoned"] == int(late)
+            assert child.closed.is_set() and len(child.written) == 1
+            assert "only-on-this-machine" not in str(report) and request.decode().strip() not in str(report)
+            if not late:
+                assert voice.text not in str(report)
+    finally:
+        await controller.cancel()
+        await pending
+        guest.close()
+
+
+async def test_worker_exiting_between_last_timeout_and_kill_is_still_reaped(monkeypatch):
+    child = Child()
+    signals = []
+    child.terminate = lambda: signals.append("terminate")
+
+    def exit_before_kill():
+        signals.append("kill")
+        raise ProcessLookupError()
+
+    child.kill = exit_before_kill
+    async def timeout(wait, seconds):
+        wait.close()
+        raise TimeoutError()
+
+    monkeypatch.setattr(local.asyncio, "wait_for", timeout)
+    await local.stop(child)
+    assert signals == ["terminate", "kill"]
+    assert child.returncode == 0

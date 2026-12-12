@@ -56,8 +56,9 @@ async def stop(process):
             process.terminate()
             await asyncio.wait_for(process.wait(), .65)
         except TimeoutError:
-            process.kill()
-            await process.wait()
+            # The child can exit between the timeout and the final signal.
+            # The common finally block handles this race and reaps it.
+            pass
         except ProcessLookupError:
             await process.wait()
     finally:
@@ -102,14 +103,20 @@ class LocalAdvisor:
             self.failures += 1
             await stop(self._child)
 
+    def _can_request(self):
+        return (self.ready and not self.closed and self.requested < wire.CALLS
+                and self.remaining >= wire.MAX_INPUT and (self._pending is None or self._pending.done()))
+
     def __call__(self, frame, choice):
-        if not self.ready or self.closed:
+        # A completed last answer still belongs to its original listener.
+        # When a cancelled read is draining or funds are insufficient, let
+        # rules speak immediately without spending an opportunity on None.
+        if not self.speaker.gate.active and not self._can_request():
             return None
         return self.speaker(frame, choice)
 
     async def ask(self, cue):
-        if (not self.ready or self.closed or self.requested >= wire.CALLS
-                or self.remaining < wire.MAX_INPUT or self._pending is not None and not self._pending.done()):
+        if not self._can_request():
             return None
         line = wire.request(cue)
         self.requested += 1
@@ -142,7 +149,7 @@ class LocalAdvisor:
             self.seconds += time.monotonic() - start
 
     def discard(self):
-        self.speaker.gate.discard()
+        self.speaker.discard()
 
     def usage(self):
         return AdviceUsage(requested=self.requested, computed=self.computed,

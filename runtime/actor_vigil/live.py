@@ -40,3 +40,6 @@ class LiveSpeaker:
 
     async def close(self):
         await self.gate.close()
+
+    def discard(self):
+        self.gate.discard()

@@ -78,6 +78,14 @@ class Opportunity:
             self.metrics[reason] += 1
             current.task.cancel()
 
+    @property
+    def active(self) -> bool:
+        """True until the caller collects or discards the current choice.
+
+        A completed answer still needs a final observation and guard check.
+        """
+        return self._active is not None
+
     def poll(self, frame: Frame, token: str, cue: Cue, *, guard=None):
         """Guard stays private. Use an immutable receipt/recipient key."""
         _key(token)

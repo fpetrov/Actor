@@ -73,7 +73,7 @@ class Initiative:
         self.cover = 0
         self.early_cover = early_cover
 
-    def voice(self, frame, v, now):
+    def _opportunities(self, frame, v, now):
         b, w = self.book, v.watch
         if (len(self.log) >= self.max_choices or frame.status != "playing"
                 or w.out or w.changing or w.transformed or w.flight_remaining > 0
@@ -82,14 +82,15 @@ class Initiative:
         if v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK):
             if b.channels_used["council"] >= 4 or now - b.last_send < 2.4:
                 return
-            options = self.at_fire(v, now)
+            yield from self.at_fire(v, now)
         elif v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
             if sum(b.channels_used.values()) - b.channels_used["council"] >= 9:
                 return
-            options = self.outside(frame, v, now)
-        else:
-            return
-        for choice in options:
+            yield from self.outside(frame, v, now)
+
+    def voice(self, frame, v, now):
+        b, w = self.book, v.watch
+        for choice in self._opportunities(frame, v, now):
             key = (b.day, choice.topic, choice.trigger)
             if key in self.handled:
                 continue
@@ -137,6 +138,11 @@ class Initiative:
                 return
             record["status"] = "proposed"
             return words
+        # Losing earshot for even one observed frame closes the encounter.
+        # Reappearing in range must not revive the answer to the first one.
+        discard = getattr(self.select, "discard", None)
+        if callable(discard):
+            discard()
 
     def outside(self, frame, v, now):
         b, x, w = self.book, frame.facts, v.watch
