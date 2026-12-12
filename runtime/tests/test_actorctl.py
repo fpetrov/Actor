@@ -29,6 +29,18 @@ def manifest(tmp_path,client,**changes):
     path=tmp_path/"client-manifest.json";path.write_text(json.dumps(value));return path
 
 
+@pytest.mark.parametrize("recorded", [None, "0.7.0"])
+def test_cli_identifies_the_loaded_code_when_distribution_metadata_is_stale(monkeypatch, capsys, recorded):
+    from actor_runtime import __version__
+    monkeypatch.setattr(control, "installed", lambda name: recorded if name == "actor-runtime" else None)
+    with pytest.raises(SystemExit) as stop:
+        control.main(["--version"])
+    assert stop.value.code == 0 and capsys.readouterr().out.strip() == __version__
+    assert control.main(["doctor"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["runtime_version"] == __version__ and report.get("distribution_version") == recorded
+
+
 def test_doctor_outside_checkout_does_not_import_optional_provider_or_authenticate(tmp_path):
     source='''import importlib.abc, sys
 class Block(importlib.abc.MetaPathFinder):

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 
+from . import __version__
 from .errors import ActorError
 from .launching import profiles,select_profile,resolve_client,api_url,process_identity,owned_process,write_state,read_state
 
@@ -63,12 +64,17 @@ def doctor(args):
             client.update(available=True,executable=str(path))
         except (ActorError,ValueError,OSError) as error:
             client={"available":False,"reason":error.code if isinstance(error,ActorError) else "client_manifest_invalid"}
-    result={"runtime_version":installed("actor-runtime"),"python_supported":sys.version_info>=(3,12),
+    result={"runtime_version":__version__,"python_supported":sys.version_info>=(3,12),
         "game_profiles":sorted(games),"brains":sorted(point.name for point in metadata.entry_points(group="actor.brains")),
         "optional_providers":{"codex_sdk":installed("openai-codex"),"jev_sdk":installed("typesafe-sdk")},
         "authentication":"not_checked","client":client,
         "process_control":"posix_identity_guard" if os.name=="posix" else "foreground_owned_children_only",
         "next_steps":next_steps}
+    # An old egg-info in a source checkout can precede the distribution
+    # that supplied the running modules. Keep this diagnostic separate.
+    recorded=installed("actor-runtime")
+    if recorded is not None and recorded != __version__:
+        result["distribution_version"]=recorded
     print(json.dumps(result,indent=2));return 0
 
 
@@ -203,7 +209,7 @@ def join(args):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(prog="actorctl",description="Run an installed ACTOR game client and Brain over a private loopback bridge.")
-    parser.add_argument("--version",action="version",version=installed("actor-runtime") or "unknown")
+    parser.add_argument("--version",action="version",version=__version__)
     commands=parser.add_subparsers(dest="command",required=True)
     doctor_parser=commands.add_parser("doctor",help="Check installed packages/client without authentication or model calls")
     for entry in (doctor_parser,):
