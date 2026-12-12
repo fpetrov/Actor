@@ -1,0 +1,1181 @@
+{
+  "conditions": {
+    "calm": {
+      "arms": {
+        "bad_plan": {
+          "by_speciality": {
+            "bread": 2.244792,
+            "oil": 2.348958
+          },
+          "decisions": 30.786458,
+          "delay_ticks": 0.0,
+          "delivered": 4.59375,
+          "deliveries_per_100_ticks": 19.496021,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.132812,
+          "ticks": 23.5625,
+          "wasted": 0.666667,
+          "wdl": [
+            26,
+            50,
+            308
+          ]
+        },
+        "bids": {
+          "by_speciality": {
+            "bread": 2.916667,
+            "oil": 2.953125
+          },
+          "decisions": 31.567708,
+          "delay_ticks": 0.0,
+          "delivered": 5.869792,
+          "deliveries_per_100_ticks": 26.505174,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.648438,
+          "ticks": 22.145833,
+          "wasted": 0.010417,
+          "wdl": [
+            158,
+            182,
+            44
+          ]
+        },
+        "bids_options": {
+          "by_speciality": {
+            "bread": 2.916667,
+            "oil": 2.953125
+          },
+          "decisions": 31.567708,
+          "delay_ticks": 0.0,
+          "delivered": 5.869792,
+          "deliveries_per_100_ticks": 26.505174,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.648438,
+          "ticks": 22.145833,
+          "wasted": 0.010417,
+          "wdl": [
+            158,
+            182,
+            44
+          ]
+        },
+        "filter": {
+          "by_speciality": {
+            "bread": 3.010417,
+            "oil": 2.953125
+          },
+          "decisions": 31.708333,
+          "delay_ticks": 0.0,
+          "delivered": 5.963542,
+          "deliveries_per_100_ticks": 29.157117,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.903646,
+          "ticks": 20.453125,
+          "wasted": 0.010417,
+          "wdl": [
+            324,
+            46,
+            14
+          ]
+        },
+        "flat": {
+          "by_speciality": {
+            "bread": 2.5,
+            "oil": 2.458333
+          },
+          "decisions": 30.869792,
+          "delay_ticks": 0.0,
+          "delivered": 4.958333,
+          "deliveries_per_100_ticks": 21.509263,
+          "learned_coverage": 0.997159,
+          "matches": 384,
+          "points": 0.25,
+          "ticks": 23.052083,
+          "wasted": 0.479167,
+          "wdl": [
+            72,
+            48,
+            264
+          ]
+        },
+        "imitation": {
+          "by_speciality": {
+            "bread": 2.963542,
+            "oil": 2.9375
+          },
+          "decisions": 31.739583,
+          "delay_ticks": 0.0,
+          "delivered": 5.901042,
+          "deliveries_per_100_ticks": 26.558837,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.643229,
+          "ticks": 22.21875,
+          "wasted": 0.020833,
+          "wdl": [
+            148,
+            198,
+            38
+          ]
+        },
+        "independent": {
+          "by_speciality": {
+            "bread": 2.911458,
+            "oil": 2.90625
+          },
+          "decisions": 32.614583,
+          "delay_ticks": 0.0,
+          "delivered": 5.817708,
+          "deliveries_per_100_ticks": 25.519762,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.546875,
+          "ticks": 22.796875,
+          "wasted": 0.276042,
+          "wdl": [
+            102,
+            216,
+            66
+          ]
+        },
+        "online": {
+          "by_speciality": {
+            "bread": 2.755208,
+            "oil": 2.802083
+          },
+          "decisions": 31.302083,
+          "delay_ticks": 0.0,
+          "delivered": 5.557292,
+          "deliveries_per_100_ticks": 24.61361,
+          "learned_coverage": 0.999063,
+          "matches": 384,
+          "points": 0.481771,
+          "ticks": 22.578125,
+          "wasted": 0.09375,
+          "wdl": [
+            114,
+            142,
+            128
+          ]
+        },
+        "options": {
+          "by_speciality": {
+            "bread": 2.817708,
+            "oil": 2.958333
+          },
+          "decisions": 31.723958,
+          "delay_ticks": 0.0,
+          "delivered": 5.776042,
+          "deliveries_per_100_ticks": 25.707,
+          "learned_coverage": 0.995545,
+          "matches": 384,
+          "points": 0.5625,
+          "ticks": 22.46875,
+          "wasted": 0.088542,
+          "wdl": [
+            120,
+            192,
+            72
+          ]
+        },
+        "options_solo": {
+          "by_speciality": {
+            "bread": 2.447917,
+            "oil": 2.557292
+          },
+          "decisions": 32.067708,
+          "delay_ticks": 0.0,
+          "delivered": 5.005208,
+          "deliveries_per_100_ticks": 21.341328,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.231771,
+          "ticks": 23.453125,
+          "wasted": 0.703125,
+          "wdl": [
+            32,
+            114,
+            238
+          ]
+        },
+        "random": {
+          "by_speciality": {
+            "bread": 2.473958,
+            "oil": 2.494792
+          },
+          "decisions": 30.776042,
+          "delay_ticks": 0.0,
+          "delivered": 4.96875,
+          "deliveries_per_100_ticks": 21.671967,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.278646,
+          "ticks": 22.927083,
+          "wasted": 0.390625,
+          "wdl": [
+            90,
+            34,
+            260
+          ]
+        },
+        "self_play": {
+          "by_speciality": {
+            "bread": 2.8125,
+            "oil": 2.901042
+          },
+          "decisions": 31.734375,
+          "delay_ticks": 0.0,
+          "delivered": 5.713542,
+          "deliveries_per_100_ticks": 25.247411,
+          "learned_coverage": 0.999124,
+          "matches": 384,
+          "points": 0.523438,
+          "ticks": 22.630208,
+          "wasted": 0.109375,
+          "wdl": [
+            114,
+            174,
+            96
+          ]
+        },
+        "shortest": {
+          "by_speciality": {
+            "bread": 3.0625,
+            "oil": 2.921875
+          },
+          "decisions": 33.604167,
+          "delay_ticks": 0.0,
+          "delivered": 5.984375,
+          "deliveries_per_100_ticks": 29.567679,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.976562,
+          "ticks": 20.239583,
+          "wasted": 0.338542,
+          "wdl": [
+            372,
+            6,
+            6
+          ]
+        },
+        "weather": {
+          "by_speciality": {
+            "bread": 3.052083,
+            "oil": 2.947917
+          },
+          "decisions": 33.697917,
+          "delay_ticks": 0.0,
+          "delivered": 6.0,
+          "deliveries_per_100_ticks": 25.324247,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 23.692708,
+          "wasted": 0.322917,
+          "wdl": [
+            0,
+            384,
+            0
+          ]
+        }
+      },
+      "contrasts": {
+        "bids-independent": {
+          "blocks": 192,
+          "ci95": [
+            0.0625,
+            0.138086
+          ],
+          "delta": 0.101562
+        },
+        "bids_options-bad_plan": {
+          "blocks": 192,
+          "ci95": [
+            0.466146,
+            0.565104
+          ],
+          "delta": 0.515625
+        },
+        "bids_options-options": {
+          "blocks": 192,
+          "ci95": [
+            0.044271,
+            0.125
+          ],
+          "delta": 0.085938
+        },
+        "filter-bids": {
+          "blocks": 192,
+          "ci95": [
+            0.210938,
+            0.302083
+          ],
+          "delta": 0.255208
+        },
+        "online-options": {
+          "blocks": 192,
+          "ci95": [
+            -0.130208,
+            -0.03125
+          ],
+          "delta": -0.080729
+        },
+        "options-flat": {
+          "blocks": 192,
+          "ci95": [
+            0.252604,
+            0.369792
+          ],
+          "delta": 0.3125
+        },
+        "options-imitation": {
+          "blocks": 192,
+          "ci95": [
+            -0.119792,
+            -0.044206
+          ],
+          "delta": -0.080729
+        },
+        "options-options_solo": {
+          "blocks": 192,
+          "ci95": [
+            0.28125,
+            0.380208
+          ],
+          "delta": 0.330729
+        },
+        "self_play-online": {
+          "blocks": 192,
+          "ci95": [
+            -0.005208,
+            0.088542
+          ],
+          "delta": 0.041667
+        },
+        "weather-shortest": {
+          "blocks": 192,
+          "ci95": [
+            -0.494792,
+            -0.455729
+          ],
+          "delta": -0.476562
+        }
+      }
+    },
+    "normal": {
+      "arms": {
+        "bad_plan": {
+          "by_speciality": {
+            "bread": 2.296875,
+            "oil": 2.364583
+          },
+          "decisions": 31.036458,
+          "delay_ticks": 1.270833,
+          "delivered": 4.661458,
+          "deliveries_per_100_ticks": 19.1076,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.132812,
+          "ticks": 24.395833,
+          "wasted": 0.692708,
+          "wdl": [
+            26,
+            50,
+            308
+          ]
+        },
+        "bids": {
+          "by_speciality": {
+            "bread": 2.90625,
+            "oil": 2.942708
+          },
+          "decisions": 31.651042,
+          "delay_ticks": 1.34375,
+          "delivered": 5.848958,
+          "deliveries_per_100_ticks": 25.493757,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.635417,
+          "ticks": 22.942708,
+          "wasted": 0.010417,
+          "wdl": [
+            158,
+            172,
+            54
+          ]
+        },
+        "bids_options": {
+          "by_speciality": {
+            "bread": 2.90625,
+            "oil": 2.942708
+          },
+          "decisions": 31.651042,
+          "delay_ticks": 1.34375,
+          "delivered": 5.848958,
+          "deliveries_per_100_ticks": 25.493757,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.635417,
+          "ticks": 22.942708,
+          "wasted": 0.010417,
+          "wdl": [
+            158,
+            172,
+            54
+          ]
+        },
+        "filter": {
+          "by_speciality": {
+            "bread": 2.682292,
+            "oil": 2.625
+          },
+          "decisions": 30.598958,
+          "delay_ticks": 4.895833,
+          "delivered": 5.307292,
+          "deliveries_per_100_ticks": 22.674677,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.377604,
+          "ticks": 23.40625,
+          "wasted": 0.005208,
+          "wdl": [
+            130,
+            30,
+            224
+          ]
+        },
+        "flat": {
+          "by_speciality": {
+            "bread": 2.505208,
+            "oil": 2.458333
+          },
+          "decisions": 30.994792,
+          "delay_ticks": 1.25,
+          "delivered": 4.963542,
+          "deliveries_per_100_ticks": 20.826049,
+          "learned_coverage": 0.996853,
+          "matches": 384,
+          "points": 0.239583,
+          "ticks": 23.833333,
+          "wasted": 0.479167,
+          "wdl": [
+            76,
+            32,
+            276
+          ]
+        },
+        "imitation": {
+          "by_speciality": {
+            "bread": 2.958333,
+            "oil": 2.9375
+          },
+          "decisions": 31.916667,
+          "delay_ticks": 1.291667,
+          "delivered": 5.895833,
+          "deliveries_per_100_ticks": 25.558817,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.635417,
+          "ticks": 23.067708,
+          "wasted": 0.026042,
+          "wdl": [
+            144,
+            200,
+            40
+          ]
+        },
+        "independent": {
+          "by_speciality": {
+            "bread": 2.875,
+            "oil": 2.921875
+          },
+          "decisions": 32.8125,
+          "delay_ticks": 1.364583,
+          "delivered": 5.796875,
+          "deliveries_per_100_ticks": 24.450791,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.53125,
+          "ticks": 23.708333,
+          "wasted": 0.276042,
+          "wdl": [
+            98,
+            212,
+            74
+          ]
+        },
+        "online": {
+          "by_speciality": {
+            "bread": 2.791667,
+            "oil": 2.75
+          },
+          "decisions": 31.520833,
+          "delay_ticks": 1.260417,
+          "delivered": 5.541667,
+          "deliveries_per_100_ticks": 23.66548,
+          "learned_coverage": 0.999067,
+          "matches": 384,
+          "points": 0.466146,
+          "ticks": 23.416667,
+          "wasted": 0.125,
+          "wdl": [
+            110,
+            138,
+            136
+          ]
+        },
+        "options": {
+          "by_speciality": {
+            "bread": 2.8125,
+            "oil": 2.911458
+          },
+          "decisions": 31.927083,
+          "delay_ticks": 1.28125,
+          "delivered": 5.723958,
+          "deliveries_per_100_ticks": 24.49298,
+          "learned_coverage": 0.996759,
+          "matches": 384,
+          "points": 0.53125,
+          "ticks": 23.369792,
+          "wasted": 0.104167,
+          "wdl": [
+            110,
+            188,
+            86
+          ]
+        },
+        "options_solo": {
+          "by_speciality": {
+            "bread": 2.479167,
+            "oil": 2.546875
+          },
+          "decisions": 32.364583,
+          "delay_ticks": 1.25,
+          "delivered": 5.026042,
+          "deliveries_per_100_ticks": 20.668237,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.210938,
+          "ticks": 24.317708,
+          "wasted": 0.713542,
+          "wdl": [
+            28,
+            106,
+            250
+          ]
+        },
+        "random": {
+          "by_speciality": {
+            "bread": 2.197917,
+            "oil": 2.151042
+          },
+          "decisions": 28.3125,
+          "delay_ticks": 6.208333,
+          "delivered": 4.348958,
+          "deliveries_per_100_ticks": 17.910768,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.096354,
+          "ticks": 24.28125,
+          "wasted": 0.354167,
+          "wdl": [
+            32,
+            10,
+            342
+          ]
+        },
+        "self_play": {
+          "by_speciality": {
+            "bread": 2.869792,
+            "oil": 2.890625
+          },
+          "decisions": 32.114583,
+          "delay_ticks": 1.208333,
+          "delivered": 5.760417,
+          "deliveries_per_100_ticks": 24.420402,
+          "learned_coverage": 0.999131,
+          "matches": 384,
+          "points": 0.533854,
+          "ticks": 23.588542,
+          "wasted": 0.119792,
+          "wdl": [
+            108,
+            194,
+            82
+          ]
+        },
+        "shortest": {
+          "by_speciality": {
+            "bread": 2.34375,
+            "oil": 2.390625
+          },
+          "decisions": 29.572917,
+          "delay_ticks": 12.833333,
+          "delivered": 4.734375,
+          "deliveries_per_100_ticks": 19.394069,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.09375,
+          "ticks": 24.411458,
+          "wasted": 0.265625,
+          "wdl": [
+            26,
+            20,
+            338
+          ]
+        },
+        "weather": {
+          "by_speciality": {
+            "bread": 3.041667,
+            "oil": 2.953125
+          },
+          "decisions": 33.859375,
+          "delay_ticks": 1.375,
+          "delivered": 5.994792,
+          "deliveries_per_100_ticks": 24.43218,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 24.536458,
+          "wasted": 0.333333,
+          "wdl": [
+            0,
+            384,
+            0
+          ]
+        }
+      },
+      "contrasts": {
+        "bids-independent": {
+          "blocks": 192,
+          "ci95": [
+            0.059896,
+            0.148438
+          ],
+          "delta": 0.104167
+        },
+        "bids_options-bad_plan": {
+          "blocks": 192,
+          "ci95": [
+            0.447917,
+            0.554688
+          ],
+          "delta": 0.502604
+        },
+        "bids_options-options": {
+          "blocks": 192,
+          "ci95": [
+            0.059896,
+            0.151042
+          ],
+          "delta": 0.104167
+        },
+        "filter-bids": {
+          "blocks": 192,
+          "ci95": [
+            -0.302083,
+            -0.210938
+          ],
+          "delta": -0.257812
+        },
+        "online-options": {
+          "blocks": 192,
+          "ci95": [
+            -0.117188,
+            -0.013021
+          ],
+          "delta": -0.065104
+        },
+        "options-flat": {
+          "blocks": 192,
+          "ci95": [
+            0.229167,
+            0.348958
+          ],
+          "delta": 0.291667
+        },
+        "options-imitation": {
+          "blocks": 192,
+          "ci95": [
+            -0.148438,
+            -0.0625
+          ],
+          "delta": -0.104167
+        },
+        "options-options_solo": {
+          "blocks": 192,
+          "ci95": [
+            0.268164,
+            0.375
+          ],
+          "delta": 0.320312
+        },
+        "self_play-online": {
+          "blocks": 192,
+          "ci95": [
+            0.018229,
+            0.122396
+          ],
+          "delta": 0.067708
+        },
+        "weather-shortest": {
+          "blocks": 192,
+          "ci95": [
+            0.367188,
+            0.442708
+          ],
+          "delta": 0.40625
+        }
+      }
+    },
+    "reversed": {
+      "arms": {
+        "bad_plan": {
+          "by_speciality": {
+            "bread": 2.239583,
+            "oil": 2.338542
+          },
+          "decisions": 31.197917,
+          "delay_ticks": 11.59375,
+          "delivered": 4.578125,
+          "deliveries_per_100_ticks": 15.342992,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.1875,
+          "ticks": 29.838542,
+          "wasted": 0.75,
+          "wdl": [
+            28,
+            88,
+            268
+          ]
+        },
+        "bids": {
+          "by_speciality": {
+            "bread": 2.916667,
+            "oil": 2.84375
+          },
+          "decisions": 31.953125,
+          "delay_ticks": 12.208333,
+          "delivered": 5.760417,
+          "deliveries_per_100_ticks": 19.996384,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.635417,
+          "ticks": 28.807292,
+          "wasted": 0.010417,
+          "wdl": [
+            154,
+            180,
+            50
+          ]
+        },
+        "bids_options": {
+          "by_speciality": {
+            "bread": 2.916667,
+            "oil": 2.84375
+          },
+          "decisions": 31.953125,
+          "delay_ticks": 12.208333,
+          "delivered": 5.760417,
+          "deliveries_per_100_ticks": 19.996384,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.635417,
+          "ticks": 28.807292,
+          "wasted": 0.010417,
+          "wdl": [
+            154,
+            180,
+            50
+          ]
+        },
+        "filter": {
+          "by_speciality": {
+            "bread": 3.020833,
+            "oil": 2.947917
+          },
+          "decisions": 32.119792,
+          "delay_ticks": 4.958333,
+          "delivered": 5.96875,
+          "deliveries_per_100_ticks": 24.629271,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.953125,
+          "ticks": 24.234375,
+          "wasted": 0.010417,
+          "wdl": [
+            360,
+            12,
+            12
+          ]
+        },
+        "flat": {
+          "by_speciality": {
+            "bread": 2.515625,
+            "oil": 2.375
+          },
+          "decisions": 31.192708,
+          "delay_ticks": 11.958333,
+          "delivered": 4.890625,
+          "deliveries_per_100_ticks": 16.563768,
+          "learned_coverage": 0.997208,
+          "matches": 384,
+          "points": 0.289062,
+          "ticks": 29.526042,
+          "wasted": 0.479167,
+          "wdl": [
+            74,
+            74,
+            236
+          ]
+        },
+        "imitation": {
+          "by_speciality": {
+            "bread": 2.958333,
+            "oil": 2.864583
+          },
+          "decisions": 32.015625,
+          "delay_ticks": 12.34375,
+          "delivered": 5.822917,
+          "deliveries_per_100_ticks": 20.209689,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.653646,
+          "ticks": 28.8125,
+          "wasted": 0.010417,
+          "wdl": [
+            150,
+            202,
+            32
+          ]
+        },
+        "independent": {
+          "by_speciality": {
+            "bread": 2.864583,
+            "oil": 2.739583
+          },
+          "decisions": 32.4375,
+          "delay_ticks": 12.729167,
+          "delivered": 5.604167,
+          "deliveries_per_100_ticks": 19.139096,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.523438,
+          "ticks": 29.28125,
+          "wasted": 0.197917,
+          "wdl": [
+            94,
+            214,
+            76
+          ]
+        },
+        "online": {
+          "by_speciality": {
+            "bread": 2.786458,
+            "oil": 2.708333
+          },
+          "decisions": 31.828125,
+          "delay_ticks": 12.1875,
+          "delivered": 5.494792,
+          "deliveries_per_100_ticks": 18.782268,
+          "learned_coverage": 0.999078,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 29.255208,
+          "wasted": 0.15625,
+          "wdl": [
+            118,
+            148,
+            118
+          ]
+        },
+        "options": {
+          "by_speciality": {
+            "bread": 2.838542,
+            "oil": 2.828125
+          },
+          "decisions": 32.015625,
+          "delay_ticks": 12.270833,
+          "delivered": 5.666667,
+          "deliveries_per_100_ticks": 19.491222,
+          "learned_coverage": 0.995323,
+          "matches": 384,
+          "points": 0.591146,
+          "ticks": 29.072917,
+          "wasted": 0.114583,
+          "wdl": [
+            132,
+            190,
+            62
+          ]
+        },
+        "options_solo": {
+          "by_speciality": {
+            "bread": 2.46875,
+            "oil": 2.369792
+          },
+          "decisions": 32.067708,
+          "delay_ticks": 11.875,
+          "delivered": 4.838542,
+          "deliveries_per_100_ticks": 16.301105,
+          "learned_coverage": 1.0,
+          "matches": 384,
+          "points": 0.265625,
+          "ticks": 29.682292,
+          "wasted": 0.734375,
+          "wdl": [
+            44,
+            116,
+            224
+          ]
+        },
+        "random": {
+          "by_speciality": {
+            "bread": 2.661458,
+            "oil": 2.78125
+          },
+          "decisions": 33.145833,
+          "delay_ticks": 7.020833,
+          "delivered": 5.442708,
+          "deliveries_per_100_ticks": 19.223694,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5625,
+          "ticks": 28.3125,
+          "wasted": 0.463542,
+          "wdl": [
+            190,
+            52,
+            142
+          ]
+        },
+        "self_play": {
+          "by_speciality": {
+            "bread": 2.869792,
+            "oil": 2.833333
+          },
+          "decisions": 32.104167,
+          "delay_ticks": 12.260417,
+          "delivered": 5.703125,
+          "deliveries_per_100_ticks": 19.497863,
+          "learned_coverage": 0.999133,
+          "matches": 384,
+          "points": 0.575521,
+          "ticks": 29.25,
+          "wasted": 0.09375,
+          "wdl": [
+            114,
+            214,
+            56
+          ]
+        },
+        "shortest": {
+          "by_speciality": {
+            "bread": 2.994792,
+            "oil": 2.802083
+          },
+          "decisions": 33.869792,
+          "delay_ticks": 14.614583,
+          "delivered": 5.796875,
+          "deliveries_per_100_ticks": 20.722398,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.867188,
+          "ticks": 27.973958,
+          "wasted": 0.354167,
+          "wdl": [
+            302,
+            62,
+            20
+          ]
+        },
+        "weather": {
+          "by_speciality": {
+            "bread": 2.921875,
+            "oil": 2.739583
+          },
+          "decisions": 33.322917,
+          "delay_ticks": 12.677083,
+          "delivered": 5.661458,
+          "deliveries_per_100_ticks": 18.910926,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 29.9375,
+          "wasted": 0.333333,
+          "wdl": [
+            0,
+            384,
+            0
+          ]
+        }
+      },
+      "contrasts": {
+        "bids-independent": {
+          "blocks": 192,
+          "ci95": [
+            0.072917,
+            0.151042
+          ],
+          "delta": 0.111979
+        },
+        "bids_options-bad_plan": {
+          "blocks": 192,
+          "ci95": [
+            0.390625,
+            0.505208
+          ],
+          "delta": 0.447917
+        },
+        "bids_options-options": {
+          "blocks": 192,
+          "ci95": [
+            -0.007812,
+            0.096354
+          ],
+          "delta": 0.044271
+        },
+        "filter-bids": {
+          "blocks": 192,
+          "ci95": [
+            0.273438,
+            0.364583
+          ],
+          "delta": 0.317708
+        },
+        "online-options": {
+          "blocks": 192,
+          "ci95": [
+            -0.148438,
+            -0.033789
+          ],
+          "delta": -0.091146
+        },
+        "options-flat": {
+          "blocks": 192,
+          "ci95": [
+            0.236979,
+            0.364583
+          ],
+          "delta": 0.302083
+        },
+        "options-imitation": {
+          "blocks": 192,
+          "ci95": [
+            -0.111979,
+            -0.015625
+          ],
+          "delta": -0.0625
+        },
+        "options-options_solo": {
+          "blocks": 192,
+          "ci95": [
+            0.270833,
+            0.380208
+          ],
+          "delta": 0.325521
+        },
+        "self_play-online": {
+          "blocks": 192,
+          "ci95": [
+            0.023438,
+            0.132812
+          ],
+          "delta": 0.075521
+        },
+        "weather-shortest": {
+          "blocks": 192,
+          "ci95": [
+            -0.403646,
+            -0.325521
+          ],
+          "delta": -0.367188
+        }
+      }
+    }
+  },
+  "config_sha256": "5c654d0856b4944f9a43fd6ebb006ff1d70c4a25ddc9da4024fc9626b41c56a4",
+  "interactions": {
+    "offline": {
+      "actions": 30707,
+      "flat_intervals": 30707,
+      "labels": 17197,
+      "matches": 480,
+      "option_and_route_intervals": 19037,
+      "ticks": 12173
+    },
+    "online": {
+      "learner_actions": 14602,
+      "matches": 480,
+      "ticks": 11122
+    },
+    "self_play": {
+      "learner_actions": 15182,
+      "matches": 480,
+      "ticks": 11573
+    }
+  },
+  "opponent": "weather",
+  "study": "relay.v1",
+  "validation": {
+    "online": [
+      {
+        "matches": 20,
+        "updates": 348,
+        "validation_points": 0.507812
+      },
+      {
+        "matches": 60,
+        "updates": 1079,
+        "validation_points": 0.507812
+      },
+      {
+        "matches": 120,
+        "updates": 2187,
+        "validation_points": 0.5
+      },
+      {
+        "matches": 240,
+        "updates": 4464,
+        "validation_points": 0.570312
+      },
+      {
+        "matches": 480,
+        "updates": 8968,
+        "validation_points": 0.609375
+      }
+    ],
+    "self_play": [
+      {
+        "matches": 20,
+        "updates": 365,
+        "validation_points": 0.351562
+      },
+      {
+        "matches": 60,
+        "updates": 1116,
+        "validation_points": 0.570312
+      },
+      {
+        "matches": 120,
+        "updates": 2270,
+        "validation_points": 0.609375
+      },
+      {
+        "matches": 240,
+        "updates": 4589,
+        "validation_points": 0.484375
+      },
+      {
+        "matches": 480,
+        "updates": 9280,
+        "validation_points": 0.617188
+      }
+    ]
+  }
+}

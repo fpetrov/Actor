@@ -254,3 +254,33 @@ def learn_online(seeds, *, self_play: bool, checkpoints=()):
         if n in checkpoints:
             saved[n] = deepcopy(model)
     return model, saved, counts
+
+
+class AdaptiveRoute:
+    """Infer a possible forecast change from this courier's own completed express trips."""
+    def __init__(self):
+        self.last = None
+        self.prior = [1 / 3] * 3  # normal, reversed, dry
+
+    def __call__(self, frame):
+        if self.last:
+            if self.last.boundary != frame.boundary or frame.sequence <= self.last.sequence:
+                raise ValueError("Keep one route estimator per owner and episode")
+            delayed = frame.facts["delays"] > self.last.facts["delays"]
+            likelihood = self.chances(self.last)
+            posterior = [p * (q if delayed else 1 - q) for p, q in zip(self.prior, likelihood)]
+            self.prior = [p / sum(posterior) for p in posterior]
+            self.last = None
+        if frame.legal != PATHS:
+            return bid(frame)
+        risk = sum(p * q for p, q in zip(self.prior, self.chances(frame)))
+        x = frame.facts
+        delay = 4 if (x["cargo"] == "bread") == (x["stage"] == "inbound") else 2
+        if risk * delay > 1:
+            return "shelter"
+        self.last = frame
+        return "express"
+
+    @staticmethod
+    def chances(frame):
+        return [.72, .08, 0.] if frame.facts["storm"] else [.08, .72, 0.]

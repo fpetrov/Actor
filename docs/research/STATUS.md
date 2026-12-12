@@ -81,3 +81,9 @@ After `4ac454c`, [the SDK guide](../autonomy.md) describes port, operation, effe
 `python scripts/vigil_room.py --player "$PLAYER" --seats 6 --scenario macro --output build/vigil-macro` ran six simultaneous four-operation recipes on ordinary native guests. All 24 were confirmed, without retries or fallbacks, in 11.0124–21.2502 seconds per participant. No planning provider was used. This is a scripted baseline. Further work will compare adaptive selection, learned recipes and held-out outcomes.
 
 **Additional scope** — after the primary platform, integrate spatial speech into Vigil, keep the existing council phases, validate limited hearing at the authority, produce editable Aseprite artwork, and benchmark local, assembly, combined and restricted personal communication conditions in real play. The existing Aseprite toolchain resolves to `~/Applications/Aseprite.app/Contents/MacOS/aseprite`. At this checkpoint only public council speech exists.
+
+## 2026-12-12 · Reproducible learning and held-out tests
+
+`9d559dd` introduces an independent environment, checked demonstrations, duration-aware replay and data-only policies. [Relay v1](relay.md) reports all 14 arms, datasets, limitations and reproduction steps. The queue, credit, simulator and platform subset passed 60 tests. Two independent runs gave byte-identical weights, per-match rows and aggregate reports over 16,128 evaluation matches each. The first run spent 3.19 s training and 29.81 s simulating the three evaluation conditions on Apple Silicon, excluding validation, bootstrap and final checksums.
+
+Separate option credit improves on flat replay. Imitation and explicit coordination remain stronger on ordinary maps. Filter performance reverses under forecast shift. These results motivate a held-out robustness check, support-aware fallbacks, bounded strategic guidance and direct live-game evaluation before drawing conclusions about Vigil.

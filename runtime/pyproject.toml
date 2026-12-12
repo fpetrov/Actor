@@ -16,6 +16,7 @@ broadcast = ["websockets==17.3"]
 jev = ["typesafe-sdk==0.7.5"]
 
 [project.scripts]
+actor-research = "actor_research.cli:main"
 actor-runtime = "actor_runtime.cli:main"
 actorctl = "actor_runtime.control:main"
 

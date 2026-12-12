@@ -1,0 +1,10 @@
+{
+  "study": "relay.v1",
+  "train": {"start": 2000, "count": 480},
+  "validation": {"start": 7000, "count": 64},
+  "test": {"start": 20000, "count": 192},
+  "checkpoints": [20, 60, 120, 240, 480],
+  "conditions": ["normal", "reversed", "calm"],
+  "opponent": "weather",
+  "draws": 2000
+}
