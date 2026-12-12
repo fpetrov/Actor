@@ -27,6 +27,8 @@ def module_path(module, meta):
         raise ValueError("Unexpected module name")
     if module == "actor_pettingzoo":
         return "runtime/actor_pettingzoo/__init__.py"
+    if module.startswith("actor_minilm."):
+        return "classifiers/minilm/src/" + module.replace(".", "/") + ".py"
     script = module.startswith("vigil_") or module == "verify_research"
     return ("scripts/" if script else "runtime/") + module.replace(".", "/") + ".py"
 
@@ -47,7 +49,7 @@ def tree(code):
     if not re.fullmatch(r"[0-9a-f]{40}", code):
         raise ValueError("Expected a full Git revision")
     lines = subprocess.check_output(["git", "ls-tree", "-r", code, "--", "runtime", "scripts",
-                                     "generated/python", "deploy/ford"], cwd=ROOT)
+                                     "generated/python", "deploy/ford", "classifiers/minilm/src"], cwd=ROOT)
     files = {}
     for row in lines.decode().splitlines():
         meta, name = row.split("\t", 1)

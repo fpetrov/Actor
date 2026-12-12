@@ -308,3 +308,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - `ce48ed7` and `5d02d7a` isolate [Python queue latency](architecture.md#what-happened-to-my-command). Replacements and pre-dispatch expiry resolved locally on all 128 trials with no increase in wire results. The new regression tests reproduced three failures before the fix. The focused suite passed 75 tests afterward.
 - The ongoing context-sensitive model and coordination panels use their original frozen runtimes. Bridge rejections in those logs cannot be counted as Python replacements. A separate measurement needs to identify whether the bridge displaced a stop or a movement command.
+
+## 2026-12-12 · Millisecond-sensitive legacy classifier
+
+- The first full Python run after `1a6f4b0` had one failure, 3,203 passes, 5 skips and 120 subtests passed. Real MiniLM v7 received the active plan and selected the preplanned response. In the derived example without that response it missed review on a 3 ms own-state and 2 ms field sample. Keeping observations intact and changing two wait descriptions affected review scores substantially.
+- [Check before changing any projection](../../scripts/minilm_age.py). The proposed short seconds notation retains exact wait durations. Compare the old stringified dictionary, seconds, integer milliseconds for these whole-ms cases, and a sentence. Keep the same weights, threshold, renderer, owner and observed ages. The development set tests 40 clock pairs. Additional checks vary the durations, omitted steps and clock offsets. Reject a new default if it introduces false reviews for covered plans, regresses any duration group or still misses a review on the integration durations. This probes one legacy plan contrast only.
