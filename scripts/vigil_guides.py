@@ -111,7 +111,8 @@ class Bundle:
         return {"policy": self.seat(index, seat)}
 
 
-def fit(root, output):
+def training(root):
+    """Verify the full private source before deriving either weights or counts."""
     manifest = files.verify(root)
     cfg = files.read_json(root / "config.json")
     if (cfg["study"] != "vigil.social.v2" or cfg.get("strategy") != {"guide": "explore"}
@@ -140,6 +141,11 @@ def fit(root, output):
     if not counts or files.read_json(root / "report.json") != dict(study=cfg["study"],
             config_sha256=manifest["config_sha256"], **conversations.summary(matches)):
         raise ValueError("Invalid or empty training set")
+    return cfg, games, matches, counts
+
+
+def fit(root, output):
+    cfg, games, matches, counts = training(root)
     model = learn.Returns().fit(games)
     state = model.export()
     if learn.Returns.restore(state).export() != state:
