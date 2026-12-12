@@ -471,6 +471,16 @@
       "entry": "scripts/vigil_audit.py",
       "status": "companion"
     },
+    "vigil-projection-cpu": {
+      "code": "a71b51052bed4698dca8a221d75228d973f67310",
+      "entry": "scripts/vigil_projection.py",
+      "status": "profile"
+    },
+    "vigil-projection-mps": {
+      "code": "a71b51052bed4698dca8a221d75228d973f67310",
+      "entry": "scripts/vigil_projection.py",
+      "status": "profile"
+    },
     "vigil-provision": {
       "code": "b52cb97e6902bbe23c7166bdf58a973915ed9f9d",
       "entry": "scripts/vigil_learning.py",
