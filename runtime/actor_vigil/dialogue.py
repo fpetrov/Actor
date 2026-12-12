@@ -32,6 +32,7 @@ SAYINGS = {
     "nothing": ("Не знаю, кто это.", "Мне пока некого назвать."),
     "confirm": ("Это было у меня на глазах. Кто ещё стоял рядом?", "Я это точно помню. Кто подтвердит?"),
     "unidentified": ("При нападении лица было не разобрать.", "Там был зверь. Кто это, не знаю."),
+    "veiled": ("Зеркало не показало лица.", "В зеркале не удалось разглядеть лицо."),
     "deny": ("Я не зверь. Кто видел обратное?", "Я такой же житель, как и вы. Откуда подозрения?"),
     "challenge": ("Откуда ты это знаешь? Кто был рядом?", "Кто ещё это видел? Одних слухов мало."),
     "caution": ("Мне не хватает улик. Я пока воздержусь.", "По одному слуху я голосовать не буду."),
@@ -46,6 +47,8 @@ SAYINGS = {
     "report": ("При мне с алтаря сняли руну. Это {who}.", "Я знаю, кто взял руну. Это {who}."),
     "change": ("Превращение было на моих глазах. Это {who}.", "Я знаю, кто стал зверем. Это {who}."),
     "recognize": ("При нападении мне удалось узнать зверя. Это {who}.", "Знаю, кто на нас напал. Это {who}."),
+    "mirror": ("По зеркалу знаю, кто носит метку. Это {who}.", "{who} — в моём зеркале видна метка."),
+    "alibi": ("{who} — в моём зеркале обычное отражение.", "По зеркалу знаю, что {who} без метки."),
     "accuse": ("Под подозрением — {who}",),
     "relay": ("Ходит слух, что {who} — зверь. Кто подтвердит?", "Зверь — {who}? Я знаю об этом лишь со слов других."),
     "defend": ("У нас уговор о помощи. {who} под подозрением? Почему?",
@@ -65,8 +68,9 @@ TESTIMONY = (
     ("recognize", "{who} — я узнал этого волка у места нападения."),
 )
 
-IDENTIFICATIONS = frozenset(("report", "change", "recognize"))
-SIGHT_CLAIM = {"sight_rune": "report", "sight_change": "change", "sight_attack": "recognize"}
+IDENTIFICATIONS = frozenset(("report", "change", "recognize", "mirror"))
+SIGHT_CLAIM = {"sight_rune": "report", "sight_change": "change", "sight_attack": "recognize",
+               "sight_marked": "mirror"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +170,10 @@ _CLAIMS = (
     ("report", re.compile(r"i saw " + _NAME + r" take (?:a|the) rune")),
     ("change", re.compile(_SAW + _NAME + r" (?:превратился|превратилась) в (?:зверя|волка)")),
     ("change", re.compile(r"i saw " + _NAME + r" turn into a (?:beast|wolf)")),
+    ("mirror", re.compile(r"зеркало показало[, ]+" + _NAME + r" с меткой")),
+    ("mirror", re.compile(r"my mirror showed " + _NAME + r" is marked")),
+    ("alibi", re.compile(r"зеркало показало[, ]+" + _NAME + r" без метки")),
+    ("alibi", re.compile(r"my mirror cleared " + _NAME)),
     # The speaker names a suspect but does not claim first-hand access.
     ("relay", re.compile(_NAME + r" (?:[—-] )?(?:зверь|волк|вампир|(?:взял|снял)а? руну)")),
     ("relay", re.compile(_NAME + r" (?:is (?:a|the) (?:wolf|beast)|took the rune)")),

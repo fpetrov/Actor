@@ -94,6 +94,26 @@ async def test_real_sighting_outlives_eviction_but_claim_and_other_scope_cannot_
         await brain.close()
 
 
+async def test_evicted_mirror_results_exclude_two_candidates_but_an_alibi_cannot(guest):
+    policy = VigilMatchPolicy()
+    await observe(guest, earshot=book(*[dict(number=i, day=1, kind="sight_clear", person=i+1)
+                                       for i in (1, 2)]))
+    store = WorkingKnowledge(policy.evaluate(guest).scope_id)
+    policy.observe(guest, store)
+    records = list(store.context())
+    seats = [dict(number=ref + 1, person_ref=ref, name=f"P{ref}") for ref in (1, 2, 3, 4)]
+    other = dict(number=28, day=1, kind="talk", person=4, words="Привет!")
+    await observe(guest, "voting", earshot=book(other), available=[pb.ACTION_KIND_VOTE],
+                  council={"self": 2, "seats": seats})
+    for change, expected in (({}, 5), (dict(kind="player_claim"), 0), (dict(kind="hypothesis"), 0)):
+        brain, ctx = await start(guest, [{**r, **change} for r in records])
+        decision = await brain.decide(ctx)
+        assert decision.arguments == {"operation": "vote", "index": expected}
+        assert brain.perspective.book.cleared == ({2, 3} if expected else set())
+        assert not brain.perspective.book.direct
+        await brain.close()
+
+
 async def test_critical_care_precedes_conversation_and_safe_plan_is_bounded(guest):
     await observe(guest, phase="night", can_move=True, inventory=[dict(slot=3, item="Bread", count=1)],
                   nearby={"people": [dict(ref=2, at=dict(x=108, y=100), wounded=True)]},

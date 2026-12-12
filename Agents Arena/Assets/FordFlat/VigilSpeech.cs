@@ -212,6 +212,21 @@ namespace Actor.Presentation
             Book(observer).Hear(watchDay, mode, suspect, null, VillageName(suspect), "");
         }
 
+        // Only the resolved, in-range use of a mirror creates this receipt.
+        // The other player does not learn which answer was returned.
+        private void RememberReflection(Resident person)
+        {
+            if (person == null || net && !NetAuthority || !Listening(localResident)) return;
+            bool veiled = ResidentIsWolf(person) || NetMorphing(person) ||
+                          (IsWatchHunter(person) &&
+                           Time.timeSinceLevelLoad - hunterTransform < hunterCivilian.Find("Transform").length) ||
+                          (IsSecondTraveller(person) && otherPose.morph > 0);
+            Voice mode = veiled ? Voice.MirrorVeiled :
+                IsMarkedMonster(person) ? Voice.MirrorMarked : Voice.MirrorClear;
+            Book(localResident).Hear(watchDay, mode, veiled ? null : person, null,
+                                     veiled ? "" : VillageName(person), "");
+        }
+
         private void SendSpeech(Voice mode, int target, string words)
         {
             NetSendCommand(NetSpeak, writer =>

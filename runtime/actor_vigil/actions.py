@@ -8,7 +8,7 @@ from pydantic import Field, model_validator
 
 from . import VOICE, pb
 from .handbook import handbook
-from .play import Player, View
+from .play import BEAST, Player, View
 
 Operation = Literal["trade", "select", "swap", "drop", "pickup", "use", "rescue", "interact",
                     "transform", "torch", "fly", "salvage", "buy", "make", "job", "begin",
@@ -151,6 +151,18 @@ def changed(action: Action, before: View, after: View) -> bool:
             return after.total(action.item) == before.total(action.item) - count
         case "salvage" | "pickup":
             return sum(p.count for p in now.inventory) > sum(p.count for p in old.inventory)
+        case "use" if action.item == "MirrorCharm":
+            # Match the resolved target, not a banner (transient, localised)
+            # or a previous reflection still present in the sliding window.
+            previous = old.earshot.recent
+            cursor = previous[-1].number if previous else 0
+            hidden = action.target == BEAST
+            return (old.stamp.round == now.stamp.round and old.earshot.self == now.earshot.self
+                    and after.total(action.item) == before.total(action.item) - 1
+                    and any(row.number > cursor and row.person == (0 if hidden else action.target)
+                            and (row.kind == "sight_veiled" if hidden else
+                                 row.kind in ("sight_marked", "sight_clear"))
+                            for row in now.earshot.recent))
         case "use":
             # Spending an item is evidence of use, not a claim of a successful hit.
             consumed = "Bolt" if action.item == "Crossbow" else action.item

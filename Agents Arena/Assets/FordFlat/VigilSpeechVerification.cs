@@ -234,6 +234,94 @@ namespace Actor.Presentation
             room.Check(Ear(1).serial == 0 && client.Book(client.localResident).lines.Count == 0 &&
                        !Encoding.UTF8.GetString(netBuffer.ToArray()).Contains("Общий костёр"),
                        "A rematch clears voice history, witnesses and timers");
+            VerifyMirrorProjection(room, client);
+        }
+
+        private void VerifyMirrorProjection(RoomProjectionCheck room, FordVillage client)
+        {
+            int marked = NetPeerOf(rivalTraveller);
+            int viewer = marked == 1 ? 2 : 1;
+            int other = 1;
+            while (other == viewer || other == marked) ++other;
+            var observer = netSeats[viewer];
+            var target = netSeats[marked];
+            var witness = netSeats[other];
+            var bag = Owner(observer).bag;
+            observer.at = flatView.StartAt;
+            target.at = observer.at + Vector2.right * 8;
+            witness.at = observer.at + Vector2.right * 12;
+            void Check(Resident person)
+            {
+                using var input = new BinaryReader(new MemoryStream(BitConverter.GetBytes((ushort)NetResidentId(person))));
+                WithNetPeer(viewer, () => NetAction(viewer, NetUse, input));
+            }
+            WithNetPeer(viewer, () => room.Check(!SpeakOutside(Voice.MirrorMarked, NetResidentId(target), "Нет"),
+                "A voice packet cannot forge a mirror result"));
+            Check(target);
+            bag.RestorePocket(0, FordItem.MirrorCharm, 2);
+            bag.RestoreSelection(0);
+            target.at += Vector2.right * 300;
+            Check(target);
+            room.Check(Book(observer).serial == 0 && bag.Total(FordItem.MirrorCharm) == 2,
+                       "Missing or out-of-reach mirrors give no private information");
+            target.at = observer.at + Vector2.right * 8;
+            Check(witness);
+            Check(target);
+            room.Check(bag.Total(FordItem.MirrorCharm) == 0 && Book(observer).serial == 2 &&
+                       Book(target).serial == 0 && Book(witness).serial == 0,
+                       "Only the actual holder receives mirror evidence for two resolved targets");
+            room.Project(viewer);
+            room.AsControlledGuest(() =>
+            {
+                var seen = client.VigilWatch().Earshot.Recent;
+                room.Check(seen.Count == 2 && seen[0].Kind == "sight_clear" && seen[0].Person == NetResidentId(witness)
+                           && seen[1].Kind == "sight_marked" && seen[1].Person == NetResidentId(target)
+                           && seen[0].Words == "" && seen[1].Words == "",
+                           "Mirror findings retain their actual targets through the wire and Actor projection");
+            });
+            room.Project(other);
+            room.AsControlledGuest(() => room.Check(client.VigilWatch().Earshot.Recent.Count == 0,
+                "The nearby checked player receives no trace of the reflection"));
+            bag.RestorePocket(0, FordItem.MirrorCharm, 2);
+            bag.RestoreSelection(0);
+            var pose = netPoses[target];
+            pose.wolf = true;
+            pose.morph = .4f;
+            netPoses[target] = pose;
+            Check(target);
+            pose.morph = 1;
+            netPoses[target] = pose;
+            Check(target);
+            room.Project(viewer);
+            room.AsControlledGuest(() =>
+            {
+                var seen = client.VigilWatch().Earshot.Recent;
+                room.Check(seen.Count >= 2 && seen[seen.Count - 2].Kind == "sight_veiled" &&
+                           seen[seen.Count - 1].Kind == "sight_veiled" &&
+                           seen[seen.Count - 2].Person == 0 && seen[seen.Count - 1].Person == 0 &&
+                           seen[seen.Count - 2].Name == "" && seen[seen.Count - 1].Name == "",
+                           "Neither transformation nor a beast reflection reveals a civilian handle");
+            });
+            pose.wolf = false;
+            pose.morph = .6f;
+            netPoses[target] = pose;
+            room.DropWorker(marked);
+            NetExpire(marked);
+            bag.RestorePocket(0, FordItem.MirrorCharm, 2);
+            bag.RestoreSelection(0);
+            Check(target);
+            hunterTransform -= 5;
+            Check(target);
+            room.Project(viewer);
+            room.AsControlledGuest(() =>
+            {
+                var seen = client.VigilWatch().Earshot.Recent;
+                room.Check(seen.Count >= 2 && seen[seen.Count - 2].Kind == "sight_veiled" &&
+                           seen[seen.Count - 2].Person == 0 && seen[seen.Count - 2].Name == "" &&
+                           seen[seen.Count - 1].Kind == "sight_marked" &&
+                           seen[seen.Count - 1].Person == NetResidentId(target),
+                           "A departing hunter stays anonymous through the return to human form");
+            });
         }
     }
 }

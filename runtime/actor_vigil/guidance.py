@@ -20,7 +20,8 @@ EFFECTS = {
     "Bolt": "Consumed automatically by a Crossbow use. Read the item cooldown.",
     "Snare": "A temporary restraint on the path. Stopping an already held monster adds no credit.",
     "SunPowder": "Temporary dazzle and slow. Check the target's current state.",
-    "MirrorCharm": "The owner sees a private reflection in watch.notice. A reported result is a claim.",
+    "MirrorCharm": "Only a personal sight_marked or sight_clear receipt identifies the target. "
+                   "sight_veiled has no identity. Someone else's report is a claim.",
     "AshSeal": "Irreversible in-game removal. A civilian loss can lose the watch.",
     **{item: "Material for an engineer recipe. No direct use."
        for item in ("Resin", "Cloth", "Copper", "Glass", "SilverDust")},

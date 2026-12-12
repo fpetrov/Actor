@@ -9,7 +9,9 @@ namespace Actor.Presentation
         private static string ModeTitle(Voice mode) => mode switch
         {
             Voice.Talk => "Речь", Voice.Whisper => "Шёпот", Voice.Call => "Крик",
-            Voice.Aside => "Лично", Voice.Council => "Сход", _ => "На ваших глазах"
+            Voice.Aside => "Лично", Voice.Council => "Сход",
+            Voice.MirrorMarked or Voice.MirrorClear or Voice.MirrorVeiled => "Стекло личины",
+            _ => "На ваших глазах"
         };
 
         private static Color VoiceTint(Voice mode) => mode switch
@@ -74,6 +76,9 @@ namespace Actor.Presentation
             Voice.SeenRune => row.name + " снял руну у алтаря.",
             Voice.SeenAttack => row.name + " напал в облике чудовища.",
             Voice.UnknownBeast => "Нападение зверя. Лица не видно.",
+            Voice.MirrorMarked => row.name + " · на отражении звериная метка.",
+            Voice.MirrorClear => row.name + " · в стекле человеческое отражение.",
+            Voice.MirrorVeiled => "В стекле звериный след. Лица не видно.",
             _ => row.words
         };
 

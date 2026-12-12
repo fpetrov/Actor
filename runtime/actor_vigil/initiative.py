@@ -158,7 +158,7 @@ class Initiative:
                     yield Choice("no_kit", 0, (specific, ask, None))
                 else:
                     yield Choice("no_kit", 0, (ask, None))
-            if b.direct and local and not any(b.sent[k] for k in IDENTIFICATIONS):
+            if b.direct and local and next(iter(b.direct)) in b.names and not any(b.sent[k] for k in IDENTIFICATIONS):
                 ref, kind = next(iter(b.direct.items()))
                 intent = SIGHT_CLAIM[kind]
                 candidates = [i for i in local if i != ref and not nearby[i].wounded and b.trust(i) >= .45
@@ -202,9 +202,13 @@ class Initiative:
                   and (not b.assignment or v.phase == "night")):
                 response = "along"
             elif r.intent in ("ask", "follow_up") and r.target == b.me and not b.direct:
-                response = "unidentified" if b.recent(now, "sight_beast", within=45.) else "nothing"
+                unknown = b.recent(now, "sight_beast", "sight_veiled", within=45.)
+                response = ({"sight_beast": "unidentified", "sight_veiled": "veiled"}[unknown.intent]
+                            if unknown else "nothing")
             elif r.note.concern and r.subject == b.me and not b.sent["deny"]:
                 response = "deny"
+            elif r.note.concern and r.subject in b.cleared and not b.cursed:
+                response = "alibi"
             elif (r.note.first_hand and r.subject in b.names and not b.sent["challenge"]
                   and not b.direct and r.target != b.me):
                 # A bystander can challenge an overheard account.
@@ -214,7 +218,8 @@ class Initiative:
             mode = reply_mode(r)
             if not mode:
                 continue
-            answer = propose(response, mode, target=r.speaker, reply=r.number)
+            answer = propose(response, mode, target=r.speaker, reply=r.number,
+                             subject=r.subject if response == "alibi" else 0)
             choices = [answer, None]
             if response.startswith("accept_"):
                 choices.insert(1, propose("decline", mode, target=r.speaker, reply=r.number))
@@ -315,10 +320,16 @@ class Initiative:
             return
         if b.direct:
             who, how = next(iter(b.direct.items()))
-            if who in seated and not public.intersection(IDENTIFICATIONS):
+            if who in seated and who in b.names and not public.intersection(IDENTIFICATIONS):
                 yield Choice("witness", 0, (line(SIGHT_CLAIM[how], who), None))
+        if "alibi" not in public:
+            for who in sorted(b.cleared & seated):
+                charges = spoken_against(who)
+                if charges:
+                    yield Choice("alibi", who, (line("alibi", who, charges[-1].number), None))
+                    break
         suspect = b.suspect()
-        if suspect in seated and suspect and "accuse" not in public:
+        if suspect in seated and suspect in b.names and "accuse" not in public:
             basis = next((r.number for r in reversed(b.turns)
                           if r.subject == suspect and (r.note.first_hand or r.mode.startswith("sight_"))), 0)
             yield Choice("endorse", suspect, (line("accuse", suspect, basis), None))
@@ -329,7 +340,7 @@ class Initiative:
             # Falsely accusing me, or disagreeing with my own evidence,
             # is not a change of story. Never disclose an aside here.
             claims = [r for r in b.turns if r.speaker == speaker and r.mode != "aside"
-                      and (r.note.first_hand or r.intent == "deny")]
+                      and (r.note.first_hand or r.intent in ("deny", "alibi"))]
             if claims:
                 changed = speaker in b.changed_claim and len({r.subject for r in claims if r.note.first_hand}) > 1
                 intent = "dispute" if changed else "object"
@@ -341,7 +352,7 @@ class Initiative:
         if suspect:
             return
         inquiry = next((r for r in reversed(b.turns) if r.day == b.day and r.note.first_hand
-                        and r.subject != b.me and r.speaker != b.me), None)
+                        and r.subject != b.me and r.subject not in b.cleared and r.speaker != b.me), None)
         if inquiry and "challenge" not in public and left >= 6:
             if inquiry.mode == "council" and (not check or check.number < inquiry.number):
                 yield Choice("challenge", 0, (line("challenge", reply=inquiry.number), None))

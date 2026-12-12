@@ -216,12 +216,12 @@ def grade(players, *, meter=None):
                 counts["covert_claims"] += 1
             modes[u["voice"]] += 1
             moves[u["choice"]] += 1
-            if not civilian and u["choice"] in ("report", "change", "recognize", "accuse"):
+            if not civilian and u["choice"] in ("report", "change", "recognize", "mirror", "accuse"):
                 story.add(u["subject"])
         counts["stories"] += bool(story)
         counts["changed_story"] += len(story) > 1
         counts["detailed_stories"] += not civilian and sum(u["status"] == "succeeded" and
-            u["choice"] in ("report", "change", "recognize", "accuse") for u in p["speech"]) >= 2
+            u["choice"] in ("report", "change", "recognize", "mirror", "accuse") for u in p["speech"]) >= 2
         answered = {u["reply"] for u in p["speech"] if u["reply"] and u["status"] == "succeeded"}
         for a in p["actions"]:
             if a["ok"]:
@@ -256,9 +256,10 @@ def grade(players, *, meter=None):
                                                and vote.get("revision", 0) >= e.get("revision", 0))
                 counts["persuaded_by_player"] += controlled
                 counts["deceived_into_switch"] += e["source"] == monster and e["suspect_after"] != monster
-            if e["intent"] not in ("report", "change", "recognize", "deny") or e["subject"] not in population:
+            if (e["intent"] not in ("report", "change", "recognize", "mirror", "alibi", "deny")
+                    or e["subject"] not in population):
                 continue
-            truth = (e["subject"] == monster) != (e["intent"] == "deny")
+            truth = (e["subject"] == monster) != (e["intent"] in ("deny", "alibi"))
             counts["claims"] += 1
             counts["player_claims"] += controlled
             counts["false"] += not truth

@@ -7,7 +7,8 @@ namespace Actor.Presentation
     internal enum Voice : byte
     {
         Talk = 1, Whisper, Call, Aside, Council,
-        SeenRune, SeenChange, SeenAttack, UnknownBeast
+        SeenRune, SeenChange, SeenAttack, UnknownBeast,
+        MirrorMarked, MirrorClear, MirrorVeiled
     }
 
     // This is an audibility rule in map pixels. A flight of stairs, the river

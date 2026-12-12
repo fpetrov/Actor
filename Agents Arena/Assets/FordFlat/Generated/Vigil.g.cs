@@ -2916,7 +2916,7 @@ namespace Actor.Protocol.Vigil.V1 {
     public const int PersonFieldNumber = 5;
     private int person_;
     /// <summary>
-    /// speaker or observed civilian, zero for unknown beast
+    /// speaker or observed civilian, zero for sight_beast and sight_veiled
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2943,7 +2943,7 @@ namespace Actor.Protocol.Vigil.V1 {
     public const int WordsFieldNumber = 7;
     private string words_ = "";
     /// <summary>
-    /// always empty on direct sight
+    /// empty for sightings, including sight_marked and sight_clear from a mirror
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

@@ -76,9 +76,9 @@ message Percept {
   int32 day = 2;
   float age = 3;
   string kind = 4; // talk, whisper, call, aside, council or sight_*
-  int32 person = 5; // speaker or observed civilian, zero for unknown beast
+  int32 person = 5; // speaker or observed civilian, zero for sight_beast and sight_veiled
   string name = 6;
-  string words = 7; // always empty on direct sight
+  string words = 7; // empty for sightings, including sight_marked and sight_clear from a mirror
   int32 target = 8; // an explicitly named addressee only
 }
 

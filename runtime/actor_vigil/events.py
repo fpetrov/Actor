@@ -16,7 +16,9 @@ PHASES = FIELD | {"lobby", "ringing", "discussion", "voting", "verdict",
 URGENT = frozenset(("phase", "ended", "wounded"))
 REASONS = URGENT | {"order", "recovered", "heard"}
 VOICES = frozenset(("talk", "whisper", "call", "aside"))
-SIGHTS = frozenset(("sight_change", "sight_attack", "sight_rune", "sight_beast"))
+ANONYMOUS = frozenset(("sight_beast", "sight_veiled"))
+IDENTIFIED = frozenset(("sight_change", "sight_attack", "sight_rune", "sight_marked"))
+SIGHTS = ANONYMOUS | IDENTIFIED | {"sight_clear"}
 
 
 def _personal(watch):
@@ -40,9 +42,10 @@ def _personal(watch):
             return False
         previous = row.number
         if row.kind in SIGHTS:
-            if row.words or row.target or (row.kind == "sight_beast") != (row.person == 0):
+            if row.words or row.target or (row.kind in ANONYMOUS) != (row.person == 0):
                 return False
-            if row.person == 0 and row.name:
+            if (not row.person and row.name or row.person == book.self
+                    and row.kind in {"sight_clear", "sight_marked"}):
                 return False
         elif (row.kind not in channels or not row.person or row.person == row.target
               or not printable(row.words) or len(row.words) > (90 if row.kind == "council" else 80)

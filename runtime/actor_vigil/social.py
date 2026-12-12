@@ -125,12 +125,12 @@ class Perspective(keeper.Outlook):
             who = next((r.subject for r in reversed(b.turns) if r.speaker == b.me
                         and r.intent in ("report", "accuse") and r.day == b.day), 0)
         if (v.phase == "voting" and v.available(pb.ACTION_KIND_VOTE) and not v.council.voted
-                and callable(getattr(self.select, "vote", None))):
+                and not b.direct and not b.cleared and callable(getattr(self.select, "vote", None))):
             proposed = self.select.vote(b, by_seat, who, w.stamp.revision)
             if type(proposed) is int and (proposed == 0 or proposed in by_seat):
                 who = proposed
         aid = b.recent(now, "alarm", "request", "summon", within=13.)
-        warning = b.recent(now, "danger", "sight_beast", within=8.)
+        warning = b.recent(now, "danger", "sight_beast", "sight_veiled", within=8.)
         fields.update(receipt=b.last, assignment=b.assignment, allies=len(b.allies),
                       suspected=who, risk_top=max(b.estimates.values(), default=0.),
                       distrust=len(b.conflicts), vote_index=by_seat.get(who, 0),

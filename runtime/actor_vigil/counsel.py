@@ -149,7 +149,7 @@ def key(marked, choice):
 
 def ballot(book, seats, default):
     """Only seated, identified candidates from this player's evidence."""
-    if book.direct:
+    if book.direct or book.cleared:
         return None
     if book.cursed:
         if default in seats:

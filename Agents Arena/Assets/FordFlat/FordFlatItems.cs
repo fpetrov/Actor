@@ -442,6 +442,7 @@ namespace Actor.Presentation
                     victim.lost=true; victim.wounded=victim.patrolBleeding=false; victim.hurtAt=now; victim.bag.Stow();
                     ItemNotice("Пепельная печать погасила жизнь"); CheckWatchVictory(); break;
                 case FordItem.MirrorCharm:
+                    RememberReflection(a.focus);
                     ItemNotice(IsMarkedMonster(a.focus)
                         ? vampireNight ? "Зеркало · след вампира" : "Зеркало · след оборотня"
                         : "Зеркало · человеческое отражение");

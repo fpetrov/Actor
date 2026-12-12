@@ -337,6 +337,109 @@ async def test_live_speech_waits_only_for_an_eligible_turn_and_checks_the_receiv
         await speaker.close()
 
 
+def test_a_verified_hunter_who_left_the_directory_is_still_addressable_by_council_seat():
+    p = social.Perspective(conduct="combined")
+    v = scene(said(42, "", mode="sight_marked"), phase="voting")
+    v.council.seats.add(number=13, person_ref=42, name="Гость")
+    f = update(p, v)
+    assert f.facts["vote_index"] == 13 and p.book.suspect() == 42
+    assert all(p.book.risk(ref) == 0 for ref in p.book.others)
+    # No council access or name should be invented from the identifier alone.
+    assert update(p, scene(phase="voting", seq=2)).facts["vote_index"] == 0
+    p = social.Perspective(sightings=((42, "sight_marked"),), conduct="audience")
+    reply = speak(p, scene(people=[participant(2)]))
+    assert not reply or "42" not in reply["text"]
+
+
+@pytest.mark.parametrize("memory", MEMORIES)
+@pytest.mark.parametrize("truth_first", (False, True))
+def test_owner_can_refute_a_report_in_either_order_without_inventing_a_positive(memory, truth_first):
+    from actor_research.perspectives import inference
+    p = social.Perspective(memory=memory)
+    items = [said(2, "report", 3, mode="council"), said(3, "", mode="sight_clear")]
+    if truth_first:
+        items.reverse()
+    reply = speak(p, scene(*items, phase="discussion", phase_seconds_left=12))
+    assert p.book.cleared == {3} and p.book.conflicts == {2}
+    assert p.book.risk(3) == 0 and not p.book.direct
+    assert sum(p.book.estimates.values()) == pytest.approx(1)
+    assert interpret(reply["text"], p.book.lexicon) == Statement("alibi", 3)
+    assert all(r.mode == "council" for r in p.book.shared(4))
+    assert inference(1, NAMES, p.book.events, memory, audit=True).risk == p.book.estimates
+
+
+@pytest.mark.parametrize("memory", MEMORIES)
+def test_alibi_cannot_thwart_a_verified_mark_or_clear_someone_by_itself(memory):
+    p = social.Perspective(memory=memory)
+    update(p, scene(said(2, "alibi", 3, mode="council"), phase="discussion"))
+    assert p.book.risk(3) > 0 and not p.book.cleared and not p.book.conflicts
+    assert p.book.defended(3) and not p.book.witnesses(3)
+    before = p.book.risk(3)
+    if memory in ("mixture", "evidence"):
+        assert before < 1/3
+    reply = speak(p, scene(said(3, "", mode="sight_marked"), phase="discussion",
+                           phase_seconds_left=15, seq=2, offset=1))
+    assert p.book.direct == {3: "sight_marked"} and p.book.risk(3) == 1
+    assert p.book.conflicts == {2}
+    assert interpret(reply["text"], p.book.lexicon) == Statement("mirror", 3)
+
+
+def test_no_voting_override_and_no_public_revelation_of_an_aside():
+    class Nominate:
+        def vote(self, *args):
+            return 2
+    p = social.Perspective(select=Nominate())
+    f = update(p, scene(said(2, "", mode="sight_clear"), phase="voting"))
+    assert f.facts["vote_index"] == 0
+    f = update(p, scene(said(3, "", mode="sight_clear"), phase="voting", offset=1, seq=2))
+    assert f.facts["vote_ref"] == 4 and not f.facts["private_sighting"]
+    f = update(p, scene(said(4, "", mode="sight_clear"), phase="voting", offset=2, seq=3))
+    assert not f.facts["vote_ref"] and not p.book.suspect()
+    p = social.Perspective()
+    reply = speak(p, scene(said(2, "report", 3, target=1, mode="aside"),
+                           said(3, "", mode="sight_clear"), phase="discussion", phase_seconds_left=9))
+    assert not reply or interpret(reply["text"], p.book.lexicon).intent not in ("alibi", "object", "relay")
+
+
+def test_veiled_reflection_and_villager_npc_have_no_role_in_the_hypothesis_space():
+    from actor_research.perspectives import inference
+    from actor_vigil.social_memory import Receipt
+    p = social.Perspective()
+    f = update(p, scene(said(0, "", mode="sight_veiled"), said(42, "", mode="sight_clear")))
+    b = p.book
+    assert f.facts["heard_danger"] and not b.direct and not b.cleared and not b.suspect()
+    assert inference(1, NAMES, b.events, "evidence", audit=True).risk == b.estimates
+    b.preview(Receipt(3, 1, 1., "sight_clear", 2, 0, Statement("sight_clear", 2)))
+    assert not b.cleared and b.risk(2) == pytest.approx(1/3)
+    assert interpret("my mirror cleared Ян", b.lexicon) == Statement("alibi", 4)
+    assert interpret("Зеркало показало, Настя с меткой", b.lexicon) == Statement("mirror", 2)
+    assert interpret("my mirror cleared Ян?", b.lexicon) == Statement("unknown")
+
+
+def test_correct_an_accuser_locally_without_widening_private_access():
+    p = social.Perspective(clock=lambda: 20.)
+    reply = speak(p, scene(said(3, "", mode="sight_clear"), said(2, "mirror", 3, target=1, mode="aside"),
+                           people=[participant(2), participant(4)]))
+    assert reply["voice"] == "aside" and reply["target"] == 2
+    assert interpret(reply["text"], p.book.lexicon) == Statement("alibi", 3)
+
+
+@pytest.mark.parametrize(("target", "person", "mode"), ((3, 3, "sight_marked"), (3, 3, "sight_clear"),
+                                                        (10000, 0, "sight_veiled")))
+def test_using_mirror_requires_a_new_receipt_for_the_same_target_plus_an_item_spent(target, person, mode):
+    from actor_vigil.actions import Action, changed
+    action = Action(operation="use", slot=1, item="MirrorCharm", target=target)
+    item = dict(slot=1, item="MirrorCharm", count=1)
+    r = said(person, "", mode=mode)
+    old = scene(r, inventory=[item], selected=1)
+    assert changed(action, old, scene(r, r, seq=2))
+    assert not changed(action, old, scene(r, seq=2, notice="Зеркало · человеческое отражение"))
+    assert not changed(action, old, scene(r, r, seq=2, inventory=[item]))
+    assert not changed(action, old, scene(r, said(4, "", mode="sight_marked"), seq=2))
+    assert not changed(action, old, scene(r, said(2, "mirror", 3), seq=2))
+    assert not changed(action, old, scene(r, r, me=2, seq=2))
+
+
 def test_earlier_whisper_cannot_be_quoted_at_public_volume_on_reunion():
     volunteer = said(3, "accept_watch", mode="whisper", target=2, age=35.)
     p = social.Perspective(clock=lambda: 40.)

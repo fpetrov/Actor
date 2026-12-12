@@ -10,7 +10,9 @@ namespace Actor.Presentation
         {
             Voice.Talk => "talk", Voice.Whisper => "whisper", Voice.Call => "call", Voice.Aside => "aside",
             Voice.Council => "council", Voice.SeenRune => "sight_rune", Voice.SeenChange => "sight_change",
-            Voice.SeenAttack => "sight_attack", Voice.UnknownBeast => "sight_beast", _ => ""
+            Voice.SeenAttack => "sight_attack", Voice.UnknownBeast => "sight_beast",
+            Voice.MirrorMarked => "sight_marked", Voice.MirrorClear => "sight_clear",
+            Voice.MirrorVeiled => "sight_veiled", _ => ""
         };
         private static Voice OutsideMode(string mode) => mode switch
         {

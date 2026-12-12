@@ -11,7 +11,7 @@ import math
 
 from actor_vigil import pb
 from actor_vigil.dialogue import Statement
-from actor_vigil.events import SIGHTS, VOICES
+from actor_vigil.events import ANONYMOUS, SIGHTS, VOICES
 from actor_vigil.social_memory import Ledger, Receipt, MEMORIES
 
 
@@ -68,8 +68,9 @@ def validate_access(observer, roster, receipt):
         raise ValueError("Invalid participant reference")
     if r.mode in SIGHTS:
         if (r.intent != r.mode or r.target or r.speaker != r.subject
-                or (r.mode == "sight_beast") != (r.subject == 0)
-                or r.subject and r.subject not in roster):
+                or (r.mode in ANONYMOUS) != (r.subject == 0)
+                or r.mode in ("sight_marked", "sight_clear") and r.subject == observer
+                or r.subject and r.subject not in roster and r.mode != "sight_clear"):
             raise ValueError("Invalid private sight")
     elif (r.mode not in VOICES | {"council"} or not r.speaker or r.speaker == r.target
           or r.mode == "council" and r.target

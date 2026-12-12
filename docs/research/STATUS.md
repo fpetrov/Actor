@@ -205,3 +205,9 @@ The 166 Vigil tests passed before adding the strategy study. A focused run of 60
 
 - `ef54242` fixes the [follow-up design](../../experiments/frontier/README.md) and implements guarded replay. `7d14fa9` runs it. [Four training blocks](duel.md#actively-return-to-a-missing-reply) covered the entire small public graph in 638 games each. The second run reproduced the table, report and both journals exactly. The learned table matches all optimal move sets in all reachable decision states. This result depends on cooperative public training. No public graph is shared among Vigil players.
 - Refreshed the local editable install after adding a package. Core tests work without optional environments. A separate path containing the pinned PettingZoo extra ran all 19 adapter and frontier tests, including actual games.
+
+## 2026-12-12 · Private mirror evidence
+
+- `f28e6b6` fixed a duplicate test file name in the joint Python run. 578 tests plus 120 subtests passed, with three skipped optional games. The pinned PettingZoo environment ran 38 tests covering those three. An additional scenario for a returning hunter brings the Vigil subset to 309 passing tests.
+- `vigil` 1.3.0 uses [owner-only, signed reflections](spatial.md). All 168 online Unity checks passed, including tampering, range, another guest, anonymous transformation and disconnection. The 66 generated files match source. The age of a transient banner can no longer confirm a mirror skill. No role is inferred from another agent's words alone with certainty.
+- The first two channel shards remain on frozen 1.2.0. The current social participant can now interpret a mirror but has not yet demonstrated a successful investigation starting with empty pockets in an autonomous watch. Measure how often one can earn, obtain and use it before the bell.

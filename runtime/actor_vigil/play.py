@@ -17,6 +17,7 @@ READ = tuple(CapabilityRequirement(cap, cls, "observation", 1.0) for cap, cls in
 MOVE = CapabilityRequirement(NAVIGATE, pb.NavigateCommand, "command")
 ACTION = CapabilityRequirement(ACT, pb.ActionCommand, "command")
 SPEECH = CapabilityRequirement(VOICE, pb.VoiceCommand, "command")
+BEAST = 10000  # Anonymous visual handle. Never a participant in a private earshot.
 
 
 def distance(a, b) -> float:

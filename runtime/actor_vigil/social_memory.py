@@ -9,7 +9,7 @@ from functools import cached_property
 from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
 
 from .dialogue import Statement, interpret, vocabulary
-from .events import SIGHTS
+from .events import IDENTIFIED, SIGHTS
 
 
 def person(ref):
@@ -69,8 +69,10 @@ class Ledger:
         self.day = 0
         # A fresh bounded Brain may recover a first-hand identification
         # after eviction. It is never a fresh local alarm or a new receipt.
-        self.direct = {ref: kind for ref, kind in sightings
-                       if ref in self.others and kind in SIGHTS and kind != "sight_beast"}
+        sightings = tuple(sightings)
+        self.direct = {ref: kind for ref, kind in sightings if kind in IDENTIFIED
+                       and 1 <= ref <= 64 and ref != self.me}
+        self.cleared = {ref for ref, kind in sightings if ref in self.others and kind == "sight_clear"}
         self.current = deque(maxlen=4)
         self.turns = deque(maxlen=48)
         self.events = deque(maxlen=512)
@@ -83,6 +85,7 @@ class Ledger:
         self.offers = {}
         self.assignment = ""
         self._claimed = {}
+        self._alibis = set()
         self._heard_by = set()
         self._access = deque(maxlen=48)
         self._accused_by = set()
@@ -112,11 +115,16 @@ class Ledger:
 
     def _estimate(self):
         n = len(self.others)
-        if not n or self.cursed:
+        if self.cursed:
             self.estimates = {}
         elif self.direct:
-            # The only hidden faction member is the one marked traveller.
-            self.estimates = {p: float(p in self.direct) / len(self.direct) for p in self.others}
+            # A departed traveller may have been taken over by the game.
+            # A verified sight can identify that resident even if this
+            # Brain first opened with the reduced public directory.
+            self.estimates = {p: float(p in self.direct) / len(self.direct)
+                              for p in dict.fromkeys((*self.others, *self.direct))}
+        elif not n:
+            self.estimates = {}
         elif self.model:
             values = self.model.posterior()
             self.estimates = {p: values[person(p)] for p in self.others}
@@ -127,6 +135,12 @@ class Ledger:
             self.estimates = {p: w / sum(weights.values()) for p, w in weights.items()}
         else:
             self.estimates = {p: 1 / n for p in self.others}
+        if self.estimates and self.cleared and not self.direct:
+            # Only a verified result can remove a hypothesis. If the last
+            # candidate left the room, never accuse a known innocent.
+            mass = sum(v for p, v in self.estimates.items() if p not in self.cleared)
+            self.estimates = {p: v / mass if mass and p not in self.cleared else 0.
+                              for p, v in self.estimates.items()}
 
     def risk(self, ref):
         return self.estimates.get(ref, 0.)
@@ -164,6 +178,8 @@ class Ledger:
         future = copy(self)
         future.model = self.model.branch() if self.model else None
         future.direct = self.direct.copy()
+        future.cleared = self.cleared.copy()
+        future._alibis = self._alibis.copy()
         future._claimed = self._claimed.copy()
         future.current = self.current.copy()
         future._accused_by = self._accused_by.copy()
@@ -195,20 +211,28 @@ class Ledger:
     def _evidence(self, r):
         sight = r.mode in SIGHTS
         subject = r.subject
-        if sight and subject in self.others:
+        if r.mode == "sight_clear" and subject in self.others:
+            self.cleared.add(subject)
+            self.conflicts.update(self.witnesses(subject))
+        elif r.mode in IDENTIFIED and 1 <= subject <= 64 and subject != self.me:
             self.direct[subject] = r.mode
+            self.conflicts.update(source for source, ref in self._alibis if ref == subject)
         elif sight or r.speaker == self.me:
             return "unidentified" if sight else "echo"
         if subject not in self.names:
-            return "other"
+            return "observation" if sight else "other"
         if r.note.concern and not sight:
             self._accused_by.add((r.speaker, subject))
             if subject != self.me:
                 self.current.append(subject)
-        if r.intent == "defend":
+        if r.intent in ("defend", "alibi"):
             self._defended.add(subject)
-        if not r.note.concern and r.intent != "deny" and not sight:
+        if not r.note.concern and r.intent not in ("deny", "alibi") and not sight:
             return "social"
+        if r.intent == "alibi":
+            self._alibis.add((r.speaker, subject))
+            if subject in self.direct or self._claimed.get(r.speaker) == subject:
+                self.conflicts.add(r.speaker)
         if not sight and r.note.first_hand:
             old = self._claimed.setdefault(r.speaker, subject)
             # Two mutually exclusive first-person identifications cannot
@@ -217,9 +241,10 @@ class Ledger:
                 self.conflicts.add(r.speaker)
                 self.changed_claim.add(r.speaker)
                 return "contradiction"
-            if subject == self.me and not self.cursed:
+            if ((subject == self.me and not self.cursed) or subject in self.cleared
+                    or (r.speaker, subject) in self._alibis):
                 self.conflicts.add(r.speaker)
-        sign = r.intent != "deny"
+        sign = r.intent not in ("deny", "alibi", "sight_clear")
         if not self.model:
             return "observation" if sight else "unweighted"
         source = self.me if sight else r.speaker
@@ -245,7 +270,7 @@ class Ledger:
         audience = (listeners | {r.speaker}).intersection(self.others)
         for ref in audience:
             self._heard_by.add((ref, r.intent, r.subject))
-        if audience and (r.note.concern or r.intent == "deny"):
+        if audience and (r.note.concern or r.intent in ("deny", "alibi")):
             self._access.append((r, frozenset(audience)))
         if r.day != self.day:
             return

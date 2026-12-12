@@ -9,9 +9,7 @@ from actor_runtime.job_port import SkillPort
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 
 from . import jobs
-from .play import View, distance
-
-BEAST = 10000
+from .play import BEAST, View, distance
 
 
 def read(session) -> Frame:
