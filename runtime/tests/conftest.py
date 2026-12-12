@@ -61,6 +61,7 @@ def extension_version(extension):
         "actor.standard": ("actor.metadata", "standard.v1.json"),
         "agents-arena": ("extensions.agents_arena.metadata", "agents_arena.v1.json"),
         "actor.standard.communication": ("actor.communication.metadata", "communication.v1.json"),
+        "vigil": ("extensions.vigil.metadata", "vigil.v1.json"),
     }[extension]
     return json.loads(resources.files(resource).joinpath(name).read_bytes())["extension_version"]
 

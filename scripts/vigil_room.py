@@ -22,6 +22,7 @@ import urllib.request
 from actor.core.v1 import actor_pb2 as core
 from actor_runtime.extensions import ExtensionRegistry
 from actor_runtime.server import RuntimeServer
+from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import ACT, NAVIGATE, WATCH, WORK, pb
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -202,16 +203,57 @@ async def smoke(sessions):
             "elapsed_after_ready": round(time.monotonic()-started, 3)}
 
 
+async def activities(sessions, scenario):
+    """Choose the professions in the lobby. Never assign roles or move seats through a test API."""
+    registry = SkillRegistry.discover()
+    schedulers = [SkillScheduler(s, registry) for s in sessions]
+
+    async def run(i, name, **args):
+        engine = schedulers[i]
+        result = await engine.run("vigil." + name, args)
+        row = {"skill": name, "status": result.status, "reason": result.reason,
+               "seconds": round(result.duration_seconds, 3), "commands": result.commands_sent}
+        if name != "interact" or args.get("operation") != "trade":
+            print(f"Seat {i + 1}", json.dumps(row), flush=True)
+        if result.status != "succeeded":
+            print("Diagnostic", i + 1, state(sessions[i]).stamp.phase, result.details,
+                  [s["id"] for s in registry.catalog(sessions[i])], flush=True)
+        return row
+
+    async def choose(i):
+        for _ in range(6):
+            if state(sessions[i]).trade == i % 6:
+                return
+            if (await run(i, "interact", operation="trade"))["status"] != "succeeded":
+                break
+        raise RuntimeError("Failed to select a profession in the lobby")
+
+    await asyncio.gather(*(choose(i) for i in range(len(sessions))))
+    views = await start_watch(sessions)
+    if any(v.trade != i % 6 or v.inventory for i, v in enumerate(views)):
+        raise RuntimeError("Unexpected profession or nonempty start")
+    if scenario == "runes":
+        selected = [i for i, v in enumerate(views) if v.role in ("werewolf", "vampire")]
+    else:
+        selected = range(len(sessions))
+    rows = await asyncio.gather(*(run(i, scenario) for i in selected))
+    return {"schema": "vigil.activity.v1", "players": len(sessions), "scenario": scenario,
+            "attempts": rows, "passed": bool(rows) and all(row["status"] == "succeeded" for row in rows)}
+
+
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
+    parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes"], default="smoke")
     args = parser.parse_args()
     async with room(args.player, args.output, args.seats) as sessions:
-        report = await smoke(sessions)
+        report = await (smoke(sessions) if args.scenario == "smoke" else activities(sessions, args.scenario))
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
+    if not report.get("passed", True):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

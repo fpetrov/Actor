@@ -1,0 +1,166 @@
+"""Translate player intentions and verify observable effects, never arbitrary opcodes."""
+from __future__ import annotations
+
+from typing import Literal, Self
+import unicodedata
+
+from actor_runtime.skills import SkillError, SkillModel
+from pydantic import Field, model_validator
+
+from . import pb
+from .handbook import handbook
+from .play import Player, View
+
+Operation = Literal["trade", "select", "swap", "drop", "pickup", "use", "rescue", "interact",
+                    "transform", "torch", "fly", "salvage", "buy", "make", "job", "begin",
+                    "tool", "close", "ring", "speak", "vote"]
+
+
+class Action(SkillModel):
+    operation: Operation
+    slot: int | None = Field(None, ge=1, le=5)
+    other_slot: int | None = Field(None, ge=1, le=5)
+    item: str | None = Field(None, min_length=1, max_length=32)
+    whole_stack: bool = False
+    target: int | None = Field(None, ge=1)
+    index: int | None = Field(None, ge=0, le=64)
+    text: str | None = Field(None, min_length=1, max_length=90)
+    tool: Literal["left", "right", "up", "down", "press", "turn", "undo"] | None = None
+
+    @model_validator(mode="after")
+    def relevant(self) -> Self:
+        op = self.operation
+        bag = op in ("select", "swap", "drop", "use")
+        if bag != (self.slot is not None) or bag != (self.item is not None):
+            raise ValueError("Only inventory actions require slot and expected item")
+        if (op == "swap") != (self.other_slot is not None) or op == "swap" and self.slot == self.other_slot:
+            raise ValueError("Swap requires a distinct destination slot")
+        if self.whole_stack and op != "drop" or self.target is not None and op != "use":
+            raise ValueError("Only drop takes whole_stack and only use takes target")
+        if self.item is not None and self.item not in {i.id for i in handbook().items}:
+            raise ValueError("Unknown item")
+        sizes = {"fly": len(handbook().roosts), "buy": len(handbook().shop),
+                 "make": len(handbook().recipes), "vote": 65}
+        if (op in sizes) != (self.index is not None) or op in sizes and self.index >= sizes[op]:
+            raise ValueError("Buy, make, fly and vote require a valid index")
+        if (op == "speak") != (self.text is not None) or (op == "tool") != (self.tool is not None):
+            raise ValueError("Only speak takes text and only tool takes a workshop key")
+        if self.text is not None and (not self.text.strip() or any(
+                c in "<>" or ord(c) > 65535 or unicodedata.category(c).startswith("C")
+                for c in self.text)):
+            raise ValueError("Use a short, single line of plain speech")
+        return self
+
+    @property
+    def kind(self):
+        return pb.ActionKind.Value(f"ACTION_KIND_{self.operation.upper()}")
+
+    def fields(self, view: View):
+        args = self.model_dump(exclude={"operation"}, exclude_none=True, exclude_defaults=True)
+        if self.slot is not None:
+            pocket = view.pocket(self.slot)
+            if pocket is None or pocket.item != self.item:
+                raise SkillError("pocket_changed", "The given pocket no longer contains the requested item")
+            if self.operation == "use":
+                if self.slot != view.watch.selected:
+                    raise SkillError("not_selected", "Select this pocket before use")
+                if self.target is not None:
+                    person = view.person(self.target)
+                    if person is None or not person.targetable:
+                        raise SkillError("target_missing", "No such visible, targetable person")
+                elif (next(i.focusRadius for i in handbook().items if i.id == self.item) > 0
+                      and not (self.item == "Bandage" and view.watch.bleeding)):
+                    raise SkillError("target_required", "This item needs a visible target")
+        if self.operation == "job":
+            order = view.work.order
+            args.update(offer=order.offer, stage=order.stage, measuring=order.measuring)
+        if self.operation == "vote" and self.index and (
+                self.index == view.council.self or not any(s.number == self.index for s in view.council.seats)):
+            raise SkillError("seat_missing", "Choose another current seat or a white stone")
+        if self.operation in ("buy", "make"):
+            stock = handbook().shop if self.operation == "buy" else handbook().recipes
+            offer = stock[self.index]
+            if not affordable(view, offer):
+                raise SkillError("missing_material", "Insufficient coins or recipe ingredients")
+        return args
+
+
+def affordable(view: View, offer) -> bool:
+    return view.watch.coins >= offer.coins and all(view.total(i.item) >= i.count for i in offer.ingredients)
+
+
+def _torch_states(view: View):
+    return {(s.at.x, s.at.y): s.kind for s in view.nearby.sites if s.kind in ("torch", "fire")}
+
+
+def changed(action: Action, before: View, after: View) -> bool:
+    """The weakest claim warranted by each readback. Never infer a hidden player's role."""
+    if after.sequence <= before.sequence or after.watch.stamp.revision <= before.watch.stamp.revision:
+        return False
+    old, now = before.watch, after.watch
+    match action.operation:
+        case "trade":
+            return now.trade == (old.trade + 1) % len(handbook().trades)
+        case "select":
+            return now.selected == (0 if old.selected == action.slot else action.slot)
+        case "swap":
+            return (after.pocket(action.other_slot) != before.pocket(action.other_slot)
+                    and after.pocket(action.slot) != before.pocket(action.slot))
+        case "drop":
+            count = before.pocket(action.slot).count if action.whole_stack else 1
+            return after.total(action.item) == before.total(action.item) - count
+        case "salvage" | "pickup":
+            return sum(p.count for p in now.inventory) > sum(p.count for p in old.inventory)
+        case "use":
+            # Spending an item is evidence of use, not a claim of a successful hit.
+            consumed = "Bolt" if action.item == "Crossbow" else action.item
+            return after.total(consumed) < before.total(consumed)
+        case "rescue":
+            return (after.total("Bandage") < before.total("Bandage") and
+                    (old.bleeding and not now.bleeding or
+                     any(p.wounded and (target := after.person(p.ref)) is not None and not target.wounded
+                         for p in before.nearby.people)))
+        case "interact":
+            return now.runes > old.runes or now.lunge_cooldown > old.lunge_cooldown
+        case "transform":
+            return now.transformed and not now.changing
+        case "torch":
+            states = _torch_states(after)
+            return any(point in states and states[point] != kind for point, kind in _torch_states(before).items())
+        case "fly":
+            return now.flight_cooldown > old.flight_cooldown
+        case "buy" | "make":
+            stock = handbook().shop if action.operation == "buy" else handbook().recipes
+            offer = stock[action.index]
+            return (old.coins - now.coins == offer.coins
+                    and after.total(offer.item) == before.total(offer.item) + offer.quantity
+                    and all(before.total(i.item) - after.total(i.item) == i.count for i in offer.ingredients))
+        case "job":
+            a, b = before.work.order, after.work.order
+            return (b.completed_today > a.completed_today or a.offer == b.offer and (
+                b.stage > a.stage or b.stage == a.stage and b.measuring and not a.measuring))
+        case "begin":
+            return after.work.HasField("puzzle")
+        case "close":
+            return not after.work.HasField("puzzle")
+        case "tool":
+            a, b = before.work.puzzle, after.work.puzzle
+            return (not after.work.HasField("puzzle") or a.choice != b.choice or a.stage != b.stage
+                    or a.placed != b.placed or a.alternate != b.alternate or a.listening != b.listening)
+        case "ring":
+            return after.phase in ("ringing", "discussion")
+        case "speak":
+            return any(s.number == after.council.self and s.words == action.text.strip() for s in after.council.seats)
+        case "vote":
+            return after.council.voted and after.council.own_choice == action.index
+    return False
+
+
+async def perform(player: Player, action: Action) -> View:
+    before = await player.act(action.kind, **action.fields(player.view()))
+    if action.operation == "begin":
+        # An explicit begin intentionally hands the open bench to the next Skill.
+        player.opened = False
+    return await player.until(lambda view: changed(action, before, view),
+        seconds=4 if action.operation == "transform" else 2,
+        allow_phase=action.operation in ("ring", "vote"))

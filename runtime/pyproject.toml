@@ -32,6 +32,7 @@ communication = "actor_standard_communication:extension_package"
 agents-arena = "actor_agents_arena.scripted:run"
 
 [project.entry-points."actor.skills"]
+vigil = "actor_vigil.skills:skill_package"
 builtins = "actor_runtime.builtin_skills:skill_package"
 knowledge = "actor_runtime.knowledge_skills:skill_package"
 agents-arena = "actor_agents_arena.skills:skill_package"
@@ -62,6 +63,7 @@ social-privacy-fixture = "actor_agents_arena.social_fixtures:privacy_brain"
 agents-arena = "actor_agents_arena.social_agent:SocialMatchPolicy"
 
 [project.entry-points."actor.event_rules"]
+vigil = "actor_vigil.events:event_rules"
 agents-arena = "actor_agents_arena.events:event_rules"
 communication = "actor_standard_communication.events:event_rules"
 investigation = "actor_agents_arena.investigation_events:event_rules"
