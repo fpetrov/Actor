@@ -95,6 +95,10 @@ The same 24-entry personal record is available during discussion and voting thro
 
 `python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario council --channels personal --seed 665 --council-display 1280x720 --output build/council-pictures` requests four local screenshots. One graphical guest records its own early statement, a late exchange, the open journal and the ballot. The other participants run headlessly. The optional flag requires a display and a client supporting `--vigil-council-proof`. Omit `--council-display` to exercise the same conversation without a window.
 
+In the [four-client run](figures/vigil-council.png) on build `479667a`, the first guest sent a claim about a rune, then a suspicion naming a different resident with five seconds left. The second guest's speech task decided on one denial. The first guest observed it with 4.693 seconds remaining, reopened the [personal record](figures/vigil-heard.png) and saw a separate [18-second vote](figures/vigil-vote.png). All four deliberately abstained. The second guest could confirm neither the first guest's choice nor a tally before the verdict. The two additional portraits belong to village residents. No guest or authority log reported an error.
+
+This test exercises ordinary player commands on loopback. The accusation and the four votes were scripted. The reply was autonomous. The keyboard and touch checks run separately in Play Mode. A human typing study would be needed to judge comfort.
+
 ![A four-player view of the village, a private draft and three simultaneous public voices](figures/vigil-draft.png)
 
 [Player controls and map view](vigil.md#разговор-в-деревне). The game draws the existing bitmap alphabet into nine-slice plates from the editable atlas. The speech marks, feather, horn and lock identify the four modes even without color. The meeting retains its separate hearth layout. The name and an optional addressee stay on the first line. An unanchored line can outlive a speaker moving offscreen. A newly transformed player cannot be tracked by the tail of their last letter.
