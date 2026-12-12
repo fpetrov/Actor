@@ -1,0 +1,65 @@
+{
+  "approach_confirmed": 1,
+  "choices": [
+    [
+      "aside",
+      "introduction",
+      "invite_kit"
+    ],
+    [
+      "aside",
+      "reply",
+      "accept_kit"
+    ],
+    [
+      "whisper",
+      "introduction",
+      "invite_watch"
+    ],
+    [
+      "whisper",
+      "request_repeat",
+      "repeat"
+    ],
+    [
+      "whisper",
+      "restate",
+      "invite_watch"
+    ],
+    [
+      "whisper",
+      "reply",
+      "accept_watch"
+    ],
+    [
+      "aside",
+      "reply",
+      "nothing"
+    ],
+    [
+      "talk",
+      "reply",
+      "respond"
+    ]
+  ],
+  "config_sha256": "ae8ae3587b4c959f5820c70c435c379ab0cefd6605ec227b03aa9da68d3df88a",
+  "conserved_bandage": true,
+  "empty_start": true,
+  "false_alarm": false,
+  "gap": 22.7,
+  "initial_receipts": [
+    6,
+    6,
+    4,
+    4
+  ],
+  "left_earshot": true,
+  "overheard_volunteer": 2,
+  "pairs": 2,
+  "seconds": 30.72,
+  "skills": {
+    "market": 1,
+    "navigate": 5,
+    "say": 11
+  }
+}

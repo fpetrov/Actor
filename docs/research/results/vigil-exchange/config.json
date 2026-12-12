@@ -1,0 +1,11 @@
+{
+  "build": {
+    "assembly": "e41940ce98d283a5dcba21def9cf6805708b646631434980cfabdfc009aadc7a",
+    "executable": "8ff3121de708df3e7d8574e63c2f19b7632313feaaa1f24b0f69ddb87c9daa0c"
+  },
+  "channels": "personal",
+  "display": "1280x720",
+  "seats": 4,
+  "seed": 704,
+  "study": "vigil.exchange.v1"
+}
