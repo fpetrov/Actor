@@ -101,7 +101,8 @@ def execute(train, baseline, arms, output):
     vigil_study.load_model(weights, base["seeds"])
     policy_sha = artifacts.checksum(weights)
     keys = ("player_sha256", "seats", "seconds", "convene")
-    if any(t[k] != base[k] for k in keys) or set(t["seeds"]) & set(base["seeds"]):
+    if (any(t[k] != base[k] for k in keys) or set(t["seeds"]) & set(base["seeds"])
+            or t.get("assembly_sha256") != base.get("assembly_sha256")):
         raise ValueError("Mismatched native settings or evaluation leakage")
     config = {"study": "vigil.comparison.v1", "training": t, "reference": base, "policy_sha256": policy_sha}
     participations, rows, manifests = {}, {}, {}
@@ -110,6 +111,7 @@ def execute(train, baseline, arms, output):
         name = ("renew_" if c.get("renew_routes") else "") + ("keeper_" if c.get("keeper") else "") + c["policy"]
         expected = policy_sha if c["policy"] in {"q", "hybrid", "clone"} else None
         if (name in rows or identity != setups or any(c[k] != base[k] for k in keys)
+                or c.get("assembly_sha256") != base.get("assembly_sha256")
                 or c["model_sha256"] != expected or c["policy"] not in {"q", "hybrid", "clone", "rules"}):
             raise ValueError("Unpaired setups, duplicate arm or wrong fitted model")
         rows[name] = scores

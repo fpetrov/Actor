@@ -77,3 +77,21 @@ def test_pairing_requires_same_seeds_fingerprints_settings_and_fitted_weights(co
     for n, wrong in enumerate([{"seed": 5}, {"fingerprint": "new"}, {"model": "unfitted"}, {"seats": 4}]):
         with pytest.raises(ValueError):
             compare.execute(train, baseline, [make("q", **{"model": model, **wrong})], tmp_path / f"bad-{n}")
+
+
+@pytest.mark.parametrize("system", ["macos", "win"])
+def test_player_identity_includes_managed_game_code(compare, system, tmp_path):
+    if system == "macos":
+        player = tmp_path / "Vigil.app/Contents/MacOS/Vigil"
+        assembly = tmp_path / "Vigil.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll"
+    else:
+        player = tmp_path / "Vigil.exe"
+        assembly = tmp_path / "Vigil_Data/Managed/Assembly-CSharp.dll"
+    player.parent.mkdir(parents=True, exist_ok=True)
+    assembly.parent.mkdir(parents=True, exist_ok=True)
+    player.write_bytes(b"Unity")
+    assembly.write_bytes(b"before")
+    before = compare.vigil_study.identify(player)
+    assembly.write_bytes(b"after")
+    after = compare.vigil_study.identify(player)
+    assert before["executable"] == after["executable"] and before["assembly"] != after["assembly"]

@@ -44,14 +44,6 @@ async def play(session, options):
     })
 
 
-def identify(player):
-    player = player.resolve(strict=True)
-    assembly = player.parents[1] / "Resources/Data/Managed/Assembly-CSharp.dll"
-    if not assembly.is_file():
-        assembly = player.parent / (player.stem + "_Data") / "Managed/Assembly-CSharp.dll"
-    return {"executable": artifacts.checksum(player), "assembly": artifacts.checksum(assembly)}
-
-
 async def run(args):
     if (not 1 <= len(args.seeds) <= 48 or len(set(args.seeds)) != len(args.seeds)
             or any(not 0 <= k < 2**31 for k in args.seeds) or not 10 <= args.seconds <= 900):
@@ -59,7 +51,7 @@ async def run(args):
     config = {"study": "vigil.social.v1", "seats": args.seats, "seeds": args.seeds,
               "memory": args.memory, "silent": args.silent, "renew": not args.locked,
               "convene": not args.no_bell, "channels": args.channels, "seconds": args.seconds,
-              "build": identify(args.player)}
+              "build": vigil_study.identify(args.player)}
     run = artifacts.Run(args.output, config)
     matches = []
     for seed in args.seeds:

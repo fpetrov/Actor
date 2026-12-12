@@ -94,6 +94,15 @@ def load_model(path, seeds):
     return training.Tactics.load(raw["policy"])
 
 
+def identify(player):
+    # Unity's standalone executable is often identical after a script change.
+    player = player.resolve(strict=True)
+    assembly = player.parents[1] / "Resources/Data/Managed/Assembly-CSharp.dll"
+    if not assembly.is_file():
+        assembly = player.parent / (player.stem + "_Data") / "Managed/Assembly-CSharp.dll"
+    return {"executable": artifacts.checksum(player), "assembly": artifacts.checksum(assembly)}
+
+
 async def study(args):
     if (not 1 <= len(args.seeds) <= 32 or len(args.seeds) != len(set(args.seeds))
             or any(not 0 <= s < 2**31 for s in args.seeds) or not 1 <= args.seconds <= 900):
@@ -101,10 +110,11 @@ async def study(args):
     if bool(args.model) != (args.policy in {"q", "clone", "hybrid"}):
         raise ValueError("Supply a model exactly when using a learned policy")
     policy = load_model(args.model, args.seeds) if args.model else training.Tactics()
+    build = identify(args.player)
     config = {"study": "vigil.director.v1", "seeds": args.seeds, "seats": args.seats,
               "policy": args.policy, "convene": args.convene, "seconds": args.seconds,
               "model_sha256": artifacts.checksum(args.model) if args.model else None,
-              "player_sha256": artifacts.checksum(args.player)}
+              "player_sha256": build["executable"], "assembly_sha256": build["assembly"]}
     if args.keeper:
         config["keeper"] = True
     if args.renew_routes:
