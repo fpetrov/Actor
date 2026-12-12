@@ -1,0 +1,9 @@
+{
+  "study": "vigil.allocation.v1",
+  "start": 2516,
+  "count": 1024,
+  "span": 862,
+  "radius": 560,
+  "coverage": 0.55,
+  "inactive": 0.35
+}
