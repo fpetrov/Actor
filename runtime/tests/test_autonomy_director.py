@@ -585,3 +585,100 @@ async def test_observer_failure_surfaces_without_changing_the_measured_interval(
     with pytest.raises(RuntimeError, match="cannot collect"):
         await observer.run(seconds=1.)
     assert observer.activity.rest_summary()[0]["wake"] == "timer"
+
+
+async def test_suppressed_provider_timeout_cannot_install_a_late_preference():
+    env = Harbor()
+    overrun = asyncio.Event()
+
+    async def choose(frame, offered):
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            overrun.set()
+            return "chart"
+
+    async def work(name, frame):
+        await asyncio.wait_for(overrun.wait(), 1.)
+
+    env.work = work
+    advice = Advice(choose, 1, timeout=.01, lifetime=1)
+    report = await Director(env, agenda, advice=advice).run(limit=2)
+    assert report.planner["timeout"] == 1 and not report.planner["accepted"]
+    assert env.calls == ["stock", "stock"]
+
+
+@pytest.mark.parametrize("drains", [True, False])
+async def test_stale_advisor_drains_without_holding_a_new_actuator_or_overlapping_requests(drains):
+    env = Harbor()
+    entered, cleaning, release, cleaned = (asyncio.Event() for _ in range(4))
+    calls, cleanup_before_release = [], []
+
+    async def choose(frame, offered):
+        calls.append(frame.generation)
+        if len(calls) > 1:
+            return "chart"
+        entered.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cleaning.set()
+            await release.wait()
+            cleaned.set()
+
+    async def work(name, frame):
+        if len(env.calls) == 1:
+            await asyncio.wait_for(entered.wait(), 1)
+            env.change(generation="next")
+        elif len(env.calls) == 2:
+            await asyncio.wait_for(cleaning.wait(), 1)
+            cleanup_before_release.append(env.frame.generation)
+            if drains:
+                release.set()
+                await asyncio.wait_for(cleaned.wait(), 1)
+            else:
+                await asyncio.sleep(.25)
+
+    env.work = work
+    driver = Director(env, agenda, advice=Advice(choose, 3, min_interval=0))
+    task = asyncio.create_task(driver.run(seconds=2, limit=4))
+    try:
+        await asyncio.wait_for(cleaning.wait(), 1)
+        # A dependent cleanup can be released only by the next operation.
+        # Give the foreground a chance to run, without a timing assertion.
+        report = await task
+    finally:
+        release.set()
+        await asyncio.wait_for(cleaned.wait(), 1)
+    assert report.reason == "budget" and report.planner["stale"] == 1
+    assert cleanup_before_release == ["next"]
+    assert env.calls[:2] == ["stock", "stock"]
+    if drains:
+        assert not report.planner["quarantined"] and calls[1:] and set(calls[1:]) == {"next"}
+    else:
+        assert report.planner["quarantined"] == 1 and calls == ["day"]
+    assert len(calls) == report.planner["requested"]
+
+
+async def test_answer_that_finished_in_time_can_wait_for_the_next_decision_within_its_lifetime(monkeypatch):
+    from types import SimpleNamespace
+    from actor_autonomy import director
+
+    now = 1.
+    monkeypatch.setattr(director, "time", SimpleNamespace(monotonic=lambda: now))
+    env = Harbor()
+    ready = asyncio.Event()
+
+    async def choose(frame, names):
+        ready.set()
+        return "chart"
+
+    async def work(name, frame):
+        nonlocal now
+        await ready.wait()
+        now = 3.
+
+    env.work = work
+    advisor = Advice(choose, 1, timeout=1., lifetime=3.)
+    report = await Director(env, agenda, advice=advisor).run(limit=2)
+    assert report.planner["accepted"] == 1 and env.calls == ["stock", "chart"]

@@ -221,6 +221,7 @@ class Director:
         self.activity = Activity()
         self._started = False
         self._request = None
+        self._retiring: asyncio.Task | None = None
         self._last_request = -math.inf
         self._disabled = False
         self._failures = Counter()
@@ -228,27 +229,38 @@ class Director:
         self._interrupted = {}
         self._rest_seconds = 0.
 
-    async def _cancel_advice(self, reason):
+    def _cancel_advice(self, reason):
         if self._request is None:
             return
         task, *_ = self._request
         self._request = None
         self.activity.planner[reason] += 1
-        task.cancel()
-        done, _ = await asyncio.wait((task,), timeout=.2)
-        if task not in done:
-            self._disabled = True
-            self.activity.planner["quarantined"] += 1
+        if task.done():
+            return
+        if not task.cancelling():
+            task.cancel()
 
-    async def _preference(self, frame, goals):
+        # Advice owns only an immutable frame. Its cleanup excludes the
+        # next request to the provider, never the actuator in a new phase.
+        async def retire():
+            _, pending = await asyncio.wait((task,), timeout=.2)
+            if pending:
+                self._disabled = True
+                self.activity.planner["quarantined"] += 1
+
+        self._retiring = asyncio.create_task(retire(), name="actor-retire-advice")
+
+    def _preference(self, frame, goals):
         if self._request is None:
             return None
         task, boundary, offered = self._request
         age = time.monotonic() - self._last_request
-        if frame.boundary != boundary or age > self.advice.lifetime:
-            await self._cancel_advice("stale")
+        if frame.boundary != boundary or age >= self.advice.lifetime:
+            self._cancel_advice("stale")
             return None
         if not task.done():
+            if age >= self.advice.timeout:
+                self._cancel_advice("timeout")
             return None
         self._request = None
         try:
@@ -267,18 +279,27 @@ class Director:
     def _prefetch(self, frame, goals):
         spec = self.advice
         if (not spec or self._request is not None or self._disabled or len(goals) < 2
+                or self._retiring is not None and not self._retiring.done()
                 or self.activity.planner["requested"] >= spec.budget
                 or time.monotonic() - self._last_request < spec.min_interval):
             return
 
         names = tuple(g.name for g in goals)
-
-        async def compute():
-            async with asyncio.timeout(spec.timeout):
-                return await spec.select(frame, names)
-
         self.activity.planner["requested"] += 1
         self._last_request = time.monotonic()
+        deadline = self._last_request + spec.timeout
+
+        async def compute():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            async with asyncio.timeout(remaining) as budget:
+                answer = await spec.select(frame, names)
+            # An adapter might absorb cancellation or block past the timer.
+            if budget.expired() or time.monotonic() >= deadline:
+                raise TimeoutError
+            return answer
+
         task = asyncio.create_task(compute(), name="actor-next-goal")
         task.add_done_callback(_drain)
         self._request = task, frame.boundary, frozenset(g.key for g in goals)
@@ -450,7 +471,7 @@ class Director:
                         self._rest_seconds = 0.
                         generation = frame.generation
                         segment += 1
-                        await self._cancel_advice("stale")
+                        self._cancel_advice("stale")
                         continue
                     agenda = self.agenda(frame)
                     now = time.monotonic()
@@ -462,7 +483,7 @@ class Director:
                     priority = max(g.priority for g in candidates)
                     tier = sorted((g for g in candidates if g.priority == priority), key=lambda g: -g.utility)
                     names = tuple(g.name for g in tier)
-                    preference = await self._preference(frame, tier)
+                    preference = self._preference(frame, tier)
                     if self.env.read() != frame:
                         continue
                     source = "advice"
@@ -491,6 +512,8 @@ class Director:
                 raise
             a.reason = "timeout"
         finally:
-            await self._cancel_advice("closed")
+            self._cancel_advice("closed")
+            if self._retiring is not None:
+                await asyncio.shield(self._retiring)
             a.elapsed = time.monotonic() - start
         return a
