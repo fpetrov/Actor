@@ -463,3 +463,54 @@ def test_watches_require_a_real_predicate_and_boolean_flag():
         option("ferry", watch_prerequisite=True)
     with pytest.raises(ValueError):
         watch_crossing(watch=1)
+
+@pytest.mark.parametrize("owner,episode,generation,visible,expected", [
+    ("captain", "watch", "evening", True, True),
+    ("captain", "watch", "evening", False, False),
+    ("other", "watch", "evening", True, False),
+    ("captain", "another", "evening", True, False),
+])
+async def test_a_transition_can_confirm_an_objective_but_never_restore_a_cancelled_job(
+        owner, episode, generation, visible, expected):
+    env = Harbor()
+    goal = option("stock", transition=(Check(fact="my_delivery", value=True),))
+    records, stopped = [], asyncio.Event()
+
+    async def depart(name, frame):
+        env.change(owner=owner, episode=episode, generation=generation,
+                   facts={"my_delivery": visible})
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+
+    env.work = depart
+    result = await Director(env, lambda _: Agenda((goal,), "delivery"), record=records.append).run(seconds=1, limit=1)
+    assert env.calls == ["stock"] and stopped.is_set()
+    assert len(records) == 1
+    d = records[0]
+    assert d.result.status == "cancelled" and d.result.confirmed == 0
+    assert result.observed_transitions["stock"] == int(expected)
+    assert d.observed_transition == expected
+    assert not goal.observed_transition(d.before, replace(d.result, calls=0), d.after)
+    assert not goal.observed_transition(d.before, replace(d.result, status="failed"), d.after)
+    assert not goal.observed_transition(d.before, replace(d.result, recipe="other"), d.after)
+    assert not goal.observed_transition(d.before, d.result, replace(d.after, sequence=d.before.sequence))
+    assert not goal.observed_transition(d.before, d.result, replace(d.after, generation=d.before.generation))
+    assert not goal.observed_transition(d.before, d.result, replace(d.after, status="truncated", legal=()))
+    assert not goal.observed_transition(replace(d.before, facts={"my_delivery": True}), d.result, d.after)
+
+
+@pytest.mark.parametrize("transition", [True, (True,), [], (Check(fact="done", value=True),) * 9])
+def test_transition_evidence_requires_a_bounded_tuple_of_typed_checks(transition):
+    with pytest.raises(ValueError):
+        option("stock", transition=transition)
+
+
+def test_transition_receipts_cannot_bypass_postconditions_or_enable_extra_actions():
+    proof = (Check(fact="my_delivery", value=True),)
+    op = Invoke(name="stock")
+    for steps in ((Call(action=op, expect=proof),), (Call(action=op), Call(action=op)),
+                  (Call(action=op, fallback=op),), (Call(action=op, attempts=2),)):
+        with pytest.raises(ValueError, match="single calls"):
+            Goal(Recipe(name="stock", steps=steps), 1, transition=proof)

@@ -14,7 +14,7 @@ import time
 
 from .jobs import JobQueue, Result, meets
 from .port import Environment, Frame, identifier
-from .recipes import Call, Recipe, Wait
+from .recipes import Call, Check, Recipe, Wait
 
 
 @dataclass(frozen=True)
@@ -30,6 +30,9 @@ class Goal:
     # Opt in only when the entry conditions describe a continuing need.
     # A start condition such as enough coins can expire during success.
     watch_prerequisite: bool = False
+    # A single host-defined objective can cause its own phase to end.
+    # Observe the named effect separately. The old job remains cancelled.
+    transition: tuple[Check, ...] = ()
 
     def __post_init__(self):
         if (not isinstance(self.recipe, Recipe) or type(self.priority) is not int or not 0 <= self.priority <= 100
@@ -43,6 +46,23 @@ class Goal:
             raise ValueError("Interruption floor must be between goal priority and 100")
         if type(self.watch_prerequisite) is not bool or self.watch_prerequisite and not self.recipe.prerequisite:
             raise ValueError("Watching a goal requires a boolean flag and a nonempty prerequisite")
+        if type(self.transition) is not tuple or len(self.transition) > 8 or any(
+                not isinstance(c, Check) for c in self.transition):
+            raise ValueError("Provide at most eight transition checks")
+        if self.transition:
+            steps = self.recipe.steps
+            if (len(steps) != 1 or not isinstance(steps[0], Call) or steps[0].attempts != 1
+                    or steps[0].fallback or self.recipe.goal or steps[0].expect):
+                raise ValueError("Only single calls without retries or other postconditions can track a transition")
+
+    def observed_transition(self, before: Frame, result: Result, after: Frame) -> bool:
+        """Match new, owner-local evidence after revocation. Never run another step."""
+        return bool(self.transition and result.recipe == self.name and result.calls == 1
+                    and result.status == "cancelled" and not result.confirmed
+                    and result.reason in ("cancelled", "generation_changed", "operation_cancelled")
+                    and before.status == after.status == "playing" and after.sequence > before.sequence
+                    and after.boundary[:2] == before.boundary[:2] and after.generation != before.generation
+                    and not meets(before, self.transition) and meets(after, self.transition))
 
     @property
     def name(self):
@@ -95,6 +115,7 @@ class Decision:
     can_renew: bool = False
     incident: str | None = None
     segment: int = 0
+    observed_transition: bool = False
 
 
 @dataclass
@@ -121,6 +142,7 @@ class Activity:
     replanned: int = 0
     replanned_ok: int = 0
     invalidations: int = 0
+    observed_transitions: Counter = field(default_factory=Counter)
 
     @property
     def overhead(self):
@@ -417,9 +439,14 @@ class Director:
                     self._prefetch(frame, tuple(g for g in tier if g.name != preference))
                     result = await self._work(queue, frame, goal)
                     previous, can_renew = self._account(goal, result)
-                    if self.record is not None:
-                        self.record(Decision(frame, names, goal.name, source, result, self.env.read(),
-                                             previous, can_renew, goal.incident, segment))
+                    if self.record is not None or goal.transition:
+                        after = self.env.read()
+                        observed = goal.observed_transition(frame, result, after)
+                        if observed:
+                            a.observed_transitions[goal.name] += 1
+                        if self.record is not None:
+                            self.record(Decision(frame, names, goal.name, source, result, after,
+                                                 previous, can_renew, goal.incident, segment, observed))
         except TimeoutError:
             if not deadline.expired():
                 raise

@@ -58,3 +58,17 @@ async def test_raw_skill_distinguishes_a_competing_caller_immediately(guest, own
     assert result.commands_sent == 1 and (result.status == "succeeded") == own
     assert result.reason == ("" if own else "unconfirmed_call")
     assert duties.read(guest).facts["called_by_self"] == own
+
+@pytest.mark.parametrize("own", [True, False])
+async def test_a_phase_change_preserves_only_the_actual_callers_outcome(guest, own):
+    await ready(guest)
+    records = []
+    driver = duties.director(guest, convene=True, record=records.append)
+    watch = asyncio.create_task(driver.run(seconds=2., limit=1))
+    assert (await acknowledge(guest)).kind == pb.ACTION_KIND_RING
+    await observe(guest, "ringing", council={"self": 5, "called_by_self": own})
+    activity = await watch
+    assert activity.observed_transitions["convene"] == int(own)
+    assert records[0].observed_transition == own
+    assert records[0].result.status == "cancelled"
+    assert activity.confirmed == 0 and activity.operations == 1

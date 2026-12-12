@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from actor_autonomy import Call, Frame, Invoke, Recipe
+from actor_autonomy import Call, Check, Frame, Invoke, Recipe
 from actor_autonomy.director import Agenda, Director, Goal
 from actor_runtime.job_port import SkillPort
 from actor_runtime.skills import SkillRegistry, SkillScheduler
@@ -195,7 +195,10 @@ class Duties:
         clock = x["clock"]
         if not marked and self.convene and .56 <= clock < .75:
             if x["can.ring"]:
-                goals.append(objective("convene", 1, interact("ring"), priority=60))
+                call = objective("convene", 1, interact("ring"), priority=60)
+                goals.append(replace(call, transition=(Check(fact="called_by_self", value=True),
+                                                       Check(fact="day", value=x["day"]),
+                                                       Check(fact="revision", test="gt", value=x["revision"]))))
             elif not x["bell_near"]:
                 goals.append(objective("assemble", 1, approach("belfry"), priority=50))
             else:

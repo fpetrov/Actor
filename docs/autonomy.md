@@ -152,6 +152,36 @@ async def participate():
 * Supply `wake(frame)` to distinguish meaningful changes from incidental timer ticks and `urgency(frame)` to interrupt when a newly higher priority appears. A reason and a finite wake deadline are mandatory for intentional rest. An observed non-effect can back off while another job runs. A partial or ambiguous failure suppresses that named job for the rest of the generation. Distinct recovery opportunities must have their own names and safeguards.
 * `record(Decision)` receives private before/after frames, choice source and job result. Keep the callback fast and owner-scoped. The returned `Activity` separates dispatch time, purposeful waiting, other overhead, interruptions, confirmed calls and selection sources. An elapsed budget, owner switch or disconnect cannot declare a winner.
 
+### Actions that end their own phase
+
+A successful interaction can close a shop, join a match or convene a meeting.
+The old generation must still release all actuators. An adapter can expose
+an owner-specific receipt on the first frame of the new phase. A host can
+declare up to eight `transition` checks on a single-call `Goal` without
+retries, fallback or other postconditions.
+
+```python
+goal = Goal(
+    Recipe(name="deliver", steps=(Call(action=Invoke(name="deposit")),)),
+    utility=5,
+    transition=(Check(fact="my_delivery", value=True),
+                Check(fact="order", value=frame.facts["order"])),
+)
+```
+
+The Director evaluates these checks immediately after cancellation and
+cleanup. The sequence must advance and the phase must change in the same
+live episode for the same owner. The combined condition must become true.
+Use a receipt for the exact request when possible. A general change like
+“the shop closed” can happen because of somebody else.
+
+Keep `Decision.result` for job accounting. `Decision.observed_transition`
+records the separate outcome, and `Activity.observed_transitions` counts it
+by goal name. A match does not convert the job to a success, increment
+confirmed calls, run a script continuation or restore an old lease. See
+the [Vigil adapter](../runtime/actor_vigil/duties.py) and the
+[independent queue tests](../runtime/tests/test_autonomy_director.py).
+
 ### Multiple incidents with one operation
 
 Set `Goal.incident` to a stable, bounded key for a genuinely distinct case, such as the same resident becoming injured again **after an observed recovery**. The default `None` keeps existing per-name behavior. The director names the action consistently to learners while tracking cooldown, backoff and uncertain execution by the pair of recipe and incident. Late advice is dropped when the named goal points to another case. Never generate a fresh key on every frame, on a timeout, or on mere loss of visibility. That would defeat replay protection for uncertain effects. Keys remain local to one controller and generation.
