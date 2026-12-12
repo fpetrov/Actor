@@ -38,21 +38,16 @@ def design():
                 schedules={str(k): artifacts.digest(schedule(k)) for k in DENSITIES})
 
 
-class Listener(social_brain.CompanyBrain):
-    """The same policy except for the monitor's explicit treatment of the other lane."""
-    def __init__(self, side):
-        super().__init__()
-        self.side = side
-
+class OriginalListener(social_brain.CompanyBrain):
+    """Reconstruct the former foreground wait, leaving the installed candidate untouched."""
     async def decide(self, context):
         action = await super().decide(context)
         if (isinstance(action, brains.SkillCall) and action.skill_id == "vigil.monitor"
                 and action.arguments["reason"] == "council" and self.seat is not None
                 and self.seat.view.phase == "discussion"):
             args = dict(action.arguments)
-            args.pop("parallel_voice", None)
-            if self.side:
-                args["parallel_voice"] = True
+            if args.pop("parallel_voice", False) is not True:
+                raise ValueError("The proposed listener no longer delegates council speech")
             return brains.SkillCall(skill_id=action.skill_id, arguments=args)
         return action
 
@@ -187,7 +182,8 @@ class Meeting:
         async with asyncio.timeout(85):
             await self.hello()
             controller = episodes.MatchEpisodeController(
-                self.owner, skills.SkillRegistry.discover(), lambda: Listener(side), match.VigilMatchPolicy(),
+                self.owner, skills.SkillRegistry.discover(),
+                social_brain.CompanyBrain if side else OriginalListener, match.VigilMatchPolicy(),
                 limits=episodes.EpisodeLimits(duration_seconds=82, restart_cooldown_seconds=delay / 1000))
             try:
                 async with asyncio.TaskGroup() as group:

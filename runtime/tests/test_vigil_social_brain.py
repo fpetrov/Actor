@@ -332,3 +332,28 @@ async def test_profile_allows_a_bounded_listening_monitor_and_does_not_hold_work
     assert (await brain.decide(ctx)).skill_id == "vigil.field_order"
     assert brain.report()["conversation_waits"] == 1
     await brain.close()
+
+
+@pytest.mark.parametrize("provider,bound", [("vigil-social", False), ("vigil-company", False),
+                                            ("vigil-company", True)])
+async def test_only_a_bound_company_delegates_discussion_listening(guest, provider, bound):
+    council = dict(self=1, seats=[dict(number=i, person_ref=i, name=f"P{i}") for i in range(1, 5)])
+    opening = book(dict(person=2, number=1, day=1, kind="council", words="Кто что видел?"))
+    await observe(guest, "discussion", players=4, council=council, earshot=opening, phase_seconds_left=57,
+                  phase_duration_seconds=60, available=[pb.ACTION_KIND_SPEAK])
+    plain, context = await start(guest)
+    await plain.close()
+    brain = BrainRegistry.discover().create(provider)
+    if bound:
+        policy = VigilMatchPolicy()
+        policy.observe(guest, WorkingKnowledge(policy.evaluate(guest).scope_id))
+        assert policy.reaction(brain) is not None
+    await brain.start(None, ())
+    monitor = await brain.decide(context)
+    assert monitor.skill_id == "vigil.monitor"
+    expected = {"reason": "council", "seconds": 8.}
+    if bound:
+        expected["parallel_voice"] = True
+    assert monitor.arguments == expected
+    assert SkillRegistry.discover().validate_call(guest, monitor.skill_id, monitor.arguments)
+    await brain.close()

@@ -263,6 +263,11 @@
       "entry": "scripts/vigil_corroboration.py",
       "status": "field"
     },
+    "vigil-deliberation": {
+      "code": "10871a9987c835a26ba9a37c6f88546e55ace072",
+      "entry": "scripts/vigil_deliberation.py",
+      "status": "profile"
+    },
     "vigil-dialogue-instrument": {
       "code": "bde2d2747368d551f2687e12a97ac435083a4905",
       "entry": "scripts/vigil_social.py",

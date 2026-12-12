@@ -87,12 +87,15 @@ def observations(ctx, view):
             yield ref, kind
 
 
-def idle(skills, reason, seconds):
+def idle(skills, reason, seconds, *, parallel_voice=False):
     if "vigil.monitor" not in skills:
         return SkillCall(skill_id="actor.wait", arguments={"duration_seconds": min(1., seconds)})
     if reason not in ("council", "nightfall", "recovery", "cooldown", "supplies"):
         reason = "listening" if reason in ("listen", "conversation", "exchange") else "safety"
-    return SkillCall(skill_id="vigil.monitor", arguments={"reason": reason, "seconds": seconds})
+    arguments = {"reason": reason, "seconds": seconds}
+    if parallel_voice and reason == "council":
+        arguments["parallel_voice"] = True
+    return SkillCall(skill_id="vigil.monitor", arguments=arguments)
 
 
 class SocialBrain:
@@ -167,7 +170,10 @@ class SocialBrain:
             self.counts["monitor"] += 1
             if agenda.wait_reason == "conversation":
                 self.counts["conversation_waits"] += 1
-            return idle(skills, agenda.wait_reason, agenda.reconsider)
+            # Only an installed reaction binds this private seat. It can reply
+            # to every new line without restarting the foreground objective.
+            return idle(skills, agenda.wait_reason, agenda.reconsider,
+                        parallel_voice=self.seat is not None and v.phase == "discussion")
         opening = getattr(perspective, "first_job", None)
         if opening is not None and not opening.decided:
             # Share the watch's one opportunity across ObjectiveRunner restarts.

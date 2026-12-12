@@ -93,6 +93,8 @@ def studies():
         if (RESULTS / name).is_dir():
             yield Case(name, "language", (ROOT / "scripts/vigil_expression.py", "replay",
                                            "--path", RESULTS / name), ("patterns.json",))
+    yield Case("vigil-deliberation", "core", (ROOT / "scripts/vigil_deliberation.py", "--replay",
+               RESULTS / "vigil-deliberation"), ("rows.json",))
     yield Case("vigil-options", "core", (ROOT / "scripts/vigil_options.py", "--rules-version", "2", "--receipt",
                RESULTS / "vigil-options/offers.json"), ("offers.json",))
     yield Case("vigil-repairs", "core", (ROOT / "scripts/vigil_repairs.py", "--receipt",
