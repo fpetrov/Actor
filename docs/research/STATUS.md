@@ -477,3 +477,6 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - `068ed2e` silences the Unity process of headless Vigil guests, local research servers and frame probes. Interactive windows still opt into `--mute`. All ten running study processes reported zero audio output in a separate Core Audio check on the pinned muted copies.
 - `79c7ebc` captured [a full pending buffer with expired work](architecture.md#can-a-waiting-script-lose-its-place-on-time). `fae1c4f` freed all 360 expired tickets before the admission check and accepted 80/80 replacements. No stale operation ran in either version. 86 job, Director and Vigil adapter tests passed.
+
+- `e47d68a` adds bounded progress updates per attempt and closes the stall watchdog race. The Python suite at that revision passed 3,817 cases plus 120 subtests. Five cases skipped for optional PettingZoo dependencies passed with those dependencies in a separate 36-test run.
+- `3b01a08` defines [a paired transcript check](perspective.md#можно-ли-однозначно-предсказать-голос-по-репликам). `e0e7305` applies it to 32 existing matches from the strategy panel. There were 72 conflicting ballots for equal summary inputs but no pair with a fully matching shared conversation. All 15 witness replays matched. The registered transfer check remains pending.

@@ -377,6 +377,11 @@
       "entry": "scripts/vigil_options.py",
       "status": "benchmark"
     },
+    "vigil-overlap-agents": {
+      "code": "e0e7305b6b99da13c462f2366a11dd0883977e64",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
     "vigil-play-smoke": {
       "code": "13a4926afcb0bf4c04393aa7bca675f93ef3142c",
       "entry": "scripts/vigil_checks.py",

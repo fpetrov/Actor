@@ -1,0 +1,134 @@
+{
+  "config_sha256": "a68f8c3ed58727bba73cd424868fd4ee216e4317979659a4d3a7202ec26d7cbd",
+  "strategies": {
+    "all": {
+      "eligible": 192,
+      "levels": {
+        "common": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "estimate": {
+          "different": 72,
+          "from_abstention": 54,
+          "matched": 138,
+          "other_name": 0,
+          "starts": 7,
+          "to_abstention": 18,
+          "unavoidable_fraction": 0.1875
+        },
+        "owner": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "peer": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        }
+      },
+      "missing": 0,
+      "possible": 192
+    },
+    "civilian": {
+      "eligible": 144,
+      "levels": {
+        "common": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "estimate": {
+          "different": 54,
+          "from_abstention": 54,
+          "matched": 108,
+          "other_name": 0,
+          "starts": 7,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.1875
+        },
+        "owner": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "peer": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        }
+      },
+      "missing": 0,
+      "possible": 144
+    },
+    "marked": {
+      "eligible": 48,
+      "levels": {
+        "common": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "estimate": {
+          "different": 18,
+          "from_abstention": 0,
+          "matched": 30,
+          "other_name": 0,
+          "starts": 4,
+          "to_abstention": 18,
+          "unavoidable_fraction": 0.1875
+        },
+        "owner": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "peer": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        }
+      },
+      "missing": 0,
+      "possible": 48
+    }
+  }
+}

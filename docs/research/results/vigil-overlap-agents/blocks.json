@@ -1,0 +1,87 @@
+{
+  "ensemble-hybrid": {
+    "840": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.same": 3
+    },
+    "841": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.to_abstention": 3
+    },
+    "842": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "843": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.to_abstention": 3
+    },
+    "844": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "845": {
+      "civilian.different.from_abstention": 3,
+      "civilian.different.same": 3,
+      "civilian.estimate.from_abstention": 3,
+      "marked.different.to_abstention": 3
+    },
+    "846": {
+      "civilian.different.from_abstention": 3,
+      "civilian.different.same": 3,
+      "civilian.estimate.from_abstention": 3,
+      "marked.different.same": 3
+    },
+    "847": {
+      "civilian.different.same": 6,
+      "civilian.estimate.same": 3,
+      "marked.different.to_abstention": 3
+    }
+  },
+  "rules-q": {
+    "840": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "841": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.same": 3
+    },
+    "842": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "843": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "844": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.same": 3
+    },
+    "845": {
+      "civilian.different.from_abstention": 3,
+      "civilian.different.same": 3,
+      "civilian.estimate.from_abstention": 3,
+      "marked.different.to_abstention": 3
+    },
+    "846": {
+      "civilian.different.from_abstention": 3,
+      "civilian.different.same": 3,
+      "civilian.estimate.from_abstention": 3,
+      "marked.different.same": 3
+    },
+    "847": {
+      "civilian.different.same": 6,
+      "civilian.estimate.same": 3,
+      "marked.different.to_abstention": 3
+    }
+  }
+}
