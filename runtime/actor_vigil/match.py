@@ -142,7 +142,9 @@ class VigilMatchPolicy:
                     continue
                 info = {"day": row.day, "person": row.person, "kind": row.kind, "number": row.number}
                 if row.kind.startswith("sight_"):
-                    remember(WATCH, f"sighting-{row.number}", {**info, "historical": True}, .96, ttl=420)
+                    remember(WATCH, f"sighting-{row.number}", {
+                        **info, "historical": True, "round": stamp.round, "observer": watch.earshot.self,
+                    }, .96, ttl=420)
                 else:
                     remember(WATCH, f"claim-{row.number}",
                         {**info, "target": row.target, "words": row.words, "untrusted": True},

@@ -122,7 +122,7 @@ async def wait_watch(session, predicate, *, timeout=10):
 
 @asynccontextmanager
 async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None,
-               display=None):
+               display=None, brain="vigil-pilot"):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
@@ -165,7 +165,7 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                     launcher = await asyncio.create_subprocess_exec(sys.executable, "-m", "actor_runtime.control",
                         "join", code, "--game", "vigil", "--player-name", "Local Pilot", "--api-url", api,
                         "--headless", "--client", str(exe), "--output", str(output / "joined"),
-                        "--config", str(config), env=clean, stdin=asyncio.subprocess.DEVNULL,
+                        "--config", str(config), "--brain", brain, env=clean, stdin=asyncio.subprocess.DEVNULL,
                         stdout=log, stderr=log)
                 clients.append(launcher)
                 await wait_until(lambda: state(sessions[0]).players == seats, 70, "CLI guest", [launcher])
@@ -323,13 +323,13 @@ async def activities(sessions, scenario):
             "attempts": rows, "passed": bool(rows) and all(row["status"] == "succeeded" for row in rows)}
 
 
-async def match(sessions, seconds):
+async def match(sessions, seconds, *, brain="vigil-pilot"):
     """One bounded participation per seat. Only the evaluator aggregates outcomes."""
     brains = BrainRegistry.discover()
 
     async def participate(session):
         controller = MatchEpisodeController(session, SkillRegistry.discover(),
-            lambda: brains.create("vigil-pilot"), MatchPolicyRegistry.create("vigil"),
+            lambda: brains.create(brain), MatchPolicyRegistry.create("vigil"),
             limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15))
         result = await controller.run()
         print("Participation", result.status, result.reason, result.decisions, flush=True)
@@ -341,7 +341,7 @@ async def match(sessions, seconds):
     results = [seat.result() for seat in seats]
     winners = {r.outcome.get("winner") for r, _ in results if r.authoritative_terminal}
     completed = all(r.status == "completed" and r.authoritative_terminal for r, _ in results)
-    report = {"schema": "vigil.participation.v1", "players": len(sessions), "brain": "vigil-pilot",
+    report = {"schema": "vigil.participation.v1", "players": len(sessions), "brain": brain,
             "elapsed": round(max(r.duration_seconds for r, _ in results), 3),
             "passed": completed and len(winners) == 1 and None not in winners,
             "winner": next(iter(winners)) if completed and len(winners) == 1 else None,
@@ -536,6 +536,7 @@ async def main():
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
                                                 "economy", "council", "macro", "speech", "crossing"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
+    parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social"], default="vigil-pilot")
     parser.add_argument("--seconds", type=int, default=265)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args()
@@ -545,9 +546,10 @@ async def main():
         parser.error("Use at most six seats for one distinct workshop per guest")
     onboard = args.scenario == "actorctl"
     async with room(args.player, args.output, args.seats,
-                    launcher_seconds=args.seconds if onboard else None, seed=args.seed, channels=args.channels) as sessions:
+                    launcher_seconds=args.seconds if onboard else None, seed=args.seed, channels=args.channels,
+                    brain=args.brain) as sessions:
         if args.scenario in ("match", "actorctl"):
-            report = await match(sessions, args.seconds)
+            report = await match(sessions, args.seconds, brain=args.brain)
         elif args.scenario == "smoke":
             report = await smoke(sessions)
         elif args.scenario in ("economy", "council", "speech", "crossing"):
@@ -562,6 +564,7 @@ async def main():
         report.update(players=args.seats, actorctl=launched["state"], cleanup=launched["cleanup_complete"])
         include_participant(report, runtime["cognitive"])
         report["passed"] = (report["passed"] and guest["passed"] and launched["state"] == "completed"
+                            and launched["brain"] == args.brain
                             and report["cleanup"] and result["outcome"]["winner"] == report["winner"])
     if args.seed is not None:
         report["seed"] = args.seed

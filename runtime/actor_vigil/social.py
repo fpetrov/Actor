@@ -19,9 +19,10 @@ WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
 
 
 class Perspective(keeper.Outlook):
-    def __init__(self, *, memory="evidence", select=None, clock=time.monotonic):
+    def __init__(self, *, memory="evidence", select=None, clock=time.monotonic, sightings=()):
         super().__init__(clock=clock)
         self.memory, self.select = memory, select
+        self.sightings = tuple(sightings)
         self.book = self.initiative = self.view = None
         self.frame = None
         self.incident = 0
@@ -50,7 +51,7 @@ class Perspective(keeper.Outlook):
         w, now, x = v.watch, self.clock(), frame.facts
         if w.HasField("earshot"):
             if self.book is None:
-                self.book = Ledger(w, frame.episode, memory=self.memory)
+                self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings)
                 self.initiative = Initiative(self.book, select=self.select)
             self.book.observe(v, now)
         if w.wounded and not self._hurt:

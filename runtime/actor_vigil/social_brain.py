@@ -1,0 +1,175 @@
+"""An installed, offline Vigil Brain. No session, transport or evaluator access."""
+from __future__ import annotations
+
+from collections import Counter
+import time
+
+from google.protobuf.json_format import ParseDict, ParseError
+from pydantic import ValidationError
+
+from actor_runtime.brains import SkillCall, SkillPlan
+from actor_runtime.extensions import type_url
+from actor_runtime.knowledge import KnowledgeRecord
+
+from . import COUNCIL, NEARBY, WATCH, WORK, jobs
+from .events import FIELD, SIGHTS
+from .play import OBSERVATIONS, View
+from .social import Company, Perspective
+
+
+def owner_view(ctx):
+    """Decode just the phase-specific, mutually coherent public contract."""
+    if ctx.game.game_id != "vigil":
+        return
+    snapshots = {}
+    for row in ctx.observations:
+        if row.capability_id in snapshots:
+            return
+        snapshots[row.capability_id] = row
+    w = snapshots.get(WATCH)
+    if w is None or not isinstance(w.value, dict):
+        return
+    stamp = w.value.get("stamp")
+    if not isinstance(stamp, dict) or stamp.get("phase") not in FIELD | {"discussion", "voting"}:
+        return
+    required = {WATCH, WORK, NEARBY} if stamp["phase"] in FIELD else {WATCH, COUNCIL}
+    values = []
+    for cap, cls in OBSERVATIONS:
+        if cap not in required:
+            values.append(cls(stamp=values[0].stamp))
+            continue
+        row = snapshots.get(cap)
+        if (not row or row.entity_id != ctx.actor_id or row.type_url != type_url(cls)
+                or row.truncated or row.stale or row.expired or row.opaque or row.age_seconds >= 1.
+                or row.sequence != w.sequence or row.revision != w.revision or not isinstance(row.value, dict)):
+            return
+        try:
+            decoded = ParseDict(row.value, cls(), max_recursion_depth=12)
+        except (ParseError, TypeError, ValueError):
+            return
+        if values and decoded.stamp != values[0].stamp:
+            return
+        values.append(decoded)
+    return View(w.sequence, *values)
+
+
+def observations(ctx, view):
+    """Recover only earlier, evicted sightings from typed match memory.
+
+    WorkingKnowledge enforces session scope. An aggressive player claim
+    and an agent-authored hypothesis are never admissible as a sighting.
+    """
+    w = view.watch
+    if not w.HasField("earshot"):
+        return
+    boundary = w.earshot.recent[0].number if w.earshot.recent else None
+    for raw in ctx.working_knowledge:
+        try:
+            row = KnowledgeRecord.model_validate(raw)
+        except ValidationError:
+            continue
+        if (row.kind != "historical_observation" or row.capability_id != WATCH
+                or row.source_actor_id != ctx.actor_id or not 0 < row.sequence <= view.sequence
+                or row.revision > w.stamp.revision or row.expires_at_unix_ms <= time.time() * 1000):
+            continue
+        info = row.content
+        n, day, ref, kind = (info.get(k) for k in ("number", "day", "person", "kind"))
+        if (type(n) is int and n > 0 and (boundary is None or n < boundary)
+                and type(day) is int and 0 < day <= w.stamp.day and type(ref) is int
+                and info.get("round") == w.stamp.round and info.get("observer") == w.earshot.self
+                and info.get("historical") is True and isinstance(kind, str) and kind in SIGHTS
+                and row.id == f"sighting-{n}" and row.source_event_id == f"{row.sequence}:{row.id}"):
+            yield ref, kind
+
+
+def idle(skills, reason, seconds):
+    if "vigil.monitor" not in skills:
+        return SkillCall(skill_id="actor.wait", arguments={"duration_seconds": min(1., seconds)})
+    if reason not in ("council", "nightfall", "recovery", "cooldown", "supplies"):
+        reason = "listening" if reason == "listen" else "safety"
+    return SkillCall(skill_id="vigil.monitor", arguments={"reason": reason, "seconds": seconds})
+
+
+class SocialBrain:
+    """Priority actions, dialogue and bounded plans on the standard ObjectiveRunner."""
+
+    async def start(self, objective, catalog):
+        self.agenda = Company(convene=True)
+        self.perspective = self.pending = None
+        self.closed = False
+        self.counts = Counter()
+        self.cooldown = {}
+        self.blocked = set()
+        self.failures = Counter()
+
+    def feedback(self, ctx, now):
+        pending, self.pending = self.pending, None
+        if pending is None:
+            return
+        key, delay = pending
+        result = ctx.previous_skill_result or {}
+        if ctx.validation_error or result.get("status") != "succeeded":
+            self.failures[key] += 1
+            # If a partial plan or an interrupted action could have
+            # changed the world, avoid blind repeats in this episode.
+            if ctx.validation_error or self.failures[key] >= 2 or result.get("commands_sent") != 0:
+                self.blocked.add(key)
+            self.cooldown[key] = now + 1.
+        else:
+            self.cooldown[key] = now + delay
+
+    async def decide(self, context):
+        self.counts["decisions"] += 1
+        skills = {s["id"] for s in context.available_skills}
+        v = owner_view(context)
+        if v is None:
+            self.counts["incomplete"] += 1
+            return idle(skills, "recovery", .5)
+        now = time.monotonic()
+        if self.perspective is None:
+            self.perspective = Perspective(sightings=observations(context, v))
+        perspective = self.perspective
+        sequence = jobs.from_view(v, context.actor_id, f"round-{v.watch.stamp.round}")
+        if (perspective.origin is not None and (sequence.boundary[:2] != perspective.origin
+                or sequence.sequence < perspective.last)):
+            self.counts["rejected"] += 1
+            return idle(skills, "recovery", 1.)
+        self.feedback(context, now)
+        frame = perspective.observe(sequence, v)
+        agenda = self.agenda(frame)
+        # All current Company recipes contain 1..3 unconditional calls.
+        # Future conditional recipes stay on the Director until adapted.
+        candidates = [g for g in agenda.goals if g.key not in self.blocked
+                      and self.cooldown.get(g.key, 0.) <= now and g.feasible(frame)
+                      and len(g.recipe.steps) <= 4 and all(hasattr(step, "action") and not step.when
+                          and not step.fallback and step.action.name in skills for step in g.recipe.steps)]
+        goal = max(candidates, key=lambda g: (g.priority, g.utility), default=None)
+        if (perspective.initiative and "vigil.say" in skills and (not goal or goal.priority < 70)):
+            args = perspective.initiative.voice(frame, v, now)
+            if args:
+                self.counts["speech"] += 1
+                return SkillCall(skill_id="vigil.say", arguments=args)
+        if not goal:
+            self.counts["monitor"] += 1
+            return idle(skills, agenda.wait_reason, agenda.reconsider)
+        self.pending = goal.key, goal.cooldown
+        steps = [SkillCall(skill_id=s.action.name, arguments=s.action.arguments) for s in goal.recipe.steps]
+        self.counts["work"] += 1
+        return steps[0] if len(steps) == 1 else SkillPlan(steps=steps)
+
+    async def interrupt(self):
+        self.pending = None
+
+    async def interrupt_decision(self):
+        self.pending = None
+
+    async def close(self):
+        self.closed = True
+        self.perspective = self.pending = None
+
+    def report(self):
+        return {"provider": "vigil-social", "closed": self.closed, **self.counts}
+
+
+def provider(**_):
+    return SocialBrain()

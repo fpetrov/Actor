@@ -43,7 +43,7 @@ class Ledger:
     An attribution of knowledge to another player predicts exposure, not
     whether the other player believes the claim. No remote book is inspected.
     """
-    def __init__(self, watch, episode, *, memory="evidence"):
+    def __init__(self, watch, episode, *, memory="evidence", sightings=()):
         book = watch.earshot
         self.me = book.self
         self.names = {p.ref: p.name for p in book.participants}
@@ -66,7 +66,10 @@ class Ledger:
             self.model = cls(person(self.me), episode, tuple(map(person, self.others)), known=fixed)
         self.last = 0
         self.day = 0
-        self.direct = {}
+        # A fresh bounded Brain may recover a first-hand identification
+        # after eviction. It is never a fresh local alarm or a new receipt.
+        self.direct = {ref: kind for ref, kind in sightings
+                       if ref in self.others and kind in SIGHTS and kind != "sight_beast"}
         self.current = deque(maxlen=4)
         self.turns = deque(maxlen=48)
         self.events = deque(maxlen=512)
