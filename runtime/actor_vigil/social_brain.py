@@ -271,8 +271,8 @@ def provider(**_):
 def company(*, model=None, **_):
     if model is None:
         return CompanyBrain()
-    from .strategy import load
+    from .strategy import Profile, load
     try:
-        return CompanyBrain(load(model))
+        return CompanyBrain(model if type(model) is Profile else load(model))
     except ValueError:
         raise ActorError("vigil_strategy_invalid", "Select a valid local Vigil strategy with --model") from None

@@ -94,3 +94,13 @@ def test_time_is_aggregated_across_seats_without_counting_the_speech_lane_twice(
     wall["read_only"] += .01
     with pytest.raises(ValueError, match="timing"):
         vigil_room.include_participant(report, dict(participation=life, activity=activity, episodes=episodes))
+
+
+@pytest.mark.parametrize("received", ([], ["b" * 64], ["a" * 64, "b" * 64]))
+def test_lineup_rejects_missing_changed_or_reordered_strategy(received):
+    from collections import Counter
+    report = dict(terminal=0, decisions=0, reasons=Counter())
+    life = {"authoritative_terminal": True, "decisions": 3, "reason": "watch_result"}
+    episodes = [dict(brain=dict(strategy_sha256=s)) for s in received]
+    with pytest.raises(ValueError, match="different strategy"):
+        vigil_room.include_participant(report, dict(participation=life, episodes=episodes), expected_strategy="a"*64)

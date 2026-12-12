@@ -92,3 +92,22 @@ def test_limit_opening_to_six_bounded_choices_and_require_provenance():
     for bad in ([], [None] * 6, ["order"] * 7, ["order"] * 5 + ["say"]):
         with pytest.raises(ValueError):
             strategy.build(mode="rules", first_jobs=bad, sources={"opening": "c" * 64})
+
+
+def test_group_demo_is_role_independent_and_never_shares_a_perspective():
+    demo = strategy.varied(8)
+    assert len({p.sha256 for p in demo}) == 8
+    for n in range(1, 9):
+        assert strategy.varied(n) == demo[:n]
+    for bad in (0, 9, True, 1.5, "4"):
+        with pytest.raises(ValueError):
+            strategy.varied(bad)
+    registry = BrainRegistry.discover()
+    agents = [registry.create("vigil-company", model=p) for p in demo]
+    views = [a.new_perspective() for a in agents]
+    assert [v.conduct for v in views[:4]] == ["sharing", "sharing", "frugal", "combined"]
+    assert views[0].memory != views[1].memory
+    assert views[0].exchanges is not views[1].exchanges
+    assert views[0].exchanges is not agents[0].new_perspective().exchanges
+    for p, brain in zip(demo, agents):
+        assert brain.strategy_id == p.sha256

@@ -20,7 +20,11 @@ def options(argv=None):
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--watch", action="store_true", help="See one agent's own view with normal visibility")
     mode.add_argument("--name", help="Play as a human using this display name (default Иней)")
-    p.add_argument("--model", type=Path, help="Optional offline vigil-company strategy JSON for the agents")
+    team = p.add_mutually_exclusive_group()
+    team.add_argument("--model", type=Path, help="Use the same offline Vigil strategy for each agent")
+    team.add_argument("--varied", action="store_true", help="Mix different memories and goals without model weights")
+    team.add_argument("--lineup", type=Path, nargs="+", metavar="PROFILE",
+                      help="One local Vigil strategy JSON per agent in lobby order, excluding the human")
     p.add_argument("--size", choices=local.SIZES, default=local.SIZES[0])
     p.add_argument("--mute", action="store_true", help="Mute the visible client for this run too")
     p.add_argument("--seconds", type=int, default=600, help="Time limit after joining, 60 to 1800 seconds")
@@ -35,8 +39,17 @@ def options(argv=None):
     if args.output is not None and args.output.exists():
         p.error("Выберите новую папку для журналов")
     try:
-        if args.model:
-            strategy.load(args.model)
+        # Read before opening the room. An editor saving a file during the
+        # match must not change the strategy when a new objective starts.
+        agents = args.seats - int(not args.watch)
+        if args.lineup:
+            if len(args.lineup) != agents:
+                p.error(f"Для --lineup нужен отдельный файл на каждого агента. Ожидается {agents}.")
+            args.lineup = tuple(strategy.load(path) for path in args.lineup)
+        elif args.varied:
+            args.lineup = strategy.varied(agents)
+        elif args.model:
+            args.lineup = (strategy.load(args.model),) * agents
         name = "Иней" if args.name is None else args.name
         args.window = local.Window(None if args.watch else name, args.size, args.mute)
     except (ValueError, ActorError) as exc:
@@ -73,7 +86,7 @@ async def game(sessions, args):
     if any(local.state(s).players != args.seats for s in sessions):
         raise RuntimeError("Один из гостей покинул комнату")
     print("Дозор начинается.", flush=True)
-    result = await local.match(sessions, args.seconds, brain="vigil-company", model=args.model)
+    result = await local.match(sessions, args.seconds, brain="vigil-company", lineup=args.lineup)
     if not result["passed"]:
         raise RuntimeError("Нет общего подтверждённого исхода. Проверьте лимит времени и журналы.")
     return result

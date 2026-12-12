@@ -140,3 +140,14 @@ def load(path):
         return Profile(wire["sha256"], canonical(wire["settings"]))
     except (OSError, RecursionError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         raise ValueError("Expected a valid local Vigil strategy file") from None
+
+
+def varied(agents: int) -> tuple[Profile, ...]:
+    """A local demonstration. Assign before a watch, independently of hidden roles."""
+    if type(agents) is not int or not 1 <= agents <= 8:
+        raise ValueError("Choose one to eight controlled seats")
+    # The first pair can exchange supplies. They weigh testimony differently.
+    seats = (("sharing", "evidence"), ("sharing", "recent"), ("frugal", "evidence"),
+             ("combined", "evidence"), ("pledges", "direct"), ("audience", "mixture"),
+             ("standby", "recent"), ("attentive", "evidence"))
+    return tuple(build(mode="rules", conduct=c, memory=m) for c, m in seats[:agents])

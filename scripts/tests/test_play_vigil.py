@@ -147,3 +147,38 @@ async def test_human_join_has_no_runtime_endpoint_or_token(tmp_path, monkeypatch
         assert "--actor-endpoint" not in shown and "--ford-join" in shown and "Веста" in shown
         assert human.get("FORD_QUIET") is None and "-disableaudio" not in shown
     assert len(closed) == 3 and w.process in closed
+
+
+def test_lineup_in_lobby_order_is_loaded_before_launch_and_only_counts_agents(tmp_path):
+    app = tmp_path / "Vigil"
+    app.touch()
+    paths = []
+    profiles = play.strategy.varied(4)
+    for i, p in enumerate(profiles):
+        path = tmp_path / f"{i}.json"
+        path.write_bytes(p.encode())
+        paths.append(str(path))
+    base = ["--player", str(app)]
+    assert play.options(base + ["--varied"]).lineup == profiles[:3]
+    assert play.options(base + ["--watch", "--varied"]).lineup == profiles
+    assert play.options(base + ["--model", paths[0]]).lineup == (profiles[0],) * 3
+    assert play.options(base + ["--watch", "--lineup", *paths]).lineup == profiles
+    requested = [paths[2], paths[0], paths[2]]
+    settings = play.options(base + ["--name", "Гость", "--lineup", *requested])
+    Path(paths[2]).write_bytes(b"changed")
+    assert settings.lineup == (profiles[2], profiles[0], profiles[2])
+    assert settings.lineup[0].open() is not settings.lineup[-1].open()
+    for bad in (["--model", paths[0], "--varied"], ["--varied", "--lineup", *paths],
+                ["--lineup", paths[0]], ["--lineup", *requested], ["--lineup", *paths],
+                ["--watch", "--lineup", paths[0], paths[1], paths[1]]):
+        with pytest.raises(SystemExit):
+            play.options(base + bad)
+
+
+@pytest.mark.asyncio
+async def test_reject_lineup_mistakes_before_starting_a_room():
+    team = play.strategy.varied(2)
+    for options in (dict(lineup=team, brain="vigil-local"), dict(lineup=team, model="also.json"),
+                    dict(lineup=team[:1]), dict(lineup=("one.json", "two.json"))):
+        with pytest.raises(ValueError, match="per controlled seat"):
+            await play.local.match([object(), object()], 10, **dict({"brain": "vigil-company"}, **options))

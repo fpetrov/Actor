@@ -427,13 +427,19 @@ async def activities(sessions, scenario):
             "attempts": rows, "passed": bool(rows) and all(row["status"] == "succeeded" for row in rows)}
 
 
-async def match(sessions, seconds, *, brain="vigil-pilot", model=None):
+async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=None):
     """One bounded participation per seat. Only the evaluator aggregates outcomes."""
+    from actor_vigil.strategy import Profile
+    if lineup is not None and (type(lineup) is not tuple or not 1 <= len(lineup) == len(sessions) <= 8
+                               or brain != "vigil-company" or model is not None
+                               or any(type(p) is not Profile for p in lineup)):
+        raise ValueError("Supply one offline vigil-company strategy per controlled seat")
     brains = BrainRegistry.discover()
 
     async def participate(session, provider, profile):
+        selected = str(profile) if profile is not None and type(profile) is not Profile else profile
         controller = MatchEpisodeController(session, SkillRegistry.discover(),
-            lambda: brains.create(provider, **({"model": str(profile)} if profile else {})),
+            lambda: brains.create(provider, **({"model": selected} if selected is not None else {})),
             MatchPolicyRegistry.create("vigil"),
             limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15))
         result = await controller.run()
@@ -444,8 +450,11 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None):
         seats = []
         for i, session in enumerate(sessions):
             peer = i > 0 and brain == "vigil-local"
-            seats.append(group.create_task(participate(session, "vigil-company" if peer else brain,
-                                                      None if peer else model)))
+            if peer:
+                task = participate(session, "vigil-company", None)
+            else:
+                task = participate(session, brain, lineup[i] if lineup is not None else model)
+            seats.append(group.create_task(task))
         await start_watch(sessions)
     results = [seat.result() for seat in seats]
     winners = {r.outcome.get("winner") for r, _ in results if r.authoritative_terminal}
@@ -456,12 +465,13 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None):
             "winner": next(iter(winners)) if completed and len(winners) == 1 else None,
             "decisions": 0, "terminal": 0, "reasons": Counter(),
             "skills": Counter(), "non_success": Counter()}
-    for _, participant in results:
-        include_participant(report, participant)
+    for i, (_, participant) in enumerate(results):
+        expected = lineup[i].sha256 if lineup is not None and completed else None
+        include_participant(report, participant, expected_strategy=expected)
     return report
 
 
-def include_participant(report, participant):
+def include_participant(report, participant, *, expected_strategy=None):
     result = participant["participation"]
     report["terminal"] += int(result["authoritative_terminal"])
     report["decisions"] += result["decisions"]
@@ -510,6 +520,8 @@ def include_participant(report, participant):
                 report["non_success"][row["reason"]] += 1
             elif row["skill_id"] not in ("vigil.monitor", "vigil.consult", "actor.wait") and row.get("commands_sent", 0):
                 report.setdefault("completed_with_commands", Counter())[row["skill_id"]] += 1
+    if expected_strategy is not None and digests != {expected_strategy}:
+        raise ValueError("A controlled seat reported a different strategy")
     if digests:
         if len(digests) != 1:
             raise ValueError("A participant reported multiple strategies")

@@ -103,6 +103,14 @@ def test_group_invariants_and_controller_invitations():
         assert case.channels in gate.vigil_room.CHANNELS and 2 <= case.seats <= 8
         if case.profile:
             assert case.controls(gate.vigil_room.ROOT)[0] == "--model"
+        elif case.lineup:
+            assert case.scenario in ("watch", "human") and case.brain == "vigil-company"
+            modes = case.controls(gate.vigil_room.ROOT)
+            if case.lineup == "varied":
+                assert modes == ["--varied"]
+            else:
+                assert modes[0] == "--lineup" and len(modes) == case.seats
+                assert len({gate.strategy.load(p).sha256 for p in modes[1:]}) == 2
         else:
             assert case.controls(gate.vigil_room.ROOT) == []
         assert case.launcher == (case.scenario == "actorctl")
@@ -119,6 +127,12 @@ def test_uncontrolled_seat_never_counts_as_an_agent_or_a_voice():
                 reactions=dict(attempts=2, completed=1, during_work=1, commands=2))
     data = gate.assess(c, good, {})
     assert data["agents"] == 3 and data["reactions"]["completed"] == 1 and c.seats == 4
+    mixed = gate.PLAY["mixed"]
+    ids = {"mixed": ["a"*64, "b"*64, "a"*64]}
+    observed = dict(good, seed=mixed.seed, strategies={"a"*64: 2, "b"*64: 1})
+    assert gate.assess(mixed, observed, ids)["different_strategies"] == 2
+    with pytest.raises(ValueError):
+        gate.assess(mixed, dict(observed, strategies={"b"*64: 3}), ids)
     for change in (dict(players=4), dict(terminal=4), dict(reactions={**good["reactions"], "completed": 0})):
         with pytest.raises(ValueError):
             gate.assess(c, {**good, **change}, {})

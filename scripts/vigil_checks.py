@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from collections import Counter
 from dataclasses import asdict, dataclass
 from importlib.util import find_spec
 import json
@@ -33,12 +34,18 @@ class Case:
     channels: str = "personal"
     brain: str = "vigil-pilot"
     profile: str = ""
+    lineup: str = ""
 
     @property
     def launcher(self):
         return self.scenario == "actorctl"
 
     def controls(self, base):
+        if self.lineup == "varied":
+            return ["--varied"]
+        if self.lineup == "mixed":
+            return ["--lineup", *(str(base / "examples/vigil" / (name + ".json"))
+                                  for name in ("ensemble", "hybrid", "ensemble"))]
         if self.profile:
             return ["--model", str(base / "examples/vigil" / (self.profile + ".json"))]
         return []
@@ -74,6 +81,8 @@ LOCAL = {
 PLAY = {
     "watch": Case("watch", 4, 675, brain="vigil-company", profile="hybrid"),
     "human": Case("human", 4, 676, brain="vigil-company"),
+    "varied": Case("watch", 4, 677, brain="vigil-company", lineup="varied"),
+    "mixed": Case("human", 4, 678, brain="vigil-company", lineup="mixed"),
 }
 GROUPS = dict(controls=CONTROLS, travel=TRAVEL, brains=BRAINS, local=LOCAL, play=PLAY)
 CASES = {k: c for group in GROUPS.values() for k, c in group.items()}
@@ -106,6 +115,11 @@ def plan(group, player):
         check_runtime(base, isolated=True)
     profiles = {c.profile: strategy.load(base / "examples/vigil" / (c.profile + ".json")).sha256
                 for c in cases.values() if c.profile}
+    for c in cases.values():
+        if c.lineup == "varied":
+            profiles[c.lineup] = [p.sha256 for p in strategy.varied(c.seats)]
+        if c.lineup == "mixed":
+            profiles[c.lineup] = [strategy.load(p).sha256 for p in c.controls(base)[1:]]
     return dict(study="vigil.checks.v1", group=group, cases={n: asdict(c) for n, c in cases.items()},
                 profiles=profiles, weights=qwen.REVISION if group == "local" else None,
                 recipe=files.checksum(base / "examples/vigil/provision.json") if group == "controls" else None,
@@ -145,6 +159,10 @@ def participation(c, row, profiles):
         require(row["strategies"] == {profiles[c.profile]: agents})
         data["proposals"] = numbers(row["proposals"], *(k for k in ("ensemble", "q", "rules", "outside_scope")
                                                        if k in row["proposals"]))
+    elif c.lineup:
+        assigned = Counter(profiles[c.lineup])
+        require(assigned.total() == agents and len(assigned) >= 2 and row["strategies"] == dict(assigned))
+        data["different_strategies"] = len(assigned)
     elif c.brain == "vigil-local":
         usage = AdviceUsage(**row["advice"])
         require(row["peers"] == "vigil-company" and row["local_entrant"] == ("cli" if c.launcher else "first")
