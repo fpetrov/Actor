@@ -107,7 +107,7 @@ def execute(train, baseline, arms, output):
     participations, rows, manifests = {}, {}, {}
     for folder in [baseline, *arms]:
         c, identity, scores, results, checksum = check(folder)
-        name = ("keeper_" if c.get("keeper") else "") + c["policy"]
+        name = ("renew_" if c.get("renew_routes") else "") + ("keeper_" if c.get("keeper") else "") + c["policy"]
         expected = policy_sha if c["policy"] in {"q", "hybrid", "clone"} else None
         if (name in rows or identity != setups or any(c[k] != base[k] for k in keys)
                 or c["model_sha256"] != expected or c["policy"] not in {"q", "hybrid", "clone", "rules"}):

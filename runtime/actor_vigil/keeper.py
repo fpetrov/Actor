@@ -7,9 +7,9 @@ import time
 
 from actor_autonomy.director import Agenda, Director
 
-from . import duties
+from . import duties, jobs
 from .duties import action, approach, interact, objective, use
-from .play import OBSERVATIONS, View, distance
+from .play import distance
 
 POSTS = ("workshop", "shop", "engineer", "belfry")
 
@@ -32,14 +32,16 @@ class Outlook:
         self._features = {}
 
     def __call__(self, session):
-        frame = duties.read(session)
+        return self.observe(*jobs.read_view(session))
+
+    def observe(self, frame, view):
+        frame = duties.enrich(frame, view)
         if self.origin is None:
             self.origin = frame.boundary[:2]
         if self.origin != frame.boundary[:2] or frame.sequence < self.last:
             raise ValueError("A watch cannot cross owners or episodes")
         if frame.sequence != self.last:
-            v = View.assemble([session.world.latest_entry(msg, capability_id=cap) for cap, msg in OBSERVATIONS])
-            self._features = self.update(frame, v)
+            self._features = self.update(frame, view)
             self.last = frame.sequence
         return replace(frame, facts={**frame.facts, **self._features})
 
@@ -179,8 +181,9 @@ def wake(frame):
     return duties.wake(frame), frame.facts["survey"], frame.facts["refuge"], frame.facts["wound"]
 
 
-def controller(session, *, convene=False, select=None, record=None, advice=None):
+def controller(session, *, convene=False, select=None, record=None, advice=None, renew_routes=False):
     outlook = Outlook()
     driver = Director(duties.controller_port(session, outlook), Keeper(convene=convene),
-                      wake=wake, urgency=urgency, select=select, record=record, advice=advice)
+                      wake=wake, urgency=urgency, select=select, record=record, advice=advice,
+                      renewable=("vigil.navigate",) if renew_routes else ())
     return driver, outlook

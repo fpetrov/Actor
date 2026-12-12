@@ -17,16 +17,25 @@ from .skills import ready_in, skill_package
 MODELS = {d.skill_id: d.input_model for d in skill_package() if d.owned_command_capabilities}
 
 
-def project(session) -> Frame:
+def read_view(session):
     world = session.world
     entries = [world.latest_entry(msg, capability_id=cap) for cap, msg in OBSERVATIONS]
     v = View.assemble(entries)
+    stale = session.closed.is_set() or time.monotonic() - entries[0].received_at >= 1
+    return from_view(v, world.self_actor_id, scope(session, v.watch.stamp), stale=stale), v
+
+
+def project(session) -> Frame:
+    return read_view(session)[0]
+
+
+def from_view(v: View, owner: str, episode: str, *, stale=False) -> Frame:
     w, order = v.watch, v.work.order
     status = "playing"
     result = None
     if v.phase == "ended" and w.result:
         status, result = "terminated", w.result
-    elif session.closed.is_set() or time.monotonic() - entries[0].received_at >= 1:
+    elif stale:
         status = "truncated"
     facts = {"revision": w.stamp.revision, "phase": v.phase, "day": w.stamp.day,
              "clock": w.clock, "role": w.role, "trade": w.trade, "wounded": w.wounded,
@@ -44,7 +53,7 @@ def project(session) -> Frame:
         facts["can." + pb.ActionKind.Name(value).removeprefix("ACTION_KIND_").lower()] = v.available(value)
     legal = tuple(name for name, model in MODELS.items() if ready_in(model, v)) if status == "playing" else ()
     generation = f"{w.stamp.day}:{v.phase}:{int(w.out)}:{int(w.wounded)}"
-    return Frame(world.self_actor_id, scope(session, w.stamp), generation, v.sequence, facts, legal,
+    return Frame(owner, episode, generation, v.sequence, facts, legal,
                  status=status, outcome=result)
 
 

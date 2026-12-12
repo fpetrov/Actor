@@ -43,13 +43,14 @@ def setup(sessions):
     return artifacts.digest(board)
 
 
-async def participant(session, policy, mode, seconds, stream=0, *, convene=False, field_care=False):
+async def participant(session, policy, mode, seconds, stream=0, *, convene=False, field_care=False, renew_routes=False):
     start = time.monotonic()
     tape = training.Tape(duties.read(session))
     select = policy.selector(mode if mode != "train" else "rules", seed=stream,
                              epsilon=.6 if mode == "train" else 0.)
     if field_care:
-        agent, outlook = keeper.controller(session, convene=convene, select=select, record=tape)
+        agent, outlook = keeper.controller(session, convene=convene, select=select, record=tape,
+                                           renew_routes=renew_routes)
     else:
         agent = duties.director(session, convene=convene, select=select, record=tape)
     await agent.run(seconds=seconds, limit=256)
@@ -106,6 +107,10 @@ async def study(args):
               "player_sha256": artifacts.checksum(args.player)}
     if args.keeper:
         config["keeper"] = True
+    if args.renew_routes:
+        if not args.keeper:
+            raise ValueError("Route renewal is an ablation of the Keeper policy")
+        config["renew_routes"] = True
     run = artifacts.Run(args.output, config)
     matches, games = [], []
     for index, seed in enumerate(args.seeds):
@@ -126,7 +131,7 @@ async def study(args):
             fingerprint = setup(sessions)
             # Never use the authority seed as a policy feature or random seed.
             played = await asyncio.gather(*(participant(s, policy, args.policy, args.seconds,
-                stream=92107 + index * 8 + i, convene=args.convene, field_care=args.keeper)
+                stream=92107 + index * 8 + i, convene=args.convene, field_care=args.keeper, renew_routes=args.renew_routes)
                 for i, s in enumerate(sessions)))
         participants = [a for a, _ in played]
         results = {a["result"] for a in participants}
@@ -168,6 +173,7 @@ if __name__ == "__main__":
     parser.add_argument("--policy", choices=("setup", "rules", "train", "clone", "q", "hybrid"), default="rules")
     parser.add_argument("--convene", action="store_true")
     parser.add_argument("--keeper", action="store_true", help="enable incident-scoped care, resupply and scouting")
+    parser.add_argument("--renew-routes", action="store_true", help="re-evaluate interrupted movement-only jobs")
     parser.add_argument("--seconds", type=int, default=280)
     parser.add_argument("--model", type=Path)
     asyncio.run(study(parser.parse_args()))

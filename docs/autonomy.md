@@ -111,3 +111,7 @@ async def participate():
 ### Multiple incidents with one operation
 
 Set `Goal.incident` to a stable, bounded key for a genuinely distinct case, such as the same resident becoming injured again **after an observed recovery**. The default `None` keeps existing per-name behavior. The director names the action consistently to learners while tracking cooldown, backoff and uncertain execution by the pair of recipe and incident. Late advice is dropped when the named goal points to another case. Never generate a fresh key on every frame, on a timeout, or on mere loss of visibility. That would defeat replay protection for uncertain effects. Keys remain local to one controller and generation.
+
+## Interrupted travel
+
+The default Director blocks a cancelled or ambiguous job in its current generation. Trusted adapters may supply `renewable=("example.walk",)` when re-issuing that intent is safe. Only an interrupted single call with one attempt, no fallback and zero confirmed operations qualifies. Eligibility returns after the bounded backoff. The Director asks for a new agenda, verifies the current target and issues a fresh job only if it is still selected. It never blindly resumes a saved script. A timeout, ambiguous outcome, partially completed recipe or changed owner does not use this path. The optional `--keeper --renew-routes` trial in `scripts/vigil_study.py` declares only `vigil.navigate`.

@@ -14,7 +14,7 @@ import time
 
 from .jobs import JobQueue, Result, meets
 from .port import Environment, Frame, identifier
-from .recipes import Recipe, Wait
+from .recipes import Call, Recipe, Wait
 
 
 @dataclass(frozen=True)
@@ -133,7 +133,11 @@ class Director:
                  urgency: Callable[[Frame], int] = lambda f: 0,
                  select: Callable[[Frame, tuple[str, ...]], str | None] | None = None,
                  advice: Advice | None = None,
+                 renewable: tuple[str, ...] = (),
                  record: Callable[[Decision], None] | None = None):
+        if type(renewable) is not tuple or len(renewable) > 128:
+            raise ValueError("Supply a bounded tuple of idempotent operation names")
+        self.renewable = frozenset(identifier(n) for n in renewable)
         self.env, self.agenda, self.wake, self.urgency = env, agenda, wake, urgency
         self.select, self.advice, self.record = select, advice, record
         self.activity = Activity()
@@ -269,7 +273,8 @@ class Director:
         if result.status == "succeeded" and (result.confirmed or result.waiting > 0):
             self._failures.pop(goal.key, None)
             delay = goal.cooldown
-        elif result.status == "blocked" and not result.confirmed and result.reason != "postcondition_failed":
+        elif (result.status == "blocked" and not result.confirmed and result.reason != "postcondition_failed"
+              or self._renewable_interruption(goal, result)):
             self._failures[goal.key] += 1
             delay = min(30., .25 * 2**min(7, self._failures[goal.key] - 1))
         else:
@@ -277,6 +282,15 @@ class Director:
             # this generation. A new task can still address the remaining need.
             delay = math.inf
         self._until[goal.key] = time.monotonic() + delay
+
+    def _renewable_interruption(self, goal, result):
+        # Only trusted host code can declare a repeatable intent. Re-evaluate
+        # the goal from fresh facts after cleanup instead of replaying a call.
+        steps = goal.recipe.steps
+        return (result.status == "cancelled" and result.reason == "cancelled" and not result.confirmed
+                and result.calls <= 1 and len(steps) == 1 and isinstance(steps[0], Call)
+                and steps[0].action.name in self.renewable and steps[0].fallback is None
+                and steps[0].attempts == 1)
 
     async def run(self, *, seconds=300., limit=256) -> Activity:
         if (self._started or type(limit) is not int or not 1 <= limit <= 4096

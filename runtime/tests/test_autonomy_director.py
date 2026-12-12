@@ -89,6 +89,48 @@ async def test_advice_cannot_resurrect_an_earlier_mask():
     assert env.calls == ["stock"] * 2 and stats.planner["unavailable"] == 1
 
 
+@pytest.mark.parametrize("renewable,expected", [((), 1), (("ferry",), 2), (("chart",), 1)])
+async def test_freshly_replan_interrupted_movement_only_with_host_opt_in(renewable, expected):
+    env = Harbor()
+    started = asyncio.Event()
+    async def work(name, frame):
+        if name == "ferry" and len(env.calls) == 1:
+            started.set()
+            await asyncio.Event().wait()
+        if name == "alert":
+            env.change(facts={"danger": False, "n": 1})
+        if name == "ferry":
+            env.change(status="terminated", legal=(), outcome="across")
+    env.work = work
+    def opportunities(f):
+        return Agenda((option("alert", priority=90) if f.facts["danger"] else option("ferry"),), "tide", .5)
+    director = Director(env, opportunities, renewable=renewable, urgency=lambda f: 90 if f.facts["danger"] else 0)
+    task = asyncio.create_task(director.run(seconds=.7))
+    await asyncio.wait_for(started.wait(), .5)
+    env.change(facts={"danger": True, "n": 0})
+    report = await task
+    assert report.preemptions == 1 and env.calls[:2] == ["ferry", "alert"]
+    assert env.calls.count("ferry") == expected
+    assert (report.reason == "terminated") == (expected == 2)
+
+
+def test_renewal_excludes_partial_recipes_fallbacks_and_unobserved_errors():
+    from types import SimpleNamespace
+    director = Director(Harbor(), agenda, renewable=("ferry",))
+    claim = option("ferry")
+    step = claim.recipe.steps[0]
+    def valid(g, **changes):
+        result = SimpleNamespace(**{"status": "cancelled", "reason": "cancelled", "confirmed": 0,
+                                   "calls": 1, **changes})
+        return director._renewable_interruption(g, result)
+    assert valid(claim)
+    assert not valid(claim, confirmed=1)
+    assert not valid(claim, reason="generation_changed")
+    assert not valid(claim, status="failed", reason="observation_timeout")
+    for steps in [(step, step), (step.model_copy(update={"fallback": Invoke(name="stock")}),)]:
+        assert not valid(replace(claim, recipe=Recipe(name="ferry", steps=steps)))
+
+
 async def test_react_to_urgent_change_after_cleanup_and_drop_advisory():
     env = Harbor()
     cleaned = asyncio.Event()

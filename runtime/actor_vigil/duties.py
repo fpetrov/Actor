@@ -9,14 +9,16 @@ from actor_runtime.job_port import SkillPort
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 
 from . import jobs
-from .play import OBSERVATIONS, View, distance
+from .play import View, distance
 
 BEAST = 10000
 
 
 def read(session) -> Frame:
-    frame = jobs.project(session)
-    v = View.assemble([session.world.latest_entry(msg, capability_id=cap) for cap, msg in OBSERVATIONS])
+    return enrich(*jobs.read_view(session))
+
+
+def enrich(frame: Frame, v: View) -> Frame:
     w, around, council = v.watch, v.nearby, v.council
     # Nearest-first ordering is part of this adapter. No agency, mark or
     # persistent identity is inferred from a profession or an appearance.
@@ -46,8 +48,11 @@ def read(session) -> Frame:
     return replace(frame, facts=facts)
 
 
-def controller_port(session, project=read):
-    scheduler = SkillScheduler(session, SkillRegistry.discover())
+def controller_port(session, project=read, *, scheduler=None):
+    if scheduler is None:
+        scheduler = SkillScheduler(session, SkillRegistry.discover())
+    if scheduler.session is not session:
+        raise ValueError("Skill scheduler belongs to another session")
     return SkillPort(scheduler, operations=tuple(jobs.MODELS), project=project,
                      verify=jobs.verify, progress=jobs.progress)
 
