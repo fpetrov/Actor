@@ -102,3 +102,37 @@ def test_robustness_preserves_half_units_and_separates_repeat_and_mixed_start(st
     sample["metrics"][kind]["repeat"]["points"][0] = 4/3
     with pytest.raises(ValueError, match="Impossible"):
         getattr(table, study)(sample)
+
+
+def test_four_models_per_metric_and_no_relabelled_first_choice_controls():
+    plan = artifacts.read_json(table.scores.PLANS / "families-live.json")
+    models = {"smol_brief": 3, "smol": 1, "qwen": 2, "qwen_brief": 4}
+    n = len(plan["seeds"])
+    sample = dict(plan, config="d"*64, metrics={
+        k: {a: dict(points=[v(a)] * n) for a in plan["arms"]}
+        for k, v in {"nonfirst": lambda a: models.get(a, 0), "model_accepted": lambda a: 0 if a=="rules" else 6,
+                     "correct_ballots_per_civilian": lambda a: 1/3 if a in models else 0,
+                     "local_lines": lambda a: 9 if a in models else 8}.items()})
+    report = table.families(sample)
+    assert report["comparisons"] == 12 and len(report["families"]) == 3
+    for row in report["families"].values():
+        assert len(row) == 4 and all(x["holm"] == 8 / 2**n for x in row.values())
+    assert report["families"]["position"]["nonfirst/smol_minus_qwen"]["delta"] == -1
+    sample["metrics"]["nonfirst"]["first"]["points"][0] = 1
+    with pytest.raises(ValueError):
+        table.families(sample)
+
+
+def test_standby_compares_position_to_an_equipped_person():
+    plan = artifacts.read_json(table.scores.PLANS / "standby.json")
+    sample = dict(plan, config="d"*64, metrics={
+        k: {a: dict(points=[v]*len(plan["seeds"])) for a, v in dict(
+            partners=0, repeat=1, equipped=2, standby=3).items()}
+        for k in ("night_ready", "near_at_ring", "early_aid")})
+    report = table.standby(sample)
+    assert report["comparisons"] == 3
+    assert {key: value["delta"] for key, value in report["families"]["cover"].items()} == {
+        "night_ready/equipped_minus_partners": 2,
+        "near_at_ring/standby_minus_equipped": 1,
+        "early_aid/standby_minus_equipped": 1,
+    }

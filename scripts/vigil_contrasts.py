@@ -101,6 +101,48 @@ def verdict(panel):
                               starts=panel["seeds"], paired=matched.family(series)), digits=10)
 
 
+def planned(panel, names, reference, families):
+    if (panel["reference"] != reference or set(panel["arms"]) != set(names) or panel["seats"] != 4
+            or len(set(panel["seeds"])) != len(panel["seeds"])):
+        raise ValueError("Unrelated experiment or duplicated starts")
+    results = {}
+    for family, contrasts in families.items():
+        series = {}
+        for metric, unit, a, b in contrasts:
+            columns = {k: integers(panel, metric, unit, k) for k in names}
+            key = f"{metric}/{a}_minus_{b}"
+            if key in series:
+                raise ValueError("Repeated contrast")
+            series[key] = ([x-y for x, y in zip(columns[a], columns[b], strict=True)], unit)
+        results[family] = matched.family(series)
+    return stats.rounded(dict(config=panel["config"], comparisons=sum(map(len, results.values())),
+                              starts=panel["seeds"], families=results), digits=10)
+
+
+def families(panel):
+    models = ("qwen", "qwen_brief", "smol", "smol_brief")
+    names = ("rules", "first", "repeat", *models)
+    pairs = (("qwen_brief", "qwen"), ("smol_brief", "smol"), ("smol", "qwen"), ("smol_brief", "qwen_brief"))
+    result = planned(panel, names, "first", {
+        "position": [("nonfirst", 1, a, b) for a, b in pairs],
+        "local": [("local_lines", 1, a, "first") for a in models],
+        "ballot": [("correct_ballots_per_civilian", 3, a, "first") for a in models],
+    })
+    for arm in names:
+        counts = integers(panel, "nonfirst", 1, arm)
+        uses = integers(panel, "model_accepted", 1, arm)
+        if any(n > u or u > 24 or arm not in models and n or arm == "rules" and u
+               for n, u in zip(counts, uses, strict=True)):
+            raise ValueError("Unexpected positions in accepted advice")
+    return result
+
+
+def standby(panel):
+    return planned(panel, ("partners", "repeat", "equipped", "standby"), "partners", {
+        "cover": [("night_ready", 1, "equipped", "partners"), ("near_at_ring", 1, "standby", "equipped"),
+                  ("early_aid", 1, "standby", "equipped")]})
+
+
 def summarize(panel):
     pairs = [(a, panel["reference"]) for a in panel["arms"] if a != panel["reference"]] + list(DIRECT)
     if len(pairs) != len(set(pairs)):
@@ -118,7 +160,7 @@ def summarize(panel):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     reports = {"agents": summarize, "transfer": transfer, "verdict": verdict,
-               "coordination": coordination, "routes": routes}
+               "coordination": coordination, "routes": routes, "families-live": families, "standby": standby}
     p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")
     args = p.parse_args()

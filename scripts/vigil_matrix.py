@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
+from actor_research import positions
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -161,13 +162,25 @@ def trajectories(folder, expected):
     return match, participants, meta
 
 
-def cell(folder, expected):
+def nonfirst(participants, guide):
+    """Reconstruct the displayed order separately from the planner's default."""
+    if guide not in (None, "rules", "first_choice") and guide not in vigil_guides.LOCAL:
+        raise ValueError("Position control requires the same local choice interface")
+    decisions = [positions.counts(p, first_only=guide == "first_choice") for p in participants]
+    if guide in (None, "rules") and any(row["used"] for row in decisions):
+        raise ValueError("Unexpected advice in the rules control")
+    return sum(row["used"] - row["first"] for row in decisions)
+
+
+def cell(folder, expected, *, order_control=False):
     """Reject incomplete manifests, configuration drift and nonreproducible scores."""
-    match, _, meta = trajectories(folder, expected)
+    match, participants, meta = trajectories(folder, expected)
     report = files.read_json(folder / "report.json")
     if report != dict(study=expected["study"], config_sha256=files.digest(expected),
                       **conversations.summary([match])):
         raise ValueError("Cell report differs from trajectories")
+    if order_control:
+        match = dict(match, nonfirst=nonfirst(participants, expected.get("strategy", {}).get("guide")))
     return match, files.digest(meta["source_sha256"]), files.checksum(folder / "manifest.json")
 
 
@@ -191,6 +204,8 @@ def cohort(rows):
             "abstentions_per_civilian": c.get("abstain", 0) / c["villagers"],
             "marked_switches": c.get("deceived_into_switch", 0),
         }
+        if "nonfirst" in row:
+            metrics[seed]["nonfirst"] = row["nonfirst"]
         if c.get("profiled"):
             metrics[seed].update({
                 "retired_share": c.get("pause_retired", 0.) / c["seconds"],
@@ -438,9 +453,11 @@ def score(panel, root, output, *, opening=None):
         raise ValueError("Run the scorer from the recorded code and configuration")
     arms, setups, hashes = defaultdict(dict), {}, {}
     signature = None
+    order_control = any(arm.guide == "first_choice" for arm in panel.arms.values())
     for seed, name in panel.order():
         path = root / f"{seed}-{name}"
-        row, sha, origin = cell(path, panel.settings(seed, name, config["build"], config.get("guides")))
+        row, sha, origin = cell(path, panel.settings(seed, name, config["build"], config.get("guides")),
+                                order_control=order_control)
         if (signature and signature != sha) or setups.setdefault(seed, row["fingerprint"]) != row["fingerprint"]:
             raise ValueError("Cannot compare different code or different initial conditions")
         signature = sha
@@ -465,7 +482,7 @@ def score(panel, root, output, *, opening=None):
                               **aid_effects(panel, reports), **timing_effects(panel, reports),
                               **sharing_effects(panel, reports), **conduct_pair(panel, reports, "standby", "equipped"),
                               "totals": {k: v[0] for k, v in reports.items()}}),
-               [sys.modules[__name__], bells, conversations, stats, files, standby])
+               [sys.modules[__name__], bells, conversations, stats, files, standby, positions])
     files.verify(output)
 
 

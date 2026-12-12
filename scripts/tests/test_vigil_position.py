@@ -60,3 +60,18 @@ def test_derived_counts_preserve_both_positions_and_denominators(bad):
     counts = audit.positions.counts(speaker())
     with pytest.raises(ValueError):
         audit.check(dict(counts, **bad), "first_choice", 4)
+
+
+def test_room_nonfirst_count_uses_only_accepted_advice_and_the_displayed_order():
+    p = speaker()
+    count = audit.vigil_matrix.nonfirst
+    assert count([p], "first_choice") == 0
+    with pytest.raises(ValueError):
+        count([p], None)
+    p["speech"][0].update(choice=p["speech"][0]["options"][0])
+    p["speech"][0].update(status="withheld" if p["speech"][0]["choice"] == "silence" else "succeeded")
+    assert count([p], "smol_prefix_brief") == 1
+    with pytest.raises(ValueError):
+        count([p], "first_choice")
+    with pytest.raises(ValueError):
+        count([p], "random")

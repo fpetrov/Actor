@@ -78,6 +78,12 @@ def execute(root, scores, logs, output, panel):
     blocks = stats.rounded(data)
     totals = files.read_json(scores / "report.json", 8_000_000)["totals"]
     result = report(plan, blocks, totals)
+    if any(a.guide == "first_choice" for a in plan.arms.values()):
+        values = files.read_json(scores / "cells.json", 8_000_000)["values"]
+        for arm, rooms in blocks.items():
+            for seed, row in rooms.items():
+                if row["used"] - row["first"] != values[arm][seed]["nonfirst"]:
+                    raise ValueError("First-option comparison differs from native scores")
     source = files.verify(scores).get("source_manifest_sha256") or files.checksum(scores / "manifest.json")
     run = files.Run(output, dict(study=STUDY, scores=source, logs=audit,
                                  order=files.digest(vigil_guides.first_table())))
