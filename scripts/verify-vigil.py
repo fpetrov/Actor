@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -38,7 +39,42 @@ def prepare(directory: Path) -> Path:
                  "packages", "shared", "generated"]:
         shutil.copytree(ROOT / path, directory / path,
                         ignore=shutil.ignore_patterns("obj", "bin", "__pycache__", ".DS_Store"))
+    # In batch mode 6000.6 may index an empty list on a fresh project.
+    # Seed only the default index for this disposable project. Never copy
+    # the developer's UserSettings or use their open project for tests.
+    settings = project / "UserSettings"
+    settings.mkdir()
+    (settings / "Search.index").write_text(json.dumps({
+        "name": "Assets", "roots": ["Assets", "Packages"], "includes": [],
+        "excludes": ["Assets/Temp/", "Assets/External/"],
+        "options": {"types": True, "properties": True, "extended": False, "dependencies": True},
+        "baseScore": 999}), encoding="utf-8")
     return project
+
+
+def diagnostics(lines):
+    """Detect exceptions even if the Play Mode driver recorded all assertions."""
+    failures, metrics = [], []
+    for number, line in enumerate(lines, start=1):
+        if re.match(r"^(?:Unhandled [Ee]xception|[\w.+]+Exception|Assertion failed|Fatal error)\b", line):
+            failures.append(number)
+        if not line.startswith(("VIGIL_ALLOC ", "VIGIL_WIRE ", "VIGIL_PRIMITIVE ", "VIGIL_LABELS ",
+                                "VIGIL_SOUND ", "VIGIL_TRAVEL ")):
+            continue
+        words = line.split()
+        row = {"test": words[0]}
+        for token in words[1:]:
+            key, _, value = token.partition("=")
+            if not value:
+                if key in ("Whisper", "Talk", "Call"):
+                    row["mode"] = key
+            elif re.fullmatch(r"[a-zA-Z][a-zA-Z0-9]*", key):
+                if re.fullmatch(r"-?\d+(?:\.\d+)?", value):
+                    row[key] = float(value) if "." in value else int(value)
+                elif key == "step" and value in ("server8", "stock8", "client1", "watch1"):
+                    row[key] = value
+        metrics.append(row)
+    return failures, metrics
 
 
 def run(editor: Path, project: Path, results: Path, suite: str, timeout: int) -> dict:
@@ -57,11 +93,15 @@ def run(editor: Path, project: Path, results: Path, suite: str, timeout: int) ->
         status = "timeout"
     lines = log.read_text(errors="replace").splitlines() if log.is_file() else []
     checks = [line for line in lines if line.startswith(f"FORD_{verification.upper()}_CHECK ")]
-    passed = status == 0 and bool(checks)
+    failures, metrics = diagnostics(lines)
+    passed = status == 0 and bool(checks) and not failures
     if suite in GUILD:
         report = receipt / "checks.txt"
         passed = passed and report.is_file() and len(report.read_text().splitlines()) == len(checks)
+    if metrics:
+        (results / f"{suite}-metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     return {"suite": suite, "passed": passed, "exit": status, "checks": len(checks),
+            "exception_lines": failures,
             "seconds": round(time.monotonic() - started, 2)}
 
 

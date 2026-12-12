@@ -30,13 +30,13 @@ Run `python3 scripts/verify-vigil.py --suites online` with a fresh output path. 
 
 | Mode | Radius only | LOS | Walking | Chosen | Around | p95 µs | p99 µs |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Whisper | 128 | 128 | 118 | 128 | 0 | 0.1 | 3.5 |
-| Talk | 1,010 | 983 | 717 | 980 | 9 | 3.8 | 5.1 |
-| Call | 2,846 | 2,614 | 1,424 | 2,716 | 137 | 20.4 | 41.4 |
+| Whisper | 128 | 128 | 118 | 128 | 0 | 0.1 | 3.8 |
+| Talk | 1,010 | 983 | 717 | 980 | 9 | 4.0 | 9.0 |
+| Call | 2,846 | 2,614 | 1,424 | 2,716 | 137 | 20.7 | 44.8 |
 
 No sampled pair was asymmetric or audible beyond its radius. The measured model can both lose LOS pairs to attenuation and recover others around a corner. A .03 px partition, a sealed courtyard, a single fence, one and two bends, an invalid coordinate and the inclusive distance threshold have separate assertions. These are comparisons of rules, without ground truth from player judgments. In particular the movement test rejects many crossings of water.
 
-Unity 6000.6.4f1 Play Mode, M3 Pro, two other local room studies running. First graph construction took 3.879 ms. In 512 bursts eight speakers called across two clusters on opposite sides of a real obstruction. Of 28,672 directed queries, 23,248 passed. The entire 56-query burst took 345 / 473 / 524 µs at p50 / p95 / p99. The warmed acoustic loops allocated zero managed bytes on the calling thread. These stopwatch samples exclude message encoding, transport, bots and drawing. Many quick range misses fall below clock resolution. Do not treat timings as a CI limit.
+Unity 6000.6.4f1 Play Mode, M3 Pro, two other local room studies running. First graph construction took 4.399 ms. In 512 bursts eight speakers called across two clusters on opposite sides of a real obstruction. Of 28,672 directed queries, 23,248 passed. The entire 56-query burst took 346 / 481 / 531 µs at p50 / p95 / p99. The calibrated recorder saw no GC.Alloc events on the calling thread in the warmed acoustic loops. These stopwatch samples exclude message encoding, transport, bots and drawing. Many quick range misses fall below clock resolution. Do not treat timings as a CI limit.
 
 ## Editable art
 
@@ -85,4 +85,23 @@ Up to four plates fit, or three below 640 logical pixels. The search penalizes c
 
 `python scripts/vigil_voices.py --player "$PLAYER" --display 1280x720 --output build/voices-pictures` opens one window and three headless guests on loopback. The room script moves characters and sends authored lines through ordinary Skills. The optional client flag `--vigil-voice-proof` captures five actual frames, including an unsent draft and the journal. It only runs in desktop Actor mode against a loopback broker. It requires a display. The 960×540 and 1280×720 runs produced personal counts of 5, 4, 3 and 4. The figures show the 1280×720 trial. These are rendering tests, independent of the social policy.
 
-The extended `online` Play Mode suite passed 147 checks. It enters Cyrillic through the Input System, changes audience, injures a writer, reaches a market, replaces a watch, detaches a line after transformation and queues eight speakers on 560×310, 640×360 and 967×541 boards. After warm-up 512 four-line layout passes took 42.5 / 43.0 / 49.7 µs at p50 / p95 / p99 with zero managed allocation on the calling thread. This timing excludes networking, text arrival and drawing. Use `VIGIL_LABELS` in the log to compare machines.
+The extended `online` Play Mode suite passed 161 checks. It enters Cyrillic through the Input System, changes audience, injures a writer, reaches a market, replaces a watch, detaches a line after transformation and queues eight speakers on 560×310, 640×360 and 967×541 boards. After warm-up 512 four-line layout passes took 42.7 / 50.2 / 52.9 µs at p50 / p95 / p99 with zero GC.Alloc events on the calling thread. This timing excludes networking, text arrival and drawing. Use `VIGIL_LABELS` in the log to compare machines.
+
+
+## Cost of a crowded room
+
+[Full Play Mode measurements](results/vigil-wire/online-metrics.json) · [Fixture](../../Agents%20Arena/Assets/FordFlat/VigilTrafficVerification.cs) · [Wire code](../../Agents%20Arena/Assets/FordFlat/VigilSpeechWire.cs)
+
+The first Mono allocation readings were invalid. `GC.GetAllocatedBytesForCurrentThread` returned a zero delta for eight newly allocated 4 KiB arrays. The [Unity current-thread recorder](https://docs.unity.com/en-us/engine/6000.6/script-reference/unity/profiling/profilerrecorderoptions/collectonlyoncurrentthread) on the `GC.Alloc` marker measured all eight allocations, and a control with an empty interval measured zero. All timing and allocation results on this page now use the rerun with that positive control. Counts measure allocation events. They give no byte total or whole-process memory figure.
+
+In this Unity Mono build each `BinaryWriter.Write(float)` caused one managed allocation. Writing the same IEEE-754 bits as a little-endian integer avoided all 128 temporaries in a 128-float test. A cached recipient filter also avoids creating a predicate for every state snapshot. The comparison below isolates the change of writer. Both variants have the same recipient filter. The fixture compares bytes for eight seats at each load and checks guest 1 throughout the run. It checks compatibility separately for finite, subnormal, signed-zero and non-finite float values.
+
+| New entries per listener | Max bytes per packet | Stock writer, 8 guests p95 µs | Current writer, 8 guests p95 µs | Stock → current events per 8 | Read 1 packet p95 µs | Project 1 watch p95 µs |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 878 | 120.3 | 85.3 | 1,010 → 0 | 11.7 | 17.7 |
+| 8 × 80 Cyrillic letters | 2,358 | 151.2 | 115.0 | 1,074 → 0 | 18.1 | 26.5 |
+| 24 × 90 three-byte glyphs | 7,958 | 281.1 | 240.1 | 1,202 → 0 | 37.1 | 29.5 |
+
+In `e73c9cf` both writer paths encode the same world, alternating order. After four warm-ups there are 128 uninstrumented timing samples and 128 separate allocation samples per load. Packet size changes with the random world. The last row fills every slot directly to stress the encoder. Real speaking cooldowns prevent this burst in a single tick. Even these packets fit under 32,768 bytes in the measured scene. The client's bounded personal journal retains up to 24 entries. Projecting it into the agent Watch message produced a maximum size of 7,551 bytes. The decoder still allocated 15, 33 and 65 objects per sample, and the Watch projection 24, 51 and 51 respectively. This is a remaining cost at snapshot frequency.
+
+The fixture exercises the game's state serializer and decoder. It excludes the actual socket, packet fragmentation, gRPC, graphical drawing, managed collection stalls outside the measured intervals and model latency. The results do not imply a specific FPS on desktop or mobile. For an independent run use `python3 scripts/verify-vigil.py --suites online --output build/voice-profile` with a fresh output folder. The verifier writes `online-metrics.json` with aggregate values only and fails even on a successful exit if an exception appears in the Unity log.
