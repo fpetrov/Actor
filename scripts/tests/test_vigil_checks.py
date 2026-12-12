@@ -180,3 +180,27 @@ def test_uncontrolled_seat_never_counts_as_an_agent_or_a_voice():
     for change in (dict(players=4), dict(terminal=4), dict(reactions={**good["reactions"], "completed": 0})):
         with pytest.raises(ValueError):
             gate.assess(c, {**good, **change}, {})
+
+
+def test_shared_service_must_reconcile_each_private_reader_and_release_process():
+    c = gate.SHARED["shared-human"]
+    wall = dict.fromkeys(("waiting", "suspended", "restart", "decision", "command", "read_only",
+                          "episode_other", "between"), 1.)
+    usage = dict(requested=4, computed=3, accepted=1, abandoned=1, input_tokens=500, ready_ms=3210)
+    model = dict(starts=1, served=2, ready=3, used=1, most_requests=2, sent=3, completed=3, tokens=500,
+                 closed=True, failed=False)
+    ok = dict(schema="vigil.participation.v1", passed=True, players=3, seed=c.seed, channels=c.channels,
+              brain=c.brain, terminal=3, timed_players=3, winner="village", reasons={"watch_result": 3},
+              elapsed=17., decisions=18, wall_person_seconds=wall, parallel_person_seconds=dict(continuation=0.,
+              reaction=3.), completed_with_commands={"vigil.navigate": 1},
+              reactions=dict(attempts=2, completed=1, during_work=1, commands=2),
+              advised_players=3, shared_model=model, advice=usage)
+    evidence = gate.assess(c, ok, {})
+    assert evidence["agents"] == 3 and evidence["shared_model"] == model
+    for update in (dict(starts=2), dict(ready=4), dict(served=1), dict(used=2), dict(most_requests=7),
+                   dict(sent=2), dict(completed=4), dict(tokens=499), dict(closed=False), dict(failed=True)):
+        with pytest.raises(ValueError):
+            gate.assess(c, {**ok, "shared_model": {**model, **update}}, {})
+    for change in (dict(advised_players=2), dict(advice={**usage, "abandoned": 0})):
+        with pytest.raises(ValueError):
+            gate.assess(c, {**ok, **change}, {})

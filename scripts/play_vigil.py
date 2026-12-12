@@ -22,6 +22,8 @@ def options(argv=None):
     mode.add_argument("--name", help="Play as a human using this display name (default Иней)")
     team = p.add_mutually_exclusive_group()
     team.add_argument("--model", type=Path, help="Use the same offline Vigil strategy for each agent")
+    team.add_argument("--local", type=Path, metavar="QWEN",
+                      help="Let all agents consult one offline Qwen3-0.6B process with independent requests")
     team.add_argument("--varied", action="store_true", help="Mix different memories and goals without model weights")
     team.add_argument("--lineup", type=Path, nargs="+", metavar="PROFILE",
                       help="One local Vigil strategy JSON per agent in lobby order, excluding the human")
@@ -42,7 +44,10 @@ def options(argv=None):
         # Read before opening the room. An editor saving a file during the
         # match must not change the strategy when a new objective starts.
         agents = args.seats - int(not args.watch)
-        if args.lineup:
+        if args.local:
+            from actor_vigil.local_advisor import folder
+            args.local = folder(args.local)
+        elif args.lineup:
             if len(args.lineup) != agents:
                 p.error(f"Для --lineup нужен отдельный файл на каждого агента. Ожидается {agents}.")
             args.lineup = tuple(strategy.load(path) for path in args.lineup)
@@ -86,7 +91,18 @@ async def game(sessions, args):
     if any(local.state(s).players != args.seats for s in sessions):
         raise RuntimeError("Один из гостей покинул комнату")
     print("Дозор начинается.", flush=True)
-    result = await local.match(sessions, args.seconds, brain="vigil-company", lineup=args.lineup)
+    if args.local:
+        print("Для всех агентов загружается одна локальная модель. Пока она запускается, действуют правила.",
+              flush=True)
+        result = await local.match(sessions, args.seconds, brain="vigil-local", model=args.local, share_model=True)
+        model = result["shared_model"]
+        usage = result.get("advice", {})
+        if model["failed"] or usage.get("failures"):
+            print("Локальная модель недоступна. Агенты продолжили по правилам.", flush=True)
+        print(f"Модель обработала {model['completed']} запросов. Агенты применили {usage.get('accepted', 0)} "
+              f"ответов. Входных токенов {model['tokens']}.", flush=True)
+    else:
+        result = await local.match(sessions, args.seconds, brain="vigil-company", lineup=args.lineup)
     if not result["passed"]:
         raise RuntimeError("Нет общего подтверждённого исхода. Проверьте лимит времени и журналы.")
     return result

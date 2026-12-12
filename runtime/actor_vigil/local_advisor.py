@@ -37,9 +37,10 @@ def environment():
             "HF_HUB_DISABLE_TELEMETRY": "1", "TOKENIZERS_PARALLELISM": "false"}
 
 
-async def launch(path):
+async def launch(path, *, seats=None):
     return await asyncio.create_subprocess_exec(
         sys.executable, "-I", "-m", "actor_vigil.local_worker", str(path),
+        *([str(seats)] if seats is not None else []),
         env=environment(), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL, limit=wire.MAX_LINE)
 
@@ -70,11 +71,95 @@ async def stop(process):
             await process.wait()
 
 
+class SharedScorer:
+    """One isolated read-only model process per local watch.
+
+    Each advisor owns its conversation, deadline, usage and reply. Only the
+    pipe and immutable model weights are shared. A framing error retires
+    the whole pipe before another request can read it.
+    """
+
+    def __init__(self, path, seats):
+        if type(seats) is not int or not 1 <= seats <= 8:
+            raise ValueError("Supply the number of controlled players")
+        self.path = folder(path)
+        self.seats = seats
+        self._issued = self.sent = self.completed = self.tokens = self.starts = 0
+        self._child = self._boot = None
+        self._lock = asyncio.Lock()
+        self.failed = self.closed = False
+
+    def advisor(self):
+        if self._issued == self.seats or self.closed:
+            raise ValueError("No more participants in this local watch")
+        self._issued += 1
+        return LocalAdvisor(self.path, shared=self)
+
+    async def _start(self):
+        try:
+            async with asyncio.timeout(30):
+                self.starts += 1
+                self._child = await launch(self.path, seats=self.seats)
+                reply = await self._child.stdout.readline()
+                if reply not in (b"v2 mps\n", b"v2 cpu\n"):
+                    raise ValueError("Unrecognised shared model")
+                return reply[3:-1].decode("ascii")
+        except Exception:
+            self.failed = True
+            await stop(self._child)
+            return None
+
+    async def connect(self):
+        if self.closed or self.failed:
+            raise RuntimeError("Local model unavailable")
+        if self._boot is None:
+            self._boot = asyncio.create_task(self._start())
+        device = await asyncio.shield(self._boot)
+        if not device or self.closed or self.failed:
+            raise RuntimeError("Local model unavailable")
+        return device
+
+    async def exchange(self, cue, abandoned):
+        line = wire.request(cue)
+        async with self._lock:
+            if abandoned():
+                return None
+            if self.failed or self.closed or self._child is None or self.sent >= self.seats * wire.CALLS:
+                raise RuntimeError("Local model unavailable")
+            try:
+                async with asyncio.timeout(6):
+                    self.sent += 1
+                    tag = f"{self.sent} ".encode("ascii")
+                    self._child.stdin.write(tag + line)
+                    await self._child.stdin.drain()
+                    reply = await self._child.stdout.readline()
+                    if not reply.startswith(tag) or len(reply) > wire.MAX_LINE:
+                        raise ValueError("Wrong local reply number")
+                    answer = wire.response(cue, reply[len(tag):])
+                    self.completed += 1
+                    self.tokens += answer[1]
+                    return answer
+            except BaseException:
+                self.failed = True
+                await stop(self._child)
+                raise
+
+    async def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        if self._boot is not None:
+            self._boot.cancel()
+            await asyncio.gather(self._boot, return_exceptions=True)
+        await stop(self._child)
+
+
 class LocalAdvisor:
     """Run rules until ready, on errors, in emergencies and after the last choice."""
 
-    def __init__(self, path):
+    def __init__(self, path, *, shared=None):
         self.path = path
+        self._shared = shared
         self.speaker = LiveSpeaker(self.ask, budget=wire.CALLS, timeout=.9)
         self._boot = self._pending = self._child = None
         self.closed = self.ready = False
@@ -91,20 +176,24 @@ class LocalAdvisor:
     async def _start(self):
         start = time.monotonic()
         try:
-            async with asyncio.timeout(30):
-                self._child = await launch(self.path)
-                reply = await self._child.stdout.readline()
-                if reply not in (b"v1 mps\n", b"v1 cpu\n"):
-                    raise ValueError("Unrecognised local model")
-                self.device = reply[3:-1].decode("ascii")
-                self.ready_ms = max(1, round((time.monotonic() - start) * 1000))
-                self.ready = not self.closed
+            if self._shared is not None:
+                self.device = await self._shared.connect()
+            else:
+                async with asyncio.timeout(30):
+                    self._child = await launch(self.path)
+                    reply = await self._child.stdout.readline()
+                    if reply not in (b"v1 mps\n", b"v1 cpu\n"):
+                        raise ValueError("Unrecognised local model")
+                    self.device = reply[3:-1].decode("ascii")
+            self.ready_ms = max(1, round((time.monotonic() - start) * 1000))
+            self.ready = not self.closed
         except Exception:
             self.failures += 1
             await stop(self._child)
 
     def _can_request(self):
         return (self.ready and not self.closed and self.requested < wire.CALLS
+                and (self._shared is None or not (self._shared.failed or self._shared.closed))
                 and self.remaining >= wire.MAX_INPUT and (self._pending is None or self._pending.done()))
 
     def __call__(self, frame, choice):
@@ -120,7 +209,15 @@ class LocalAdvisor:
             return None
         line = wire.request(cue)
         self.requested += 1
-        self._pending = asyncio.create_task(self._exchange(cue, line))
+        owner = asyncio.current_task()
+        previous_abandoned = self.abandoned
+        expires = time.monotonic() + self.speaker.gate.seconds
+
+        def abandoned():
+            return (self.closed or owner.cancelling() or self.abandoned != previous_abandoned
+                    or time.monotonic() >= expires)
+
+        self._pending = asyncio.create_task(self._exchange(cue, line, abandoned))
         try:
             # The read belongs to the child, not to the decision deadline.
             # Late answers still consume input and must drain in order.
@@ -129,17 +226,25 @@ class LocalAdvisor:
             self.abandoned += 1
             raise
 
-    async def _exchange(self, cue, line):
+    async def _exchange(self, cue, line, abandoned):
         start = time.monotonic()
         try:
-            async with asyncio.timeout(6):
-                self._child.stdin.write(line)
-                await self._child.stdin.drain()
-                choice, tokens = wire.response(cue, await self._child.stdout.readline())
-                self.computed += 1
-                self.tokens += tokens
-                self.remaining = max(0, self.remaining - tokens)
-                return choice
+            if self._shared is not None:
+                # Drop a queued turn on cancellation. If a request is
+                # already on the pipe, drain and charge its reply instead.
+                answer = await self._shared.exchange(cue, abandoned)
+                if answer is None:
+                    return None
+                choice, tokens = answer
+            else:
+                async with asyncio.timeout(6):
+                    self._child.stdin.write(line)
+                    await self._child.stdin.drain()
+                    choice, tokens = wire.response(cue, await self._child.stdout.readline())
+            self.computed += 1
+            self.tokens += tokens
+            self.remaining = max(0, self.remaining - tokens)
+            return choice
         except Exception:
             self.ready = False
             self.failures += 1

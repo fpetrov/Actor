@@ -190,3 +190,46 @@ async def test_reject_lineup_mistakes_before_starting_a_room():
                     dict(lineup=team[:1]), dict(lineup=("one.json", "two.json"))):
         with pytest.raises(ValueError, match="per controlled seat"):
             await play.local.match([object(), object()], 10, **dict({"brain": "vigil-company"}, **options))
+
+
+def test_local_model_is_checked_before_creating_a_private_room(tmp_path, monkeypatch):
+    from actor_research import qwen
+
+    path = tmp_path / "model"
+    path.mkdir()
+    monkeypatch.setattr(qwen, "FILES", {"config.json": (2, "unit")})
+    args = ["--player", __file__, "--local", str(path), "--mute"]
+    with pytest.raises(SystemExit):
+        play.options(args)
+    (path / "config.json").write_bytes(b"{}")
+    opts = play.options([*args, "--watch"])
+    assert opts.local == path.resolve() and opts.window.mute and opts.lineup is None
+    for extra in [["--varied"], ["--model", __file__], ["--lineup", __file__]]:
+        with pytest.raises(SystemExit):
+            play.options(args + extra)
+
+
+async def test_only_local_players_may_share_weights():
+    for extra in (dict(brain="vigil-company"), dict(brain="vigil-pilot"),
+                  dict(brain="vigil-local", lineup=play.strategy.varied(2))):
+        with pytest.raises(ValueError, match="Only local"):
+            await play.local.match([object(), object()], 10, share_model=True, **extra)
+
+
+async def test_watch_uses_one_scorer_for_all_controlled_seats(monkeypatch):
+    sessions = [object()] * 4
+    settings = NS(seats=4, watch=True, seconds=180, local=Path("weights"))
+
+    async def seats(group):
+        assert group is sessions
+
+    async def match(group, duration, **options):
+        assert group is sessions and duration == 180
+        assert options == dict(brain="vigil-local", share_model=True, model=settings.local)
+        return {"passed": True, "shared_model": dict(completed=7, tokens=915, failed=False),
+                "advice": dict(accepted=4)}
+
+    monkeypatch.setattr(play, "seats", seats)
+    monkeypatch.setattr(play.local, "match", match)
+    monkeypatch.setattr(play.local, "state", lambda s: NS(players=4))
+    assert (await play.game(sessions, settings))["passed"]

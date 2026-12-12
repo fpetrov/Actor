@@ -158,6 +158,7 @@ actor-research usage docs/research/results/counsel-v1 --probe terra_low --matche
 | `brains` | Дозор с четырьмя участниками, вход третьего через `actorctl` и отдельные игры `vigil-company` с правилами, ансамблем и гибридным профилем |
 | `play` | Четыре фоновых запуска. В двух комнатах по четыре агента, в двух по три агента и один обычный клиент. Для разных составов проверяются стратегии на каждом месте. В обычном клиенте нет команд Runtime или имитации клавиатуры. Проверяются соединение, речь и итог для всех агентов. Удобство ручного управления оценивается отдельно |
 | `local` | Одна копия модели в комнате. В одном случае она у гостя, вошедшего через CLI, в другом у первого игрока. Проверяются загрузка, число вызовов, лимит токенов и завершение участия |
+| `shared` | Три комнаты с одним общим процессом модели для трёх, четырёх и восьми агентов. Проверяются отдельные лимиты, получение и применение ответов, сумма расхода и завершение процесса |
 
 ```sh
 python scripts/vigil_checks.py run --player "$PLAYER" --group controls --root build/controls --case start
@@ -165,6 +166,8 @@ python scripts/vigil_checks.py run --player "$PLAYER" --group controls --root bu
 python scripts/vigil_checks.py score --player "$PLAYER" --group controls --root build/controls --output build/control-results
 python scripts/vigil_checks.py run --player "$PLAYER" --group local --root build/local --weights "$QWEN"
 python scripts/vigil_checks.py score --player "$PLAYER" --group local --root build/local --output build/local-results
+python scripts/vigil_checks.py run --player "$PLAYER" --group shared --root build/shared --weights "$QWEN"
+python scripts/vigil_checks.py score --player "$PLAYER" --group shared --root build/shared --output build/shared-results
 ```
 
 Для остальных групп замените `controls` и пути в примере. Задание без `--case` пройдёт всю группу. Повторная команда проверит уже готовые комнаты. Для незавершённой попытки оставьте журналы в отдельной папке рядом с корнем группы и повторите проверку. Если менялись сборка или исходники, дайте запуску новый корень. `score` перечитывает каждый закрытый журнал, сверяет его с результатом при запуске и требует всю группу целиком. На публикацию идут только сведения об условиях, выбранные числовые показатели и общая контрольная сумма. Код комнаты, диагнозы, клиентские логи и каталоги мест не публикуются. Время работы отдельных навыков может перекрываться с речью. Два запуска с разными начальными условиями не подходят для оценки превосходства модели.

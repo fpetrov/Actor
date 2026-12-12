@@ -79,13 +79,18 @@ LOCAL = {
     "local-cli": Case("actorctl", 4, 660, brain="vigil-local"),
     "local-peer": Case("match", 4, 661, brain="vigil-local"),
 }
+SHARED = {
+    "shared-watch": Case("watch", 4, 679, brain="vigil-local"),
+    "shared-human": Case("human", 4, 680, brain="vigil-local"),
+    "shared-eight": Case("watch", 8, 681, brain="vigil-local"),
+}
 PLAY = {
     "watch": Case("watch", 4, 675, brain="vigil-company", profile="hybrid"),
     "human": Case("human", 4, 676, brain="vigil-company"),
     "varied": Case("watch", 4, 677, brain="vigil-company", lineup="varied"),
     "mixed": Case("human", 4, 678, brain="vigil-company", lineup="mixed"),
 }
-GROUPS = dict(controls=CONTROLS, travel=TRAVEL, brains=BRAINS, local=LOCAL, play=PLAY)
+GROUPS = dict(controls=CONTROLS, travel=TRAVEL, brains=BRAINS, local=LOCAL, play=PLAY, shared=SHARED)
 CASES = {k: c for group in GROUPS.values() for k, c in group.items()}
 
 
@@ -122,11 +127,11 @@ def plan(group, player):
         if c.lineup == "mixed":
             profiles[c.lineup] = [strategy.load(p).sha256 for p in c.controls(base)[1:]]
     return dict(study="vigil.checks.v1", group=group, cases={n: asdict(c) for n, c in cases.items()},
-                profiles=profiles, weights=qwen.REVISION if group == "local" else None,
+                profiles=profiles, weights=qwen.REVISION if group in ("local", "shared") else None,
                 recipe=files.checksum(base / "examples/vigil/provision.json") if group == "controls" else None,
                 seconds=285, build=vigil_study.identify(player), source=vigil_matrix.source(),
                 runner=files.checksum(__file__),
-                **({"table": files.checksum(play_vigil.__file__)} if group == "play" else {}))
+                **({"table": files.checksum(play_vigil.__file__)} if group in ("play", "shared") else {}))
 
 
 def require(allowed):
@@ -170,9 +175,25 @@ def participation(c, row, profiles):
         data["different_strategies"] = len(assigned)
     elif c.brain == "vigil-local":
         usage = AdviceUsage(**row["advice"])
-        require(row["peers"] == "vigil-company" and row["local_entrant"] == ("cli" if c.launcher else "first")
-                and row["advised_players"] == 1 and usage.ready_ms > 0 and not usage.failures
-                and usage.computed == usage.requested <= 6 and usage.total_tokens <= 6144)
+        require(usage.ready_ms > 0 and not usage.failures)
+        if c.scenario in ("watch", "human"):
+            model = row["shared_model"]
+            counters = ("starts", "ready", "served", "used", "most_requests", "sent", "completed", "tokens")
+            require(all(type(model[k]) is int for k in counters)
+                    and model["closed"] is True and model["failed"] is False and model["starts"] == 1
+                    and row["advised_players"] == model["ready"] == agents
+                    and 2 <= model["served"] <= min(usage.computed, agents)
+                    and 1 <= model["used"] <= min(model["served"], usage.accepted)
+                    and 1 <= model["most_requests"] <= min(6, usage.requested)
+                    and model["sent"] == model["completed"] == usage.computed
+                    and usage.computed <= usage.requested <= min(usage.computed + usage.abandoned,
+                                                                 model["most_requests"] * agents)
+                    and 0 < model["tokens"] == usage.input_tokens == usage.total_tokens <= 1024 * usage.computed)
+            data["shared_model"] = {k: model[k] for k in (*counters, "closed", "failed")}
+        else:
+            require(row["peers"] == "vigil-company" and row["local_entrant"] == ("cli" if c.launcher else "first")
+                    and row["advised_players"] == 1 and usage.computed == usage.requested <= 6
+                    and usage.total_tokens <= 6144)
         data["advice"] = asdict(usage)
     if c.scenario in ("watch", "human"):
         data["agents"] = agents
@@ -260,15 +281,16 @@ def verify_case(root, config, name):
     return dict(plan=files.digest(config), logs=audit["logs_sha256"], measures=data)
 
 
-async def play_case(c, player, path, seconds):
+async def play_case(c, player, path, seconds, *, weights=None):
     """Exercise the seat and lobby paths unattended. No keystrokes, camera or fabricated player actions."""
     class Unattended(vigil_room.Window):
         def render(self, number, seats):
             return ["-batchmode", "-nographics", "-disableaudio"]
 
     mode = ["--watch"] if c.scenario == "watch" else ["--name", "Иней"]
+    controls = ["--local", str(weights)] if c.brain == "vigil-local" else c.controls(vigil_room.ROOT)
     args = play_vigil.options(["--player", str(player), "--mute", "--seats", str(c.seats), "--output", str(path),
-                               "--seconds", str(seconds), *mode, *c.controls(vigil_room.ROOT)])
+                               "--seconds", str(seconds), *mode, *controls])
     args.window = Unattended(args.window.human, mute=True)
     async with vigil_room.room(args.player, path, c.seats, seed=c.seed, channels=c.channels,
                                window=args.window) as sessions:
@@ -297,8 +319,8 @@ async def run(root, group, player, select, weights):
                     raise ValueError("Supply the pinned local model with --weights")
                 model = ["--model", str(weights)]
             print("Starting", name, flush=True)
-            if group == "play":
-                await play_case(c, player, path, config["seconds"])
+            if group in ("play", "shared"):
+                await play_case(c, player, path, config["seconds"], weights=weights)
             else:
                 await vigil_room.main(["--player", str(player), "--output", str(path), "--brain", c.brain,
                                       "--scenario", c.scenario, "--channels", c.channels, "--seed", str(c.seed),
@@ -324,7 +346,7 @@ def score(root, group, player, output):
     out.finish(dict(config_sha256=out.config, rooms=len(cases), guests=sum(c.seats for c in cases.values()),
                     affected_rooms=0, logs_sha256=files.digest(seals), checks=rows),
                [sys.modules[__name__], vigil_audit, vigil_matrix, vigil_room, vigil_study, strategy, files,
-                *([play_vigil] if group == "play" else [])])
+                *([play_vigil] if group in ("play", "shared") else [])])
     files.verify(output)
 
 
@@ -335,7 +357,7 @@ if __name__ == "__main__":
     p.add_argument("--root", required=True, type=Path, help="Private per-group directory")
     p.add_argument("--player", required=True, type=Path)
     p.add_argument("--case", choices=CASES, action="append", help="Run only the named cases in this group")
-    p.add_argument("--weights", type=Path, help="Offline Qwen3 directory for the local group")
+    p.add_argument("--weights", type=Path, help="Offline Qwen3 directory for the local and shared groups")
     p.add_argument("--output", type=Path, help="New directory for the complete public scores")
     args = p.parse_args()
     if args.mode == "run" and not args.output:

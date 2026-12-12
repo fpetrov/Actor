@@ -450,9 +450,13 @@ async def activities(sessions, scenario):
             "attempts": rows, "passed": bool(rows) and all(row["status"] == "succeeded" for row in rows)}
 
 
-async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=None):
+async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=None, share_model=False):
     """One bounded participation per seat. Only the evaluator aggregates outcomes."""
     from actor_vigil.strategy import Profile
+    from actor_vigil.local_advisor import SharedScorer
+    if type(share_model) is not bool or share_model and (brain != "vigil-local" or lineup is not None):
+        raise ValueError("Only local participants may use a shared scorer")
+    shared = SharedScorer(model, len(sessions)) if share_model else None
     if lineup is not None and (type(lineup) is not tuple or not 1 <= len(lineup) == len(sessions) <= 8
                                or brain != "vigil-company" or model is not None
                                or any(type(p) is not Profile for p in lineup)):
@@ -461,24 +465,29 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=No
 
     async def participate(session, provider, profile):
         selected = str(profile) if profile is not None and type(profile) is not Profile else profile
+        options = ({"shared": shared} if shared is not None else
+                   {"model": selected} if selected is not None else {})
         controller = MatchEpisodeController(session, SkillRegistry.discover(),
-            lambda: brains.create(provider, **({"model": selected} if selected is not None else {})),
+            lambda: brains.create(provider, **options),
             MatchPolicyRegistry.create("vigil"),
             limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15))
         result = await controller.run()
         print("Participation", result.status, result.reason, result.decisions, flush=True)
         return result, controller.report()
 
-    async with asyncio.TaskGroup() as group:
-        seats = []
-        for i, session in enumerate(sessions):
-            peer = i > 0 and brain == "vigil-local"
-            if peer:
-                task = participate(session, "vigil-company", None)
-            else:
-                task = participate(session, brain, lineup[i] if lineup is not None else model)
-            seats.append(group.create_task(task))
-        await start_watch(sessions)
+    try:
+        async with asyncio.TaskGroup() as group:
+            seats = []
+            for i, session in enumerate(sessions):
+                if i > 0 and brain == "vigil-local" and shared is None:
+                    task = participate(session, "vigil-company", None)
+                else:
+                    task = participate(session, brain, lineup[i] if lineup is not None else model)
+                seats.append(group.create_task(task))
+            await start_watch(sessions)
+    finally:
+        if shared is not None:
+            await shared.close()
     results = [seat.result() for seat in seats]
     winners = {r.outcome.get("winner") for r, _ in results if r.authoritative_terminal}
     completed = all(r.status == "completed" and r.authoritative_terminal for r, _ in results)
@@ -491,6 +500,20 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=No
     for i, (_, participant) in enumerate(results):
         expected = lineup[i].sha256 if lineup is not None and completed else None
         include_participant(report, participant, expected_strategy=expected)
+    if shared is not None:
+        usage = report.get("advice", {})
+        members = [p.get("reactions", {}).get("advice", {}) for _, p in results]
+        # Session reports omit private counters after a non-authoritative
+        # cutoff. Do not mistake an incomplete watch for a billing error.
+        if completed and (usage.get("computed", 0) != shared.completed or usage.get("input_tokens", 0) != shared.tokens
+                or not shared.completed <= shared.sent <= usage.get("requested", 0) <= 6 * len(sessions)):
+            raise ValueError("Shared model and private usage do not reconcile")
+        report["shared_model"] = dict(starts=shared.starts, sent=shared.sent, completed=shared.completed,
+                                      ready=sum(m.get("ready_ms", 0) > 0 for m in members),
+                                      served=sum(m.get("computed", 0) > 0 for m in members),
+                                      used=sum(m.get("accepted", 0) > 0 for m in members),
+                                      most_requests=max(m.get("requested", 0) for m in members),
+                                      tokens=shared.tokens, failed=shared.failed, closed=shared.closed)
     return report
 
 

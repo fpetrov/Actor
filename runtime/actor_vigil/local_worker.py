@@ -59,18 +59,26 @@ def response(cue, line):
     return cue.options[int(choice)], int(cost)
 
 
-def serve(engine, reader, writer):
-    writer.write(f"v1 {engine.device}\n".encode("ascii"))
+def serve(engine, reader, writer, *, seats=None):
+    if seats is not None and (type(seats) is not int or not 1 <= seats <= 8):
+        raise ValueError("Use one to eight participants")
+    # A room-scoped worker echoes a strictly increasing request number.
+    # It does not receive seat IDs or keep state between the prompts.
+    version = "v1" if seats is None else "v2"
+    writer.write(f"{version} {engine.device}\n".encode("ascii"))
     writer.flush()
-    for _ in range(CALLS):
+    for step in range(1, CALLS * (seats or 1) + 1):
         line = reader.readline(MAX_LINE + 1)
         if not line:
             break
-        writer.write(score(engine, line))
+        tag = b"" if seats is None else f"{step} ".encode("ascii")
+        if not line.startswith(tag) or len(line) > MAX_LINE:
+            raise ValueError("Unexpected local request number or length")
+        writer.write(tag + score(engine, line[len(tag):]))
         writer.flush()
 
 
-def main(folder):
+def main(folder, seats=None):
     import torch
     from actor_research.providers import LocalChoice
 
@@ -78,10 +86,10 @@ def main(folder):
     # LocalChoice verifies the pinned snapshot before either tokenizer or model
     # construction. Loading weights is never charged as a game inference.
     engine = LocalChoice(Path(folder), threads=2, device=device)
-    serve(engine, sys.stdin.buffer, sys.stdout.buffer)
+    serve(engine, sys.stdin.buffer, sys.stdout.buffer, seats=seats)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Expected one local model directory")
-    main(sys.argv[1])
+    if len(sys.argv) not in (2, 3) or len(sys.argv) == 3 and sys.argv[2] not in tuple("12345678"):
+        raise SystemExit("Expected a local model directory and optional participant count")
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else None)

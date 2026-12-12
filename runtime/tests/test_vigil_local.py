@@ -369,3 +369,174 @@ async def test_worker_exiting_between_last_timeout_and_kill_is_still_reaped(monk
     await local.stop(child)
     assert signals == ["terminate", "kill"]
     assert child.returncode == 0
+
+
+def test_shared_worker_tags_only_requests_and_bounds_the_whole_room():
+    class Model:
+        device = "cpu"
+
+        def answer(self, prompts, style):
+            assert len(prompts) == 1
+            return Reply("completed", 0., {"q00": "A"}, {"input_tokens": 156, "total_tokens": 156}, 0)
+
+    def send(i):
+        return f"{i} ".encode() + wire.request(cue())
+
+    out = BytesIO()
+    wire.serve(Model(), BytesIO(b"".join(map(send, range(1, 15)))), out, seats=2)
+    header, *rows = out.getvalue().splitlines(keepends=True)
+    assert header == b"v2 cpu\n" and len(rows) == 12
+    for i, row in enumerate(rows, 1):
+        tag, data = row.split(b" ", 1)
+        assert tag == str(i).encode() and wire.response(cue(), data)[1] == 156
+    for wrong in (send(2), send(1) * 2, wire.request(cue()), b"1 " + b"x" * 100):
+        with pytest.raises(ValueError):
+            wire.serve(Model(), BytesIO(wrong), BytesIO(), seats=2)
+    for n in (True, -1, 0, 9):
+        with pytest.raises(ValueError):
+            wire.serve(Model(), BytesIO(), BytesIO(), seats=n)
+        with pytest.raises(ValueError):
+            local.SharedScorer("here", n)
+
+
+@pytest.fixture
+async def shared(child, monkeypatch):
+    monkeypatch.setattr(local, "folder", lambda path: path)
+    starts = []
+
+    async def launch(path, *, seats):
+        starts.append((path, seats))
+        assert starts == [("model", 2)]
+        return child
+
+    monkeypatch.setattr(local, "launch", launch)
+    pool = local.SharedScorer("model", 2)
+    yield pool
+    await pool.close()
+    await pool.close()
+    assert len(starts) == pool.starts <= 1
+    assert not starts or child.closed.is_set()
+
+
+async def neighbours(shared, child):
+    a, b = shared.advisor(), shared.advisor()
+    child.stdout.feed_data(b"v2 cpu\n")
+    for advisor in (a, b):
+        advisor.prepare(4096)
+    await asyncio.wait_for(asyncio.gather(a._boot, b._boot), 1.)
+    assert shared.starts == 1 and a.ready and b.ready and a.device == b.device == "cpu"
+    assert a.speaker.gate is not b.speaker.gate
+    return a, b
+
+
+async def test_shared_advisors_keep_private_replies_and_budgets(shared, child):
+    a, b = await neighbours(shared, child)
+    with pytest.raises(ValueError):
+        shared.advisor()
+    q, r = cue(), cue("watch")
+    first = asyncio.create_task(a.ask(q))
+    await asyncio.wait_for(child.ready.wait(), 1.)
+    second = asyncio.create_task(b.ask(r))
+    await asyncio.sleep(0)
+    assert child.written == [b"1 " + wire.request(q)]
+    child.stdout.feed_data(b"1 1 102\n2 0 140\n")
+    assert await first == q.options[1] and await second == r.options[0]
+    assert child.written[1] == b"2 " + wire.request(r)
+    assert (a.remaining, b.remaining) == (4096 - 102, 4096 - 140)
+    await a.close()
+    assert not child.closed.is_set()
+    child.stdout.feed_data(b"3 1 138\n")
+    assert await b.ask(r) == r.options[1]
+    await b.close()
+    assert shared.completed == shared.sent == 3
+    assert shared.tokens == a.usage().total_tokens + b.usage().total_tokens == 380
+
+
+async def test_queued_cancellation_cannot_spend_another_players_turn(shared, child):
+    a, b = await neighbours(shared, child)
+    first = asyncio.create_task(a.ask(cue()))
+    await asyncio.wait_for(child.ready.wait(), 1.)
+    second = asyncio.create_task(b.ask(cue("watch")))
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    assert len(child.written) == 1
+    second.cancel()
+    child.stdout.feed_data(b"1 0 191\n")
+    with pytest.raises(asyncio.CancelledError):
+        await second
+    assert await first == cue().options[0]
+    await b._pending
+    assert len(child.written) == 1 and b.usage().abandoned == 1 and b.usage().total_tokens == 0
+    child.stdout.feed_data(b"2 0 147\n")
+    assert await b.ask(cue()) == cue().options[0] and shared.tokens == 338
+    await asyncio.gather(a.close(), b.close())
+
+
+async def test_drain_abandoned_reply_before_issuing_the_next_request(shared, child):
+    a, b = await neighbours(shared, child)
+    first = asyncio.create_task(a.ask(cue()))
+    await asyncio.wait_for(child.ready.wait(), 1.)
+    first.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    following = asyncio.create_task(b.ask(cue()))
+    await asyncio.sleep(0)
+    assert shared.sent == 1 and shared.tokens == 0
+    child.stdout.feed_data(b"1 1 134\n2 0 128\n")
+    assert await following == cue().options[0]
+    assert a.usage().total_tokens == 134 and b.usage().total_tokens == 128
+    assert a.usage().abandoned == 1 and not a.usage().accepted
+    await asyncio.gather(a.close(), b.close())
+
+
+@pytest.mark.parametrize("reply", [b"2 0 120\n", b"1 6 150\n", b"1 0 122 111\n", b"0 138\n"])
+async def test_mismatched_shared_reply_disables_further_reads(shared, child, reply):
+    a, b = await neighbours(shared, child)
+    child.stdout.feed_data(reply + b"2 0 100\n")
+    assert await asyncio.gather(a.ask(cue()), b.ask(cue())) == [None, None]
+    assert shared.failed and shared.sent == 1 and not shared.completed and child.closed.is_set()
+    assert await b.ask(cue()) is None and len(child.written) == 1
+    await asyncio.gather(a.close(), b.close())
+
+
+async def test_one_advisor_may_leave_during_shared_boot(shared, child):
+    a, b = shared.advisor(), shared.advisor()
+    for item in (a, b):
+        item.prepare(4096)
+    await asyncio.sleep(0)
+    await a.close()
+    child.stdout.feed_data(b"v2 mps\n")
+    await asyncio.wait_for(b._boot, 1.)
+    assert b.ready and not child.closed.is_set()
+    await b.close()
+
+
+async def test_room_rejects_old_worker_protocol(shared, child):
+    a = shared.advisor()
+    child.stdout.feed_data(b"v1 cpu\n")
+    a.prepare(4096)
+    await asyncio.wait_for(a._boot, 1.)
+    assert a.usage().failures == 1 and shared.failed and not child.written
+    await a.close()
+
+
+async def test_pooled_brains_reuse_their_own_voice_across_objectives(shared):
+    from actor_vigil.match import VigilMatchPolicy
+
+    registry = BrainRegistry.discover()
+    lanes = []
+    for name in ("one", "two"):
+        policy = VigilMatchPolicy()
+        policy._scope = name
+        brain = registry.create("vigil-local", shared=shared)
+        lane = policy.reaction(brain)
+        assert brain.seat.select is lane.advisor
+        await brain.start(None, None)
+        await brain.close()
+        other = registry.create("vigil-local", shared=shared)
+        assert policy.reaction(other) is lane and other.seat.select is lane.advisor
+        lanes.append(lane)
+    assert lanes[0].advisor is not lanes[1].advisor
+    with pytest.raises(ActorError, match="one local"):
+        registry.create("vigil-local", shared=shared, model="also")
+    await asyncio.gather(*(lane.advisor.close() for lane in lanes))

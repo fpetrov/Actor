@@ -243,16 +243,17 @@ class LocalBrain(CompanyBrain):
     """The match policy keeps a single scorer as episodes rotate."""
     name = "vigil-local"
 
-    def __init__(self, folder):
+    def __init__(self, folder, *, shared=None):
         super().__init__()
         self.folder = folder
+        self._shared = shared
         # This identity is only compared within a policy. A filesystem
         # path must never enter any report, observation or decision cue.
-        self.strategy_id = (self.name, folder)
+        self.strategy_id = (self.name, folder, shared)
 
     def new_perspective(self, sightings=()):
         from .local_advisor import LocalAdvisor
-        self.advisor = LocalAdvisor(self.folder)
+        self.advisor = self._shared.advisor() if self._shared is not None else LocalAdvisor(self.folder)
         return Perspective(sightings=sightings, select=self.advisor)
 
     async def start(self, objective, catalog):
@@ -261,8 +262,12 @@ class LocalBrain(CompanyBrain):
         await super().start(objective, catalog)
 
 
-def local(*, model=None, **_):
-    from .local_advisor import folder
+def local(*, model=None, shared=None, **_):
+    from .local_advisor import SharedScorer, folder
+    if shared is not None:
+        if model is not None or type(shared) is not SharedScorer:
+            raise ActorError("vigil_model_invalid", "Choose one local scoring service or one model")
+        return LocalBrain(shared.path, shared=shared)
     return LocalBrain(folder(model))
 
 
