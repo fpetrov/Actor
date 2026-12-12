@@ -714,3 +714,31 @@ async def test_field_recorder_runs_on_owner_mask_without_taking_control(registry
             assert "say" not in sample
     finally:
         guest.close()
+
+
+@pytest.mark.parametrize("text", ["Подозреваю Льва", "Я обвиняю Льва!", "Я подозреваю: ЛЬВА."])
+def test_declined_accusation_can_prompt_a_defence_but_confers_no_evidence(text):
+    p = social.Perspective(clock=lambda: 22.)
+    row = {**said(2, "ask", mode="council"), "words": text}
+    reply = speak(p, council_at(5, row), now=22.)
+    assert interpret(reply["text"], p.book.lexicon) == Statement("deny")
+    assert p.initiative.log[-1]["reply"] == 1
+    assert p.book.accusers(1) == {2} and not p.book.direct and not p.book.witnesses(1)
+
+
+def test_inflected_suspicion_cannot_choose_between_two_public_handles_or_change_the_named_button():
+    for names in ({2: "Ян", 4: "Яна"}, {4: "Яна", 2: "Ян"}, {4: "Яна · 3", 2: "Ян"}):
+        lexicon = vocabulary(names)
+        assert interpret("Подозреваю Яна", lexicon) == Statement("unknown")
+        assert interpret("Под подозрением — Ян", lexicon) == Statement("accuse", 2)
+        assert interpret("Я видел, как Ян взял руну", lexicon) == Statement("report", 2)
+    for variants in (("Алёна", "Алена"), ("Марта", "Марта · 1")):
+        lexicon = vocabulary(dict(enumerate(variants, 1)))
+        assert interpret("Обвиняю " + variants[0][:-1] + "у", lexicon) == Statement("unknown")
+    usual = vocabulary(NAMES)
+    assert interpret("Обвиняю Настю", usual) == Statement("accuse", 2)
+    assert interpret("Подозреваю Андрея", usual) == Statement("accuse", 3)
+    for text in ("Льва — волк", "Я не обвиняю Льва", "Голосую за Льва", "Льва взял руну",
+                 "I suspect Льва", "Ян подозревает Льва", "Обвиняю Настю и Яна", "Подозреваю Марта"):
+        assert interpret(text, usual) == Statement("unknown")
+    assert interpret("Обвиняю Оленя", vocabulary({2: "Олень"})) == Statement("unknown")

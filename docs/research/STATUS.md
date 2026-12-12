@@ -555,3 +555,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 - After the label change, Play Mode passed the 110 council and 39 touch checks again. The next historical matrix compares memory and opening timing on short meetings. Its frozen client cannot validate the new minute.
 
 - Two further online Play Mode runs each passed 207 checks. A synthetic keyboard in a real guest scene sent a local question, a late opinion and a named vote to a separate authority scene. Actual snapshot updates preserved both drafts and the tentative vote. The second player could read the opinion and reply. Their adapter received no ballot target. [Reproduction](spatial.md#reading-and-composing).
+
+### Declined player names
+
+- `5351a33` passed 4,145 Python tests and 120 subtests with the optional backends present. The separate language patch passed a 292-test subset. The [case-form fixture](listening.md#кого-подозревают) changed 0/208 to 208/208 on scripted suspicions and left 364 controls uninterpreted. It covers the guest list and the public resident names. Collisions between a direct handle and somebody else's accusative stay ambiguous. A late reply can defend the listener, but an opinion still carries no first-hand evidence.

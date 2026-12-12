@@ -206,14 +206,47 @@ EXCHANGE = {
 }
 
 
+# Keep this finite. Player handles are arbitrary strings, and a bare suffix rule
+# would manufacture aliases for other players. Only use what this seat can read.
+_ACCUSATIVES = {
+    "илья": "илью", "фадей": "фадея", "тихон": "тихона",
+    "лука": "луку", "тимофей": "тимофея", "емельян": "емельяна",
+    "марта": "марту", "дарья": "дарью", "алена": "алену",
+    "савва": "савву", "матвей": "матвея", "лавр": "лавра",
+    "прохор": "прохора", "фрол": "фрола", "мирон": "мирона",
+    "глеб": "глеба", "кузьма": "кузьму", "данила": "данилу",
+    "иней": "инея", "лев": "льва", "луна": "луну", "ян": "яна",
+    "рада": "раду", "влас": "власа", "ива": "иву", "тим": "тима",
+    "настя": "настю", "андрей": "андрея",
+}
+
+
 class Lexicon(dict):
     def __init__(self, names):
         super().__init__()
         self.names = {}
+        self.accusative = {}
+
+        def include(form, who):
+            self.accusative[form] = who if self.accusative.get(form, who) == who else 0
+
         for ref, name in names.items():
             key = normalize(name)
             # Prefer silence if case folding or a missing ё merges names.
             self.names[key] = 0 if key in self.names else ref
+            # Keep exact handles as candidates. With both Ян and Яна present,
+            # "подозреваю Яна" cannot identify just one of the two.
+            include(key, ref)
+            base, dot, suffix = key.partition(" · ")
+            form = _ACCUSATIVES.get(base)
+            if dot and not suffix.isdecimal():
+                continue
+            if dot:
+                include(base, ref if form else 0)
+            if form:
+                include(form, ref)
+                if dot:
+                    include(form + dot + suffix, ref)
 
 
 def vocabulary(names):
@@ -274,6 +307,7 @@ _SHORT = (
 )
 _NAME = r"(?P<who>[\w-]+(?: [\w-]+){0,3}(?: · [0-9]{1,10})?)"
 _SAW = r"я видел[а]?,? как "
+_SUSPECT = re.compile(r"(?:я )?(?:подозреваю|обвиняю)[:,]? " + _NAME)
 _CLAIMS = (
     ("report", re.compile(_SAW + _NAME + r" (?:снял|взял|забрал)а? руну")),
     ("report", re.compile(r"i saw " + _NAME + r" take (?:a|the) rune")),
@@ -284,7 +318,6 @@ _CLAIMS = (
     ("alibi", re.compile(r"зеркало показало[, ]+" + _NAME + r" без метки")),
     ("alibi", re.compile(r"my mirror cleared " + _NAME)),
     # An opinion has a target, but is neither a sighting nor a cast vote.
-    ("accuse", re.compile(r"(?:я )?подозреваю[:,]? " + _NAME)),
     ("accuse", re.compile(r"(?:(?:я )?думаю|(?:мне )?кажется),? (?:что )?" + _NAME
                           + r" (?:[—-] )?(?:зверь|волк|вампир)")),
     ("accuse", re.compile(r"i suspect " + _NAME)),
@@ -320,6 +353,11 @@ def interpret(words, lexicon):
         return Statement("deny")
     if {"не", "нет", "not", "no"} & set(key.split()):
         return Statement("unknown")
+    # Case forms are limited to these two explicit opinions. Never apply
+    # them to witness statements, claims about a mirror, or a ballot.
+    if match := _SUSPECT.fullmatch(short):
+        subject = getattr(lexicon, "accusative", {}).get(match["who"], 0)
+        return Statement("accuse", subject) if subject else Statement("unknown")
     for intent, pattern in _CLAIMS:
         match = pattern.fullmatch(short)
         if match:
