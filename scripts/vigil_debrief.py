@@ -8,12 +8,12 @@ from statistics import fmean
 import sys
 
 from actor_autonomy import beliefs
-from actor_research import artifacts as files, perspectives, stats
+from actor_research import artifacts as files, cascades, perspectives, stats
 from actor_vigil import dialogue, events, social_memory
 import vigil_matrix
 
 
-def samples(root, scores):
+def samples(root, scores, evaluate=perspectives.evaluate):
     meta = files.verify(scores)
     if "cells.json" not in meta["files_sha256"]:
         raise ValueError("Only regrade a complete social panel")
@@ -36,7 +36,7 @@ def samples(root, scores):
         sha = files.checksum(trial / "manifest.json")
         if (checksums[trial.name] != sha or table["starts"][str(seed)] != record["fingerprint"]):
             raise ValueError("The scored trajectory has changed")
-        data[name][seed] = perspectives.evaluate(players, cfg["memory"])
+        data[name][seed] = evaluate(players, cfg["memory"])
     return panel, data
 
 
@@ -83,16 +83,25 @@ def report(points):
     return {"counts": totals, "rates": ratios, "paired": paired}
 
 
-def execute(root, scores, output):
-    panel, data = samples(root, scores)
-    config = {"study": "vigil.perspectives.v1", "plan": panel.model_dump(),
+def execute(root, scores, output, openings=False):
+    evaluate = cascades.evaluate if openings else perspectives.evaluate
+    panel, data = samples(root, scores, evaluate)
+    config = {"study": "vigil.openings.v1" if openings else "vigil.perspectives.v1", "plan": panel.model_dump(),
               "scores": files.checksum(scores / "manifest.json")}
-    result = {name: report(points) for name, points in data.items()}
+    if openings:
+        result = {}
+        for name, points in data.items():
+            counts = Counter()
+            for block in points.values():
+                counts.update(block)
+            result[name] = {"counts": counts}
+    else:
+        result = {name: report(points) for name, points in data.items()}
     run = files.Run(output, config)
     files.save(run.path / "blocks.json", stats.rounded(data))
     run.finish(stats.rounded({"config_sha256": run.config, "arms": result}),
                [sys.modules[__name__], vigil_matrix, vigil_matrix.conversations,
-                perspectives, social_memory, dialogue, events, beliefs, files, stats])
+                perspectives, social_memory, dialogue, events, beliefs, files, stats, *([cascades] if openings else [])])
     files.verify(output)
 
 
@@ -101,4 +110,5 @@ if __name__ == "__main__":
     parser.add_argument("--root", required=True, type=Path, help="private completed panel")
     parser.add_argument("--scores", required=True, type=Path, help="corresponding verified aggregate")
     parser.add_argument("--output", required=True, type=Path, help="new public aggregate directory")
+    parser.add_argument("--openings", action="store_true", help="analyse repeated accusations before ballots")
     execute(**vars(parser.parse_args()))

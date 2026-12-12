@@ -170,3 +170,47 @@ def test_escort_target_supersedes_the_old_proxy_when_observed():
     assert not counts["ambiguous_escort"] and not counts["fulfilled"]
     p["actions"].append(action("accompany", 5, escort=2))
     assert analysis.promises(p, 4)["fulfilled_stay"] == 1
+
+
+def test_repeated_bluff_still_has_support_without_marked_words_but_not_without_both():
+    from actor_research import cascades
+    rows = [row(1, 4, "report", 2), row(2, 3, "accuse", 2), row(3, 3, "accuse", 2)]
+    people = [person(i, *rows, memory="recent", ballot=t) for i, t in enumerate((2, 0, 2, 2), 1)]
+    counts = cascades.evaluate(people, "recent")
+    assert counts["votes"] == 3 and counts["first_marked"] == 1
+    assert counts["wrong"] == 2 and counts["abstained"] == 1
+    assert counts["framed_voter"] == 1
+    assert counts["repeated_other"] == 2 and counts["repeated_self"] == 1
+    assert counts["repeated_wrong"] == counts["joined_after_repeat"] == 1
+    assert counts["lost_wrong_marked"] == 1  # author of the repeat doesn't trust their own echo
+    assert counts["lost_wrong_endorsements"] == 0
+    assert counts["lost_wrong_both"] == counts["lost_wrong_players"] == 2
+
+
+def test_council_opening_is_day_and_voter_local_and_never_predicts_from_future_receipts():
+    from actor_research import cascades
+    rows = [row(2, 2, mode="whisper"), row(3, 2), row(5, 3, "accuse")]
+    people = [person(i, *rows, ballot=0) for i in ROSTER]
+    counts = cascades.evaluate(people, "evidence")
+    assert counts["report_echo"] == 1 and counts["first_true"] == 1
+    assert not counts["repeated_other"]
+    people[0] = person(1, row(1, 4, "report", 2), *rows, ballot=0)
+    counts = cascades.evaluate(people, "evidence")
+    assert counts["different_openings"] == 1 and not counts["first_marked"]
+    people[1] = person(2, *rows)
+    people[1]["actions"] = [action("vote", 7, target=0, day=2)]
+    assert cascades.evaluate(people, "evidence")["no_report"] == 1
+    people[1]["evicted"] = 1
+    assert cascades.evaluate(people, "evidence") == {"games": 1, "incomplete": 1}
+
+
+def test_cascade_removals_do_not_delete_private_sights_or_count_own_votes():
+    from actor_research import cascades
+    sight = row(1, 4, "sight_rune", mode="sight_rune")
+    people = [person(1, sight, ballot=4), *(person(i) for i in (2, 3, 4))]
+    counts = cascades.evaluate(people, "evidence")
+    assert counts["identified"] == counts["supported"] == counts["no_report"] == 1
+    assert counts["lost_marked"] == counts["lost_players"] == 0
+    people[0]["actions"][0]["target"] = 1
+    with pytest.raises(ValueError, match="ballot"):
+        cascades.evaluate(people, "evidence")

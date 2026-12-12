@@ -67,3 +67,16 @@ def test_pooled_rates_and_paired_block_means_use_different_denominators():
     assert values["blocks"] == 2 and values["delta"] == -.25
     assert report["rates"]["forecast_error_shared"] == 10/21
     assert report["paired"]["evidence_vs_direct"]["ci95"] is None
+
+
+def test_opening_diagnostic_has_its_own_version_and_no_observer_fields(tmp_path, monkeypatch):
+    scores = scored(tmp_path, monkeypatch)
+    out = tmp_path / "opening"
+    analysis.execute(tmp_path, scores, out, openings=True)
+    analysis.files.verify(out)
+    cfg = analysis.files.read_json(out / "config.json")
+    assert cfg["study"] == "vigil.openings.v1"
+    assert cfg["scores"] == analysis.files.checksum(scores / "manifest.json")
+    report = analysis.files.read_json(out / "report.json")
+    assert report["arms"]["open"]["counts"] == {"games": 2, "complete": 2}
+    assert analysis.files.read_json(out / "blocks.json")["open"]["1"] == {"games": 1, "complete": 1}

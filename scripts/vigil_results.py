@@ -33,6 +33,7 @@ EXTRA = {
                "pledges", "listening_s"),
     "care": ("successful_rescues", "patient_visits", "overlap_visits", "resident_rescues",
              "player_rescues", "unsuccessful_aid", "offers_spoken", "backup_wait_s"),
+    "timing": ("mistaken_ballots_per_civilian", "abstentions_per_civilian", "marked_switches"),
 }
 
 

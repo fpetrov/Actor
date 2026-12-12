@@ -1,0 +1,72 @@
+{
+  "plan": {
+    "arms": {
+      "both": {
+        "channels": "both",
+        "memory": "evidence",
+        "silent": false
+      },
+      "direct": {
+        "channels": "personal",
+        "memory": "direct",
+        "silent": false
+      },
+      "local": {
+        "channels": "local",
+        "memory": "evidence",
+        "silent": false
+      },
+      "meeting": {
+        "channels": "meeting",
+        "memory": "evidence",
+        "silent": false
+      },
+      "mixture": {
+        "channels": "personal",
+        "memory": "mixture",
+        "silent": false
+      },
+      "personal": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "recent": {
+        "channels": "personal",
+        "memory": "recent",
+        "silent": false
+      },
+      "repeat": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "silent": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": true
+      }
+    },
+    "order_seed": 19301,
+    "reference": "personal",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      708,
+      709,
+      710,
+      711,
+      712,
+      713
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "scores": "56a055efe6778c686c0b53305bfa7c689fb11f29af588194702ddcbfe998a113",
+  "study": "vigil.openings.v1"
+}
