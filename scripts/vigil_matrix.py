@@ -124,6 +124,12 @@ def trajectories(folder, expected):
     seed, = expected["seeds"]
     if files.read_json(folder / "config.json") != expected:
         raise ValueError("Unexpected treatment, build or seed")
+    match, participants = checked_game(folder, meta, expected, seed)
+    return match, participants, meta
+
+
+def checked_game(folder, meta, expected, seed):
+    """Regrade one game from a verified single-room or multi-start capture."""
     names = (f"private-{seed}.json", f"match-{seed}.json")
     if not set(names) <= meta["files_sha256"].keys():
         raise ValueError("No checksummed trajectories to regrade")
@@ -163,7 +169,7 @@ def trajectories(folder, expected):
     grade = conversations.grade(participants, meter=match.get("meter"))
     if any(match[k] != grade[k] for k in grade):
         raise ValueError("Match grade differs from trajectories")
-    return match, participants, meta
+    return match, participants
 
 
 def nonfirst(participants, guide):

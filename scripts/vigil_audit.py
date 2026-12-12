@@ -73,12 +73,18 @@ def panel_rooms(root, scores, config):
 
 def inspect(rooms):
     by_group = defaultdict(Counter)
-    totals, seals, seen = Counter(), [], set()
+    totals, seals, seen, logs = Counter(), [], set(), set()
     for group, folder, seats, launcher, channels, manifest in rooms:
         if folder.is_symlink() or folder.parent.is_symlink() or folder.resolve() in seen:
             raise ValueError("Expected separate physical room folders")
         seen.add(folder.resolve())
         paths = vigil_room.native_process_logs(folder, seats, launcher)
+        for path in paths:
+            stat = path.stat()
+            identity = stat.st_dev, stat.st_ino
+            if identity in logs:
+                raise ValueError("A native process log was already used in this batch")
+            logs.add(identity)
         if channels:
             lines = paths[0].read_bytes().splitlines()
             signs = [line for line in lines if line.startswith((b"VIGIL_STUDY ", b"VIGIL_CHANNELS "))]

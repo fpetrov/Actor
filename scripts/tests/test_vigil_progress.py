@@ -74,3 +74,59 @@ def test_mismatched_plan_and_invalid_shard_count_are_distinct_from_an_interrupte
     assert str(tmp_path) not in capsys.readouterr().err
     with pytest.raises(ValueError):
         status.inspect(tmp_path, audit.controls.plan(), 3)
+
+
+def pilot(root, change=None):
+    files = status.files
+    config = audit.controls.plan().settings(1, "open", {"assembly": "b", "executable": "a"})
+    config["seeds"] = [1, 1] if change == "duplicate" else [1, 2]
+    run = files.Run(root, config)
+    matches = []
+    for seed in (1, 2):
+        players = list(audit.controls.samples())
+        match = dict(seed=seed, fingerprint=str(seed), winner="village", **status.conversations.grade(players))
+        if change == "score" and seed == 2:
+            match["counts"]["games"] += 1
+        files.save(root / f"match-{seed}.json", match)
+        files.save(root / f"private-{seed}.json", players)
+        matches.append(match)
+        folder = root / f"room-{seed}"
+        folder.mkdir()
+        (folder / "secret-code.log").write_text("VIGIL_STUDY seeded-v1\nVIGIL_CHANNELS 3\nPrivateOnly\n")
+        for n in (1, 2):
+            (folder / f"seat-{n}.log").write_text("PrivateOnly\n")
+    report = dict(study=config["study"], config_sha256=run.config, **status.conversations.summary(matches))
+    if change == "totals":
+        report["counts"]["games"] += 1
+    run.finish(report, [status])
+
+
+def test_pilot_grades_each_start_and_all_logs_without_reporting_play(tmp_path, capsys):
+    folder = tmp_path / "batch"
+    pilot(folder)
+    assert status.main(["--root", str(folder), "--batch", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == dict(study="vigil.batch_check.v1", rooms=2, guests=4)
+    with pytest.raises(SystemExit):
+        status.main(["--root", str(folder), "--batch", "--shards", "2"])
+
+
+@pytest.mark.parametrize("change", ["totals", "duplicate", "score", "room", "exception", "missing", "channels",
+                                    "shared_log"])
+def test_pilot_fails_closed_including_the_last_guest(tmp_path, capsys, change):
+    folder = tmp_path / "PrivateOnly"
+    pilot(folder, change)
+    if change == "room":
+        (folder / "room-3").mkdir()
+    if change == "exception":
+        (folder / "room-2/seat-2.log").write_text("Error: PrivateOnly")
+    if change == "missing":
+        (folder / "private-2.json").rename(folder / "hidden")
+    if change == "shared_log":
+        guest = folder / "room-2/seat-1.log"
+        guest.rename(folder / "separate")
+        guest.hardlink_to(folder / "room-1/seat-1.log")
+    if change == "channels":
+        (folder / "room-2/secret-code.log").write_text("VIGIL_STUDY seeded-v1\nVIGIL_CHANNELS 7\n")
+    assert status.main(["--root", str(folder), "--batch"]) == 2
+    out = capsys.readouterr()
+    assert not out.out and "PrivateOnly" not in out.err and "secret-code" not in out.err

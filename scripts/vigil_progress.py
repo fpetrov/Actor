@@ -7,9 +7,35 @@ import json
 from pathlib import Path
 import sys
 
-from actor_research import artifacts as files
+from actor_research import artifacts as files, conversations
 import vigil_audit
-from vigil_matrix import Panel, trajectories
+import vigil_room
+from vigil_matrix import Panel, checked_game, trajectories
+
+
+def batch(root: Path):
+    """Check a sealed vigil_social batch before committing to a full panel."""
+    if root.is_symlink():
+        raise ValueError("Expected an original local capture")
+    manifest = files.verify(root)
+    config = files.read_json(root / "config.json")
+    seeds, seats = config["seeds"], config["seats"]
+    if (config["study"] != "vigil.social.v2" or type(seats) is not int or not 2 <= seats <= 8
+            or not isinstance(seeds, list) or not 1 <= len(seeds) <= 48
+            or any(type(s) is not int or not 0 <= s < 2**31 for s in seeds)
+            or len(set(seeds)) != len(seeds) or config["channels"] not in vigil_room.CHANNELS
+            or {p.name for p in root.glob("room-*")} != {f"room-{s}" for s in seeds}):
+        raise ValueError("Unexpected pilot settings or rooms")
+    matches = [checked_game(root, manifest, config, seed)[0] for seed in seeds]
+    report = dict(study=config["study"], config_sha256=manifest["config_sha256"], **conversations.summary(matches))
+    if files.read_json(root / "report.json") != report:
+        raise ValueError("Unreproduced batch totals")
+    seal = files.checksum(root / "manifest.json")
+    rooms = [("batch", root / f"room-{s}", seats, False, config["channels"], seal) for s in seeds]
+    totals = vigil_audit.inspect(rooms)["totals"]
+    if totals["affected_rooms"]:
+        raise ValueError("Native process error")
+    return dict(study="vigil.batch_check.v1", rooms=totals["rooms"], guests=totals["guests"])
 
 
 def room_state(path, seed, arm, expected):
@@ -73,11 +99,25 @@ def inspect(root: Path, plan: Panel, shards: int):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root", type=Path, required=True, help="Local panel with panel.json and room folders")
-    p.add_argument("--config", type=Path, required=True, help="Original experiment configuration")
+    p.add_argument("--root", type=Path, required=True, help="Local panel or finished vigil_social batch")
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--config", type=Path, help="Original panel experiment configuration")
+    mode.add_argument("--batch", action="store_true", help="Regrade all starts and check every process in a pilot")
     p.add_argument("--shards", type=int, default=1, help="Use the same number as the room launchers")
     p.add_argument("--json", action="store_true", help="Emit machine-readable aggregate counts")
     args = p.parse_args(argv)
+    if args.batch:
+        if args.shards != 1:
+            p.error("Batch checks require a single capture")
+        try:
+            result = batch(args.root)
+        except (ValueError, OSError, KeyError, TypeError, IndexError, RuntimeError, AttributeError, ArithmeticError):
+            print("Cannot verify the complete batch. Check the scoring version, local files and native logs.",
+                  file=sys.stderr)
+            return 2
+        print(json.dumps(result, sort_keys=True) if args.json else
+              f"Verified {result['rooms']} rooms and {result['guests']} guests")
+        return 0
     try:
         snapshot = inspect(args.root, Panel.model_validate(files.read_json(args.config)), args.shards)
     except (ValueError, OSError, KeyError, TypeError, AttributeError):
