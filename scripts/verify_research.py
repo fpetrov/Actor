@@ -191,6 +191,32 @@ def check_analysis(root, registry, origin, configs, label):
         raise ValueError(f"Released blocks did not reproduce {label}")
 
 
+def check_contacts(root, configs):
+    """Validate each room and disallow counting the first capture as its own repeat."""
+    contact_logs = set()
+    for label in ("vigil-contact", "vigil-contact-repeat"):
+        if label not in configs:
+            continue
+        import vigil_contact as trial
+        cfg = configs[label]
+        checks = artifacts.read_json(root / label / "report.json")["checks"]
+        if (cfg != configs.get("vigil-contact") or set(cfg["profiles"]) != {"standard", "companion"}
+                or len(set(cfg["profiles"].values())) != 2
+                or cfg["study"] != "vigil.contact.v1" or cfg["cases"] != list(trial.CASES)
+                or set(checks) != set(trial.CASES) or cfg["channels"] != "personal"
+                or cfg["window"] != trial.companion.WINDOW or cfg["cap"] != trial.contact.CAP
+                or cfg["seed"] != trial.SEED or cfg["seats"] != 4):
+            raise ValueError("Incomplete contact comparison")
+        for sha in cfg["profiles"].values():
+            vigil_results.digest(sha)
+        for case, result in checks.items():
+            vigil_results.digest(result["logs"])
+            if result["logs"] in contact_logs:
+                raise ValueError("Reused native logs in the contact comparison")
+            contact_logs.add(result["logs"])
+            trial.validate(case, result)
+
+
 def check_derived(root, registry, manifests, configs):
     def origin(label):
         return manifests[label].get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
@@ -202,18 +228,7 @@ def check_derived(root, registry, manifests, configs):
     if "vigil-stops" in configs:
         from vigil_stops import verify_blocks
         verify_blocks(configs["vigil-stops"], artifacts.read_json(root / "vigil-stops/report.json"))
-    if "vigil-contact" in configs:
-        import vigil_contact as trial
-        cfg = configs["vigil-contact"]
-        checks = artifacts.read_json(root / "vigil-contact/report.json")["checks"]
-        if (cfg["study"] != "vigil.contact.v1" or cfg["cases"] != list(trial.CASES)
-                or set(checks) != set(trial.CASES) or cfg["channels"] != "personal"
-                or cfg["window"] != trial.companion.WINDOW or cfg["cap"] != trial.contact.CAP
-                or cfg["seed"] != trial.SEED or cfg["seats"] != 4):
-            raise ValueError("Incomplete contact comparison")
-        for case, result in checks.items():
-            vigil_results.digest(result["logs"])
-            trial.validate(case, result)
+    check_contacts(root, configs)
     for key, config in configs.items():
         if config.get("study") in ("vigil.motion.v1", "vigil.motion.v2"):
             import vigil_motion

@@ -1,0 +1,22 @@
+{
+  "build": {
+    "assembly": "673543c06e417d8ee4cd342d02cefc11036beca5e224350e493d1ab375e670a4",
+    "executable": "05e92c3c831f16e3e5d9a950894edbd497605f010e47de5a0ed42dd0079d2864"
+  },
+  "cap": 0.5,
+  "cases": [
+    "standard",
+    "companion",
+    "warning",
+    "parting"
+  ],
+  "channels": "personal",
+  "profiles": {
+    "companion": "33cd8c0dbe33d3ae686ed6bd40b1f7d11346bfef171f998cc2b497dc0ba06f6e",
+    "standard": "38029f0de327c29f0ad5fdd211f0fbc6a4562c828e588a80d525be43804c29c7"
+  },
+  "seats": 4,
+  "seed": 704,
+  "study": "vigil.contact.v1",
+  "window": 12.0
+}

@@ -87,7 +87,7 @@ def test_history_reads_blobs_without_importing_versioned_modules(monkeypatch):
 
 @pytest.mark.parametrize(("method", "panel"), [
     ("horizons", "channels"), ("intentions", "coordination"), ("overlap", "agents"), ("waiting", "inquiry"),
-    ("findings", "inquiry"),
+    ("findings", "inquiry"), ("findings", "professions"), ("waiting", "professions"), ("intentions", "professions"),
 ])
 def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
     registry = artifacts.read_json(lab.DOCS / "evidence.json")
@@ -103,7 +103,7 @@ def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
 
     check()
     for field, bad in [("study", "vigil.other.v1"), ("scores", "a" * 64), ("logs", "b" * 64),
-                       ("panel", "missing"), ("prospective", True)]:
+                       ("panel", "missing"), ("prospective", not configs[label].get("prospective"))]:
         configs[label][field] = bad
         with pytest.raises(ValueError, match="design or parents"):
             check()
@@ -130,3 +130,17 @@ def test_reject_unsupported_diagnostic_or_unknown_parent(label):
     registry = artifacts.read_json(lab.DOCS / "evidence.json")
     with pytest.raises(ValueError, match="archive name|missing parent|protocol"):
         lab.check_analysis(ROOT, registry, None, {}, label)
+
+
+def test_contact_replication_requires_same_setup_and_distinct_room_logs(monkeypatch):
+    first, second = "vigil-contact", "vigil-contact-repeat"
+    configs = {name: artifacts.read_json(ROOT / name / "config.json") for name in (first, second)}
+    lab.check_contacts(ROOT, configs)
+    for other in (dict(seed=705), dict(cases=["standard"]), dict(profiles=configs[first]["profiles"] | {
+            "companion": configs[first]["profiles"]["standard"]})):
+        with pytest.raises(ValueError, match="Incomplete contact"):
+            lab.check_contacts(ROOT, {first: configs[first], second: dict(configs[second], **other)})
+    report = artifacts.read_json(ROOT / first / "report.json")
+    monkeypatch.setattr(artifacts, "read_json", lambda path: report)
+    with pytest.raises(ValueError, match="Reused native logs"):
+        lab.check_contacts(ROOT, configs)

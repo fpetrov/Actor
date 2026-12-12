@@ -1,0 +1,33 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "03beb95a930d17cb92699130b3961d58c9742bfe9432e0510eebdfed341eecb2",
+  "files_sha256": {
+    "config.json": "a526bce1554f9bb468d793dc3f5fb54f16e442d39180f360fed0472dd66a2e4e",
+    "report.json": "83f2da8c69d55bf5fa04227a00b78a09f559a741f7126c0fbfdee26386dddfa3"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "4f2306eec688ada30d54fc944df827e8a5417228d5f5da2b751eb9a43b9f3fa6",
+  "source_sha256": {
+    "__main__": "250c7ec37e254289249475761c1b85ab1aa8676c60624980e54cb4d4827eceb4",
+    "actor_autonomy.director": "268f70f4de02f698bb7b625cfbed40423ed9c14eb2f9049c49b00b0800a0ca01",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "actor_research.contact": "36bae686113bfb1a8f27766434d303dc6a731b3b3a2f1753ee8d9ee09d418dc0",
+    "actor_vigil.companion": "42261b2e48413374d2b144c178aed73c589da602444fc1e616b38e8876ae03e6",
+    "actor_vigil.dialogue": "b7f1e693930b8ca73c5887aefc0699ef12655f73a63fe3f8e6c01adfba6fb6cd",
+    "actor_vigil.duties": "ea4818553c3d0f04088dc1712524cde7b68fa201a8e58aaaf7b5c49957a28880",
+    "actor_vigil.initiative": "e155948344ee2e2e4ae16496ccd75f06e09fc13259b3833a4e2610cebfcc209a",
+    "actor_vigil.jobs": "58d1ce88c34a3b0c9a95d4ae30ef30605dacc65122fce1acc0468592059849b9",
+    "actor_vigil.keeper": "f0e8eda8c74ab07dd2a5fc60f4da550db10cfa8f7ff2c34709d42cb2d049523e",
+    "actor_vigil.play": "c98d262540b570f4fe7bf315e4c4f7cec0ffacbfa0de13d4a8d32be2bd8c1af9",
+    "actor_vigil.skills": "e58b02973cb5a8f0b2bd1670884d253a284602d705a59ba8bf30142a4c807707",
+    "actor_vigil.social": "6cecc17db9e70a66e647c041951b1d824674a9f6525f2b82494f49aef927fce9",
+    "actor_vigil.social_memory": "e4c302616555d1d03f28b5f188ddba7f96755895cfdb3132bbb747ce308d7f77",
+    "actor_vigil.strategy": "4a4861e4f820d52e5a66b53bbc453a118f19df26992f160120bcf5cd41365f47",
+    "vigil_learning": "b00f0fe2345a0a3043518e99986f236cb7f04a7d6eb1382715e07f4c5fe281c4",
+    "vigil_room": "d05e5aa67a0c81a9c231f8d991b3e35668127d91659e6a11f2e748109a9c9b30",
+    "vigil_study": "c080d0946eaff9e6fc9c68d05b09f59b24993612a377e9aed425775a3cc46ab8"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

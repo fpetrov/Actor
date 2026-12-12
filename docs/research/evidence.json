@@ -219,6 +219,16 @@
       "entry": "scripts/vigil_study.py",
       "status": "field"
     },
+    "vigil-contact": {
+      "code": "f9c86847911c354d9767a96099fb591dffc749bd",
+      "entry": "scripts/vigil_contact.py",
+      "status": "field"
+    },
+    "vigil-contact-repeat": {
+      "code": "f9c86847911c354d9767a96099fb591dffc749bd",
+      "entry": "scripts/vigil_contact.py",
+      "status": "field"
+    },
     "vigil-continuations": {
       "code": "4d48ae0dbc897a36b43ae835b08a2575a6ac0980",
       "entry": "scripts/vigil_continuations.py",

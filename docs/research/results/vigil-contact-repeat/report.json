@@ -1,0 +1,101 @@
+{
+  "checks": {
+    "companion": {
+      "alert": false,
+      "arrivals": 1,
+      "attempts": 1,
+      "cards": 4,
+      "contact": {
+        "apart": 0.849907,
+        "excluded": 0.0,
+        "final": "near",
+        "initial": "near",
+        "near": 11.150093,
+        "reunions": 1,
+        "samples": 90,
+        "unseen": 0
+      },
+      "displacement": 91.995,
+      "jobs": 2,
+      "logs": "0fb4110f8c1df03b13d93e082fa46e58433d0e5950ce4ece5fd72ceff0e4ae6c",
+      "only_volunteer": true,
+      "overheard": 2,
+      "released": false,
+      "stopped": 0,
+      "volunteer": true
+    },
+    "parting": {
+      "alert": false,
+      "arrivals": 0,
+      "attempts": 1,
+      "cards": 4,
+      "contact": {
+        "apart": 8.73977,
+        "excluded": 0.0,
+        "final": "apart",
+        "initial": "near",
+        "near": 3.26023,
+        "reunions": 0,
+        "samples": 93,
+        "unseen": 0
+      },
+      "displacement": 92.729,
+      "jobs": 2,
+      "logs": "cd5093b08e7a183e2ab5ad4b67572ba5130729035b71aa9ce9fc206d1e10a9dd",
+      "only_volunteer": true,
+      "overheard": 2,
+      "released": true,
+      "stopped": 1,
+      "volunteer": true
+    },
+    "standard": {
+      "alert": false,
+      "arrivals": 0,
+      "attempts": 0,
+      "cards": 4,
+      "contact": {
+        "apart": 11.218554,
+        "excluded": 0.0,
+        "final": "apart",
+        "initial": "near",
+        "near": 0.781446,
+        "reunions": 0,
+        "samples": 94,
+        "unseen": 0
+      },
+      "displacement": 92.729,
+      "jobs": 2,
+      "logs": "ec2805246b913b3d6b6613020ee1f9f1a4a28e0a13679e1103e5e8d7e120d86f",
+      "only_volunteer": true,
+      "overheard": 2,
+      "released": false,
+      "stopped": 0,
+      "volunteer": true
+    },
+    "warning": {
+      "alert": true,
+      "arrivals": 0,
+      "attempts": 1,
+      "cards": 4,
+      "contact": {
+        "apart": 8.970446,
+        "excluded": 0.0,
+        "final": "apart",
+        "initial": "near",
+        "near": 3.029554,
+        "reunions": 0,
+        "samples": 93,
+        "unseen": 0
+      },
+      "displacement": 91.553,
+      "jobs": 2,
+      "logs": "e8066d56b304679e1df9ab62f82482c360fbd987bcaee9c0e84390009552fb70",
+      "only_volunteer": true,
+      "overheard": 2,
+      "released": false,
+      "stopped": 1,
+      "volunteer": true
+    }
+  },
+  "config_sha256": "03beb95a930d17cb92699130b3961d58c9742bfe9432e0510eebdfed341eecb2"
+}
