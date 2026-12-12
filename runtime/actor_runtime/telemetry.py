@@ -1,5 +1,51 @@
 """Bounded scalar provider diagnostics, independent of game/provider imports."""
+import math
 import re
+
+
+def participation_activity(elapsed, pauses, episodes, definitions, reactions=0.):
+    """Partition a completed participant's elapsed seconds without publishing any Skill arguments.
+
+    Parallel work may overlap any foreground category. The residuals include
+    context assembly, event routing and cleanup. They are not a measure of
+    how much work a particular game could have offered.
+    """
+    def duration(x):
+        if type(x) not in (int, float) or not 0 <= x <= 86400 or not math.isfinite(x):
+            raise ValueError("Invalid elapsed time")
+        return x
+
+    def remaining(total, used):
+        if used > total + 1e-5:
+            raise ValueError("Inconsistent episode intervals")
+        return max(total - used, 0.)
+
+    try:
+        wall = {k: duration(pauses[k]) for k in ("waiting", "suspended", "restart")}
+        parallel = {"continuation": 0., "reaction": duration(reactions)}
+        wall.update(command=0., read_only=0., decision=0., episode_other=0.)
+        for episode in episodes:
+            seconds = duration(episode["result"]["duration_seconds"])
+            used = 0.
+            for row in episode["skills"]:
+                seconds_in_skill = duration(row["duration_seconds"])
+                has_actuator = definitions[row["skill_id"]].owned_command_capabilities
+                wall["command" if has_actuator else "read_only"] += seconds_in_skill
+                used += seconds_in_skill
+            for row in episode["decisions"]:
+                decision = duration(row["duration_seconds"])
+                if row.get("decision_reason") == "plan_continuation":
+                    parallel["continuation"] += decision
+                else:
+                    wall["decision"] += decision
+                    used += decision
+            wall["episode_other"] += remaining(seconds, used)
+        wall["between"] = remaining(duration(elapsed), math.fsum(wall.values()))
+    except (ValueError, OverflowError, TypeError, KeyError, AttributeError):
+        # Incomplete histories and foreign clocks cannot establish an
+        # exclusive partition. Keep the original report available.
+        return None
+    return {"wall_seconds": wall, "parallel_seconds": parallel}
 
 
 def provider_telemetry(episode_reports):

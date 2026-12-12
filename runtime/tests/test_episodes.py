@@ -91,6 +91,7 @@ async def test_cancelled_participation_discards_identifier_ledger_and_new_scope_
     await controller.cancel();result=await pending
     assert result.status=="cancelled" and not result.authoritative_terminal
     assert controller.report()["episodes"]==[] and controller._activity_ids==[]
+    assert "activity" not in controller.report()
     fresh=RuntimeSession(session.registry)
     await negotiate(fresh,manifest)
     class FreshPolicy(Policy):
@@ -147,10 +148,15 @@ async def test_finished_objective_rotates_fresh_brain_but_does_not_finish_match(
     assert not task.done()
     assert session.event_router._worker is not None and not session.event_router._closed
     assert controller.report()["episodes"] == []
+    assert "activity" not in controller.report()
     policy.state = "terminal"; await session.world.notify()
     result = await task
     assert result.status == "completed" and result.authoritative_terminal
     assert result.episodes >= 2 and result.decisions >= 2
+    activity = controller.report()["activity"]
+    assert activity["wall_seconds"]["restart"] > 0
+    assert activity["wall_seconds"]["command"] == 0
+    assert sum(activity["wall_seconds"].values()) == pytest.approx(result.duration_seconds)
     assert len(finalizers) == 1
     assert all(brain.closed for brain in providers)
 

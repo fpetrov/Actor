@@ -409,3 +409,37 @@ The shortcut handles 2–128 records. Before JSON conversion a wire payload
 larger than the normal limit must fit both twice that limit and 64 KiB for
 the runtime to copy and reduce it. All output limits still apply. See
 [the voting tests](../runtime/tests/test_vigil_history.py).
+
+## Account for one installed Brain across episodes
+
+After an authoritative terminal result, `MatchEpisodeController.report()`
+adds `activity`. It is absent during play and on a disconnected or cancelled
+match with no authoritative result. An unavailable partition is `null`, for
+example after a missing duration or inconsistent clocks. No Skill arguments,
+actor names, speech or provider text are needed.
+
+The entries under `wall_seconds` divide elapsed participation time once.
+
+| Bucket | Measurement |
+| --- | --- |
+| `waiting`, `suspended` | Time in the match loop waiting for a change when the installed policy has no active episode |
+| `restart` | Equivalent wait while active play is allowed but the restart deadline has yet to pass |
+| `decision` | Foreground Brain decisions, including waiting for the provider |
+| `command` | Foreground Skills owning a command capability, including travel, cleanup and unsuccessful attempts |
+| `read_only` | Other foreground Skills, including explicit observation waits |
+| `episode_other` | Residual time within an objective, including constructing context and starting or closing its provider |
+| `between` | Remaining time, including routing, transitions, terminal grace and participation cleanup |
+
+The intervals under `parallel_seconds` overlap those buckets. They record
+background plan continuation and the separate reaction lane. Neither
+a long read-only interval nor a successful command alone measures productivity.
+Compare the verified effects and the actions actually available at the time.
+
+The local Vigil test aggregates `wall_person_seconds` over `timed_players`.
+The duration of the room's slowest participant is `elapsed`. Use the
+sum of the individual seconds as the denominator for activity shares.
+`wait_person_seconds` is a subset of reading. `completed_with_commands`
+counts completed foreground Skills with at least one issued command.
+A single journey may produce many movement commands and only one arrival.
+See the [rotation measurements](research/architecture.md#waiting-for-a-fresh-objective)
+and [instrumented example](research/results/rotation-meter/profile.json).

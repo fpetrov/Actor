@@ -44,3 +44,35 @@ def test_total_proposals_follow_cumulative_seat_counters():
     episodes[-1]["brain"]["strategy_sha256"] = "a"*64
     with pytest.raises(ValueError, match="multiple"):
         vigil_room.include_participant(report, {"participation": life, "episodes": episodes})
+
+
+def test_rebuild_hybrid_from_published_results(tmp_path):
+    example = ROOT / "examples/vigil/hybrid.json"
+    records = ROOT / "docs/research/results"
+    path = tmp_path / "hybrid.json"
+    vigil_strategy.main(["--mode", "hybrid", "--decisions", str(records / "counsel-v1"),
+                         "--fitted", str(records / "vigil-social-fit"), "--output", str(path)])
+    assert path.read_bytes() == example.read_bytes()
+    assert strategy.load(path).open().select is not None
+
+
+def test_time_is_aggregated_across_seats_without_counting_the_speech_lane_twice():
+    from collections import Counter
+    report = dict(terminal=0, decisions=0, reasons=Counter(), skills=Counter(), non_success=Counter())
+    life = {"authoritative_terminal": True, "decisions": 2, "reason": "terminal", "duration_seconds": 10.}
+    wall = dict(waiting=0., suspended=0., restart=1., decision=1., command=3., read_only=5.,
+                episode_other=0., between=0.)
+    activity = dict(wall_seconds=wall, parallel_seconds=dict(continuation=0., reaction=1.))
+    episodes = [dict(skills=[
+        dict(skill_id="vigil.navigate", status="succeeded", duration_seconds=3., commands_sent=8),
+        dict(skill_id="vigil.monitor", status="cancelled", duration_seconds=5., reason="phase")])]
+    for _ in range(2):
+        vigil_room.include_participant(report, dict(participation=life, activity=activity, episodes=episodes))
+    assert report["timed_players"] == 2
+    assert sum(report["wall_person_seconds"].values()) == 20.
+    assert sum(report["parallel_person_seconds"].values()) == 2.
+    assert report["wait_person_seconds"] == {"vigil.monitor": 10.}
+    assert report["completed_with_commands"] == {"vigil.navigate": 2}
+    wall["read_only"] += .01
+    with pytest.raises(ValueError, match="timing"):
+        vigil_room.include_participant(report, dict(participation=life, activity=activity, episodes=episodes))

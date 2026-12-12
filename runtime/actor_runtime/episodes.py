@@ -20,7 +20,7 @@ from .knowledge import WorkingKnowledge
 from .objectives import Objective, ObjectiveRunner, ObjectiveStatus
 from .reactions import MatchReactions
 from .skills import SkillScheduler
-from .telemetry import provider_telemetry
+from .telemetry import participation_activity, provider_telemetry
 
 TRUSTED_MATCH_OBJECTIVE = (
     "Play the match autonomously. Preserve your life, pursue your own side's victory conditions, "
@@ -115,6 +115,7 @@ class MatchEpisodeController:
         self._run_task = None
         self._reports = []
         self._activity_ids = []
+        self._pauses = {"waiting": 0., "suspended": 0., "restart": 0.}
         self._decisions = self._tokens = 0
         self._started = 0
         self._authority_terminal = False
@@ -345,7 +346,15 @@ class MatchEpisodeController:
                 timeout = .2
                 if active is None and directive.state == "active":
                     timeout = min(timeout, max(0., next_start - time.monotonic()))
-                await self._update(timeout=timeout, runner=active)
+                if active is None:
+                    pause = "restart" if directive.state == "active" else directive.state
+                    since = time.monotonic()
+                    try:
+                        await self._update(timeout=timeout)
+                    finally:
+                        self._pauses[pause] += time.monotonic() - since
+                else:
+                    await self._update(timeout=timeout, runner=active)
         except asyncio.CancelledError:
             self._cancel.set()
             status, reason = "cancelled", "participation_cancelled"
@@ -408,8 +417,13 @@ class MatchEpisodeController:
                 restore(report.get("decisions", []), identifiers["decisions"])
                 restore(report.get("skills", []), identifiers["results"])
                 restore(report.get("result", {}).get("skill_results", []), identifiers["results"])
+        activity = {}
+        if self._authority_terminal and self.result is not None:
+            activity["activity"] = participation_activity(
+                self.result.duration_seconds, self._pauses, reports, self.registry.definitions, self._reactions.duration)
         return self.session.privacy.public({"participation": self.result.model_dump(mode="json") if self.result else None,
             "episodes": reports,
+            **activity,
             **({"reactions": self._reactions.report()} if self._authority_terminal and self._reactions.spec else {}),
             "episode_count": len(self._reports), "decision_count": self._decisions,
             "provider_telemetry": provider_telemetry(self._reports),

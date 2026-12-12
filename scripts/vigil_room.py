@@ -359,6 +359,18 @@ def include_participant(report, participant):
     report["terminal"] += int(result["authoritative_terminal"])
     report["decisions"] += result["decisions"]
     report["reasons"][result["reason"]] += 1
+    if result["authoritative_terminal"] and (activity := participant.get("activity")):
+        wall, other = activity["wall_seconds"], activity["parallel_seconds"]
+        if (set(wall) != {"waiting", "suspended", "restart", "decision", "command",
+                          "read_only", "episode_other", "between"}
+                or set(other) != {"reaction", "continuation"}
+                or any(type(t) not in (float, int) or not 0 <= t <= 86400
+                       for t in (*wall.values(), *other.values()))
+                or not math.isclose(math.fsum(wall.values()), result["duration_seconds"], abs_tol=1e-5)):
+            raise ValueError("Invalid participation timing")
+        report["timed_players"] = report.get("timed_players", 0) + 1
+        report.setdefault("wall_person_seconds", Counter()).update(wall)
+        report.setdefault("parallel_person_seconds", Counter()).update(other)
     if side := participant.get("reactions"):
         report.setdefault("reactions", Counter()).update({k: side[k] for k in (
             "attempts", "completed", "commands", "during_work")})
@@ -374,8 +386,12 @@ def include_participant(report, participant):
                     sources[k] = max(sources[k], n)
         for row in episode.get("skills", []):
             report["skills"][row["skill_id"]] += 1
+            if row["skill_id"] in ("actor.wait", "vigil.monitor") and "duration_seconds" in row:
+                report.setdefault("wait_person_seconds", Counter())[row["skill_id"]] += row["duration_seconds"]
             if row["status"] != "succeeded":
                 report["non_success"][row["reason"]] += 1
+            elif row["skill_id"] not in ("vigil.monitor", "vigil.consult", "actor.wait") and row.get("commands_sent", 0):
+                report.setdefault("completed_with_commands", Counter())[row["skill_id"]] += 1
     if digests:
         if len(digests) != 1:
             raise ValueError("A participant reported multiple strategies")
@@ -588,6 +604,7 @@ async def main():
         launched = json.loads((args.output / "joined/launch.json").read_text())
         result = guest["result"]
         report.update(players=args.seats, actorctl=launched["state"], cleanup=launched["cleanup_complete"])
+        report["elapsed"] = round(max(report["elapsed"], result["duration_seconds"]), 3)
         include_participant(report, runtime["cognitive"])
         report["passed"] = (report["passed"] and guest["passed"] and launched["state"] == "completed"
                             and launched["brain"] == args.brain

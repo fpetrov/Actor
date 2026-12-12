@@ -1,0 +1,59 @@
+{
+  "config_sha256": "eabeba976f8033792893bc010fe86c3b72da3fdb75e426730e8a6acc3dfe42f1",
+  "stats": [
+    {
+      "frames": 0,
+      "hz": 0,
+      "max_ms": 4.358,
+      "median_ms": 3.328,
+      "p95_ms": 4.325,
+      "required_ms": 20,
+      "transitions": 20
+    },
+    {
+      "frames": 8,
+      "hz": 10,
+      "max_ms": 14.11,
+      "median_ms": 3.604,
+      "p95_ms": 4.646,
+      "required_ms": 20,
+      "transitions": 20
+    },
+    {
+      "frames": 0,
+      "hz": 0,
+      "max_ms": 5.316,
+      "median_ms": 3.565,
+      "p95_ms": 5.156,
+      "required_ms": 150,
+      "transitions": 20
+    },
+    {
+      "frames": 34,
+      "hz": 10,
+      "max_ms": 6.241,
+      "median_ms": 3.486,
+      "p95_ms": 4.508,
+      "required_ms": 150,
+      "transitions": 20
+    },
+    {
+      "frames": 0,
+      "hz": 0,
+      "max_ms": 3.92,
+      "median_ms": 3.722,
+      "p95_ms": 3.92,
+      "required_ms": 2000,
+      "transitions": 4
+    },
+    {
+      "frames": 80,
+      "hz": 10,
+      "max_ms": 4.106,
+      "median_ms": 3.18,
+      "p95_ms": 4.106,
+      "required_ms": 2000,
+      "transitions": 4
+    }
+  ]
+}

@@ -67,6 +67,8 @@ async def test_match_reaction_honors_catalog_privacy_phase_and_cap(session):
     assert result.decisions == sum(r["result"]["decision_count"] for r in report["episodes"]) + 2
     assert report["reactions"] == {"skill_id": policy.spec.skill_id, "attempts": 2, "completed": 2,
                                     "commands": 0, "during_work": 0}
+    assert report["activity"]["parallel_seconds"]["reaction"] > 0
+    assert sum(report["activity"]["wall_seconds"].values()) == pytest.approx(result.duration_seconds)
     assert "local-only-content" not in str(report)
     assert (await controller.scheduler.run(policy.spec.skill_id, {"value": "x"})).status == "succeeded"
 

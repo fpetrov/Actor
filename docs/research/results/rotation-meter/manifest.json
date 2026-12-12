@@ -1,0 +1,24 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "eabeba976f8033792893bc010fe86c3b72da3fdb75e426730e8a6acc3dfe42f1",
+  "files_sha256": {
+    "config.json": "25630ede629e4109f676d2d6e72b9044f0918ee036ac1348b8a21f1df21b5159",
+    "profile.json": "e97611cb451c2f40882a7059b2cb66ffa921384b3b8622120db7dd19a02fa6ca",
+    "report.json": "c0a5591438b9059ae2957ba1a9b39a6d4f0df270e981f4beed21e025a06175a1"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "03adc77575348f8e2e0270d4569669de1628a3391e89e6e1b3be0cbd9336898c",
+  "source_sha256": {
+    "__main__": "479510c6546ff4e3f72d2d9529396b82eb60623e0f9198a3fa6cc0fa247b263f",
+    "actor_research.artifacts": "95cd5c869b3ee091449aaff58be1f9db64bac97c15099110739e7d2be507e17c",
+    "actor_runtime.brains": "0eb9ce6eefd0a176ead831dc6e0d0651ff98a7185fd47198373c41b3fc5974c5",
+    "actor_runtime.builtin_skills": "90c453cf5415135ae35f390999f7c985b208ffad42e76015fb0a3dbfa6e7fbb9",
+    "actor_runtime.episodes": "eedefc8ef147458ebeb377db6eb4c00a52c875bbd78a4dbe3701006a03fa6f6d",
+    "actor_runtime.objectives": "d111568658728e43f888f9300cdbdaba8f1a44807bd6776976de86a1ee3fd783",
+    "actor_runtime.session": "46ea6783106cdce37ac80f4692659c65149854c860dafaf0ddd5697011a82861",
+    "actor_runtime.skills": "b6f683b80e7980f008700e891af8ada5990e682f32c6ff57a816accd1997e3a3"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

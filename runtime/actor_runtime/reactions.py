@@ -43,6 +43,7 @@ class MatchReactions:
         self.cursor = -1
         self.started = self.closed = False
         self.attempts = self.completed = self.commands = self.overlap = 0
+        self.duration = 0.
 
     async def attach(self, spec):
         if inspect.iscoroutine(spec):
@@ -66,6 +67,7 @@ class MatchReactions:
         result = self.task.result()
         self.task = None
         self.completed += result.status == "succeeded"
+        self.duration += result.duration_seconds
         self.commands += result.commands_sent
         if result.details.get("cleanup_reason") or result.details.get("execution_cleanup_reason"):
             raise ActorError("reaction_cleanup_failed", "Reaction failed to release its lease cleanly")
