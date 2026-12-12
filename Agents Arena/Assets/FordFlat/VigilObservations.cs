@@ -211,6 +211,7 @@ namespace Actor.Presentation
             var me = CouncilLocalSeat;
             if (me == null) return value;
             value.Self = me.number;
+            value.CalledBySelf = localResident != null && councilCaller == localResident;
             value.Voted = me.ballot != Uncast;
             value.OwnChoice = value.Voted ? me.ballot + 1 : 0;
             float now = Time.timeSinceLevelLoad;

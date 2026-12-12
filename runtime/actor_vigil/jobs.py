@@ -46,6 +46,7 @@ def from_view(v: View, owner: str, episode: str, *, stale=False) -> Frame:
              "stage": order.stage, "measuring": order.measuring, "bench": v.work.HasField("puzzle"),
              "puzzle": v.work.puzzle.stage, "grist": v.work.puzzle.progress, "runes": w.runes,
              "night_form": w.transformed, "bell": w.bell_open,
+             "called_by_self": v.called_by_self,
              "patients": sum(p.wounded for p in v.nearby.people)}
     facts.update({"item." + i.id.lower(): v.total(i.id) for i in handbook().items})
     facts.update({f"pocket.{i}": p.item if (p := v.pocket(i)) else "" for i in range(1, 6)})

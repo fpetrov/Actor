@@ -57,6 +57,12 @@ class View:
     def phase(self):
         return self.watch.stamp.phase
 
+    @property
+    def called_by_self(self):
+        """Owner's council receipt. Other callers and patrols cannot produce it."""
+        return (self.phase in ("ringing", "discussion", "voting", "verdict")
+                and not self.watch.out and self.council.self > 0 and self.council.called_by_self)
+
     def available(self, kind):
         return kind in self.watch.available
 

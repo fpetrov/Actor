@@ -208,7 +208,8 @@ def changed(action: Action, before: View, after: View) -> bool:
             return (not after.work.HasField("puzzle") or a.choice != b.choice or a.stage != b.stage
                     or a.placed != b.placed or a.alternate != b.alternate or a.listening != b.listening)
         case "ring":
-            return after.phase in ("ringing", "discussion")
+            return (before.phase == "day" and after.called_by_self and old.stamp.round == now.stamp.round
+                    and old.stamp.day == now.stamp.day)
         case "say" | "speak" if now.HasField("earshot"):
             previous = old.earshot.recent
             cursor = previous[-1].number if previous else 0
@@ -228,6 +229,13 @@ async def perform(player: Player, action: Action) -> View:
     if action.operation == "begin":
         # An explicit begin intentionally hands the open bench to the next Skill.
         player.opened = False
-    return await player.until(lambda view: changed(action, before, view),
+    def received(view):
+        if (action.operation == "ring" and view.sequence > before.sequence
+                and view.watch.stamp.revision > before.watch.stamp.revision and view.phase != before.phase
+                and not view.called_by_self):
+            raise SkillError("unconfirmed_call", "Council started without a personal bell receipt")
+        return changed(action, before, view)
+
+    return await player.until(received,
         seconds=4 if action.operation in ("transform", "fly") else 2,
         allow_phase=action.operation in ("ring", "vote"))

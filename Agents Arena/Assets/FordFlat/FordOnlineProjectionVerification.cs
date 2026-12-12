@@ -458,6 +458,13 @@ namespace Actor.Presentation
             timeOfDay = .67f;
             feet = localResident.at;
             WithNetPeer(2, () => room.Check(TryRingCouncil(), "Human can ring the village bell"));
+            WithNetPeer(1, () => room.Check(!TryRingCouncil(), "A second caller cannot replace the first"));
+            room.Project(1);
+            room.AsClient(() => room.Check(!client.VigilCouncil().CalledBySelf && client.VigilCouncil().Self > 0,
+                              "The other guest enters the council without credit for the bell"));
+            room.Project(2);
+            room.AsClient(() => room.Check(client.VigilCouncil().CalledBySelf,
+                              "The caller has an owner-only receipt at the phase transition"));
             councilPhase = CouncilPhase.Voting;
             SeatFor(wolf).ballot = 4;
             SeatFor(civilian).ballot = 2;
@@ -468,7 +475,7 @@ namespace Actor.Presentation
             room.AsClient(() =>
             {
                 var ballot = client.VigilCouncil();
-                room.Check(ballot.Voted && ballot.OwnChoice == 3 &&
+                room.Check(ballot.CalledBySelf && ballot.Voted && ballot.OwnChoice == 3 &&
                            ballot.Seats.All(s => s.Votes == 0) &&
                            client.VigilNearby().People.Count == 0,
                            "Vigil voting exposes only the owner's choice and no hidden tally or exploration");

@@ -183,6 +183,7 @@ message CouncilObservation {
   int32 condemned = 6;
   bool tied = 7;
   float speech_cooldown = 8;
+  bool called_by_self = 9; // server attributed this village council to this guest
 }
 
 message ChangeEvent {
