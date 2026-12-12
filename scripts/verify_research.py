@@ -61,6 +61,9 @@ def inventory(root, registry):
         if (config.get("study") not in ("vigil.history.v1", "vigil.logs.v1")
                 and report.get("config_sha256") != manifest["config_sha256"]):
             raise ValueError(f"Results are not linked to the input for {name}")
+        if config.get("study") == "vigil.morning.v1":
+            from vigil_morning import verify
+            verify(folder)
         if config.get("study") == "vigil.checks.v1":
             cases = config["cases"]
             if (not cases or report["checks"].keys() != cases.keys() or report["rooms"] != len(cases)

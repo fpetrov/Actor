@@ -37,3 +37,18 @@ The test targets the joint effect of deploying a policy in a group. It cannot id
 The [controller](../../runtime/actor_vigil/morning.py) seals its one opportunity on selection or completion of any first job, even a mandatory one. Constraints include the five empty inventory slots, three coins, no work completed, no role change, no calls requiring attention and no patient. Roles enter the analysis only after the four independent streams finish. Each policy sees its own role.
 
 The [observer](../../runtime/actor_research/morning.py) rounds elapsed game time to tenths and keeps the latest sample in each bin. The first 450 bins measure duration. Bin 450 closes the interval. Initial unread time receives no credit. Gaps longer than one game second invalidate a recording. Bit 0 records a bandage, bit 1 means both public works and the field requirement are satisfied. The joint counter increases only in state 3. Silence, taking turns and assisting another traveller remain under normal control.
+
+## Repeat a morning
+
+With the Runtime installed, set `PLAYER` to the native executable and use a fresh private root. The public [runner](../../scripts/vigil_morning.py) validates process logs before accepting a case. It checks already finished cases on restart and refuses changed code, player, plan or measurements. An interrupted directory has no completion manifest. Retain it separately before resuming the same shard.
+
+```sh
+python scripts/vigil_morning.py run --root build/morning-pilot --player "$PLAYER" --split pilot
+python scripts/vigil_morning.py score --root build/morning-pilot --player "$PLAYER" --split pilot --output build/pilot-ticks
+python scripts/vigil_morning.py run --root build/morning --player "$PLAYER" --split train --shards 2 --shard 0
+python scripts/vigil_morning.py run --root build/morning --player "$PLAYER" --split train --shards 2 --shard 1
+python scripts/vigil_morning.py score --root build/morning --player "$PLAYER" --split train --output build/opening-fit
+python scripts/vigil_morning.py verify --output build/opening-fit
+```
+
+The final command only uses the archive. A hyphen in a time series denotes an unobserved bin. Bins with a bit mask record a real local sample. For each case the report binds the four series to the opening fingerprint and SHA-256 digests of the original run manifest and five native logs. A pilot report cannot produce policy choices.

@@ -1,0 +1,105 @@
+from copy import deepcopy
+from pathlib import Path
+import sys
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import vigil_morning as lab
+
+PLAN = Path(__file__).parents[2] / "experiments/vigil-morning/plan.json"
+
+
+def design():
+    return lab.Plan.model_validate(lab.files.read_json(PLAN))
+
+
+def fixture(split="train"):
+    plan = design()
+    config = dict(study=lab.SPEC, actions=list(lab.ACTIONS), ticks=lab.LIMIT, split=split,
+                  plan=plan.model_dump(), runner=lab.files.checksum(lab.__file__))
+    blocks = {}
+    for seed, index in plan.cases(split):
+        rows = []
+        for slot, action in enumerate(plan.assignments(seed, index)):
+            trade = lab.trade(seed, slot)
+            scores = dict(order=150, provision=140, search=136 if trade % 2 == 0 else 118)
+            t = scores[action]
+            rows.append(dict(trade=trade, role="werewolf" if slot == 3 else "villager",
+                             time="0" * t + "3" * (451 - t), chosen=action if slot < 2 else None))
+        case = f"{seed}-{index}"
+        blocks[case] = dict(manifest=lab.files.digest(case), logs=lab.files.digest("logs"),
+                            start=lab.files.digest(seed), seats=rows)
+    return config, blocks
+
+
+def test_independent_permutations_balanced_with_disjoint_evaluation_starts():
+    plan = design()
+    assert len(list(plan.cases("train"))) == 144
+    for s in plan.train:
+        for i in range(4):
+            assert sorted(plan.assigned(s, i)) == sorted(lab.ACTIONS)
+    assert len({tuple(plan.assigned(s, 1)) for s in plan.train}) == 6
+    assert any(plan.assigned(s, 1) != plan.assigned(s, 3) for s in plan.train)
+    with pytest.raises(ValueError):
+        list(plan.cases("test"))
+    with pytest.raises(ValueError):
+        lab.Plan.model_validate(dict(plan.model_dump(), pilot=plan.train[:2]))
+
+
+def test_exact_policy_from_time_masks_and_replay(tmp_path):
+    config, blocks = fixture()
+    result = lab.fit(config, blocks)
+    assert result["choices"] == ["order", "search"] * 3
+    assert result["pooled"]["choice"] == "search"
+    assert result["totals"] == dict(matched=96, never=48, eligible=288)
+    assert result["by_trade"]["trade.1"]["blocks"] == 16
+    folder = tmp_path / "study"
+    archive = lab.files.Run(folder, config)
+    lab.files.save(folder / "blocks.json", blocks)
+    archive.finish(result, lab.modules())
+    assert lab.verify(folder) == result
+    with (folder / "blocks.json").open("a") as f:
+        f.write(" ")
+    with pytest.raises(ValueError):
+        lab.verify(folder)
+
+
+def test_incomplete_eligibility_cannot_replace_a_paired_unit_and_pilots_cannot_train():
+    config, blocks = fixture("pilot")
+    blocks["1640-0"]["seats"][0]["chosen"] = None
+    result = lab.fit(config, blocks)
+    assert result["totals"] == dict(matched=3, never=2, partial=1, eligible=11)
+    assert not {"choices", "pooled", "by_trade"}.intersection(result)
+
+
+@pytest.mark.parametrize("kind", ["omit", "repeat", "role", "order", "trace", "start", "logs", "trade", "leak"])
+def test_reject_malformed_records_and_swapped_interventions(kind):
+    config, blocks = fixture("pilot")
+    row = blocks["1640-1"]
+    first = row["seats"][0]
+    if kind == "omit":
+        blocks.pop("1640-2")
+    elif kind == "repeat":
+        row["manifest"] = blocks["1640-2"]["manifest"]
+    elif kind == "role":
+        row["seats"][3]["role"] = "vampire"
+    elif kind == "order":
+        first["chosen"] = blocks["1640-2"]["seats"][0]["chosen"]
+    elif kind == "trace":
+        first["time"] = "-" * 451
+    elif kind == "start":
+        row["start"] = lab.files.digest(55)
+    elif kind == "logs":
+        row["logs"] = 5
+    elif kind == "trade":
+        first["trade"] = -1
+    elif kind == "leak":
+        first["speaker"] = "private"
+    with pytest.raises(ValueError):
+        lab.fit(config, blocks)
+
+
+def test_compact_rows_are_lossless():
+    original = dict(trade=5, role="villager", chosen="search", samples=[[0, 0], [14, 2], [450, 1]])
+    assert lab.unpack(lab.compress(deepcopy(original))) == original
