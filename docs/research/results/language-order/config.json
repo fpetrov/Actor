@@ -1,0 +1,47 @@
+{
+  "calls": 1,
+  "probes": [
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "direct",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "cycle": true,
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "cycle",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "cycle": true,
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "rotate_cycle",
+      "rotate": true,
+      "style": "evidence"
+    }
+  ],
+  "seed": 166541,
+  "study": "language.v1",
+  "test": {
+    "count": 96,
+    "start": 93000
+  },
+  "timeout": 1,
+  "token_stop": 1,
+  "train": {
+    "count": 256,
+    "start": 91000
+  },
+  "validation": {
+    "count": 48,
+    "start": 92000
+  }
+}

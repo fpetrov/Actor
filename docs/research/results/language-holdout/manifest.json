@@ -1,0 +1,35 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "a4bc9a14c226b05ed34655a81f1224fc2d434f6bf6f231445309d2a8bd02acf5",
+  "files_sha256": {
+    "answers.json": "1c1af1d999e65ad517ada0fdac35510dfa9d861d321ea2d87af6191c7938d0a2",
+    "config.json": "b8f8328389d085f1a59c0e94660da0d5a191708d3ee9298aeb83b1ca691e0397",
+    "report.json": "3a10ca7da77bb66c0193b0429303be3f1138f0a8ce9564ad98a05ea90f0504e9",
+    "sources.json": "4e75f411b07835ea88677b53b77a448f08006a6e015a4fb1a59b11b1f3c2753e"
+  },
+  "omitted_sha256": {
+    "matches.jsonl": "4a493179a13f290d3a9834851ab5f9f98bc71e768decc5adddf01d4687e9d830",
+    "record-cycle.json": "3877f0a46a0bef5d9b7e8bacef437ec787ae36a56e94aa0a0440d36c733b4e67",
+    "record-direct.json": "c33db2b0a6c7b32959f50db49bca0eb127a844d5872ac793f33d665d9fe613c9",
+    "record-rotate_cycle.json": "66266cf3b71535fcf9a9345889591598b3239c47ef30d8d79802d6cc9ec4dec1",
+    "record-rotated.json": "f8d71199ba5fe05abd91ac0c50aef17deeeb0e9a2177e1d017d452c82a4bba20"
+  },
+  "python": "3.12.3",
+  "source_manifest_sha256": "acf9b9eecffdecb88f48d91f4d5002e7fb7a1acf61d64630e9bf91cd3f2e97e7",
+  "source_sha256": {
+    "actor_autonomy.learning": "1d90958bb05336adac9f18da3650c1d57b24dbd35151e7d36de7211741683ae7",
+    "actor_codex.adapter": "c9569269e290449f12ec214d5acc12274f055a1c5703e04212911c759a01c6cb",
+    "actor_research.artifacts": "95cd5c869b3ee091449aaff58be1f9db64bac97c15099110739e7d2be507e17c",
+    "actor_research.cognition": "2350d9ad1833a54970b9597a2c83651a9883a3f9ca4bc9c420bf6438794791c7",
+    "actor_research.competition": "c42d12084f7f8572d983dc4a071473a2031474ca6322b9b5f017f965210b60d1",
+    "actor_research.guidance": "d203290336c872fba208aae54a3e509d428849c0ab0bc43c95739b4e9f8bbb49",
+    "actor_research.language": "1922ca17171fd1f0868f12d186db9f2915bd0fe1fffffb915b770287a43eaebd",
+    "actor_research.providers": "7c66e0cf56eedbc445b21fb76105acf74d300aa76d47aa6570b131449802bc5e",
+    "actor_research.qwen": "7b71d3ae607ae3c1a5882895cf96df1468580141b1b26738c905016259ae5a68",
+    "actor_research.racing": "5bdd8570d0476f132e6e14f2f63ee8166cc21cb488933e4b761e1e06f0cb34a6",
+    "actor_research.relay": "0fbb59cf6838ec905c0687f42e5e9bdc373eba8e717226b4f455a27eb1f91a96",
+    "actor_research.stats": "0dd92fff4f013276587ed12606716080c908658bdb5a50b2b5a44aaf5a01f021"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

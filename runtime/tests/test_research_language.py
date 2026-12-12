@@ -161,3 +161,27 @@ async def test_offline_replay_scored_without_remote_or_local_provider(tmp_path, 
     with pytest.raises(ValueError):
         await language.execute(cfg, tmp_path / "changed", replay=folder)
     assert not (tmp_path / "changed/manifest.json").exists()
+
+
+def test_logit_cycle_cancels_additive_label_bias():
+    class Biased(providers.LocalChoice):
+        def __init__(self):
+            pass
+
+        def logits(self, case, style):
+            return [10 * i + int(o == "bread") for i, o in enumerate(case.options)], 4
+    engine = Biased()
+    item = cognition.Case("choice", "Contract?", ("bread", "oil", "fish"), 0)
+    for _ in item.options:
+        result = engine.answer([item], "brief", cycle=True)
+        assert item.correct(result.choices["q00"]) and result.usage["total_tokens"] == 12
+        item = guidance.rotated([item])[0]
+    with pytest.raises(ValueError):
+        language.Probe(name="costly", model="gpt-6-astra", effort="low", cycle=True)
+
+
+def test_published_input_digests_are_stable():
+    folder = CONFIG.parents[2] / "docs/research/results/language-v1"
+    s = artifacts.verify(folder)
+    cfg = language.Config.model_validate(artifacts.read_json(CONFIG))
+    assert artifacts.digest(cfg.model_dump()) == s["config_sha256"]

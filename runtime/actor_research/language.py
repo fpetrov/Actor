@@ -22,6 +22,7 @@ class Probe(BaseModel):
     style: Literal["brief", "evidence"] = "evidence"
     memory: Literal["log", "ledger", "recent"] = "log"
     rotate: bool = False
+    cycle: bool = Field(default=False, exclude_if=lambda v: not v)
 
     @property
     def local(self):
@@ -29,7 +30,7 @@ class Probe(BaseModel):
 
     @model_validator(mode="after")
     def valid(self) -> Self:
-        if (self.effort is None) != self.local:
+        if (self.effort is None) != self.local or self.cycle and not self.local:
             raise ValueError("Declare effort only on reasoning probes")
         return self
 
@@ -147,7 +148,7 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
                     engine = providers.LocalChoice(local)
                     environment.update({"local": qwen.REVISION, "torch": version("torch"),
                                         "transformers": version("transformers")})
-                reply = engine.answer(tasks, p.style)
+                reply = engine.answer(tasks, p.style, cycle=True) if p.cycle else engine.answer(tasks, p.style)
             elif not p.local and active:
                 reply = await budget.ask(remote, p.model, p.effort, tasks, p.style)
             replies[p.name] = {"identity": identity(tasks, p), "reply": asdict(reply)}

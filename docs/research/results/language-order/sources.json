@@ -1,0 +1,14 @@
+{
+  "listed": {},
+  "local": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "remote": {
+    "calls": 1,
+    "spent": 0,
+    "stop": null,
+    "timeout": 1,
+    "token_stop": 1,
+    "used": 0
+  },
+  "torch": "2.14.1",
+  "transformers": "4.57.6"
+}

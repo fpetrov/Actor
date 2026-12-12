@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 import json
+import math
 from pathlib import Path
 import tempfile
 import time
@@ -12,6 +13,7 @@ from actor_codex.adapter import OfficialCodexAdapter, configuration, sdk_module
 from actor_runtime.errors import ActorError
 from . import artifacts, qwen
 from .cognition import LETTERS, grade, public_batch, schema
+from .guidance import rotated
 
 SYSTEM = {
     "brief": "Choose the best answer for each independent game question.",
@@ -128,12 +130,27 @@ class LocalChoice:
                 raise ValueError("Invalid local logits")
             return scores.tolist(), int(tokens.shape[1])
 
-    def answer(self, cases, style):
+    def cyclic_logits(self, case, style):
+        """Give each meaning every label once. Cancel additive label preferences."""
+        scores = {o: [] for o in case.options}
+        tokens = 0
+        current = case
+        for _ in case.options:
+            values, n = self.logits(current, style)
+            tokens += n
+            for o, value in zip(current.options, values, strict=True):
+                scores[o].append(value)
+            current = rotated([current])[0]
+        return [math.fsum(scores[o]) / len(case.options) for o in case.options], tokens
+
+    def answer(self, cases, style, *, cycle=False):
         start = time.perf_counter()
         choices, tokens = {}, 0
         for key, case in zip(public_batch(cases), cases, strict=True):
-            scores, n = self.logits(case, style)
-            choices[key] = LETTERS[max(range(len(scores)), key=scores.__getitem__)]
+            scores, n = (self.cyclic_logits if cycle else self.logits)(case, style)
+            index = (min(range(len(scores)), key=lambda i: (-scores[i], case.options[i])) if cycle
+                     else max(range(len(scores)), key=scores.__getitem__))
+            choices[key] = LETTERS[index]
             tokens += n
         return Reply("completed", time.perf_counter() - start, choices,
                      {"input_tokens": tokens, "output_tokens": 0, "total_tokens": tokens,

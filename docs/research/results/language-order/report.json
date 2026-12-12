@@ -1,0 +1,554 @@
+{
+  "config_sha256": "8974ff227bee552fbb24930bbf0d1b976b15fb8304db6c98f112756e45cd0b52",
+  "probes": {
+    "cycle": {
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 9,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "causal": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "critic": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 1
+        },
+        "deduction": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "demonstration": {
+          "correct": 4,
+          "missing_evidence": 0,
+          "total": 8
+        },
+        "flexibility": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "intent_proxy": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "memory": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "planning": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "pragmatics": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "reference": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "social": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        }
+      },
+      "input_sha256": "fd83ba2757c518b4480be1e9a51adcf564668328e3b0f6dbbb24717bd0372db9",
+      "letters": {
+        "A": 9,
+        "B": 18,
+        "C": 3,
+        "D": 1,
+        "E": 1
+      },
+      "missing": 0,
+      "seconds": 18.911374,
+      "selected": {
+        "critic": "inverse",
+        "distill": "distill_cycle",
+        "planner": "inverse"
+      },
+      "status": "completed",
+      "total": 22,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 12584,
+        "output_tokens": 0,
+        "total_tokens": 12584
+      }
+    },
+    "direct": {
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 2
+      },
+      "correct": 11,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "causal": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "critic": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 1
+        },
+        "deduction": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "demonstration": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 8
+        },
+        "flexibility": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "intent_proxy": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "memory": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "planning": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "pragmatics": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "reference": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "social": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        }
+      },
+      "input_sha256": "fd83ba2757c518b4480be1e9a51adcf564668328e3b0f6dbbb24717bd0372db9",
+      "letters": {
+        "A": 23,
+        "B": 7,
+        "E": 2
+      },
+      "missing": 0,
+      "seconds": 7.041227,
+      "selected": {
+        "critic": "nearest",
+        "distill": "distill_direct",
+        "planner": "option_q"
+      },
+      "status": "completed",
+      "total": 22,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 4632,
+        "output_tokens": 0,
+        "total_tokens": 4632
+      }
+    },
+    "rotate_cycle": {
+      "attribution_given_awareness": {
+        "correct": 0,
+        "total": 0
+      },
+      "correct": 9,
+      "cost_usd": null,
+      "groups": {
+        "attribution": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "awareness": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "causal": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "critic": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 1
+        },
+        "deduction": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "demonstration": {
+          "correct": 4,
+          "missing_evidence": 0,
+          "total": 8
+        },
+        "flexibility": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "intent_proxy": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "memory": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "planning": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "pragmatics": {
+          "correct": 1,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "reference": {
+          "correct": 2,
+          "missing_evidence": 0,
+          "total": 2
+        },
+        "social": {
+          "correct": 0,
+          "missing_evidence": 0,
+          "total": 2
+        }
+      },
+      "input_sha256": "61d1601d86af0656a96789f3d98df45ddd64460b0c0b2b7a09b8ddd453982486",
+      "letters": {
+        "A": 18,
+        "B": 11,
+        "C": 2,
+        "D": 1
+      },
+      "missing": 0,
+      "seconds": 19.155885,
+      "selected": {
+        "critic": "inverse",
+        "distill": "distill_rotate_cycle",
+        "planner": "inverse"
+      },
+      "status": "completed",
+      "total": 22,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 12584,
+        "output_tokens": 0,
+        "total_tokens": 12584
+      }
+    }
+  },
+  "races": {
+    "distill_cycle": {
+      "by_speciality": {
+        "bread": 2.53125,
+        "oil": 2.510417
+      },
+      "decisions": 29.791667,
+      "delay_ticks": 1.104167,
+      "delivered": 5.041667,
+      "deliveries_per_100_ticks": 22.050114,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          -0.161458,
+          -0.03125
+        ],
+        "delta": -0.09375
+      },
+      "matches": 192,
+      "points": 0.192708,
+      "teacher_coverage": 0.231969,
+      "ticks": 22.864583,
+      "wasted": 0.145833,
+      "wdl": [
+        22,
+        30,
+        140
+      ]
+    },
+    "distill_direct": {
+      "by_speciality": {
+        "bread": 2.697917,
+        "oil": 2.5
+      },
+      "decisions": 30.145833,
+      "delay_ticks": 1.104167,
+      "delivered": 5.197917,
+      "deliveries_per_100_ticks": 22.774989,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          -0.098958,
+          0.026172
+        ],
+        "delta": -0.03125
+      },
+      "matches": 192,
+      "points": 0.255208,
+      "teacher_coverage": 0.241517,
+      "ticks": 22.822917,
+      "wasted": 0.125,
+      "wdl": [
+        24,
+        50,
+        118
+      ]
+    },
+    "distill_rotate_cycle": {
+      "by_speciality": {
+        "bread": 2.53125,
+        "oil": 2.510417
+      },
+      "decisions": 29.791667,
+      "delay_ticks": 1.104167,
+      "delivered": 5.041667,
+      "deliveries_per_100_ticks": 22.050114,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          -0.161458,
+          -0.03125
+        ],
+        "delta": -0.09375
+      },
+      "matches": 192,
+      "points": 0.192708,
+      "teacher_coverage": 0.231969,
+      "ticks": 22.864583,
+      "wasted": 0.145833,
+      "wdl": [
+        22,
+        30,
+        140
+      ]
+    },
+    "inverse": {
+      "by_speciality": {
+        "bread": 2.1875,
+        "oil": 2.09375
+      },
+      "decisions": 29.09375,
+      "delay_ticks": 1.0625,
+      "delivered": 4.28125,
+      "deliveries_per_100_ticks": 18.588874,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          -0.338542,
+          -0.1875
+        ],
+        "delta": -0.260417
+      },
+      "learned_coverage": null,
+      "matches": 192,
+      "points": 0.026042,
+      "ticks": 23.03125,
+      "wasted": 0.59375,
+      "wdl": [
+        4,
+        2,
+        186
+      ]
+    },
+    "joint": {
+      "by_speciality": {
+        "bread": 3.020833,
+        "oil": 2.979167
+      },
+      "decisions": 31.802083,
+      "delay_ticks": 1.291667,
+      "delivered": 6.0,
+      "deliveries_per_100_ticks": 26.028016,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          0.140625,
+          0.286458
+        ],
+        "delta": 0.213542
+      },
+      "learned_coverage": null,
+      "matches": 192,
+      "points": 0.5,
+      "ticks": 23.052083,
+      "wasted": 0.020833,
+      "wdl": [
+        0,
+        192,
+        0
+      ]
+    },
+    "nearest": {
+      "by_speciality": {
+        "bread": 2.791667,
+        "oil": 2.614583
+      },
+      "decisions": 31.510417,
+      "delay_ticks": 1.333333,
+      "delivered": 5.40625,
+      "deliveries_per_100_ticks": 23.677007,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          -0.072917,
+          0.098958
+        ],
+        "delta": 0.015625
+      },
+      "learned_coverage": null,
+      "matches": 192,
+      "points": 0.302083,
+      "ticks": 22.833333,
+      "wasted": 0.322917,
+      "wdl": [
+        18,
+        80,
+        94
+      ]
+    },
+    "option_q": {
+      "by_speciality": {
+        "bread": 2.708333,
+        "oil": 2.541667
+      },
+      "decisions": 30.177083,
+      "delay_ticks": 1.0625,
+      "delivered": 5.25,
+      "deliveries_per_100_ticks": 23.034735,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "learned_coverage": null,
+      "matches": 192,
+      "points": 0.286458,
+      "ticks": 22.791667,
+      "wasted": 0.104167,
+      "wdl": [
+        28,
+        54,
+        110
+      ]
+    },
+    "teacher": {
+      "by_speciality": {
+        "bread": 2.760417,
+        "oil": 2.770833
+      },
+      "decisions": 31.020833,
+      "delay_ticks": 1.229167,
+      "delivered": 5.53125,
+      "deliveries_per_100_ticks": 24.302059,
+      "difference_vs_q": {
+        "blocks": 96,
+        "ci95": [
+          0.041667,
+          0.151042
+        ],
+        "delta": 0.09375
+      },
+      "matches": 192,
+      "points": 0.380208,
+      "teacher_coverage": 0.2393,
+      "ticks": 22.760417,
+      "wasted": 0.135417,
+      "wdl": [
+        32,
+        82,
+        78
+      ]
+    }
+  },
+  "study": "language.v1",
+  "train_sha256": "18a684cb39d7dc3b961258e0bb92e709c9c9912cb7ed914ad40a10207091adc2",
+  "training": {
+    "actions": 16160,
+    "flat_intervals": 16160,
+    "labels": 9078,
+    "matches": 256,
+    "option_and_route_intervals": 10013,
+    "ticks": 6400
+  },
+  "validation": {
+    "inverse": {
+      "draw": 0,
+      "loss": 92,
+      "win": 4
+    },
+    "joint": {
+      "draw": 96,
+      "loss": 0,
+      "win": 0
+    },
+    "nearest": {
+      "draw": 36,
+      "loss": 52,
+      "win": 8
+    },
+    "option_q": {
+      "draw": 18,
+      "loss": 64,
+      "win": 14
+    }
+  }
+}

@@ -60,3 +60,19 @@ Eight correct assignment labels matched the rule teacher and covered 23.93% of e
 Defaults make no provider calls. Add `--local PATH` after installing `runtime[local-model]` and running `python scripts/fetch_local_qwen.py --output PATH`. The installer expects a new dedicated directory or previously verified files. It streams about 1.52 GB and checks pinned lengths and SHA-256 digests. The [Qwen model card](https://huggingface.co/Qwen/Qwen3-0.6B) describes non-thinking mode. We used the pinned snapshot, verified safetensors, two CPU threads, no remote code, 32-bit weights and next-token letter comparisons. A two-item smoke run peaked at 2.75 GB RSS on the M3 Pro. The runtime reports local input tokens and zero generated tokens.
 
 With `runtime[codex]` and an authenticated provider, `--allow-remote` opts into a fresh run. Remove `--replay` and provide a new output directory. The v1 bound is eight requests, 90 s each and **stop before the next call** after 46,000 measured tokens. The final request can cross that threshold. An error, missing usage or unexpected tool telemetry stops subsequent requests. No automatic retry. The recorded run used 39,718 input tokens (including 2,816 cached), 4,022 output tokens and 43,740 total. A verified price was unavailable. No amount in currency is imputed. For online research use separate run budgets and keep raw runs private. Never send real room text through these generated test prompts.
+
+## Does position correction generalize?
+
+When local scores prefer a particular first letter, shifting every answer through every position and averaging logits by **meaning** cancels an additive position bias. It cannot force the semantic ranking to be correct. `cycle: true` is available only for the local scorer. Ties use the option text so an exact tie is stable across cyclic shifts. Each scored question now needs as many forward passes as answer choices.
+
+[First comparison](results/language-order/report.json) · [fresh split](results/language-holdout/report.json). Use the replay command above with `order` or `holdout` in both file names. The first comparison reuses the v1 prompts. The second draws new questions, fits on maps 94000–94255, validates on 95000–95047 and tests on 96000–96095. Each row covers 32 choices and 192 test races.
+
+| Split | Scoring | Diagnostics /22 | Labels /8 | Points with labels | Input tokens | Seconds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Original | Direct | 11 | 2 | .255 | 4632 | 7.04 |
+| Original | Cyclic | 9 | 4 | .193 | 12584 | 18.91 |
+| Fresh | Direct | 12 | 6 | .245 | 4659 | 7.18 |
+| Fresh | Direct after one shift | 10 | 2 | .359 | 4659 | 6.93 |
+| Fresh | Cyclic | 9 | 5 | .365 | 12648 | 18.82 |
+
+On **both splits** shifting the input by one position before cyclic scoring preserved 32/32 meanings. Only 15/32 matched direct scoring in the original order on each split. Cyclic scoring chose the deliberately bad inverse strategy as both planner and critic on each split. Its demonstration effect versus direct scoring changed sign, with roughly 2.7 times the input. Keep it as a robustness probe. There is no case here for enabling it by default or delegating an irreversible action to this scorer alone.

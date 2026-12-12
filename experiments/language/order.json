@@ -1,0 +1,15 @@
+{
+  "study": "language.v1",
+  "seed": 166541,
+  "train": {"start": 91000, "count": 256},
+  "validation": {"start": 92000, "count": 48},
+  "test": {"start": 93000, "count": 96},
+  "calls": 1,
+  "token_stop": 1,
+  "timeout": 1,
+  "probes": [
+    {"name": "direct", "model": "Qwen/Qwen3-0.6B"},
+    {"name": "cycle", "model": "Qwen/Qwen3-0.6B", "cycle": true},
+    {"name": "rotate_cycle", "model": "Qwen/Qwen3-0.6B", "rotate": true, "cycle": true}
+  ]
+}
