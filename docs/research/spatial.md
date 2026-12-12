@@ -111,3 +111,17 @@ In this Unity Mono build each `BinaryWriter.Write(float)` caused one managed all
 In `e73c9cf` both writer paths encode the same world, alternating order. After four warm-ups there are 128 uninstrumented timing samples and 128 separate allocation samples per load. Packet size changes with the random world. The last row fills every slot directly to stress the encoder. Real speaking cooldowns prevent this burst in a single tick. Even these packets fit under 32,768 bytes in the measured scene. The client's bounded personal journal retains up to 24 entries. Projecting it into the agent Watch message produced a maximum size of 7,551 bytes. The decoder still allocated 15, 33 and 65 objects per sample, and the Watch projection 24, 51 and 51 respectively. This is a remaining cost at snapshot frequency.
 
 The fixture exercises the game's state serializer and decoder. It excludes the actual socket, packet fragmentation, gRPC, graphical drawing, managed collection stalls outside the measured intervals and model latency. The results do not imply a specific FPS on desktop or mobile. For an independent run use `python3 scripts/verify-vigil.py --suites online --output build/voice-profile` with a fresh output folder. The verifier writes `online-metrics.json` with aggregate values only and fails even on a successful exit if an exception appears in the Unity log.
+
+## How many lines actually appear on screen?
+
+An eight-way delivery is useful only if a human can read it. The [desktop probe](../../Agents%20Arena/Assets/FordFlat/VigilFrameProof.cs) measures spacing between real repaints and elapsed CPU-side time inside the label layout and draw call. It samples a rendered participant in a seeded loopback room with seven other clients and an authority. It leaves display settings and gameplay unchanged. It records no names, message text or physical positions. An ordinal bit masks the bubbles visible to the one receiving player, using their own delivery sequence. The script writes timing data after 46 seconds.
+
+The [fixed exercise](../../experiments/vigil-social/frames.json) keeps all eight participants on the starting square. At second 5 each speaks a different short line. At second 21 all call with lines of 70–77 characters. Every guest must receive all 16 lines in order with each source represented once per burst. The quiet control uses the same trades, seed and screen without any utterances. A separate busy pilot checks the protocol. Four paired starts alternate quiet first, busy first, busy first, quiet first. Repeat the control when changing resolution or implementation.
+
+Primary measures are p95 time between repaints and the fraction above 25 ms after the first three seconds. Use one value per room for the paired comparison. Keep p99, maximum gap, skipped repaints, generation-zero collections, CPU cost for labels, number of lines displayed, time to first appearance and total time on screen. A missing bubble counts as zero screen time and has no measured onset. Compare to the intended 3.9–7.4 s reading interval. A capped display can hide CPU differences. Repaints provide neither the physical presentation time on a monitor nor a direct GPU measurement.
+
+```sh
+python scripts/vigil_frames.py measure --player "$PLAYER" --pilot --output build/frames-pilot
+python scripts/vigil_frames.py measure --player "$PLAYER" --display 1280x720 --output build/frames
+python scripts/vigil_frames.py replay --path build/frames --output build/frames-replay
+```

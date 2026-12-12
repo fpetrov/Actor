@@ -171,7 +171,7 @@ async def join_guest(server, client, number):
 
 @asynccontextmanager
 async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None,
-               display=None, brain="vigil-pilot", model=None):
+               display=None, brain="vigil-pilot", model=None, time_frames=False):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
@@ -180,6 +180,8 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
         raise ValueError("Unknown channel treatment")
     if display is not None and display not in {"1280x720", "960x540", "640x360", "1600x900"}:
         raise ValueError("Unknown screen size")
+    if time_frames and (not display or seed is None or launcher_seconds is not None):
+        raise ValueError("Frame timing requires a visible, seeded local study")
     exe = player.resolve(strict=True)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -228,7 +230,7 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
             if display and number == 1:
                 w, h = display.split("x")
                 rendering = ["-screen-fullscreen", "0", "-screen-width", w, "-screen-height", h,
-                             "--vigil-voice-proof", str(output / "frames")]
+                             "--vigil-frame-proof" if time_frames else "--vigil-voice-proof", str(output / "frames")]
             name = ("Марта", "Лев", "Луна", "Ян")[number-1] if display and number <= 4 else f"Pilot {number}"
             client = await asyncio.create_subprocess_exec(
                 str(exe), *rendering, "-logFile", str(output / f"seat-{number}.log"),

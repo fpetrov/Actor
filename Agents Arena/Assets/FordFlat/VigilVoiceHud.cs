@@ -87,7 +87,12 @@ namespace Actor.Presentation
             var layout = new VoiceLayout(w,h,MobileTouchActive);
             var tab = VoiceTab();
             var book = Book(localResident);
-            DrawVoiceLabels(book,w,h,voicePage ? layout.page.y - 5 : h - 76);
+            float bottom = voicePage ? layout.page.y - 5 : h - 76;
+#if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN
+            if (voiceTrace != null && NetGuest) MeasureVoiceLabels(book,w,h,bottom);
+            else
+#endif
+                DrawVoiceLabels(book,w,h,bottom);
             HudPanel(tab);
             VoiceSeal(Voice.Talk,tab.x+5,tab.center.y-7);
             bool trading = !MobileTouchActive && !voicePage && NearbyMarket() != null;
