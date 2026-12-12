@@ -187,6 +187,39 @@ async def test_safety_monitor_wakes_on_new_patient_but_not_clock_ticks(guest):
         assert result.status == "succeeded" and result.output["signal"] == "patients"
 
 
+@pytest.mark.parametrize("side,change,signal", [
+    (False, {}, "speech"), (True, {"wounded": True}, "owner"),
+    (True, {"available": [pb.ACTION_KIND_VOTE]}, "available"), (True, {"phase": "voting"}, "phase")])
+async def test_concurrent_council_monitor_delegates_only_speech(guest, side, change, signal):
+    engine = SkillScheduler(guest, SkillRegistry.discover())
+    seats = [dict(number=i, name=f"P{i}", person_ref=i) for i in range(1, 5)]
+    state = dict(phase="discussion", players=4, council=dict(self=1, seats=seats),
+                 phase_seconds_left=56, phase_duration_seconds=60, available=[pb.ACTION_KIND_SPEAK])
+    await observe(guest, **state)
+    async with asyncio.timeout(3):
+        task = asyncio.create_task(engine.run("vigil.monitor", dict(reason="council", seconds=2,
+                                                                    parallel_voice=side)))
+        while not engine.working_skill_metadata():
+            assert not task.done()
+            await asyncio.sleep(.01)
+        seats[1]["words"] = "Кто что видел?"
+        await observe(guest, **state)
+        if side:
+            state["available"] = []
+            await observe(guest, **state)
+            await asyncio.sleep(.03)
+            assert not task.done()
+            await observe(guest, **{**state, **change})
+        result = await task
+        assert result.status == "succeeded" and result.output["signal"] == signal
+
+
+def test_parallel_voice_cannot_disable_safety_wakeups():
+    from actor_vigil.guidance import MonitorInput
+    with pytest.raises(ValueError, match="council"):
+        MonitorInput(reason="safety", seconds=2, parallel_voice=True)
+
+
 @pytest.mark.parametrize("disconnect", [False, True])
 async def test_match_needs_an_authoritative_result(guest, disconnect):
     brains = BrainRegistry.discover()

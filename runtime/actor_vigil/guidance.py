@@ -217,6 +217,13 @@ class Consult(ActorSkill):
 class MonitorInput(SkillModel):
     reason: Literal["safety", "cooldown", "council", "recovery", "nightfall", "supplies", "listening"]
     seconds: float = Field(ge=.2, le=40)
+    parallel_voice: bool = False
+
+    @model_validator(mode="after")
+    def only_at_council(self):
+        if self.parallel_voice and self.reason != "council":
+            raise ValueError("A separate speech lane can cover council discussion only")
+        return self
 
 
 class Wake(SkillModel):
@@ -225,16 +232,18 @@ class Wake(SkillModel):
     seconds: float
 
 
-def cues(v: View):
+def cues(v: View, *, parallel_voice=False):
     """Only actionable transitions. Neither gait, network traffic nor clock drift wake a monitor."""
+    side = parallel_voice and v.phase == "discussion"
     return {
         "phase": boundary(v.watch), "owner": (v.watch.wounded, v.watch.bleeding, v.watch.out),
-        "movement": v.watch.can_move, "available": tuple(v.watch.available),
+        "movement": v.watch.can_move, "available": tuple(
+            k for k in v.watch.available if not side or k != pb.ACTION_KIND_SPEAK),
         "bench": v.work.workshop_cooldown > 0, "bell": v.watch.bell_open,
         "patients": frozenset(p.ref for p in v.nearby.people if p.wounded),
         "danger": frozenset(p.ref for p in v.nearby.people if p.ref == 10000),
-        "speech": tuple((s.number, s.words) for s in v.council.seats if s.words),
-        "heard": v.watch.earshot.recent[-1].number if v.watch.earshot.recent else 0,
+        "speech": () if side else tuple((s.number, s.words) for s in v.council.seats if s.words),
+        "heard": v.watch.earshot.recent[-1].number if not side and v.watch.earshot.recent else 0,
     }
 
 
@@ -242,7 +251,7 @@ class Monitor(ActorSkill):
     async def execute(self, context, arguments):
         start = context.now()
         before = View.read(context)
-        initial = cues(before)
+        initial = cues(before, parallel_voice=arguments.parallel_voice)
         signal = "deadline"
         while (remaining := arguments.seconds - (context.now() - start)) > 0:
             try:
@@ -253,7 +262,7 @@ class Monitor(ActorSkill):
                     break
                 raise
             before = View.read(context)
-            current = cues(before)
+            current = cues(before, parallel_voice=arguments.parallel_voice)
             if key := next((k for k in initial if initial[k] != current[k]), None):
                 signal = key
                 break
@@ -271,8 +280,9 @@ def guidance_skills():
                         "Outlook estimates other votes. Companion checks your own acceptance of a walk.",
                         Question, Answer, Consult, READ, timeout_seconds=2, result_policy="session_only",
                         availability=coherent),
-        SkillDefinition("vigil.monitor", "1.0.0", "Wait with an explicit reason and deadline. Wake earlier "
-                        "on a change of injury, danger, speech, availability, cooldown or phase.",
+        SkillDefinition("vigil.monitor", "1.1.0", "Wait with an explicit reason and deadline. Wake earlier "
+                        "on a change of injury, danger, speech, availability, cooldown or phase. Only set "
+                        "parallel_voice for council when another lane handles speech during discussion.",
                         MonitorInput, Wake, Monitor, READ, timeout_seconds=42, result_policy="session_only",
                         availability=coherent),
     )
