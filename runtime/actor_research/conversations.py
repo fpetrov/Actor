@@ -6,7 +6,8 @@ import math
 from . import bells
 from .stats import rounded
 
-SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise", "avoid"))
+SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise", "avoid",
+                          "ready_backup", "standby"))
 ASSIGNMENTS = {"kit": "pledged_kit", "watch": "observe", "bell": "convene", "stay": "accompany"}
 PAUSES = frozenset(("no_goal", "ineligible", "retired", "cooldown", "backoff", "recipe"))
 PROFILES = ("covering_post_s", "bell_delegated_s", "backup_due_s", "contact_avoidance_s",
@@ -228,6 +229,10 @@ def grade(players, *, meter=None):
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     ringing, credits = bells.reconcile(players)
     counts.update(ringing)
+    if any("bell_window" in p for p in players):
+        from . import standby
+        counts.update(standby.counts(players, monster))
+        counts["standby_games"] += 1
     counts.update(exposure(players))
     if any("verdict" in p for p in players):
         from . import verdict

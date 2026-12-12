@@ -20,7 +20,7 @@ from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
 CONDUCT = ("standard", "audience", "partners", "combined", "early", "sharing", "monitor", "attentive",
-           *inquiry.MODES, *triage.MODES)
+           "equipped", "standby", *inquiry.MODES, *triage.MODES)
 
 
 class Perspective(keeper.Outlook):
@@ -36,7 +36,7 @@ class Perspective(keeper.Outlook):
         if conduct not in CONDUCT:
             raise ValueError("Unknown social conduct")
         self.conduct = conduct
-        self.partners = Partners() if conduct in ("partners", "combined") else None
+        self.partners = Partners(conduct) if conduct in ("partners", "combined", "equipped", "standby") else None
         self.inquiry = inquiry.Inquiry(conduct) if conduct in inquiry.MODES else None
         self.care = triage.Care(conduct) if conduct in triage.MODES else None
         self.exchanges = sharing.Exchange() if conduct == "sharing" else None
@@ -296,6 +296,7 @@ def wake(frame):
             x.get("exchange_receipt"), x.get("exchange_wait"),
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
+            x.get("prepare_backup"), x.get("position_backup"),
             x.get("check_ref"), x.get("check_ready"), x.get("check_near"), x.get("assisting"))
 
 

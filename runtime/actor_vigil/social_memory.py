@@ -113,6 +113,7 @@ class Ledger:
         self.draft = None
         self.offers.clear()
         self.volunteers = {}
+        self.sponsors = {}
         self.recovered = {}
         self.companion = 0
         self._accused_by.clear()
@@ -303,6 +304,7 @@ class Ledger:
             promise = self.offers.get((r.target, r.speaker))
             if promise and promise[0] == job and 0 <= r.when - promise[1] <= 12:
                 self.volunteers[r.speaker] = job
+                self.sponsors[r.speaker] = r.target
                 if self.me not in (r.speaker, r.target):
                     return
                 other = r.target if self.me == r.speaker else r.speaker

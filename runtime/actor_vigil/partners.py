@@ -1,18 +1,23 @@
 """Plan around witnessed commitments. No access to any other player's policy."""
 from __future__ import annotations
 
+from dataclasses import replace
+
+from actor_autonomy import Check
 from actor_autonomy.director import Agenda
 
 from . import keeper
-from .duties import approach, objective
+from .duties import approach, interact, objective, pocket
 from .handbook import handbook
+from .play import distance
 
 
 BELL_WORK = frozenset(("convene", "assemble", "keep_promise"))
 
 
 class Partners:
-    def __init__(self):
+    def __init__(self, mode="partners"):
+        self.mode = mode
         self.council = self.guard_day = 0
         self.guard_until = 0.
 
@@ -31,6 +36,17 @@ class Partners:
         deadline = handbook().bellStart + .02
         delegated = (volunteer if x["clock"] < deadline and book.assignment != "bell"
                      and self.council != day and v.phase == "day" else 0)
+        # Use only the two halves of an exchange this owner actually heard.
+        # Bystanders may prepare a kit, but do not all converge on the bell.
+        sponsor = book.sponsors.get(delegated, 0)
+        free = bool(delegated and .56 <= x["clock"] and x["works"] >= 2 and not x["need_field"]
+                    and x["item.bandage"] and not x["patient"] and not x["danger"] and not x["wounded"]
+                    and not x["bleeding"] and not y["heard_request"] and not y["heard_danger"])
+        prepare = (self.mode in ("equipped", "standby") and free and not x["active"] and x["can.select"])
+        cover = (self.mode == "standby" and free and sponsor == book.me
+                 and x["active"] == "Bandage" and x["item.bandage"] >= 2 and v.work.HasField("belfry"))
+        position = (cover and x["clock"] < handbook().bellStart
+                    and distance(v.watch.position, v.work.belfry) > 64)
         # Do not start a second trip after reconvening at the square.
         done = self.council == day
         # Wait just long enough to see what happens when a volunteer reaches
@@ -62,6 +78,7 @@ class Partners:
             escort = 0
 
         return dict(partners=True, delegated=delegated, met_today=done, guard_s=remaining,
+                    sponsor=sponsor, prepare_backup=prepare, position_backup=position, cover_bell=cover,
                     avoid_post=avoid, avoid_id=suspect if avoid else 0, escort=escort,
                     bell_backup=bool(volunteer and x["bell"] and not done and x["clock"] >= deadline))
 
@@ -76,6 +93,13 @@ class Partners:
         if x["guard_s"] and not any(g.priority > 32 for g in goals):
             return Agenda((), "guard", max(.2, x["guard_s"]))
         if x["delegated"] and convene and .56 <= x["clock"]:
+            if x["prepare_backup"]:
+                select = interact("select", item="Bandage", slot=pocket(x, "Bandage"))
+                goals.append(objective("ready_backup", 1, select, priority=9, cooldown=18.))
+            elif x["position_backup"]:
+                guard = objective("standby", 1, approach("belfry", 58.), priority=9, cooldown=180.,
+                                  prerequisite=(Check(fact="cover_bell", value=True),))
+                goals.append(replace(guard, watch_prerequisite=True))
             # A volunteer can be mistaken, incapacitated or dishonest. Stay
             # interruptible until the backup window, even while working.
             return Agenda(tuple(goals), "delegate", 1.)

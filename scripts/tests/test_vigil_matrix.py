@@ -399,3 +399,21 @@ async def test_family_switch_before_join_and_fresh_gate_each_room(tmp_path, monk
         brief.worker(4)
     pool.release()
     assert pool.current is pool.repository is None
+
+
+def test_bell_readiness_requires_equal_capture_and_a_matched_kit_control():
+    source = Path(__file__).parents[2] / "experiments/vigil-social/standby.json"
+    panel = vm.Panel.model_validate_json(source.read_text())
+    assert len(list(panel.order())) == 48 and panel.arms["repeat"] == panel.arms[panel.reference]
+    reports = {name: ({}, {seed: {"near_at_ring": i} for seed in panel.seeds})
+               for i, name in enumerate(panel.arms)}
+    for name in reports:
+        assert panel.settings(2070, name, {})["bell_window"]
+    pair = vm.conduct_pair(panel, reports, "standby", "equipped")
+    assert pair["standby_minus_equipped"]["near_at_ring"]["delta"] == 1
+    invalid = panel.model_dump()
+    invalid["arms"]["standby"]["channels"] = "both"
+    assert not vm.conduct_pair(vm.Panel.model_validate(invalid), reports, "standby", "equipped")
+    del invalid["arms"]["repeat"]["bell_window"]
+    with pytest.raises(ValueError, match="equally"):
+        vm.Panel.model_validate(invalid)

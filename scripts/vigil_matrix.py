@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from actor_research import artifacts as files, bells, care, conversations, morning, repair, stats, stock, verdict
+from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -28,11 +28,13 @@ class Arm(BaseModel):
     silent: bool = False
     stock: bool = Field(default=False, exclude_if=lambda value: not value)
     aid_window: bool = Field(default=False, exclude_if=lambda value: not value)
+    bell_window: bool = Field(default=False, exclude_if=lambda value: not value)
     endorsement: Literal["formal", "village", "monster", "both"] | None = Field(
         default=None, exclude_if=lambda value: value is None)
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
-                     "signal", "greedy", "total", "pledges", "sharing", "monitor", "attentive"] = Field(
+                     "signal", "greedy", "total", "pledges", "sharing", "monitor", "attentive",
+                     "equipped", "standby"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
@@ -65,6 +67,8 @@ class Panel(BaseModel):
             raise ValueError("Record availability equally across treatments")
         if len({a.aid_window for a in self.arms.values()}) > 1:
             raise ValueError("Collect rescue delays equally across treatments")
+        if len({a.bell_window for a in self.arms.values()}) > 1:
+            raise ValueError("Collect bell observations equally across treatments")
         if (any(a.endorsement for a in self.arms.values())
                 and any(not a.endorsement or a.silent or a.channels == "local" for a in self.arms.values())):
             raise ValueError("Endorsement testing requires council speech and verdicts in every arm")
@@ -128,6 +132,8 @@ def trajectories(folder, expected):
         raise ValueError("Stock instrumentation mismatch")
     if any(("aid_window" in p) != expected.get("aid_window", False) for p in participants):
         raise ValueError("Missing or unexpected rescue timings")
+    if any(("bell_window" in p) != expected.get("bell_window", False) for p in participants):
+        raise ValueError("Missing or unexpected bell observations")
     morning.check_assignment(participants, seed, expected.get("first_jobs"))
     verdict.check_assignment(participants, expected.get("endorsement"))
     if "routes" in expected or any("routes" in p for p in participants):
@@ -200,6 +206,8 @@ def cohort(rows):
                 "suspect_switches": c.get("switched", 0),
                 "belief_errors": c.get("deceived_into_switch", 0),
             })
+        if c.get("standby_games"):
+            metrics[seed].update({k: c[k] for k in standby.METRICS})
         if c.get("bell_games"):
             metrics[seed].update({k: c[k] for k in bells.METRICS})
             metrics[seed].update({k: c.get(k, 0.) for k in ("wait_delegate", "bell_delegated_s", "backup_due_s")})
@@ -455,9 +463,9 @@ def score(panel, root, output, *, opening=None):
                               **route_effects(panel, reports), **cost_effects(panel, reports),
                               **repair_effects(panel, reports), **transfer_effects(panel, reports),
                               **aid_effects(panel, reports), **timing_effects(panel, reports),
-                              **sharing_effects(panel, reports),
+                              **sharing_effects(panel, reports), **conduct_pair(panel, reports, "standby", "equipped"),
                               "totals": {k: v[0] for k, v in reports.items()}}),
-               [sys.modules[__name__], bells, conversations, stats, files])
+               [sys.modules[__name__], bells, conversations, stats, files, standby])
     files.verify(output)
 
 

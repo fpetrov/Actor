@@ -109,3 +109,71 @@ def test_a_partnership_has_just_one_follower():
         assert f.facts["escort"] == (1 if owner == 2 else 0)
     with pytest.raises(ValueError):
         arranged("unsupported")
+
+
+PROMISE = (said(3, "invite_bell", target=2, mode="whisper", age=50.),
+           said(2, "accept_bell", target=3, mode="whisper", age=48.))
+
+
+def daytime(*, owner=3, rows=PROMISE, stock=2, equipped=True, **kw):
+    selection = dict(works=2, inventory=[dict(KIT, count=stock)], selected=int(equipped), start=.58)
+    v = scene(*rows, me=owner, **{**selection, **kw})
+    v.watch.available.append(pb.ACTION_KIND_SELECT)
+    return v
+
+
+@pytest.mark.parametrize("mode", ("partners", "equipped", "standby"))
+def test_rehearsal_changes_neither_the_volunteer_nor_the_grace_period(mode):
+    f, tasks, wait = fields(arranged(mode), daytime(equipped=False))
+    assert f.facts["sponsor"] == 3 and f.facts["delegated"] == 2 and wait.wait_reason == "delegate"
+    if mode == "partners":
+        assert "ready_backup" not in tasks
+    else:
+        pick = tasks["ready_backup"]
+        assert pick.priority < 10
+        assert pick.recipe.steps[0].action.arguments == dict(operation="select", item="Bandage", slot=1)
+    _, tasks, _ = fields(arranged(mode), daytime(owner=2))
+    assert "keep_promise" in tasks and not {"standby", "ready_backup"}.intersection(tasks)
+    late, tasks, _ = fields(arranged(mode), daytime(start=.65, bell_open=True))
+    assert "assemble" in tasks and "standby" not in tasks and social.urgency(late) == 50
+    assert "ready_backup" not in tasks
+
+
+def test_only_sponsor_with_a_spare_moves_partway_after_selecting_a_bandage():
+    p = arranged("standby")
+    f, tasks, _ = fields(p, daytime())
+    stand = tasks["standby"]
+    assert stand.watch_prerequisite and stand.priority < 10
+    assert stand.recipe.steps[0].action.arguments == {"place": "belfry", "within": 58.}
+    assert "standby" not in {g.name for g in social.Company(convene=False)(f).goals}
+    assert "standby" not in fields(arranged("equipped"), daytime())[1]
+    for v in [daytime(owner=1), daytime(stock=1), daytime(start=.625), daytime(rows=PROMISE[1:])]:
+        assert "standby" not in fields(arranged("standby"), v)[1]
+    f, tasks, _ = fields(p, daytime(seq=2, people=[participant(4, wounded=True)]))
+    assert not f.facts["cover_bell"] and "rescue" in tasks and "standby" not in tasks
+    _, tasks, _ = fields(p, daytime(seq=3, day=2, rows=()))
+    assert not p.book.sponsors and "standby" not in tasks
+
+
+@pytest.mark.parametrize("kw", [
+    dict(works=1), dict(field_order_required=True), dict(start=.54), dict(role="vampire"),
+    dict(rows=(*PROMISE, said(2, "report", 3))), dict(people=[participant(4, wounded=True)]),
+    dict(inventory=[KIT, dict(slot=2, item="Oil", count=1)], selected=2),
+])
+def test_backup_never_displaces_another_item_duty_or_emergency(kw):
+    for picked in (True, False):
+        _, tasks, _ = fields(arranged("standby"), daytime(equipped=picked, **kw))
+        assert not {"standby", "ready_backup"}.intersection(tasks)
+
+
+def test_backup_requires_an_action_the_server_currently_offers_and_a_known_belfry():
+    v = daytime(equipped=False)
+    v.watch.available.remove(pb.ACTION_KIND_SELECT)
+    assert "ready_backup" not in fields(arranged("standby"), v)[1]
+    for near in (True, False):
+        v = daytime()
+        if near:
+            v.work.belfry.x, v.work.belfry.y = 161, 100
+        else:
+            v.work.ClearField("belfry")
+        assert "standby" not in fields(arranged("standby"), v)[1]

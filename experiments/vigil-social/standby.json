@@ -1,0 +1,14 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 67219,
+  "seeds": [2070, 2071, 2072, 2073, 2074, 2075, 2076, 2077, 2078, 2079, 2080, 2081],
+  "reference": "partners",
+  "arms": {
+    "partners": {"channels": "personal", "conduct": "partners", "bell_window": true},
+    "repeat": {"channels": "personal", "conduct": "partners", "bell_window": true},
+    "equipped": {"channels": "personal", "conduct": "equipped", "bell_window": true},
+    "standby": {"channels": "personal", "conduct": "standby", "bell_window": true}
+  }
+}

@@ -8,7 +8,7 @@ import sys
 import time
 
 from actor_autonomy import beliefs, director
-from actor_research import artifacts, bells, care, conversations, morning, repair, stats, stock, verdict
+from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, training, triage)
@@ -36,6 +36,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
     renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
     diary = stock.Diary() if getattr(options, "stock", False) else None
+    cover = standby.Observer() if getattr(options, "bell_window", False) else None
     mode = getattr(options, "endorsement", None)
     tally = None
     if mode is not None:
@@ -47,6 +48,8 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
     if window is not None:
         treatment.update(select=window.controller.select)
     def observe(frame, view):
+        if cover is not None:
+            cover(frame, view)
         if observer is not None:
             observer(frame, view)
         if tally is not None:
@@ -75,6 +78,9 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
             after = d.after.facts
             survey = dict(kit_delta=x["item.bandage"] - after["item.bandage"],
                           same_wound=after["wound"] == x["wound"])
+        if cover is not None and d.choice == "rescue":
+            after = d.after.facts
+            survey.update(end_clock=after["clock"], end_day=after["day"], end_phase=after["phase"])
         if d.choice == "procure":
             survey = dict(deal=x["procure"], spent=x["coins"] - d.after.facts["coins"],
                           delta=conversations.supply_changes(x["procure"], x, d.after.facts),
@@ -103,7 +109,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
             **treatment,
             choice=advisor if speaker is None else speaker,
             communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell,
-            observe=observe if any((diary, window, tally)) or observer is not None else None)
+            observe=observe if any((diary, window, tally, cover)) or observer is not None else None)
     finally:
         if isinstance(speaker, vigil_guides.LiveSpeaker):
             await speaker.close()
@@ -126,6 +132,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         "assignment_day": book.day,
         "care": getattr(options, "conduct", "standard"),
         **({"aid_window": True} if aid_window else {}),
+        **({"bell_window": cover.rows} if cover is not None else {}),
         **({"stock": diary.rows} if diary else {}),
         **({"verdict": tally.export()} if tally else {}),
         **({"morning": window.export(), "first_jobs": first_jobs} if window is not None else {}),
@@ -155,6 +162,8 @@ async def run(args, *, bundle=None):
         config["stock"] = True
     if getattr(args, "aid_window", False):
         config["aid_window"] = True
+    if getattr(args, "bell_window", False):
+        config["bell_window"] = True
     if getattr(args, "endorsement", None) is not None:
         if args.endorsement not in verdict.MODES or args.silent or args.channels == "local":
             raise ValueError("Endorsement comparison requires a speaking council")
@@ -215,7 +224,7 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict])
+                        audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby])
     artifacts.verify(run.path)
 
 
@@ -233,6 +242,7 @@ if __name__ == "__main__":
     parser.add_argument("--silent", action="store_true")
     parser.add_argument("--stock", action="store_true", help="Record local bandage availability for offline grading")
     parser.add_argument("--aid-window", action="store_true", help="Audit time, outcome and kit use during rescues")
+    parser.add_argument("--bell-window", action="store_true", help="Audit first-day cover and readiness")
     parser.add_argument("--endorsement", choices=verdict.MODES,
                         help="Record verdicts and use informal council wording for the selected team(s)")
     routes = parser.add_mutually_exclusive_group()
