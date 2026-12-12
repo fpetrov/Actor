@@ -71,6 +71,13 @@ namespace Actor.Presentation.FordFlat.Editor
             test=Pointer(Pocket(0),false); while(test.MoveNext()) yield return null;
             Assert((int)Read("ActiveSlot")==-1,"Clicking the selected pocket stows the held prop");
             test=KeyStroke(Key.Digit2); while(test.MoveNext()) yield return null;
+            // Blending uses unscaled seconds. Two frames on a fast runner can
+            // leave the brackets near pocket zero when this drag begins.
+            float deadline = Time.realtimeSinceStartup + 2;
+            while (Mathf.Abs((float)Read("pocketFocus") - 1f) > .001f && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert((int)Read("ActiveSlot") == 1 && Mathf.Abs((float)Read("pocketFocus") - 1f) <= .001f,
+                "Selection settles over the source before dragging");
             Call("AwardItem",FordItem.Bread,2);
             int quantity=(int)Call("CountAt",1);
             test=Pointer(Pocket(1),true); while(test.MoveNext()) yield return null;
@@ -80,7 +87,8 @@ namespace Actor.Presentation.FordFlat.Editor
             Assert((int)Read("ActiveSlot")==3 && (int)Call("CountAt",3)==quantity && (int)Call("CountAt",1)==0,
                 $"Dragging into another pocket moves the complete stack and keeps it equipped (hand {Read("ActiveSlot")}, source {Call("CountAt",1)}, destination {Call("CountAt",3)})");
             float transition=(float)Read("pocketFocus");
-            Assert(transition>1 && transition<3,"Selection brackets travel between equipped pockets across frames");
+            Assert(transition>1 && transition<3,
+                $"Selection brackets travel between equipped pockets across frames (focus {transition:F4})");
             var lining=new Vector2(belt.x+39,belt.center.y);
             test=Pointer(Pocket(3),true); while(test.MoveNext()) yield return null;
             test=Pointer(lining,true); while(test.MoveNext()) yield return null;
