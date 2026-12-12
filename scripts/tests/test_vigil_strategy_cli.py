@@ -104,3 +104,28 @@ def test_lineup_rejects_missing_changed_or_reordered_strategy(received):
     episodes = [dict(brain=dict(strategy_sha256=s)) for s in received]
     with pytest.raises(ValueError, match="different strategy"):
         vigil_room.include_participant(report, dict(participation=life, episodes=episodes), expected_strategy="a"*64)
+
+
+def test_listener_cli_roundtrip_and_no_overwrite(tmp_path):
+    target = tmp_path / "listener.json"
+    args = ["--mode", "rules", "--clarify", "pause", "--output", str(target)]
+    vigil_strategy.main(args)
+    assert target.read_bytes() == (ROOT / "examples/vigil/listener.json").read_bytes()
+    assert strategy.load(target).open().clarify == "pause"
+    with pytest.raises(FileExistsError):
+        vigil_strategy.main(args)
+    with pytest.raises(SystemExit):
+        vigil_strategy.main(["--mode", "rules", "--clarify", "forever", "--output", str(target)])
+
+
+def test_conversation_waits_are_local_to_each_episode_and_bounded_by_decisions():
+    from collections import Counter
+    report = dict(terminal=0, decisions=0, reasons=Counter())
+    life = {"authoritative_terminal": True, "decisions": 5, "reason": "watch_ended"}
+    episodes = [dict(brain=dict(decisions=2, conversation_waits=n)) for n in (1, 2)]
+    vigil_room.include_participant(report, {"participation": life, "episodes": episodes})
+    assert report["conversation_waits"] == 3
+    for bad in (False, -1, 2.5, 3):
+        episodes[-1]["brain"]["conversation_waits"] = bad
+        with pytest.raises(ValueError, match="conversation waits"):
+            vigil_room.include_participant(report, {"participation": life, "episodes": episodes})

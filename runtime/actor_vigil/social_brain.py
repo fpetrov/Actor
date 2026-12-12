@@ -91,7 +91,7 @@ def idle(skills, reason, seconds):
     if "vigil.monitor" not in skills:
         return SkillCall(skill_id="actor.wait", arguments={"duration_seconds": min(1., seconds)})
     if reason not in ("council", "nightfall", "recovery", "cooldown", "supplies"):
-        reason = "listening" if reason == "listen" else "safety"
+        reason = "listening" if reason in ("listen", "conversation", "exchange") else "safety"
     return SkillCall(skill_id="vigil.monitor", arguments={"reason": reason, "seconds": seconds})
 
 
@@ -165,6 +165,8 @@ class SocialBrain:
                 return SkillCall(skill_id="vigil.say", arguments=args)
         if not goal:
             self.counts["monitor"] += 1
+            if agenda.wait_reason == "conversation":
+                self.counts["conversation_waits"] += 1
             return idle(skills, agenda.wait_reason, agenda.reconsider)
         opening = getattr(perspective, "first_job", None)
         if opening is not None and not opening.decided:

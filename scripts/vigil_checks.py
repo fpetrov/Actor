@@ -73,6 +73,7 @@ BRAINS = {
     "company": Case("actorctl", 4, 656, brain="vigil-company"),
     "ensemble": Case("actorctl", 4, 658, brain="vigil-company", profile="ensemble"),
     "hybrid": Case("actorctl", 4, 659, brain="vigil-company", profile="hybrid"),
+    "listener": Case("actorctl", 4, 1116, brain="vigil-company", profile="listener"),
 }
 LOCAL = {
     "local-cli": Case("actorctl", 4, 660, brain="vigil-local"),
@@ -157,6 +158,10 @@ def participation(c, row, profiles):
         data["launcher_cleanup"] = True
     if c.profile:
         require(row["strategies"] == {profiles[c.profile]: agents})
+        if c.profile == "listener":
+            n = row.get("conversation_waits")
+            require(type(n) is int and 0 < n <= row["decisions"])
+            data["conversation_waits"] = n
         data["proposals"] = numbers(row["proposals"], *(k for k in ("ensemble", "q", "rules", "outside_scope")
                                                        if k in row["proposals"]))
     elif c.lineup:

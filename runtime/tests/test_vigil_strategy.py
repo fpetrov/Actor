@@ -111,3 +111,36 @@ def test_group_demo_is_role_independent_and_never_shares_a_perspective():
     assert views[0].exchanges is not agents[0].new_perspective().exchanges
     for p, brain in zip(demo, agents):
         assert brain.strategy_id == p.sha256
+
+
+@pytest.mark.parametrize("clarify", ["off", "passing", "pause"])
+@pytest.mark.parametrize("opening", [True, False])
+def test_portable_clarification_controls_are_explicit_and_orthogonal_to_opening(tmp_path, clarify, opening):
+    opts = options()
+    if opening:
+        opts.update(first_jobs=["order"] * 6, sources={**opts["sources"], "opening": "d" * 64})
+    original = strategy.build(**opts)
+    assert json.loads(original.encode())["settings"]["spec"] == ("vigil.strategy.v2" if opening else "vigil.strategy.v1")
+    assert original.open().clarify == "passing"
+    profile = strategy.build(clarify=clarify, **opts)
+    assert json.loads(profile.encode())["settings"]["spec"] == "vigil.strategy.v3"
+    path = tmp_path / "listening.json"
+    path.write_bytes(profile.encode())
+    brain = BrainRegistry.discover().create("vigil-company", model=str(path))
+    owner, peer = brain.new_perspective(), brain.new_perspective()
+    assert profile.sha256 != original.sha256 and brain.strategy_id == profile.sha256
+    assert owner.clarify == peer.clarify == clarify
+    assert owner is not peer and owner.strategy_sources is not peer.strategy_sources
+    assert (getattr(owner, "first_job", None) is not None) == opening
+    if opening:
+        owner.first_job.record(None)
+        assert not peer.first_job.decided
+
+
+@pytest.mark.parametrize("bad", ["wait", "pause!", True, 1, None, [], {}])
+def test_reject_unknown_setting_even_with_recomputed_profile_digest(bad):
+    body = json.loads(strategy.build(mode="rules", clarify="pause").encode())["settings"]
+    for update in ({"clarify": bad}, {"spec": "vigil.strategy.v1"}, {"first_jobs": ["order"] * 6}):
+        changed = {**body, **update}
+        with pytest.raises(ValueError):
+            strategy.Profile(strategy.fingerprint(changed), strategy.canonical(changed))

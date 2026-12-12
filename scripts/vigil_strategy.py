@@ -6,14 +6,14 @@ from pathlib import Path
 
 from actor_research import artifacts, strategy
 from actor_vigil.social_learning import Q_MODES
-from actor_vigil import strategy as settings
+from actor_vigil import clarification, strategy as settings
 from actor_vigil.social import CONDUCT
 from actor_vigil.social_memory import MEMORIES
 from vigil_guides import TEACHERS
 
 
 def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=None, fitted=None, teachers=None,
-                    opening=None):
+                    opening=None, clarify=None):
     language = mode in ("ensemble", "hybrid")
     learned = mode in Q_MODES
     if (language != (decisions is not None) or learned != (fitted is not None)
@@ -44,7 +44,7 @@ def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=No
         first_jobs = report["choices"]
         sources["opening"] = artifacts.checksum(opening / "report.json")
     return settings.build(mode=mode, memory=memory, conduct=conduct, teachers=labels,
-                          values=values, sources=sources, first_jobs=first_jobs)
+                          values=values, sources=sources, first_jobs=first_jobs, clarify=clarify)
 
 
 def main(argv=None):
@@ -52,6 +52,8 @@ def main(argv=None):
     parser.add_argument("--mode", choices=settings.MODES, required=True)
     parser.add_argument("--memory", choices=MEMORIES, default="evidence")
     parser.add_argument("--conduct", choices=CONDUCT, default="standard")
+    parser.add_argument("--clarify", choices=clarification.MODES,
+                        help="clarify unfamiliar directed questions while passing (default), pause or opt out")
     parser.add_argument("--decisions", type=Path, help="verified counsel study with finite labels")
     parser.add_argument("--teachers", nargs="+", help="optional subset of the recorded advisors")
     parser.add_argument("--fitted", type=Path, help="verified output of vigil_guides.py")
@@ -60,7 +62,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     profile = compile_profile(args.mode, memory=args.memory, conduct=args.conduct,
                               decisions=args.decisions, fitted=args.fitted, teachers=args.teachers,
-                              opening=args.opening)
+                              opening=args.opening, clarify=args.clarify)
     with args.output.open("xb") as sink:
         sink.write(profile.encode())
     if settings.load(args.output) != profile:

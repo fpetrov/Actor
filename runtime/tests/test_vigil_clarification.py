@@ -156,3 +156,50 @@ def test_cooldown_removes_addressable_modes_but_does_not_prove_the_peer_has_left
     p.clock = lambda: 22.6
     answer = emit(p, scene(invite, repeat, seq=5, people=[participant(2, x=116)]))
     assert answer and answer["voice"] == "aside" and answer["target"] == 2
+
+
+@pytest.mark.parametrize("clarify,asks,waits", [("pause", True, True), ("passing", True, False), ("off", False, False)])
+def test_profile_applies_to_real_listening_and_gives_way_to_danger(clarify, asks, waits):
+    from actor_vigil import strategy
+
+    _, invite = intro()
+    q = strategy.build(mode="rules", clarify=clarify).open()
+    q.clock = lambda: 20.
+    params = dict(me=2, people=[participant(1)])
+    request = emit(q, scene(invite, **params))
+    assert bool(request and request["text"] == "Could you put that another way?") is asks
+    if not asks:
+        assert not q.book.assignment
+        return
+    repeat = row(2, request)
+    ready = update(q, scene(invite, repeat, seq=2, **params))
+    assert (social.Company()(ready).wait_reason == "conversation") is waits
+    for event in (scene(invite, repeat, said(3, "danger"), seq=3, **params),
+                  scene(invite, repeat, seq=4, wounded=True, **params)):
+        assert social.Company()(update(q, event)).wait_reason != "conversation"
+
+
+def test_reused_listener_frame_expires_once_without_recounting_turns():
+    import time
+    from types import SimpleNamespace
+
+    _, invite = intro()
+    q = visitor(clarify="pause")
+    params = dict(me=2, people=[participant(1)])
+    repeat = row(2, emit(q, scene(invite, **params)))
+    view = scene(invite, repeat, seq=2, **params)
+    original = update(q, view)
+    receipts = tuple(q.book.turns)
+    projected = q.profile["projection_count"]
+    entry = SimpleNamespace(payload=view.watch, sequence=2, received_at=time.monotonic())
+    session = SimpleNamespace(world=SimpleNamespace(self_actor_id=original.owner,
+                              latest_entry=lambda *a, **kw: entry), closed=SimpleNamespace(is_set=lambda: False))
+    q.clock = lambda: 23.39
+    assert q(session) is original and original.facts["awaiting_reply"]
+    q.clock = lambda: 23.41
+    expired = q(session)
+    assert expired is not original and not expired.facts["awaiting_reply"]
+    assert original.facts["awaiting_reply"] and social.wake(original) != social.wake(expired)
+    assert q(session) is expired
+    assert not update(q, view).facts["awaiting_reply"]
+    assert tuple(q.book.turns) == receipts and q.profile["projection_count"] == projected

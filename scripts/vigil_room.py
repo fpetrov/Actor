@@ -525,6 +525,11 @@ def include_participant(report, participant, *, expected_strategy=None):
     sources, digests = Counter(), set()
     for episode in participant.get("episodes", []):
         provider = episode.get("brain") or {}
+        if "conversation_waits" in provider:
+            n = provider["conversation_waits"]
+            if type(n) is not int or not 0 <= n <= provider.get("decisions", 0):
+                raise ValueError("Invalid count of conversation waits")
+            report["conversation_waits"] = report.get("conversation_waits", 0) + n
         for action in ("order", "provision", "search"):
             if provider.get("first_" + action) == 1:
                 report.setdefault("opening_choices", Counter())[action] += 1

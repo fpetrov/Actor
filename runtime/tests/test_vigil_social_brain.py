@@ -252,3 +252,26 @@ async def test_installed_first_job_survives_episode_restart_without_another_purc
         assert brain.report().get("first_provision", 0) == int(expected == "vigil.market")
         assert brain.seat.first_job.decided
         await brain.close()
+
+
+async def test_profile_allows_a_bounded_listening_monitor_and_does_not_hold_work_forever(guest, tmp_path):
+    from actor_vigil import strategy
+
+    path = tmp_path / "listen.json"
+    path.write_bytes(strategy.build(mode="rules", clarify="pause").encode())
+    voices = ("talk", "whisper", "aside")
+    await observe(guest, clock=.30, field_order_required=True, earshot=book(available=voices),
+                  available=[pb.ACTION_KIND_SAY], work={"order": {"destination": {"x": 140, "y": 100}}},
+                  nearby={"people": [dict(ref=2, addressable=voices, at=dict(x=108, y=100))]})
+    brain, ctx = await start(guest, company_profile=path)
+    brain.perspective = brain.new_perspective()
+    brain.perspective.clock = lambda: 50.
+    assert (await brain.decide(ctx)).skill_id == "vigil.say"
+    monitor = await brain.decide(ctx)
+    assert monitor.skill_id == "vigil.monitor"
+    assert monitor.arguments == {"reason": "listening", "seconds": .25}
+    assert SkillRegistry.discover().validate_call(guest, monitor.skill_id, monitor.arguments)
+    brain.perspective.clock = lambda: 55.
+    assert (await brain.decide(ctx)).skill_id == "vigil.field_order"
+    assert brain.report()["conversation_waits"] == 1
+    await brain.close()

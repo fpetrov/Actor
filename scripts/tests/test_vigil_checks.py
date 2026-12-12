@@ -130,6 +130,12 @@ def test_keep_proposal_sources_and_timing_but_drop_extra_text_or_key():
     data = gate.assess(c, good, profile)
     assert "PrivateOnly" not in str(data)
     assert data["proposals"] == {"q": 3, "ensemble": 5}
+    listener = gate.BRAINS["listener"]
+    sample = dict(good, seed=listener.seed, conversation_waits=5, proposals={})
+    assert gate.assess(listener, sample, {"listener": "4"*64})["conversation_waits"] == 5
+    for bad in (None, True, 0, 17, 2.5):
+        with pytest.raises(ValueError):
+            gate.assess(listener, dict(sample, conversation_waits=bad), {"listener": "4"*64})
     for updated in (dict(terminal=3), dict(cleanup=False), dict(strategies={"4"*64: 2}), dict(timed_players=2)):
         with pytest.raises(ValueError):
             gate.assess(c, {**good, **updated}, profile)

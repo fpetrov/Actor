@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from . import social_learning as learn
+from . import clarification, social_learning as learn
 from .morning import FirstJob, Opening
 from .social import CONDUCT, Perspective
 from .social_memory import MEMORIES
@@ -15,6 +15,7 @@ from .social_memory import MEMORIES
 
 SPEC = "vigil.strategy.v1"
 OPENING_SPEC = "vigil.strategy.v2"
+DIALOGUE_SPEC = "vigil.strategy.v3"
 MODES = ("rules", "ensemble", *learn.Q_MODES)
 MAX_BYTES = 65_536
 
@@ -52,14 +53,20 @@ def _model(data):
 def _validate(body):
     fields = {"spec", "mode", "memory", "conduct", "teachers", "values", "sources"}
     wanted = set()
-    if type(body) is dict and body.get("spec") == OPENING_SPEC:
+    if type(body) is not dict or body.get("spec") not in (SPEC, OPENING_SPEC, DIALOGUE_SPEC):
+        raise ValueError("Unknown Vigil strategy settings")
+    dialogue = body["spec"] == DIALOGUE_SPEC
+    if dialogue:
+        fields.add("clarify")
+        if body.get("clarify") not in clarification.MODES:
+            raise ValueError("Unknown clarification mode")
+    if body["spec"] == OPENING_SPEC or dialogue and "first_jobs" in body:
         fields.add("first_jobs")
         wanted.add("opening")
         if type(body.get("first_jobs")) is not list:
             raise ValueError("Expected a list of opening choices")
         Opening(tuple(body["first_jobs"]))
-    if (type(body) is not dict or set(body) != fields
-            or body["spec"] not in (SPEC, OPENING_SPEC) or body["mode"] not in MODES or body["memory"] not in MEMORIES
+    if (set(body) != fields or body["mode"] not in MODES or body["memory"] not in MEMORIES
             or body["conduct"] not in CONDUCT):
         raise ValueError("Unknown Vigil strategy settings")
     mode, teachers, values = body["mode"], body["teachers"], body["values"]
@@ -101,8 +108,9 @@ class Profile:
         model = _model(data["values"]) if data["values"] is not None else None
         choice, sources = (None, {}) if data["mode"] == "rules" else learn.policy(
             data["mode"], teachers=data["teachers"], model=model)
-        view = Perspective(memory=data["memory"], select=choice, conduct=data["conduct"], sightings=sightings)
-        if data["spec"] == OPENING_SPEC:
+        view = Perspective(memory=data["memory"], select=choice, conduct=data["conduct"], sightings=sightings,
+                           clarify=data.get("clarify", "passing"))
+        if "first_jobs" in data:
             view.first_job = FirstJob(Opening(tuple(data["first_jobs"])))
         view.strategy_sources = sources
         return view
@@ -112,12 +120,14 @@ class Profile:
 
 
 def build(*, mode, memory="evidence", conduct="standard", teachers=None, values=None, sources=None,
-          first_jobs=None):
+          first_jobs=None, clarify=None):
     body = dict(spec=SPEC, mode=mode, memory=memory, conduct=conduct,
                 teachers={} if teachers is None else teachers, values=values,
                 sources={} if sources is None else sources)
     if first_jobs is not None:
         body.update(spec=OPENING_SPEC, first_jobs=first_jobs)
+    if clarify is not None:
+        body.update(spec=DIALOGUE_SPEC, clarify=clarify)
     data = Profile(fingerprint(body), canonical(body))
     if len(data.encode()) > MAX_BYTES:
         raise ValueError("Oversized Vigil strategy")

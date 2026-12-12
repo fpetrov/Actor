@@ -63,14 +63,35 @@ class Perspective(keeper.Outlook):
         if (w and self.frame is not None and self.frame.owner == session.world.self_actor_id
                 and w.sequence == self.last and self.view.watch is w.payload
                 and not session.closed.is_set() and time.monotonic() - w.received_at < 1):
+            self.frame = self._expire_reply(self.frame)
             return self.frame
         return self.observe(*jobs.read_view(session))
 
     def observe(self, frame, view):
+        cached = frame.sequence == self.last
         value = super().observe(frame, view)
         self.view = view
+        if cached:
+            value = self._expire_reply(value)
         self.frame = replace(value, legal=tuple(n for n in value.legal if n != "vigil.say"))
         return self.frame
+
+    def _waiting(self, v, now):
+        # At spawn movement and voice wake on the same observation.
+        # Let a question leave the queue before walking out of earshot.
+        w = v.watch
+        first = (w.stamp.day == 1 and w.clock < .305 and now - self.started < .4
+                 and self.initiative.index % 2 == 0 and not sum(self.book.sent.values())
+                 and "talk" in w.earshot.channels and any(p.addressable for p in v.nearby.people))
+        return first or clarification.waiting(self.book, v, now)
+
+    def _expire_reply(self, frame):
+        # A monitor can time out before the next network observation. Release
+        # the wait without replaying a receipt or sampling the same frame twice.
+        if frame.facts.get("awaiting_reply") and not self._waiting(self.view, self.clock()):
+            self._features["awaiting_reply"] = False
+            return replace(frame, facts={**frame.facts, "awaiting_reply": False})
+        return frame
 
     def update(self, frame, v):
         start = time.perf_counter_ns()
@@ -129,12 +150,7 @@ class Perspective(keeper.Outlook):
                 and not x["patient"] and not x["danger"] and not extra["heard_request"]
                 and not extra["heard_danger"] and not w.bleeding and not x["bench"] and not x["busy"]
                 and not x["changing"] and x["can_move"] and w.HasField("earshot")):
-            # At spawn movement and voice wake on the same observation.
-            # Let a question leave the queue before walking out of earshot.
-            first = (w.stamp.day == 1 and w.clock < .305 and now - self.started < .4
-                     and self.initiative.index % 2 == 0 and not sum(self.book.sent.values())
-                     and "talk" in w.earshot.channels and any(p.addressable for p in v.nearby.people))
-            extra["awaiting_reply"] = first or clarification.waiting(self.book, v, now)
+            extra["awaiting_reply"] = self._waiting(v, now)
         if self.inquiry:
             extra.update(self.inquiry.fields(v, self.book, x, extra))
             self.profile["quotes"] = self.inquiry.queries
