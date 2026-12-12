@@ -120,6 +120,35 @@ async def wait_watch(session, predicate, *, timeout=10):
                 await session.world.changed.wait()
 
 
+async def join_guest(server, client, number):
+    """Fail promptly on an early native exit, even before the first log file."""
+    stage = "bridge connection"
+
+    async def lobby():
+        nonlocal stage
+        session = await server.next_session(timeout=70)
+        stage = "bridge readiness"
+        await asyncio.wait_for(session.ready.wait(), 10)
+        stage = "lobby observation"
+        await wait_watch(session, lambda v: v.stamp.phase == "lobby")
+        return session
+
+    joined, stopped = asyncio.create_task(lobby()), asyncio.create_task(client.wait())
+    try:
+        done, _ = await asyncio.wait((joined, stopped), return_when=asyncio.FIRST_COMPLETED)
+        if stopped in done:
+            raise RuntimeError(f"Vigil guest {number} exited with status {stopped.result()} during {stage}")
+        try:
+            return joined.result()
+        except TimeoutError as exc:
+            raise TimeoutError(f"Vigil guest {number} timed out during {stage}") from exc
+    finally:
+        # The room owns cleanup of both the process and the RuntimeServer.
+        for task in (joined, stopped):
+            task.cancel()
+        await asyncio.gather(joined, stopped, return_exceptions=True)
+
+
 @asynccontextmanager
 async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None,
                display=None, brain="vigil-pilot", model=None):
@@ -189,9 +218,7 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                 env=dict(clean, ACTOR_BRIDGE_TOKEN=token), stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
             clients.append(client)
-            session = await server.next_session(timeout=70)
-            await asyncio.wait_for(session.ready.wait(), 10)
-            await wait_watch(session, lambda v: v.stamp.phase == "lobby")
+            session = await join_guest(server, client, number)
             sessions.append(session)
             if code is None:
                 listing = await rooms(api, broker)
