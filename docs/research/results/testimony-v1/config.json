@@ -1,0 +1,9 @@
+{
+  "draws": 1500,
+  "events": 10,
+  "scenes": {
+    "count": 768,
+    "start": 201000
+  },
+  "study": "testimony.v1"
+}

@@ -13,6 +13,7 @@ def main(argv=None):
     for command, description in [("relay", "run a paired Relay study on CPU"),
                                  ("induce", "learn, validate and reload portable delivery recipes"),
                                  ("robust", "repeat Relay against a bidding team with CPU neural policies"),
+                                 ("testimony", "measure the impact of correlated and misleading reports"),
                                  ("language", "compare frozen language guidance on Relay and generated items")]:
         study = sub.add_parser(command, help=description)
         study.add_argument("--config", type=Path, required=True)
@@ -30,6 +31,8 @@ def main(argv=None):
     else:
         if args.command == "relay":
             from .competition import execute
+        elif args.command == "testimony":
+            from .testimony import execute
         elif args.command == "induce":
             import asyncio
             from . import induction

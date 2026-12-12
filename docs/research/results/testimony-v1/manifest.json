@@ -1,0 +1,22 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "05965b5145bebd69c0fd0e774535641a85a078bc6a8c9b9b2de70a253ff9e124",
+  "files_sha256": {
+    "config.json": "96412bedc44ff4bbe65749672fd85ab89940d4e35d416e4506710b96284c6cfa",
+    "report.json": "3932953b07129bc09f8af90a31c57b14a12bf6b4c58191eb18d9b83b18f13c5c"
+  },
+  "omitted_sha256": {
+    "scenes.jsonl": "0bc4eb4609876062566b434db4fe8b890732eb394cfa81b1cccc4aa6b7fda175"
+  },
+  "python": "3.12.3",
+  "source_manifest_sha256": "37859bb2810c360d0734a3c85968c4ff9c5e20a67cba2f0c2a48c38cdf332ca8",
+  "source_sha256": {
+    "actor_autonomy.beliefs": "99bf9e1ff61b174c8df1db1b8c5114f4d9ff612803520f1b9d10a60740a5fa6c",
+    "actor_research.artifacts": "95cd5c869b3ee091449aaff58be1f9db64bac97c15099110739e7d2be507e17c",
+    "actor_research.competition": "c42d12084f7f8572d983dc4a071473a2031474ca6322b9b5f017f965210b60d1",
+    "actor_research.stats": "0dd92fff4f013276587ed12606716080c908658bdb5a50b2b5a44aaf5a01f021",
+    "actor_research.testimony": "3e25da869766dce67d0eff7875dbe503b2b5e07cfefdb18804f29830276bae87"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}
