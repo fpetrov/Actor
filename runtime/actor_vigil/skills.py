@@ -6,7 +6,7 @@ from typing import Literal, Self
 from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillModel
 from pydantic import Field, model_validator
 
-from . import aid, appeals, pb, sharing, travel
+from . import aid, appeals, companion, pb, sharing, travel
 from .actions import Action, Utterance, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
@@ -18,6 +18,7 @@ from .play import ACTION, BEAST, MOVE, READ, SPEECH, Destination, Player, View, 
 class Walk(Destination):
     aid_receipt: int | None = Field(None, ge=1)
     follow_wound: bool = False
+    companion_receipt: int | None = Field(None, ge=1, lt=2**63)
     standby_after: int | None = Field(None, ge=1, lt=2**63)
 
     @model_validator(mode="after")
@@ -26,6 +27,8 @@ class Walk(Destination):
             raise ValueError("A call for aid can only guard an approach to a point")
         if self.follow_wound and self.place != "person":
             raise ValueError("Guard a wound only when approaching a named person")
+        if self.companion_receipt is not None and (self.place != "person" or self.follow_wound):
+            raise ValueError("Follow one consenting visible companion instead of a patient")
         if self.standby_after is not None and self.place != "belfry":
             raise ValueError("Only a walk to the belfry can guard a volunteer's shift")
         return self
@@ -219,6 +222,9 @@ class VigilSkill(ActorSkill):
             case Walk(aid_receipt=n) if n is not None:
                 guard = appeals.Approach(initial, n, context.now)
                 current, effect = await player.walk(arguments, guard=guard), "arrived"
+            case Walk(companion_receipt=n, target=target) if n is not None:
+                guard = companion.Follow(initial, target, n, context.now)
+                current, effect = await player.walk(arguments, guard=guard, confirm_stop=True), "arrived"
             case Walk(follow_wound=True, target=target):
                 def still_selected(v):
                     return (patient := v.patient()) is not None and patient.ref == target
@@ -295,7 +301,7 @@ def ready_in(model, v):
 def skill_package():
     def make(name, model, description, timeout):
         commands = {Walk: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
-        version = {Walk: "1.3.0", Rescue: "1.1.0"}.get(model, "1.0.0")
+        version = {Walk: "1.4.0", Rescue: "1.1.0"}.get(model, "1.0.0")
         return SkillDefinition(f"vigil.{name}", version, description, model, Outcome, VigilSkill,
             READ + commands, tuple(c.capability_id for c in commands), timeout_seconds=timeout,
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
@@ -307,6 +313,8 @@ def skill_package():
              "Only say intended words. A receipt confirms your own echo, never who else heard.", 5),
         make("navigate", Walk, "Walk to a visible place or point. Replan once if blocked. "
              "Person requires target. Add follow_wound to stop if the first visible patient changes. "
+             "For companions use companion_receipt with your own recent acceptance. Stop on danger, "
+             "a patient, a new receipt, lost contact or expiry. "
              "Belfry standby_after uses your latest receipt number. Stop on a new receipt, "
              "a patient, danger, a missing spare bandage or the end of the volunteer window. "
              "Roost indices start at zero. On a point approach, optional aid_receipt "

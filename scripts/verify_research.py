@@ -198,6 +198,18 @@ def check_derived(root, registry, manifests, configs):
     if "vigil-stops" in configs:
         from vigil_stops import verify_blocks
         verify_blocks(configs["vigil-stops"], artifacts.read_json(root / "vigil-stops/report.json"))
+    if "vigil-contact" in configs:
+        import vigil_contact as trial
+        cfg = configs["vigil-contact"]
+        checks = artifacts.read_json(root / "vigil-contact/report.json")["checks"]
+        if (cfg["study"] != "vigil.contact.v1" or cfg["cases"] != list(trial.CASES)
+                or set(checks) != set(trial.CASES) or cfg["channels"] != "personal"
+                or cfg["window"] != trial.companion.WINDOW or cfg["cap"] != trial.contact.CAP
+                or cfg["seed"] != trial.SEED or cfg["seats"] != 4):
+            raise ValueError("Incomplete contact comparison")
+        for case, result in checks.items():
+            vigil_results.digest(result["logs"])
+            trial.validate(case, result)
     for key, config in configs.items():
         if config.get("study") in ("vigil.motion.v1", "vigil.motion.v2"):
             import vigil_motion

@@ -10,7 +10,7 @@ from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, appeals, clarification, duties, inquiry, jobs, keeper, pb, sharing, triage
+from . import WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper, pb, sharing, triage
 from .duties import action, approach, interact, objective
 from .handbook import handbook
 from .initiative import Initiative, destination
@@ -21,7 +21,7 @@ from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
 CONDUCT = ("standard", "audience", "partners", "combined", "early", "sharing", "monitor", "attentive",
-           "equipped", "standby", *inquiry.MODES, *triage.MODES)
+           "equipped", "standby", "companion", *inquiry.MODES, *triage.MODES)
 
 
 class Perspective(keeper.Outlook):
@@ -44,6 +44,7 @@ class Perspective(keeper.Outlook):
         self.memory, self.select = memory, select
         self.sightings = tuple(sightings)
         self.started = None
+        self._follow_until = 0.
         self.eliminated = None
         self.book = self.initiative = self.view = None
         self.frame = None
@@ -63,7 +64,7 @@ class Perspective(keeper.Outlook):
         if (w and self.frame is not None and self.frame.owner == session.world.self_actor_id
                 and w.sequence == self.last and self.view.watch is w.payload
                 and not session.closed.is_set() and time.monotonic() - w.received_at < 1):
-            self.frame = self._expire_reply(self.frame)
+            self.frame = self._expire(self.frame)
             return self.frame
         return self.observe(*jobs.read_view(session))
 
@@ -72,7 +73,7 @@ class Perspective(keeper.Outlook):
         value = super().observe(frame, view)
         self.view = view
         if cached:
-            value = self._expire_reply(value)
+            value = self._expire(value)
         self.frame = replace(value, legal=tuple(n for n in value.legal if n != "vigil.say"))
         return self.frame
 
@@ -85,12 +86,21 @@ class Perspective(keeper.Outlook):
                  and "talk" in w.earshot.channels and any(p.addressable for p in v.nearby.people))
         return first or clarification.waiting(self.book, v, now)
 
-    def _expire_reply(self, frame):
+    def _expire(self, frame):
         # A monitor can time out before the next network observation. Release
         # the wait without replaying a receipt or sampling the same frame twice.
-        if frame.facts.get("awaiting_reply") and not self._waiting(self.view, self.clock()):
-            self._features["awaiting_reply"] = False
-            return replace(frame, facts={**frame.facts, "awaiting_reply": False})
+        x = frame.facts
+        if not x.get("awaiting_reply") and not x.get("companion_receipt"):
+            return frame
+        now = self.clock()
+        changes = {}
+        if x.get("awaiting_reply") and not self._waiting(self.view, now):
+            changes["awaiting_reply"] = False
+        if x.get("companion_receipt") and now >= self._follow_until:
+            changes.update(companion_receipt=0, escort=0, together=False)
+        if changes:
+            self._features.update(changes)
+            return replace(frame, facts={**x, **changes})
         return frame
 
     def update(self, frame, v):
@@ -146,6 +156,13 @@ class Perspective(keeper.Outlook):
                      up_after=self._hurt_after if up and not w.bleeding else -1,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
+        if self.conduct == "companion":
+            # The volunteer follows just one agreed partner, never an
+            # arbitrary ally from an earlier conversation.
+            extra.update(escort=0, companion_receipt=0, together=False)
+            if agreement := companion.commitment(v, self.book, extra, now):
+                receipt, ref, gap, self._follow_until = agreement
+                extra.update(escort=ref, companion_receipt=receipt, together=gap <= companion.CLOSE)
         if (self.clarify == "pause" and self.book and v.phase == "day" and not w.out and not w.wounded
                 and not x["patient"] and not x["danger"] and not extra["heard_request"]
                 and not extra["heard_danger"] and not w.bleeding and not x["bench"] and not x["busy"]
@@ -299,9 +316,18 @@ class Company(keeper.Keeper):
             # Avoid the reported post. A warning cannot establish who the beast is.
             if x["heard_danger"] and x["alert_post"]:
                 goals = [g for g in goals if g.name != "survey" or x["survey"] != x["alert_post"]]
-            if x["escort"] and not x["heard_danger"] and x["item.bandage"]:
+            if x["escort"] and not x.get("companion_receipt") and not x["heard_danger"] and x["item.bandage"]:
                 goals.append(keeper.scoped(objective("accompany", 4, approach("person", 34., target=x["escort"]),
                                                      cooldown=22.), "ally." + str(x["escort"])))
+        receipt = x.get("companion_receipt")
+        if receipt and not any(g.priority >= 35 for g in goals):
+            if x["together"]:
+                return Agenda((), "lookout", .25)
+            step = approach("person", companion.ARRIVE, target=x["escort"], companion_receipt=receipt)
+            goal = objective("accompany", 4, step, priority=34, cooldown=.4,
+                             prerequisite=(Check(fact="companion_receipt", value=receipt),))
+            reunion = replace(keeper.scoped(goal, f"ally.{receipt}"), watch_prerequisite=True)
+            return Agenda((reunion,), "lookout", .25)
         if x.get("partners"):
             return Partners.plan(x, goals, agenda, self.convene)
         return Agenda(tuple(goals), agenda.wait_reason, agenda.reconsider)
@@ -310,7 +336,7 @@ class Company(keeper.Keeper):
 def wake(frame):
     x = frame.facts
     return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"], x["heard_id"],
-            x.get("exchange_receipt"), x.get("exchange_wait"),
+            x.get("exchange_receipt"), x.get("exchange_wait"), x.get("companion_receipt"), x.get("together"),
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
             x.get("prepare_backup"), x.get("position_backup"),

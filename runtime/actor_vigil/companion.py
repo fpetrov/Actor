@@ -1,0 +1,99 @@
+"""A short, revocable agreement to keep a visible neighbour in whisper range."""
+from __future__ import annotations
+
+from actor_runtime.skills import SkillError
+
+from .clarification import DIRECT
+from .dialogue import vocabulary
+from .handbook import VOICE_RANGE
+from .play import BEAST, distance
+from .requests import listen
+
+
+WINDOW = 12.
+CLOSE = VOICE_RANGE["whisper"]
+REACH = VOICE_RANGE["talk"]
+ARRIVE = 32.
+_WORDS = vocabulary({})
+
+
+def acceptance(view, peer):
+    """Require both halves in this guest's bounded receipt window.
+
+    A private or overheard offer alone cannot bind its listener. Most recent
+    directed words take precedence over an older invitation for the same pair.
+    """
+    w = view.watch
+    b = w.earshot
+    if (peer == b.self or not peer or peer not in {p.ref for p in b.participants}
+            or w.role != "villager" or view.phase not in ("day", "night")):
+        return None
+    echo = None
+    for row in reversed(b.recent):
+        if row.day != w.stamp.day or row.kind not in DIRECT:
+            continue
+        if echo is None:
+            if (row.person == b.self and row.target and listen(row.words, _WORDS).intent == "along"):
+                if row.target != peer or not 0 <= row.age < WINDOW:
+                    return None
+                echo = row
+        elif row.person == peer and row.target == b.self:
+            if (row.number < echo.number and 0 <= row.age - echo.age <= WINDOW
+                    and listen(row.words, _WORDS).intent == "stay"):
+                return echo
+            return None
+        elif row.person == b.self and row.target == peer:
+            return None
+    return None
+
+
+def safe_distance(view, peer):
+    """Return no destination on a partial danger signal or lost visual contact."""
+    w = view.watch
+    p = view.person(peer)
+    if (p is None or p.wounded or p.flying or view.nearby.partial or not w.can_move
+            or w.out or w.wounded or w.bleeding or w.changing or w.flight_remaining > 0
+            or view.patient() is not None or view.person(BEAST) is not None):
+        return None
+    gap = distance(w.position, p.at)
+    return gap if gap <= REACH else None
+
+
+def commitment(view, book, facts, now):
+    """Select only the consenting volunteer. Never schedule both ends to follow."""
+    if (not book or book.cursed or book.assignment != "stay" or not book.companion
+            or facts["heard_request"] or facts["heard_danger"] or facts["return_id"]):
+        return None
+    peer = book.companion
+    if (book.risk(peer) >= .5 or book.trust(peer) < .45
+            or book.sponsors.get(book.me) != peer
+            or book.volunteers.get(peer) == "stay" and book.sponsors.get(peer) == book.me and book.me < peer):
+        return None
+    gap = safe_distance(view, peer)
+    echo = acceptance(view, peer) if gap is not None else None
+    if echo is None:
+        return None
+    turn = next((r for r in reversed(book.turns) if r.number == echo.number), None)
+    if turn is None or not 0 <= now - turn.when < WINDOW:
+        return None
+    return echo.number, peer, gap, turn.when + WINDOW
+
+
+class Follow:
+    """Recheck local visibility on every step. Any new receipt triggers review."""
+    def __init__(self, view, peer, number, clock):
+        w = view.watch
+        echo = acceptance(view, peer)
+        if echo is None or echo.number != number:
+            raise SkillError("agreement_missing", "Expected your recent acceptance to this neighbour")
+        self.peer = peer
+        self.clock = clock
+        self.until = clock() + WINDOW - echo.age
+        self.scope = (w.stamp.round, w.stamp.day, view.phase, w.earshot.self, w.earshot.recent[-1].number)
+
+    def __call__(self, view):
+        w = view.watch
+        rows = w.earshot.recent
+        return (self.clock() < self.until and w.role == "villager" and bool(rows)
+                and self.scope == (w.stamp.round, w.stamp.day, view.phase, w.earshot.self, rows[-1].number)
+                and safe_distance(view, self.peer) is not None)
