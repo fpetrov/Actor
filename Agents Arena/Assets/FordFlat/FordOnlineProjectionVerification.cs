@@ -19,7 +19,7 @@ namespace Actor.Presentation
         public static IEnumerator VerifyOnlineProjection(Action<string> report)
         {
             string path = SceneManager.GetActiveScene().path;
-            for (int suite = 0; suite < 5; suite++)
+            for (int suite = 0; suite < 6; suite++)
             {
                 var serverScene =
                     EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
@@ -51,8 +51,10 @@ namespace Actor.Presentation
                     server.VerifyMonsterTravelProjection(room, client);
                     server.VerifyCouncilEndings(room, client);
                 }
-                else
+                else if (suite == 4)
                     server.VerifySpeechProjection(room, client);
+                else
+                    server.VerifyGuestLetters(room, client);
             }
             static FordVillage VillageIn(Scene scene)
             {

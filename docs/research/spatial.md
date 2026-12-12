@@ -97,7 +97,11 @@ The same 24-entry personal record is available during discussion and voting thro
 
 In the [four-client run](figures/vigil-council.png) on build `479667a`, the first guest sent a claim about a rune, then a suspicion naming a different resident with five seconds left. The second guest's speech task decided on one denial. The first guest observed it with 4.693 seconds remaining, reopened the [personal record](figures/vigil-heard.png) and saw a separate [18-second vote](figures/vigil-vote.png). All four deliberately abstained. The second guest could confirm neither the first guest's choice nor a tally before the verdict. The two additional portraits belong to village residents. No guest or authority log reported an error.
 
-This test exercises ordinary player commands on loopback. The accusation and the four votes were scripted. The reply was autonomous. The keyboard and touch checks run separately in Play Mode. A human typing study would be needed to judge comfort.
+This test exercises ordinary player commands on loopback. The accusation and the four votes were scripted. The reply was autonomous. A human typing study would be needed to judge comfort.
+
+The [guest keyboard test](../../Agents%20Arena/Assets/FordFlat/VigilGuestLettersVerification.cs) loads two Play Mode scenes. A virtual keyboard types a map question, then drafts an accusation and visits the journal with five seconds left. The first Enter returns to writing. Only the second sends the message. After an answer from a scripted neighbour the guest selects that neighbour, checks the journal again and confirms the vote. The authority receives the actual command bytes from the guest's writer. It sends separate snapshots to the voter and the selected person. Updating the snapshot while composing or reading preserves the draft and selection. The voter alone sees the return value. This covers the UI and packet codecs without opening a socket. Touch input and connected players are tested separately.
+
+Run `python scripts/verify-vigil.py --suites online council touch` with the configured Unity editor. Both isolated online passes produced 207 checks each, including 15 for this path.
 
 ![A four-player view of the village, a private draft and three simultaneous public voices](figures/vigil-draft.png)
 
