@@ -324,3 +324,10 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - With `e1108c8` both integration modes and the original failing 3/2 ms contrast passed. The full offline Python suite passed 3,215 tests and 120 subtests with 5 skips. This includes the existing MiniLM checkpoint.
 - The [choice support audit and new protocol](../../experiments/vigil-morning/README.md) address a limitation of behavioural cloning. All 3,074 decisions with several possible top-level jobs in the 236 initial social and strategy games took the first ranked candidate. The new experiment varies one early decision and records time with a usable bandage after the public work requirement. Both coordination shards remain on their original code.
+
+
+## 2026-12-12 · Installed openings and first council records
+
+- `700b7dd` fixes the first-job collector before observing the experimental starts. `2c7ad69` and `7595940` bind new room tests and the installed `vigil-company` profile to a verified training report. The first selection survives an episode boundary within the same watch. At `7595940`, 3,271 Python tests passed, 5 skipped and 120 subtests passed. This is implementation coverage. No opening is recommended from it.
+- The [council protocol](verdict.md) was committed at `11b8597`. The collector at `274357e` restricts each owner to its own choice, the public totals and a final reason code. All 3,412 ballot assignments on two to five seats passed a separate enumeration of whether changed votes could affect the verdict. At `267ba74` the three predeclared contrasts are available through `scripts/vigil_contrasts.py --panel verdict` once the native panel is complete.
+- The offline reader in Chrome passed 322 selections on each of four viewport widths, including a 320-pixel mobile view. It contained the channels, agents and live panels. New studies appear only after their paired inputs pass the independent reconstruction.
