@@ -226,6 +226,13 @@ def grade(players, *, meter=None):
         raise ValueError("Partial inventory tracking")
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     counts.update(exposure(players))
+    if any("morning" in p or "first_jobs" in p for p in players):
+        from . import morning
+        profile = players[0].get("first_jobs")
+        if (type(profile) is not list or any(p.get("first_jobs") != profile or "morning" not in p
+                                           for p in players)):
+            raise ValueError("Missing or inconsistent opening policy")
+        counts.update(morning.counts(players, morning.Opening(tuple(profile))))
     if any("stock" in p for p in players):
         from . import stock
         counts.update(stock.counts(players))

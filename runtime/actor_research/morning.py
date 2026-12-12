@@ -8,6 +8,10 @@ MAX_GAP = 10
 ROLES = ("villager", "werewolf", "vampire")
 
 
+def trade(seed, seat):
+    return (seed + seat) % TRADES
+
+
 def score(record, policy: Opening):
     """Reintegrate the state held between consecutive tenth-second samples."""
     if (not isinstance(record, dict) or set(record) != {"trade", "role", "chosen", "samples"}
@@ -90,9 +94,20 @@ def counts(players, policy):
             if row["chosen"] is not None:
                 first = player["learn"]["transitions"][0]
                 if (first["action"] != row["chosen"] or tuple(first["legal"]) != ACTIONS
-                        or player["actions"][0]["goal"] != row["chosen"]):
+                        or player["actions"][0]["goal"] != row["chosen"]
+                        or player["learn"]["decisions"][0]["source"] != "local"):
                     raise ValueError("Chosen opening and executed goal differ")
                 total["morning_eligible"] += 1
             for key, value in scores.items():
                 total["morning_" + key] += value
     return total
+
+
+def check_assignment(players, seed, choices):
+    for slot, player in enumerate(players):
+        if choices is None:
+            if "morning" in player or "first_jobs" in player:
+                raise ValueError("Unscheduled opening policy")
+        elif (player.get("first_jobs") != choices or
+              player.get("morning", {}).get("trade") != trade(seed, slot)):
+            raise ValueError("First-job assignment or profession mismatch")

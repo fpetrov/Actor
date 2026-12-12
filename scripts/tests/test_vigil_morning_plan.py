@@ -103,3 +103,48 @@ def test_reject_malformed_records_and_swapped_interventions(kind):
 def test_compact_rows_are_lossless():
     original = dict(trade=5, role="villager", chosen="search", samples=[[0, 0], [14, 2], [450, 1]])
     assert lab.unpack(lab.compress(deepcopy(original))) == original
+
+
+def transfer_archive(tmp_path, split="train", uniform=False):
+    config, blocks = fixture(split)
+    config["build"] = {"assembly": "test", "executable": "test"}
+    if uniform:
+        for block in blocks.values():
+            for row in block["seats"]:
+                row["time"] = "0" * 451
+    folder = tmp_path / split
+    run = lab.files.Run(folder, config)
+    lab.files.save(folder / "blocks.json", blocks)
+    run.finish(lab.fit(config, blocks), lab.modules())
+    return folder, config["build"]
+
+
+def test_complete_test_panel_cannot_swap_arms_reuse_starts_or_change_player(tmp_path):
+    folder, build = transfer_archive(tmp_path)
+    matrix = lab.vigil_matrix
+    panel = matrix.Panel.model_validate(lab.transfer(folder, build))
+    matrix.check_opening(panel, build, folder)
+    assert set(panel.arms) == {"order", "provision", "search", "repeat", "adaptive"}
+    assert panel.arms["order"] == panel.arms["repeat"]
+    assert panel.arms["adaptive"].first_jobs == ["order", "search"] * 3
+    assert panel.seeds == design().test
+    assert panel.settings(1730, "search", build)["first_jobs"] == ["search"] * 6
+    with pytest.raises(ValueError):
+        matrix.check_opening(panel, build, None)
+    with pytest.raises(ValueError):
+        matrix.check_opening(panel, {}, folder)
+    panel.seeds[0] = design().train[0]
+    with pytest.raises(ValueError):
+        matrix.check_opening(panel, build, folder)
+    raw = panel.model_dump()
+    raw["arms"]["order"].pop("first_jobs")
+    with pytest.raises(ValueError):
+        matrix.Panel.model_validate(raw)
+
+
+def test_fixed_selection_reuses_test_arm_and_pilot_is_excluded(tmp_path):
+    folder, build = transfer_archive(tmp_path, uniform=True)
+    assert set(lab.transfer(folder, build)["arms"]) == {"order", "repeat", "provision", "search"}
+    pilot, _ = transfer_archive(tmp_path, "pilot")
+    with pytest.raises(ValueError):
+        lab.transfer(pilot, build)

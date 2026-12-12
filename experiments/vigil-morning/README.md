@@ -52,3 +52,17 @@ python scripts/vigil_morning.py verify --output build/opening-fit
 ```
 
 The final command only uses the archive. A hyphen in a time series denotes an unobserved bin. Bins with a bit mask record a real local sample. For each case the report binds the four series to the opening fingerprint and SHA-256 digests of the original run manifest and five native logs. A pilot report cannot produce policy choices.
+
+## Freeze the complete watches
+
+On the same build, derive the test plan directly from the training report. Its SHA-256 and the entire six-profession mapping enter the test specification. The pilot, a changed player, reordered assignments or any new seed require a separate study. The runner and scorer recompute the fit and require the expected test plan.
+
+```sh
+python scripts/vigil_morning.py transfer --fit build/opening-fit --player "$PLAYER" --output build/transfer-plan.json
+python scripts/vigil_matrix.py run --config build/transfer-plan.json --opening build/opening-fit \
+  --player "$PLAYER" --root build/opening-test
+python scripts/vigil_matrix.py score --config build/transfer-plan.json --opening build/opening-fit \
+  --root build/opening-test --output build/opening-scores
+```
+
+`morning_ready_s` is the mean joint readiness time over all three civilians. `morning_kit_s` and `morning_work_s` measure the two requirements separately. `opening_choices` counts actual selections and can be zero in a room. The scorer checks the first selected job against the recorded option, legal alternatives and local decision source. The count of ready seconds does not depend on the number of later controller calls.

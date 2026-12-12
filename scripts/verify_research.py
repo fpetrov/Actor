@@ -108,6 +108,10 @@ def check_policies(root, label, cfg):
     """Reconcile model usage and bind each learned guide to its disjoint fit."""
     vigil_budget.audit(root / label, decisions=root / "counsel-v1")
     plan = cfg["panel"]
+    if "opening_fit" in plan:
+        from vigil_morning import transfer
+        if transfer(root / "vigil-morning-fit", cfg["build"]) != plan:
+            raise ValueError("First-job policy, training set or reserved test changed")
     for arm, spec in plan["arms"].items():
         if spec.get("guide") in vigil_budget.guides.FITTED:
             bundle = vigil_budget.guides.Bundle(spec["guide"], fitted=root / "vigil-social-fit",

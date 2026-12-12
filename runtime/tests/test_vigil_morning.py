@@ -63,7 +63,7 @@ def test_integrate_after_observation_and_count_unassigned_villagers():
     row = observed()
     assert morning.score(row, PROFILE) == dict(kit=290, work=350, ready=230)
     guest = dict(morning=row, summary={"role": "villager"}, actions=[{"goal": "search"}],
-                 learn={"transitions": [dict(legal=ACTIONS, action="search")]})
+                 learn={"transitions": [dict(legal=ACTIONS, action="search")], "decisions": [{"source": "local"}]})
     early = dict(morning=dict(row, chosen=None), summary=guest["summary"])
     marked = dict(morning=dict(row, role="vampire", chosen=None), summary={"role": "vampire"})
     assert morning.counts([guest, early, marked], PROFILE) == dict(

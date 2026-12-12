@@ -86,7 +86,7 @@ def unpack(row):
 
 
 def trade(seed, seat):
-    return (seed + seat) % tactics.TRADES
+    return morning.trade(seed, seat)
 
 
 async def collect(players, assigned):
@@ -280,9 +280,30 @@ def verify(output):
     return report
 
 
+def transfer(folder, build):
+    """Bind the full-length test to the checked fitted actions and reserved starts."""
+    report = verify(folder)
+    config = files.read_json(folder / "config.json")
+    if config["split"] != "train" or config["build"] != build:
+        raise ValueError("Require a training run on the same native build")
+    plan = Plan.model_validate(config["plan"])
+    fixed = {a: list(tactics.Opening.fixed(a).choices) for a in ACTIONS}
+    selected = dict(fixed, repeat=fixed["order"])
+    if report["choices"] not in fixed.values():
+        selected["adaptive"] = report["choices"]
+    arms = {name: dict(channels=plan.channels, first_jobs=policy) for name, policy in selected.items()}
+    return vigil_matrix.Panel.model_validate(dict(study="vigil.panel.v1", seats=plan.seats,
+        seconds=285, order_seed=plan.assignment_seed + 1, seeds=plan.test, reference="order",
+        arms=arms, opening_fit=files.checksum(folder / "report.json"))).model_dump()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="op", required=True)
+    transfer_parser = commands.add_parser("transfer")
+    transfer_parser.add_argument("--fit", type=Path, required=True)
+    transfer_parser.add_argument("--player", type=Path, required=True)
+    transfer_parser.add_argument("--output", type=Path, required=True)
     for name in ("run", "score", "verify"):
         sub = commands.add_parser(name)
         if name != "verify":
@@ -297,7 +318,9 @@ if __name__ == "__main__":
         else:
             sub.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.op == "verify":
+    if args.op == "transfer":
+        files.save(args.output, transfer(args.fit, vigil_study.identify(args.player)))
+    elif args.op == "verify":
         print(verify(args.output))
     else:
         design = Plan.model_validate(files.read_json(args.plan))

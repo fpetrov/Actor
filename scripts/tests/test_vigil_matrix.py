@@ -264,3 +264,26 @@ def test_header_reuse_is_a_per_watch_cpu_only_treatment(mode, monkeypatch):
     assert first._engine.engine is second._engine.engine is base
     assert first.cycle == mode.endswith("_cycle")
     assert guides.Bundle("live", engine=base).worker(2)._engine is base
+
+
+def test_morning_measurements_round_trip_and_cannot_change_the_trade_treatment():
+    players = list(samples())
+    choices = ["order"] * 6
+    for slot, p in enumerate(players):
+        p["first_jobs"] = choices
+        p["morning"] = dict(trade=slot, role=p["summary"]["role"], chosen=None,
+                            samples=[[t, int(t >= 100) + 2 * int(t >= 300)] for t in range(0, 451, 5)])
+    vm.morning.check_assignment(players, 6, choices)
+    scores = vm.conversations.grade(players)
+    _, metrics = vm.cohort({6: scores})
+    assert metrics[6]["morning_work_s"] == 15
+    assert metrics[6]["morning_ready_s"] == 15
+    assert metrics[6]["morning_kit_s"] == 35
+    assert metrics[6]["opening_choices"] == 0
+    with pytest.raises(ValueError):
+        vm.morning.check_assignment(players, 7, choices)
+    with pytest.raises(ValueError):
+        vm.morning.check_assignment(players, 6, None)
+    del players[1]["morning"]
+    with pytest.raises(ValueError):
+        vm.conversations.grade(players)

@@ -35,6 +35,7 @@ EXTRA = {
              "player_rescues", "unsuccessful_aid", "offers_spoken", "backup_wait_s"),
     "timing": ("mistaken_ballots_per_civilian", "abstentions_per_civilian", "marked_switches"),
     "transfer": ("mistaken_ballots_per_civilian", "abstentions_per_civilian", "alternatives", "adjusted_ballots"),
+    "morning": ("opening_choices", "morning_ready_s", "morning_work_s", "morning_kit_s"),
 }
 
 

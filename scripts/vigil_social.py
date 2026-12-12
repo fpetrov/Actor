@@ -8,7 +8,7 @@ import sys
 import time
 
 from actor_autonomy import beliefs, director
-from actor_research import artifacts, care, conversations, repair, stats, stock
+from actor_research import artifacts, care, conversations, morning, repair, stats, stock
 from actor_runtime import skills
 from actor_vigil import (audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, training, triage)
@@ -36,8 +36,20 @@ async def play(session, options, *, policy=None, speaker=None):
     renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
     diary = stock.Diary() if getattr(options, "stock", False) else None
+    first_jobs = getattr(options, "first_jobs", None)
+    window = morning.Window(morning.Opening(tuple(first_jobs))) if first_jobs is not None else None
+    if window is not None:
+        treatment.update(select=window.controller.select)
+    def observe(frame, view):
+        if diary is not None:
+            diary(frame, view)
+        if window is not None:
+            window.observe(frame, view)
+
     actions = []
     def record(d):
+        if window is not None:
+            window.controller.record(d)
         tape(d)
         x = d.before.facts
         survey = {}
@@ -68,7 +80,8 @@ async def play(session, options, *, policy=None, speaker=None):
             conduct=getattr(options, "conduct", "standard"),
             **treatment,
             choice=advisor if speaker is None else speaker,
-            communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell, observe=diary)
+            communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell,
+            observe=observe if diary is not None or window is not None else None)
     finally:
         if isinstance(speaker, vigil_guides.LiveSpeaker):
             await speaker.close()
@@ -87,6 +100,7 @@ async def play(session, options, *, policy=None, speaker=None):
         "stock_deltas": True,
         "care": getattr(options, "conduct", "standard"),
         **({"stock": diary.rows} if diary else {}),
+        **({"morning": window.export(), "first_jobs": first_jobs} if window is not None else {}),
         **({"dialogue": wording} if wording else {}),
         "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,
                    "retried": driver.activity.replanned, "finished": driver.activity.replanned_ok},
@@ -111,6 +125,9 @@ async def run(args, *, bundle=None):
         config["conduct"] = args.conduct
     if getattr(args, "stock", False):
         config["stock"] = True
+    first_jobs = getattr(args, "first_jobs", None)
+    if first_jobs is not None:
+        config["first_jobs"] = list(morning.Opening(tuple(first_jobs)).choices)
     if getattr(args, "dialogue", None):
         if args.dialogue not in repair.MODES or args.silent or args.channels == "meeting":
             raise ValueError("Dialogue requires an enabled local channel and a named treatment")
@@ -130,7 +147,8 @@ async def run(args, *, bundle=None):
     for index, seed in enumerate(args.seeds):
         async with vigil_room.room(args.player, run.path / f"room-{seed}", seats=args.seats,
                                    seed=seed, channels=args.channels) as sessions:
-            await vigil_learning.ready(sessions, tuple(i % 6 for i in range(args.seats)))
+            await vigil_learning.ready(sessions, tuple(morning.trade(seed, i) if first_jobs is not None
+                                                       else i % 6 for i in range(args.seats)))
             fingerprint = vigil_study.setup(sessions)
             worker = bundle.worker(len(sessions)) if bundle else None
             try:
@@ -145,6 +163,7 @@ async def run(args, *, bundle=None):
             participants = [task.result() for task in playing]
         artifacts.save(run.path / f"private-{seed}.json", participants)
         meter = (stats.rounded(dict(usage=dict(worker.profile), latency=worker.times)) if worker else None)
+        morning.check_assignment(participants, seed, first_jobs)
         scores = conversations.grade(participants, meter=meter)
         match = {"seed": seed, "fingerprint": fingerprint, "winner": participants[0]["summary"]["result"],
                  **scores}
@@ -157,7 +176,7 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners, repair, care, triage, sharing, stock])
+                        audience, partners, repair, care, triage, sharing, stock, morning])
     artifacts.verify(run.path)
 
 

@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from actor_research import artifacts as files, care, conversations, repair, stats, stock
+from actor_research import artifacts as files, care, conversations, morning, repair, stats, stock
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -35,6 +35,8 @@ class Arm(BaseModel):
         default="both", exclude_if=lambda value: value == "both")
     dialogue: Literal["original", "literal", "expanded", "passing", "pause"] | None = Field(
         default=None, exclude_if=lambda value: value is None)
+    first_jobs: list[Literal["order", "search", "provision"]] | None = Field(
+        default=None, min_length=6, max_length=6, exclude_if=lambda value: value is None)
 
 
 class Panel(BaseModel):
@@ -46,6 +48,7 @@ class Panel(BaseModel):
     seeds: list[Seed] = Field(min_length=2, max_length=32)
     reference: Name
     arms: dict[Name, Arm] = Field(min_length=2, max_length=16)
+    opening_fit: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def checked(self):
@@ -57,6 +60,8 @@ class Panel(BaseModel):
             raise ValueError("A wording comparison requires dialogue enabled in all arms")
         if len({a.stock for a in self.arms.values()}) > 1:
             raise ValueError("Record availability equally across treatments")
+        if any((a.first_jobs is None) != (self.opening_fit is None) for a in self.arms.values()):
+            raise ValueError("Opening prescriptions and training archive must apply to the full panel")
         return self
 
     def order(self):
@@ -113,6 +118,7 @@ def trajectories(folder, expected):
         raise ValueError("Dialogue treatment mismatch")
     if any(("stock" in p) != expected.get("stock", False) for p in participants):
         raise ValueError("Stock instrumentation mismatch")
+    morning.check_assignment(participants, seed, expected.get("first_jobs"))
     if "routes" in expected or any("routes" in p for p in participants):
         # The scorer alone joins the owner's private allegiance and the
         # intervention. No agent learns who else has renewal enabled.
@@ -185,6 +191,12 @@ def cohort(rows):
             metrics[seed].update({k: c[k] for k in care.COUNTS})
         if c.get("stock_games"):
             metrics[seed].update({k: c[k] for k in stock.COUNT})
+        if c.get("morning_seats"):
+            if c["morning_seats"] != c["villagers"]:
+                raise ValueError("Each civilian belongs in the preparation denominator")
+            metrics[seed]["opening_choices"] = c["morning_eligible"]
+            for measure in ("work", "kit", "ready"):
+                metrics[seed]["morning_" + measure + "_s"] = c["morning_" + measure] / (10 * c["villagers"])
         if c.get("reword_games"):
             metrics[seed].update({k: c[k] for k in repair.COUNTS})
         if c.get("economy"):
@@ -207,10 +219,21 @@ def cohort(rows):
     return result, metrics
 
 
-async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitted=None, local=None, device="cpu"):
+def check_opening(panel, build, folder):
+    if panel.opening_fit is not None:
+        from vigil_morning import transfer
+        if folder is None or transfer(folder, build) != panel.model_dump():
+            raise ValueError("Use the complete frozen opening plan with the matching training archive")
+    elif folder is not None:
+        raise ValueError("Unexpected opening archive")
+
+
+async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitted=None, local=None, device="cpu",
+              opening=None):
     if not (0 <= shard < shards <= len(panel.seeds) and 1 <= limit <= 144):
         raise ValueError("Invalid seed shard or game limit")
     build = vigil_study.identify(player)
+    check_opening(panel, build, opening)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     config = {"panel": panel.model_dump(), "build": build, "source": source()}
     engine = vigil_guides.model([arm.guide for arm in panel.arms.values()], local, device)
@@ -347,8 +370,9 @@ def repair_effects(panel, reports):
                             ("pause", "passing"), ("pause", "original"))}}
 
 
-def score(panel, root, output):
+def score(panel, root, output, *, opening=None):
     config = files.read_json(root / "panel.json")
+    check_opening(panel, config["build"], opening)
     if config["panel"] != panel.model_dump() or config["source"] != source():
         raise ValueError("Run the scorer from the recorded code and configuration")
     arms, setups, hashes = defaultdict(dict), {}, {}
@@ -394,15 +418,17 @@ def main():
     parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--fitted", type=Path)
+    parser.add_argument("--opening", type=Path, help="Checked opening study with held-out starts")
     parser.add_argument("--local", type=Path)
     parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     args = parser.parse_args()
     panel = Panel.model_validate(files.read_json(args.config))
     if args.mode == "run" and args.player:
         asyncio.run(run(panel, args.root, args.player, args.shard, args.shards, args.limit,
-                        decisions=args.decisions, fitted=args.fitted, local=args.local, device=args.device))
+                        decisions=args.decisions, fitted=args.fitted, local=args.local, device=args.device,
+                        opening=args.opening))
     elif args.mode == "score" and args.output:
-        score(panel, args.root, args.output)
+        score(panel, args.root, args.output, opening=args.opening)
     else:
         parser.error("Supply --player to run or --output to score")
 
