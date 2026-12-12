@@ -1,0 +1,11 @@
+{
+  "burst": 1000,
+  "cases": [
+    "ack",
+    "supersede",
+    "expired"
+  ],
+  "deadline_ms": 20.0,
+  "repeats": 64,
+  "study": "actor.dispatch.v1"
+}

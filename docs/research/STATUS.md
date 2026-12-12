@@ -303,3 +303,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - `629414f` permits the ordinary client to load a strategy restricted to speech or ballots. `da48e5b` fixed the [four-way intervention](../../experiments/vigil-social/README.md#what-transfers-from-the-learned-social-policy) on starts 1500–1511, including paired comparisons and a separate count of excluded opportunities. It binds the original 24-room model to its original content and action masks. No held-out games from this design have run yet.
 - Two isolated launches on the development client (660 and 661) reached an authoritative result at all four seats. Metal was ready after 4.71 and 4.50 seconds respectively and accepted one and three choices. These are diagnostics. Run the new [installed-client checks](reproduce.md#проверка-установленного-клиента) on a consistent wheel and client for release evidence. The distinct live language panel is running against the earlier `bc4c238` snapshot.
+
+## 2026-12-12 · Outcomes for coalesced commands
+
+- `ce48ed7` and `5d02d7a` isolate [Python queue latency](architecture.md#what-happened-to-my-command). Replacements and pre-dispatch expiry resolved locally on all 128 trials with no increase in wire results. The new regression tests reproduced three failures before the fix. The focused suite passed 75 tests afterward.
+- The ongoing context-sensitive model and coordination panels use their original frozen runtimes. Bridge rejections in those logs cannot be counted as Python replacements. A separate measurement needs to identify whether the bridge displaced a stop or a movement command.

@@ -95,3 +95,35 @@ When the next episode is allowed but has a future release time, that
 deadline caps the next heartbeat. Cancellation still belongs to the
 existing runner, and the heartbeat continues to check for stale state
 or suspended participation.
+
+## What happened to my command?
+
+The latest movement value can replace an earlier one twice. Python can
+replace a queued command before the bridge sees it. The bridge can also
+replace a received command before its game thread runs. Only the second
+case produces a wire rejection. Previously, a Skill waiting on the first
+case slept through the entire deadline. An expired command could disappear
+at the Python writer in the same way.
+
+[Measure on a negotiated stream](../../scripts/receipt_latency.py) with
+`python scripts/receipt_latency.py --output build/dispatch`. Run each revision
+in its own environment and use a fresh output path. A Skill issues typed
+Standard commands, then awaits its first ID for at most 20 ms. The receiver
+acknowledges only envelopes it sees. For the expiry case the harness ages the
+envelope by one second before the writer runs. Cases alternate over 64 rounds.
+A second stream measures 64 batches of 1,000 updates with no reader.
+
+| Measurement, ms | [ce48ed7 median / p95](results/queue-before/report.json) | [5d02d7a median / p95](results/queue-after/report.json) |
+| --- | ---: | ---: |
+| Matching acknowledgement | 0.181 / 0.309 | 0.120 / 0.150 |
+| Replaced before send | 21.676 / 22.235 | 0.116 / 0.149 |
+| Expired before send | 21.951 / 22.311 | 0.113 / 0.138 |
+| Enqueue 1,000 updates | 3.458 / 3.838 | 3.829 / 4.232 |
+
+Each run dispatched 128 values and recorded 128 matched RTT samples. Both
+dropped cases hit all 64 caller timeouts in the first run. The new Runtime
+resolved all 128 locally. It spends an extra 0.37 µs per update on this
+machine at the median batch time. The [original](results/queue-before/profile.json)
+and [revised](results/queue-after/profile.json) samples include OS scheduling
+noise. These timings do not establish how frequently a running game needs this
+path or how often a bridge coalesces a completed Skill's final stop.

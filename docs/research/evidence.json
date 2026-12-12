@@ -44,6 +44,16 @@
         "actor_research.live"
       ]
     },
+    "queue-after": {
+      "code": "5d02d7ae845001b3928e2d37923260caa5b889ba",
+      "entry": "scripts/receipt_latency.py",
+      "status": "profile"
+    },
+    "queue-before": {
+      "code": "ce48ed718fd3530762ef7e049a813dad87bb1d68",
+      "entry": "scripts/receipt_latency.py",
+      "status": "profile"
+    },
     "relay-robust": {
       "code": "21d2e41a24b00d119fedc447ae2f7a08a24256a0",
       "status": "benchmark"

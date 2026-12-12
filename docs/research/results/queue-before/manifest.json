@@ -1,0 +1,22 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "66efb770fe7cd34a930e208e7ae94f7a9f4d70844a5ba113d42dd8273eb2011c",
+  "files_sha256": {
+    "config.json": "3c954eab5e78559f829976079ca425e0b7fefd4163597cd9a09907e660cc2731",
+    "profile.json": "25ad0a44466fafba65df917fae5bd49f971e51e50f0d6efb60540efe7c96d039",
+    "report.json": "11e461e655bcfd1ef6eac04ef5b51b2f8e0c0ec52030bc2e9d94404b41aaf932"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "d82646109d5f3e2b9bebd8b58505912044c15503bb402efe1dbfc70bd2d8386f",
+  "source_sha256": {
+    "__main__": "a876c9732fa3fab621fcfe202945ccc28328a5e1754a37408d0da3ffaefb54f9",
+    "actor_research.artifacts": "2c372f656c269fe73ed55d746e52be945a1c901e3fe6b151baceaac95de0f1f8",
+    "actor_runtime.extensions": "4161c6ce70c28c94370dcd87e7e066973a6d1bf6200b95a65a73126f610b309d",
+    "actor_runtime.mailbox": "3c84ad09f23feddd109d4ec3af0bf5159b6a66e3d43ee7e0d8b5f027b51e2c73",
+    "actor_runtime.session": "46ea6783106cdce37ac80f4692659c65149854c860dafaf0ddd5697011a82861",
+    "actor_runtime.skills": "b6f683b80e7980f008700e891af8ada5990e682f32c6ff57a816accd1997e3a3"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}
