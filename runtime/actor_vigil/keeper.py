@@ -5,6 +5,7 @@ from collections import Counter
 from dataclasses import replace
 import time
 
+from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 
 from . import duties, jobs
@@ -132,9 +133,14 @@ class Keeper(duties.Duties):
             # stay selected. With several patients use an explicit handle.
             if not x["local_aid"] and x["patient_range"] > 23:
                 step = approach("person", 18., target=x["patient"])
-                aid = objective("approach", 1, step, priority=88)
+                guard = (Check(fact="wound", value=x["wound"]),) if x.get("review_approach") else ()
+                aid = replace(objective("approach", 1, step, priority=88, prerequisite=guard),
+                              watch_prerequisite=bool(guard))
             else:
-                step = interact("rescue") if x["local_aid"] else action("rescue", target=x["patient"])
+                if x.get("monitor_aid"):
+                    step = action("rescue", target=x["patient"], monitor=True)
+                else:
+                    step = interact("rescue") if x["local_aid"] else action("rescue", target=x["patient"])
                 aid = objective("rescue", 1, step, priority=97)
             goals.append(scoped(aid, x["wound"]))
         if x["refuge"] and not (x["can.use"] and x["in_reach"]):

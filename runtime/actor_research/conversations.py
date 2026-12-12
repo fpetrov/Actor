@@ -249,6 +249,10 @@ def grade(players, *, meter=None):
             raise ValueError("Partial aid tracking")
         counts.update(care.counts(players))
         counts["care_games"] += 1
+    if any("aid_window" in p for p in players):
+        from .care import delay_counts
+        counts.update(delay_counts(players))
+        counts["timed_aid_games"] += 1
     if any("dialogue" in p for p in players):
         from .repair import measure
         counts.update(measure(players))

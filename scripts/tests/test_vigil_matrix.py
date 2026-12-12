@@ -340,3 +340,18 @@ def test_only_compare_sharing_and_privacy_with_full_measurement_and_common_strat
     changed["arms"]["personal"]["stock"] = False
     with pytest.raises(ValueError, match="equally"):
         vm.Panel.model_validate(changed)
+
+def test_response_requires_a_common_measurement_and_paired_controls():
+    plan = Path(__file__).parents[2] / "experiments/vigil-social/response.json"
+    panel = vm.Panel.model_validate_json(plan.read_text())
+    assert len(list(panel.order())) == 48 and panel.arms["repeat"] == panel.arms["standard"]
+    reports = {name: ({}, {seed: {"aid_unconfirmed_s": i} for seed in panel.seeds})
+               for i, name in enumerate(panel.arms)}
+    for name in reports:
+        assert panel.settings(2000, name, {})["aid_window"]
+    contrast = vm.aid_effects(panel, reports)["aid"]
+    assert contrast["attentive_minus_monitor"]["aid_unconfirmed_s"]["delta"] == 1
+    invalid = panel.model_dump()
+    del invalid["arms"]["repeat"]["aid_window"]
+    with pytest.raises(ValueError):
+        vm.Panel.model_validate(invalid)

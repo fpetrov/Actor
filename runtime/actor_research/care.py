@@ -76,3 +76,47 @@ def counts(players, *, strict=True):
                 and approach["patient"] == row["patient"] and abs(approach["revision"] - row["revision"]) <= WINDOW
                 for other, row in attempts)
     return dict(result)
+
+DELAYS = ("aid_unconfirmed_s", "aid_confirmed_s", "aid_timeouts", "aid_unseen", "aid_recovered",
+          "aid_unconfirmed_spend", "approach_changed", "approach_changed_s", "approach_s")
+
+
+def delay_counts(players):
+    """Sum job elapsed time across seats, including rooms with no treatment attempted.
+
+    The patient can change because another person appears closer or the
+    phase advances. A cancellation is not itself evidence of a stale task.
+    """
+    out = Counter(dict.fromkeys(DELAYS, 0))
+    for p in players:
+        if p.get("aid_window") is not True:
+            raise ValueError("Partial aid timing")
+        if p["summary"]["role"] != "villager":
+            continue
+        for row in p["actions"]:
+            if row["goal"] not in ("approach", "rescue"):
+                continue
+            t, spent = row["seconds"], row.get("kit_delta")
+            if (type(t) not in (int, float) or not math.isfinite(t) or not 0 <= t <= 180
+                    or type(row.get("same_wound")) is not bool or type(spent) is not int
+                    or spent not in (0, 1) or type(row["ok"]) is not bool
+                    or row["ok"] != (row["reason"] == "completed")):
+                raise ValueError("Invalid aid receipt")
+            if row["goal"] == "approach":
+                if spent:
+                    raise ValueError("Navigation should not consume supplies")
+                out["approach_s"] += t
+                if not row["same_wound"]:
+                    out["approach_changed"] += 1
+                    out["approach_changed_s"] += t
+            elif row["ok"]:
+                if spent != 1:
+                    raise ValueError("A confirmed treatment requires a bandage")
+                out["aid_confirmed_s"] += t
+            else:
+                out["aid_unconfirmed_s"] += t
+                out["aid_timeouts"] += row["reason"] == "observation_timeout"
+                out["aid_unseen"] += row["reason"] == "patient_missing"
+                out["aid_recovered"] += row["reason"] == "patient_recovered"
+                out["aid_unconfirmed_spend"] += spent
+    return dict(out)

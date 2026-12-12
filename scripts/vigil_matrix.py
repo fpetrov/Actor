@@ -27,11 +27,12 @@ class Arm(BaseModel):
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
     stock: bool = Field(default=False, exclude_if=lambda value: not value)
+    aid_window: bool = Field(default=False, exclude_if=lambda value: not value)
     endorsement: Literal["formal", "village", "monster", "both"] | None = Field(
         default=None, exclude_if=lambda value: value is None)
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
-                     "signal", "greedy", "total", "pledges", "sharing"] = Field(
+                     "signal", "greedy", "total", "pledges", "sharing", "monitor", "attentive"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
@@ -62,6 +63,8 @@ class Panel(BaseModel):
             raise ValueError("A wording comparison requires dialogue enabled in all arms")
         if len({a.stock for a in self.arms.values()}) > 1:
             raise ValueError("Record availability equally across treatments")
+        if len({a.aid_window for a in self.arms.values()}) > 1:
+            raise ValueError("Collect rescue delays equally across treatments")
         if (any(a.endorsement for a in self.arms.values())
                 and any(not a.endorsement or a.silent or a.channels == "local" for a in self.arms.values())):
             raise ValueError("Endorsement testing requires council speech and verdicts in every arm")
@@ -123,6 +126,8 @@ def trajectories(folder, expected):
         raise ValueError("Dialogue treatment mismatch")
     if any(("stock" in p) != expected.get("stock", False) for p in participants):
         raise ValueError("Stock instrumentation mismatch")
+    if any(("aid_window" in p) != expected.get("aid_window", False) for p in participants):
+        raise ValueError("Missing or unexpected rescue timings")
     morning.check_assignment(participants, seed, expected.get("first_jobs"))
     verdict.check_assignment(participants, expected.get("endorsement"))
     if "routes" in expected or any("routes" in p for p in participants):
@@ -195,6 +200,8 @@ def cohort(rows):
             })
         if c.get("care_games"):
             metrics[seed].update({k: c[k] for k in care.COUNTS})
+        if c.get("timed_aid_games"):
+            metrics[seed].update({k: c[k] for k in care.DELAYS})
         if c.get("stock_games"):
             metrics[seed].update({k: c[k] for k in stock.COUNT})
         if c.get("verdict_games"):
@@ -386,7 +393,8 @@ def cost_effects(panel, reports):
 
 def aid_effects(panel, reports):
     direct = {}
-    for first, second in (("greedy", "signal"), ("total", "signal"), ("total", "greedy"), ("pledges", "total")):
+    for first, second in (("greedy", "signal"), ("total", "signal"), ("total", "greedy"), ("pledges", "total"),
+                          ("attentive", "monitor")):
         direct.update(conduct_pair(panel, reports, first, second))
     return {"aid": direct} if direct else {}
 

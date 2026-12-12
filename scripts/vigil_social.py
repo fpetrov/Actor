@@ -10,7 +10,7 @@ import time
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, care, conversations, morning, repair, stats, stock, verdict
 from actor_runtime import skills
-from actor_vigil import (audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
+from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, training, triage)
 import vigil_guides
 import vigil_learning
@@ -57,6 +57,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
             window.observe(frame, view)
 
     actions = []
+    aid_window = getattr(options, "aid_window", False)
     def record(d):
         if observer is not None:
             observer.record(d)
@@ -65,6 +66,10 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         tape(d)
         x = d.before.facts
         survey = {}
+        if aid_window and d.choice in ("approach", "rescue"):
+            after = d.after.facts
+            survey = dict(kit_delta=x["item.bandage"] - after["item.bandage"],
+                          same_wound=after["wound"] == x["wound"])
         if d.choice == "procure":
             survey = dict(deal=x["procure"], spent=x["coins"] - d.after.facts["coins"],
                           delta=conversations.supply_changes(x["procure"], x, d.after.facts),
@@ -111,6 +116,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         "economy": True,
         "stock_deltas": True,
         "care": getattr(options, "conduct", "standard"),
+        **({"aid_window": True} if aid_window else {}),
         **({"stock": diary.rows} if diary else {}),
         **({"verdict": tally.export()} if tally else {}),
         **({"morning": window.export(), "first_jobs": first_jobs} if window is not None else {}),
@@ -138,6 +144,8 @@ async def run(args, *, bundle=None):
         config["conduct"] = args.conduct
     if getattr(args, "stock", False):
         config["stock"] = True
+    if getattr(args, "aid_window", False):
+        config["aid_window"] = True
     if getattr(args, "endorsement", None) is not None:
         if args.endorsement not in verdict.MODES or args.silent or args.channels == "local":
             raise ValueError("Endorsement comparison requires a speaking council")
@@ -194,7 +202,7 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners, repair, care, triage, sharing, stock, morning, verdict])
+                        audience, partners, repair, aid, care, triage, sharing, stock, morning, verdict])
     artifacts.verify(run.path)
 
 
@@ -211,6 +219,7 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", type=int, default=285)
     parser.add_argument("--silent", action="store_true")
     parser.add_argument("--stock", action="store_true", help="Record local bandage availability for offline grading")
+    parser.add_argument("--aid-window", action="store_true", help="Audit time, outcome and kit use during rescues")
     parser.add_argument("--endorsement", choices=verdict.MODES,
                         help="Record verdicts and use informal council wording for the selected team(s)")
     routes = parser.add_mutually_exclusive_group()

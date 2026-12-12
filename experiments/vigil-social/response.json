@@ -1,0 +1,14 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 38081,
+  "seeds": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011],
+  "reference": "standard",
+  "arms": {
+    "standard": {"channels": "personal", "aid_window": true},
+    "repeat": {"channels": "personal", "aid_window": true},
+    "monitor": {"channels": "personal", "aid_window": true, "conduct": "monitor"},
+    "attentive": {"channels": "personal", "aid_window": true, "conduct": "attentive"}
+  }
+}

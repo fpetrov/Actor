@@ -6,7 +6,7 @@ from typing import Literal, Self
 from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillModel
 from pydantic import Field, model_validator
 
-from . import appeals, pb, sharing, travel
+from . import aid, appeals, pb, sharing, travel
 from .actions import Action, Utterance, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
@@ -58,6 +58,13 @@ class Runes(SkillModel):
 class Rescue(SkillModel):
     target: int | None = Field(None, ge=1)
     allow_purchase: bool = False
+    monitor: bool = False
+
+    @model_validator(mode="after")
+    def monitored_target(self) -> Self:
+        if self.monitor and (self.target is None or self.allow_purchase):
+            raise ValueError("Monitor a named patient with a bandage already in the bag")
+        return self
 
 
 async def market(player: Player, args: Market) -> View:
@@ -157,6 +164,8 @@ async def rescue(player: Player, args: Rescue) -> View:
         view = await market(player, Market(item="Bandage", max_spend=3))
     if not view.total("Bandage"):
         raise SkillError("supply_needed", "A bandage is required")
+    if args.monitor:
+        return await aid.attend(player, args.target)
     if view.watch.bleeding and args.target is None:
         return await perform(player, Action(operation="rescue"))
     patient = next((p for p in view.nearby.people if p.wounded and (
@@ -292,5 +301,6 @@ def skill_package():
              "Carpentry standard makes Snare, alternate makes Crossbow and Bolt.", 90),
         make("runes", Runes, "Marked traveller only. Reach and collect until the requested total, at most three.", 100),
         make("rescue", Rescue, "Bandage own bleeding or a visible wounded resident, optionally by handle. "
+             "With a bandage in hand and a named patient, monitor stops early on recovery or loss of sight. "
              "Buying a missing bandage requires allow_purchase and three coins.", 90),
     )

@@ -19,7 +19,8 @@ from .requests import READINGS
 from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
-CONDUCT = ("standard", "audience", "partners", "combined", "early", "sharing", *inquiry.MODES, *triage.MODES)
+CONDUCT = ("standard", "audience", "partners", "combined", "early", "sharing", "monitor", "attentive",
+           *inquiry.MODES, *triage.MODES)
 
 
 class Perspective(keeper.Outlook):
@@ -138,6 +139,8 @@ class Perspective(keeper.Outlook):
             extra.update(self.partners.fields(v, self.book, x, extra, now))
         if self.care:
             extra.update(self.care.fields(v, self.book, x, extra, self.wounds, now))
+        if self.conduct in ("monitor", "attentive") and x["role"] == "villager":
+            extra.update(monitor_aid=True, review_approach=self.conduct == "attentive")
         if self.exchanges:
             extra.update(self.exchanges.fields(v, self.book, x, extra, now))
         if self._last_social:

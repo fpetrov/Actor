@@ -163,3 +163,42 @@ the windows and reconciles confirmed rescues with every match.
 python scripts/vigil_aid_waits.py --channels "$CHANNEL_ROOMS" --agents "$POLICY_ROOMS" \
   --output build/aid-waits
 ```
+
+## Changing the plan when the patient changes
+
+[Registered design](../../experiments/vigil-social/response.json) with 12
+previously unused setups (2000–2011), four arms per setup. Separate pilots
+1998 and 1999. All arms log approach and rescue duration, change of visible
+incident and change of bandage count. No observer asks for extra snapshots.
+There is no additional speech, item supply or speed adjustment.
+
+* `standard` and `repeat` use equivalent controls. Agents can already
+  abandon travel for a higher priority duty and use direct rescue at a fire.
+* `monitor` names one patient when starting the rescue job. If the guest
+  offers direct aid and the list of wounded people is complete and unambiguous,
+  the agent can use the nearby action. This still resolves on the server.
+  Otherwise aim a selected bandage at the chosen person. Recheck that person
+  while walking, selecting and waiting for the effect. A recovery without a
+  spent bandage cannot earn credit. Losing sight and a healing that cannot
+  be confirmed are distinct errors. These outcomes do not authorize a retry
+  of an ambiguous spend. A visible recovery and loss of one bandage remain
+  observational evidence. They cannot establish the precise order of two
+  concurrent treatments within a snapshot interval.
+* `attentive` additionally binds the longer approach job to the current
+  patient and the local injury number using the portable Director's live
+  prerequisite. A different nearer patient, recovery, or loss of sight
+  triggers reconsideration. A new plan can still select the old patient
+  when they return to view. Treat a reversal due to temporary occlusion as
+  a possible cost.
+
+Primary contrast is `monitor` minus `standard` for total seconds in all
+unconfirmed rescue jobs per game. Include timeouts, cancellations and
+early errors. Report confirmed rescues, lost bandages without confirmation,
+survival and village wins alongside it. Fewer attempts can lower waiting
+time too. A second comparison, `attentive` minus `monitor`, measures
+the additional change in total approach time and confirmed rescues. Use
+paired intervals across all setups and include zero-treatment games.
+Check duplicate-control drift. Do not enable either variant on timing
+alone. The last sighting when an approach ends can change for unrelated
+reasons. Time spent in those approaches is not time spent knowingly
+walking to an obsolete target.
