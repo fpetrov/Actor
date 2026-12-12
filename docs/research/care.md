@@ -212,3 +212,13 @@ patient taking precedence. The test runs the profile through BrainRegistry
 and the real SkillScheduler. As with Director, no agent can see an intervening
 recovery and new injury if neither is sampled. The prospective response
 study uses the frozen Director code from `fe11b7c`.
+
+## Do extra rescues reach different people?
+
+Secondary description specified before collecting either the care or response panel. The primary contrasts and treatment assignments above stay fixed. A person can be hurt several times. Two travellers can see the same injury. Counting treatments, people and observations answers three different questions.
+
+* Within a watch, count the distinct intended patients of confirmed treatment jobs across all controlled villagers. Split them into travellers and ordinary residents. The same person treated twice counts once here. The participants use a common public handle for each human figure. Discard the anonymous transformed handle if it ever appears as a patient and fail the check. The client verifies a spent bandage and recovery, with a named target for the targeted skill. The nearby command can select a different victim if the situation changes while the request is in flight. Describe these as intended patients of confirmed jobs.
+* Within one villager's history, count observed injury episodes. The first sight of an injured neighbour opens an episode. The next healthy sighting of that person closes it. Losing sight, returning to a wounded person or missing a movement update does not certify a new injury. Use the observer's own episode number to count episodes with an approach or direct intervention, episodes with an intervention and episodes with a confirmed treatment. Never join these numbers across observers.
+* Report time the controlled villagers themselves spent wounded, and time with a patient in sight. The client credits the last observation for at most half a second. These are observed seconds under each strategy. A policy can change whom a villager meets and for how long. Reporting them alongside coverage describes the demand for treatment that each group could see. Neither time nor episode count is an independent treatment allocation.
+
+Require every watch, including those with zero injuries or zero treatment attempts, and check the released counts against each scored room. Report the number of rooms with at least one confirmation, repeat treatments and the two coverage counts without selecting a policy from these diagnostics. Keep the two series separate.
