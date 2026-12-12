@@ -162,7 +162,9 @@ async def test_freshly_replan_interrupted_movement_only_with_host_opt_in(renewab
     env.work = work
     def opportunities(f):
         return Agenda((option("alert", priority=90) if f.facts["danger"] else option("ferry"),), "tide", .5)
-    director = Director(env, opportunities, renewable=renewable, urgency=lambda f: 90 if f.facts["danger"] else 0)
+    history = []
+    director = Director(env, opportunities, renewable=renewable, record=history.append,
+                        urgency=lambda f: 90 if f.facts["danger"] else 0)
     task = asyncio.create_task(director.run(seconds=.7))
     await asyncio.wait_for(started.wait(), .5)
     env.change(facts={"danger": True, "n": 0})
@@ -170,6 +172,11 @@ async def test_freshly_replan_interrupted_movement_only_with_host_opt_in(renewab
     assert report.preemptions == 1 and env.calls[:2] == ["ferry", "alert"]
     assert env.calls.count("ferry") == expected
     assert (report.reason == "terminated") == (expected == 2)
+    assert report.renewable_stops == report.replanned == report.replanned_ok == expected - 1
+    assert history[0].can_renew == (expected == 2)
+    assert history[0].renews is history[1].renews is None
+    if expected == 2:
+        assert history[2].renews == history[0].result.job and not history[2].can_renew
 
 
 def test_renewal_excludes_partial_recipes_fallbacks_and_unobserved_errors():

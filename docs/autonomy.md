@@ -315,3 +315,21 @@ Prefer moves with maximal lower endpoint on **every** decision, then use
 a learned score to break ties. Forming this partial graph needs no
 simulator calls at inference. Never pool private observations from Vigil
 or simultaneous choices for this purpose.
+
+## Trace a fresh decision after interruption
+
+If a cancelled job meets the [renewal rules](#interrupted-travel),
+`Decision.can_renew` is true. A later decision for the same goal and
+incident in the same period of uninterrupted eligibility carries the
+previous queue-local job ID as `renews`. The new job receives fresh
+arguments and a new ID. Another cancellation can continue the chain.
+`segment` increases on each observed generation change, including when
+a temporary period without work ends with the same generation name as
+before. A new injury or a different destination can have its own incident
+key. These identifiers belong to the owner and must stay out of public
+telemetry during play.
+
+`Activity.renewable_stops` counts eligible cancellations. `replanned`
+counts immediate successors for those incidents and `replanned_ok` counts
+only successors with a confirmed successful effect. These are job counts.
+A fresh decision can change the exact route, the physical target or both.

@@ -78,6 +78,12 @@ class Decision:
     source: str
     result: Result
     after: Frame
+    # Job ID within this queue. It links a fresh decision for the same
+    # incident to the previous cancellation, never to an old command.
+    renews: int | None = None
+    can_renew: bool = False
+    incident: str | None = None
+    segment: int = 0
 
 
 @dataclass
@@ -100,6 +106,9 @@ class Activity:
     pause_causes: Counter = field(default_factory=Counter)
     retired_goals: Counter = field(default_factory=Counter)
     longest_rest: float = 0.
+    renewable_stops: int = 0
+    replanned: int = 0
+    replanned_ok: int = 0
 
     @property
     def overhead(self):
@@ -152,6 +161,7 @@ class Director:
         self._disabled = False
         self._failures = Counter()
         self._until = {}
+        self._interrupted = {}
         self._rest_seconds = 0.
 
     async def _cancel_advice(self, reason):
@@ -290,6 +300,14 @@ class Director:
 
     def _account(self, goal, result):
         a = self.activity
+        previous = self._interrupted.pop(goal.key, None)
+        can_renew = self._renewable_interruption(goal, result)
+        if previous is not None:
+            a.replanned += 1
+            a.replanned_ok += int(result.status == "succeeded" and result.confirmed > 0)
+        if can_renew:
+            a.renewable_stops += 1
+            self._interrupted[goal.key] = result.job
         a.jobs += 1
         a.operations += result.calls
         a.confirmed += result.confirmed
@@ -302,7 +320,7 @@ class Director:
             self._failures.pop(goal.key, None)
             delay = goal.cooldown
         elif (result.status == "blocked" and not result.confirmed and result.reason != "postcondition_failed"
-              or self._renewable_interruption(goal, result)):
+              or can_renew):
             self._failures[goal.key] += 1
             delay = min(30., .25 * 2**min(7, self._failures[goal.key] - 1))
         else:
@@ -310,6 +328,7 @@ class Director:
             # this generation. A new task can still address the remaining need.
             delay = math.inf
         self._until[goal.key] = time.monotonic() + delay
+        return previous, can_renew
 
     def _renewable_interruption(self, goal, result):
         # Only trusted host code can declare a repeatable intent. Re-evaluate
@@ -329,6 +348,7 @@ class Director:
         start = time.monotonic()
         origin = self.env.read().boundary
         generation = origin[2]
+        segment = 0
         deadline = asyncio.timeout(seconds)
         try:
             async with JobQueue(self.env) as queue, deadline:
@@ -346,8 +366,10 @@ class Director:
                     if frame.generation != generation:
                         self._until.clear()
                         self._failures.clear()
+                        self._interrupted.clear()
                         self._rest_seconds = 0.
                         generation = frame.generation
+                        segment += 1
                         await self._cancel_advice("stale")
                         continue
                     agenda = self.agenda(frame)
@@ -375,9 +397,10 @@ class Director:
                     a.selected[source] += 1
                     self._prefetch(frame, tuple(g for g in tier if g.name != preference))
                     result = await self._work(queue, frame, goal)
-                    self._account(goal, result)
+                    previous, can_renew = self._account(goal, result)
                     if self.record is not None:
-                        self.record(Decision(frame, names, goal.name, source, result, self.env.read()))
+                        self.record(Decision(frame, names, goal.name, source, result, self.env.read(),
+                                             previous, can_renew, goal.incident, segment))
         except TimeoutError:
             if not deadline.expired():
                 raise
