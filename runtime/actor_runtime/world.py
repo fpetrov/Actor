@@ -54,7 +54,10 @@ class WorldState:
 
     def retain_event(self, event: CachedPayload):
         if isinstance(event.payload, Message):
-            if not self.inboxes.setdefault(event.capability_id, EventInbox()).ingest(event):
+            box = self.inboxes.get(event.capability_id)
+            if box is None:
+                box = self.inboxes[event.capability_id] = EventInbox()
+            if not box.ingest(event):
                 return False
             # A global bound supplements each inbox's limit. Oldest unread data
             # is evicted visibly; no reliable network queue grows here.

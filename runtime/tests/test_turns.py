@@ -160,6 +160,7 @@ async def test_negotiated_live_server_step_receipt_readback_and_fresh_session(se
     for _ in range(2):
         sim = Simulator()
         task, session = await connect(server, sim)
+        assert not session.world.inboxes  # No game events were negotiated here.
         assert session.session_id not in seen and session.world.latest(Transform2DObservation).x == 0
         seen.add(session.session_id)
         for value in (1, -1, 1):

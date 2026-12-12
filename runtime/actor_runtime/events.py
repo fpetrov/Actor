@@ -78,9 +78,16 @@ class EventRouter:
         self._audit = deque(maxlen=128)
         self._context_revision = 0
         self._in_flight_event = None
-        for rule in self.rules.rules.values():
-            if rule.inbox_policy is not None:
-                session.world.configure_inbox(rule.capability_id, rule.inbox_policy)
+        # Installed plugins can reuse a capability ID with different semantics.
+        # Select retention by the same negotiated triple used for decoding.
+        for capability in session.capabilities.values():
+            if (capability.kind != core.CAPABILITY_KIND_EVENT
+                    or capability.extension_id not in session.negotiated.available):
+                continue
+            key = (capability.capability_id, capability.extension_id, capability.output_type_url)
+            rule = self.rules.rules.get(key)
+            if rule is not None and rule.inbox_policy is not None:
+                session.world.configure_inbox(capability.capability_id, rule.inbox_policy)
 
     def prepare_entry(self, entry):
         capability = self.session.capabilities[entry.capability_id]

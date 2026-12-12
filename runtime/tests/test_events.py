@@ -8,6 +8,7 @@ from actor_runtime.classifiers import (ClassificationContext, EventAssessment, E
 from actor_runtime.config import RouterConfig, ClassifierConfig
 from actor_runtime.events import EventRouter
 from actor_runtime.extensions import type_url
+from actor_runtime.inbox import EventInboxPolicy
 from actor_runtime.objectives import Objective
 from actor_runtime.world import CachedPayload
 from actor_agents_arena import (STATION_SIGNAL, ROOM_CHANGED, StationSignalEvent,
@@ -77,6 +78,26 @@ async def test_low_priority_overflow_preserves_urgent_and_all_bounds(session):
         assert not router.degraded
         assert router.report()["counts"]["queue_dropped"] > 0
         assert len(router._queue) <= 4 and len(router._pending) <= 8
+    finally:
+        await router.close()
+
+
+async def test_inbox_selection_uses_the_negotiated_extension_and_payload(session):
+    actual = EventInboxPolicy(max_items=2)
+    foreign = EventInboxPolicy(max_items=1)
+    def rule(extension, message, policy):
+        return EventRule(STATION_SIGNAL, extension, type_url(message), lambda *_: EventHints(),
+                         lambda *_: None, inbox_policy=policy)
+    rules = EventRuleRegistry([
+        rule("agents-arena", StationSignalEvent, actual),
+        rule("another", StationSignalEvent, foreign),
+        rule("agents-arena", RoomChangedEvent, foreign)])
+    router = EventRouter(session, rules=rules)
+    try:
+        assert session.world.inboxes[STATION_SIGNAL].policy is actual
+        for i in (3, 4):
+            assert session.world.retain_event(station(i))
+        assert len(session.world.inboxes[STATION_SIGNAL].items) == 2
     finally:
         await router.close()
 
