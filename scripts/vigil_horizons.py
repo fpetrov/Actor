@@ -16,7 +16,7 @@ import vigil_matrix
 
 REPO = Path(__file__).resolve().parents[1]
 PANELS = ("channels", "coordination", "timing")
-DECLARATIONS = (*PANELS, "agents", "professions")
+DECLARATIONS = (*PANELS, "agents", "professions", "transfer")
 FIELDS = {"pairs", "abstained"} | {
     model + "_" + k for model in horizons.MODELS for k in ("named", "abstained", "incorrect_name", "distance")
 }
@@ -110,7 +110,7 @@ def run(panel, output, root=None, replay=None, declared=False):
     verify_research.check_logs(files.read_json(logs / "config.json"), files.read_json(logs / "report.json"),
                                source, settings)
     protocol = "vigil.intentions.v1" if declared else "vigil.horizons.v1"
-    prospective = panel == "timing" or declared and panel == "professions"
+    prospective = panel == "timing" or declared and panel in ("professions", "transfer")
     config = dict(study=protocol, panel=panel, prospective=prospective,
                   scores=source["source_manifest_sha256"], logs=audit["source_manifest_sha256"])
     if replay:

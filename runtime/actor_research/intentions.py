@@ -123,4 +123,30 @@ def aggregate(plan, blocks):
     unit = len(plan.arms) * 12
     primary = matched.contrast([gaps[str(s)] for s in plan.seeds], unit=unit)
     primary["no_extra_wrong_names"] = totals["all"]["declared_wrong_name"] <= totals["all"]["shared_wrong_name"]
-    return stats.rounded(dict(possible=len(plan.seeds)*unit, primary=primary, groups=totals, arms=arms))
+    result = dict(possible=len(plan.seeds)*unit, primary=primary, groups=totals, arms=arms)
+    if set(plan.arms) == {"rules", "speech", "ballot", "both"}:
+        result["transfer"] = transfer(plan, blocks)
+    return stats.rounded(result)
+
+
+def transfer(plan, blocks):
+    """Compare the change in forecast accuracy across speech and ballot interventions."""
+    from . import matched
+
+    order = ("rules", "speech", "ballot", "both")
+    if any(plan.arms[k].guide != (k if k == "rules" else "transfer_" + k) for k in order):
+        raise ValueError("Different learned voting conditions")
+    increments, false = {}, defaultdict(Counter)
+    for k in order:
+        for seed in plan.seeds:
+            c = validate(blocks[k][str(seed)])
+            increments[k, seed] = c["all"]["declared_hit"] - c["all"]["shared_hit"]
+            false[k].update(c["false"])
+    speech, ballot, interaction = [], [], []
+    for seed in plan.seeds:
+        base, words, vote, joint = (increments[k, seed] for k in order)
+        speech.append(words + joint - base - vote)
+        ballot.append(vote + joint - base - words)
+        interaction.append(joint - words - vote + base)
+    return dict(contrasts=matched.family(dict(speech=(speech, 24), ballot=(ballot, 24),
+                                            interaction=(interaction, 12))), false=false)

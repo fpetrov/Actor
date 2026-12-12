@@ -85,3 +85,24 @@ def test_aggregate_over_independent_starts_and_verify_role_subsets():
     del data["marked"]
     with pytest.raises(ValueError):
         intentions.validate(data)
+
+
+def test_speech_and_ballot_factorial_changes_keep_all_four_arms_of_a_start_together():
+    arms = {k: SimpleNamespace(guide=g) for k, g in (
+        ("rules", "rules"), ("speech", "transfer_speech"),
+        ("ballot", "transfer_ballot"), ("both", "transfer_both"))}
+    plan = SimpleNamespace(seats=4, arms=arms, seeds=[101, 102])
+    runs = {}
+    for k in arms:
+        group = party()
+        if k in ("ballot", "both"):
+            group[-1]["actions"][0]["target"] = 0
+        runs[k] = {str(n): intentions.evaluate(group, "evidence") for n in plan.seeds}
+    report = intentions.aggregate(plan, runs)["transfer"]
+    assert report["false"]["rules"]["voted"] == 6
+    assert report["false"]["ballot"]["voted"] == 0
+    assert report["contrasts"]["speech"]["delta"] == report["contrasts"]["interaction"]["delta"] == 0
+    assert report["contrasts"]["ballot"]["delta"] == -.5
+    arms["both"].guide = "rules"
+    with pytest.raises(ValueError, match="conditions"):
+        intentions.aggregate(plan, runs)
