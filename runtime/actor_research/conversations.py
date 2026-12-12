@@ -135,6 +135,45 @@ def exposure(players):
     return counts
 
 
+def supply_changes(action, before, after):
+    """Record only the owner's changes for the product and its ingredients."""
+    from actor_vigil.supplies import deal
+    _, row = deal(action)
+    keys = {row.item, *(r.item for r in row.ingredients)}
+    return {k: after["item." + k.lower()] - before["item." + k.lower()] for k in sorted(keys)}
+
+
+def settlements(player):
+    """Detect effects observed despite cancellation, never upgrade a missing receipt."""
+    from actor_vigil.supplies import deal
+    result = Counter(mirror_attempts=0, mirror_unconfirmed=0, mirror_unconfirmed_coins=0,
+                     mirror_unconfirmed_items=0, mirror_unchanged=0, mirror_unexplained=0)
+    for action in player["actions"]:
+        if action["goal"] != "procure":
+            continue
+        result["mirror_attempts"] += 1
+        _, row = deal(action["deal"])
+        want = {c.item: -c.count for c in row.ingredients}
+        want[row.item] = row.quantity
+        paid, mirrors, got = action["spent"], action["mirrors"], action.get("delta")
+        if (type(got) is not dict or got.keys() != want.keys() or type(action["ok"]) is not bool
+                or not all(type(v) is int for v in (paid, mirrors, *got.values()))):
+            raise ValueError("Missing owner inventory changes")
+        exact = paid == row.coins and got == want and mirrors == want.get("MirrorCharm", 0)
+        if action["ok"]:
+            if not exact:
+                raise ValueError("Unverified ingredient changes for completed purchase")
+        elif exact:
+            result["mirror_unconfirmed"] += 1
+            result["mirror_unconfirmed_coins"] += paid
+            result["mirror_unconfirmed_items"] += mirrors
+        elif not paid and not mirrors and not any(got.values()):
+            result["mirror_unchanged"] += 1
+        else:
+            result["mirror_unexplained"] += 1
+    return result
+
+
 def investigations(player, culprit):
     """Separate confirmed costs, findings seen in time and spoken testimony."""
     from actor_vigil.supplies import deal
@@ -182,6 +221,9 @@ def grade(players, *, meter=None):
     monster, winner = cursed[0], next(iter(winners))
     if len({p.get("economy", False) for p in players}) > 1:
         raise ValueError("Partial economy telemetry")
+    if any("stock_deltas" in p for p in players) and not all(
+            p.get("economy") is True and p.get("stock_deltas") is True for p in players):
+        raise ValueError("Partial inventory tracking")
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     counts.update(exposure(players))
     if any("care" in p for p in players):
@@ -201,6 +243,8 @@ def grade(players, *, meter=None):
         stats = p["summary"]
         if p.get("economy"):
             counts.update(investigations(p, monster))
+        if p.get("stock_deltas"):
+            counts.update(settlements(p))
         if "pause_causes" in stats:
             pauses(p, counts)
         if "routes" in p:

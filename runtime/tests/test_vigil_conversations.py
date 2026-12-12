@@ -181,3 +181,31 @@ def test_mirror_counters_keep_private_results_separate_from_claims_and_payments(
     p["economy"] = True
     with pytest.raises(ValueError, match="Partial"):
         grade([p, player(2, "werewolf")])
+
+
+def test_interrupted_transaction_with_matching_effects_is_never_a_completed_purchase():
+    from actor_research.conversations import investigations, settlements, supply_changes
+    before = dict.fromkeys(("item.glass", "item.copper", "item.silverdust", "item.mirrorcharm"), 1)
+    after = {**dict.fromkeys(before, 0), "item.mirrorcharm": 2}
+    made = supply_changes("make.6", before, after)
+    assert made == {"Glass": -1, "Copper": -1, "SilverDust": -1, "MirrorCharm": 1}
+    paid = dict(goal="procure", deal="buy.13", ok=False, spent=13, mirrors=1, delta={"MirrorCharm": 1})
+    p = player(1, "villager", actions=[
+        dict(goal="procure", deal="make.6", ok=True, spent=3, mirrors=1, delta=made),
+        paid, {**paid, "spent": 0, "mirrors": 0, "delta": {"MirrorCharm": 0}}, {**paid, "spent": 9}])
+    charges = settlements(p)
+    assert charges["mirror_attempts"] == 4
+    assert charges["mirror_unconfirmed"] == charges["mirror_unconfirmed_items"] == 1
+    assert charges["mirror_unconfirmed_coins"] == 13
+    assert charges["mirror_unchanged"] == charges["mirror_unexplained"] == 1
+    confirmed = investigations(p, 2)
+    assert confirmed["mirrors"] == confirmed["mirror_trades"] == 1 and confirmed["mirror_coins"] == 3
+    made["Copper"] = 0
+    with pytest.raises(ValueError, match="ingredient"):
+        settlements(p)
+    made["Copper"] = False
+    with pytest.raises(ValueError, match="inventory"):
+        settlements(p)
+    p.update(economy=True, stock_deltas=True)
+    with pytest.raises(ValueError, match="Partial inventory"):
+        grade([p, {**player(2, "vampire"), "economy": True}])

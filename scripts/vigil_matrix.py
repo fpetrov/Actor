@@ -177,6 +177,10 @@ def cohort(rows):
             for k in ("mirrors", "mirror_coins", "mirror_checks", "mirror_marks", "mirror_clear",
                       "mirror_witness", "mirror_alibi", "mirror_trades", "mirror_before_vote"):
                 metrics[seed][k] = c[k]
+        if "mirror_attempts" in c:
+            for k in ("mirror_attempts", "mirror_unconfirmed", "mirror_unconfirmed_coins",
+                      "mirror_unconfirmed_items", "mirror_unchanged", "mirror_unexplained"):
+                metrics[seed][k] = c[k]
         if c.get("routed"):
             row_values = metrics[seed]
             row_values["successful_attacks"] = c.get("successful_attacks", 0)

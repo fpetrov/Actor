@@ -42,6 +42,7 @@ async def play(session, options, *, policy=None, speaker=None):
         survey = {}
         if d.choice == "procure":
             survey = dict(deal=x["procure"], spent=x["coins"] - d.after.facts["coins"],
+                          delta=conversations.supply_changes(x["procure"], x, d.after.facts),
                           mirrors=d.after.facts["item.mirrorcharm"] - x["item.mirrorcharm"])
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
                         **survey,
@@ -78,6 +79,7 @@ async def play(session, options, *, policy=None, speaker=None):
         view.profile.update({"audience_" + k: n for k, n in view.initiative.audience.metrics.items()})
     return stats.rounded({
         "economy": True,
+        "stock_deltas": True,
         "care": getattr(options, "conduct", "standard"),
         **({"dialogue": wording} if wording else {}),
         "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,

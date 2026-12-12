@@ -45,6 +45,26 @@ contains private participant diagnostics and should never be published.
 The second command only reads local data and writes aggregate results.
 
 
+### Pre-evaluation correction after feasibility tests
+
+Starts 1000–1002 used the express policy with the usual meeting.
+Starts 1003 and 1004 disabled ringing. In the latter game a participant
+spent 13 coins, obtained a mirror and inspected someone, yet the action
+log recorded a cancelled purchase. The newly available check could
+preempt processing the purchase receipt. Revision `e28aa17` adds a
+threshold of 72 while purchasing or selecting, preserving their original
+selection priorities. Threats, injuries, new phases and deadlines can
+still interrupt those actions. This applies equally to the comparison
+arms. A found mirror can require selection in any arm.
+
+Before opening the 1010–1021 panel, verify this correction on development
+starts. Add a secondary inventory check for attempted exchanges, recording
+only the product and ingredients, the cost and mirror count change. Keep
+unconfirmed changes, unchanged balances and ambiguous deltas separate.
+Do not redefine success or the primary vote endpoint. Do not disable
+meetings in any evaluation arm. Reducing the time to purchase may limit
+the effects of all three policies, which is itself an informative result.
+
 ## Native comparison of strategy, prompts, effort and return models
 
 This is a **separate** panel. Freeze the [language records](../../docs/research/counsel.md)
