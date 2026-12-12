@@ -144,10 +144,20 @@ async def test_offline_replay_scored_without_remote_or_local_provider(tmp_path, 
     assert a["probes"]["qwen_rotate"]["correct"] == 22
     assert a["races"]["distill_qwen_rotate"] == a["races"]["teacher"]
     monkeypatch.setattr(providers, "LocalChoice", None)
-    b = await language.execute(cfg, tmp_path / "replay", replay=path)
+    folder = tmp_path / "archive"
+    manifest = artifacts.archive(path, folder, include=["answers.json", "sources.json"])
+    assert not (folder / "matches.jsonl").exists() and "matches.jsonl" in manifest["omitted_sha256"]
+    b = await language.execute(cfg, tmp_path / "replay", replay=folder)
     assert a == b
     assert (path / "matches.jsonl").read_bytes() == (tmp_path / "replay/matches.jsonl").read_bytes()
     with pytest.raises(ValueError):
         await language.execute(cfg, tmp_path / "mixed", replay=path, allow_remote=True)
     with pytest.raises(ValueError):
         await language.execute({**cfg, "seed": 3}, tmp_path / "different", replay=path)
+    with pytest.raises(ValueError):
+        artifacts.archive(path, tmp_path / "bad", include=["../untracked"])
+    manifest["omitted_sha256"]["matches.jsonl"] = "x"
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError):
+        await language.execute(cfg, tmp_path / "changed", replay=folder)
+    assert not (tmp_path / "changed/manifest.json").exists()

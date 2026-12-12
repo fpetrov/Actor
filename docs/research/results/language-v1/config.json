@@ -1,0 +1,141 @@
+{
+  "calls": 8,
+  "probes": [
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.3-astra",
+      "name": "astra_63",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.2-sol",
+      "name": "sol_62",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.1-terra",
+      "name": "terra_low",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "high",
+      "memory": "log",
+      "model": "gpt-6.1-terra",
+      "name": "terra_high",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.1-sol",
+      "name": "sol_61_low",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "high",
+      "memory": "log",
+      "model": "gpt-6.1-sol",
+      "name": "sol_61_high",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6-astra",
+      "name": "astra_6_low",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "high",
+      "memory": "log",
+      "model": "gpt-6-astra",
+      "name": "astra_6_high",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.1-terra",
+      "name": "terra_brief",
+      "rotate": false,
+      "style": "brief"
+    },
+    {
+      "effort": "low",
+      "memory": "recent",
+      "model": "gpt-6.1-terra",
+      "name": "terra_recent",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_brief",
+      "rotate": false,
+      "style": "brief"
+    },
+    {
+      "effort": null,
+      "memory": "recent",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_recent",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "ledger",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_ledger",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_rotate",
+      "rotate": true,
+      "style": "evidence"
+    }
+  ],
+  "seed": 166541,
+  "study": "language.v1",
+  "test": {
+    "count": 96,
+    "start": 93000
+  },
+  "timeout": 90,
+  "token_stop": 46000,
+  "train": {
+    "count": 256,
+    "start": 91000
+  },
+  "validation": {
+    "count": 48,
+    "start": 92000
+  }
+}

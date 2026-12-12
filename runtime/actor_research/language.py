@@ -125,7 +125,8 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
     guide = guidance.Guide.create(cfg, model)
     if replay is not None:
         previous = artifacts.verify(replay)
-        if previous["config_sha256"] != run.config:
+        if (previous["config_sha256"] != run.config
+                or not {"answers.json", "sources.json"} <= previous["files_sha256"].keys()):
             raise ValueError("Replay the original configuration")
         replies = artifacts.read_json(replay / "answers.json")
         environment = artifacts.read_json(replay / "sources.json")
@@ -159,8 +160,11 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
     with (run.path / "matches.jsonl").open("x") as stream:
         report = evaluate(cfg, guide, model, replies, stream)
     report.update({"config_sha256": run.config, "training": counts})
+    if replay is not None:
+        expected = previous.get("omitted_sha256", {}) | previous["files_sha256"]
+        if (artifacts.read_json(replay / "report.json") != report
+                or artifacts.checksum(run.path / "matches.jsonl") != expected["matches.jsonl"]):
+            raise ValueError("Replayed scores or matches differ from the initial results")
     run.finish(report, [sys.modules[__name__], guidance, providers, qwen, cognition, racing,
                         learning, relay, stats, artifacts, competition, adapter])
-    if replay is not None and artifacts.read_json(replay / "report.json") != report:
-        raise ValueError("Replayed scores differ from the initial results")
     return report

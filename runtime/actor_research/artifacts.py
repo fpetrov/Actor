@@ -91,3 +91,27 @@ def verify(path):
     if digest(read_json(folder / "config.json")) != manifest["config_sha256"]:
         raise ValueError("Study configuration mismatch")
     return manifest
+
+
+def archive(path, destination, *, include=()):
+    """Copy explicitly selected files. Preserve hashes of regenerable or private rows."""
+    manifest = verify(path)
+    files = manifest["files_sha256"]
+    keep = set(include) | {"config.json", "report.json"}
+    if not keep.issubset(files) or "manifest.json" in keep:
+        raise ValueError("Only checksummed study artifacts may be archived")
+    folder = Path(destination)
+    folder.mkdir(parents=True, mode=0o700, exist_ok=False)
+    for name in sorted(keep):
+        with (Path(path) / name).open("rb") as source, (folder / name).open("xb") as output:
+            for block in iter(lambda: source.read(65536), b""):
+                output.write(block)
+        if checksum(folder / name) != files[name]:
+            raise ValueError("Artifact changed during selection")
+    omitted = dict(manifest.get("omitted_sha256", {}))
+    omitted.update({k: v for k, v in files.items() if k not in keep})
+    save(folder / "manifest.json", {
+        **manifest, "files_sha256": {k: files[k] for k in keep}, "omitted_sha256": omitted,
+        "source_manifest_sha256": checksum(Path(path) / "manifest.json"),
+    })
+    return verify(folder)
