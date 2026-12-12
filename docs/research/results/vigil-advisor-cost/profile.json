@@ -1,0 +1,466 @@
+[
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 939.491,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.532,
+        "median_ms": 11.78,
+        "p95_ms": 12.098,
+        "samples": 83
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      502.024,
+      96.024,
+      89.488,
+      84.067,
+      84.151,
+      83.536
+    ],
+    "mode": "thread",
+    "startup": {
+      "duration_ms": 4413.639,
+      "gaps": {
+        "above_50ms": 3,
+        "maximum_ms": 234.976,
+        "median_ms": 11.76,
+        "p95_ms": 15.399,
+        "samples": 335
+      }
+    }
+  },
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 676.139,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.097,
+        "median_ms": 11.989,
+        "p95_ms": 12.079,
+        "samples": 59
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      247.877,
+      89.177,
+      85.551,
+      83.127,
+      85.089,
+      85.022
+    ],
+    "mode": "worker",
+    "startup": {
+      "duration_ms": 3786.971,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.25,
+        "median_ms": 11.688,
+        "p95_ms": 12.063,
+        "samples": 332
+      }
+    }
+  },
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 649.937,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.081,
+        "median_ms": 11.897,
+        "p95_ms": 12.079,
+        "samples": 57
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      213.818,
+      91.034,
+      92.898,
+      84.003,
+      83.966,
+      83.998
+    ],
+    "mode": "worker",
+    "startup": {
+      "duration_ms": 3276.361,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.172,
+        "median_ms": 11.956,
+        "p95_ms": 12.063,
+        "samples": 285
+      }
+    }
+  },
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 634.003,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.843,
+        "median_ms": 11.449,
+        "p95_ms": 12.073,
+        "samples": 56
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      205.978,
+      87.691,
+      84.932,
+      83.705,
+      86.175,
+      85.321
+    ],
+    "mode": "thread",
+    "startup": {
+      "duration_ms": 3032.116,
+      "gaps": {
+        "above_50ms": 3,
+        "maximum_ms": 146.208,
+        "median_ms": 12.05,
+        "p95_ms": 17.326,
+        "samples": 226
+      }
+    }
+  },
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 633.942,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.089,
+        "median_ms": 12.012,
+        "p95_ms": 12.087,
+        "samples": 56
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      206.073,
+      85.93,
+      85.547,
+      86.37,
+      85.639,
+      84.088
+    ],
+    "mode": "worker",
+    "startup": {
+      "duration_ms": 3490.33,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.11,
+        "median_ms": 11.884,
+        "p95_ms": 12.058,
+        "samples": 304
+      }
+    }
+  },
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 628.456,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.117,
+        "median_ms": 11.977,
+        "p95_ms": 12.101,
+        "samples": 55
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      204.219,
+      84.789,
+      85.733,
+      84.481,
+      84.34,
+      84.72
+    ],
+    "mode": "thread",
+    "startup": {
+      "duration_ms": 3275.992,
+      "gaps": {
+        "above_50ms": 3,
+        "maximum_ms": 139.217,
+        "median_ms": 12.001,
+        "p95_ms": 16.942,
+        "samples": 248
+      }
+    }
+  },
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 625.174,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.11,
+        "median_ms": 11.678,
+        "p95_ms": 12.057,
+        "samples": 55
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      201.056,
+      85.967,
+      84.842,
+      84.469,
+      84.217,
+      84.453
+    ],
+    "mode": "thread",
+    "startup": {
+      "duration_ms": 2789.741,
+      "gaps": {
+        "above_50ms": 3,
+        "maximum_ms": 142.177,
+        "median_ms": 12.046,
+        "p95_ms": 16.819,
+        "samples": 207
+      }
+    }
+  },
+  {
+    "answers": [
+      [
+        "invite_watch",
+        168
+      ],
+      [
+        "silence",
+        162
+      ],
+      [
+        "silence",
+        158
+      ],
+      [
+        "silence",
+        155
+      ],
+      [
+        "challenge",
+        157
+      ],
+      [
+        "deny",
+        152
+      ]
+    ],
+    "choices": {
+      "duration_ms": 636.853,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.113,
+        "median_ms": 11.765,
+        "p95_ms": 12.09,
+        "samples": 56
+      }
+    },
+    "device": "mps",
+    "latency_ms": [
+      211.463,
+      86.404,
+      85.607,
+      83.732,
+      84.929,
+      84.44
+    ],
+    "mode": "worker",
+    "startup": {
+      "duration_ms": 2947.356,
+      "gaps": {
+        "above_50ms": 0,
+        "maximum_ms": 12.128,
+        "median_ms": 11.883,
+        "p95_ms": 12.061,
+        "samples": 257
+      }
+    }
+  }
+]

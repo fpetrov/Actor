@@ -355,9 +355,9 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None):
     """One bounded participation per seat. Only the evaluator aggregates outcomes."""
     brains = BrainRegistry.discover()
 
-    async def participate(session):
+    async def participate(session, provider, profile):
         controller = MatchEpisodeController(session, SkillRegistry.discover(),
-            lambda: brains.create(brain, **({"model": str(model)} if model else {})),
+            lambda: brains.create(provider, **({"model": str(profile)} if profile else {})),
             MatchPolicyRegistry.create("vigil"),
             limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15))
         result = await controller.run()
@@ -365,7 +365,11 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None):
         return result, controller.report()
 
     async with asyncio.TaskGroup() as group:
-        seats = [group.create_task(participate(s)) for s in sessions]
+        seats = []
+        for i, session in enumerate(sessions):
+            peer = i > 0 and brain == "vigil-local"
+            seats.append(group.create_task(participate(session, "vigil-company" if peer else brain,
+                                                      None if peer else model)))
         await start_watch(sessions)
     results = [seat.result() for seat in seats]
     winners = {r.outcome.get("winner") for r, _ in results if r.authoritative_terminal}
@@ -401,6 +405,14 @@ def include_participant(report, participant):
     if side := participant.get("reactions"):
         report.setdefault("reactions", Counter()).update({k: side[k] for k in (
             "attempts", "completed", "commands", "during_work")})
+        if "advice" in side:
+            from dataclasses import asdict
+            from actor_runtime.reactions import AdviceUsage
+            measured = AdviceUsage(**side["advice"])
+            if measured.total_tokens != result["measured_tokens"]:
+                raise ValueError("Vigil voice and participation accounting differ")
+            report.setdefault("advice", Counter()).update(asdict(measured))
+            report["advised_players"] = report.get("advised_players", 0) + 1
     sources, digests = Counter(), set()
     for episode in participant.get("episodes", []):
         provider = episode.get("brain") or {}
@@ -598,12 +610,19 @@ async def main():
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
                                                 "economy", "council", "macro", "speech", "crossing"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
-    parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company"], default="vigil-pilot")
-    parser.add_argument("--model", type=Path, help="offline strategy file for vigil-company")
+    parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company", "vigil-local"],
+                        default="vigil-pilot")
+    parser.add_argument("--model", type=Path, help="strategy file for vigil-company or local weights for vigil-local")
     parser.add_argument("--seconds", type=int, default=265)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args()
-    if args.model:
+    local = args.brain == "vigil-local"
+    if local:
+        if not args.model or args.scenario not in ("actorctl", "match"):
+            parser.error("Use --model with vigil-local and actorctl or match")
+        from actor_vigil.local_advisor import folder
+        args.model = folder(args.model)
+    elif args.model:
         if args.brain != "vigil-company" or args.scenario not in ("actorctl", "match"):
             parser.error("Use --model with vigil-company and actorctl or match")
         from actor_vigil.strategy import load
@@ -618,7 +637,13 @@ async def main():
                     launcher_seconds=args.seconds if onboard else None, seed=args.seed, channels=args.channels,
                     brain=args.brain, model=args.model) as sessions:
         if args.scenario in ("match", "actorctl"):
-            report = await match(sessions, args.seconds, brain=args.brain, model=args.model)
+            # Keep one local copy of the weights even in an eight-player room.
+            # In the CLI scenario the external entrant owns it. Otherwise the
+            # first in-process participant does. Peers use the same rules.
+            if local and onboard:
+                report = await match(sessions, args.seconds, brain="vigil-company")
+            else:
+                report = await match(sessions, args.seconds, brain=args.brain, model=args.model)
         elif args.scenario == "smoke":
             report = await smoke(sessions)
         elif args.scenario in ("economy", "council", "speech", "crossing"):
@@ -640,7 +665,13 @@ async def main():
         report["seed"] = args.seed
     if args.channels:
         report["channels"] = args.channels
-    if args.model:
+    if local:
+        report.update(brain="vigil-local", peers="vigil-company", local_entrant="cli" if onboard else "first")
+        advice = report.get("advice", {})
+        report["passed"] = bool(report["passed"] and report.get("advised_players") == 1 and
+            advice.get("ready_ms", 0) > 0 and advice.get("failures") == 0 and advice.get("requested", 0) <= 6
+            and advice.get("computed") == advice.get("requested") and advice.get("input_tokens", 0) <= 6144)
+    elif args.model:
         report["passed"] = report["passed"] and report.get("strategies") == {strategy_id: args.seats}
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))

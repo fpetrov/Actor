@@ -68,7 +68,7 @@ class VigilMatchPolicy:
         if self._voice is None:
             self._strategy_id = brain.strategy_id
             self._perspective = brain.new_perspective()
-            self._voice = Reaction("vigil.say", self._speak, limit=26)
+            self._voice = Reaction("vigil.say", self._speak, limit=26, advisor=brain.advisor)
         elif self._strategy_id != brain.strategy_id:
             raise ActorError("vigil_strategy_changed", "Keep one voice policy for the entire watch")
         brain.bind(self._perspective, self._scope)

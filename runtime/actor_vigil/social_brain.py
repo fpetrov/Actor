@@ -190,6 +190,7 @@ class CompanyBrain(SocialBrain):
     """Opt into a concurrent voice in a match. Standalone objectives stay serial."""
 
     name = "vigil-company"
+    advisor = None
 
     def __init__(self, profile=None):
         self.profile = profile
@@ -216,6 +217,33 @@ class CompanyBrain(SocialBrain):
     async def close(self):
         self._sources = dict(self._sources)
         await super().close()
+
+
+class LocalBrain(CompanyBrain):
+    """The match policy keeps a single scorer as episodes rotate."""
+    name = "vigil-local"
+
+    def __init__(self, folder):
+        super().__init__()
+        self.folder = folder
+        # This identity is only compared within a policy. A filesystem
+        # path must never enter any report, observation or decision cue.
+        self.strategy_id = (self.name, folder)
+
+    def new_perspective(self, sightings=()):
+        from .local_advisor import LocalAdvisor
+        self.advisor = LocalAdvisor(self.folder)
+        return Perspective(sightings=sightings, select=self.advisor)
+
+    async def start(self, objective, catalog):
+        if self.seat is None:
+            raise ActorError("vigil_match_required", "Use vigil-local with the Vigil match policy")
+        await super().start(objective, catalog)
+
+
+def local(*, model=None, **_):
+    from .local_advisor import folder
+    return LocalBrain(folder(model))
 
 
 def provider(**_):

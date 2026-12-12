@@ -1,0 +1,70 @@
+{
+  "config_sha256": "f129db153dbed10b33a6634a9632e90159ff600218f08c269b95718eeff06572",
+  "device": "mps",
+  "equal": 24,
+  "paired": 24,
+  "thread": {
+    "inference_longest_gaps": {
+      "above_50ms": 0,
+      "maximum_ms": 12.843,
+      "median_ms": 12.325,
+      "p95_ms": 12.843,
+      "samples": 4
+    },
+    "input_tokens": 3808,
+    "latency": {
+      "above_50ms": 24,
+      "maximum_ms": 502.024,
+      "median_ms": 84.887,
+      "p95_ms": 205.978,
+      "samples": 24
+    },
+    "startup": {
+      "above_50ms": 4,
+      "maximum_ms": 4413.639,
+      "median_ms": 3154.054,
+      "p95_ms": 4413.639,
+      "samples": 4
+    },
+    "startup_longest_gaps": {
+      "above_50ms": 4,
+      "maximum_ms": 234.976,
+      "median_ms": 144.192,
+      "p95_ms": 234.976,
+      "samples": 4
+    },
+    "under_900ms": 24
+  },
+  "worker": {
+    "inference_longest_gaps": {
+      "above_50ms": 0,
+      "maximum_ms": 12.113,
+      "median_ms": 12.093,
+      "p95_ms": 12.113,
+      "samples": 4
+    },
+    "input_tokens": 3808,
+    "latency": {
+      "above_50ms": 24,
+      "maximum_ms": 247.877,
+      "median_ms": 85.579,
+      "p95_ms": 213.818,
+      "samples": 24
+    },
+    "startup": {
+      "above_50ms": 4,
+      "maximum_ms": 3786.971,
+      "median_ms": 3383.345,
+      "p95_ms": 3786.971,
+      "samples": 4
+    },
+    "startup_longest_gaps": {
+      "above_50ms": 0,
+      "maximum_ms": 12.25,
+      "median_ms": 12.15,
+      "p95_ms": 12.25,
+      "samples": 4
+    },
+    "under_900ms": 24
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "model": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "order": [
+    "thread",
+    "worker",
+    "worker",
+    "thread",
+    "worker",
+    "thread",
+    "thread",
+    "worker"
+  ],
+  "pulse_s": 0.01,
+  "seed": 3371,
+  "situations": [
+    "supplies 10000000",
+    "cover_job 11000000",
+    "question 10111000",
+    "witness 00111110",
+    "challenge 00101000",
+    "caught 01101001"
+  ],
+  "study": "vigil.local.startup.v1",
+  "torch": "2.14.1",
+  "transformers": "4.57.6"
+}
