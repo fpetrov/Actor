@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
 import sys
@@ -15,6 +16,39 @@ from actor_vigil.live import LiveSpeaker
 TEACHERS = ("terra_low", "sol_low", "astra_low", "qwen")
 REUSE = ("live_prefix", "live_prefix_cycle")
 LOCAL = ("live", "live_cycle", *REUSE)
+TRANSFER = {"transfer_speech": "q_speech", "transfer_ballot": "q_ballot", "transfer_both": "q"}
+FITTED = (*learn.Q_MODES, *TRANSFER)
+# This intervention tests one historical checkpoint. The ordinary fit/evaluate
+# path still requires the same authority binary for both sets of matches.
+ORIGIN = "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a"
+WEIGHTS = "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a"
+SITUATIONS = "0ee7947a9bd48a2e5c373ba13553596e0cd622cba08d8d6401646bdf51a32ad1"
+
+
+def transfer_identity(mode, cfg, meta, target, seats):
+    signature = files.digest({key: asdict(s) for key, s in counsel.SITUATIONS.items()})
+    if (signature != SITUATIONS or meta["config_sha256"] != ORIGIN
+            or meta["files_sha256"]["values.json"] != WEIGHTS or seats != cfg["seats"]
+            or not target or not target.get("assembly") or cfg["build"]["assembly"] == target["assembly"]):
+        raise ValueError("Transfer requires the fixed checkpoint, masks, seats and a distinct assembly")
+    return dict(training_build=cfg["build"], situations_sha256=signature, scope=TRANSFER[mode])
+
+
+def check_scope(guide, player):
+    """No policy proposals, even silent ones, outside the assigned task."""
+    mode = TRANSFER.get(guide, guide)
+    if mode not in ("q_speech", "q_ballot"):
+        return
+    excluded = 0
+    for choice in player["advice"]:
+        if not learn.allowed(choice["key"], tuple(choice["labels"])):
+            raise ValueError("Invalid recorded action mask")
+        if ("abstain" in choice["labels"]) != (mode == "q_ballot"):
+            if choice["action"] is not None:
+                raise ValueError("Out-of-scope proposal")
+            excluded += 1
+    if player["sources"].get("outside_scope", 0) != excluded:
+        raise ValueError("Out-of-scope counter mismatch")
 
 
 def required(mode):
@@ -23,7 +57,7 @@ def required(mode):
         return TEACHERS
     if mode == "cached":
         return ("qwen",)
-    return () if mode is None or mode in LOCAL or mode in learn.MODES else (mode,)
+    return () if mode is None or mode in LOCAL or mode in learn.MODES or mode in TRANSFER else (mode,)
 
 
 class CachedSpeaker:
@@ -57,7 +91,7 @@ def model(modes, path, device):
 
 class Bundle:
     """No transcripts or study seeds enter a policy factory."""
-    def __init__(self, mode, *, decisions=None, fitted=None, test=(), build=None, engine=None):
+    def __init__(self, mode, *, decisions=None, fitted=None, test=(), build=None, seats=None, engine=None):
         self.mode, self.model, self.teachers = mode, None, {}
         self.identity = {"guide": mode}
         self.engine = None
@@ -70,16 +104,18 @@ class Bundle:
             self.identity.update(device=engine.device, weights=qwen.REVISION, torch=version("torch"),
                                  transformers=version("transformers"), calls=6, deadline=.9, seed=3371)
             return
-        if mode in learn.Q_MODES:
+        if mode in FITTED:
             if fitted is None or not test:
                 raise ValueError("Require fitted training artifact and test seeds")
             meta = files.verify(fitted)
             if "values.json" not in meta["files_sha256"]:
                 raise ValueError("Missing checksummed policy")
             cfg = files.read_json(fitted / "config.json")
-            if (cfg["study"] != "vigil.fit.social.v1" or cfg["build"] != build
-                    or set(cfg["seeds"]).intersection(test)):
+            if (cfg["study"] != "vigil.fit.social.v1" or set(cfg["seeds"]).intersection(test)
+                    or mode not in TRANSFER and cfg["build"] != build):
                 raise ValueError("Invalid training split or different build")
+            if mode in TRANSFER:
+                self.identity.update(transfer_identity(mode, cfg, meta, build, seats))
             self.model = learn.Returns.restore(files.read_json(fitted / "values.json"))
             self.identity["model_sha256"] = meta["files_sha256"]["values.json"]
             self.identity["fit_sha256"] = meta["config_sha256"]
@@ -93,7 +129,7 @@ class Bundle:
 
     def seat(self, index, position):
         # Independent of the authority seed, hidden role and any other player's trace.
-        return learn.policy(self.mode, stream=123731 + index * 8 + position,
+        return learn.policy(TRANSFER.get(self.mode, self.mode), stream=123731 + index * 8 + position,
                             teachers=self.teachers, model=self.model)
 
     def worker(self, n):

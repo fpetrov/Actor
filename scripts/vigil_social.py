@@ -112,7 +112,7 @@ async def run(args, *, bundle=None):
     if bundle is None and getattr(args, "guide", None):
         engine = vigil_guides.model([args.guide], args.local, args.device)
         bundle = vigil_guides.Bundle(args.guide, decisions=args.decisions, fitted=args.fitted, test=args.seeds,
-                                     build=config["build"], engine=engine)
+                                     build=config["build"], seats=args.seats, engine=engine)
     if bundle is not None:
         if args.silent:
             raise ValueError("Use a communicating treatment with a social strategy")
@@ -169,7 +169,8 @@ if __name__ == "__main__":
     routes.add_argument("--locked", action="store_true", help="alias for --routes neither")
     routes.add_argument("--routes", choices=ROUTES, default="both")
     parser.add_argument("--no-bell", action="store_true")
-    parser.add_argument("--guide", help=", ".join(social_learning.MODES) + " or a recorded probe name")
+    parser.add_argument("--guide", help=", ".join((*social_learning.MODES, *vigil_guides.TRANSFER,
+                                                   *vigil_guides.LOCAL, "cached")) + " or a recorded probe name")
     parser.add_argument("--decisions", type=Path, help="verified offline language strategy folder")
     parser.add_argument("--fitted", type=Path, help="verified social return model")
     parser.add_argument("--local", type=Path, help="verified Qwen directory for " + ", ".join(vigil_guides.LOCAL))

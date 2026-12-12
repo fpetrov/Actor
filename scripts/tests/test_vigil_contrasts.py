@@ -43,3 +43,18 @@ def test_inference_is_by_start_and_preserves_the_whole_family():
     sample["metrics"]["correct_ballots_per_civilian"]["rules"]["points"][0] = .15
     with pytest.raises(ValueError):
         table.summarize(sample)
+
+
+def test_transfer_preserves_half_units_and_controls_for_four_planned_comparisons():
+    plan = artifacts.read_json(table.scores.PLANS / "transfer.json")
+    n = len(plan["seeds"])
+    groups = {a: dict(points=[x / 3] * n) for a, x in dict(rules=1, speech=0, ballot=3, both=3).items()}
+    sample = dict(plan, config="d"*64, metrics={"correct_ballots_per_civilian": groups})
+    result = table.transfer(sample)
+    assert result["comparisons"] == 4
+    assert {k: v["delta"] for k, v in result["paired"].items()} == pytest.approx(
+        dict(speech=-1/6, ballot=5/6, ballot_minus_speech=1, interaction=1/3))
+    assert result["paired"]["speech"]["holm"] == 8 / 2**n
+    groups["both"]["points"].pop()
+    with pytest.raises(ValueError):
+        table.transfer(sample)

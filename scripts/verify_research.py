@@ -99,10 +99,10 @@ def check_policies(root, label, cfg):
     vigil_budget.audit(root / label, decisions=root / "counsel-v1")
     plan = cfg["panel"]
     for arm, spec in plan["arms"].items():
-        if spec.get("guide") in vigil_budget.guides.learn.Q_MODES:
+        if spec.get("guide") in vigil_budget.guides.FITTED:
             bundle = vigil_budget.guides.Bundle(spec["guide"], fitted=root / "vigil-social-fit",
                                                 decisions=root / "counsel-v1", test=plan["seeds"],
-                                                build=cfg["build"])
+                                                build=cfg["build"], seats=plan["seats"])
             if bundle.identity != cfg["guides"][arm]:
                 raise ValueError("Unrelated fitted policy")
 
@@ -144,24 +144,26 @@ def check_derived(root, registry, manifests, configs):
     if "vigil-frames" in configs:
         from vigil_readability import combine, verified
         combine(verified(root / "vigil-frames-before"), verified(root / "vigil-frames"))
-    if "vigil-choices" in configs:
+    for label, panel in (("vigil-choices", "agents"), ("vigil-transfer-choices", "transfer")):
+        if label not in configs:
+            continue
         from vigil_choices import report as attribute
-        cfg = configs["vigil-choices"]
-        key = "vigil-agents"
+        cfg = configs[label]
+        key = "vigil-" + panel
         expected = dict(study="vigil.choices.v1", scores=origin(key),
-                        logs=origin(registry["panels"]["agents"]["logs"]),
+                        logs=origin(registry["panels"][panel]["logs"]),
                         transitions=manifests["vigil-transitions"]["files_sha256"]["report.json"])
         if cfg != expected:
             raise ValueError("Mismatched policy attribution inputs")
         plan = vigil_results.Panel.model_validate(configs[key]["panel"])
-        blocks = artifacts.read_json(root / "vigil-choices/blocks.json")
+        blocks = artifacts.read_json(root / label / "blocks.json")
         for group in blocks.values():
             if group.keys() != {str(s) for s in plan.seeds}:
                 raise ValueError("Unexpected policy attribution samples")
         records = {a: {int(s): d for s, d in v.items()} for a, v in blocks.items()}
         scores = artifacts.read_json(root / key / "report.json", 8_000_000)
         result = attribute(plan, records, scores["totals"])
-        if dict(config_sha256=artifacts.digest(cfg), **result) != artifacts.read_json(root / "vigil-choices/report.json"):
+        if dict(config_sha256=artifacts.digest(cfg), **result) != artifacts.read_json(root / label / "report.json"):
             raise ValueError("Policy attribution did not reproduce")
     design = artifacts.read_json(BASE / "experiments/vigil-social/claims.json")
     for label, config in configs.items():

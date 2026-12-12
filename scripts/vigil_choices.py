@@ -1,4 +1,4 @@
-"""Replay the policy source of every logged advisory choice in the fixed 128-room comparison."""
+"""Replay the policy source of every logged advisory choice in the agent and transfer panels."""
 from __future__ import annotations
 
 import argparse
@@ -97,13 +97,15 @@ def report(plan, records, totals):
     return dict(arms=arms, combined=pooled(arms.values()))
 
 
-def execute(root, scores, logs, output):
-    plan = vigil_matrix.Panel.model_validate(files.read_json(ROOT / "experiments/vigil-social/agents.json"))
+def execute(root, scores, logs, output, panel="agents"):
+    if panel not in ("agents", "transfer"):
+        raise ValueError("Unexpected policy experiment")
+    plan = vigil_matrix.Panel.model_validate(files.read_json(ROOT / "experiments/vigil-social" / f"{panel}.json"))
     audit = vigil_audit.audited_panel(root, scores, logs, plan)
     decisions, fit, transitions = (DATA / n for n in ("counsel-v1", "vigil-social-fit", "vigil-transitions"))
     stable = files.read_json(transitions / "report.json")["stable"]
     cfg = files.read_json(scores / "config.json")
-    bundles = {name: vigil_guides.Bundle(spec.guide, decisions=decisions, fitted=fit,
+    bundles = {name: vigil_guides.Bundle(spec.guide, decisions=decisions, fitted=fit, seats=plan.seats,
                                          test=plan.seeds, build=cfg["build"]) for name, spec in plan.arms.items()}
     if {a: b.identity for a, b in bundles.items()} != cfg["guides"]:
         raise ValueError("Changed training or teacher setup")
@@ -127,6 +129,7 @@ def execute(root, scores, logs, output):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--panel", choices=("agents", "transfer"), default="agents")
     for flag in ("root", "scores", "logs", "output"):
         p.add_argument("--" + flag, type=Path, required=True)
     execute(**vars(p.parse_args()))

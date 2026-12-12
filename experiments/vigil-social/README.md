@@ -422,3 +422,20 @@ Recover the integer numerator for votes using three civilians per watch. [Swap t
 * `guarded` additionally requires the unique attributed choice at 0.64 to agree with that row. It never changes an existing nonempty evidence vote.
 
 Compare correct, mistaken and abstained votes by start. The primary rule `guarded` must add correct votes and add **no** mistaken votes in each evaluation panel to merit consideration as an optional live trial. Check whether a simple frequency table already makes the same choices. No evidence about the best threshold or about generalization to humans can be inferred from the discovery set. A fresh intervention must test any claim about resulting victories.
+
+## What transfers from the learned social policy
+
+[Transfer plan](transfer.json) fixed after reading the 128-watch [agent comparison](../../docs/research/counsel.md), before observing the new starts. In the earlier sample the learned table made more correct and more mistaken votes than rules. It selected both speech and ballots. Test the working hypothesis that the increase in correct votes comes mainly from intervening at the ballot, possibly by replacing abstentions. Speech can change who comes to the meeting and what others learn, including their later ballots.
+
+Use the same four-seat authority and client for all arms of this new experiment. Target Vigil 1.3.0, personal channels, evidence memory, ordinary conduct and renewed routes. Rotate treatment order within each of 12 starts. Keep the historical 24-room 1.2.0 fit, all 35 prompts and action masks, and the minimum support unchanged. Only the explicit `transfer_*` guides permit this change of assembly. Their identities bind both builds, the fitted config, weights and semantic contract. Raw game outcomes, trajectories and new evaluation data never enter the decision table. Exclude pilots 1497–1499. Assess no absolute difference between clients on different starts.
+
+The four cells use rules, Q only for speech including meetings, Q only for ballots, and Q for both. A skipped opportunity keeps the ordinary choice. A learned decision to abstain or remain silent counts as advice. Use the 12 starts as blocks for all three contrasts. The primary measure is correct ballots per villager. Compare the mean change from enabling Q at ballots, averaged over speech settings, with the corresponding speech effect. Also report their difference (ballot-only minus speech-only) and the difference of differences. Use paired starts and describe the interaction even when it opposes the main effects. For these four contrasts report two-sided paired sign flips and Holm correction as in the earlier study. If the ballot effect is positive but its advantage over the speech effect is uncertain, leave the attribution open.
+
+Report corresponding changes in mistaken ballots and abstentions per villager, village wins, survival, role Brier, agreements, lines, share of active time and orders. Tabulate changed intentions, confirmed votes, withheld speech and exclusions from recorded proposals. Inspect whether changing speech also changed the number of ballots available. These are diagnostics. More mistaken votes or worse beliefs preclude recommending a default change based on the primary result alone. Multiple agents share the intervention, so estimates describe the whole room. The table needs no per-match language calls.
+
+```sh
+python scripts/vigil_matrix.py run --player "$PLAYER" --config experiments/vigil-social/transfer.json \
+  --root build/transfer --fitted docs/research/results/vigil-social-fit
+python scripts/vigil_matrix.py score --config experiments/vigil-social/transfer.json \
+  --root build/transfer --output build/transfer-scores
+```

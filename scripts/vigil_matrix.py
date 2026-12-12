@@ -119,7 +119,10 @@ def trajectories(folder, expected):
     if (len(participants) != expected["seats"] or match["seed"] != seed
             or match["winner"] != participants[0]["summary"]["result"]):
         raise ValueError("Unexpected seats, winner or start")
-    active = expected.get("strategy", {}).get("guide") in vigil_guides.LOCAL
+    guide = expected.get("strategy", {}).get("guide")
+    for player in participants:
+        vigil_guides.check_scope(guide, player)
+    active = guide in vigil_guides.LOCAL
     if active != (match.get("meter") is not None):
         raise ValueError("Missing or unexpected runtime measurement")
     grade = conversations.grade(participants, meter=match.get("meter"))
@@ -205,7 +208,8 @@ async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitt
     config = {"panel": panel.model_dump(), "build": build, "source": source()}
     engine = vigil_guides.model([arm.guide for arm in panel.arms.values()], local, device)
     bundles = {name: vigil_guides.Bundle(arm.guide, decisions=decisions, fitted=fitted, test=panel.seeds,
-                                         build=build, engine=engine) for name, arm in panel.arms.items() if arm.guide}
+                                         build=build, seats=panel.seats, engine=engine)
+               for name, arm in panel.arms.items() if arm.guide}
     if bundles:
         config["guides"] = {name: b.identity for name, b in bundles.items()}
     if not (root / "panel.json").exists():
@@ -294,6 +298,10 @@ def route_effects(panel, reports):
     return factorial_effects(panel, reports, "routes", "neither", "village", "monster", "both")
 
 
+def transfer_effects(panel, reports):
+    return factorial_effects(panel, reports, "guide", "rules", "transfer_speech", "transfer_ballot", "transfer_both")
+
+
 def conduct_pair(panel, reports, first, second):
     left, right = panel.arms.get(first), panel.arms.get(second)
     if (not left or not right or left.conduct != first or right.conduct != second
@@ -360,7 +368,7 @@ def score(panel, root, output):
         "manifest_sha256": hashes, "starts": setups, "values": {k: v[1] for k, v in reports.items()}}))
     out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
                               **route_effects(panel, reports), **cost_effects(panel, reports),
-                              **repair_effects(panel, reports),
+                              **repair_effects(panel, reports), **transfer_effects(panel, reports),
                               **aid_effects(panel, reports), **timing_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
