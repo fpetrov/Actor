@@ -1,0 +1,24 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "50bd33a56d132238241b6f6e918325d363022d467409b092c2bea7e48452d31a",
+  "files_sha256": {
+    "config.json": "7a4ddfe224768496a242efa9f6c19ad77b6cd3ffab91426106e4ab3b40d32737",
+    "edges.json": "ae597c3aac352b0fcabba6c1e7b4f41788cc3e2c2793d93f1dcf1eb309ce6b38",
+    "report.json": "e2c5b1bfff36b0b5fc5bda884a4ad9b474e2f96e0e875974fb55df2e46773b55",
+    "values.json": "bdb8626d770cbe724890972f6bc0f994863f54f79829bfa0c20bc961b3d5f067"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "212d090ca66c432d366999108667de74bb3718c4a6c6ab42b62936af5f8b8ada",
+  "source_sha256": {
+    "__main__": "aa862a0a745089e7a9a5b3ebf9258cfa33a06324c6448b3cdf466b5ca87505bc",
+    "actor_autonomy.learning": "6928381001445c02fb58200101d974e86b0a20abdbcea687d9c17748bc157506",
+    "actor_research.artifacts": "2c372f656c269fe73ed55d746e52be945a1c901e3fe6b151baceaac95de0f1f8",
+    "actor_research.conversations": "75292225c149d5b3db677dab6e06d32d2c1f3494b4911cad974e3838931e336c",
+    "actor_vigil.counsel": "cd5eea07f4075809af09a2a3990604d2c1ef69a723f7c91f1be07a878c9e5bb2",
+    "actor_vigil.social_learning": "3b52f9e79a40ff3d5d987f00749095b3a3babffba275e5b6eca44eed8adfdcc8",
+    "vigil_guides": "fcab9fcc8f5c8c82589c8aa98a584578dcb12f894f26b988f1eccc7ecde6b56d"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

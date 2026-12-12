@@ -8,6 +8,8 @@ import re
 
 from actor_research import artifacts
 import research_sources
+import vigil_budget
+import vigil_retrain
 import vigil_results
 
 BASE = Path(__file__).resolve().parents[1]
@@ -92,6 +94,19 @@ def check_blocks(config, report, blocks, study, plan, source):
             raise ValueError(f"Counts disagree for {arm}")
 
 
+def check_policies(root, label, cfg):
+    """Reconcile model usage and bind each learned guide to its disjoint fit."""
+    vigil_budget.audit(root / label, decisions=root / "counsel-v1")
+    plan = cfg["panel"]
+    for arm, spec in plan["arms"].items():
+        if spec.get("guide") in ("q", "hybrid"):
+            bundle = vigil_budget.guides.Bundle(spec["guide"], fitted=root / "vigil-social-fit",
+                                                decisions=root / "counsel-v1", test=plan["seeds"],
+                                                build=cfg["build"])
+            if bundle.identity != cfg["guides"][arm]:
+                raise ValueError("Unrelated fitted policy")
+
+
 def check_panels(root, registry, manifests, configs, reports):
     linked, panels = set(), set()
     n = 0
@@ -101,6 +116,7 @@ def check_panels(root, registry, manifests, configs, reports):
         label = vigil_results.archive_name(name)
         panels.add(label)
         manifest, plan = manifests[label], configs[label]["panel"]
+        check_policies(root, label, configs[label])
         source = manifest.get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
         for kind, entry in companions.items():
             if entry in linked:
@@ -120,11 +136,21 @@ def check_panels(root, registry, manifests, configs, reports):
     return n
 
 
-def check_witnesses(root, registry, manifests, configs):
+def check_derived(root, registry, manifests, configs):
     def origin(label):
         return manifests[label].get("source_manifest_sha256") or artifacts.checksum(root / label / "manifest.json")
+    if vigil_retrain.reference(root / "vigil-social-fit")[0] != configs["vigil-transitions"]:
+        raise ValueError("Transition records for a different training set")
     design = artifacts.read_json(BASE / "experiments/vigil-social/claims.json")
     for label, config in configs.items():
+        if label.startswith("vigil-expression-"):
+            panel = label.removeprefix("vigil-expression-")
+            scores = vigil_results.archive_name(panel)
+            logs = registry["panels"][panel]["logs"]
+            plan = configs[scores]["panel"]
+            if config != dict(study="vigil.expression.v1", panel=panel, scores=origin(scores), logs=origin(logs),
+                              rooms=len(plan["seeds"]) * len(plan["arms"])):
+                raise ValueError("Unrelated speech counts")
         if not label.startswith("vigil-claims-"):
             continue
         is_fit = label == "vigil-claims-fit"
@@ -148,7 +174,7 @@ def verify(docs=DOCS, *, history=False):
     if configs["vigil-history-logs"] != artifacts.read_json(BASE / "experiments/vigil-social/history.json"):
         raise ValueError("Historical audit is missing launch groups")
     games = check_panels(root, registry, manifests, configs, reports)
-    check_witnesses(root, registry, manifests, configs)
+    check_derived(root, registry, manifests, configs)
     if vigil_results.render(root) != (docs / "explorer/studies.js").read_bytes():
         raise ValueError("Stale viewer. Regenerate with scripts/vigil_results.py")
     summary = dict(archives=len(manifests), diagnostics=legacy, games=games,

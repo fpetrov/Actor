@@ -61,6 +61,8 @@ def studies():
                                       RESULTS / name), ("rows.json",))
     yield Case("vigil-margin", "language", (ROOT / "scripts/vigil_margin.py", "--replay",
                                            RESULTS / "vigil-margin"), ("rows.json",))
+    yield Case("vigil-transitions", "language", (ROOT / "scripts/vigil_retrain.py", "--replay",
+                                                RESULTS / "vigil-transitions"), ("edges.json", "values.json"))
     for cohort in ("fit", "agents", "coordination", "timing"):
         name = f"vigil-claims-{cohort}"
         if cohort == "fit" or (RESULTS / name).is_dir():

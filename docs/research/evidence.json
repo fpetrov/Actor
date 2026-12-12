@@ -243,6 +243,11 @@
       "entry": "scripts/vigil_transit.py",
       "status": "profile"
     },
+    "vigil-transitions": {
+      "code": "ea850582e00b9368d48c6b00b72bfa35d0945b70",
+      "entry": "scripts/vigil_retrain.py",
+      "status": "field"
+    },
     "vigil-travellers": {
       "code": "fbb03c5846c92479a9f72212afced8c2289fe53c",
       "entry": "scripts/vigil_reading.py",

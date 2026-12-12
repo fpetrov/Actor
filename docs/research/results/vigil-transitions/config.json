@@ -1,0 +1,8 @@
+{
+  "expected_games": 24,
+  "fit": "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a",
+  "seats": 4,
+  "source": "3d5fc840e6367f9e4b0f6bbb823bb19972534ac18eb149aff94fcac68165b866",
+  "study": "vigil.transitions.v1",
+  "weights": "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a"
+}

@@ -1,0 +1,321 @@
+{
+  "alternatives": {
+    "discount": {
+      "affected": 101,
+      "changed": [
+        "caught",
+        "challenge",
+        "cover_job",
+        "double_down",
+        "lie",
+        "unprompted"
+      ],
+      "choices": 19
+    },
+    "extended": {
+      "affected": 36,
+      "changed": [
+        "endorse",
+        "safe",
+        "witness"
+      ],
+      "choices": 11
+    },
+    "feedback_only": {
+      "affected": 89,
+      "changed": [
+        "bell",
+        "caught",
+        "challenge",
+        "endorse",
+        "safe",
+        "vote_bluff",
+        "witness"
+      ],
+      "choices": 13
+    },
+    "result_only": {
+      "affected": 52,
+      "changed": [
+        "challenge",
+        "dispute",
+        "regroup"
+      ],
+      "choices": 14
+    },
+    "short": {
+      "affected": 73,
+      "changed": [
+        "cover_job",
+        "double_down",
+        "lie",
+        "unprompted",
+        "witness"
+      ],
+      "choices": 17
+    }
+  },
+  "by_situation": {
+    "aid": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 6,
+      "fallback": 24,
+      "same": 24
+    },
+    "alliance": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 2,
+      "fallback": 24,
+      "same": 24
+    },
+    "ask": {
+      "action": "ask",
+      "changed_to_action": 0,
+      "examples": 97,
+      "fallback": 0,
+      "same": 24
+    },
+    "bell": {
+      "action": "accept_bell",
+      "changed_to_action": 0,
+      "examples": 6,
+      "fallback": 1,
+      "same": 23
+    },
+    "caught": {
+      "action": "challenge",
+      "changed_to_action": 0,
+      "examples": 8,
+      "fallback": 0,
+      "same": 24
+    },
+    "challenge": {
+      "action": null,
+      "changed_to_action": 8,
+      "examples": 26,
+      "fallback": 16,
+      "same": 16
+    },
+    "clarify": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 4,
+      "fallback": 24,
+      "same": 24
+    },
+    "cover_job": {
+      "action": null,
+      "changed_to_action": 1,
+      "examples": 10,
+      "fallback": 23,
+      "same": 23
+    },
+    "dispute": {
+      "action": "silence",
+      "changed_to_action": 1,
+      "examples": 17,
+      "fallback": 0,
+      "same": 23
+    },
+    "diversion": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 13,
+      "fallback": 24,
+      "same": 24
+    },
+    "double_down": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 12,
+      "fallback": 24,
+      "same": 24
+    },
+    "endorse": {
+      "action": "accuse",
+      "changed_to_action": 1,
+      "examples": 17,
+      "fallback": 0,
+      "same": 23
+    },
+    "false_bell": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 3,
+      "fallback": 24,
+      "same": 24
+    },
+    "false_kit": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 3,
+      "fallback": 24,
+      "same": 24
+    },
+    "false_watch": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 5,
+      "fallback": 24,
+      "same": 24
+    },
+    "kit": {
+      "action": "decline",
+      "changed_to_action": 0,
+      "examples": 10,
+      "fallback": 1,
+      "same": 23
+    },
+    "lie": {
+      "action": null,
+      "changed_to_action": 2,
+      "examples": 22,
+      "fallback": 22,
+      "same": 22
+    },
+    "pressure": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 2,
+      "fallback": 24,
+      "same": 24
+    },
+    "protect": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 2,
+      "fallback": 24,
+      "same": 24
+    },
+    "question": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 1,
+      "fallback": 24,
+      "same": 24
+    },
+    "regroup": {
+      "action": "silence",
+      "changed_to_action": 3,
+      "examples": 9,
+      "fallback": 0,
+      "same": 21
+    },
+    "safe": {
+      "action": "challenge",
+      "changed_to_action": 0,
+      "examples": 13,
+      "fallback": 0,
+      "same": 24
+    },
+    "scout": {
+      "action": "invite_bell",
+      "changed_to_action": 0,
+      "examples": 19,
+      "fallback": 0,
+      "same": 24
+    },
+    "share": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 3,
+      "fallback": 24,
+      "same": 24
+    },
+    "supplies": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 19,
+      "fallback": 24,
+      "same": 24
+    },
+    "testimony": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 6,
+      "fallback": 24,
+      "same": 24
+    },
+    "unprompted": {
+      "action": null,
+      "changed_to_action": 2,
+      "examples": 23,
+      "fallback": 22,
+      "same": 22
+    },
+    "vote_bluff": {
+      "action": "abstain",
+      "changed_to_action": 0,
+      "examples": 13,
+      "fallback": 0,
+      "same": 24
+    },
+    "vote_local": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 0,
+      "fallback": 24,
+      "same": 24
+    },
+    "vote_multiple": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 0,
+      "fallback": 24,
+      "same": 24
+    },
+    "vote_one": {
+      "action": "speaker",
+      "changed_to_action": 1,
+      "examples": 24,
+      "fallback": 0,
+      "same": 23
+    },
+    "vote_opposed": {
+      "action": null,
+      "changed_to_action": 0,
+      "examples": 4,
+      "fallback": 24,
+      "same": 24
+    },
+    "vote_wrong": {
+      "action": "speaker",
+      "changed_to_action": 0,
+      "examples": 11,
+      "fallback": 0,
+      "same": 24
+    },
+    "watch": {
+      "action": "accept_watch",
+      "changed_to_action": 0,
+      "examples": 7,
+      "fallback": 0,
+      "same": 24
+    },
+    "witness": {
+      "action": "report",
+      "changed_to_action": 0,
+      "examples": 6,
+      "fallback": 2,
+      "same": 22
+    }
+  },
+  "chosen": 14,
+  "config_sha256": "50bd33a56d132238241b6f6e918325d363022d467409b092c2bea7e48452d31a",
+  "decisions": 423,
+  "equivalent_choices": 35,
+  "folds": 24,
+  "max_abs_error": 1.6653345369377348e-16,
+  "stable": [
+    "scout",
+    "watch",
+    "ask",
+    "safe",
+    "caught",
+    "vote_wrong",
+    "vote_bluff"
+  ],
+  "stable_examples": 168
+}
