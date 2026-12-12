@@ -1,0 +1,20 @@
+{
+  "assembly_sha256": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+  "convene": false,
+  "model_sha256": null,
+  "player_sha256": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17",
+  "policy": "train",
+  "seats": 4,
+  "seconds": 285,
+  "seeds": [
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417
+  ],
+  "study": "vigil.director.v1"
+}

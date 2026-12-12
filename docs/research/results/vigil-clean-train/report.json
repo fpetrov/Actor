@@ -1,0 +1,189 @@
+{
+  "all": {
+    "effects": {
+      "attune": 8,
+      "change": 8,
+      "collect": 4,
+      "cover": 8,
+      "craft": 4,
+      "light": 6,
+      "lunge": 28,
+      "order": 25,
+      "provision": 22,
+      "rally": 6,
+      "rescue": 10,
+      "search": 24,
+      "seek": 1
+    },
+    "mean": {
+      "active_s": 45.139015,
+      "confirmed_per_min": 2.084065,
+      "overhead_s": 0.063581,
+      "seconds": 170.937149,
+      "waiting_s": 125.719893
+    },
+    "observed": 32,
+    "seats": 32,
+    "selected": {
+      "local": 28,
+      "utility": 148
+    },
+    "stops": {
+      "cancelled": 15,
+      "completed": 154,
+      "dispatch_rejected": 1,
+      "observation_timeout": 2,
+      "route_blocked": 3,
+      "skill_failed": 1
+    },
+    "survived": 19,
+    "total": {
+      "confirmed": 190,
+      "interrupted": 15,
+      "jobs": 176,
+      "operations": 212
+    },
+    "waits": {
+      "lookout": 2632.365253,
+      "nightfall": 383.998802,
+      "recovery": 1006.672506
+    },
+    "won": 8
+  },
+  "completed": 8,
+  "config_sha256": "d08736dd5f7d54b8d36ab5fbef6dd7852e99395a874cfe8bad6af5e9165dc57d",
+  "learner_seats": 32,
+  "matches": 8,
+  "results": {
+    "monster": 8
+  },
+  "roles": {
+    "vampire": {
+      "effects": {
+        "attune": 5,
+        "change": 5,
+        "collect": 2,
+        "cover": 5,
+        "lunge": 19,
+        "search": 5,
+        "seek": 1
+      },
+      "mean": {
+        "active_s": 38.94506,
+        "confirmed_per_min": 3.299137,
+        "overhead_s": 0.090344,
+        "seconds": 170.955395,
+        "waiting_s": 131.90539
+      },
+      "observed": 5,
+      "seats": 5,
+      "selected": {
+        "local": 2,
+        "utility": 45
+      },
+      "stops": {
+        "cancelled": 5,
+        "completed": 42
+      },
+      "survived": 5,
+      "total": {
+        "confirmed": 47,
+        "interrupted": 5,
+        "jobs": 47,
+        "operations": 52
+      },
+      "waits": {
+        "lookout": 414.1445,
+        "nightfall": 245.382448
+      },
+      "won": 5
+    },
+    "villager": {
+      "effects": {
+        "collect": 1,
+        "craft": 4,
+        "light": 6,
+        "order": 25,
+        "provision": 22,
+        "rally": 6,
+        "rescue": 10,
+        "search": 17
+      },
+      "mean": {
+        "active_s": 46.882582,
+        "confirmed_per_min": 1.755031,
+        "overhead_s": 0.053623,
+        "seconds": 170.93402,
+        "waiting_s": 123.983143
+      },
+      "observed": 24,
+      "seats": 24,
+      "selected": {
+        "local": 26,
+        "utility": 77
+      },
+      "stops": {
+        "cancelled": 6,
+        "completed": 91,
+        "dispatch_rejected": 1,
+        "observation_timeout": 2,
+        "route_blocked": 2,
+        "skill_failed": 1
+      },
+      "survived": 11,
+      "total": {
+        "confirmed": 120,
+        "interrupted": 6,
+        "jobs": 103,
+        "operations": 132
+      },
+      "waits": {
+        "lookout": 1968.922917,
+        "recovery": 1006.672506
+      },
+      "won": 0
+    },
+    "werewolf": {
+      "effects": {
+        "attune": 3,
+        "change": 3,
+        "collect": 1,
+        "cover": 3,
+        "lunge": 9,
+        "search": 2
+      },
+      "mean": {
+        "active_s": 41.513741,
+        "confirmed_per_min": 2.691212,
+        "overhead_s": 0.098637,
+        "seconds": 170.931775,
+        "waiting_s": 129.30473
+      },
+      "observed": 3,
+      "seats": 3,
+      "selected": {
+        "utility": 26
+      },
+      "stops": {
+        "cancelled": 4,
+        "completed": 21,
+        "route_blocked": 1
+      },
+      "survived": 3,
+      "total": {
+        "confirmed": 23,
+        "interrupted": 4,
+        "jobs": 26,
+        "operations": 28
+      },
+      "waits": {
+        "lookout": 249.297836,
+        "nightfall": 138.616354
+      },
+      "won": 3
+    }
+  },
+  "study": "vigil.director.v1",
+  "supervision": 60,
+  "updates": 2112
+}

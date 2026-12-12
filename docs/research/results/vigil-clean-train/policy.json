@@ -1,0 +1,300 @@
+{
+  "policy": {
+    "clone": {
+      "counts": {
+        "vigil.options.v1:monster:day:done:ready:quiet:0:1:1:0:0": {
+          "cover": 1
+        },
+        "vigil.options.v1:monster:day:done:ready:quiet:1:1:1:0:0": {
+          "collect": 2
+        },
+        "vigil.options.v1:monster:day:order:ready:quiet:0:1:1:0:0": {
+          "cover": 1
+        },
+        "vigil.options.v1:monster:day:work:ready:quiet:0:1:1:0:0": {
+          "collect": 1,
+          "cover": 1
+        },
+        "vigil.options.v1:village:day:done:ready:quiet:0:1:0:0:0": {
+          "provision": 11,
+          "search": 2
+        },
+        "vigil.options.v1:village:day:done:ready:quiet:1:1:0:0:0": {
+          "collect": 1
+        },
+        "vigil.options.v1:village:day:order:ready:quiet:0:1:0:0:0": {
+          "order": 21,
+          "provision": 3,
+          "search": 3
+        },
+        "vigil.options.v1:village:day:order:ready:quiet:1:0:0:0:0": {
+          "order": 1,
+          "search": 2
+        },
+        "vigil.options.v1:village:day:work:ready:quiet:0:1:0:0:0": {
+          "craft": 3,
+          "provision": 1
+        },
+        "vigil.options.v1:village:day:work:ready:quiet:1:1:0:0:0": {
+          "craft": 1,
+          "order": 1
+        },
+        "vigil.options.v1:village:night:done:ready:quiet:1:1:0:0:0": {
+          "light": 3,
+          "rally": 1
+        }
+      },
+      "sources": {
+        "local": 28,
+        "utility": 32
+      }
+    },
+    "q": {
+      "credit": {
+        "gamma": 0.9995,
+        "outcome_weight": 2.0,
+        "progress_weight": 1.0,
+        "tick_cost": 0.0002
+      },
+      "min_support": 2,
+      "rows": [
+        [
+          "vigil.options.v1:monster:day:done:ready:quiet:0:1:1:0:0",
+          "cover",
+          3,
+          0.49462236756533345
+        ],
+        [
+          "vigil.options.v1:monster:day:done:ready:quiet:0:1:1:0:0",
+          "search",
+          4,
+          0.412875995901575
+        ],
+        [
+          "vigil.options.v1:monster:day:done:ready:quiet:1:1:1:0:0",
+          "collect",
+          2,
+          0.8175441938323702
+        ],
+        [
+          "vigil.options.v1:monster:day:done:ready:quiet:1:1:1:0:0",
+          "search",
+          2,
+          0.8211167942505146
+        ],
+        [
+          "vigil.options.v1:monster:day:order:ready:quiet:0:1:0:0:0",
+          "attune",
+          8,
+          0.864727285675037
+        ],
+        [
+          "vigil.options.v1:monster:day:order:ready:quiet:0:1:1:0:0",
+          "cover",
+          4,
+          0.3710435499211694
+        ],
+        [
+          "vigil.options.v1:monster:day:work:ready:quiet:0:1:1:0:0",
+          "collect",
+          1,
+          0.3954855083112387
+        ],
+        [
+          "vigil.options.v1:monster:day:work:ready:quiet:0:1:1:0:0",
+          "cover",
+          1,
+          0.7492061510502925
+        ],
+        [
+          "vigil.options.v1:monster:day:work:ready:quiet:0:1:1:0:0",
+          "search",
+          2,
+          0.41100466110412215
+        ],
+        [
+          "vigil.options.v1:monster:night:done:help:quiet:0:1:0:1:0",
+          "lunge",
+          8,
+          0.906568033064336
+        ],
+        [
+          "vigil.options.v1:monster:night:done:help:quiet:0:1:0:1:0",
+          "pursue",
+          1,
+          0.903726585602601
+        ],
+        [
+          "vigil.options.v1:monster:night:done:help:quiet:0:1:0:1:0",
+          "seek",
+          1,
+          1.2475533498933995
+        ],
+        [
+          "vigil.options.v1:monster:night:done:help:quiet:1:1:0:1:0",
+          "lunge",
+          2,
+          1.233481028572288
+        ],
+        [
+          "vigil.options.v1:monster:night:done:ready:quiet:0:1:0:1:0",
+          "lunge",
+          15,
+          0.8355979658705655
+        ],
+        [
+          "vigil.options.v1:monster:night:done:ready:quiet:0:1:0:1:0",
+          "pursue",
+          5,
+          0.8076696868461285
+        ],
+        [
+          "vigil.options.v1:monster:night:done:ready:quiet:0:1:0:1:0",
+          "seek",
+          1,
+          0.7656852776955585
+        ],
+        [
+          "vigil.options.v1:monster:night:done:ready:quiet:0:1:1:0:0",
+          "change",
+          6,
+          0.6633527658495417
+        ],
+        [
+          "vigil.options.v1:monster:night:done:ready:quiet:1:1:0:1:0",
+          "lunge",
+          3,
+          1.1520765956587913
+        ],
+        [
+          "vigil.options.v1:monster:night:done:ready:quiet:1:1:0:1:0",
+          "pursue",
+          2,
+          1.145898848759162
+        ],
+        [
+          "vigil.options.v1:monster:night:done:ready:quiet:1:1:1:0:0",
+          "change",
+          2,
+          1.1370347597383894
+        ],
+        [
+          "vigil.options.v1:village:day:done:ready:quiet:0:1:0:0:0",
+          "provision",
+          18,
+          -0.8375700832418455
+        ],
+        [
+          "vigil.options.v1:village:day:done:ready:quiet:0:1:0:0:0",
+          "search",
+          2,
+          -0.8320292628051544
+        ],
+        [
+          "vigil.options.v1:village:day:done:ready:quiet:1:1:0:0:0",
+          "collect",
+          1,
+          -0.9439973224206466
+        ],
+        [
+          "vigil.options.v1:village:day:done:ready:quiet:1:1:0:0:0",
+          "search",
+          13,
+          -0.94454258078632
+        ],
+        [
+          "vigil.options.v1:village:day:order:ready:quiet:0:1:0:0:0",
+          "order",
+          21,
+          -0.12400266407068077
+        ],
+        [
+          "vigil.options.v1:village:day:order:ready:quiet:0:1:0:0:0",
+          "provision",
+          3,
+          0.09842874540524767
+        ],
+        [
+          "vigil.options.v1:village:day:order:ready:quiet:0:1:0:0:0",
+          "search",
+          3,
+          0.09512066915812693
+        ],
+        [
+          "vigil.options.v1:village:day:order:ready:quiet:1:0:0:0:0",
+          "order",
+          3,
+          -0.031561546402311715
+        ],
+        [
+          "vigil.options.v1:village:day:order:ready:quiet:1:0:0:0:0",
+          "search",
+          2,
+          -0.03794905402411843
+        ],
+        [
+          "vigil.options.v1:village:day:work:ready:quiet:0:1:0:0:0",
+          "craft",
+          3,
+          -0.5267057540361596
+        ],
+        [
+          "vigil.options.v1:village:day:work:ready:quiet:0:1:0:0:0",
+          "provision",
+          1,
+          -0.7789956390853106
+        ],
+        [
+          "vigil.options.v1:village:day:work:ready:quiet:1:1:0:0:0",
+          "craft",
+          1,
+          -0.6397909068148468
+        ],
+        [
+          "vigil.options.v1:village:day:work:ready:quiet:1:1:0:0:0",
+          "order",
+          1,
+          -0.8585137603991437
+        ],
+        [
+          "vigil.options.v1:village:night:done:help:danger:1:1:0:0:0",
+          "rescue",
+          16,
+          -0.9950052761740987
+        ],
+        [
+          "vigil.options.v1:village:night:done:help:quiet:1:1:0:0:0",
+          "rescue",
+          1,
+          -0.9101697076738541
+        ],
+        [
+          "vigil.options.v1:village:night:done:ready:quiet:1:1:0:0:0",
+          "light",
+          6,
+          -1.1983419728459042
+        ],
+        [
+          "vigil.options.v1:village:night:done:ready:quiet:1:1:0:0:0",
+          "rally",
+          8,
+          -1.1074061356827019
+        ]
+      ],
+      "skipped": 0,
+      "updates": 2112
+    },
+    "spec": "vigil.options.v1"
+  },
+  "seeds": [
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417
+  ],
+  "study": "vigil.training.v1"
+}
