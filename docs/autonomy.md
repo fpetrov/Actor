@@ -554,3 +554,25 @@ assert guard.match((busy, clear, clear)).status == "unseen"
 ```
 
 A missing index means that the policy should keep its fallback. Reasons include unknown option sets, too few observations, conflicting past outcomes and indistinguishable candidates. Count independent matches separately if that is the deployment requirement. Five observations from one game can all describe the same mistake. Matching examples alone cannot guarantee the correct answer under a new policy or player population.
+
+## Compare actions on matched starts
+
+A policy can always choose the first legal goal and still fill a large replay buffer. If a simulator can replay a starting configuration, intervene on **one** decision per run. Preassign a random permutation of the alternatives to each unit and repeat the start for every alternative. Keep other actors on ordinary policies when measuring a unilateral change. If several actors explore together, the result describes the mixture of other behaviours they faced.
+
+```python
+from actor_autonomy.trials import Trial, compare
+
+actions = ("work", "collect")
+samples = [
+    Trial("run.1", "unit.1", "scout", {"work": .20, "collect": .45}),
+    Trial("run.1", "unit.2", "scout", {"work": .30, "collect": .42}),
+    Trial("run.2", "unit.1", "scout", {"work": .36, "collect": .52}),
+    Trial("run.3", "unit.2", "scout", {"work": .25, "collect": .39}),
+]
+estimate = compare(samples, actions, minimum=3, margin=.08)["scout"]
+assert estimate.blocks == 3 and estimate.units == 4
+assert estimate.select(actions) == "collect"
+assert estimate.select(("collect",)) is None
+```
+
+Each unit contributes one complete set of returns in [0, 1] per start. Report exclusions when eligibility changes between runs. Use outcomes measured after play. The [fitter](../runtime/actor_autonomy/trials.py) averages units within a context and start, then weights starts equally. It will only replace the first action if the gain survives omitting any single start at the requested margin. To estimate one common policy across contexts pass `pooled=True` and use the `pooled` entry. A missing context or changed ordered mask calls for the application's fallback. Keep unrelated evaluation starts for actual deployment tests. See the [Vigil morning experiment](../experiments/vigil-morning/README.md) for the distinction between intermediate progress and winning.
