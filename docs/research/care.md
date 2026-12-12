@@ -236,3 +236,11 @@ python scripts/vigil_coverage.py --panel care --root build/autonomy/carepanel \
 ```
 
 Use matching local score and log directories when collecting new rooms. To replay published tables, substitute `--replay docs/research/results/vigil-coverage-care` for `--root` and its path. The same protocol accepts `response` with the corresponding files. A replay requires the named panel and both matching parent archives.
+
+### Unidentified forms in the coverage audit
+
+The first application of the coverage check to the 72 scored watches stopped on one action in `1214-standard`. A villager picked an approach toward the visible wounded form (handle 10000) at revision 1065. It was cancelled 0.317 seconds later. This handle is a temporary appearance. A civilian identity cannot be recovered from it. None of the 86 direct interventions in this series targets an anonymous form. All 72 rooms passed the primary scorer and native log audit.
+
+This is an amendment **after seeing the primary results**, before completing the coverage tables. Preserve all recorded approaches and the original private injury episode counts. Record approaches to an anonymous form and their observer-local episodes in separate columns. Never add such a handle to a set of distinct people or link it across observers. The counts of visible wounds can include anonymous observations that prompted no approach. A direct intervention with no named target still stops the analysis. Do not infer an identity from the role revealed at the end.
+
+Apply the same rule to the independent response study before launch. A correction to the live planner will be evaluated separately. These two frozen studies retain the original policy.
