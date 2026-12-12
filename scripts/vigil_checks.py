@@ -18,6 +18,7 @@ from actor_research import artifacts as files, qwen
 from actor_runtime.reactions import AdviceUsage
 from actor_vigil import strategy
 
+import play_vigil
 import vigil_audit
 import vigil_matrix
 import vigil_room
@@ -69,7 +70,11 @@ LOCAL = {
     "local-cli": Case("actorctl", 4, 660, brain="vigil-local"),
     "local-peer": Case("match", 4, 661, brain="vigil-local"),
 }
-GROUPS = dict(controls=CONTROLS, travel=TRAVEL, brains=BRAINS, local=LOCAL)
+PLAY = {
+    "watch": Case("watch", 4, 675, brain="vigil-company", profile="hybrid"),
+    "human": Case("human", 4, 676, brain="vigil-company"),
+}
+GROUPS = dict(controls=CONTROLS, travel=TRAVEL, brains=BRAINS, local=LOCAL, play=PLAY)
 CASES = {k: c for group in GROUPS.values() for k, c in group.items()}
 
 
@@ -104,7 +109,8 @@ def plan(group, player):
                 profiles=profiles, weights=qwen.REVISION if group == "local" else None,
                 recipe=files.checksum(base / "examples/vigil/provision.json") if group == "controls" else None,
                 seconds=285, build=vigil_study.identify(player), source=vigil_matrix.source(),
-                runner=files.checksum(__file__))
+                runner=files.checksum(__file__),
+                **({"table": files.checksum(play_vigil.__file__)} if group == "play" else {}))
 
 
 def require(allowed):
@@ -119,10 +125,11 @@ def numbers(row, *keys):
 
 
 def participation(c, row, profiles):
+    agents = c.seats - int(c.scenario == "human")
     require(row["schema"] == "vigil.participation.v1" and row["brain"] == c.brain
-            and row["terminal"] == row["timed_players"] == c.seats
-            and row["winner"] in ("village", "monster") and row["reasons"] == {"watch_result": c.seats}
-            and row["decisions"] >= c.seats and row["elapsed"] > 0)
+            and row["terminal"] == row["timed_players"] == agents
+            and row["winner"] in ("village", "monster") and row["reasons"] == {"watch_result": agents}
+            and row["decisions"] >= agents and row["elapsed"] > 0)
     data = numbers(row, "terminal", "decisions", "elapsed")
     data["winner"] = row["winner"]
     data["wall_person_seconds"] = numbers(row["wall_person_seconds"], "waiting", "suspended", "restart",
@@ -134,7 +141,7 @@ def participation(c, row, profiles):
         require(row["actorctl"] == "completed" and row["cleanup"] is True)
         data["launcher_cleanup"] = True
     if c.profile:
-        require(row["strategies"] == {profiles[c.profile]: c.seats})
+        require(row["strategies"] == {profiles[c.profile]: agents})
         data["proposals"] = numbers(row["proposals"], *(k for k in ("ensemble", "q", "rules", "outside_scope")
                                                        if k in row["proposals"]))
     elif c.brain == "vigil-local":
@@ -143,15 +150,19 @@ def participation(c, row, profiles):
                 and row["advised_players"] == 1 and usage.ready_ms > 0 and not usage.failures
                 and usage.computed == usage.requested <= 6 and usage.total_tokens <= 6144)
         data["advice"] = asdict(usage)
+    if c.scenario in ("watch", "human"):
+        data["agents"] = agents
+        data["reactions"] = numbers(row["reactions"], "attempts", "completed", "during_work", "commands")
+        require(row["reactions"]["attempts"] >= row["reactions"]["completed"] > 0)
     return data
 
 
 def assess(c, row, profiles):
     """Check the independent readbacks again, exporting only bounded fields."""
-    s, n = c.scenario, c.seats
+    s, n = c.scenario, c.seats - int(c.scenario == "human")
     require(row["seed"] == c.seed and row["channels"] == c.channels and (s == "crossing" or row["players"] == n)
             and row.get("passed", s == "smoke") is True)
-    if s in ("match", "actorctl"):
+    if s in ("match", "actorctl", "watch", "human"):
         return participation(c, row, profiles)
     if s == "smoke":
         require(row["schema"] == "vigil.smoke.v1" and row["private_roles"] is True and row["empty_start"] is True
@@ -213,6 +224,24 @@ def verify_case(root, config, name):
     return dict(plan=files.digest(config), logs=audit["logs_sha256"], measures=data)
 
 
+async def play_case(c, player, path, seconds):
+    """Exercise the seat and lobby paths unattended. No keystrokes, camera or fabricated player actions."""
+    class Unattended(vigil_room.Window):
+        def render(self, number, seats):
+            return ["-batchmode", "-nographics", "-disableaudio"]
+
+    mode = ["--watch"] if c.scenario == "watch" else ["--name", "Иней"]
+    args = play_vigil.options(["--player", str(player), "--mute", "--seats", str(c.seats), "--output", str(path),
+                               "--seconds", str(seconds), *mode, *c.controls(vigil_room.ROOT)])
+    args.window = Unattended(args.window.human, mute=True)
+    async with vigil_room.room(args.player, path, c.seats, seed=c.seed, channels=c.channels,
+                               window=args.window) as sessions:
+        require(len(sessions) == c.seats - int(not args.watch) and args.window.process is not None)
+        result = await play_vigil.follow(sessions, args)
+        require(result and result["passed"])
+    files.save(path / "summary.json", dict(result, seed=c.seed, channels=c.channels))
+
+
 async def run(root, group, player, select, weights):
     cases = GROUPS[group]
     if not select or not set(select) <= cases.keys() or len(set(select)) != len(select):
@@ -232,9 +261,12 @@ async def run(root, group, player, select, weights):
                     raise ValueError("Supply the pinned local model with --weights")
                 model = ["--model", str(weights)]
             print("Starting", name, flush=True)
-            await vigil_room.main(["--player", str(player), "--output", str(path), "--brain", c.brain,
-                                  "--scenario", c.scenario, "--channels", c.channels, "--seed", str(c.seed),
-                                  "--seats", str(c.seats), "--seconds", str(config["seconds"]), *model])
+            if group == "play":
+                await play_case(c, player, path, config["seconds"])
+            else:
+                await vigil_room.main(["--player", str(player), "--output", str(path), "--brain", c.brain,
+                                      "--scenario", c.scenario, "--channels", c.channels, "--seed", str(c.seed),
+                                      "--seats", str(c.seats), "--seconds", str(config["seconds"]), *model])
             require(plan(group, player) == config)
             files.save(receipt, verify_case(root, config, name))
         require(not receipt.is_symlink() and files.read_json(receipt) == verify_case(root, config, name))
@@ -255,7 +287,8 @@ def score(root, group, player, output):
     out = files.Run(output, config)
     out.finish(dict(config_sha256=out.config, rooms=len(cases), guests=sum(c.seats for c in cases.values()),
                     affected_rooms=0, logs_sha256=files.digest(seals), checks=rows),
-               [sys.modules[__name__], vigil_audit, vigil_matrix, vigil_room, vigil_study, strategy, files])
+               [sys.modules[__name__], vigil_audit, vigil_matrix, vigil_room, vigil_study, strategy, files,
+                *([play_vigil] if group == "play" else [])])
     files.verify(output)
 
 

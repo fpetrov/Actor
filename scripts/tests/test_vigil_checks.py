@@ -94,3 +94,19 @@ def test_group_invariants_and_controller_invitations():
         else:
             assert case.controls(gate.vigil_room.ROOT) == []
         assert case.launcher == (case.scenario == "actorctl")
+
+
+def test_uncontrolled_seat_never_counts_as_an_agent_or_a_voice():
+    c = gate.PLAY["human"]
+    wall = dict.fromkeys(("waiting", "suspended", "restart", "decision", "command", "read_only",
+                          "episode_other", "between"), 1.)
+    good = dict(schema="vigil.participation.v1", passed=True, players=3, seed=c.seed, channels=c.channels,
+                brain=c.brain, terminal=3, timed_players=3, winner="village", reasons={"watch_result": 3},
+                elapsed=17., decisions=18, wall_person_seconds=wall, parallel_person_seconds=dict(continuation=0.,
+                reaction=3.), completed_with_commands={"vigil.navigate": 1},
+                reactions=dict(attempts=2, completed=1, during_work=1, commands=2))
+    data = gate.assess(c, good, {})
+    assert data["agents"] == 3 and data["reactions"]["completed"] == 1 and c.seats == 4
+    for change in (dict(players=4), dict(terminal=4), dict(reactions={**good["reactions"], "completed": 0})):
+        with pytest.raises(ValueError):
+            gate.assess(c, {**good, **change}, {})

@@ -29,7 +29,7 @@ def module_path(module, meta):
         return "runtime/actor_pettingzoo/__init__.py"
     if module.startswith("actor_minilm."):
         return "classifiers/minilm/src/" + module.replace(".", "/") + ".py"
-    script = module.startswith("vigil_") or module == "verify_research"
+    script = module.startswith("vigil_") or module in ("verify_research", "play_vigil")
     return ("scripts/" if script else "runtime/") + module.replace(".", "/") + ".py"
 
 
