@@ -36,23 +36,43 @@ NATIVE_FAILURE = re.compile(
     rb"VIGIL_\w+_ERROR\b|\s*at Actor\.Presentation\.FordVillage\.)")
 
 
-def check_native_logs(output: Path, seats: int, launcher: bool):
-    """Check every guest and the worker before issuing a valid study result."""
+def native_process_logs(output: Path, seats: int, launcher: bool):
+    """Enumerate exactly the expected processes, with the authority first."""
+    if type(seats) is not int or not 2 <= seats <= 8 or type(launcher) is not bool:
+        raise ValueError("Invalid process count")
     workers = [p for p in output.glob("*-*.log") if not p.name.startswith("seat-")]
     guests = [output / f"seat-{i+1}.log" for i in range(seats - int(launcher))]
+    joined = output / "joined/client.log"
+    if (set(output.glob("seat-*.log")) != set(guests) or joined.exists() != launcher):
+        raise RuntimeError("Native process set differs from the requested guest count")
     if launcher:
-        guests.append(output / "joined/client.log")
+        guests.append(joined)
     if len(workers) != 1:
         raise RuntimeError("Expected a single isolated authority log")
-    for number, path in enumerate([*workers, *guests]):
-        if not path.is_file() or path.stat().st_size == 0:
+    paths = (*workers, *guests)
+    for number, path in enumerate(paths):
+        if path.is_symlink() or path.parent.is_symlink() or not path.is_file() or path.stat().st_size == 0:
             raise RuntimeError(f"Missing native log for process {number}")
-        with path.open("rb") as stream:
-            for line, data in enumerate(stream, 1):
-                if NATIVE_FAILURE.match(data):
-                    # Never copy a player-supplied string or a code into the public report.
-                    raise RuntimeError(f"Native gameplay error in process {number} at line {line}")
-    return workers[0]
+    if len({(p.stat().st_dev, p.stat().st_ino) for p in paths}) != len(paths):
+        raise RuntimeError("Each native process must have a separate log")
+    return paths
+
+
+def first_native_error(path: Path):
+    with path.open("rb") as stream:
+        for line, data in enumerate(stream, 1):
+            if NATIVE_FAILURE.match(data):
+                return line
+
+
+def check_native_logs(output: Path, seats: int, launcher: bool):
+    """Check every guest and the worker before issuing a valid study result."""
+    paths = native_process_logs(output, seats, launcher)
+    for number, path in enumerate(paths):
+        if line := first_native_error(path):
+            # Never copy a player-supplied string or a code into the public report.
+            raise RuntimeError(f"Native gameplay error in process {number} at line {line}")
+    return paths[0]
 
 
 def port(kind: int) -> int:

@@ -322,3 +322,29 @@ before their vote. As a sensitivity check, remove the marked player's words
 from personal histories and then remove all third-party words, leaving echoes
 and personal sightings in place. Report which nonempty ballots lose support.
 These deletions leave other players' behaviour untouched.
+
+## Rechecking native process logs
+
+Keep each authority and guest log inside the corresponding private room
+folder. Run the check on the same host after scoring. The reader can use
+the current audit script with an older frozen runner.
+
+```sh
+python scripts/vigil_audit.py --root build/panel --scores build/scores --output build/logs
+```
+
+The audit first verifies the published config, the expected set of
+seed × arm manifest digests and each cell's checksummed files. It checks
+the precise guest count, distinct process logs, service acknowledgements
+and native error signatures. Every scored game is required. A fault stops
+the audit before it can issue an output manifest. The combined digest
+covers the ordered process hashes alongside the cell manifests. Compare
+that digest only across rescans of the same logs. A fresh launch produces
+different raw content. See the [first check](../../docs/research/results/vigil-channel-logs/report.json).
+
+The separate `--history history.json` mode accepts an explicit list of
+legacy room folders under `--root`. It counts guests and rooms with errors,
+keeping affected rooms in the denominator. Its purpose is to diagnose the
+old experiments. It cannot certify successful gameplay or replace the
+scorer. Both modes export aggregates. Raw logs can contain room identifiers
+and participant messages and must stay private.

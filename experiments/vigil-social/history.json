@@ -1,0 +1,21 @@
+{"study": "vigil.history.v1",
+ "groups": {
+   "pilot-first": {"folders": ["vigil-match-pilot-a"]},
+   "pilot-first-cli": {"folders": ["vigil-launch-full"], "seats": 3,"launcher": true},
+   "skill-validation": {"folders": ["vigil-learning"], "cases": ["train-0", "train-1", "train-2", "train-3", "validate-0", "validate-1", "validate-2", "validate-3", "validate-4", "validate-5", "validate-6", "validate-7", "validate-8", "validate-9", "validate-10", "validate-11", "validate-12", "validate-13", "validate-14", "validate-15"], "seats": 2},
+   "skill-test": {"folders": ["vigil-learning"], "cases": ["test-0", "test-1", "test-2", "test-3", "test-4", "test-5", "test-6", "test-7", "test-8", "test-9", "test-10", "test-11"]},
+   "exploration": {"folders": ["watch-training"], "cases": ["room-410", "room-411", "room-412", "room-413"]},
+   "altar-before": {"folders": ["rune-old"], "cases": ["case-410", "case-411", "case-412", "case-413"]},
+   "altar-after": {"folders": ["rune-close"], "cases": ["case-410", "case-411", "case-412", "case-413", "case-414", "case-415", "case-416", "case-417"]},
+   "superseded-train": {"folders": ["watch-train2"], "cases": ["room-410", "room-411", "room-412", "room-413", "room-414", "room-415", "room-416", "room-417"]},
+   "superseded-evaluation": {"folders": ["watch-heuristic", "watch-keeper", "watch-clone", "watch-q", "watch-hybrid-frozen"], "cases": ["room-510", "room-511", "room-512", "room-513"]},
+   "abandoned-hybrid-prefix": {"folders": ["watch-hybrid"], "cases": ["room-510", "room-511", "room-512"]},
+   "superseded-bell": {"folders": ["v4-care-meet"], "cases": ["room-630", "room-631", "room-632", "room-633"]},
+   "superseded-routes": {"folders": ["route-locked", "route-refresh"], "cases": ["room-630", "room-631", "room-632", "room-633"]},
+   "corrected-train": {"folders": ["clean-train"], "cases": ["room-410", "room-411", "room-412", "room-413", "room-414", "room-415", "room-416", "room-417"]},
+   "corrected-evaluation": {"folders": ["clean-rules", "clean-keeper", "clean-clone", "clean-q", "clean-hybrid"], "cases": ["room-510", "room-511", "room-512", "room-513"]},
+   "corrected-routes": {"folders": ["clean-route-fixed", "clean-route-renew"], "cases": ["room-630", "room-631", "room-632", "room-633"]},
+   "social-training": {"folders": ["social-explore"], "cases": ["room-800", "room-801", "room-802", "room-803", "room-804", "room-805", "room-806", "room-807", "room-808", "room-809", "room-810", "room-811", "room-812", "room-813", "room-814", "room-815", "room-816", "room-817", "room-818", "room-819", "room-820", "room-821", "room-822", "room-823"]},
+   "social-cli": {"folders": ["social-cli01"], "launcher": true}
+ }
+}

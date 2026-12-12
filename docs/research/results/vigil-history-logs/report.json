@@ -1,0 +1,131 @@
+{
+  "groups": {
+    "abandoned-hybrid-prefix": {
+      "affected_rooms": 3,
+      "authority_errors": 0,
+      "guest_errors": 10,
+      "guests": 12,
+      "rooms": 3
+    },
+    "altar-after": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "altar-before": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 16,
+      "rooms": 4
+    },
+    "corrected-evaluation": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 80,
+      "rooms": 20
+    },
+    "corrected-routes": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "corrected-train": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "exploration": {
+      "affected_rooms": 3,
+      "authority_errors": 0,
+      "guest_errors": 10,
+      "guests": 16,
+      "rooms": 4
+    },
+    "pilot-first": {
+      "affected_rooms": 1,
+      "authority_errors": 0,
+      "guest_errors": 4,
+      "guests": 4,
+      "rooms": 1
+    },
+    "pilot-first-cli": {
+      "affected_rooms": 1,
+      "authority_errors": 0,
+      "guest_errors": 2,
+      "guests": 3,
+      "rooms": 1
+    },
+    "skill-test": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "skill-validation": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 40,
+      "rooms": 20
+    },
+    "social-cli": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 4,
+      "rooms": 1
+    },
+    "social-training": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 96,
+      "rooms": 24
+    },
+    "superseded-bell": {
+      "affected_rooms": 4,
+      "authority_errors": 0,
+      "guest_errors": 16,
+      "guests": 16,
+      "rooms": 4
+    },
+    "superseded-evaluation": {
+      "affected_rooms": 20,
+      "authority_errors": 0,
+      "guest_errors": 63,
+      "guests": 80,
+      "rooms": 20
+    },
+    "superseded-routes": {
+      "affected_rooms": 8,
+      "authority_errors": 0,
+      "guest_errors": 29,
+      "guests": 32,
+      "rooms": 8
+    },
+    "superseded-train": {
+      "affected_rooms": 8,
+      "authority_errors": 0,
+      "guest_errors": 21,
+      "guests": 32,
+      "rooms": 8
+    }
+  },
+  "logs_sha256": "c1fdb12b2a135ef2f0ef9b4842fda031b697a5998e7cb85cd724734d58755e8e",
+  "totals": {
+    "affected_rooms": 48,
+    "authority_errors": 0,
+    "guest_errors": 155,
+    "guests": 575,
+    "rooms": 154
+  }
+}

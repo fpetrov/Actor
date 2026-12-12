@@ -161,3 +161,10 @@ earlier route scores also used the affected builds. Observation delivery
 and timing could have changed. **Do not include those rooms in estimates
 or policy selection.** Current launchers reject logged exceptions as well
 as incomplete matches.
+
+The [retrospective audit](results/vigil-history-logs/report.json) also
+withdraws both original `vigil-pilot` launches, the entire first four-room
+exploration and the abandoned three-room hybrid prefix. The 12 isolated altar
+reproductions, 32 provision rooms and all 36 corrected runs had zero flagged
+client or worker logs. Only full terminal checks on the corrected cohort
+qualify a watch for the results above.
