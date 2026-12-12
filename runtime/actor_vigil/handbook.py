@@ -68,6 +68,9 @@ class Handbook(Rule):
     votingSeconds: float = Field(gt=0)
     flightSeconds: float = Field(gt=0)
     flightCooldown: float = Field(gt=0)
+    roostReach: float = Field(gt=0)
+    walkSpeed: float = Field(gt=0)
+    changedSpeed: float = Field(gt=0)
     roosts: tuple[str, ...]
     items: tuple[Item, ...]
     shop: tuple[Offer, ...]

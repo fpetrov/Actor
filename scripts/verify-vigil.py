@@ -59,7 +59,7 @@ def diagnostics(lines):
         if re.match(r"^(?:Unhandled [Ee]xception|[\w.+]+Exception|Assertion failed|Fatal error)\b", line):
             failures.append(number)
         if not line.startswith(("VIGIL_ALLOC ", "VIGIL_WIRE ", "VIGIL_PRIMITIVE ", "VIGIL_LABELS ",
-                                "VIGIL_SOUND ", "VIGIL_TRAVEL ")):
+                                "VIGIL_SOUND ", "VIGIL_TRAVEL ", "VIGIL_TRANSIT ")):
             continue
         words = line.split()
         row = {"test": words[0]}
@@ -77,7 +77,8 @@ def diagnostics(lines):
     return failures, metrics
 
 
-def run(editor: Path, project: Path, results: Path, suite: str, timeout: int) -> dict:
+def run(editor: Path, project: Path, results: Path, suite: str, timeout: int, *,
+        transit=False, transit_seed=1701) -> dict:
     log = results / f"{suite}.log"
     receipt = results / suite
     verification = "Guild" if suite in GUILD else suite.title()
@@ -85,6 +86,8 @@ def run(editor: Path, project: Path, results: Path, suite: str, timeout: int) ->
                "-standaloneBuildSubtarget", "Player", "-executeMethod",
                f"Actor.Presentation.FordFlat.Editor.Ford{verification}Verification.Run",
                f"-ford{suite.title()}Proof", str(receipt), "-logFile", str(log)]
+    if suite == "jobs" and transit:
+        command.extend(["-vigilTransit", "-vigilTransitSeed", str(transit_seed)])
     started = time.monotonic()
     try:
         result = subprocess.run(command, timeout=timeout, check=False)
@@ -98,6 +101,9 @@ def run(editor: Path, project: Path, results: Path, suite: str, timeout: int) ->
     if suite in GUILD:
         report = receipt / "checks.txt"
         passed = passed and report.is_file() and len(report.read_text().splitlines()) == len(checks)
+    if suite == "jobs" and transit:
+        passed = passed and (receipt / "transit.json").is_file() and any(
+            m["test"] == "VIGIL_TRANSIT" and m.get("seed") == transit_seed for m in metrics)
     if metrics:
         (results / f"{suite}-metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     return {"suite": suite, "passed": passed, "exit": status, "checks": len(checks),
@@ -109,6 +115,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--unity", type=Path, default=Path(os.environ.get("ACTOR_UNITY", EDITOR)))
     parser.add_argument("--suites", nargs="+", choices=SUITES, default=SUITES)
+    parser.add_argument("--transit", action="store_true", help="measure travel between all public stops in jobs")
+    parser.add_argument("--transit-seed", type=int, default=1701, help="seed for the route fixture's altars")
     parser.add_argument("--timeout", type=int, default=600, help="seconds per suite, including project import")
     parser.add_argument("--output", type=Path, help="new results directory, default under build/")
     parser.add_argument("--refresh-rules", action="store_true",
@@ -116,6 +124,10 @@ def main():
     args = parser.parse_args()
     if args.refresh_rules and "jobs" not in args.suites:
         parser.error("--refresh-rules requires the jobs suite")
+    if args.transit and "jobs" not in args.suites:
+        parser.error("--transit requires the jobs suite")
+    if not 0 <= args.transit_seed < 2**31:
+        parser.error("--transit-seed must be a nonnegative Int32")
     if not args.unity.is_file() or args.timeout <= 0:
         parser.error("Supply a Unity executable and a positive timeout")
     (ROOT / "build").mkdir(exist_ok=True)
@@ -129,7 +141,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="vigil-playmode-", dir=ROOT / "build") as folder:
         project = prepare(Path(folder))
         for suite in dict.fromkeys(args.suites):
-            record = run(args.unity.resolve(), project, results, suite, args.timeout)
+            record = run(args.unity.resolve(), project, results, suite, args.timeout,
+                         transit=args.transit, transit_seed=args.transit_seed)
             if suite == "jobs" and record["passed"]:
                 record["handbook_matches"] = check_handbook(results / suite, refresh=args.refresh_rules)
                 record["passed"] = record["handbook_matches"]

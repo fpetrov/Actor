@@ -9,7 +9,7 @@ namespace Actor.Presentation
     {
         private void VerifyVigilRoutes(Action<string> report)
         {
-            foreach (float speed in new[] {78f, 78f * 1.18f, 94f})
+            foreach (float speed in new[] {TravellerSpeed, TravellerSpeed * 1.18f, ChangedSpeed})
                 VerifyVigilRoutes(report, speed);
         }
 

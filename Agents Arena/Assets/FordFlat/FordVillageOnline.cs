@@ -79,8 +79,9 @@ namespace Actor.Presentation
         private bool NetMotionSuppressed(Resident p) => !p.figure.enabled || ResidentFallen(p) || IsIncapacitated(p) || IsBatFlying(p) ||
             CouncilClearingOccupied || NetMorphing(p) || netPoses.TryGetValue(p,out var pose) &&
             pose.action!=null && Time.timeSinceLevelLoad-pose.actionAt<pose.action.length;
+        private const float TravellerSpeed = 78f, ChangedSpeed = 94f;
         private float NetActorSpeed(Resident p) => p==null || WatchFinished || CouncilActive || !ResidentCanAct(p) ||
-            NetMorphing(p) || NetCrafting(NetPeerOf(p)) ? 0 : (NetActorWolf(p) ? 94f : 78f)*ResidentMovementScale(p);
+            NetMorphing(p) || NetCrafting(NetPeerOf(p)) ? 0 : (NetActorWolf(p) ? ChangedSpeed : TravellerSpeed)*ResidentMovementScale(p);
         private bool NetMayAct(int peer) => netSeats.TryGetValue(peer,out var p) && ResidentCanAct(p) && !CouncilActive &&
             !WatchFinished && !NetMorphing(p);
 

@@ -12,6 +12,9 @@
   "votingSeconds": 18.0,
   "flightSeconds": 1.8,
   "flightCooldown": 42.0,
+  "roostReach": 33.0,
+  "walkSpeed": 78.0,
+  "changedSpeed": 94.0,
   "roosts": [
     "Старая часовня",
     "Мельница",

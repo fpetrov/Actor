@@ -54,7 +54,8 @@ namespace Actor.Presentation
             public float orderReach = VillageJobReach, shopReach = MarketReach,
                 bellStart = BellOpens, bellEnd = BellCloses, bellCooldown = BellCooldown,
                 discussionSeconds = TalkSeconds, votingSeconds = VoteSeconds,
-                flightSeconds = BatFlightSeconds, flightCooldown = BatCooldown;
+                flightSeconds = BatFlightSeconds, flightCooldown = BatCooldown,
+                roostReach = RoostReach, walkSpeed = TravellerSpeed, changedSpeed = ChangedSpeed;
             public string[] roosts = RoostNames;
             public RuleItem[] items;
             public RuleSale[] shop, recipes;

@@ -11,6 +11,7 @@ from actor_vigil.handbook import Handbook, handbook
 def test_catalog_has_all_game_indices_and_materials():
     book = handbook()
     assert (book.initialCoins, book.pockets, book.dailyOrders) == (3, 5, 2)
+    assert (book.walkSpeed, book.changedSpeed, book.roostReach) == (78., 94., 33.)
     assert [trade.id for trade in book.trades] == [
         "Lamplighter", "Baker", "Herbalist", "Miller", "BellKeeper", "Carpenter"]
     assert (len(book.items), len(book.shop), len(book.recipes), len(book.roosts)) == (16, 15, 8, 5)

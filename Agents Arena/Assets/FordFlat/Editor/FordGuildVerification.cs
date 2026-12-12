@@ -146,6 +146,8 @@ namespace Actor.Presentation.FordFlat.Editor
             }
             if (Array.IndexOf(Environment.GetCommandLineArgs(),"-fordJobsProof") >= 0)
             {
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-vigilTransit") >= 0)
+                    File.WriteAllText(Path.Combine(output, "transit.json"), village.VigilTravelMatrix(Record));
                 village.VerifyVillageJobs(Record);
                 File.WriteAllText(Path.Combine(output, "rules.json"), FordVillage.ExportVigilHandbook());
                 yield break;
