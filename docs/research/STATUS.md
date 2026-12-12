@@ -448,3 +448,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Two short instrument checks
 
 - [Bell distances after the fix](coordination.md#проверка-положения-у-звонницы) matched both owner-only ring confirmations and were available for all six civilian views. [Conversation matching](listening.md#проверка-уточнений-на-двух-стартах) aligned 19 of 19 directed turns and identified two successful clarifications. These four watches are development data. Both scored panels use disjoint starts.
+
+## 2026-12-12 · Restored replays and a balanced profession schedule
+
+- The full offline pass with PettingZoo and the CPU extras matched every selected reference file across 46 studies. This includes the five historical travel configurations and the new trade analysis. The reader was checked again across four viewport widths with all six current tables.
+- `ac4d59f` freezes a [second investigation panel](../../experiments/vigil-social/README.md#do-mirror-policies-choose-different-routes-when-professions-rotate). For each seed the same assignment holds across all three interventions. Each lobby seat sees each trade twice. The observer records the first feasible offer privately, then computes alternative routes after the match. Fifty-five tests covered market probes, matrix scoring, replay and reader selection. These are implementation checks. The follow-up sample is pending.
