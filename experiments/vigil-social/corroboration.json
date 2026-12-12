@@ -1,0 +1,11 @@
+{
+  "study": "vigil.corroboration.v1",
+  "training": "channels",
+  "discovery": "agents",
+  "evaluation": ["coordination", "timing"],
+  "model": "attributed",
+  "threshold": 0.64,
+  "high_threshold": 0.9,
+  "minimum_observations": 5,
+  "methods": ["evidence", "automatic", "additional", "high", "unanimous", "guarded"]
+}
