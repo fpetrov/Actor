@@ -57,3 +57,35 @@ The score is mean points against **weather**, with win = 1, draw = 0.5, loss = 0
 On the normal maps, separating the two credit paths improved points over flat Q by **.292** (95% interval .229–.349). Yet options lost **.104** to imitation (.062–.148). Coordination helped the explicit assignment rule by .104 (.060–.148) and reduced mean duplicate deliveries from .276 to .010. The same low-level policy under a bad planner lost .503 (.448–.555). Tactical learning alone cannot protect against a bad goal.
 
 Equal-prior adaptation was costly in ordinary weather (−.258 against bids) but gained .318 under reversal. Both teams can be wrong together. Under reversal, bids kept .635 points while deliveries per 100 ticks fell from 25.49 to 20.00. Even random play beat weather there. Report physical throughput alongside relative outcomes. The filter has only a few samples per courier and never samples the outcome of a road it avoided. The next test should vary the prior and the opponent on fresh maps. Preserve the simpler assignment rule as a fallback.
+
+## Follow-up · stronger opponent and CPU networks
+
+[Configuration](../../experiments/relay/robust.json) · [Aggregate and fits](results/relay-robust/report.json) · [Checksums](results/relay-robust/manifest.json) · [Training API](../../runtime/actor_autonomy/neural.py)
+
+```sh
+python -m pip install -e 'runtime[neural,dev]'
+actor-research robust --config experiments/relay/robust.json --output build/relay-robust
+actor-research verify build/relay-robust
+python -m pytest runtime/tests/test_research_neural.py -q
+```
+
+After v1, we compared against **bids** on fresh maps with three new independent training blocks of 240 maps and 128 held-out maps per fit. Symmetry was verified earlier, so the candidate plays crew zero. Ten policies × three conditions × 384 test maps = 11,520 matches. We use the same regime hypotheses as before, with prior probabilities for normal, reversed and dry of (⅓, ⅓, ⅓), (.65, .25, .10) or (.90, .05, .05). All three filters keep the assignment rule.
+
+The optional PyTorch study uses 11 public or own-team inputs, two 32-unit ReLU layers and a legal-action mask. The three networks share initialization and measured contract intervals within a fit. They all delegate routes to the same offline table. Cloning uses 160 Adam steps on teacher labels. Neural fitted Q uses six frozen target rounds of 25 steps on measured returns. Fine-tuning starts with 80 cloning steps and uses the same fitted Q schedule with 0.2 times auxiliary teacher cross-entropy. That arm gets more gradient steps. Neural methods see finer features than the table. Each policy is restored from numeric weights before evaluation. The unlabelled run is tested for invariance to changing the demonstration. No GPU, LLM, executable model files or internet calls are used during the experiment.
+
+| Policy | Normal | Reversed | Dry |
+| --- | ---: | ---: | ---: |
+| Weather | .307 | .333 | .318 |
+| Bids | .500 | .500 | .500 |
+| Filter, equal prior | .130 | .954 | .891 |
+| Filter, .65 normal | .286 | .936 | .664 |
+| Filter, .90 normal | .479 | .806 | .500 |
+| Table imitation | .431 | .447 | .426 |
+| Table options | .342 | .378 | .331 |
+| Neural cloning | .461 | .492 | .475 |
+| Neural fitted Q | .358 | .385 | .368 |
+| Supervised then Q with prior | .396 | .458 | .415 |
+
+A .90 normal prior reduced the stable-weather shortfall to .021 against bids (paired interval .009–.034) while gaining .306 (.275–.335) in reversed weather. This prior never gained in dry weather. The route filter is useful when there is a credible risk of shift and a measurable consequence of the choice. Keep fixed bids available as the ordinary control.
+
+On normal maps the fine-tuned policy beat pure neural fitted Q by .038 (.001–.073) and lost .065 (.035–.095) to neural cloning. Each of the three fits exhibited the latter ordering. We therefore keep cloning as an independent candidate and avoid assuming that continued TD training improves a useful demonstration. The intervals resample maps conditional on the three fitted models. They do not quantify variation across an unlimited population of training runs. Five seconds of aggregate training and 21.5 seconds of evaluation were measured on the CPU with one Torch thread, excluding process start and reporting. Cross-platform floating-point reproducibility is not guaranteed.

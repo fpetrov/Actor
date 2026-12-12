@@ -1,0 +1,8 @@
+{
+  "study": "relay.robust.v1",
+  "train_starts": [30000, 33000, 36000],
+  "test_starts": [50000, 60000, 70000],
+  "train_size": 240,
+  "test_size": 128,
+  "draws": 2000
+}

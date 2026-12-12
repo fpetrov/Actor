@@ -1,0 +1,1201 @@
+{
+  "algorithms": {
+    "clone_mlp": {
+      "clone_steps": 160
+    },
+    "fine_tuned": {
+      "clone_steps": 80,
+      "prior_weight": 0.2,
+      "rounds": 6,
+      "steps": 25
+    },
+    "fqi_mlp": {
+      "rounds": 6,
+      "steps": 25
+    }
+  },
+  "conditions": {
+    "calm": {
+      "arms": {
+        "balanced": {
+          "by_speciality": {
+            "bread": 2.994792,
+            "oil": 2.979167
+          },
+          "decisions": 31.703125,
+          "delay_ticks": 0.0,
+          "delivered": 5.973958,
+          "deliveries_per_100_ticks": 27.765674,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.664062,
+          "ticks": 21.515625,
+          "wasted": 0.005208,
+          "wdl": [
+            136,
+            238,
+            10
+          ]
+        },
+        "bids": {
+          "by_speciality": {
+            "bread": 2.992188,
+            "oil": 3.007812
+          },
+          "decisions": 31.848958,
+          "delay_ticks": 0.0,
+          "delivered": 6.0,
+          "deliveries_per_100_ticks": 27.016886,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 22.208333,
+          "wasted": 0.002604,
+          "wdl": [
+            0,
+            384,
+            0
+          ]
+        },
+        "clone_mlp": {
+          "by_speciality": {
+            "bread": 2.940104,
+            "oil": 2.960938
+          },
+          "decisions": 31.799479,
+          "delay_ticks": 0.0,
+          "delivered": 5.901042,
+          "deliveries_per_100_ticks": 26.66196,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.47526,
+          "ticks": 22.132812,
+          "wasted": 0.052083,
+          "wdl": [
+            18,
+            329,
+            37
+          ]
+        },
+        "filter": {
+          "by_speciality": {
+            "bread": 2.994792,
+            "oil": 2.96875
+          },
+          "decisions": 31.643229,
+          "delay_ticks": 0.0,
+          "delivered": 5.963542,
+          "deliveries_per_100_ticks": 29.272658,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.890625,
+          "ticks": 20.372396,
+          "wasted": 0.005208,
+          "wdl": [
+            314,
+            56,
+            14
+          ]
+        },
+        "fine_tuned": {
+          "by_speciality": {
+            "bread": 2.828125,
+            "oil": 2.872396
+          },
+          "decisions": 31.604167,
+          "delay_ticks": 0.0,
+          "delivered": 5.700521,
+          "deliveries_per_100_ticks": 25.868589,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.415365,
+          "ticks": 22.036458,
+          "wasted": 0.135417,
+          "wdl": [
+            44,
+            231,
+            109
+          ]
+        },
+        "fqi_mlp": {
+          "by_speciality": {
+            "bread": 2.739583,
+            "oil": 2.830729
+          },
+          "decisions": 31.330729,
+          "delay_ticks": 0.0,
+          "delivered": 5.570312,
+          "deliveries_per_100_ticks": 25.343602,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.36849,
+          "ticks": 21.979167,
+          "wasted": 0.143229,
+          "wdl": [
+            52,
+            179,
+            153
+          ]
+        },
+        "imitation": {
+          "by_speciality": {
+            "bread": 2.885417,
+            "oil": 2.901042
+          },
+          "decisions": 31.625,
+          "delay_ticks": 0.0,
+          "delivered": 5.786458,
+          "deliveries_per_100_ticks": 26.162722,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.425781,
+          "ticks": 22.117188,
+          "wasted": 0.044271,
+          "wdl": [
+            23,
+            281,
+            80
+          ]
+        },
+        "options": {
+          "by_speciality": {
+            "bread": 2.739583,
+            "oil": 2.710938
+          },
+          "decisions": 30.833333,
+          "delay_ticks": 0.0,
+          "delivered": 5.450521,
+          "deliveries_per_100_ticks": 24.728261,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.330729,
+          "ticks": 22.041667,
+          "wasted": 0.125,
+          "wdl": [
+            46,
+            162,
+            176
+          ]
+        },
+        "stable": {
+          "by_speciality": {
+            "bread": 2.992188,
+            "oil": 3.007812
+          },
+          "decisions": 31.848958,
+          "delay_ticks": 0.0,
+          "delivered": 6.0,
+          "deliveries_per_100_ticks": 27.016886,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 22.208333,
+          "wasted": 0.002604,
+          "wdl": [
+            0,
+            384,
+            0
+          ]
+        },
+        "weather": {
+          "by_speciality": {
+            "bread": 2.708333,
+            "oil": 2.700521
+          },
+          "decisions": 31.619792,
+          "delay_ticks": 0.0,
+          "delivered": 5.408854,
+          "deliveries_per_100_ticks": 24.533428,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.317708,
+          "ticks": 22.046875,
+          "wasted": 0.346354,
+          "wdl": [
+            44,
+            156,
+            184
+          ]
+        }
+      },
+      "contrasts": {
+        "balanced-bids": {
+          "blocks": 384,
+          "ci95": [
+            0.136719,
+            0.190104
+          ],
+          "delta": 0.164062
+        },
+        "balanced-filter": {
+          "blocks": 384,
+          "ci95": [
+            -0.255208,
+            -0.196582
+          ],
+          "delta": -0.226562
+        },
+        "clone_mlp-imitation": {
+          "blocks": 384,
+          "ci95": [
+            0.019531,
+            0.078125
+          ],
+          "delta": 0.049479
+        },
+        "fine_tuned-bids": {
+          "blocks": 384,
+          "ci95": [
+            -0.113314,
+            -0.054688
+          ],
+          "delta": -0.084635
+        },
+        "fine_tuned-clone_mlp": {
+          "blocks": 384,
+          "ci95": [
+            -0.088542,
+            -0.03125
+          ],
+          "delta": -0.059896
+        },
+        "fine_tuned-fqi_mlp": {
+          "blocks": 384,
+          "ci95": [
+            0.010417,
+            0.083333
+          ],
+          "delta": 0.046875
+        },
+        "fqi_mlp-options": {
+          "blocks": 384,
+          "ci95": [
+            -0.003939,
+            0.078125
+          ],
+          "delta": 0.03776
+        },
+        "stable-bids": {
+          "blocks": 384,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      }
+    },
+    "normal": {
+      "arms": {
+        "balanced": {
+          "by_speciality": {
+            "bread": 2.731771,
+            "oil": 2.755208
+          },
+          "decisions": 31.179688,
+          "delay_ticks": 2.755208,
+          "delivered": 5.486979,
+          "deliveries_per_100_ticks": 23.940461,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.286458,
+          "ticks": 22.919271,
+          "wasted": 0.0,
+          "wdl": [
+            22,
+            176,
+            186
+          ]
+        },
+        "bids": {
+          "by_speciality": {
+            "bread": 2.994792,
+            "oil": 3.005208
+          },
+          "decisions": 32.026042,
+          "delay_ticks": 1.307292,
+          "delivered": 6.0,
+          "deliveries_per_100_ticks": 26.042726,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 23.039062,
+          "wasted": 0.015625,
+          "wdl": [
+            0,
+            384,
+            0
+          ]
+        },
+        "clone_mlp": {
+          "by_speciality": {
+            "bread": 2.942708,
+            "oil": 2.945312
+          },
+          "decisions": 31.934896,
+          "delay_ticks": 1.338542,
+          "delivered": 5.888021,
+          "deliveries_per_100_ticks": 25.649461,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.460938,
+          "ticks": 22.955729,
+          "wasted": 0.057292,
+          "wdl": [
+            12,
+            330,
+            42
+          ]
+        },
+        "filter": {
+          "by_speciality": {
+            "bread": 2.526042,
+            "oil": 2.492188
+          },
+          "decisions": 30.138021,
+          "delay_ticks": 4.635417,
+          "delivered": 5.018229,
+          "deliveries_per_100_ticks": 21.935117,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.130208,
+          "ticks": 22.877604,
+          "wasted": 0.0,
+          "wdl": [
+            33,
+            34,
+            317
+          ]
+        },
+        "fine_tuned": {
+          "by_speciality": {
+            "bread": 2.822917,
+            "oil": 2.854167
+          },
+          "decisions": 31.635417,
+          "delay_ticks": 1.463542,
+          "delivered": 5.677083,
+          "deliveries_per_100_ticks": 24.840474,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.395833,
+          "ticks": 22.854167,
+          "wasted": 0.111979,
+          "wdl": [
+            39,
+            226,
+            119
+          ]
+        },
+        "fqi_mlp": {
+          "by_speciality": {
+            "bread": 2.736979,
+            "oil": 2.820312
+          },
+          "decisions": 31.416667,
+          "delay_ticks": 1.401042,
+          "delivered": 5.557292,
+          "deliveries_per_100_ticks": 24.388571,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.358073,
+          "ticks": 22.786458,
+          "wasted": 0.132812,
+          "wdl": [
+            47,
+            181,
+            156
+          ]
+        },
+        "imitation": {
+          "by_speciality": {
+            "bread": 2.877604,
+            "oil": 2.901042
+          },
+          "decisions": 31.695312,
+          "delay_ticks": 1.348958,
+          "delivered": 5.778646,
+          "deliveries_per_100_ticks": 25.215909,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.43099,
+          "ticks": 22.916667,
+          "wasted": 0.052083,
+          "wdl": [
+            26,
+            279,
+            79
+          ]
+        },
+        "options": {
+          "by_speciality": {
+            "bread": 2.773438,
+            "oil": 2.705729
+          },
+          "decisions": 30.914062,
+          "delay_ticks": 1.354167,
+          "delivered": 5.479167,
+          "deliveries_per_100_ticks": 24.007303,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.342448,
+          "ticks": 22.822917,
+          "wasted": 0.117188,
+          "wdl": [
+            43,
+            177,
+            164
+          ]
+        },
+        "stable": {
+          "by_speciality": {
+            "bread": 2.960938,
+            "oil": 2.986979
+          },
+          "decisions": 31.945312,
+          "delay_ticks": 1.260417,
+          "delivered": 5.947917,
+          "deliveries_per_100_ticks": 25.845875,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.479167,
+          "ticks": 23.013021,
+          "wasted": 0.010417,
+          "wdl": [
+            4,
+            360,
+            20
+          ]
+        },
+        "weather": {
+          "by_speciality": {
+            "bread": 2.710938,
+            "oil": 2.692708
+          },
+          "decisions": 31.703125,
+          "delay_ticks": 1.359375,
+          "delivered": 5.403646,
+          "deliveries_per_100_ticks": 23.644029,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.307292,
+          "ticks": 22.854167,
+          "wasted": 0.34375,
+          "wdl": [
+            39,
+            158,
+            187
+          ]
+        }
+      },
+      "contrasts": {
+        "balanced-bids": {
+          "blocks": 384,
+          "ci95": [
+            -0.243522,
+            -0.183594
+          ],
+          "delta": -0.213542
+        },
+        "balanced-filter": {
+          "blocks": 384,
+          "ci95": [
+            0.11849,
+            0.191406
+          ],
+          "delta": 0.15625
+        },
+        "clone_mlp-imitation": {
+          "blocks": 384,
+          "ci95": [
+            0.0,
+            0.058594
+          ],
+          "delta": 0.029948
+        },
+        "fine_tuned-bids": {
+          "blocks": 384,
+          "ci95": [
+            -0.135417,
+            -0.072917
+          ],
+          "delta": -0.104167
+        },
+        "fine_tuned-clone_mlp": {
+          "blocks": 384,
+          "ci95": [
+            -0.095052,
+            -0.035124
+          ],
+          "delta": -0.065104
+        },
+        "fine_tuned-fqi_mlp": {
+          "blocks": 384,
+          "ci95": [
+            0.001302,
+            0.072917
+          ],
+          "delta": 0.03776
+        },
+        "fqi_mlp-options": {
+          "blocks": 384,
+          "ci95": [
+            -0.026042,
+            0.058594
+          ],
+          "delta": 0.015625
+        },
+        "stable-bids": {
+          "blocks": 384,
+          "ci95": [
+            -0.033854,
+            -0.009082
+          ],
+          "delta": -0.020833
+        }
+      }
+    },
+    "reversed": {
+      "arms": {
+        "balanced": {
+          "by_speciality": {
+            "bread": 3.007812,
+            "oil": 2.950521
+          },
+          "decisions": 32.111979,
+          "delay_ticks": 5.953125,
+          "delivered": 5.958333,
+          "deliveries_per_100_ticks": 23.76649,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.936198,
+          "ticks": 25.070312,
+          "wasted": 0.023438,
+          "wdl": [
+            351,
+            17,
+            16
+          ]
+        },
+        "bids": {
+          "by_speciality": {
+            "bread": 2.914062,
+            "oil": 2.914062
+          },
+          "decisions": 31.950521,
+          "delay_ticks": 13.4375,
+          "delivered": 5.828125,
+          "deliveries_per_100_ticks": 19.880963,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.5,
+          "ticks": 29.315104,
+          "wasted": 0.013021,
+          "wdl": [
+            0,
+            384,
+            0
+          ]
+        },
+        "clone_mlp": {
+          "by_speciality": {
+            "bread": 2.882812,
+            "oil": 2.893229
+          },
+          "decisions": 31.841146,
+          "delay_ticks": 13.442708,
+          "delivered": 5.776042,
+          "deliveries_per_100_ticks": 19.759465,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.492188,
+          "ticks": 29.231771,
+          "wasted": 0.018229,
+          "wdl": [
+            16,
+            346,
+            22
+          ]
+        },
+        "filter": {
+          "by_speciality": {
+            "bread": 3.007812,
+            "oil": 2.960938
+          },
+          "decisions": 32.083333,
+          "delay_ticks": 5.083333,
+          "delivered": 5.96875,
+          "deliveries_per_100_ticks": 24.502886,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.954427,
+          "ticks": 24.359375,
+          "wasted": 0.049479,
+          "wdl": [
+            361,
+            11,
+            12
+          ]
+        },
+        "fine_tuned": {
+          "by_speciality": {
+            "bread": 2.817708,
+            "oil": 2.8125
+          },
+          "decisions": 31.653646,
+          "delay_ticks": 13.15625,
+          "delivered": 5.630208,
+          "deliveries_per_100_ticks": 19.395353,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.458333,
+          "ticks": 29.028646,
+          "wasted": 0.072917,
+          "wdl": [
+            59,
+            234,
+            91
+          ]
+        },
+        "fqi_mlp": {
+          "by_speciality": {
+            "bread": 2.695312,
+            "oil": 2.768229
+          },
+          "decisions": 31.479167,
+          "delay_ticks": 13.5,
+          "delivered": 5.463542,
+          "deliveries_per_100_ticks": 18.822896,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.385417,
+          "ticks": 29.026042,
+          "wasted": 0.161458,
+          "wdl": [
+            53,
+            190,
+            141
+          ]
+        },
+        "imitation": {
+          "by_speciality": {
+            "bread": 2.830729,
+            "oil": 2.825521
+          },
+          "decisions": 31.721354,
+          "delay_ticks": 13.203125,
+          "delivered": 5.65625,
+          "deliveries_per_100_ticks": 19.396321,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.446615,
+          "ticks": 29.161458,
+          "wasted": 0.049479,
+          "wdl": [
+            32,
+            279,
+            73
+          ]
+        },
+        "options": {
+          "by_speciality": {
+            "bread": 2.75,
+            "oil": 2.65625
+          },
+          "decisions": 31.145833,
+          "delay_ticks": 13.052083,
+          "delivered": 5.40625,
+          "deliveries_per_100_ticks": 18.64559,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.377604,
+          "ticks": 28.994792,
+          "wasted": 0.101562,
+          "wdl": [
+            62,
+            166,
+            156
+          ]
+        },
+        "stable": {
+          "by_speciality": {
+            "bread": 2.973958,
+            "oil": 2.966146
+          },
+          "decisions": 31.838542,
+          "delay_ticks": 8.9375,
+          "delivered": 5.940104,
+          "deliveries_per_100_ticks": 21.848659,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.80599,
+          "ticks": 27.1875,
+          "wasted": 0.002604,
+          "wdl": [
+            256,
+            107,
+            21
+          ]
+        },
+        "weather": {
+          "by_speciality": {
+            "bread": 2.705729,
+            "oil": 2.619792
+          },
+          "decisions": 31.867188,
+          "delay_ticks": 13.130208,
+          "delivered": 5.325521,
+          "deliveries_per_100_ticks": 18.317807,
+          "learned_coverage": null,
+          "matches": 384,
+          "points": 0.333333,
+          "ticks": 29.072917,
+          "wasted": 0.335938,
+          "wdl": [
+            48,
+            160,
+            176
+          ]
+        }
+      },
+      "contrasts": {
+        "balanced-bids": {
+          "blocks": 384,
+          "ci95": [
+            0.414062,
+            0.457031
+          ],
+          "delta": 0.436198
+        },
+        "balanced-filter": {
+          "blocks": 384,
+          "ci95": [
+            -0.033854,
+            -0.003906
+          ],
+          "delta": -0.018229
+        },
+        "clone_mlp-imitation": {
+          "blocks": 384,
+          "ci95": [
+            0.018229,
+            0.072917
+          ],
+          "delta": 0.045573
+        },
+        "fine_tuned-bids": {
+          "blocks": 384,
+          "ci95": [
+            -0.071615,
+            -0.011719
+          ],
+          "delta": -0.041667
+        },
+        "fine_tuned-clone_mlp": {
+          "blocks": 384,
+          "ci95": [
+            -0.065104,
+            -0.005208
+          ],
+          "delta": -0.033854
+        },
+        "fine_tuned-fqi_mlp": {
+          "blocks": 384,
+          "ci95": [
+            0.039062,
+            0.106771
+          ],
+          "delta": 0.072917
+        },
+        "fqi_mlp-options": {
+          "blocks": 384,
+          "ci95": [
+            -0.032552,
+            0.046875
+          ],
+          "delta": 0.007812
+        },
+        "stable-bids": {
+          "blocks": 384,
+          "ci95": [
+            0.27474,
+            0.334635
+          ],
+          "delta": 0.30599
+        }
+      }
+    }
+  },
+  "config_sha256": "2caa00bc661c1b03764ebba9d2ac990ef5df2baa45a2cd79f752d3fe7c0447b2",
+  "folds": [
+    {
+      "fits": {
+        "clone_mlp": {
+          "history": [
+            {
+              "supervised": 0.064718
+            }
+          ],
+          "intervals": 3358,
+          "labels": 3358,
+          "skipped": 0,
+          "steps": 160
+        },
+        "fine_tuned": {
+          "history": [
+            {
+              "supervised": 0.091107
+            },
+            {
+              "objective": 1.701577,
+              "td": 1.660469
+            },
+            {
+              "objective": 0.528024,
+              "td": 0.459207
+            },
+            {
+              "objective": 0.403513,
+              "td": 0.326393
+            },
+            {
+              "objective": 0.381331,
+              "td": 0.305597
+            },
+            {
+              "objective": 0.370813,
+              "td": 0.295677
+            },
+            {
+              "objective": 0.36761,
+              "td": 0.292815
+            }
+          ],
+          "intervals": 3358,
+          "labels": 3358,
+          "skipped": 0,
+          "steps": 230
+        },
+        "fqi_mlp": {
+          "history": [
+            {
+              "objective": 0.289134,
+              "td": 0.289134
+            },
+            {
+              "objective": 0.291018,
+              "td": 0.291018
+            },
+            {
+              "objective": 0.286539,
+              "td": 0.286539
+            },
+            {
+              "objective": 0.281216,
+              "td": 0.281216
+            },
+            {
+              "objective": 0.277597,
+              "td": 0.277597
+            },
+            {
+              "objective": 0.2746,
+              "td": 0.2746
+            }
+          ],
+          "intervals": 3358,
+          "labels": 0,
+          "skipped": 0,
+          "steps": 150
+        }
+      },
+      "points": {
+        "calm": {
+          "balanced": 0.695312,
+          "bids": 0.5,
+          "clone_mlp": 0.46875,
+          "filter": 0.925781,
+          "fine_tuned": 0.398438,
+          "fqi_mlp": 0.34375,
+          "imitation": 0.40625,
+          "options": 0.285156,
+          "stable": 0.5,
+          "weather": 0.289062
+        },
+        "normal": {
+          "balanced": 0.265625,
+          "bids": 0.5,
+          "clone_mlp": 0.460938,
+          "filter": 0.125,
+          "fine_tuned": 0.394531,
+          "fqi_mlp": 0.328125,
+          "imitation": 0.425781,
+          "options": 0.269531,
+          "stable": 0.480469,
+          "weather": 0.265625
+        },
+        "reversed": {
+          "balanced": 0.933594,
+          "bids": 0.5,
+          "clone_mlp": 0.507812,
+          "filter": 0.960938,
+          "fine_tuned": 0.484375,
+          "fqi_mlp": 0.347656,
+          "imitation": 0.425781,
+          "options": 0.363281,
+          "stable": 0.8125,
+          "weather": 0.3125
+        }
+      },
+      "test_start": 50000,
+      "train_start": 30000
+    },
+    {
+      "fits": {
+        "clone_mlp": {
+          "history": [
+            {
+              "supervised": 0.032187
+            }
+          ],
+          "intervals": 3354,
+          "labels": 3354,
+          "skipped": 0,
+          "steps": 160
+        },
+        "fine_tuned": {
+          "history": [
+            {
+              "supervised": 0.069549
+            },
+            {
+              "objective": 1.7471,
+              "td": 1.694599
+            },
+            {
+              "objective": 0.47005,
+              "td": 0.389081
+            },
+            {
+              "objective": 0.396821,
+              "td": 0.321195
+            },
+            {
+              "objective": 0.387011,
+              "td": 0.310656
+            },
+            {
+              "objective": 0.379753,
+              "td": 0.303992
+            },
+            {
+              "objective": 0.378859,
+              "td": 0.303141
+            }
+          ],
+          "intervals": 3354,
+          "labels": 3354,
+          "skipped": 0,
+          "steps": 230
+        },
+        "fqi_mlp": {
+          "history": [
+            {
+              "objective": 0.296238,
+              "td": 0.296238
+            },
+            {
+              "objective": 0.296891,
+              "td": 0.296891
+            },
+            {
+              "objective": 0.297686,
+              "td": 0.297686
+            },
+            {
+              "objective": 0.293166,
+              "td": 0.293166
+            },
+            {
+              "objective": 0.29098,
+              "td": 0.29098
+            },
+            {
+              "objective": 0.289656,
+              "td": 0.289656
+            }
+          ],
+          "intervals": 3354,
+          "labels": 0,
+          "skipped": 0,
+          "steps": 150
+        }
+      },
+      "points": {
+        "calm": {
+          "balanced": 0.648438,
+          "bids": 0.5,
+          "clone_mlp": 0.480469,
+          "filter": 0.886719,
+          "fine_tuned": 0.4375,
+          "fqi_mlp": 0.425781,
+          "imitation": 0.433594,
+          "options": 0.410156,
+          "stable": 0.5,
+          "weather": 0.335938
+        },
+        "normal": {
+          "balanced": 0.304688,
+          "bids": 0.5,
+          "clone_mlp": 0.445312,
+          "filter": 0.132812,
+          "fine_tuned": 0.40625,
+          "fqi_mlp": 0.425781,
+          "imitation": 0.421875,
+          "options": 0.425781,
+          "stable": 0.488281,
+          "weather": 0.324219
+        },
+        "reversed": {
+          "balanced": 0.929688,
+          "bids": 0.5,
+          "clone_mlp": 0.480469,
+          "filter": 0.960938,
+          "fine_tuned": 0.449219,
+          "fqi_mlp": 0.433594,
+          "imitation": 0.453125,
+          "options": 0.398438,
+          "stable": 0.816406,
+          "weather": 0.355469
+        }
+      },
+      "test_start": 60000,
+      "train_start": 33000
+    },
+    {
+      "fits": {
+        "clone_mlp": {
+          "history": [
+            {
+              "supervised": 0.04398
+            }
+          ],
+          "intervals": 3358,
+          "labels": 3358,
+          "skipped": 0,
+          "steps": 160
+        },
+        "fine_tuned": {
+          "history": [
+            {
+              "supervised": 0.07359
+            },
+            {
+              "objective": 1.67157,
+              "td": 1.624956
+            },
+            {
+              "objective": 0.483607,
+              "td": 0.409013
+            },
+            {
+              "objective": 0.411488,
+              "td": 0.332181
+            },
+            {
+              "objective": 0.392398,
+              "td": 0.31336
+            },
+            {
+              "objective": 0.378341,
+              "td": 0.299646
+            },
+            {
+              "objective": 0.372493,
+              "td": 0.293685
+            }
+          ],
+          "intervals": 3358,
+          "labels": 3358,
+          "skipped": 0,
+          "steps": 230
+        },
+        "fqi_mlp": {
+          "history": [
+            {
+              "objective": 0.297968,
+              "td": 0.297968
+            },
+            {
+              "objective": 0.295667,
+              "td": 0.295667
+            },
+            {
+              "objective": 0.288973,
+              "td": 0.288973
+            },
+            {
+              "objective": 0.282034,
+              "td": 0.282034
+            },
+            {
+              "objective": 0.278883,
+              "td": 0.278883
+            },
+            {
+              "objective": 0.276178,
+              "td": 0.276178
+            }
+          ],
+          "intervals": 3358,
+          "labels": 0,
+          "skipped": 0,
+          "steps": 150
+        }
+      },
+      "points": {
+        "calm": {
+          "balanced": 0.648438,
+          "bids": 0.5,
+          "clone_mlp": 0.476562,
+          "filter": 0.859375,
+          "fine_tuned": 0.410156,
+          "fqi_mlp": 0.335938,
+          "imitation": 0.4375,
+          "options": 0.296875,
+          "stable": 0.5,
+          "weather": 0.328125
+        },
+        "normal": {
+          "balanced": 0.289062,
+          "bids": 0.5,
+          "clone_mlp": 0.476562,
+          "filter": 0.132812,
+          "fine_tuned": 0.386719,
+          "fqi_mlp": 0.320312,
+          "imitation": 0.445312,
+          "options": 0.332031,
+          "stable": 0.46875,
+          "weather": 0.332031
+        },
+        "reversed": {
+          "balanced": 0.945312,
+          "bids": 0.5,
+          "clone_mlp": 0.488281,
+          "filter": 0.941406,
+          "fine_tuned": 0.441406,
+          "fqi_mlp": 0.375,
+          "imitation": 0.460938,
+          "options": 0.371094,
+          "stable": 0.789062,
+          "weather": 0.332031
+        }
+      },
+      "test_start": 70000,
+      "train_start": 36000
+    }
+  ],
+  "opponent": "bids",
+  "study": "relay.robust.v1",
+  "torch": "2.14.1"
+}
