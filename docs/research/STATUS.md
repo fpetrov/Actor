@@ -392,3 +392,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - [60/60 completed](tactics.md#route-renewal-across-60-completed-watches) with client 8 on `d167091`. Logs, beliefs and next-action checks ran from `f514d04`. The viewer passed 466 comparisons at each of four widths. Marked renewal had a large descriptive association with fewer civilian survivors, adjusted sign-flip value 0.125. In 71 of 85 cancelled renewed pursuits the next job was a confirmed lunge. Nine of 67 renewed approaches immediately preceded a confirmed rescue of the same injury.
 - Keep both sides on identical route settings in other studies. The inquiry series uses frozen `ed83b05` and client 9. Future panels continue to use separate seeds and silent local workers.
+
+## 2026-12-12 · Matching answer surfaces
+
+- `3c6d8b9` matched the complete answer menus across 104 [balanced cases](calibration.md#итог-сбалансированной-проверки). Every question-independent rule had to get exactly 32. Raw answer likelihood also scored 32 on each model. Neither local model solved any block fully under these readouts. All three replay files matched. This check supersedes interpretations of earlier posterior scores as evidence of numerical reasoning.

@@ -134,6 +134,11 @@
       "entry": "scripts/vigil_audience.py",
       "status": "profile"
     },
+    "vigil-balanced": {
+      "code": "3c6d8b9171f857c40bf64e76f640d01da27507c4",
+      "entry": "scripts/vigil_balanced.py",
+      "status": "benchmark"
+    },
     "vigil-bell-instrument": {
       "code": "b19b58bba3be27e3ee24b4f09961a60994eb4638",
       "entry": "scripts/vigil_social.py",

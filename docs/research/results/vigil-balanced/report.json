@@ -1,0 +1,925 @@
+{
+  "config_sha256": "d529db4682c74e31a40d6031dd9b3ce2ca671918a18fef614f520373702b2514",
+  "models": {
+    "qwen": {
+      "scores": {
+        "all": {
+          "direct": {
+            "accuracy": 0.336538,
+            "blocks": 32,
+            "correct": 35,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 3,
+            "upper_tail": 0.067708,
+            "varied": 5
+          },
+          "first": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.298077,
+            "blocks": 32,
+            "correct": 31,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": -1,
+            "upper_tail": 0.84375,
+            "varied": 4
+          },
+          "gain_mean": {
+            "accuracy": 0.298077,
+            "blocks": 32,
+            "correct": 31,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": -1,
+            "upper_tail": 0.84375,
+            "varied": 4
+          },
+          "mean": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 0.666667,
+            "varied": 1
+          },
+          "neutral": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 0.666667,
+            "varied": 1
+          }
+        },
+        "attribution": {
+          "direct": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "first": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain_mean": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "mean": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        },
+        "awareness": {
+          "direct": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "first": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain_mean": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "mean": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 0.666667,
+            "varied": 1
+          },
+          "neutral": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 0.666667,
+            "varied": 1
+          }
+        },
+        "likelihood": {
+          "direct": {
+            "accuracy": 0.3125,
+            "blocks": 8,
+            "correct": 10,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 2,
+            "upper_tail": 0.166667,
+            "varied": 4
+          },
+          "first": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.21875,
+            "blocks": 8,
+            "correct": 7,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": -1,
+            "upper_tail": 0.875,
+            "varied": 3
+          },
+          "gain_mean": {
+            "accuracy": 0.21875,
+            "blocks": 8,
+            "correct": 7,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": -1,
+            "upper_tail": 0.875,
+            "varied": 3
+          },
+          "mean": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        },
+        "pivotal": {
+          "direct": {
+            "accuracy": 0.28125,
+            "blocks": 8,
+            "correct": 9,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 1,
+            "upper_tail": 0.25,
+            "varied": 1
+          },
+          "first": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 0.75,
+            "varied": 1
+          },
+          "gain_mean": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 0.75,
+            "varied": 1
+          },
+          "mean": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        }
+      },
+      "usage": {
+        "direct_s": 31.866765,
+        "direct_tokens": 18146,
+        "processed": 22490,
+        "seconds": 67.195115
+      }
+    },
+    "smol": {
+      "scores": {
+        "all": {
+          "direct": {
+            "accuracy": 0.317308,
+            "blocks": 32,
+            "correct": 33,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 1,
+            "upper_tail": 0.25,
+            "varied": 1
+          },
+          "first": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain_mean": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "mean": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.307692,
+            "blocks": 32,
+            "correct": 32,
+            "items": 104,
+            "menu_only": 32,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        },
+        "attribution": {
+          "direct": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "first": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain_mean": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "mean": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.5,
+            "blocks": 8,
+            "correct": 8,
+            "items": 16,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        },
+        "awareness": {
+          "direct": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "first": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain_mean": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "mean": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.333333,
+            "blocks": 8,
+            "correct": 8,
+            "items": 24,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        },
+        "likelihood": {
+          "direct": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "first": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain_mean": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "mean": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        },
+        "pivotal": {
+          "direct": {
+            "accuracy": 0.28125,
+            "blocks": 8,
+            "correct": 9,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 1,
+            "upper_tail": 0.25,
+            "varied": 1
+          },
+          "first": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "gain_mean": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "mean": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "neutral": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "shortest": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          },
+          "sum": {
+            "accuracy": 0.25,
+            "blocks": 8,
+            "correct": 8,
+            "items": 32,
+            "menu_only": 8,
+            "perfect": 0,
+            "surplus": 0,
+            "upper_tail": 1.0,
+            "varied": 0
+          }
+        }
+      },
+      "usage": {
+        "direct_s": 24.534834,
+        "direct_tokens": 18094,
+        "processed": 22022,
+        "seconds": 52.694853
+      }
+    }
+  }
+}
