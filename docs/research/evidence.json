@@ -139,6 +139,11 @@
       "entry": "scripts/vigil_exchange.py",
       "status": "pilot"
     },
+    "vigil-expression-channels": {
+      "code": "b79334cce427e891329b4836ab54f4ba21e8386d",
+      "entry": "scripts/vigil_expression.py",
+      "status": "field"
+    },
     "vigil-history-logs": {
       "code": "4432683c57b78fc7e07ddab1254fe8b0db545638",
       "entry": "scripts/vigil_audit.py",
