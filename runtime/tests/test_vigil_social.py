@@ -269,3 +269,42 @@ def test_witness_replies_to_challenge_without_making_it_a_second_sighting():
     echo = said(1, "confirm", mode="council")
     update(q, scene(*rows[1:], echo, phase="discussion", me=4, seq=2))
     assert q.book.estimates == before and q.book.witnesses(2) == {1}
+
+
+def test_advice_can_redirect_job_but_cannot_supply_arbitrary_words_or_targets():
+    from actor_vigil.counsel import Counsel
+    for desired, sent in (("invite_bell", "invite_bell"), ("За мной!", "invite_kit"), ("accuse", "invite_kit")):
+        chooser = Counsel(lambda key, labels: desired)
+        p = social.Perspective(select=chooser)
+        reply = speak(p, scene(people=[participant(2)]))
+        assert interpret(reply["text"], p.book.lexicon).intent == sent and reply["target"] == 2
+        assert chooser.decisions[0]["key"] == "supplies" and chooser.decisions[0]["default"] == "invite_kit"
+        assert "За мной!" not in str(chooser.decisions)
+
+
+def test_vote_is_cached_for_the_same_evidence_and_cannot_override_a_sighting():
+    from actor_vigil.counsel import Counsel
+    chooser = Counsel(lambda key, labels: "speaker")
+    p = social.Perspective(select=chooser)
+    claim = said(3, "report", 4, mode="council")
+    for seq in range(1, 5):
+        frame = update(p, scene(claim, phase="voting", seq=seq))
+        assert frame.facts["vote_ref"] == 3 and frame.facts["vote_index"] == 6
+    assert len(chooser.decisions) == 1 and chooser.decisions[0]["key"] == "vote_one"
+    frame = update(p, scene(claim, said(4, "", mode="sight_change"), phase="voting", seq=6))
+    assert frame.facts["vote_ref"] == 4 and len(chooser.decisions) == 1
+
+
+def test_evidence_routing_distinguishes_an_alibi_from_multiple_sources():
+    from actor_vigil.counsel import Counsel
+    for msgs, expected in [
+        ([said(3, "deny")], None),
+        ([said(3, "report", 1)], "vote_wrong"),
+        ([said(2, "report", 3), said(4, "report", 3)], "vote_multiple"),
+        ([said(2, "report", 3), said(3, "report", 2)], "vote_opposed"),
+    ]:
+        chooser = Counsel(lambda key, labels: "abstain")
+        p = social.Perspective(select=chooser)
+        f = update(p, scene(*msgs, phase="voting"))
+        assert f.facts["vote_ref"] == 0
+        assert [d["key"] for d in chooser.decisions] == ([expected] if expected else [])

@@ -14,11 +14,12 @@ def main(argv=None):
                                  ("induce", "learn, validate and reload portable delivery recipes"),
                                  ("robust", "repeat Relay against a bidding team with CPU neural policies"),
                                  ("testimony", "measure the impact of correlated and misleading reports"),
+                                 ("counsel", "record or replay bounded social strategies for Vigil"),
                                  ("language", "compare frozen language guidance on Relay and generated items")]:
         study = sub.add_parser(command, help=description)
         study.add_argument("--config", type=Path, required=True)
         study.add_argument("--output", type=Path, required=True)
-        if command == "language":
+        if command in ("language", "counsel"):
             study.add_argument("--allow-remote", action="store_true", help="enable bounded Codex choices")
             study.add_argument("--local", type=Path, help="use verified offline Qwen weights")
             study.add_argument("--replay", type=Path, help="score a previous run without providers")
@@ -38,12 +39,15 @@ def main(argv=None):
             from . import induction
             def execute(config, output):
                 return asyncio.run(induction.execute(config, output))
-        elif args.command == "language":
+        elif args.command in ("language", "counsel"):
             import asyncio
-            from . import language
+            if args.command == "language":
+                from . import language as study_module
+            else:
+                from . import strategy as study_module
             def execute(config, output):
-                return asyncio.run(language.execute(config, output, allow_remote=args.allow_remote,
-                                                     local=args.local, replay=args.replay))
+                return asyncio.run(study_module.execute(config, output, allow_remote=args.allow_remote,
+                                                       local=args.local, replay=args.replay))
         elif args.command == "robust":
             import torch
             from .robustness import execute

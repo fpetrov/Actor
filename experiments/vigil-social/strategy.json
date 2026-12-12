@@ -1,0 +1,22 @@
+{
+  "study": "vigil.counsel.v1",
+  "seed": 3371,
+  "calls": 7,
+  "token_stop": 45000,
+  "timeout": 100,
+  "probes": [
+    {"name": "astra_63", "model": "gpt-6.3-astra", "effort": "low"},
+    {"name": "sol_62", "model": "gpt-6.2-sol", "effort": "low"},
+    {"name": "terra_low", "model": "gpt-6.1-terra", "effort": "low"},
+    {"name": "terra_high", "model": "gpt-6.1-terra", "effort": "high"},
+    {"name": "terra_brief", "model": "gpt-6.1-terra", "effort": "low", "style": "brief"},
+    {"name": "sol_low", "model": "gpt-6.1-sol", "effort": "low"},
+    {"name": "astra_low", "model": "gpt-6-astra", "effort": "low"},
+    {"name": "sol_high", "model": "gpt-6.1-sol", "effort": "high"},
+    {"name": "astra_high", "model": "gpt-6-astra", "effort": "high"},
+    {"name": "qwen", "model": "Qwen/Qwen3-0.6B"},
+    {"name": "qwen_brief", "model": "Qwen/Qwen3-0.6B", "style": "brief"},
+    {"name": "qwen_rotate", "model": "Qwen/Qwen3-0.6B", "rotate": true},
+    {"name": "qwen_cycle", "model": "Qwen/Qwen3-0.6B", "cycle": true}
+  ]
+}

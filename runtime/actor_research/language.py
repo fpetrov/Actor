@@ -117,13 +117,11 @@ def evaluate(cfg, guide, model, replies, stream):
                           "validation": guide.validation, "probes": diagnostics, "races": results})
 
 
-async def execute(config, output, *, allow_remote=False, local=None, replay=None):
-    cfg = Config.model_validate(config)
+async def collect(cfg, run, questions, *, allow_remote=False, local=None, replay=None):
+    """Record letter choices or load verified records for offline regrading."""
     if replay is not None and (allow_remote or local is not None):
         raise ValueError("Replay is entirely offline")
-    run = artifacts.Run(output, cfg.model_dump())
-    _, _, model, counts = racing.learn_offline(cfg.train.seeds)
-    guide = guidance.Guide.create(cfg, model)
+    previous = None
     if replay is not None:
         previous = artifacts.verify(replay)
         if (previous["config_sha256"] != run.config
@@ -141,7 +139,7 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
         engine = None
         replies = {}
         for p in cfg.probes:
-            tasks = questionnaire(cfg, guide, p)
+            tasks = questions(p)
             reply = providers.Reply("disabled", 0.)
             if p.local and local is not None:
                 if engine is None:
@@ -158,6 +156,18 @@ async def execute(config, output, *, allow_remote=False, local=None, replay=None
         environment["remote"] = asdict(budget)
     artifacts.save(run.path / "sources.json", environment)
     artifacts.save(run.path / "answers.json", replies)
+    return replies, previous
+
+
+async def execute(config, output, *, allow_remote=False, local=None, replay=None):
+    cfg = Config.model_validate(config)
+    if replay is not None and (allow_remote or local is not None):
+        raise ValueError("Replay is entirely offline")
+    run = artifacts.Run(output, cfg.model_dump())
+    _, _, model, counts = racing.learn_offline(cfg.train.seeds)
+    guide = guidance.Guide.create(cfg, model)
+    replies, previous = await collect(cfg, run, lambda p: questionnaire(cfg, guide, p),
+                                      allow_remote=allow_remote, local=local, replay=replay)
     with (run.path / "matches.jsonl").open("x") as stream:
         report = evaluate(cfg, guide, model, replies, stream)
     report.update({"config_sha256": run.config, "training": counts})

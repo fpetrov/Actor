@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import math
 
 from . import pb
+from .counsel import INVITES
 from .duties import BEAST
 from .dialogue import LANDMARKS, MILL, Proposal, Statement
 from .play import distance
@@ -152,7 +153,10 @@ class Initiative:
                 intent = "report" if kind == "sight_rune" else "change"
                 if recipient and not b.exposed(recipient, Statement(intent, ref)):
                     mode = voice_to(recipient, ("aside", "whisper", "talk"))
-                    yield Choice("testimony", ref, (propose(intent, mode, subject=ref, target=recipient), None))
+                    report = propose(intent, mode, subject=ref, target=recipient)
+                    options = (report, propose("ask", mode, target=recipient), None) if (
+                        intent == "report") else (report, None)
+                    yield Choice("testimony", ref, options)
         # Never widen an aside or whisper in order to answer it.
         for r in reversed(b.turns):
             if (r.day != b.day or r.speaker not in nearby or r.mode == "council"
@@ -201,8 +205,9 @@ class Initiative:
                     preference = ("aside", "whisper", "talk") if self.index == 0 else ("whisper", "talk")
                     mode = voice_to(peer, preference)
                     job = ("kit", "watch", "bell")[self.index // 2 % 3]
-                    invitation = propose("invite_" + job, mode, target=peer)
-                    yield Choice("introduction", 0, (invitation, None))
+                    jobs = sorted(INVITES, key=lambda k: k != "invite_" + job)
+                    choices = tuple(propose(intent, mode, target=peer) for intent in jobs)
+                    yield Choice("introduction", 0, (*choices, None))
                     return
         if b.cursed and w.runes and not b.sent["deny"]:
             # An unprompted denial can advertise how much I know.
