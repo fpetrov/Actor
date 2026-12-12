@@ -9,7 +9,7 @@ from actor_autonomy.inference import PENDING
 from . import pb
 from .counsel import INVITES
 from .duties import BEAST
-from .dialogue import LANDMARKS, MILL, Proposal, Statement
+from .dialogue import IDENTIFICATIONS, LANDMARKS, MILL, Proposal, SIGHT_CLAIM, Statement
 from .play import distance
 
 
@@ -122,6 +122,11 @@ class Initiative:
                        key=lambda i: distance(w.position, nearby[i].at))
         def voice_to(ref, preference):
             return next((mode for mode in preference if ref in nearby and mode in nearby[ref].addressable), "")
+        def reply_mode(row):
+            return voice_to(row.speaker, {
+                "aside": ("aside",), "whisper": ("whisper", "aside"),
+                "talk": ("talk", "whisper", "aside"), "call": ("talk", "whisper", "aside", "call"),
+            }.get(row.mode, ()))
         def can_warn():
             return "call" in w.earshot.available and any("call" in p.addressable for p in nearby.values())
         def promised(mode, *intents):
@@ -151,15 +156,24 @@ class Initiative:
                     yield Choice("no_kit", 0, (specific, ask, None))
                 else:
                     yield Choice("no_kit", 0, (ask, None))
-            if b.direct and local and not b.sent["report"] and not b.sent["change"]:
+            if b.direct and local and not any(b.sent[k] for k in IDENTIFICATIONS):
                 ref, kind = next(iter(b.direct.items()))
-                recipient = next((i for i in local if i != ref), 0)
-                intent = "report" if kind == "sight_rune" else "change"
-                if recipient and not b.exposed(recipient, Statement(intent, ref)):
-                    mode = voice_to(recipient, ("aside", "whisper", "talk"))
-                    report = propose(intent, mode, subject=ref, target=recipient)
+                intent = SIGHT_CLAIM[kind]
+                candidates = [i for i in local if i != ref and not nearby[i].wounded
+                              and not b.exposed(i, Statement(intent, ref)) and b.trust(i) >= .45]
+                question = next((r for r in reversed(b.turns)
+                                 if r.day == b.day and r.speaker in candidates and r.target in (0, b.me)
+                                 and r.mode != "council" and r.intent in ("ask", "follow_up")
+                                 and r.number not in b.replied and now - r.when <= 6), None)
+                if candidates:
+                    recipient = question.speaker if question else candidates[0]
+                    mode = reply_mode(question) if question else voice_to(recipient, ("aside", "whisper", "talk"))
+                    if not mode:
+                        return
+                    report = propose(intent, mode, subject=ref, target=recipient,
+                                     reply=question.number if question else 0)
                     options = (report, propose("ask", mode, target=recipient), None) if (
-                        intent == "report") else (report, None)
+                        intent == "report" and not question) else (report, None)
                     yield Choice("testimony", ref, options)
         # Never widen an aside or whisper in order to answer it.
         for r in reversed(b.turns):
@@ -167,17 +181,21 @@ class Initiative:
                     or r.number in b.replied or now - r.when > 6):
                 continue
             response = None
-            if r.note.request and x["item.bandage"] and not b.cursed and not b.sent["respond"] and (
-                    x["patient"] or x.get("heard_request")):
+            if (r.note.request and x["item.bandage"] and not b.cursed and x["heard_id"] == r.number
+                    and (x["patient"] or x["call_x"] or x["call_y"])):
                 response = "respond"
             elif r.intent.startswith("invite_") and r.target == b.me:
                 job = r.intent.removeprefix("invite_")
-                willing = not b.assignment and (job != "kit" or x["item.bandage"] or x["coins"] >= 3)
+                willing = (not b.assignment and b.trust(r.speaker) >= .45 and v.phase == "day"
+                           and w.clock < (.48 if job == "watch" else .70)
+                           and (job != "kit" or x["item.bandage"] or x["coins"] >= 3))
                 response = "accept_" + job if willing else "decline"
-            elif r.intent == "stay" and r.target == b.me and b.risk(r.speaker) < .5:
+            elif (r.intent == "stay" and r.target == b.me and b.risk(r.speaker) < .5
+                  and b.trust(r.speaker) >= .45 and not x["danger"] and not x["patient"]
+                  and (not b.assignment or v.phase == "night")):
                 response = "along"
             elif r.intent in ("ask", "follow_up") and r.target == b.me and not b.direct:
-                response = "nothing"
+                response = "unidentified" if b.recent(now, "sight_beast", within=45.) else "nothing"
             elif r.note.concern and r.subject == b.me and not b.sent["deny"]:
                 response = "deny"
             elif (r.note.first_hand and r.subject in b.names and not b.sent["challenge"]
@@ -186,9 +204,7 @@ class Initiative:
                 response = "challenge"
             if not response or b.sent[response]:
                 continue
-            modes = ("aside",) if r.mode == "aside" else (
-                ("whisper", "aside") if r.mode == "whisper" else ("talk", "whisper"))
-            mode = voice_to(r.speaker, modes)
+            mode = reply_mode(r)
             if not mode:
                 continue
             answer = propose(response, mode, target=r.speaker, reply=r.number)
@@ -217,19 +233,22 @@ class Initiative:
             # An unprompted denial can advertise how much I know.
             yield Choice("unprompted", 0, (None, propose("deny", "talk", target=local[0])))
             return
-        if not b.cursed and x.get("recoveries_seen") and not b.sent["healed"]:
+        if not b.cursed and x.get("recent_recovery") and not x["patient"] and not b.sent["healed"]:
             yield Choice("recovered", 0, (propose("healed", "talk"), None))
-        if v.phase == "night" and not x["danger"] and not x["patient"] and not b.sent["stay"]:
-            ally = next((s for s in local if s in b.allies and b.risk(s) < .45), 0)
+        if (v.phase == "night" and not x["danger"] and not x["patient"]
+                and not b.sent["stay"] and not b.sent["along"]):
+            # Choose just one initiator in each pair. Both sides have
+            # the same public references even if their clocks differ.
+            ally = next((s for s in local if b.me < s and s in b.allies
+                         and b.risk(s) < .45 and b.trust(s) >= .45), 0)
             if ally:
                 yield Choice("regroup", ally, (propose("stay", "talk", target=ally), None))
         if (v.phase == "day" and w.clock >= .53 and not b.sent["ask"] and not b.sent["follow_up"]
                 and not b.direct and not b.cursed):
             scout = promised("talk", "accept_watch")
             ask = propose("ask", "talk", target=local[0])
-            if scout and scout.mode != "aside":
-                # An earlier aside is not quoted in public.
-                follow = propose("follow_up", "talk", target=scout.speaker, reply=scout.number)
+            if scout and (mode := reply_mode(scout)):
+                follow = propose("follow_up", mode, target=scout.speaker, reply=scout.number)
                 yield Choice("encounter", 0, (follow, ask, None))
             else:
                 yield Choice("encounter", 0, (ask, None))
@@ -240,7 +259,11 @@ class Initiative:
         seated = {s.person_ref for s in v.council.seats}
         if left > 22.5 - .42 * self.index:
             return
-        pressed = b.accusers(b.me)
+        def spoken_against(who):
+            return [r for r in b.turns if r.day == b.day and r.mode != "aside" and r.speaker != b.me
+                    and r.subject == who and r.note.concern]
+        against_me = spoken_against(b.me)
+        pressed = {r.speaker for r in against_me}
         public = {r.intent for r in b.turns if r.day == b.day and r.mode == "council" and r.speaker == b.me}
         def line(intent, ref=0, reply=0):
             return propose(intent, subject=ref, reply=reply)
@@ -251,7 +274,7 @@ class Initiative:
                 and check.speaker != b.me and "confirm" not in public):
             yield Choice("clarify", 0, (line("confirm", reply=check.number), None))
         if pressed and "deny" not in public:
-            claim = next((r.number for r in reversed(b.turns) if r.subject == b.me and r.speaker in pressed), 0)
+            claim = against_me[-1].number
             yield Choice("defence", 0, (line("deny", reply=claim), line("challenge", reply=claim), None))
         if b.cursed:
             others = [i for i in b.others if i in seated]
@@ -274,18 +297,27 @@ class Initiative:
             return
         if b.direct:
             who, how = next(iter(b.direct.items()))
-            if who in seated and not public.intersection(("report", "change")):
-                yield Choice("witness", 0, (line("report" if how == "sight_rune" else "change", who), None))
+            if who in seated and not public.intersection(IDENTIFICATIONS):
+                yield Choice("witness", 0, (line(SIGHT_CLAIM[how], who), None))
         suspect = b.suspect()
         if suspect in seated and suspect and "accuse" not in public:
             basis = next((r.number for r in reversed(b.turns)
                           if r.subject == suspect and (r.note.first_hand or r.mode.startswith("sight_"))), 0)
             yield Choice("endorse", suspect, (line("accuse", suspect, basis), None))
-        for liar in sorted(b.conflicts):
-            if liar in b.others and not b.sent["dispute"]:
-                yield Choice("contradiction", liar, (line("dispute", liar), None))
+        for speaker in sorted(b.conflicts):
+            if (speaker not in b.others or speaker not in seated
+                    or b.sent["dispute"] or b.sent["object"]):
+                continue
+            # Falsely accusing me, or disagreeing with my own evidence,
+            # is not a change of story. Never disclose an aside here.
+            claims = [r for r in b.turns if r.speaker == speaker and r.mode != "aside"
+                      and (r.note.first_hand or r.intent == "deny")]
+            if claims:
+                changed = speaker in b.changed_claim and len({r.subject for r in claims if r.note.first_hand}) > 1
+                intent = "dispute" if changed else "object"
+                yield Choice("contradiction", speaker, (line(intent, speaker, claims[-1].number), None))
         for ally in sorted(b.allies):
-            if (b.accusers(ally) and b.risk(ally) < .5 and ally != suspect and ally in seated
+            if (spoken_against(ally) and b.risk(ally) < .5 and ally != suspect and ally in seated
                     and not b.defended(ally) and "defend" not in public):
                 yield Choice("protect", ally, (line("defend", ally), None))
         if suspect:

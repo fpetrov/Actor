@@ -77,6 +77,7 @@ class Ledger:
         self.estimates = {}
         self.declared = {}
         self.conflicts = set()
+        self.changed_claim = set()
         self.allies = set()
         self.offers = {}
         self.assignment = ""
@@ -175,7 +176,7 @@ class Ledger:
                 self.current.append(subject)
         if r.intent == "defend":
             self._defended.add(subject)
-        if r.intent not in ("report", "change", "deny", "relay", "accuse", "check") and not sight:
+        if not r.note.concern and r.intent != "deny" and not sight:
             return "social"
         if not sight and r.note.first_hand:
             old = self._claimed.setdefault(r.speaker, subject)
@@ -183,6 +184,7 @@ class Ledger:
             # both hold. Keep the first report but do not count the second.
             if old != subject:
                 self.conflicts.add(r.speaker)
+                self.changed_claim.add(r.speaker)
                 return "contradiction"
             if subject == self.me and not self.cursed:
                 self.conflicts.add(r.speaker)

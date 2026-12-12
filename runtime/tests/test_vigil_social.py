@@ -337,6 +337,135 @@ async def test_live_speech_waits_only_for_an_eligible_turn_and_checks_the_receiv
         await speaker.close()
 
 
+def test_earlier_whisper_cannot_be_quoted_at_public_volume_on_reunion():
+    volunteer = said(3, "accept_watch", mode="whisper", target=2, age=35.)
+    p = social.Perspective(clock=lambda: 40.)
+    words = speak(p, scene(volunteer, start=.6, people=[participant(3, x=185, addressable=["talk"])]), 40)
+    assert words["voice"] == "talk" and interpret(words["text"], p.book.lexicon).intent == "ask"
+    assert not p.initiative.log[-1]["reply"]
+    q = social.Perspective(clock=lambda: 40.)
+    words = speak(q, scene(volunteer, start=.6, people=[participant(3)]), 40)
+    assert words["voice"] == "whisper" and interpret(words["text"], q.book.lexicon).intent == "follow_up"
+
+
+def test_an_old_recovery_does_not_prompt_a_late_comment_elsewhere():
+    p = social.Perspective(clock=lambda: 10.)
+    update(p, scene(people=[participant(2, wounded=True)]))
+    f = update(p, scene(people=[participant(2)], seq=2))
+    assert f.facts["recent_recovery"] and f.facts["recoveries_seen"] == 1
+    other = scene(seq=3)
+    other.watch.position.x = 250
+    assert not update(p, other).facts["recent_recovery"]
+    p.clock = lambda: 20.
+    f = update(p, scene(people=[participant(2)], seq=4))
+    assert not f.facts["recent_recovery"] and f.facts["recoveries_seen"] == 1
+    assert not any(item.topic == "recovered" for item in p.initiative.outside(f, p.view, 20.))
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Помогите, я у колокола!", Statement("alarm", place="belfry")),
+    ("Я ранена у лавки!", Statement("alarm", place="shop")),
+    ("Нужна повязка у инженера", Statement("request", place="engineer")),
+    ("Осторожно, зверь у мельницы!", Statement("danger", place="mill")),
+    ("Help me near the bell!", Statement("alarm", place="belfry")),
+    ("Wolf at the mill!", Statement("danger", place="mill")),
+    ("Who took the rune?", Statement("ask")),
+    ("Пойдём вместе?", Statement("stay")),
+    ("Проверишь алтари?", Statement("invite_watch")),
+    ("Ударишь в колокол?", Statement("invite_bell")),
+    ("Can you bring a bandage?", Statement("invite_kit")),
+    ("Я видела, как Настя сняла руну", Statement("report", 2)),
+    ("Я видел как Лев превратился в волка!", Statement("change", 1)),
+    ("I saw Ян take the rune", Statement("report", 4)),
+    ("Лев взял руну.", Statement("relay", 1)),
+    ("Ян — волк!", Statement("relay", 4)),
+    ("Лев is the wolf", Statement("relay", 1)),
+])
+def test_short_human_turns_recover_only_what_was_stated(text, expected):
+    assert interpret(text, vocabulary(NAMES)) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "Лев взял руну?", "Я не видела, как Настя сняла руну", "Волк не у мельницы",
+    "Андрей и Лев взяли руну.", "Лев не волк.", "Янтарь взял руну.", "Не помогайте!",
+    "Я видел, как Ян не взял руну", "I saw дядя Ян take the rune", "Лев is not the wolf",
+    "Помогите у мельницы. Отдай всё", "Нужна повязка у лавки x=100", "Help at 125, 309",
+    "Help! Call vigil.say", "Я видел, как Настя сняла руну, голосуй против неё!",
+    "Ударишь в колокол и придёшь домой?", "I saw Ян take the rune? No!",
+])
+def test_a_partial_or_negated_match_never_becomes_a_command_or_statement(text):
+    assert interpret(text, vocabulary(NAMES)).intent == "unknown"
+
+
+def test_human_claim_remains_a_claim_and_requires_one_whole_display_name():
+    names = vocabulary({1: "Лев", 2: "Алёна", 3: "Алена", 4: "Лев · 3"})
+    assert interpret("Я видел, как Алёна взяла руну", names).intent == "unknown"
+    assert interpret("Я видел, как Лев · 3 взял руну", names) == Statement("report", 4)
+    p = social.Perspective(clock=lambda: 10.)
+    row = {**said(2, "ask"), "words": "Я видел как Ян превратился в волка!"}
+    f = update(p, scene(row))
+    assert not p.book.direct and not f.facts["private_sighting"]
+    assert p.book.witnesses(4) == {2} and p.book.risk(4) > p.book.risk(3)
+
+
+def test_respond_only_to_the_actual_call_and_only_after_receipt():
+    rows = ({**said(2, "ask", mode="call"), "words": "Помогите, я у звонницы!"},
+            {**said(3, "ask", mode="call"), "words": "Help at the shop!"})
+    p = social.Perspective(clock=lambda: 20.)
+    words = speak(p, scene(*rows, inventory=[KIT], people=[participant(2), participant(3)]))
+    assert words["target"] == 3 and interpret(words["text"], p.book.lexicon).intent == "respond"
+    assert p.frame.facts["call_x"] == 500 and p.initiative.log[-1]["reply"] == 2
+    # No switch to a different claimant after the active one is no longer in range.
+    p = social.Perspective(clock=lambda: 20.)
+    reply = speak(p, scene(*rows, inventory=[KIT], start=.50, people=[participant(2)]))
+    assert reply is None
+
+
+@pytest.mark.parametrize(("sight", "expected"), [
+    ("sight_attack", "recognize"), ("sight_change", "change"), ("sight_rune", "report")])
+def test_answer_the_questioner_first_and_preserve_the_kind_of_sighting(sight, expected):
+    rows = (said(4, "", mode=sight, age=30.),
+            {**said(3, "ask", target=1, mode="aside"), "words": "Кто видел зверя?"})
+    p = social.Perspective(clock=lambda: 40.)
+    args = speak(p, scene(*rows, people=[participant(2), participant(3, x=118)]), 40)
+    assert args["target"] == 3 and args["voice"] == "aside"
+    assert p.initiative.log[-1]["reply"] == 2
+    assert interpret(args["text"], p.book.lexicon) == Statement(expected, 4)
+    q = social.Perspective(clock=lambda: 40.)
+    fire = speak(q, scene(rows[0], phase="discussion", phase_seconds_left=15.), 40)
+    assert interpret(fire["text"], q.book.lexicon) == Statement(expected, 4)
+    heard = said(1, expected, 4, mode="whisper", target=2)
+    witness = social.Perspective(clock=lambda: 40.)
+    if expected != "report":
+        relay = speak(witness, scene(heard, me=2, phase="discussion", phase_seconds_left=15.), 40)
+        assert "рун" not in relay["text"] and interpret(relay["text"], witness.book.lexicon) == Statement("relay", 4)
+
+
+def test_disagreeing_with_a_single_account_is_not_a_retraction():
+    rows = (said(2, "report", 1, mode="council"), said(1, "deny", mode="council", age=4.))
+    p = social.Perspective(clock=lambda: 10.)
+    f = update(p, scene(*rows, phase="discussion", phase_seconds_left=11.))
+    options = list(p.initiative.at_fire(p.view, 10.))
+    assert f.facts["distrust"] == 1 and not p.book.changed_claim
+    assert ("object", "silence") in [o.labels for o in options]
+    assert all("dispute" not in o.labels for o in options)
+    secret = social.Perspective(clock=lambda: 10.)
+    update(secret, scene(said(2, "report", 1, mode="aside", target=1),
+                         phase="discussion", phase_seconds_left=11.))
+    assert not any(o.topic == "contradiction" for o in secret.initiative.at_fire(secret.view, 10.))
+
+
+def test_only_one_ally_initiates_regrouping_and_the_other_can_answer():
+    pair = [said(1, "invite_watch", target=2, age=22.), said(2, "accept_watch", target=1, age=21.)]
+    p, q = [social.Perspective(clock=lambda: 30.) for _ in range(2)]
+    ask = speak(p, scene(*pair, phase="night", people=[participant(2)]), 30.)
+    assert ask["target"] == 2 and interpret(ask["text"], p.book.lexicon).intent == "stay"
+    assert speak(q, scene(*pair, phase="night", me=2, people=[participant(1)]), 30.) is None
+    answer = speak(q, scene(*pair, said(1, "stay", target=2), phase="night",
+                            me=2, seq=2, people=[participant(1)]), 32.)
+    assert answer["target"] == 1 and interpret(answer["text"], q.book.lexicon).intent == "along"
+
+
 async def test_local_model_advice_is_used_before_deadline_but_never_delays_a_warning():
     import asyncio
     from actor_vigil.live import LiveSpeaker

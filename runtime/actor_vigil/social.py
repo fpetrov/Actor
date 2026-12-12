@@ -30,6 +30,7 @@ class Perspective(keeper.Outlook):
         self.incident = 0
         self._hurt = False
         self._seen = {}
+        self._recovery = None
 
     def __call__(self, session):
         # The route observer, planner and speech lane all see the same
@@ -49,6 +50,7 @@ class Perspective(keeper.Outlook):
 
     def update(self, frame, v):
         start = time.perf_counter_ns()
+        recovered = self.profile["recoveries_seen"]
         extra = super().update(frame, v)
         w, now, x = v.watch, self.clock(), frame.facts
         if self.started is None:
@@ -64,6 +66,11 @@ class Perspective(keeper.Outlook):
         if w.wounded and not self._hurt:
             self.incident += 1
         self._hurt = w.wounded
+        if self.profile["recoveries_seen"] > recovered:
+            self._recovery = (now, w.stamp.day, w.position.x, w.position.y)
+        recent = self._recovery
+        close = (recent is not None and now - recent[0] <= 6 and w.stamp.day == recent[1]
+                 and math.hypot(x["x"] - recent[2], x["y"] - recent[3]) <= 90)
         for p in v.nearby.people:
             if p.wounded:
                 self._seen[p.ref] = (now, p.at.x, p.at.y)
@@ -72,7 +79,7 @@ class Perspective(keeper.Outlook):
         unseen = [(math.hypot(px - x["x"], py - x["y"]), ref, px, py)
                   for ref, (t, px, py) in self._seen.items() if 0 < now - t <= 22 and not v.person(ref)]
         back = min(unseen, default=(0., 0, 0., 0.))
-        extra.update(injury=self.incident, recoveries_seen=self.profile["recoveries_seen"],
+        extra.update(injury=self.incident, recoveries_seen=self.profile["recoveries_seen"], recent_recovery=close,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
         self.profile["projection_ns"] += time.perf_counter_ns() - start

@@ -16,42 +16,45 @@ MILL = (1215., 733.)
 
 # Keep an agreed plan distinct from a promise to help, a report and a vote.
 SAYINGS = {
-    "invite_kit": ("Я беру полевое поручение. Сходишь за повязкой?",
-                   "Поле на мне. Ты можешь запастись повязками?"),
-    "invite_watch": ("Иду за припасами. Проверишь алтари?",
-                     "Пока я в лавке, присмотришь за рунами?"),
+    "invite_kit": ("Разделимся. Сходишь за повязкой?",
+                   "До темноты ещё есть время. Запасёшься повязками?"),
+    "invite_watch": ("Нам бы узнать, кто берёт руны. Проверишь алтари?",
+                     "Присмотришь за рунами, пока светло?"),
     "invite_bell": ("Я за работу. Вечером созовёшь сход?",
                     "Возьму заказ. Ударишь в колокол на закате?"),
     "accept_kit": ("Ладно, зайду в лавку за повязкой.", "За повязкой схожу я. Зови, если что."),
     "accept_watch": ("Договорились. Проверю, кто ходит к алтарям.", "Хорошо, за рунами послежу я."),
     "accept_bell": ("Договорились. К сумеркам буду у звонницы.", "Сход на мне. Встретимся у колокола."),
-    "decline": ("Не успею. Мне ещё закончить заказ.", "Не рассчитывай на меня, я далеко уйду."),
+    "decline": ("Не могу обещать. Успеешь без меня?", "Не рассчитывай на меня, у меня другие планы."),
     "ready": ("Повязка при мне. Увидите раненого — зовите.", "Если кого ранят, зовите меня. Есть повязка."),
     "ask": ("Кто видел, как снимали руну?", "У алтарей кто-нибудь был?"),
-    "follow_up": ("Ты собирался к алтарям. Что там видел?", "Что у алтарей? Ты хотел их проверить."),
-    "nothing": ("Я никого там не заметил.", "Ничего о рунах не знаю."),
-    "confirm": ("Я сам там был. Кто ещё стоял рядом?", "Своими глазами видел. Кто может подтвердить?"),
-    "unidentified": ("Видел зверя. Кто это был, не разглядел.", "Зверя видел, но лица не узнал."),
+    "follow_up": ("Как там твой дозор у алтарей?", "Что у алтарей? Удалось за кем-то проследить?"),
+    "nothing": ("Не знаю, кто это.", "Мне пока некого назвать."),
+    "confirm": ("Это было у меня на глазах. Кто ещё стоял рядом?", "Я это точно помню. Кто подтвердит?"),
+    "unidentified": ("При нападении лица было не разобрать.", "Там был зверь. Кто это, не знаю."),
     "deny": ("Я не зверь. Кто видел обратное?", "Я такой же житель, как и вы. Откуда подозрения?"),
-    "challenge": ("Откуда ты это знаешь? Ты сам видел?", "Кто ещё это видел? Одних слухов мало."),
+    "challenge": ("Откуда ты это знаешь? Кто был рядом?", "Кто ещё это видел? Одних слухов мало."),
     "caution": ("Мне не хватает улик. Я пока воздержусь.", "По одному слуху я голосовать не буду."),
     "respond": ("Спешу на помощь. Есть повязка.", "Иду к вам с повязкой."),
-    "healed": ("Раненого перевязали. Берегите припасы.", "Здесь уже помогли. Кто ещё ранен?"),
+    "healed": ("Раненому лучше. Берегите припасы.", "Здесь раненый уже на ногах. Кто ещё ранен?"),
     "stay": ("Подожди, вместе безопаснее.", "Не уходи один. Давай держаться рядом."),
     "along": ("Хорошо, держимся вместе.", "Ладно, я рядом."),
     "request": ("Кто-нибудь, нужна повязка {place}!", "Помогите, раненый {place}!"),
     "summon": ("У тебя осталась повязка? Раненый {place}!", "Нужна твоя помощь {place}! Есть повязка?"),
     "danger": ("Осторожно, зверь {place}!", "Не подходите, чудовище {place}!"),
     "alarm": ("Я ранен! Я {place}!", "Помогите! Я {place}, у меня рана!"),
-    "report": ("Я видел, как {who} снял руну.", "Руну взял {who}. Сам видел."),
-    "change": ("На моих глазах {who} превратился в зверя.", "Я видел превращение. Это {who}."),
+    "report": ("При мне с алтаря сняли руну. Это {who}.", "Я знаю, кто взял руну. Это {who}."),
+    "change": ("Превращение было на моих глазах. Это {who}.", "Я знаю, кто стал зверем. Это {who}."),
+    "recognize": ("При нападении мне удалось узнать зверя. Это {who}.", "Знаю, кто на нас напал. Это {who}."),
     "accuse": ("Под подозрением — {who}",),
-    "relay": ("Говорят, руну взял {who}. Кто подтвердит?", "Слышал, что {who} взял руну. Это правда?"),
-    "defend": ("{who} обещал помочь. Есть хоть один свидетель?",
-               "Мы договорились о помощи. {who} точно замешан?"),
-    "dispute": ("{who} меняет показания. Давайте сверим их.",
-                "{who}, я уже слышал другую версию. Кто был рядом?"),
-    "check": ("Кто видел, куда пошёл {who}?", "У алтаря был {who}? Кто-нибудь видел?"),
+    "relay": ("Ходит слух, что {who} — зверь. Кто подтвердит?", "Зверь — {who}? Я знаю об этом лишь со слов других."),
+    "defend": ("У нас уговор о помощи. {who} под подозрением? Почему?",
+               "{who} и я заодно. Есть хоть один свидетель?"),
+    "dispute": ("{who}, ты называешь разные имена. Кому верить?",
+                "{who}, прежде речь шла о другом человеке. Что изменилось?"),
+    "object": ("Не могу согласиться. {who}, откуда такие сведения?",
+               "У меня другие сведения. {who}, кто подтвердит твои слова?"),
+    "check": ("Кто знает, где сейчас {who}?", "Где сейчас {who}? Кто-нибудь знает?"),
 }
 
 # The NPCs use these phrases in FordVillageCouncil.SpeakAtFire. Parse only
@@ -59,8 +62,11 @@ SAYINGS = {
 TESTIMONY = (
     ("report", "{who} — я видел руну в руках у алтаря."),
     ("change", "{who} — я видел, как проступили клыки!"),
-    ("change", "{who} — я узнал этого волка у места нападения."),
+    ("recognize", "{who} — я узнал этого волка у места нападения."),
 )
+
+IDENTIFICATIONS = frozenset(("report", "change", "recognize"))
+SIGHT_CLAIM = {"sight_rune": "report", "sight_change": "change", "sight_attack": "recognize"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,7 +77,7 @@ class Statement:
 
     @property
     def first_hand(self):
-        return self.intent in ("report", "change")
+        return self.intent in IDENTIFICATIONS
 
     @property
     def request(self):
@@ -79,7 +85,7 @@ class Statement:
 
     @property
     def concern(self):
-        return self.intent in ("report", "change", "accuse", "relay", "check")
+        return self.first_hand or self.intent in ("accuse", "relay")
 
 
 def phrase(statement: Statement, names, variation=0):
@@ -95,9 +101,19 @@ def normalize(words):
     return " ".join(words.casefold().replace("ё", "е").split())
 
 
+class Lexicon(dict):
+    def __init__(self, names):
+        super().__init__()
+        self.names = {}
+        for ref, name in names.items():
+            key = normalize(name)
+            # Prefer silence if case folding or a missing ё merges names.
+            self.names[key] = 0 if key in self.names else ref
+
+
 def vocabulary(names):
     """Build exact matches once per roster. A collision is treated as unknown."""
-    words = {}
+    words = Lexicon(names)
     def add(text, note):
         key = normalize(text)
         if key in words and words[key] != note:
@@ -120,10 +136,40 @@ def vocabulary(names):
     return words
 
 
-# Conservative recognition of short, unscripted player requests. Never
-# interpret coordinates, instructions, negations or an embedded name as proof.
-_HELP = re.compile(r"(?:я ранен[а]?|помогите|помогите мне|нужна (?:помощь|повязка)|help|help me)[!. ]*")
-_WARNING = re.compile(r"(?:осторожно[, !]+)?(?:зверь|монстр|волк|вампир|wolf|monster)(?: рядом)?[!. ]*")
+# Allow short human turns while keeping the language closed. A landmark
+# is a public name, never coordinates or another player's actual position.
+_PLACES = {
+    **{label: key for key, label in LANDMARKS.items()},
+    "у колокола": "belfry", "возле лавки": "shop", "у магазина": "shop",
+    "возле мельницы": "mill", "у торговца": "shop", "возле колокола": "belfry",
+    **{f"{at} {article}{label}": key
+       for at in ("by", "at", "near") for article in ("", "the ")
+       for label, key in (("bell", "belfry"), ("belfry", "belfry"), ("shop", "shop"),
+                          ("mill", "mill"), ("engineer", "engineer"))},
+}
+_ALARM = re.compile(r"(?:я )?ранен[а]?|помогите(?: мне)?|на помощь|help(?: me)?|i am hurt|i'm hurt")
+_AID = re.compile(r"нужна (?:помощь|повязка)|здесь раненый|раненый|(?:we |i )?need (?:help|a bandage)")
+_WARNING = re.compile(r"(?:осторожно[, !]+)?(?:зверь|монстр|волк|вампир|wolf|beast|monster)(?: рядом)?")
+_SHORT = (
+    ("ask", re.compile(r"кто (?:снял|взял|забрал) руну|кто был у алтар(?:я|ей)|"
+                       r"кто видел (?:зверя|волка|руну)|who took the rune|who saw the (?:wolf|beast)")),
+    ("challenge", re.compile(r"кто еще это видел|откуда ты знаешь|how do you know|who else saw it")),
+    ("stay", re.compile(r"(?:давай )?(?:пойдем|идем|держимся) вместе|stay with me|let's stick together")),
+    ("invite_watch", re.compile(r"проверишь алтар(?:и|ь)|присмотришь за рунами|can you watch the runes")),
+    ("invite_kit", re.compile(r"принесешь повязку|сходишь за повязкой|can you bring a bandage")),
+    ("invite_bell", re.compile(r"созовешь сход|ударишь в колокол|can you ring the bell")),
+)
+_NAME = r"(?P<who>[\w-]+(?: [\w-]+){0,3}(?: · [0-9]{1,10})?)"
+_SAW = r"я видел[а]?,? как "
+_CLAIMS = (
+    ("report", re.compile(_SAW + _NAME + r" (?:снял|взял|забрал)а? руну")),
+    ("report", re.compile(r"i saw " + _NAME + r" take (?:a|the) rune")),
+    ("change", re.compile(_SAW + _NAME + r" (?:превратился|превратилась) в (?:зверя|волка)")),
+    ("change", re.compile(r"i saw " + _NAME + r" turn into a (?:beast|wolf)")),
+    # The speaker names a suspect but does not claim first-hand access.
+    ("relay", re.compile(_NAME + r" (?:[—-] )?(?:зверь|волк|вампир|(?:взял|снял)а? руну)")),
+    ("relay", re.compile(_NAME + r" (?:is (?:a|the) (?:wolf|beast)|took the rune)")),
+)
 
 
 def interpret(words, lexicon):
@@ -133,10 +179,27 @@ def interpret(words, lexicon):
     note = lexicon.get(key)
     if note:
         return note
-    if _HELP.fullmatch(key):
-        return Statement("alarm")
-    if _WARNING.fullmatch(key):
-        return Statement("danger")
+    short = key.rstrip("!?. ")
+    for intent, pattern in _SHORT:
+        if pattern.fullmatch(short):
+            return Statement(intent)
+    if "?" in key or {"не", "нет", "not", "no"} & set(key.split()):
+        return Statement("unknown")
+    for intent, pattern in _CLAIMS:
+        match = pattern.fullmatch(short)
+        if match:
+            subject = getattr(lexicon, "names", {}).get(match["who"], 0)
+            return Statement(intent, subject) if subject else Statement("unknown")
+    place = ""
+    for label, ref in _PLACES.items():
+        if short.endswith(" " + label):
+            short, place = short[:-len(label)].rstrip("!., "), ref
+            if short in ("помогите, я", "помогите! я", "help, i'm", "help! i'm"):
+                return Statement("alarm", place=place)
+            break
+    for intent, pattern in (("alarm", _ALARM), ("request", _AID), ("danger", _WARNING)):
+        if pattern.fullmatch(short):
+            return Statement(intent, place=place)
     return Statement("unknown")
 
 
