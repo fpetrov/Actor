@@ -1,0 +1,45 @@
+"""All hidden truth is introduced here, after the players have returned."""
+import pytest
+from actor_research.conversations import grade, summary
+
+
+def player(ref, role, **overrides):
+    result = dict(ref=ref, events=[], speech=[], actions=[], profile={"projection_ns": 60, "projection_count": 3},
+                  evicted=0, assignment="", allies=[], estimates={3-ref: 1.}, suspect=0,
+                  summary=dict(role=role, result="monster", survived=True, effects={}, operations=1,
+                               confirmed=1, interrupted=0, active_s=3., seconds=9.))
+    result.update(overrides)
+    return result
+
+
+def test_missing_or_inconsistent_outcome_is_not_a_loss():
+    one = player(1, "villager")
+    for result in ["village", None]:
+        other = player(2, "werewolf")
+        other["summary"]["result"] = result
+        with pytest.raises(ValueError):
+            grade([one, other])
+    with pytest.raises(ValueError):
+        grade([one, one])
+
+
+def test_role_scores_and_pre_claim_reliability_exclude_self_and_unobserved_interactions():
+    events = [dict(echo=True), dict(echo=False, voice="sight_beast"), dict(
+        number=3, echo=False, voice="whisper", source=2, intent="deny", overheard=False,
+        subject=2, disputed=True, trust_before=.6, risk_before=0., risk_after=1.,
+        suspect_before=0, suspect_after=2)]
+    p = player(1, "villager", events=events, allies=[2], actions=[dict(goal="vote", target=2, ok=True)])
+    report = summary([grade([p, player(2, "werewolf")])])
+    c = report["counts"]
+    assert c["claims"] == c["false"] == c["false_flag"] == c["correct_switch"] == c["voted_switch"] == 1
+    assert c["agreements"] == 0 and report["rates"]["agreement_quality"] is None
+    assert report["rates"]["source_brier"] == .36 and report["rates"]["belief_brier"] == 0.
+    assert report["rates"]["work_share"] == pytest.approx(1/3, abs=.000001)
+    assert report["rates"]["receipts_per_line"] is None
+
+
+def test_a_reciprocal_pair_counts_once_and_requires_both_owners():
+    p = player(1, "villager", allies=[2])
+    q = player(2, "werewolf", allies=[1])
+    report = summary([grade([p, q])])
+    assert report["counts"]["agreements"] == 1 and report["rates"]["agreement_quality"] == 0
