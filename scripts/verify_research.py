@@ -209,6 +209,15 @@ def check_derived(root, registry, manifests, configs):
             if configs[label]["plan"] != design or configs[label]["split"] != split:
                 raise ValueError("Incorrect reserved starts for first-job evaluation")
             vigil_morning.verify(root / label)
+    label = "vigil-partners"
+    if label in configs:
+        import vigil_partners
+        cfg = vigil_partners.inputs(root, registry["panels"])
+        blocks = artifacts.read_json(root / label / "blocks.json")
+        result = vigil_partners.report(root, registry["panels"], blocks)
+        expected = dict(config_sha256=artifacts.digest(cfg), **result)
+        if configs[label] != cfg or expected != artifacts.read_json(root / label / "report.json"):
+            raise ValueError("Partner movements did not reproduce")
     label = "vigil-aid-waits"
     if label in configs:
         import vigil_aid_waits
