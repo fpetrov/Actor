@@ -1,0 +1,139 @@
+{
+  "config_sha256": "2ff65547f7bdf330037217599ae1818b4b64271bfdad13be6f57e56589555015",
+  "devices": {
+    "cpu": {
+      "cold_group_s": [
+        1.185504,
+        1.171582,
+        1.200827,
+        1.12664
+      ],
+      "cycle": {
+        "by_launch": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "by_slot": [
+          8,
+          0,
+          0,
+          0
+        ],
+        "distinct_answer_sets": 1,
+        "n": 64,
+        "on_time": 8,
+        "p50_s": 2.085199,
+        "p95_s": 3.44294,
+        "tokens": 36528
+      },
+      "direct": {
+        "by_launch": [
+          12,
+          12,
+          12,
+          12
+        ],
+        "by_slot": [
+          16,
+          16,
+          16,
+          0
+        ],
+        "distinct_answer_sets": 1,
+        "n": 64,
+        "on_time": 48,
+        "p50_s": 0.656421,
+        "p95_s": 0.980936,
+        "tokens": 10368
+      },
+      "load_s": [
+        4.278239,
+        3.658743,
+        3.689255,
+        3.622212
+      ],
+      "matching_reference": [
+        47,
+        47,
+        47,
+        47
+      ],
+      "matching_strategies": [
+        35,
+        35,
+        35,
+        35
+      ]
+    },
+    "cycle_same": 64,
+    "direct_same": 64,
+    "mps": {
+      "cold_group_s": [
+        0.742791,
+        0.500208,
+        0.491222,
+        0.487242
+      ],
+      "cycle": {
+        "by_launch": [
+          11,
+          10,
+          10,
+          10
+        ],
+        "by_slot": [
+          16,
+          16,
+          9,
+          0
+        ],
+        "distinct_answer_sets": 1,
+        "n": 64,
+        "on_time": 41,
+        "p50_s": 0.701845,
+        "p95_s": 1.172481,
+        "tokens": 36528
+      },
+      "direct": {
+        "by_launch": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "by_slot": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "distinct_answer_sets": 1,
+        "n": 64,
+        "on_time": 64,
+        "p50_s": 0.206289,
+        "p95_s": 0.332958,
+        "tokens": 10368
+      },
+      "load_s": [
+        3.612755,
+        3.749604,
+        3.676606,
+        3.632142
+      ],
+      "matching_reference": [
+        47,
+        47,
+        47,
+        47
+      ],
+      "matching_strategies": [
+        35,
+        35,
+        35,
+        35
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "answers": "2043ec3c76825f1f9108582890d6bdf40c558bff83bdb03ab1d3a1a4ee3e381a",
+  "deadline": 0.9,
+  "inputs": [
+    "supplies",
+    "watch",
+    "scout",
+    "kit"
+  ],
+  "model": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "order": [
+    "cpu",
+    "mps",
+    "mps",
+    "cpu",
+    "mps",
+    "cpu",
+    "cpu",
+    "mps"
+  ],
+  "strategy": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595",
+  "study": "vigil.local.queue.v1",
+  "threads": 2,
+  "torch": "2.14.1",
+  "transformers": "4.57.6"
+}
