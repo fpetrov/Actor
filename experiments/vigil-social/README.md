@@ -111,3 +111,60 @@ the next available frame. Under load a completed forward can still miss a
 valid opportunity. Track all forwards, including abandoned results. Cyclic
 scoring is one decision with multiple forwards. No prompted names, message
 text, role labels of other players or conversation history go to the model.
+
+
+## Additional private replay
+
+This is a **post hoc** diagnostic. It leaves the registered outcomes in the
+original report unchanged. Score the complete cohort with the recorded
+runner first. Then use a checkout containing `vigil_debrief.py`.
+
+```sh
+python scripts/vigil_debrief.py --root build/agents --scores build/agents-scores \
+  --output build/agents-beliefs
+```
+
+The reader verifies the original score and every per-start manifest, checks
+that the grade can be reproduced from exactly these players, then replays
+each personal stream of semantic receipts. It compares each change in trust,
+suspicion and probability with what that player logged. A dropped receipt
+excludes **the whole game** from evidence and commitment diagnostics.
+Role outcomes and survival times remain countable. See `incomplete_ledgers`.
+Compute probabilities from receipt types alone. Stored posteriors and
+the hidden identity of the marked player only enter scoring or verification.
+
+- `replay_*` compares four memory rules on the same received evidence, holding
+  subsequent words and actions fixed. `effect_*` measures the increase in
+  multiclass Brier loss when removing a particular source of evidence.
+  Repeated claims, overheard words, denials and council testimony may overlap.
+  A positive value means the original information helped in this replay.
+  `sensitive_*` counts confirmed nonempty ballots that matched the original
+  suspect and lost that support after removal. `misled_*` restricts that
+  count to mistakes. This does not identify the result of playing without
+  a channel or the intent of a speaker.
+- Before a vote the observer can try to estimate another player's posterior.
+  Start that hypothetical listener as a civilian. Compare the prior, the
+  observer's own beliefs after eliminating the listener, treating every
+  utterance the observer heard as shared, and using only public council
+  testimony or words the listener wrote or was addressed in. The third
+  method even projects private asides, as a negative control **in replay**.
+  No method gets the listener's private evidence or ballot as input. Score
+  on ordered pairs of civilians with a confirmed vote on the same day.
+  A vote can be an abstention. The observer and listener cutoffs are their
+  own last observations before attempting those votes. The target is that
+  listener's estimated distribution, not the true allegiance of each player.
+- `pledges_*` requires a directed offer, successful acceptance and an echo
+  in the same private stream on that day. Each may get credit for one
+  consistent subsequent confirmed action that day. Never reuse an action.
+  Reaching the belfry alone does not count as ringing the bell. Count
+  accompaniment only with a unique possible ally. Missing echoes and
+  ambiguous escorts are explicit. The action may also have been useful
+  without the conversation. `rescued_caller` requires the caller to identify
+  themselves as injured and the confirmed patient to match.
+
+Rates pool eligible observations. Paired differences give equal weight to
+each eligible start and use the same seed bootstrap as the primary panel.
+One eligible game has no interval. No eligible observations give a null rate.
+Publish only `config.json`, `manifest.json`, `report.json` and `blocks.json`.
+The latter contains counts and sums per start without transcripts, seat
+keys or message records.

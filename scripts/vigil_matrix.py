@@ -80,8 +80,8 @@ def source():
     return files.digest({str(path.relative_to(base)): files.checksum(path) for path in code})
 
 
-def cell(folder, expected):
-    """Reject incomplete manifests, configuration drift and nonreproducible scores."""
+def trajectories(folder, expected):
+    """Recompute the match grade independently of the aggregate report format."""
     meta = files.verify(folder)
     seed, = expected["seeds"]
     if files.read_json(folder / "config.json") != expected:
@@ -99,6 +99,12 @@ def cell(folder, expected):
     grade = conversations.grade(participants, meter=match.get("meter"))
     if any(match[k] != grade[k] for k in grade):
         raise ValueError("Match grade differs from trajectories")
+    return match, participants, meta
+
+
+def cell(folder, expected):
+    """Reject incomplete manifests, configuration drift and nonreproducible scores."""
+    match, _, meta = trajectories(folder, expected)
     report = files.read_json(folder / "report.json")
     if report != dict(study=expected["study"], config_sha256=files.digest(expected),
                       **conversations.summary([match])):
