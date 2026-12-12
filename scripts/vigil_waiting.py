@@ -1,20 +1,13 @@
 """Bound time spent in the field without a goal, once per owner before pooling."""
 from __future__ import annotations
 
-import argparse
 from collections import Counter
 import math
-from pathlib import Path
 import sys
 
-from actor_research import artifacts, conversations, rests, stats
-import verify_research
-import vigil_audit
-import vigil_debrief
-import vigil_matrix
+from actor_research import conversations, rests, stats
+import vigil_analysis
 
-
-BASE = Path(__file__).resolve().parents[1]
 PANELS = ("coordination", "routes", "inquiry", "professions")
 SIDES = ("civilian", "marked")
 WAITS = tuple("wait_" + k for k in sorted(rests.PURPOSES))
@@ -127,43 +120,14 @@ def design(panel):
     return dict(study="vigil.waiting.v1", panel=panel)
 
 
+def calculate(_panel, plan, blocks, cells, totals):
+    return aggregate(plan, blocks, cells, totals)
+
+
 def run(panel, scores, logs, output, root=None, replay=None):
-    cfg = design(panel)
-    plan = vigil_matrix.Panel.model_validate(artifacts.read_json(BASE / f"experiments/vigil-social/{panel}.json"))
-    raw = artifacts.read_json(scores / "config.json")["panel"]
-    if plan != vigil_matrix.Panel.model_validate(raw):
-        raise ValueError("Different panel")
-    scored, checked = artifacts.verify(scores), artifacts.verify(logs)
-    verify_research.check_logs(artifacts.read_json(logs / "config.json"), artifacts.read_json(logs / "report.json"),
-                               scored, raw)
-    cfg.update(scores=scored.get("source_manifest_sha256") or artifacts.checksum(scores / "manifest.json"),
-               logs=checked.get("source_manifest_sha256") or artifacts.checksum(logs / "manifest.json"))
-    if replay:
-        if ("blocks.json" not in artifacts.verify(replay)["files_sha256"]
-                or cfg != artifacts.read_json(replay / "config.json")):
-            raise ValueError("Different sources")
-        blocks = artifacts.read_json(replay / "blocks.json")
-    else:
-        vigil_audit.audited_panel(root, scores, logs, plan)
-        _, data = vigil_debrief.blocks(root, scores, collect)
-        blocks = {arm: {str(s): row for s, row in cells.items()} for arm, cells in data.items()}
-    report = aggregate(plan, blocks, artifacts.read_json(scores / "cells.json", 8_000_000)["values"],
-                       artifacts.read_json(scores / "report.json")["totals"])
-    out = artifacts.Run(output, cfg)
-    artifacts.save(output / "blocks.json", blocks)
-    out.finish(dict(config_sha256=out.config, **report), [sys.modules[__name__], artifacts, conversations, rests,
-               stats, vigil_audit, vigil_debrief, vigil_matrix, verify_research])
-    artifacts.verify(output)
-    if replay:
-        artifacts.match(replay, output, include=("blocks.json",))
+    vigil_analysis.analyze(panel, scores, logs, output, root=root, replay=replay, study=sys.modules[__name__],
+                           modules=(conversations, rests, stats))
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--panel", required=True, choices=PANELS)
-    source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--root", type=Path)
-    source.add_argument("--replay", type=Path)
-    for name in ("scores", "logs", "output"):
-        parser.add_argument("--" + name, type=Path, required=True)
-    run(**vars(parser.parse_args()))
+    vigil_analysis.main(sys.modules[__name__])

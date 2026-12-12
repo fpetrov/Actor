@@ -103,3 +103,17 @@ def test_rotating_counts_must_preserve_profession_and_first_offer_outcomes():
                    {"different_obtained": 1}, {"different_attempted": 0}, {"different_offered": 2}):
         with pytest.raises(ValueError, match="offer progression|Offer outcomes"):
             check(**change)
+
+
+def test_shared_replay_binds_the_named_panel_and_its_log_audit(tmp_path):
+    data = Path(__file__).resolve().parents[2] / "docs/research/results"
+    scores, logs = data / "vigil-inquiry", data / "vigil-inquiry-logs"
+    public = data / "vigil-findings"
+    study.run(scores, logs, tmp_path / "ok", replay=public)
+    with pytest.raises(ValueError, match="panel"):
+        study.run(scores, logs, tmp_path / "mismatch", panel="professions", replay=public)
+    with pytest.raises(ValueError):
+        study.run(scores, data / "vigil-routes-logs", tmp_path / "wrong-logs", replay=public)
+    for root, replay in [(tmp_path, public), (None, None)]:
+        with pytest.raises(ValueError, match="private trajectories or public blocks"):
+            study.run(scores, logs, tmp_path / "origin", root=root, replay=replay)

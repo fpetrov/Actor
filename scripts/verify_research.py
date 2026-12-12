@@ -173,21 +173,17 @@ def check_analysis(root, registry, origin, configs, label):
     scores = vigil_results.archive_name(panel)
     logs = registry["panels"][panel]["logs"]
     declared, overlap = method == "intentions", method == "overlap"
-    cfg = (vigil_findings.design(panel) if method == "findings"
-           else vigil_waiting.design(panel) if method == "waiting"
-           else vigil_horizons.design(panel, declared, overlap))
+    trial = {"findings": vigil_findings, "waiting": vigil_waiting}.get(method)
+    cfg = trial.design(panel) if trial else vigil_horizons.design(panel, declared, overlap)
     cfg.update(scores=origin(scores), logs=origin(logs))
     if artifacts.digest(cfg) != artifacts.digest(configs[label]):
         raise ValueError(f"Different design or parents for {label}")
     plan = vigil_results.Panel.model_validate(configs[scores]["panel"])
     blocks = artifacts.read_json(root / label / "blocks.json", 3_000_000)
-    if method in ("waiting", "findings"):
+    if trial:
         cells = artifacts.read_json(root / scores / "cells.json", 8_000_000)["values"]
-    if method == "findings":
-        report = dict(arms=vigil_findings.aggregate(plan, blocks, cells, panel))
-    elif method == "waiting":
         totals = artifacts.read_json(root / scores / "report.json", 8_000_000)["totals"]
-        report = vigil_waiting.aggregate(plan, blocks, cells, totals)
+        report = trial.calculate(panel, plan, blocks, cells, totals)
     else:
         report = vigil_horizons.summarize(panel, plan, blocks, declared, overlap)
     expected = dict(config_sha256=artifacts.digest(cfg), **report)
