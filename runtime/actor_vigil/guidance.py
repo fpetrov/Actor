@@ -1,14 +1,15 @@
 """Small, typed, on-demand rule cards and interruptible, purposeful waiting."""
 from __future__ import annotations
 
-from typing import Literal, Self
+from typing import Literal, Self, get_args
 
 from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillModel, SkillTimeout
 from pydantic import Field, JsonValue, model_validator
 
 from . import WATCH, pb
+from .actions import Operation
 from .handbook import handbook
-from .play import READ, View, boundary
+from .play import READ, Destination, View, boundary
 
 EFFECTS = {
     "Oil": "Light an unlit nearby torch. A field Light step instead uses job.",
@@ -28,8 +29,12 @@ EFFECTS = {
 }
 
 
+Topic = Literal["order", "profession", "item", "market", "council", "night", "watch", "speech",
+                "controls", "contacts", "timeline", "cooperation", "patrol"]
+
+
 class Question(SkillModel):
-    topic: Literal["order", "profession", "item", "market", "council", "night", "watch", "speech"]
+    topic: Topic
     item: str | None = Field(None, min_length=1, max_length=32)
 
     @model_validator(mode="after")
@@ -46,6 +51,60 @@ class Answer(SkillModel):
 
 def rule_card(q: Question, v: View):
     book = handbook()
+    if q.topic == "controls":
+        available = [op for op in get_args(Operation) if v.available(pb.ActionKind.Value(
+            "ACTION_KIND_" + op.upper()))]
+        return {"phase": v.phase, "canMove": v.watch.can_move, "operationsHere": available,
+                "destinations": list(get_args(Destination.model_fields["place"].annotation)),
+                "rules": "Use vigil.navigate with place. For person supply a visible target ref, "
+                         "for point supply x and y. For vigil.interact choose an available operation. "
+                         "Each is conditional on its own arguments. Start belongs to the host. "
+                         "Select the pocket by slot (1 to 5) and item. Select again to clear your hand. "
+                         "Swap needs other_slot. Drop leaves one unit unless whole_stack is true. "
+                         "Buy, make and fly take a zero-based index. Vote takes a seat or zero."}
+    if q.topic == "timeline":
+        w = v.watch
+        card = {"phase": v.phase, "day": w.stamp.day, "clock": w.clock, "phaseSecondsLeft": w.phase_seconds_left,
+                "daySeconds": 180, "bellWindow": [book.bellStart, book.bellEnd], "bellOpen": w.bell_open,
+                "nightStarts": .755, "dawn": .25, "rules": "Estimates assume uninterrupted clock time. "
+                "Meetings stop the clock. After an ordinary verdict the watch may resume at .82. "
+                "Patrol and other travellers can cut travel short. Check the current phase before resuming."}
+        if v.phase == "day":
+            card.update(secondsUntilBellWindow=round(max(0., book.bellStart - w.clock) * 180, 2),
+                        secondsUntilBellCloses=round(max(0., book.bellEnd - w.clock) * 180, 2))
+        if v.phase == "night":
+            card["secondsUntilDawn"] = round((.25 - w.clock) % 1 * 180, 2)
+        return card
+    if q.topic == "contacts":
+        # No player strings, unseen locations, identity guesses or global rosters.
+        available = set(v.watch.earshot.available)
+        people = []
+        if v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
+            for p in v.nearby.people:
+                modes = sorted(set(p.addressable) & available)
+                if modes:
+                    people.append({"target": p.ref, "voices": modes})
+        return {"addressable": people[:8], "partial": v.nearby.partial or len(people) > 8,
+                "cooldown": v.watch.earshot.cooldown,
+                "canSpeakAtCouncil": v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK),
+                "rules": "Local targets are visible refs. Only aside is private. Anyone who hears "
+                         "a directed whisper, call or talk may act on it. Check again after moving. "
+                         "Council is public. An empty list does not imply you are alone."}
+    if q.topic == "cooperation":
+        from .dialogue import LANDMARKS, SAYINGS
+        return {"phrases": {key: SAYINGS[key][0] for key in (
+            "invite_kit", "accept_kit", "invite_watch", "accept_watch", "invite_bell", "accept_bell", "repeat")},
+            "places": LANDMARKS,
+            "rules": "For an agreement address the other traveller with target. Wait for their "
+                     "reply. A promise is a claim. Deliver items by dropping one nearby and letting "
+                     "the other player pick it up. Recheck before spending. In danger call for help "
+                     "with a public landmark. Silence is allowed."}
+    if q.topic == "patrol":
+        return {"ringSeconds": 3, "briefingSeconds": 8, "releaseSeconds": 8,
+                "rules": "An exceptional patrol bell can interrupt dusk. There is no debate or vote. "
+                         "Recheck position when movement becomes available. Patrols last until dawn. "
+                         "With bleeding you can still move more slowly. Use rescue with a bandage. "
+                         "Unresolved bleeding at dawn endangers the village."}
     if q.topic == "order":
         order = v.work.order
         if not order.HasField("destination"):
@@ -63,10 +122,10 @@ def rule_card(q: Question, v: View):
                 "coins": v.watch.coins, "reach": book.shopReach,
                 "buy": {s.item: s.coins for s in book.shop}, "make": {s.item: s.coins for s in book.recipes}}
     if q.topic == "speech":
-        return {"rules": "During a watch use interact say with voice and text up to 80. Walls block, "
-                "obstacles reduce range. Only talk and call turn corners. Whisper is audible to all nearby. "
+        return {"rules": "Use vigil.say with voice and text. Local limit 80. Walls block, "
+                "obstacles reduce range. Only talk and call turn corners. Whisper can be overheard nearby. "
                 "An aside requires a single nearby target. Other addressed modes can be overheard. "
-                "When wounded you can call. Changed forms cannot speak. Use speak in discussion only. "
+                "When wounded you can call. Changed forms cannot speak. Council in discussion only, limit 90. "
                 "No receipt reveals who listened. Only sight entries are direct observations.",
                 "channels": list(v.watch.earshot.channels), "available": list(v.watch.earshot.available),
                 "pixels": {"talk": 144, "whisper": 48, "call": 256, "aside": 26},
@@ -148,8 +207,8 @@ def guidance_skills():
         return View.read(ctx).phase != "ended"
 
     return (
-        SkillDefinition("vigil.consult", "1.0.0", "Read a small public rule card. Use exact item ID "
-                        "only for topic item. Includes current personal order or inventory if applicable.",
+        SkillDefinition("vigil.consult", "1.1.0", "Read a short rule card for this traveller. Controls lists "
+                        "current operations. Contacts lists visible addressees. Use an exact item ID only for item.",
                         Question, Answer, Consult, READ, timeout_seconds=2, result_policy="session_only",
                         availability=coherent),
         SkillDefinition("vigil.monitor", "1.0.0", "Wait with an explicit reason and deadline. Wake earlier "

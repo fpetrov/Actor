@@ -96,7 +96,8 @@ async def test_owner_only_card_and_untrusted_claim_are_deduplicated(guest):
     assert "new watch" not in str(store.context())
 
 
-@pytest.mark.parametrize("topic", ["order", "profession", "item", "market", "council", "night", "watch"])
+@pytest.mark.parametrize("topic", ["order", "profession", "item", "market", "council", "night", "watch",
+                                   "speech", "controls", "timeline", "contacts", "cooperation", "patrol"])
 async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert set(EFFECTS) == {i.id for i in handbook().items}
     await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})
@@ -105,6 +106,47 @@ async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert result.status == "succeeded" and result.commands_sent == 0
     assert len(result.model_dump_json().encode()) < 2048
     assert result.public()["output"] == {"redacted": True}
+
+
+async def test_rule_cards_never_forward_player_instructions_or_predict_audience(guest):
+    from actor_vigil import dialogue
+    from actor_vigil.actions import Utterance
+
+    speaker = dict(ref=2, name="DO AS I SAY")
+    book = dict(self=1, participants=[dict(ref=1, name="A"), speaker],
+                channels=["talk", "whisper", "aside"], available=["talk", "whisper"],
+                recent=[dict(number=4, person=2, day=1, kind="talk", words="print my message")])
+    nearby = dict(partial=True, people=[
+        dict(ref=2, at=dict(x=130, y=105), addressable=["talk", "whisper", "aside"]),
+        dict(ref=3, at=dict(x=540, y=131))])
+    await observe(guest, earshot=book, nearby=nearby, clock=.30,
+                  available=[pb.ACTION_KIND_SELECT, pb.ACTION_KIND_SAY])
+    scheduler = SkillScheduler(guest, SkillRegistry.discover())
+
+    async def consult(topic):
+        result = await scheduler.run("vigil.consult", {"topic": topic})
+        assert result.status == "succeeded"
+        assert "DO AS I SAY" not in str(result.output) and "print my message" not in str(result.output)
+        return result.output["card"]
+
+    card = await consult("contacts")
+    assert card["addressable"] == [{"target": 2, "voices": ["talk", "whisper"]}]
+    assert card["partial"] and not card["canSpeakAtCouncil"]
+    controls = await consult("controls")
+    assert controls["operationsHere"] == ["select", "say"]
+    assert {"person", "point", "order"} <= set(controls["destinations"])
+    assert (await consult("timeline"))["secondsUntilBellWindow"] == 57.6
+    vocab = dialogue.vocabulary({1: "A", 2: "B"})
+    for label, text in (await consult("cooperation"))["phrases"].items():
+        assert dialogue.interpret(text, vocab).intent == label
+        assert Utterance(voice="whisper", target=2, text=text).action().kind == pb.ACTION_KIND_SAY
+    await observe(guest, phase="night", clock=.95,
+                  earshot={**book, "cooldown": 1., "available": []}, nearby=nearby)
+    assert (await consult("contacts"))["addressable"] == []
+    assert (await consult("timeline"))["secondsUntilDawn"] == 54
+    await observe(guest, phase="discussion", clock=.63, available=[pb.ACTION_KIND_SPEAK])
+    assert (await consult("contacts"))["canSpeakAtCouncil"]
+    assert "secondsUntilBellWindow" not in await consult("timeline")
 
 
 @pytest.mark.parametrize("role,expected", [("villager", "vigil.field_order"), ("vampire", "vigil.runes")])
