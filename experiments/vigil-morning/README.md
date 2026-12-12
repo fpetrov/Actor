@@ -66,3 +66,19 @@ python scripts/vigil_matrix.py score --config build/transfer-plan.json --opening
 ```
 
 `morning_ready_s` is the mean joint readiness time over all three civilians. `morning_kit_s` and `morning_work_s` measure the two requirements separately. `opening_choices` counts actual selections and can be zero in a room. The scorer checks the first selected job against the recorded option, legal alternatives and local decision source. The count of ready seconds does not depend on the number of later controller calls.
+
+
+## Instrument check on starts 1640 and 1641
+
+[Six short rooms](../../docs/research/results/vigil-morning-pilot/report.json) on `700b7dd`. All 24 observation streams crossed the endpoint with 335–342 populated bins each, 8,097 samples in total. On both starts exactly one villager had the three options throughout the intervention repeats. The other four civilian seats across those starts stayed ineligible. Fixed start fingerprints and the assignments matched, with no partial triplet.
+
+| Start | Trade index | First goal | Time with a bandage, s | Time with work done, s | Time with both, s |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 1640 | 3 | Order | 20.7 | 28.6 | 20.7 |
+| 1640 | 3 | Buy | 37.3 | 21.5 | 21.5 |
+| 1640 | 3 | Search | 19.9 | 27.7 | 19.9 |
+| 1641 | 4 | Order | 0 | 21.5 | 0 |
+| 1641 | 4 | Buy | 37.3 | 13.6 | 13.6 |
+| 1641 | 4 | Search | 0 | 21.5 | 0 |
+
+Early shopping overlapped more time with public readiness in these two examples. The village also completed its tasks later. The target is sensitive to both effects. Neither start contributes to training or testing. Recompute with `python scripts/vigil_morning.py verify --output docs/research/results/vigil-morning-pilot`.

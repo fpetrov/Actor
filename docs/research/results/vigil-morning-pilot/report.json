@@ -1,0 +1,29 @@
+{
+  "blocks_sha256": "31844e989fe49ff16ac0e63ed29e5d2b60cf73979019978215e91edb46323204",
+  "config_sha256": "50db62d93ba9e58a20cb14281a298c42a2f6a30f522fbc7585c3c32d42e1cf7a",
+  "guests": 24,
+  "rooms": 6,
+  "starts": 2,
+  "ticks": {
+    "order": {
+      "kit": 207,
+      "ready": 207,
+      "work": 501
+    },
+    "provision": {
+      "kit": 746,
+      "ready": 351,
+      "work": 351
+    },
+    "search": {
+      "kit": 199,
+      "ready": 199,
+      "work": 492
+    }
+  },
+  "totals": {
+    "eligible": 6,
+    "matched": 2,
+    "never": 4
+  }
+}
