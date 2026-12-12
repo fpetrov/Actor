@@ -79,6 +79,10 @@ class View:
     def person(self, target: int):
         return next((p for p in self.nearby.people if p.ref == target), None)
 
+    def patient(self):
+        """Use the same ordered visible candidates in the planner and the skill."""
+        return next((p for p in self.nearby.people if p.wounded and not p.flying), None)
+
     def closest(self, sites):
         return min(sites, key=lambda p: distance(self.watch.position, p), default=None)
 

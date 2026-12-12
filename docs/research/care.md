@@ -202,3 +202,13 @@ Check duplicate-control drift. Do not enable either variant on timing
 alone. The last sighting when an approach ends can change for unrelated
 reasons. Time spent in those approaches is not time spent knowingly
 walking to an obsolete target.
+
+The installed `vigil-company` can use the same `attentive` profile. Its
+ObjectiveRunner does not run Director's prerequisite check during a skill.
+Instead `vigil.navigate` 1.2.0 accepts `follow_wound` for a visible person
+and checks the same ordered patient list on each snapshot. The command
+stops with `destination_changed` on recovery, flight, occlusion or another
+patient taking precedence. The test runs the profile through BrainRegistry
+and the real SkillScheduler. As with Director, no agent can see an intervening
+recovery and new injury if neither is sampled. The prospective response
+study uses the frozen Director code from `fe11b7c`.

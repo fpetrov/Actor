@@ -177,7 +177,15 @@ class SocialBrain:
                 goal = tier[names.index(chosen)]
                 self.counts["first_" + chosen] += 1
         self.pending = goal.key, goal.cooldown
-        steps = [SkillCall(skill_id=s.action.name, arguments=s.action.arguments) for s in goal.recipe.steps]
+        steps = []
+        for step in goal.recipe.steps:
+            action = step.action
+            arguments = action.arguments
+            # ObjectiveRunner delegates observation during a walk to the skill.
+            # Director checks the incident prerequisite on its own wakeups.
+            if goal.watch_prerequisite and goal.name == "approach" and action.name == "vigil.navigate":
+                arguments = dict(arguments, follow_wound=True)
+            steps.append(SkillCall(skill_id=action.name, arguments=arguments))
         self.counts["work"] += 1
         return steps[0] if len(steps) == 1 else SkillPlan(steps=steps)
 

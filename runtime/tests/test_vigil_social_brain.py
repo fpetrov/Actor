@@ -20,13 +20,15 @@ async def guest(registry):
         session.close()
 
 
-async def start(guest, knowledge=()):
+async def start(guest, knowledge=(), *, company_profile=None):
     policy = VigilMatchPolicy()
     registry = SkillRegistry.discover()
     registry.availability_filter = policy.skill_available
     catalog = registry.catalog(guest)
     obj = Objective(text="Play a watch")
-    brain = BrainRegistry.discover().create("vigil-social")
+    brains = BrainRegistry.discover()
+    brain = (brains.create("vigil-company", model=str(company_profile)) if company_profile is not None
+             else brains.create("vigil-social"))
     await brain.start(obj, catalog)
     ctx = build_decision_context(guest, obj, catalog, decision_index=1, event_cursor=0,
                                  selection=policy.context_selection(guest), working_knowledge=knowledge)

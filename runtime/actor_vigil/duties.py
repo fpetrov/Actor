@@ -30,7 +30,7 @@ def enrich(frame: Frame, v: View) -> Frame:
                 else travel.Travel(place="belfry", within=18.))
         transfer = travel.plan(v, goal) is not None
     beast = v.person(BEAST)
-    patient = next((p for p in around.people if p.wounded and not p.flying), None)
+    patient = v.patient()
     facts = dict(frame.facts)
     facts.update({
         "need_field": w.field_order_required, "changing": w.changing,

@@ -17,11 +17,14 @@ from .play import ACTION, MOVE, READ, SPEECH, Destination, Player, View, distanc
 
 class Walk(Destination):
     aid_receipt: int | None = Field(None, ge=1)
+    follow_wound: bool = False
 
     @model_validator(mode="after")
     def aid_route(self) -> Self:
         if self.aid_receipt is not None and self.place != "point":
             raise ValueError("A call for aid can only guard an approach to a point")
+        if self.follow_wound and self.place != "person":
+            raise ValueError("Guard a wound only when approaching a named person")
         return self
 
 
@@ -200,6 +203,10 @@ class VigilSkill(ActorSkill):
             case Walk(aid_receipt=n) if n is not None:
                 guard = appeals.Approach(initial, n, context.now)
                 current, effect = await player.walk(arguments, guard=guard), "arrived"
+            case Walk(follow_wound=True, target=target):
+                def still_selected(v):
+                    return (patient := v.patient()) is not None and patient.ref == target
+                current, effect = await player.walk(arguments, guard=still_selected), "arrived"
             case Destination():
                 current, effect = await player.walk(arguments), "arrived"
             case Action():
@@ -268,7 +275,7 @@ def ready_in(model, v):
 def skill_package():
     def make(name, model, description, timeout):
         commands = {Walk: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
-        version = "1.1.0" if model is Walk else "1.0.0"
+        version = {Walk: "1.2.0", Rescue: "1.1.0"}.get(model, "1.0.0")
         return SkillDefinition(f"vigil.{name}", version, description, model, Outcome, VigilSkill,
             READ + commands, tuple(c.capability_id for c in commands), timeout_seconds=timeout,
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
@@ -279,7 +286,8 @@ def skill_package():
              "whisper or call (80, nearby listeners can overhear), or aside (one nearby target required). "
              "Only say intended words. A receipt confirms your own echo, never who else heard.", 5),
         make("navigate", Walk, "Walk to a visible place or point. Replan once if blocked. "
-             "Person requires target. Roost indices start at zero. On a point approach, optional aid_receipt "
+             "Person requires target. Add follow_wound to stop if the first visible patient changes. "
+             "Roost indices start at zero. On a point approach, optional aid_receipt "
              "is the fresh local request number. Stop to reconsider on expiry, withdrawal or a visible patient.", 55),
         make("travel", travel.Travel, "Vampire at night. Walk, optionally flying once between known open "
              "roosts if faster. Recheck eligibility and landing. Person requires a visible target. "

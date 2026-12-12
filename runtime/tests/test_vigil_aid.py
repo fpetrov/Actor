@@ -131,3 +131,56 @@ async def test_director_stops_the_old_route_when_the_patient_leaves_or_recovers(
     assert result.preemptions == 1 and result.confirmed == 0
     assert records[0].choice == "approach" and records[0].result.status == "cancelled"
     assert outlook.profile["recoveries_seen"] == int(remains)
+
+
+@pytest.mark.parametrize("args", [dict(place="shop"), dict(place="point", x=30., y=5., aid_receipt=7),
+                                  dict(place="person"), dict(place="person", target=4, aid_receipt=7)])
+def test_follow_wound_requires_an_exclusive_person_target(args):
+    from actor_vigil.skills import Walk
+    with pytest.raises(ValidationError):
+        Walk(follow_wound=True, **args)
+
+
+@pytest.mark.parametrize("people", [
+    [], [hurt(x=110, down=False)], [hurt(2), hurt(x=240)], [dict(hurt(x=240), flying=True)],
+])
+async def test_company_skill_rechecks_the_selected_patient_while_walking(guest, tmp_path, people):
+    from actor_vigil import strategy
+    from test_vigil_social_brain import book, start as begin
+
+    path = tmp_path / "care.json"
+    path.write_bytes(strategy.build(mode="rules", conduct="attentive").encode())
+    await observe(guest, "night", can_move=True, earshot=book(), inventory=[KIT],
+                  nearby={"people": [hurt(x=280)]})
+    brain, ctx = await begin(guest, company_profile=path)
+    try:
+        choice = await brain.decide(ctx)
+        assert choice.skill_id == "vigil.navigate"
+        assert choice.arguments["follow_wound"] and choice.arguments["target"] == 4
+        scheduler = SkillScheduler(guest, SkillRegistry.discover())
+        run = asyncio.create_task(scheduler.run(choice.skill_id, choice.arguments))
+        assert (await acknowledge(guest)).destination.x == 280
+        await sight(guest, *people)
+        assert (await acknowledge(guest)).stop
+        result = await asyncio.wait_for(run, .6)
+        assert result.reason == "destination_changed" and result.commands_sent == 2
+    finally:
+        await brain.close()
+
+
+@pytest.mark.parametrize("mode", ["monitor", "standard"])
+async def test_unguarded_company_profiles_keep_their_normal_route(guest, tmp_path, mode):
+    from actor_vigil import strategy
+    from test_vigil_social_brain import book, start as begin
+
+    path = tmp_path / "care.json"
+    path.write_bytes(strategy.build(mode="rules", conduct=mode).encode())
+    await observe(guest, "night", can_move=True, earshot=book(), inventory=[KIT],
+                  nearby={"people": [hurt(x=280)]})
+    brain, ctx = await begin(guest, company_profile=path)
+    try:
+        choice = await brain.decide(ctx)
+        assert choice.skill_id == "vigil.navigate" and choice.arguments["target"] == 4
+        assert not choice.arguments.get("follow_wound")
+    finally:
+        await brain.close()
