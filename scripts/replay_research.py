@@ -106,6 +106,11 @@ def studies():
         if (RESULTS / name).is_dir():
             yield Case(name, "witnesses", (ROOT / "scripts/vigil_horizons.py", "--panel", panel,
                        "--declared", "--replay", RESULTS / name), ("blocks.json",))
+    for panel in ("agents", "transfer"):
+        name = "vigil-overlap-" + panel
+        if (RESULTS / name).is_dir():
+            yield Case(name, "witnesses", (ROOT / "scripts/vigil_horizons.py", "--panel", panel,
+                       "--overlap", "--replay", RESULTS / name), ("blocks.json",))
     for panel in ("coordination", "routes", "inquiry", "professions"):
         name = "vigil-waiting-" + panel
         if (RESULTS / name).is_dir():

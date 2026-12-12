@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import sys
 
-from actor_research import artifacts as files, horizons, intentions, matched, perspectives, stats
+from actor_research import ambiguity, artifacts as files, horizons, intentions, matched, perspectives, stats
 from actor_vigil import audience, dialogue, events, expectation, social_memory
 import verify_research
 import vigil_audit
@@ -95,8 +95,9 @@ def aggregate(plan, blocks):
             groups={k: totals(v) for k, v in overall.items()}, arms={k: totals(v) for k, v in arms.items()}))
 
 
-def run(panel, output, root=None, replay=None, declared=False):
-    if panel not in (DECLARATIONS if declared else PANELS):
+def run(panel, output, root=None, replay=None, declared=False, overlap=False):
+    allowed = ambiguity.DESIGNS if overlap else DECLARATIONS if declared else PANELS
+    if panel not in allowed or declared and overlap:
         raise ValueError("Require a panel specified in the forecast protocol")
     plan = vigil_matrix.Panel.model_validate(files.read_json(REPO / f"experiments/vigil-social/{panel}.json"))
     folder = REPO / "docs/research/results"
@@ -111,6 +112,8 @@ def run(panel, output, root=None, replay=None, declared=False):
                                source, settings)
     protocol = "vigil.intentions.v1" if declared else "vigil.horizons.v1"
     prospective = panel == "timing" or declared and panel in ("professions", "transfer")
+    if overlap:
+        protocol, prospective = "vigil.overlap.v1", panel == "transfer"
     config = dict(study=protocol, panel=panel, prospective=prospective,
                   scores=source["source_manifest_sha256"], logs=audit["source_manifest_sha256"])
     if replay:
@@ -120,15 +123,23 @@ def run(panel, output, root=None, replay=None, declared=False):
         blocks = files.read_json(replay / "blocks.json", 3_000_000)
     else:
         vigil_audit.audited_panel(root, scores, logs, plan)
-        _, data = vigil_debrief.samples(root, scores, intentions.evaluate if declared else horizons.evaluate)
-        blocks = stats.rounded(data)
-    report = (intentions.aggregate if declared else aggregate)(plan, blocks)
+        if overlap:
+            _, data = vigil_debrief.samples(root, scores, ambiguity.capture)
+            blocks = ambiguity.extract(panel, plan, data)
+        else:
+            _, data = vigil_debrief.samples(root, scores, intentions.evaluate if declared else horizons.evaluate)
+            blocks = stats.rounded(data)
+    if overlap:
+        report = ambiguity.aggregate(panel, plan, blocks)
+    else:
+        report = (intentions.aggregate if declared else aggregate)(plan, blocks)
     out = files.Run(output, config)
     files.save(output / "blocks.json", blocks)
     out.finish(dict(config_sha256=out.config, **report),
                [sys.modules[__name__], horizons, files, matched, perspectives, stats, dialogue, events,
                 social_memory, vigil_audit, vigil_matrix, vigil_debrief, verify_research,
-                *((intentions, audience, expectation) if declared else ())])
+                *((intentions, audience, expectation) if declared or overlap else ()),
+                *((ambiguity,) if overlap else ())])
     files.verify(output)
     if replay:
         files.match(replay, output, include=("blocks.json",))
@@ -137,7 +148,9 @@ def run(panel, output, root=None, replay=None, declared=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", choices=DECLARATIONS, required=True)
-    parser.add_argument("--declared", action="store_true", help="Compare signed statements for all voter pairs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--declared", action="store_true", help="Compare signed statements for all voter pairs")
+    mode.add_argument("--overlap", action="store_true", help="Compare identical inputs across matched policies")
     parser.add_argument("--output", type=Path, required=True)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--root", type=Path, help="Private panel matching the registered scores and process logs")

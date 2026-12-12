@@ -73,6 +73,14 @@ def test_block_mismatch_and_identity_fields_are_rejected(k, v):
         intentions.validate(data)
 
 
+def test_all_twelve_directed_pairs_must_include_the_marked_participant():
+    row = intentions.evaluate(party(), "evidence")
+    row["civilian"] = row["all"].copy()
+    del row["marked"]
+    with pytest.raises(ValueError, match="voter pairs"):
+        intentions.validate(row)
+
+
 def test_aggregate_over_independent_starts_and_verify_role_subsets():
     data = intentions.evaluate(party(), "evidence")
     plan = SimpleNamespace(seats=4, arms=["a", "b"], seeds=[1, 2])

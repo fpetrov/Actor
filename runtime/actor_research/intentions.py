@@ -43,7 +43,8 @@ def score(guess: expectation.Intention, ballot: int):
     return totals
 
 
-def evaluate(players, memory):
+def reconstruct(players, memory):
+    """Forecast first, then join verified first-day ballots for offline grading."""
     roster = tuple(sorted(p["ref"] for p in players))
     if len(set(roster)) != len(roster) or len(roster) != 4:
         raise ValueError("Expected four distinct players")
@@ -62,6 +63,11 @@ def evaluate(players, memory):
                     or any(horizons.early(e) and e["revision"] > action["revision"] for e in events)):
                 raise ValueError("Invalid vote history")
             votes[me] = action["target"]
+    return predictions, culprit, votes
+
+
+def evaluate(players, memory):
+    predictions, culprit, votes = reconstruct(players, memory)
     result = defaultdict(Counter)
     result["all"]["pairs"] = 0
     for me, peer in permutations(votes, 2):
@@ -94,6 +100,7 @@ def validate(raw):
             raise ValueError("Inconsistent declaration")
     count = {0: 0, 2: 1, 6: 2, 12: 3}.get(total["pairs"])
     if (count is None or groups["marked"]["pairs"] not in (0, count)
+            or count == 3 and groups["marked"]["pairs"] != 3
             or total["voted"] % max(1, count)
             or groups["truthful"]["pairs"] + groups["false"]["pairs"] !=
             total["claim_named"] + total["claim_wrong_name"]):
