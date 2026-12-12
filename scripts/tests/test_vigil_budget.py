@@ -14,11 +14,12 @@ DECISIONS = RESULTS / "counsel-v1"
 
 
 def sample():
-    modes = dict(rules=None, cached="cached", ask="live", group="ensemble", hybrid="hybrid")
+    modes = dict(rules=None, cached="cached", ask="live_prefix", group="ensemble", hybrid="hybrid")
     arms = {name: dict(channels="personal", guide=mode) for name, mode in modes.items()}
     identity = {a: b.guides.Bundle(modes[a], decisions=DECISIONS).identity for a in ("cached", "group")}
     identity["hybrid"] = dict(identity["group"], guide="hybrid")
-    identity["ask"] = dict(guide="live", weights=qwen.REVISION, calls=6)
+    identity["ask"] = dict(guide=modes["ask"], device="cpu", torch="fixture", transformers="fixture",
+                           **b.guides.LOCAL[modes["ask"]].identity())
     cfg = dict(guides=identity,
                panel=dict(study="vigil.panel.v1", seats=4, seconds=260, order_seed=2,
                           seeds=[2, 3], reference="cached", arms=arms))
@@ -95,3 +96,48 @@ def test_no_implied_progress_vs_another_channel():
 def test_no_model_panel_has_zero_usage_and_needs_no_decisions():
     panel = b.audit(RESULTS / "vigil-channels")["panel"]
     assert panel["probes"] == [] and panel["combined"]["all"]["total_tokens"] == 0
+
+
+def test_prefix_spending_is_charged_to_the_recorded_family_and_instructions():
+    from actor_research import smol
+
+    cfg, cells, report = sample()
+    identity = dict(guide="smol_prefix_brief", device="cpu", torch="fixture", transformers="fixture",
+                    **b.guides.LOCAL["smol_prefix_brief"].identity())
+    rows = list(cells["values"]["ask"].values())
+    counts = report["totals"]["ask"]["counts"]
+    meter = b.in_game(counts, rows, 4, identity)
+    assert meter.model == smol.REPO and meter.local and meter.tokens.cached_input_tokens == 10
+    for change in (dict(style="evidence"), dict(repository=qwen.REPO), dict(weights=qwen.REVISION),
+                   dict(instruction_sha256="0"*64), dict(calls=7), dict(deadline=1.), dict(seed=123),
+                   dict(cycle=0), dict(device="mps"), dict(guide="live_prefix_brief"), dict(extra=1)):
+        with pytest.raises(ValueError):
+            b.in_game(counts, rows, 4, {**identity, **change})
+    direct = dict(guide="smol", device="cpu", torch="fixture", transformers="fixture",
+                  **b.guides.LOCAL["smol"].identity())
+    with pytest.raises(ValueError):
+        b.in_game(counts, rows, 4, direct)  # cannot bill a prefix for a direct forward
+
+
+def test_original_metal_arm_still_reconciles_without_a_new_identity():
+    data = b.audit(RESULTS / "vigil-live", decisions=DECISIONS)
+    assert data["standalone"]["cycle"]["play"]["total_tokens"] == 22600
+
+
+def test_one_public_warmup_on_family_load_keeps_the_play_meter_separate():
+    cfg, cells, report = sample()
+    context = report["totals"]["ask"]["counts"]
+    row = cells["values"]["ask"]["2"]
+    context.update(startup_calls=1, startup_tokens=119)
+    row.update(startup_calls=1, startup_tokens=119)
+    result = b.account(cfg, cells, report, decisions=DECISIONS)
+    ask = result["standalone"]["ask"]
+    assert ask["preparation"]["local"]["total_tokens"] == 119
+    assert ask["play"]["total_tokens"] == 96
+    assert ask["combined"]["local"]["total_tokens"] == 215
+    assert result["panel"]["combined"]["all"]["calls"] == 7
+    for n, value in ((1, 0), (2, 100), (0, 1), (1, 1025), (1, 120), (1, True)):
+        with pytest.raises(ValueError):
+            b.preparation(context, [dict(row, startup_calls=n, startup_tokens=value)], cfg["guides"]["ask"])
+    with pytest.raises(ValueError):
+        b.preparation(context, [row], {})

@@ -355,3 +355,47 @@ def test_response_requires_a_common_measurement_and_paired_controls():
     del invalid["arms"]["repeat"]["aid_window"]
     with pytest.raises(ValueError):
         vm.Panel.model_validate(invalid)
+
+
+async def test_family_switch_before_join_and_fresh_gate_each_room(tmp_path, monkeypatch):
+    from actor_autonomy.inference import Cue
+    from actor_research import providers, qwen, smol
+    from actor_vigil.counsel import SITUATIONS
+
+    guides = vm.vigil_guides
+    calls = []
+    class Fake:
+        def __init__(self, path, *, repository, device):
+            self.repository = repository
+            assert path == tmp_path / repository.split("/")[1] and device == "cpu"
+
+        def answer(self, items, style, *, cycle=False):
+            calls.append((self.repository, style, cycle, "My current state" in items[0].question))
+            return providers.Reply("completed", .01, {"q00": "A"}, dict(input_tokens=32, cached_input_tokens=0,
+                                   total_tokens=32, output_tokens=0), 0)
+
+    monkeypatch.setattr(guides, "version", lambda _: "fixture")
+    monkeypatch.setattr(providers, "LocalChoice", Fake)
+    pool = guides.model(["live", "smol_brief", "smol"], tmp_path, "cpu")
+    task = Cue("ask", SITUATIONS["ask"].actions, dict.fromkeys(
+        ("field", "marked", "work", "aid", "partners", "sight", "suspicion", "conflict"), False))
+    brief, detailed, other = (guides.Bundle(mode, engine=pool) for mode in ("smol_brief", "smol", "live"))
+    with pytest.raises(ValueError):
+        other.worker(4)
+    for ensemble in (brief, detailed, other):
+        ensemble.prepare()
+        worker = ensemble.worker(4)
+        assert worker.capacity == 4 and worker.calls == 24 and worker.seed == 3371
+        try:
+            assert await worker(task) in task.options
+        finally:
+            await worker.close()
+        assert worker.profile["computed"] == 1
+        del worker
+    assert calls == [(smol.REPO, "evidence", False, False), (smol.REPO, "brief", False, True),
+                     (smol.REPO, "evidence", False, True), (qwen.REPO, "evidence", False, False),
+                     (qwen.REPO, "evidence", False, True)]
+    with pytest.raises(ValueError):
+        brief.worker(4)
+    pool.release()
+    assert pool.current is pool.repository is None

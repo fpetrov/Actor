@@ -145,6 +145,8 @@ def trajectories(folder, expected):
     for player in participants:
         vigil_guides.check_scope(guide, player)
     active = guide in vigil_guides.LOCAL
+    if active:
+        vigil_guides.live_spec(expected["strategy"])
     if active != (match.get("meter") is not None):
         raise ValueError("Missing or unexpected runtime measurement")
     grade = conversations.grade(participants, meter=match.get("meter"))
@@ -201,6 +203,10 @@ def cohort(rows):
         if c.get("bell_games"):
             metrics[seed].update({k: c[k] for k in bells.METRICS})
             metrics[seed].update({k: c.get(k, 0.) for k in ("wait_delegate", "bell_delegated_s", "backup_due_s")})
+            metrics[seed].update({k: c.get(k, 0) for k in (
+                "model_requested", "model_accepted", "model_expired", "model_stale",
+                "worker_computed", "worker_cached_input_tokens", "worker_failed", "response_s",
+                "startup_tokens", "startup_calls", "startup_s")})
         if c.get("care_games"):
             metrics[seed].update({k: c[k] for k in care.COUNTS})
         if c.get("timed_aid_games"):
@@ -468,7 +474,7 @@ def main():
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--fitted", type=Path)
     parser.add_argument("--opening", type=Path, help="Checked opening study with held-out starts")
-    parser.add_argument("--local", type=Path)
+    parser.add_argument("--local", type=Path, help="model directory, or parent containing both pinned model folders")
     parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     args = parser.parse_args()
     panel = Panel.model_validate(files.read_json(args.config))

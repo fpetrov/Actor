@@ -405,6 +405,15 @@ def grade(players, *, meter=None):
     if counts["model_used"] != counts["model_accepted"]:
         raise ValueError("Unaccounted local decisions")
     if meter is not None:
+        if "startup" in meter:
+            setup = meter["startup"]
+            if (set(setup) != {"tokens", "seconds"} or type(setup["tokens"]) is not int
+                    or not 1 <= setup["tokens"] <= 1024 or type(setup["seconds"]) not in (float, int)
+                    or not 0 < setup["seconds"] < 3600):
+                raise ValueError("Invalid model load or warmup")
+            counts["startup_calls"] += 1
+            counts["startup_tokens"] += setup["tokens"]
+            counts["startup_s"] += setup["seconds"]
         usage = Counter(meter["usage"])
         observed = meter["latency"]
         if (any(type(v) is not int or v < 0 for v in usage.values())

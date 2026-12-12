@@ -172,9 +172,11 @@ async def run(args, *, bundle=None):
         engine = vigil_guides.model([args.guide], args.local, args.device)
         bundle = vigil_guides.Bundle(args.guide, decisions=args.decisions, fitted=args.fitted, test=args.seeds,
                                      build=config["build"], seats=args.seats, engine=engine)
+    startup = None
     if bundle is not None:
         if args.silent:
             raise ValueError("Use a communicating treatment with a social strategy")
+        startup = bundle.prepare()
         config["strategy"] = bundle.identity
     run = artifacts.Run(args.output, config)
     matches = []
@@ -197,6 +199,8 @@ async def run(args, *, bundle=None):
             participants = [task.result() for task in playing]
         artifacts.save(run.path / f"private-{seed}.json", participants)
         meter = (stats.rounded(dict(usage=dict(worker.profile), latency=worker.times)) if worker else None)
+        if index == 0 and startup is not None:
+            meter["startup"] = stats.rounded(startup)
         morning.check_assignment(participants, seed, first_jobs)
         verdict.check_assignment(participants, config.get("endorsement"))
         scores = conversations.grade(participants, meter=meter)
@@ -236,9 +240,9 @@ if __name__ == "__main__":
     routes.add_argument("--routes", choices=ROUTES, default="both")
     parser.add_argument("--no-bell", action="store_true")
     parser.add_argument("--guide", help=", ".join((*social_learning.MODES, *vigil_guides.TRANSFER,
-                                                   *vigil_guides.LOCAL, "cached")) + " or a recorded probe name")
+                                                   *vigil_guides.LOCAL, "cached", "first_choice")) + " or a recorded probe name")
     parser.add_argument("--decisions", type=Path, help="verified offline language strategy folder")
     parser.add_argument("--fitted", type=Path, help="verified social return model")
-    parser.add_argument("--local", type=Path, help="verified Qwen directory for " + ", ".join(vigil_guides.LOCAL))
+    parser.add_argument("--local", type=Path, help="verified model directory for " + ", ".join(vigil_guides.LOCAL))
     parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     asyncio.run(run(parser.parse_args()))

@@ -3,19 +3,39 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
 import sys
+import time
 
 from actor_autonomy import learning
-from actor_research import artifacts as files, conversations, live, prefix, providers, qwen, strategy
+from actor_research import artifacts as files, conversations, live, positions, prefix, providers, qwen, smol, strategy
 from actor_vigil import counsel, social_learning as learn
 from actor_vigil.live import LiveSpeaker
 
 TEACHERS = ("terra_low", "sol_low", "astra_low", "qwen")
-REUSE = ("live_prefix", "live_prefix_cycle")
-LOCAL = ("live", "live_cycle", *REUSE)
+
+
+@dataclass(frozen=True)
+class LocalSpec:
+    repository: str = qwen.REPO
+    style: str = "evidence"
+    reuse: bool = False
+    cycle: bool = False
+
+    def identity(self):
+        return dict(**asdict(self), weights=providers.SNAPSHOTS[self.repository].REVISION,
+                    instruction_sha256=files.digest(providers.instruction(self.style)), calls=6, deadline=.9, seed=3371)
+
+
+LOCAL = {
+    "live": LocalSpec(), "live_cycle": LocalSpec(cycle=True),
+    "live_prefix": LocalSpec(reuse=True), "live_prefix_cycle": LocalSpec(reuse=True, cycle=True),
+    "live_brief": LocalSpec(style="brief"), "live_prefix_brief": LocalSpec(style="brief", reuse=True),
+    "smol": LocalSpec(smol.REPO), "smol_brief": LocalSpec(smol.REPO, "brief"),
+    "smol_prefix": LocalSpec(smol.REPO, reuse=True), "smol_prefix_brief": LocalSpec(smol.REPO, "brief", reuse=True),
+}
 TRANSFER = {"transfer_speech": "q_speech", "transfer_ballot": "q_ballot", "transfer_both": "q"}
 FITTED = (*learn.Q_MODES, *TRANSFER)
 # This intervention tests one historical checkpoint. The ordinary fit/evaluate
@@ -23,6 +43,24 @@ FITTED = (*learn.Q_MODES, *TRANSFER)
 ORIGIN = "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a"
 WEIGHTS = "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a"
 SITUATIONS = "0ee7947a9bd48a2e5c373ba13553596e0cd622cba08d8d6401646bdf51a32ad1"
+
+
+def live_spec(identity):
+    """Validate a recorded experiment without loading or querying either model."""
+    mode = identity["guide"]
+    spec = LOCAL[mode]
+    expected = spec.identity()
+    if mode in ("live", "live_cycle") and not set(identity).intersection(
+            {"repository", "style", "reuse", "cycle", "instruction_sha256"}):
+        # The initial Metal experiment predates the second model family.
+        expected = {k: expected[k] for k in ("calls", "weights", "deadline", "seed")}
+    if (identity.keys() != expected.keys() | {"guide", "device", "torch", "transformers"}
+            or any(type(identity.get(k)) is not type(value) or identity.get(k) != value for k, value in expected.items())
+            or not all(isinstance(identity.get(k), str) and identity[k] for k in ("torch", "transformers"))
+            or identity.get("device") not in ("cpu", "mps")
+            or spec.reuse and identity.get("device") != "cpu"):
+        raise ValueError("Unexpected live model, instruction or budget")
+    return spec
 
 
 def transfer_identity(mode, cfg, meta, target, seats):
@@ -36,6 +74,9 @@ def transfer_identity(mode, cfg, meta, target, seats):
 
 def check_scope(guide, player):
     """No policy proposals, even silent ones, outside the assigned task."""
+    if guide == "first_choice":
+        positions.counts(player, first_only=True)
+        return
     mode = TRANSFER.get(guide, guide)
     if mode not in ("q_speech", "q_ballot"):
         return
@@ -57,7 +98,14 @@ def required(mode):
         return TEACHERS
     if mode == "cached":
         return ("qwen",)
+    if mode == "first_choice":
+        return ()
     return () if mode is None or mode in LOCAL or mode in learn.MODES or mode in TRANSFER else (mode,)
+
+
+def first_table():
+    """Use the first option presented in the model question, after public shuffling."""
+    return {k: positions.options(k)[0] for k in counsel.SITUATIONS}
 
 
 class CachedSpeaker:
@@ -77,16 +125,11 @@ def model(modes, path, device):
     selected = set(modes).intersection(LOCAL)
     if not selected:
         return None
-    if device != "cpu" and selected.intersection(REUSE):
+    if device != "cpu" and any(LOCAL[name].reuse for name in selected):
         raise ValueError("Instruction reuse qualified only on CPU")
     if path is None:
-        raise ValueError("A live player needs a local Qwen directory")
-    engine = providers.LocalChoice(path, device=device)
-    # Compile the kernels before joining a room. No player data.
-    prompt = strategy.question("supplies", 3371)
-    warm = engine.answer([prompt], "evidence")
-    print("Local warmup", warm.usage, flush=True)
-    return engine
+        raise ValueError("A live player needs local model weights")
+    return providers.LocalModels(path, {LOCAL[name].repository for name in selected}, device=device)
 
 
 class Bundle:
@@ -95,14 +138,24 @@ class Bundle:
         self.mode, self.model, self.teachers = mode, None, {}
         self.identity = {"guide": mode}
         self.engine = None
+        if mode == "first_choice":
+            self.first = first_table()
+            self.identity.update(order_sha256=files.digest(self.first), seed=3371, calls=6, deadline=.9)
+            return
         if mode in LOCAL:
             if engine is None:
                 raise ValueError("Missing local inference engine")
-            if mode in REUSE and engine.device != "cpu":
+            spec = LOCAL[mode]
+            if spec.reuse and engine.device != "cpu":
                 raise ValueError("Instruction reuse qualified only on CPU")
+            if isinstance(engine, providers.LocalModels):
+                if spec.repository not in engine.paths:
+                    raise ValueError("Model missing from the plan")
+            elif getattr(engine, "repository", qwen.REPO) != spec.repository:
+                raise ValueError("Mismatched live engine")
             self.engine = engine
-            self.identity.update(device=engine.device, weights=qwen.REVISION, torch=version("torch"),
-                                 transformers=version("transformers"), calls=6, deadline=.9, seed=3371)
+            self.identity.update(device=engine.device, torch=version("torch"),
+                                 transformers=version("transformers"), **spec.identity())
             return
         if mode in FITTED:
             if fitted is None or not test:
@@ -132,16 +185,41 @@ class Bundle:
         return learn.policy(TRANSFER.get(self.mode, self.mode), stream=123731 + index * 8 + position,
                             teachers=self.teachers, model=self.model)
 
+    def prepare(self):
+        """Load one family before opening a room. Warm up on a fixed public prompt."""
+        if isinstance(self.engine, providers.LocalModels):
+            spec = LOCAL[self.mode]
+            if self.engine.repository != spec.repository:
+                start = time.perf_counter()
+                engine = self.engine.select(spec.repository)
+                warm = engine.answer([strategy.question("supplies", 3371)], "evidence")
+                n = warm.usage["total_tokens"]
+                if (warm.status != "completed" or type(n) is not int or not 1 <= n <= 1024
+                        or warm.usage != dict(input_tokens=n, cached_input_tokens=0, output_tokens=0, total_tokens=n)):
+                    raise ValueError("Unaccounted local warmup")
+                print("Local warmup", spec.repository, warm.usage, flush=True)
+                return dict(tokens=n, seconds=time.perf_counter() - start)
+
     def worker(self, n):
         if self.engine is not None:
             # Create the public header on the first billed call of each watch.
             # Never share a cache of observed player information.
-            scorer = prefix.Reuse(self.engine) if self.mode in REUSE else self.engine
-            return live.LocalWorker(scorer, capacity=n, calls=n * 6, cycle=self.mode.endswith("_cycle"))
+            spec, engine = LOCAL[self.mode], self.engine
+            if isinstance(engine, providers.LocalModels):
+                if engine.repository != spec.repository or engine.current is None:
+                    raise ValueError("Prepare the planned model before joining")
+                engine = engine.current
+            scorer = prefix.Reuse(engine) if spec.reuse else engine
+            return live.LocalWorker(scorer, capacity=n, calls=n * 6, cycle=spec.cycle, style=spec.style)
 
     def controls(self, index, seat, worker):
         if self.mode == "cached":
             return {"speaker": CachedSpeaker(self.teachers["qwen"])}
+        if self.mode == "first_choice":
+            async def first(cue):
+                return self.first[cue.task]
+            # Keep the same asynchronous opportunity, expiry and emergency rules.
+            return {"speaker": LiveSpeaker(first, budget=6, timeout=.9)}
         if self.mode in LOCAL:
             return {"speaker": LiveSpeaker(worker, budget=6, timeout=.9)}
         return {"policy": self.seat(index, seat)}

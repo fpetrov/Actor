@@ -195,6 +195,21 @@ def check_derived(root, registry, manifests, configs):
         result = vigil_followthrough.report(plan, blocks, cells)
         if dict(config_sha256=artifacts.digest(cfg), **result) != artifacts.read_json(root / label / "report.json"):
             raise ValueError("Route follow-through did not reproduce")
+    for panel in ("live", "families-live"):
+        label = "vigil-position-" + panel
+        if label not in configs:
+            continue
+        import vigil_position
+        key = vigil_results.archive_name(panel)
+        cfg = dict(study=vigil_position.STUDY, scores=origin(key), logs=origin(registry["panels"][panel]["logs"]),
+                   order=artifacts.digest(vigil_position.vigil_guides.first_table()))
+        plan = vigil_results.Panel.model_validate(configs[key]["panel"])
+        blocks = artifacts.read_json(root / label / "blocks.json")
+        totals = artifacts.read_json(root / key / "report.json", 8_000_000)["totals"]
+        result = vigil_position.report(plan, blocks, totals)
+        if (cfg != configs[label] or dict(config_sha256=artifacts.digest(cfg), **result)
+                != artifacts.read_json(root / label / "report.json")):
+            raise ValueError("Position audit did not reproduce")
     for label, panel in (("vigil-choices", "agents"), ("vigil-transfer-choices", "transfer")):
         if label not in configs:
             continue

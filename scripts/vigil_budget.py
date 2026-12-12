@@ -24,8 +24,9 @@ def in_game(counts, cells, seats, identity):
     local = identity.get("guide") in guides.LOCAL
     if not local and any(worker.values()):
         raise ValueError("Unexpected model work in a static arm")
-    if local and (identity.get("weights") != qwen.REVISION or identity.get("calls") != 6):
-        raise ValueError("Unknown live model or budget")
+    spec = guides.live_spec(identity) if local else None
+    if local and (tokens.output_tokens or not spec.reuse and tokens.cached_input_tokens):
+        raise ValueError("Live model work differs from the assigned scoring method")
     per_room = sum(count(cell["live_tokens"] if local else cell.get("live_tokens", 0)) for cell in cells)
     computed, failed, skipped = (worker.get(k, 0) for k in ("computed", "failed", "skipped"))
     scheduled = worker.get("scheduled", 0)
@@ -34,7 +35,27 @@ def in_game(counts, cells, seats, identity):
                               <= computed <= scheduled <= count(counts.get("model_requested", 0))
                               <= 6 * seats * len(cells))):
         raise ValueError("Live counters disagree with the panel")
-    return usage.Meter(model=qwen.REPO, local=True, calls=computed + failed, missing=failed, tokens=tokens)
+    return usage.Meter(model=spec.repository if spec else qwen.REPO, local=True,
+                       calls=computed + failed, missing=failed, tokens=tokens)
+
+
+def preparation(counts, cells, identity):
+    """Charge the one public warmup at each model load to the first following room."""
+    calls, tokens = 0, 0
+    for row in cells:
+        n = count(row.get("startup_calls", 0))
+        value = count(row.get("startup_tokens", 0))
+        if n > 1 or not n <= value <= n * 1024:
+            raise ValueError("Invalid room warmup budget")
+        calls += n
+        tokens += value
+    if (count(counts.get("startup_calls", 0)) != calls or count(counts.get("startup_tokens", 0)) != tokens
+            or calls and identity.get("guide") not in guides.LOCAL):
+        raise ValueError("Unaccounted preparation")
+    if not calls:
+        return []
+    return [usage.Meter(model=guides.live_spec(identity).repository, local=True, calls=calls, tokens=usage.Tokens(
+        input_tokens=tokens, total_tokens=tokens, output_tokens=0, cached_input_tokens=0))]
 
 
 def outcomes(counts, cells, seats):
@@ -68,19 +89,21 @@ def account(cfg, cells, report, *, decisions=None, prices=None):
     tables = {k: strategy.load(decisions, k) for k in names}
     teachers = {k: study.meters[k] for k in names}
 
-    def cost(probes, workers, matches):
-        batches = [teachers[key] for key in probes]
+    def cost(probes, workers, matches, loads):
+        batches = [teachers[key] for key in probes] + loads
         return dict(preparation=usage.groups(batches, matches=matches, prices=prices),
                     play=usage.summary(workers, matches=matches, prices=prices),
                     combined=usage.groups([*batches, *workers], matches=matches, prices=prices))
 
     n = len(plan.seeds)
-    arms, work = {}, []
+    arms, work, warmups = {}, [], []
     for name, spec in plan.arms.items():
         identity = identities.get(name, {})
         probes = guides.required(spec.guide)
         if identity.get("guide") != spec.guide:
             raise ValueError("Strategy differs from the planned treatment")
+        if spec.guide == "first_choice" and identity != guides.Bundle("first_choice").identity:
+            raise ValueError("Different option order or budget")
         if probes:
             if (identity.get("policies_sha256") != files.digest({k: tables[k] for k in probes})
                     or identity.get("prompts_sha256") != study.config):
@@ -90,9 +113,11 @@ def account(cfg, cells, report, *, decisions=None, prices=None):
         counts = report["totals"][name]["counts"]
         rows = list(cells["values"][name].values())
         worker = in_game(counts, rows, plan.seats, identity)
+        loaded = preparation(counts, rows, identity)
+        warmups.extend(loaded)
         work.append(worker)
         arms[name] = dict(probes=list(probes), outcomes=outcomes(counts, rows, plan.seats),
-                          **cost(probes, [worker], n))
+                          **cost(probes, [worker], n, loaded))
 
     # Descriptive yield for spending the whole setup on one treatment.
     # Only compare against rules with the same non-model interventions.
@@ -109,7 +134,7 @@ def account(cfg, cells, report, *, decisions=None, prices=None):
 
     return dict(study="vigil.budget.v1", answers_sha256=study.answers if study else None,
                 panel_sha256=files.digest(cfg), prices_sha256=files.digest(prices.model_dump()) if prices else None,
-                panel=dict(probes=names, **cost(names, work, n * len(arms))), standalone=arms)
+                panel=dict(probes=names, **cost(names, work, n * len(arms), warmups)), standalone=arms)
 
 
 def audit(folder, *, decisions=None, prices=None):
