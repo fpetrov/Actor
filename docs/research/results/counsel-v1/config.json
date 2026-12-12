@@ -1,0 +1,114 @@
+{
+  "calls": 7,
+  "probes": [
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.3-astra",
+      "name": "astra_63",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.2-sol",
+      "name": "sol_62",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.1-terra",
+      "name": "terra_low",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "high",
+      "memory": "log",
+      "model": "gpt-6.1-terra",
+      "name": "terra_high",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.1-terra",
+      "name": "terra_brief",
+      "rotate": false,
+      "style": "brief"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6.1-sol",
+      "name": "sol_low",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "low",
+      "memory": "log",
+      "model": "gpt-6-astra",
+      "name": "astra_low",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "high",
+      "memory": "log",
+      "model": "gpt-6.1-sol",
+      "name": "sol_high",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": "high",
+      "memory": "log",
+      "model": "gpt-6-astra",
+      "name": "astra_high",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen",
+      "rotate": false,
+      "style": "evidence"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_brief",
+      "rotate": false,
+      "style": "brief"
+    },
+    {
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_rotate",
+      "rotate": true,
+      "style": "evidence"
+    },
+    {
+      "cycle": true,
+      "effort": null,
+      "memory": "log",
+      "model": "Qwen/Qwen3-0.6B",
+      "name": "qwen_cycle",
+      "rotate": false,
+      "style": "evidence"
+    }
+  ],
+  "seed": 3371,
+  "study": "vigil.counsel.v1",
+  "timeout": 100,
+  "token_stop": 45000
+}
