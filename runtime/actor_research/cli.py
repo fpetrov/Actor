@@ -12,6 +12,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="command", required=True)
     for command, description in [("relay", "run a paired Relay study on CPU"),
                                  ("duel", "compare private control and public replies in PettingZoo"),
+                                 ("frontier", "revisit public prefixes to cover unknown actions"),
                                  ("induce", "learn, validate and reload portable delivery recipes"),
                                  ("robust", "repeat Relay against a bidding team with CPU neural policies"),
                                  ("testimony", "measure the impact of correlated and misleading reports"),
@@ -35,10 +36,12 @@ def main(argv=None):
             from .competition import execute
         elif args.command == "testimony":
             from .testimony import execute
-        elif args.command in ("induce", "duel"):
+        elif args.command in ("induce", "duel", "frontier"):
             import asyncio
             if args.command == "induce":
                 from . import induction as task
+            elif args.command == "frontier":
+                from . import frontier as task
             else:
                 from . import duel as task
             def execute(config, output):
