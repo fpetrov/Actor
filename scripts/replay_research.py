@@ -56,6 +56,9 @@ def studies():
                "--source", RESULTS / "vigil-reword", "--labels", corpus / "review.json"))
     yield Case("vigil-queue", "language", (ROOT / "scripts/vigil_queue.py", "--replay",
                                           RESULTS / "vigil-queue"), ("rows.json",))
+    for name in ("vigil-prefix-cpu", "vigil-prefix-mps"):
+        yield Case(name, "language", (ROOT / "scripts/vigil_prefix.py", "--replay",
+                                      RESULTS / name), ("rows.json",))
     for ext in ("-before", "", "-1702", "-1703", "-1704"):
         name = "vigil-transit" + ext
         yield Case(name, "transit", (ROOT / "scripts/vigil_transit.py", "--config", DATA / "transit/v1.json",

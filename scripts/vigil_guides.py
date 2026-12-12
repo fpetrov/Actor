@@ -8,12 +8,13 @@ from pathlib import Path
 import sys
 
 from actor_autonomy import learning
-from actor_research import artifacts as files, conversations, live, providers, qwen, strategy
+from actor_research import artifacts as files, conversations, live, prefix, providers, qwen, strategy
 from actor_vigil import counsel, social_learning as learn
 from actor_vigil.live import LiveSpeaker
 
 TEACHERS = ("terra_low", "sol_low", "astra_low", "qwen")
-LOCAL = ("live", "live_cycle")
+REUSE = ("live_prefix", "live_prefix_cycle")
+LOCAL = ("live", "live_cycle", *REUSE)
 
 
 class CachedSpeaker:
@@ -30,8 +31,11 @@ class CachedSpeaker:
 
 
 def model(modes, path, device):
-    if not set(modes).intersection(LOCAL):
+    selected = set(modes).intersection(LOCAL)
+    if not selected:
         return None
+    if device != "cpu" and selected.intersection(REUSE):
+        raise ValueError("Instruction reuse qualified only on CPU")
     if path is None:
         raise ValueError("A live player needs a local Qwen directory")
     engine = providers.LocalChoice(path, device=device)
@@ -51,6 +55,8 @@ class Bundle:
         if mode in LOCAL:
             if engine is None:
                 raise ValueError("Missing local inference engine")
+            if mode in REUSE and engine.device != "cpu":
+                raise ValueError("Instruction reuse qualified only on CPU")
             self.engine = engine
             self.identity.update(device=engine.device, weights=qwen.REVISION, torch=version("torch"),
                                  transformers=version("transformers"), calls=6, deadline=.9, seed=3371)
@@ -85,7 +91,10 @@ class Bundle:
 
     def worker(self, n):
         if self.engine is not None:
-            return live.LocalWorker(self.engine, capacity=n, calls=n * 6, cycle=self.mode == "live_cycle")
+            # Create the public header on the first billed call of each watch.
+            # Never share a cache of observed player information.
+            scorer = prefix.Reuse(self.engine) if self.mode in REUSE else self.engine
+            return live.LocalWorker(scorer, capacity=n, calls=n * 6, cycle=self.mode.endswith("_cycle"))
 
     def controls(self, index, seat, worker):
         if self.mode == "cached":

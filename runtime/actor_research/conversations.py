@@ -378,11 +378,14 @@ def grade(players, *, meter=None):
     if meter is not None:
         usage = Counter(meter["usage"])
         observed = meter["latency"]
-        if (usage["computed"] + usage["failed"] + usage["skipped"] != usage["scheduled"]
+        if (any(type(v) is not int or v < 0 for v in usage.values())
+                or usage["computed"] + usage["failed"] + usage["skipped"] != usage["scheduled"]
                 or usage["scheduled"] > counts["model_requested"] or counts["model_requested"] > 6 * len(players)
                 or counts["model_accepted"] > usage["computed"] or len(observed) != usage["computed"]
                 or usage["total_tokens"] != usage["input_tokens"] + usage["output_tokens"]
-                or usage["total_tokens"] < usage["computed"] or any(t < 0 or not math.isfinite(t) for t in observed)):
+                or usage["cached_input_tokens"] > usage["input_tokens"]
+                or usage["total_tokens"] < usage["computed"]
+                or any(type(t) not in (int, float) or t < 0 or not math.isfinite(t) for t in observed)):
             raise ValueError("Unaccounted local inference work")
         for key, value in usage.items():
             if key != "peak":

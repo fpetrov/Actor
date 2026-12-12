@@ -246,3 +246,21 @@ def test_timing_factorial_keeps_false_and_missed_votes_separate():
     people[0]["actions"] = [dict(goal="vote", ok=False, target=2)]
     _, rows = vm.cohort({1: vm.conversations.grade(people)})
     assert rows[1]["mistaken_ballots_per_civilian"] == rows[1]["abstentions_per_civilian"] == 0
+
+@pytest.mark.parametrize("mode", ["live_prefix", "live_prefix_cycle"])
+def test_header_reuse_is_a_per_watch_cpu_only_treatment(mode, monkeypatch):
+    from types import SimpleNamespace
+    guides = vm.vigil_guides
+    monkeypatch.setattr(guides, "version", lambda key: "test")
+    with pytest.raises(ValueError, match="only on CPU"):
+        guides.model(["live", mode], Path("not-loaded"), "mps")
+    with pytest.raises(ValueError, match="only on CPU"):
+        guides.Bundle(mode, engine=SimpleNamespace(device="mps"))
+    base = SimpleNamespace(device="cpu")
+    group = guides.Bundle(mode, engine=base)
+    first, second = group.worker(4), group.worker(4)
+    assert group.identity["guide"] == mode and group.identity["device"] == "cpu"
+    assert first._engine is not second._engine
+    assert first._engine.engine is second._engine.engine is base
+    assert first.cycle == mode.endswith("_cycle")
+    assert guides.Bundle("live", engine=base).worker(2)._engine is base

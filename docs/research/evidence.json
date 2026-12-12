@@ -143,6 +143,16 @@
       "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
       "status": "benchmark"
     },
+    "vigil-prefix-cpu": {
+      "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
+      "entry": "scripts/vigil_prefix.py",
+      "status": "profile"
+    },
+    "vigil-prefix-mps": {
+      "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
+      "entry": "scripts/vigil_prefix.py",
+      "status": "profile"
+    },
     "vigil-provision": {
       "code": "b52cb97e6902bbe23c7166bdf58a973915ed9f9d",
       "entry": "scripts/vigil_learning.py",

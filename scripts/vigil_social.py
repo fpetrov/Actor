@@ -172,6 +172,6 @@ if __name__ == "__main__":
     parser.add_argument("--guide", help="rules, random, explore, ensemble, q, hybrid or a recorded probe name")
     parser.add_argument("--decisions", type=Path, help="verified offline language strategy folder")
     parser.add_argument("--fitted", type=Path, help="verified social return model")
-    parser.add_argument("--local", type=Path, help="verified Qwen directory for live and live_cycle")
+    parser.add_argument("--local", type=Path, help="verified Qwen directory for " + ", ".join(vigil_guides.LOCAL))
     parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     asyncio.run(run(parser.parse_args()))

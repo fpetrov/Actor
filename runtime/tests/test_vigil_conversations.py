@@ -75,6 +75,13 @@ def test_charges_abandoned_forwards_and_rejects_unmetered_choices():
     result = summary([grade([one, other], meter=meter)])
     assert result["rates"]["tokens_per_used"] == 400 and result["rates"]["live_coverage"] == .5
     assert result["rates"]["mean_latency"] == .75 and result["counts"]["model_changes"] == 1
+    meter["usage"]["cached_input_tokens"] = 71
+    warmed = summary([grade([one, other], meter=meter)])
+    assert warmed["counts"]["worker_cached_input_tokens"] == 71
+    assert warmed["rates"]["tokens_per_used"] == 400
+    for invalid in (401, -1, True):
+        with pytest.raises(ValueError, match="inference"):
+            grade([one, other], meter={**meter, "usage": {**meter["usage"], "cached_input_tokens": invalid}})
     with pytest.raises(ValueError, match="inference"):
         grade([one, other], meter={**meter, "latency": [.2]})
     one["inference"]["accepted"] = 2
