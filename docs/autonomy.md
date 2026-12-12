@@ -333,3 +333,30 @@ telemetry during play.
 counts immediate successors for those incidents and `replanned_ok` counts
 only successors with a confirmed successful effect. These are job counts.
 A fresh decision can change the exact route, the physical target or both.
+
+## Plan exchanges within a budget
+
+Use [`actor_autonomy.procurement`](../runtime/actor_autonomy/procurement.py) when a host can predict the effects of public deterministic exchanges. Supply a hashable immutable state, a test for the desired outcome and a function yielding possible transitions from that state. Model inventory, capacity, discounts and one-use vouchers in that state. Keep offers independent of the path taken to the state.
+
+```python
+from actor_autonomy.procurement import Exchange, quote
+
+def offers(state):
+    if state == "empty":
+        yield Exchange("rent", "hall", 8, "bike")
+        yield Exchange("coupon", "booth", 1, "ticket")
+    if state == "ticket":
+        yield Exchange("redeem", "hall", 3, "bike")
+
+result = quote("empty", lambda item: item == "bike", offers, budget=8)
+assert [e.name for e in result.path] == ["coupon", "redeem"]
+assert result.price == 4 and result.visits == 2
+```
+
+`prefer="visits"` chooses the direct trip in this example. A visit is one contiguous run at a station. It does not estimate route quality or travel time. Prices are nonnegative integers. Search keeps distinct remaining balances, step budgets and stations. A cheap detour can be too long for a given horizon. Stable enumeration of offers breaks exact ties.
+
+- `found` includes the empty path if the goal already holds.
+- `exhausted` means the supplied transitions could not meet the goal within budget and horizon.
+- `limit` ends the computation without a verdict. No partial path is submitted. Default bounds are eight transactions, 256 expanded states and at most 64 offers per state. Bound execution time of host callbacks separately.
+
+Predictions have no dispatch rights. Translate the first exchange into a registered skill with a spending ceiling. Check the next observation before spending again. Replan if stock, earnings, phase or safety changes. The [enumeration tests](../runtime/tests/test_autonomy_procurement.py) cover cycles, ties, both objectives and constrained path lengths.
