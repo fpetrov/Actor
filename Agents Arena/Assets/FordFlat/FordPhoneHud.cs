@@ -38,7 +38,7 @@ namespace Actor.Presentation
                 councilTextKeyFrame=Time.frameCount;
                 if (result!=null)
                 {
-                    councilDraft=PhoneCouncilText(result);
+                    councilDraft=PhoneSpeechText(result, MeetingLetters);
                     SendCouncilDraft();
                 }
                 else CloseCouncilDraft();
@@ -57,14 +57,14 @@ namespace Actor.Presentation
             foreach (var letter in text) TypeLobbyCharacter(letter);
         }
 
-        private static string PhoneCouncilText(string text)
+        private static string PhoneSpeechText(string text, int limit)
         {
             LoadLettering();
-            var result=new System.Text.StringBuilder(CouncilDraftLimit);
+            var result=new System.Text.StringBuilder(limit);
             foreach (char letter in text)
             {
                 if (!char.IsControl(letter) && letter!='<' && letter!='>' && glyphs.ContainsKey(letter)) result.Append(letter);
-                if (result.Length==CouncilDraftLimit) break;
+                if (result.Length==limit) break;
             }
             return result.ToString();
         }

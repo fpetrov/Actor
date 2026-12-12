@@ -179,7 +179,7 @@ namespace Actor.Presentation
             if (!MobileTouchActive && found && Time.unscaledTime >= voiceWarning &&
                 HudMeasure(hint) + HudMeasure(keys) <= r.hint.width - 49) hint += keys;
             HudText(r.hint.x,r.hint.y,FitInk(hint,r.hint.width-49),HudMuted);
-            HudText(r.hint.xMax-42,r.hint.y,voiceText.Length + "/80",HudGold);
+            HudText(r.hint.xMax-42,r.hint.y,voiceText.Length + "/" + LocalLetters,HudGold);
         }
     }
 }

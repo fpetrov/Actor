@@ -158,7 +158,7 @@ namespace Actor.Presentation
             {
                 if (phoneKeyboard != null && phoneKeyboard.status == TouchScreenKeyboard.Status.Visible) return true;
                 if (phoneKeyboard != null && phoneKeyboard.status == TouchScreenKeyboard.Status.Done)
-                    voiceText = PhoneCouncilText(phoneKeyboard.text);
+                    voiceText = PhoneSpeechText(phoneKeyboard.text, LocalLetters);
                 ClosePhoneKeyboard();
                 voicePhone = false;
                 return true;

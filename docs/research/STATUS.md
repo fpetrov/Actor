@@ -404,3 +404,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Public council results
 
 - A civilian could read a werewolf ending after voting out a vampire. Use species-neutral results for expulsion and loss of majority, and a neutral defeat title for civilian guests. The research verdict parser accepts old recordings. The Play Mode online suite passed 187 checks, including four three-seat verdicts through the actual projection, two outcomes for each hidden form. The 35 Python verdict tests passed. Older experiments keep the original clients and strings.
+
+## 2026-12-12 · Equal council limits for people and agents
+
+- The meeting accepted 90 characters from an agent but both human editors stopped at 80. Desktop typing, mobile normalization and the authority now share the meeting limit. Local speech remains at 80. Play Mode passed 102 council and 35 touch checks including a 91-key Cyrillic draft and both native input filters. The mobile test runs in the Editor, without a physical phone.

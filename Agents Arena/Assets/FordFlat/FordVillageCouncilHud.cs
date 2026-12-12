@@ -8,7 +8,6 @@ namespace Actor.Presentation
     {
         private static Texture2D councilStamps, councilPortraits;
         private const int CouncilPortraitSize = 24, CouncilPortraitColumns = 6, CouncilPortraitRows = 3;
-        private const int CouncilDraftLimit = 80;
         private int councilChoice = Uncast, councilTextKeyFrame = -1;
         private string councilDraft = "";
         private float councilWaitForVoice;
@@ -62,7 +61,7 @@ namespace Actor.Presentation
             if (keys==null && !MobileTouchActive) return;
             CloseCouncilDraft();
             councilDraft=opening;
-            if (OpenPhoneKeyboard(opening,"Реплика у костра",CouncilDraftLimit))
+            if (OpenPhoneKeyboard(opening,"Реплика у костра",MeetingLetters))
             {
                 phoneCouncil=true;
                 councilTextKeyFrame=Time.frameCount;
@@ -76,7 +75,7 @@ namespace Actor.Presentation
         private void WriteCouncilCharacter(char letter)
         {
             if (councilPhase!=CouncilPhase.Discussion || councilPen==null || char.IsControl(letter) ||
-                councilDraft.Length>=CouncilDraftLimit) return;
+                councilDraft.Length>=MeetingLetters) return;
             LoadLettering();
             if (letter!='<' && letter!='>' && glyphs.ContainsKey(letter)) councilDraft+=letter;
         }

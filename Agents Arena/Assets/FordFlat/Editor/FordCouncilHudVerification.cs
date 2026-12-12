@@ -124,7 +124,10 @@ namespace Actor.Presentation.FordFlat.Editor
                     $"mouse={mouse.position.ReadValue()} surface={surface} current={Mouse.current?.deviceId} expected={mouse.deviceId}");
             record("A quick remark belongs to the second speaker");
             action=KeyTap(keys,Key.Enter); while(action.MoveNext()) yield return null;
-            InputSystem.QueueTextEvent(keys,'Я'); yield return null; yield return null;
+            for (int i=0; i<91; ++i) InputSystem.QueueTextEvent(keys,'Я');
+            yield return null; yield return null;
+            Expect((string)Read(v,"councilDraft")==new string('Я',90),
+                "The council draft accepts all ninety letters allowed at the fire and rejects the next");
             action=KeyTap(keys,Key.Escape); while(action.MoveNext()) yield return null;
             Expect((string)Read(v,"councilDraft")=="" && !(bool)Read(v,"CouncilTyping"),
                 "Escape folds the unfinished letter and restores camera control");

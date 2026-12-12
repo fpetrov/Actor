@@ -105,9 +105,11 @@ namespace Actor.Presentation
                 writingField=LobbyField.Room;
                 ApplyPhoneLobbyText(new string('А',45));
                 Check(newRoomName.Length==32,"room name limit");
-                Check(PhoneCouncilText("Привет\n🌿!")== "Привет!" && PhoneCouncilText("Ё<ж>")=="Ёж" &&
-                    PhoneCouncilText(new string('Я',100)).Length==CouncilDraftLimit,
-                    "IME-composed discussion text and length limit");
+                Check(PhoneSpeechText("Привет\n🌿!", MeetingLetters)== "Привет!" &&
+                    PhoneSpeechText("Ё<ж>", LocalLetters)=="Ёж" &&
+                    PhoneSpeechText(new string('Я',100), MeetingLetters).Length==90 &&
+                    PhoneSpeechText(new string('Я',100), LocalLetters).Length==80,
+                    "IME composition uses distinct council and local character budgets");
             }
             finally { writingField=oldField; lobbyName=name; newRoomName=room; joinCode=code; }
             return layouts+" surfaces, right-hand turns and action rows, lobby, five pockets, 2–8 voters, speech, personal history, craft, guide and native text normalization";

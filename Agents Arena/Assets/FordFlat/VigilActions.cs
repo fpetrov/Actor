@@ -182,7 +182,7 @@ namespace Actor.Presentation
                 case Act.Say:
                     return SpeakOutside(OutsideMode(command.Voice), command.Target, command.Text);
                 case Act.Speak:
-                    if (command.Text.Length > 90 || command.Text.Any(c => char.IsControl(c) ||
+                    if (command.Text.Length > MeetingLetters || command.Text.Any(c => char.IsControl(c) ||
                         char.IsSurrogate(c) || c == '<' || c == '>')) return false;
                     return CouncilSpeak(command.Text);
                 case Act.Vote:
