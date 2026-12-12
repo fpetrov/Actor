@@ -36,7 +36,7 @@ namespace Actor.Presentation
                 foreach (var label in village.voiceShown)
                     if (label.row.number is > 0 and <= 24) shown |= 1 << (label.row.number - 1);
                 foreach (var label in village.voiceLabels)
-                    if (label.until == 0) pending++;
+                    if (!label.started) pending++;
                 frames[count++] = new Paint {
                     frame = Time.frameCount, time = started, work = end - started,
                     serial = book.serial, shown = shown, pending = pending, collections = GC.CollectionCount(0)

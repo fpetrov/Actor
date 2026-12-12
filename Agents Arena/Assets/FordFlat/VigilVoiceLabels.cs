@@ -10,14 +10,22 @@ namespace Actor.Presentation
             public Heard row;
             public readonly CouncilLetter letter = new();
             public string heading, words, title;
-            public float titleLimit, until;
+            public float titleLimit, readingLeft;
+            public bool started;
             public Rect panel;
             public Vector2 head;
             public bool anchored;
+            public Vector2 placedAt;
+            public bool placedWithAnchor;
+            public float placementCost;
         }
 
         private readonly List<VoiceLabel> voiceLabels = new(Earshot.Limit);
         private readonly List<VoiceLabel> voiceShown = new(4);
+        // Order of admission to the screen can differ from arrival order.
+        private readonly List<VoiceLabel> voicePanelOrder = new(Earshot.Limit);
+        private float voiceLayoutAt;
+        private int voiceLayoutFrame;
         private readonly List<Rect> voiceFaces = new(24);
         private readonly Stack<VoiceLabel> voicePool = new(Earshot.Limit);
         private Resident voiceReader;
@@ -34,10 +42,12 @@ namespace Actor.Presentation
 
         private void RecycleLabel(VoiceLabel label)
         {
+            if (label.started) voicePanelOrder.Remove(label);
+            label.started = false;
             label.row = default;
             label.words = label.title = label.heading = label.letter.words = null;
             label.letter.lines.Clear();
-            label.titleLimit = label.until = 0;
+            label.titleLimit = label.readingLeft = 0;
             voicePool.Push(label);
         }
 
@@ -48,10 +58,19 @@ namespace Actor.Presentation
                 ClearVoiceLabels();
                 voiceReader = localResident;
             }
+            // Only text that occupied a panel in the previous interval was
+            // readable. A resize, the journal or moving faces can hide it.
+            // Some overlays (crafting, council, help) skip the whole voice HUD.
+            float elapsed = Time.frameCount - voiceLayoutFrame > 1 ? 0 : Mathf.Max(0,now - voiceLayoutAt);
+            foreach (var label in voiceShown) label.readingLeft -= elapsed;
+            voiceLayoutAt = now;
+            voiceLayoutFrame = Time.frameCount;
             for (int i = voiceLabels.Count - 1; i >= 0; --i)
             {
                 var label = voiceLabels[i];
-                if (label.until > now || label.until == 0 && now - label.row.at < 18) continue;
+                float age = now - label.row.at;
+                // Bound stale, hidden panels even if a reader never closes the journal.
+                if (label.started ? label.readingLeft > 0 && age < 26 : age < 18) continue;
                 RecycleLabel(label);
                 voiceLabels.RemoveAt(i);
             }
@@ -103,6 +122,28 @@ namespace Actor.Presentation
             voiceFaces.Add(new Rect(w-133,h-149,133,149));
         }
 
+        private float VoicePlacementCost(Rect p, Vector2 head, bool anchored, float best)
+        {
+            var padded = new Rect(p.x-3,p.y-4,p.width+6,p.height+8);
+            foreach (var drawn in voiceShown)
+                if (padded.Overlaps(drawn.panel)) return float.PositiveInfinity;
+            float dx = head.x-Mathf.Clamp(head.x,p.x+12,p.xMax-12);
+            float dy = head.y-Mathf.Clamp(head.y,p.y,p.yMax);
+            float cost = dx*dx + dy*dy + .04f*(p.center-head).sqrMagnitude;
+            if (anchored && p.yMax > head.y) cost += 385;
+            if (cost >= best) return cost;
+            var tail = new Vector2(head.x - dx, head.y > p.center.y ? p.yMax + 3 : p.y - 3);
+            foreach (var face in voiceFaces)
+            {
+                if (p.Overlaps(face)) cost += 95 * IntersectionArea(p,face);
+                if (anchored && !face.Contains(head) &&
+                    (face.Contains(Vector2.Lerp(tail,head,.33f)) ||
+                     face.Contains(Vector2.Lerp(tail,head,.66f)))) cost += 12000;
+                if (cost >= best) break;
+            }
+            return cost;
+        }
+
         // Place whole panels. An overfull screen delays the next line.
         // Never pile two speakers' words on top of one another.
         private bool PlaceVoiceLabel(VoiceLabel label, float w, float h, float bottom)
@@ -129,6 +170,15 @@ namespace Actor.Presentation
                 VisibleHead(person,w,h,out head,out _);
             if (!label.anchored) head = new Vector2(10,top+height+2);
             label.head = head;
+            // Releasing a neighbour should not move the words being read.
+            // Recheck visibility, collisions, framing and faces every time.
+            Rect prior = label.panel;
+            if (label.started && label.placedWithAnchor == label.anchored &&
+                (label.placedAt - head).sqrMagnitude <= 36 &&
+                prior.width == width && prior.height == height && prior.x >= 5 && prior.xMax <= w-5 &&
+                prior.y >= top && prior.yMax <= bottom &&
+                VoicePlacementCost(prior,head,label.anchored,float.PositiveInfinity) <=
+                    Mathf.Min(42000,label.placementCost+385)) return true;
             float best = float.PositiveInfinity;
             var panel = new Rect();
             for (int iy = -2; iy <= 3; ++iy)
@@ -137,31 +187,16 @@ namespace Actor.Presentation
                     float x = Mathf.Clamp(head.x - width * .5f + ix*(width*.5f + 3),5,w-width-5);
                     float y = Mathf.Clamp(head.y - height - 7 + iy*(height*.5f + 4),top,bottom-height);
                     var p = new Rect(Mathf.Round(x),Mathf.Round(y),width,height);
-                    var padded = new Rect(p.x-3,p.y-4,width+6,height+8);
-                    bool blocked = false;
-                    foreach (var drawn in voiceShown)
-                        if (padded.Overlaps(drawn.panel)) { blocked = true; break; }
-                    if (blocked) continue;
-                    float dx = head.x-Mathf.Clamp(head.x,p.x+12,p.xMax-12);
-                    float dy = head.y-Mathf.Clamp(head.y,p.y,p.yMax);
-                    float cost = dx*dx + dy*dy + .04f*(p.center-head).sqrMagnitude;
-                    if (label.anchored && p.yMax > head.y) cost += 385;
-                    if (cost >= best) continue;
-                    var tail = new Vector2(head.x - dx, head.y > p.center.y ? p.yMax + 3 : p.y - 3);
-                    foreach (var face in voiceFaces)
-                    {
-                        if (p.Overlaps(face)) cost += 95 * IntersectionArea(p,face);
-                        if (label.anchored && !face.Contains(head) &&
-                            (face.Contains(Vector2.Lerp(tail,head,.33f)) ||
-                             face.Contains(Vector2.Lerp(tail,head,.66f)))) cost += 12000;
-                        if (cost >= best) break;
-                    }
+                    float cost = VoicePlacementCost(p,head,label.anchored,best);
                     if (cost >= best) continue;
                     panel = p;
                     best = cost;
                 }
             if (float.IsInfinity(best) || best > 42000) return false;
             label.panel = panel;
+            label.placedAt = head;
+            label.placedWithAnchor = label.anchored;
+            label.placementCost = best;
             return true;
         }
 
@@ -172,16 +207,24 @@ namespace Actor.Presentation
             if (voiceLabels.Count == 0) return;
             ProtectVoiceArea(w,h);
             int cap = w < 640 ? 3 : 4;
-            // Keep current letters legible, surface a new warning next, then
-            // drain ordinary lines in order. The journal remains complete.
-            for (int pass = 0; pass < 3; ++pass)
+            // Keep the order in which readers first saw these labels. A
+            // waiting line may predate one already on screen. Inserting it
+            // ahead of that line on the next frame can evict it immediately.
+            foreach (var label in voicePanelOrder)
+            {
+                if (voiceShown.Count >= cap) return;
+                if (PlaceVoiceLabel(label,w,h,bottom)) voiceShown.Add(label);
+            }
+            // Admit new warnings before other waiting lines.
+            for (int pass = 0; pass < 2; ++pass)
                 foreach (var label in voiceLabels)
                 {
                     if (voiceShown.Count >= cap) return;
-                    int priority = label.until > 0 ? 0 : label.row.mode == Voice.Call ? 1 : 2;
-                    if (priority != pass || !PlaceVoiceLabel(label,w,h,bottom)) continue;
-                    if (label.until == 0)
-                        label.until = now + Mathf.Clamp(2.7f + label.words.Length*.058f,3.9f,7.4f);
+                    if (label.started || (label.row.mode == Voice.Call) != (pass == 0)
+                        || !PlaceVoiceLabel(label,w,h,bottom)) continue;
+                    label.started = true;
+                    label.readingLeft = Mathf.Clamp(2.7f + label.words.Length*.058f,3.9f,7.4f);
+                    voicePanelOrder.Add(label);
                     voiceShown.Add(label);
                 }
         }

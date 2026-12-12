@@ -148,6 +148,74 @@ namespace Actor.Presentation
                 "A maximum-length unbroken Cyrillic word wraps without losing glyphs");
 
             ClearVoiceLabels();
+            test = new Earshot();
+            test.Hear(1,Voice.Talk,speaker,null,"Путник","Ты где?");
+            test.Hear(1,Voice.Call,real.lines[2].speaker,null,"Ткач","Я здесь!");
+            LayoutVoiceLabels(test,967,541,465,now);
+            bool callFirst = voiceShown.Count == 2 && voiceShown[0].row.number == 2;
+            LayoutVoiceLabels(test,967,541,465,now + .02f);
+            room.Check(callFirst && voiceShown.Count == 2 && voiceShown[0].row.number == 2,
+                "The first visible order survives the next repaint despite differing receipt order");
+            LayoutVoiceLabels(test,967,541,40,now + .5f);
+            room.Check(voiceShown.Count == 0 && voicePanelOrder.Count == 2,
+                "A closed reading area temporarily hides both letters");
+            LayoutVoiceLabels(test,967,541,465,now + 5);
+            LayoutVoiceLabels(test,967,541,465,now + 8);
+            room.Check(voiceShown.Count == 2 && voiceShown[0].row.number == 2,
+                "Time spent hidden cannot consume the rest of the reading interval");
+            LayoutVoiceLabels(test,967,541,465,now + 9);
+            room.Check(voicePanelOrder.Count == 0 && voiceShown.Count == 0,
+                "Both short letters expire after four visible seconds");
+
+            ClearVoiceLabels();
+            LayoutVoiceLabels(test,967,541,465,now);
+            LayoutVoiceLabels(test,967,541,40,now + .5f);
+            LayoutVoiceLabels(test,967,541,465,now + 27);
+            room.Check(voicePanelOrder.Count == 0 && voiceLabels.Count == 0 && voiceShown.Count == 0,
+                "Long pauses cannot bring obsolete letters back onto the map");
+
+            ClearVoiceLabels();
+            LayoutVoiceLabels(test,967,541,465,now);
+            voiceLayoutFrame -= 2;
+            LayoutVoiceLabels(test,967,541,465,now + 6);
+            room.Check(voiceShown.Count == 2 && voiceShown[0].readingLeft >= 3.89f,
+                "A different full-screen activity skips the HUD without consuming the letters");
+            LayoutVoiceLabels(test,640,360,284,now + 6.1f);
+            bool fits = voiceShown.Count > 0;
+            foreach (var shown in voiceShown)
+                fits &= shown.panel.xMin >= 0 && shown.panel.xMax <= 640 && shown.panel.yMax <= 284;
+            room.Check(fits, "A prior placement cannot escape the resized reading area");
+
+            ClearVoiceLabels();
+            test = new Earshot();
+            const string warning = "Кто видел путника у алтарей? На площади спорят, кто последним брал руну.";
+            foreach (var row in real.lines)
+                test.Hear(1,Voice.Call,row.speaker,null,row.name,warning);
+            var continuous = new int[test.lines.Count];
+            var longest = new int[test.lines.Count];
+            bool separate = true;
+            for (int step = 0; step < 260; ++step)
+            {
+                LayoutVoiceLabels(test,640,360,284,now + .1f * step);
+                int visibleMask = 0;
+                for (int i = 0; i < voiceShown.Count; ++i)
+                {
+                    var label = voiceShown[i];
+                    visibleMask |= 1 << (label.row.number - 1);
+                    for (int j = 0; j < i; ++j)
+                        separate &= !label.panel.Overlaps(voiceShown[j].panel);
+                }
+                for (int i = 0; i < longest.Length; ++i)
+                {
+                    continuous[i] = (visibleMask & (1 << i)) == 0 ? 0 : continuous[i] + 1;
+                    longest[i] = Math.Max(longest[i],continuous[i]);
+                }
+            }
+            bool enoughTime = Array.TrueForAll(longest,x => x >= 67);
+            room.Check(separate && enoughTime, "Every simultaneous warning gets at least 6.7 consecutive seconds. " +
+                "Longest intervals in tenths " + string.Join(",",longest));
+
+            ClearVoiceLabels();
             LayoutVoiceLabels(real,640,360,284,now);
             const int frames = 512;
             var samples = new long[frames];
