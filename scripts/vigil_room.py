@@ -443,7 +443,7 @@ def include_participant(report, participant):
             # These are cumulative within one watch, even after a new
             # ObjectiveRunner takes over. Never add the same decision twice.
             for k, n in provider.get("watch_sources", {}).items():
-                if k in ("rules", "q", "ensemble") and type(n) is int and 0 <= n <= 64:
+                if k in ("rules", "q", "ensemble", "outside_scope") and type(n) is int and 0 <= n <= 64:
                     sources[k] = max(sources[k], n)
         for row in episode.get("skills", []):
             report["skills"][row["skill_id"]] += 1

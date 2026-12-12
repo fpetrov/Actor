@@ -76,6 +76,16 @@ python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
   --seed 659 --seconds 285 --output build/watch-hybrid
 ```
 
+Чтобы обученная таблица решала только при голосовании, соберите профиль `q_ballot`. В разговоре тогда сохраняется обычное поведение агента. Для обратной проверки используйте `q_speech`. Она охватывает и местную речь, и слова на сходе. Решение промолчать или воздержаться считается самостоятельным выбором. В счётчик `outside_scope` входят случаи, в которых режим оставил решение правилам из-за типа действия.
+
+```sh
+python scripts/vigil_strategy.py --mode q_ballot --fitted docs/research/results/vigil-social-fit \
+  --output build/ballot.json
+python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
+  --brain vigil-company --model build/ballot.json --channels personal \
+  --seed 1497 --seconds 285 --output build/watch-ballot
+```
+
 При сборке профиля можно выбрать `--memory evidence|mixture|recent|direct` и один режим `--conduct`. Память создаётся отдельно для каждого участника. В файл не входят события, ходы конкретных игроков, имена, свободный текст или код. Контрольная сумма позволяет заметить повреждение. Проверяйте происхождение файла отдельно. Игровая служба не загружает стратегии из сообщений и ссылок.
 
 | Режим | Что он меняет |

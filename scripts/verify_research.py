@@ -99,7 +99,7 @@ def check_policies(root, label, cfg):
     vigil_budget.audit(root / label, decisions=root / "counsel-v1")
     plan = cfg["panel"]
     for arm, spec in plan["arms"].items():
-        if spec.get("guide") in ("q", "hybrid"):
+        if spec.get("guide") in vigil_budget.guides.learn.Q_MODES:
             bundle = vigil_budget.guides.Bundle(spec["guide"], fitted=root / "vigil-social-fit",
                                                 decisions=root / "counsel-v1", test=plan["seeds"],
                                                 build=cfg["build"])

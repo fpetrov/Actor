@@ -11,6 +11,7 @@ import vigil_room
 import vigil_strategy
 
 from actor_vigil import strategy
+from actor_vigil.counsel import SITUATIONS
 
 
 def test_regenerate_ensemble_and_filter_unexpected_inputs(tmp_path):
@@ -35,15 +36,32 @@ def test_total_proposals_follow_cumulative_seat_counters():
     from collections import Counter
     report = dict(terminal=0, decisions=0, reasons=Counter())
     life = {"authoritative_terminal": True, "decisions": 3, "reason": "watch_ended"}
-    episodes = [dict(brain=dict(strategy_sha256="d"*64, watch_sources=dict(ensemble=i, q=1, text="hidden")))
+    episodes = [dict(brain=dict(strategy_sha256="d"*64,
+                              watch_sources=dict(ensemble=i, q=1, outside_scope=2, text="hidden")))
                 for i in (1, 2, 2)]
     for _ in range(2):
         vigil_room.include_participant(report, {"participation": life, "episodes": episodes})
     assert report["strategies"] == {"d"*64: 2}
-    assert report["proposals"] == {"q": 2, "ensemble": 4}
+    assert report["proposals"] == {"q": 2, "ensemble": 4, "outside_scope": 4}
     episodes[-1]["brain"]["strategy_sha256"] = "a"*64
     with pytest.raises(ValueError, match="multiple"):
         vigil_room.include_participant(report, {"participation": life, "episodes": episodes})
+
+
+@pytest.mark.parametrize("mode", ["q_speech", "q_ballot"])
+def test_partial_profile_has_the_same_weights_and_different_controls(tmp_path, mode):
+    records = ROOT / "docs/research/results/vigil-social-fit"
+    path = tmp_path / "policy.json"
+    vigil_strategy.main(["--mode", mode, "--fitted", str(records), "--output", str(path)])
+    reference = vigil_strategy.compile_profile("q", fitted=records)
+    assert json.loads(path.read_bytes())["settings"]["values"] == json.loads(reference.encode())["settings"]["values"]
+    assert strategy.load(path).sha256 != reference.sha256
+    seat = strategy.load(path).open()
+    for i, (key, action) in enumerate([("dispute", "silence"), ("vote_one", "speaker")], 1):
+        labels = SITUATIONS[key].actions
+        choice = seat.select.select(key, labels, labels[0], i)
+        assert choice == (action if key.startswith("vote_") == (mode == "q_ballot") else None)
+    assert seat.strategy_sources == {"q": 1, "outside_scope": 1}
 
 
 def test_rebuild_hybrid_from_published_results(tmp_path):

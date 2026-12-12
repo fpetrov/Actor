@@ -13,7 +13,7 @@ from .social_memory import MEMORIES
 
 
 SPEC = "vigil.strategy.v1"
-MODES = ("rules", "ensemble", "q", "hybrid")
+MODES = ("rules", "ensemble", *learn.Q_MODES)
 MAX_BYTES = 65_536
 
 
@@ -63,7 +63,7 @@ def _validate(body):
         learn.teach(teachers)
     elif teachers:
         raise ValueError("Unexpected language inputs")
-    if mode in ("q", "hybrid"):
+    if mode in learn.Q_MODES:
         wanted.add("experience")
         _model(values)
     elif values is not None:

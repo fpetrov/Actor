@@ -72,9 +72,29 @@ def test_unsupported_q_backs_off_to_demonstration_then_rules():
     assert counts["ensemble"] == 1 and not counts["q"]
     assert advisor.select("ask", ("ask", "invite_kit"), "ask", 12) is None
     assert len(advisor.decisions) == 1
-    for mode in ["q", "hybrid", "ensemble", "unknown"]:
+    for mode in ["q", "q_ballot", "q_speech", "hybrid", "ensemble", "unknown"]:
         with pytest.raises(ValueError):
             policy(mode)
+
+
+@pytest.mark.parametrize("mode", ["q_speech", "q_ballot"])
+def test_scoped_q_never_consults_a_model_outside_its_task(mode):
+    class Reject:
+        def choose(self, key, labels):
+            assert key.startswith("vote_") == (mode == "q_ballot")
+            return labels[-1]
+
+    advisor, counts = policy(mode, model=Reject())
+    for i, (key, spec) in enumerate(SITUATIONS.items(), 1):
+        vote = spec.actions[-1] == "abstain"
+        assert vote == key.startswith("vote_")
+        answer = advisor.select(key, spec.actions, spec.actions[0], i)
+        if vote == (mode == "q_ballot"):
+            assert answer == ("abstain" if vote else "silence")
+        else:
+            assert answer is None
+        assert advisor.decisions[-1]["action"] == answer
+    assert counts["q"] and counts["outside_scope"] and sum(counts.values()) == len(SITUATIONS)
 
 
 def test_seeded_exploration_is_private_and_reproducible():

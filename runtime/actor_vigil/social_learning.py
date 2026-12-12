@@ -8,7 +8,8 @@ from actor_autonomy.learning import Credit, Demonstration, Experience, Imitation
 from .counsel import Counsel, SITUATIONS
 
 SPEC = "vigil.intentions.v1"
-MODES = ("rules", "explore", "random", "ensemble", "q", "hybrid")
+Q_MODES = ("q", "q_speech", "q_ballot", "hybrid")
+MODES = ("rules", "explore", "random", "ensemble", *Q_MODES)
 CREDIT = Credit(gamma=1., tick_cost=0., outcome_weight=1.)
 
 
@@ -120,7 +121,7 @@ class Returns:
 def policy(mode, *, stream=0, teachers=None, model=None):
     """Create a fresh seat controller. Inputs already exclude individual trajectories."""
     teachers = teachers or {}
-    if mode in ("q", "hybrid") and model is None:
+    if mode in Q_MODES and model is None:
         raise ValueError("Learned selection needs a fitted model")
     if mode in ("ensemble", "hybrid") and not teachers:
         raise ValueError("Imitation needs at least one teacher")
@@ -131,10 +132,16 @@ def policy(mode, *, stream=0, teachers=None, model=None):
     sources = Counter()
 
     def decide(key, labels):
+        if (mode == "q_speech" and key.startswith("vote_")
+                or mode == "q_ballot" and not key.startswith("vote_")):
+            # Keep the action chosen by the ordinary controller. Deliberate
+            # silence and explicit abstention are different from no advice.
+            sources["outside_scope"] += 1
+            return None
         if mode == "random" or mode == "explore" and rng.random() < .8:
             sources["random"] += 1
             return rng.choice(labels)
-        if mode in ("q", "hybrid"):
+        if mode in Q_MODES:
             action = model.choose(key, labels)
             if action is not None:
                 sources["q"] += 1

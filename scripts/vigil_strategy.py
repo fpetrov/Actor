@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 
 from actor_research import artifacts, strategy
+from actor_vigil.social_learning import Q_MODES
 from actor_vigil import strategy as settings
 from actor_vigil.social import CONDUCT
 from actor_vigil.social_memory import MEMORIES
@@ -13,7 +14,7 @@ from vigil_guides import TEACHERS
 
 def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=None, fitted=None, teachers=None):
     language = mode in ("ensemble", "hybrid")
-    learned = mode in ("q", "hybrid")
+    learned = mode in Q_MODES
     if (language != (decisions is not None) or learned != (fitted is not None)
             or not language and teachers is not None):
         raise ValueError("Provide only the inputs for the requested policy")

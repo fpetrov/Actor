@@ -70,7 +70,7 @@ class Bundle:
             self.identity.update(device=engine.device, weights=qwen.REVISION, torch=version("torch"),
                                  transformers=version("transformers"), calls=6, deadline=.9, seed=3371)
             return
-        if mode in {"q", "hybrid"}:
+        if mode in learn.Q_MODES:
             if fitted is None or not test:
                 raise ValueError("Require fitted training artifact and test seeds")
             meta = files.verify(fitted)
