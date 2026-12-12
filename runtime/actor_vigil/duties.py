@@ -8,7 +8,7 @@ from actor_autonomy.director import Agenda, Director, Goal
 from actor_runtime.job_port import SkillPort
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 
-from . import jobs
+from . import jobs, travel
 from .play import BEAST, View, distance
 
 
@@ -23,12 +23,19 @@ def enrich(frame: Frame, v: View) -> Frame:
     targets = sorted((p for p in around.people if not p.wounded and not p.flying),
                      key=lambda p: distance(p.at, w.position))
     nearest = targets[0] if targets else None
+    transfer = False
+    if ("vigil.travel" in frame.legal and not w.lunge_cooldown
+            and (nearest is not None or v.work.HasField("belfry"))):
+        goal = (travel.Travel(place="person", target=nearest.ref, within=10.) if nearest is not None
+                else travel.Travel(place="belfry", within=18.))
+        transfer = travel.plan(v, goal) is not None
     beast = v.person(BEAST)
     patient = next((p for p in around.people if p.wounded and not p.flying), None)
     facts = dict(frame.facts)
     facts.update({
         "need_field": w.field_order_required, "changing": w.changing,
         "cooling": w.lunge_cooldown > 0, "busy": w.flight_remaining > 0,
+        "can_travel": transfer,
         "work_done": v.work.workshop_orders, "voted": council.voted, "council": council.self,
         "bell_clue": v.work.bell_clue.kind,
         "bell_near": v.work.HasField("belfry") and distance(w.position, v.work.belfry) <= 30,
@@ -146,14 +153,16 @@ class Duties:
 
     def marked(self, x, goals):
         if x["night_form"]:
+            movement = "travel" if x.get("can_travel") else "navigate"
             if x["cooling"]:
                 return
             if x["can.interact"]:
                 goals.append(objective("lunge", 1, interact("interact"), priority=85, cooldown=.5))
             elif x["closest"] and not x["close"]:
-                goals.append(objective("pursue", 9, approach("person", 10., target=x["closest"]), cooldown=.4))
+                step = action(movement, place="person", within=10., target=x["closest"])
+                goals.append(objective("pursue", 9, step, cooldown=.4))
             elif not x["visible"] and not x["bell_near"]:
-                goals.append(objective("seek", 2, approach("belfry"), cooldown=8.))
+                goals.append(objective("seek", 2, action(movement, place="belfry", within=18.), cooldown=8.))
         elif x["can.transform"]:
             goals.append(objective("change", 1, interact("transform"), priority=80))
         elif x["runes"] < 3 and x["near.rune"] >= 0:

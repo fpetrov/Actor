@@ -541,6 +541,64 @@ async def speech(sessions, run, channels):
     return dict(report, warning_received=count - 1)
 
 
+async def travel_check(sessions, run, *, walk):
+    """Compare a walking control and an optional transfer on the same public route.
+
+    Only the evaluator selects the seat. The Skill still uses that guest's
+    negotiated observations, ordinary commands and live round clock.
+    """
+    from actor_vigil import NEARBY, jobs, travel
+    from actor_vigil.play import distance
+
+    marked = [i for i, s in enumerate(sessions) if state(s).role == "vampire"]
+    if len(marked) != 1:
+        raise RuntimeError("Expected a vampire start. Use four seats with seed 411 or 413")
+    who, = marked
+    session = sessions[who]
+
+    def check_other_views():
+        for other in sessions:
+            if other is session:
+                continue
+            private = state(other)
+            near = other.world.latest(pb.NearbyObservation, capability_id=NEARBY)
+            if (private.flight_cooldown or private.flight_remaining or near is None
+                    or any(site.kind == "roost" for site in near.sites)):
+                raise RuntimeError("A private flight field escaped the owning guest")
+
+    check_other_views()
+    origin, target = 2, 3
+    await run(who, "runes")
+    if state(session).runes != 3:
+        raise RuntimeError("Unable to verify rune progress")
+    await run(who, "navigate", place="roost", roost=origin, within=48.)
+    await wait_watch(session, lambda w: pb.ACTION_KIND_TRANSFORM in w.available, timeout=106)
+    await run(who, operation="transform")
+    await wait_watch(session, lambda w: w.can_move and w.transformed and not w.changing)
+    _, before = jobs.read_view(session)
+    destination = travel.Travel(place="roost", roost=target, within=14.)
+    pads = travel.pads(before)
+    choice = travel.plan(before, destination)
+    if (not choice or (choice.entry, choice.exit) != (origin, target)
+            or distance(before.watch.position, pads[origin]) > 55):
+        raise RuntimeError("The planned public trip was not available")
+    result = await run(who, "navigate" if walk else "travel", **destination.model_dump(exclude_none=True))
+    _, after = jobs.read_view(session)
+    gap = distance(after.watch.position, pads[target])
+    cooled = after.watch.flight_cooldown > 0
+    check_other_views()
+    if (gap > destination.within or after.watch.flight_remaining > 0 or not after.watch.transformed
+            or after.watch.flight_cooldown < 0 or cooled == walk
+            or cooled and after.available(pb.ACTION_KIND_FLY)
+            or result.output["effect"] != ("arrived" if walk else "flight_arrived")):
+        raise RuntimeError("Missing arrival or unexpected flight state")
+    return dict(schema="vigil.travel.v1", players=len(sessions), passed=True, private_views=True,
+                mode="walk" if walk else "transfer", from_roost=origin, to_roost=target,
+                initial_gap=round(distance(before.watch.position, pads[target]), 2),
+                final_gap=round(gap, 2), elapsed=round(result.duration_seconds, 3),
+                cooldown=round(after.watch.flight_cooldown, 2), commands=result.commands_sent)
+
+
 async def exercise(sessions, scenario, channels=None):
     """Bounded player actions with explicit readbacks in one isolated watch."""
     await start_watch(sessions)
@@ -553,7 +611,10 @@ async def exercise(sessions, scenario, channels=None):
         if result.status != "succeeded":
             raise RuntimeError(f"Unable to confirm {label}: {result.status} {result.reason}")
         counts[label] += 1
+        return result
 
+    if scenario in ("flight", "flight_walk"):
+        return await travel_check(sessions, run, walk=scenario == "flight_walk")
     if scenario == "speech":
         return await speech(sessions, run, channels or "personal")
     if scenario == "crossing":
@@ -628,7 +689,8 @@ async def main():
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
-                                                "economy", "council", "macro", "speech", "crossing"], default="smoke")
+                                                "economy", "council", "macro", "speech", "crossing",
+                                                "flight", "flight_walk"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
     parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company", "vigil-local"],
                         default="vigil-pilot")
@@ -666,7 +728,7 @@ async def main():
                 report = await match(sessions, args.seconds, brain=args.brain, model=args.model)
         elif args.scenario == "smoke":
             report = await smoke(sessions)
-        elif args.scenario in ("economy", "council", "speech", "crossing"):
+        elif args.scenario in ("economy", "council", "speech", "crossing", "flight", "flight_walk"):
             report = await exercise(sessions, args.scenario, args.channels)
         else:
             report = await activities(sessions, args.scenario)

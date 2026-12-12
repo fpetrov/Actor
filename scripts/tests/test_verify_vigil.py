@@ -62,8 +62,9 @@ def test_fresh_project_only_gets_disposable_search_settings(monkeypatch, tmp_pat
     assert value.read_text() == "private custom preferences"
 
 
-@pytest.mark.parametrize("file,ack,seed", [(False, True, 13), (True, False, 13), (True, True, 22), (True, True, 13)])
-def test_travel_export_needs_the_right_seed_and_own_receipt(monkeypatch, tmp_path, file, ack, seed):
+@pytest.mark.parametrize("file,ack,seed,stuck", [(False, True, 13, 0), (True, False, 13, 0),
+                                               (True, True, 22, 0), (True, True, 13, 1), (True, True, 13, 0)])
+def test_travel_export_needs_complete_routes_and_the_right_seed(monkeypatch, tmp_path, file, ack, seed, stuck):
     def play(command, **kwargs):
         assert command[-3:] == ["-vigilTransit", "-vigilTransitSeed", "13"]
         out = tmp_path / "jobs"
@@ -71,10 +72,10 @@ def test_travel_export_needs_the_right_seed_and_own_receipt(monkeypatch, tmp_pat
         (out / "checks.txt").write_text("one\n")
         if file:
             (out / "transit.json").write_text("{}")
-        extra = f"VIGIL_TRANSIT points=8 legs=64 seed={seed}\n" if ack else ""
+        extra = f"VIGIL_TRANSIT points=8 legs=64 stalled={stuck} unresolved=0 seed={seed}\n" if ack else ""
         (tmp_path / "jobs.log").write_text("FORD_GUILD_CHECK one\n" + extra)
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr(verify.subprocess, "run", play)
     status = verify.run(tmp_path / "unity", tmp_path, tmp_path, "jobs", 7, transit=True, transit_seed=13)
-    assert status["passed"] is (file and ack and seed == 13)
+    assert status["passed"] is (file and ack and seed == 13 and not stuck)

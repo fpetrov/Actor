@@ -10,6 +10,7 @@ from . import VOICE, pb
 from .handbook import handbook
 from .play import BEAST, Player, View
 from .supplies import Bag
+from . import travel
 
 Operation = Literal["trade", "select", "swap", "drop", "pickup", "use", "rescue", "interact",
                     "transform", "torch", "fly", "salvage", "buy", "make", "job", "begin",
@@ -90,6 +91,12 @@ class Action(SkillModel):
         if self.operation == "job":
             order = view.work.order
             args.update(offer=order.offer, stage=order.stage, measuring=order.measuring)
+        if self.operation == "fly":
+            places = travel.pads(view)
+            source = travel.launch_site(view, places)
+            if (not travel.eligible(view) or source is None or source == self.index
+                    or self.index not in places or view.watch.flight_cooldown > 0):
+                raise SkillError("flight_unavailable", "Choose a different open roost from an eligible location")
         if self.operation == "vote" and self.index and (
                 self.index == view.council.self or not any(s.number == self.index for s in view.council.seats)):
             raise SkillError("seat_missing", "Choose another current seat or a white stone")
@@ -181,7 +188,7 @@ def changed(action: Action, before: View, after: View) -> bool:
             states = _torch_states(after)
             return any(point in states and states[point] != kind for point, kind in _torch_states(before).items())
         case "fly":
-            return now.flight_cooldown > old.flight_cooldown
+            return travel.confirm_landing(before, after, action.index)
         case "buy" | "make":
             stock = handbook().shop if action.operation == "buy" else handbook().recipes
             offer = stock[action.index]
@@ -222,5 +229,5 @@ async def perform(player: Player, action: Action) -> View:
         # An explicit begin intentionally hands the open bench to the next Skill.
         player.opened = False
     return await player.until(lambda view: changed(action, before, view),
-        seconds=4 if action.operation == "transform" else 2,
+        seconds=4 if action.operation in ("transform", "fly") else 2,
         allow_phase=action.operation in ("ring", "vote"))

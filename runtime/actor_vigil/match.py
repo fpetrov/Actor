@@ -30,6 +30,7 @@ class VigilMatchPolicy:
         "its removal win for the village. One marked player wins from a civilian loss at dawn. "
         "Only that traveller sees rune directions at distance. Three runes plus night permit "
         "transform, then interact with nearby prey. A vampire may fly between open roosts. "
+        "In vampire form use vigil.travel for an optional shortcut, vigil.navigate to walk. "
         "The beast handle never identifies a civilian. Market is daytime only. "
         "Clock advances 1/180 per second, dusk bell available .62 to .75, night .755 to .25. "
         "Use vigil.field_order for the current card, vigil.craft for your profession, vigil.market "

@@ -57,7 +57,8 @@ def rule_card(q: Question, v: View):
         return {"phase": v.phase, "canMove": v.watch.can_move, "operationsHere": available,
                 "destinations": list(get_args(Destination.model_fields["place"].annotation)),
                 "rules": "Use vigil.navigate with place. For person supply a visible target ref, "
-                         "for point supply x and y. For vigil.interact choose an available operation. "
+                         "for point supply x and y. A changed vampire can use vigil.travel to include a flight. "
+                         "For vigil.interact choose an available operation. "
                          "Each is conditional on its own arguments. Start belongs to the host. "
                          "Select the pocket by slot (1 to 5) and item. Select again to clear your hand. "
                          "Swap needs other_slot. Drop leaves one unit unless whole_stack is true. "
@@ -139,9 +140,14 @@ def rule_card(q: Question, v: View):
                          "voters loses for the village. Reported ballots are unverified."}
     if q.topic == "night":
         return {"roosts": list(book.roosts), "flightSeconds": book.flightSeconds,
-                "flightCooldown": book.flightCooldown,
+                "flightCooldown": book.flightCooldown, "roostReach": book.roostReach,
+                "walkSpeed": book.walkSpeed, "changedSpeed": book.changedSpeed,
+                "openRoosts": [site.index for site in v.nearby.sites if site.kind == "roost"]
+                    if v.watch.role == "vampire" else [],
                 "rules": "Marked in human form collects 3 distinct runes. Transform after .755. "
                          "Werewolves see recent scent for 4.2 s. Vampires fly from one open roost to another. "
+                         "Use vigil.travel for at most one flight. Use vigil.navigate to conserve it. "
+                         "For manual flight choose a different open index and wait until fly is offered. "
                          "No hand use while changed. Patrol can interrupt dusk. Night ends .25. "
                          "Visible targets can disappear. A changing form masks civilian identity."}
     return {"watch": "One hidden monster. Reach 2 shared works including a field order. "

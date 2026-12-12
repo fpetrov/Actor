@@ -165,7 +165,8 @@ class Player:
         await self.send(ACT, pb.ActionCommand(expected=before.watch.stamp, kind=kind, **fields))
         return before
 
-    async def walk(self, destination: Destination, *, seconds=50, early=None, guard=None) -> View:
+    async def walk(self, destination: Destination, *, seconds=50, early=None, guard=None,
+                   confirm_stop=False) -> View:
         """Revalidate the destination, renew steering and require progress along a real route."""
         renew = 0
         best_direct = best_route = math.inf
@@ -176,11 +177,16 @@ class Player:
                 view = self.view()
                 if guard is not None and not guard(view):
                     raise SkillError("destination_changed", "The goal changed while walking")
-                if early is not None and early(view):
-                    return view
-                goal = destination.resolve(view)
-                d = distance(view.watch.position, goal)
-                if d <= destination.within:
+                done = early is not None and early(view)
+                if not done:
+                    goal = destination.resolve(view)
+                    d = distance(view.watch.position, goal)
+                    done = d <= destination.within
+                if done:
+                    if confirm_stop and self.steering:
+                        await self.send(NAVIGATE, pb.NavigateCommand(stop=True))
+                        self.steering = False
+                        return self.view()
                     return view
                 if not view.watch.can_move:
                     raise SkillError("motion_blocked", "Movement unavailable")

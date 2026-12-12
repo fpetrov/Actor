@@ -18,11 +18,12 @@ namespace Actor.Presentation
 
         [Serializable] private sealed class TravelGrid
         {
-            public int version = 1, hz = FordMotion.Hz, seed;
+            public int version = 2, hz = FordMotion.Hz, seed;
             public float speed = ChangedSpeed, radius = 14, duration = BatFlightSeconds;
             public List<TravelNode> points = new();
             public List<int> ticks = new();
             public List<bool> boarding = new();
+            public List<int> extra = new();
         }
 
         public string VigilTravelMatrix(Action<string> report)
@@ -88,7 +89,7 @@ namespace Actor.Presentation
                 foreach (var order in group)
                     foreach (var stop in order.stops) Add(JobWaypoint(stop));
 
-            int stalls = 0, blocked = 0;
+            int stalls = 0, blocked = 0, unresolved = 0;
             try
             {
                 foreach (var source in sample.points)
@@ -123,11 +124,34 @@ namespace Actor.Presentation
                                 $"at={at} waypoint={vigilWaypoint}/{vigilPath.Count} prev={prev} next={next} " +
                                 $"open={CanStand(next)} segment={OpenSegment(at,next)} ticks={ticks}");
                         }
+                        // Reproduce a single closer approach when proximity
+                        // alone did not confer eligibility. Preserve the raw
+                        // first pass above for the original comparison.
+                        int extra = 0;
+                        if (target.roost >= 0 && !ready)
+                        {
+                            if (Arrived())
+                            {
+                                StopVigilRoute();
+                                vigilGoal = target.Point;
+                                vigilWithin = 4;
+                                while (extra < 3 * FordMotion.Hz && RoostAt(at) != target.roost &&
+                                       (at - target.Point).sqrMagnitude > 16)
+                                {
+                                    var aim = VigilSteer(at, extra * FordMotion.Step, sample.speed);
+                                    at = AdvanceMap(at, FordMotion.Axis.Of(aim), sample.speed);
+                                    ++extra;
+                                }
+                            }
+                            if (RoostAt(at) != target.roost) { extra = -1; ++unresolved; }
+                        }
+                        sample.extra.Add(extra);
                     }
             }
             finally { StopVigilRoute(); }
             var message = $"VIGIL_TRANSIT points={sample.points.Count} legs={sample.ticks.Count} " +
-                $"stalled={stalls} blocked={blocked} hz={sample.hz} radius={sample.radius} seed={sample.seed}";
+                $"stalled={stalls} blocked={blocked} unresolved={unresolved} hz={sample.hz} " +
+                $"radius={sample.radius} seed={sample.seed}";
             Debug.Log(message);
             report(message);
             return JsonUtility.ToJson(sample);

@@ -103,7 +103,9 @@ def run(editor: Path, project: Path, results: Path, suite: str, timeout: int, *,
         passed = passed and report.is_file() and len(report.read_text().splitlines()) == len(checks)
     if suite == "jobs" and transit:
         passed = passed and (receipt / "transit.json").is_file() and any(
-            m["test"] == "VIGIL_TRANSIT" and m.get("seed") == transit_seed for m in metrics)
+            m["test"] == "VIGIL_TRANSIT" and m.get("seed") == transit_seed
+            and m.get("stalled") == m.get("unresolved") == 0 and m.get("points", 0) >= 2
+            and m.get("legs") == m["points"] ** 2 for m in metrics)
     if metrics:
         (results / f"{suite}-metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     return {"suite": suite, "passed": passed, "exit": status, "checks": len(checks),

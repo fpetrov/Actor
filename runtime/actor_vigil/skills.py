@@ -6,7 +6,7 @@ from typing import Literal, Self
 from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillModel
 from pydantic import Field, model_validator
 
-from . import pb
+from . import pb, travel
 from .actions import Action, Utterance, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
@@ -174,6 +174,8 @@ class VigilSkill(ActorSkill):
         initial = player.start
         steps = 0
         match arguments:
+            case travel.Travel():
+                current, effect = await travel.execute(player, arguments)
             case Destination():
                 current, effect = await player.walk(arguments), "arrived"
             case Action():
@@ -222,6 +224,8 @@ def ready_in(model, v):
         return False
     if model is Destination:
         return True
+    if model is travel.Travel:
+        return travel.eligible(v)
     if model is Runes:
         return w.role in ("werewolf", "vampire") and not w.transformed and w.runes < 3
     if w.transformed:
@@ -249,6 +253,9 @@ def skill_package():
              "Only say intended words. A receipt confirms your own echo, never who else heard.", 5),
         make("navigate", Destination, "Walk to a visible place or point. Replan once if blocked. "
              "Person requires target. Roost indices start at zero.", 55),
+        make("travel", travel.Travel, "Vampire at night. Walk, optionally flying once between known open "
+             "roosts if faster. Recheck eligibility and landing. Person requires a visible target. "
+             "Use navigate to preserve flight.", 65),
         make("interact", Action, "One currently available action at this location. Inventory requires "
              "one-based slot and exact item, swap needs other_slot. Use may need a visible target handle. "
              "Market and flight use a zero-based index. Vote uses seat number or 0 to abstain. "
