@@ -67,6 +67,20 @@ def test_control_requires_full_burst_private_pair_and_missing_listener():
             gate.assess(c, {**good, **updated}, {})
 
 
+@pytest.mark.parametrize("name", ["council", "quiet"])
+def test_council_requires_readback_after_close_and_after_a_public_statement(name):
+    c = gate.CONTROLS[name]
+    receipts = dict(navigate=1, ring=1, vote=c.seats, consult=3)
+    if name == "council":
+        receipts.update(consult=4, speak=1)
+    row = dict(schema="vigil.exercise.v1", scenario=c.scenario, players=c.seats, passed=True,
+               seed=c.seed, channels=c.channels, confirmed=receipts)
+    assert gate.assess(c, row, {}) == dict(confirmed=receipts)
+    for changed in (dict(consult=receipts["consult"] - 1), dict(speak=0), dict(vote=1)):
+        with pytest.raises(ValueError):
+            gate.assess(c, dict(row, confirmed={**receipts, **changed}), {})
+
+
 def test_competing_calls_require_one_receipt_without_resuming_any_cancelled_job():
     c = gate.CONTROLS["callers"]
     good = dict(schema="vigil.callers.v1", players=4, channels="personal", seed=677,

@@ -219,9 +219,10 @@ def assess(c, row, profiles):
             expected = dict(market=2, swap=1, drop=1, pickup=1, use=1, select=confirmed["select"],
                             consult=5, navigate=2, make=1)
         else:
-            expected = dict(navigate=1, ring=1, vote=n, consult=2)
+            expected = dict(navigate=1, ring=1, vote=n, consult=3)
             if c.channels != "local":
                 expected["speak"] = 1
+                expected["consult"] += 1
         require(confirmed == expected)
         return dict(confirmed=numbers(confirmed, *expected))
     attempts = row["attempts"]

@@ -803,9 +803,21 @@ async def exercise(sessions, scenario, channels=None):
             await asyncio.gather(*(command(s, ACT, pb.ActionCommand(expected=state(s).stamp,
                 kind=pb.ACTION_KIND_SPEAK, text="Тишина"), reject=True) for s in sessions))
         else:
-            await run(0, operation="speak", text="Кому нужна повязка?")
-            await wait_watch(sessions[1], lambda _: any(seat.words == "Кому нужна повязка?" for seat in ballot(1).seats))
+            from actor_vigil.dialogue import Statement, phrase
+            # A deliberately nonbinding statement. The test speaker will abstain.
+            local_book = state(sessions[0]).earshot
+            speaker = local_book.self
+            subject = state(sessions[1]).earshot.self
+            words = phrase(Statement("report", subject), {p.ref: p.name for p in local_book.participants})
+            await run(0, operation="speak", text=words)
+            await wait_watch(sessions[1], lambda _: any(seat.words == words for seat in ballot(1).seats))
+            guesses = (await run(1, "consult", topic="outlook")).output["card"]["predictions"]
+            if not any(g["person"] == speaker and g["claim"] == g["declared"] == subject for g in guesses):
+                raise RuntimeError("The listener did not recover the speaker's declared target")
         await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting", timeout=35) for s in sessions))
+        closed = (await run(1, "consult", topic="outlook")).output["card"]
+        if closed["status"] != "outside_forecast_window" or closed["predictions"]:
+            raise RuntimeError("Forecast should close when the sealed ballot opens")
         permitted = (await run(0, "consult", topic="options")).output["card"]["vote"]
         own = ballot(0).self
         if permitted != [0, *sorted(s.number for s in ballot(0).seats if s.number != own)]:

@@ -31,7 +31,7 @@ EFFECTS = {
 
 
 Topic = Literal["order", "profession", "item", "market", "council", "night", "watch", "speech",
-                "controls", "contacts", "timeline", "cooperation", "patrol", "options", "offer"]
+                "controls", "contacts", "timeline", "cooperation", "patrol", "options", "offer", "outlook"]
 
 
 class Question(SkillModel):
@@ -53,6 +53,9 @@ class Answer(SkillModel):
 def rule_card(q: Question, v: View):
     book = handbook()
     clock, speech = book.clock, book.speech
+    if q.topic == "outlook":
+        from .expectation import outlook
+        return outlook(v)
     if q.topic == "offer":
         bag = Bag.read(v.watch)
         offers = {}
@@ -257,9 +260,10 @@ def guidance_skills():
         return View.read(ctx).phase != "ended"
 
     return (
-        SkillDefinition("vigil.consult", "1.4.0", "Read a short rule card for this traveller. Controls lists "
+        SkillDefinition("vigil.consult", "1.5.0", "Read a short rule card for this traveller. Controls lists "
                         "current operations, options lists valid buy, make, fly and vote indices, contacts lists "
-                        "visible addressees. Use an exact item ID for item or offer. Offer checks shortages and space.",
+                        "visible addressees. Use an exact item ID for item or offer. Offer checks shortages and space. "
+                        "Outlook estimates other votes from your own receipts before voting.",
                         Question, Answer, Consult, READ, timeout_seconds=2, result_policy="session_only",
                         availability=coherent),
         SkillDefinition("vigil.monitor", "1.0.0", "Wait with an explicit reason and deadline. Wake earlier "

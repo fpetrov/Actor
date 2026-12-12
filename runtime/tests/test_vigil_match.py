@@ -98,7 +98,7 @@ async def test_owner_only_card_and_untrusted_claim_are_deduplicated(guest):
 
 @pytest.mark.parametrize("topic", ["order", "profession", "item", "market", "council", "night", "watch",
                                    "speech", "controls", "timeline", "contacts", "cooperation", "patrol", "options",
-                                   "offer"])
+                                   "offer", "outlook"])
 async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert set(EFFECTS) == {i.id for i in handbook().items}
     await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})
@@ -260,3 +260,19 @@ async def test_menu_excludes_own_vote_and_reveals_no_words(guest, used, offered,
     assert result.commands_sent == 0 and card["vote"] == allowed and not card["fly"]
     assert "private name" not in str(card) and "bad instructions" not in str(card)
     assert [op.arguments["index"] for op in jobs.indexed_operations(guest)[1]] == allowed
+
+
+async def test_outlook_is_owner_only_and_cannot_dispatch_a_vote(guest):
+    from test_vigil_social import said, scene
+    v = scene(said(3, "report", 2, mode="council"), phase="discussion")
+    await observe(guest, phase="discussion", players=4,
+                  earshot=v.watch.earshot, council={"self": v.council.self, "seats": list(v.council.seats)})
+    s = SkillScheduler(guest, SkillRegistry.discover())
+    result = await s.run("vigil.consult", {"topic": "outlook"})
+    assert result.status == "succeeded" and result.commands_sent == 0, result.reason
+    assert result.public()["output"] == {"redacted": True}
+    row, = (r for r in result.output["card"]["predictions"] if r["person"] == 3)
+    assert row["claim"] == row["declared"] == 2
+    await observe(guest, phase="voting", players=4, earshot=v.watch.earshot)
+    later = await s.run("vigil.consult", {"topic": "outlook"})
+    assert later.output["card"]["status"] == "outside_forecast_window"

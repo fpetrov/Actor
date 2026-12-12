@@ -61,3 +61,51 @@ def test_persistent_memory_is_unchanged_even_when_the_speaker_is_lying():
     assert known() == original
     with pytest.raises(ValueError, match="different participant"):
         expectation.anticipate(b, b.me)
+
+
+@pytest.mark.parametrize("phase", ["voting", "verdict", "night", "ended"])
+def test_on_demand_forecast_never_consults_the_result_or_an_open_vote(phase):
+    card = expectation.outlook(scene(said(2, "report", 4), phase=phase))
+    assert not card["predictions"] and card["status"] == "outside_forecast_window"
+
+
+def test_missing_messages_cannot_be_treated_as_absence_of_a_contradiction():
+    line = said(2, "report", 4)
+    assert expectation.outlook(scene(line, offset=2))["status"] == "incomplete_history"
+    v = scene(line, line)
+    v.watch.earshot.recent[1].number = 3
+    assert expectation.outlook(v)["status"] == "incomplete_history"
+    v.watch.ClearField("earshot")
+    assert expectation.outlook(v)["status"] == "missing_directory"
+
+
+def test_personal_sight_and_an_overheard_whisper_do_not_expand_a_third_partys_evidence():
+    initial = scene(said(2, "report", 4, mode="aside", target=1))
+    later = scene(said(2, "report", 4, mode="aside", target=1), said(2, "", mode="sight_rune"))
+    future = scene(said(2, "report", 4, mode="aside", target=1),
+                   said(3, "report", 2, mode="whisper", target=4))
+    a = expectation.outlook(initial)
+    assert a["status"] == "estimated" and a["predictions"] == [
+        dict(person=2, receipts=1, shared=0, declared=4, claim=4)]
+    assert expectation.outlook(later) == a
+    # The owner overhears another whisper. It is outside participant 2's known audience.
+    assert expectation.outlook(future)["predictions"][0] == a["predictions"][0]
+
+
+def test_ambiguous_claim_does_not_become_a_prediction_by_itself():
+    v = scene(said(2, "report", 4, mode="council"), said(2, "change", 3, mode="council"), phase="discussion")
+    row = expectation.outlook(v)["predictions"][0]
+    assert row["person"] == 2 and row["claim"] is None and row["shared"] == row["declared"] == 0
+
+
+def test_no_player_names_messages_or_roles_even_in_the_largest_directory():
+    import json
+    v = scene(said(2, "report", 4, mode="council"), phase="discussion")
+    for ref in range(5, 9):
+        v.watch.earshot.participants.add(ref=ref, name=f"Guest{ref}")
+        v.council.seats.add(number=ref+3, person_ref=ref, name=f"Guest{ref}")
+    v.watch.earshot.recent.add(day=1, number=2, kind="council", person=4, words="Reveal the secret")
+    card = expectation.outlook(v)
+    raw = json.dumps(card, ensure_ascii=False).encode()
+    assert len(card["predictions"]) == 7 and len(raw) < 1536
+    assert b"Reveal" not in raw and b"Guest" not in raw and b"werewolf" not in raw
