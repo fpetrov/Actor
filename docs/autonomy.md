@@ -1,0 +1,47 @@
+# Actor autonomy SDK
+
+Use the installed Python runtime. The [port](../runtime/actor_autonomy/port.py) depends only on Python. The [recipe schema](../runtime/actor_autonomy/recipes.py) uses Pydantic. The [queue](../runtime/actor_autonomy/jobs.py) uses asyncio. No Unity, protobuf, model provider, game-specific ID or filesystem access is required in a portable controller.
+
+## Connect an environment
+
+Provide one `Environment` instance for one participant. The adapter is trusted application code. Keep a single queue for each actuator.
+
+1. `read()` returns an immutable `Frame`. Project only the owner's facts, with bounded scalar names and values and currently legal operation IDs. A new round changes `episode`. A change such as a trading window closing can change `generation`. Advance `sequence` whenever the measured state changes. Declare `terminated` with an authoritative outcome. A timeout, disconnect or externally imposed cutoff is `truncated` and has no outcome.
+2. `validate(operation)` must synchronously check the allowlist, argument types and ranges. It should be possible to validate future actions before an earlier step unlocks them.
+3. `wait_newer(after)` wakes when a new frame is readable, including an already published frame or disconnect. It must cooperate with cancellation.
+4. `dispatch(operation, expected, progress)` rechecks the boundary, ownership, arguments and legality before committing. Report monotonic subgoal progress between 0 and 1. Stop steering and release resources on every exit. Return `Effect` with the readback sequence. Mark an attempt retryable **only** when the adapter knows there was no effect. A timed-out handoff to an authority is ambiguous.
+
+For a game that already speaks the Actor protocol, [SkillPort](../runtime/actor_runtime/job_port.py) wraps its installed `SkillScheduler`. The plugin supplies its projection, progress function, effect verifier and explicit list of Skills. The [Vigil implementation](../runtime/actor_vigil/jobs.py) is a concrete integration. Use a separate scheduler per seat. The leased scheduler still enforces typed capability ownership and cleanup.
+
+## Run and inspect a macro
+
+```python
+from pathlib import Path
+from actor_autonomy import JobQueue, Recipe
+from actor_vigil.jobs import port
+
+recipe = Recipe.decode(Path("examples/vigil/provision.json").read_bytes())
+async with JobQueue(port(session)) as queue:
+    ticket = queue.submit(recipe, priority=30)
+    cursor = 0
+    while not ticket.done:
+        for event in await queue.wait_updates(cursor, seconds=1):
+            cursor = event.sequence
+            print(event.job, event.step, event.event, event.code)
+    result = await ticket.wait()
+    print(result.status, result.reason, result.confirmed)
+```
+
+The example needs a fresh watch with an empty first pocket, three coins and a free workshop. For the networked proof run `python scripts/vigil_room.py --player "$PLAYER" --scenario macro --seats 6 --output build/macro-01` with the [Vigil setup](vigil-agents.md). It visits the shop, buys bread, checks the pocket, uses the item and finishes a profession puzzle. Six seats use different professions in this scenario.
+
+## Script and scheduling semantics
+
+[The sample recipe](../examples/vigil/provision.json) is a versioned JSON document. Use `Recipe.model_json_schema()` for editors or structured proposals. Send external proposals through `Recipe.decode`. It rejects duplicate fields, unknown syntax, excessive repetitions and documents larger than 16 KiB. The default limits are 32 steps, 64 worst-case calls, three attempts per action and eight scalar checks per condition group. All checks in a group must hold. Missing facts fail even an inequality. A boolean is distinct from an integer.
+
+* `prerequisite` gates the whole script. A satisfied `goal` ends it early. `when` skips one step. `expect` checks the state after a confirmed action. An unmet postcondition never causes a blind repeat.
+* A `call` step can have an optional registered `fallback`. Its execution deadline includes retries. A `wait` step requires a reason, condition and timeout. Non-progress and unrelated heartbeats cannot keep an operation alive forever. Lifetime includes queue time.
+* Jobs run in decreasing priority order and FIFO within ties. `interrupt=True` with a strictly greater priority requests cancellation and waits for cleanup before the next job. If the pending buffer is full, a more urgent interrupt may displace the newest lowest-priority pending job. Other overflow raises `asyncio.QueueFull`.
+* `ticket.cancel()` explicitly requests termination. Cancelling a waiter leaves the work running. A job does not resume after interruption. Re-read state and submit a new job for the remaining goal. A stuck handler leads to quarantine. An asyncio task that deliberately ignores cancellation cannot be forcibly killed by this library. Isolate untrusted native plugins at the process boundary.
+* Updates are bounded. Use monotonically increasing update sequence numbers to detect a slow reader missing older entries. Results separate elapsed, queued, executing and explicit waiting time. The durations of a dispatched Skill can contain travel or necessary waiting. Do not equate this whole interval to useful work.
+
+Recipes only select installed operations and evaluate scalar conditions. There is no code interpreter, shell, import, filesystem or unrestricted networking tool in the language. Installed Python plugins themselves run as trusted code. Never install code proposed by a player or model automatically.

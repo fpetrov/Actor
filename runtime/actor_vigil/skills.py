@@ -198,7 +198,10 @@ class VigilSkill(ActorSkill):
 
 
 def _ready(model, context):
-    v = View.read(context)
+    return ready_in(model, View.read(context))
+
+
+def ready_in(model, v):
     w = v.watch
     if w.out or v.phase == "ended":
         return False

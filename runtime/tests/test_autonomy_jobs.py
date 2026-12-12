@@ -1,0 +1,311 @@
+"""Port conformance, bounded scripts, effects and command ownership without an engine."""
+import asyncio
+from dataclasses import replace
+import json
+
+import pytest
+
+from actor_autonomy import Call, Check, Effect, Environment, Frame, Invoke, JobQueue, Operation, Recipe, Wait
+
+
+def call(name, **fields):
+    return Call(action=Invoke(name=name), **fields)
+
+
+def script(*steps, name="test", **fields):
+    return Recipe(name=name, steps=tuple(call(s) if isinstance(s, str) else s for s in steps), **fields)
+
+
+class Cart:
+    def __init__(self):
+        self.state = Frame("owner", "episode", "day", 1, {"stock": 0}, ("pack", "carry", "rest"))
+        self.changed = asyncio.Event()
+        self.started = asyncio.Event()
+        self.commands = []
+        self.handlers = {}
+        self.active = self.max_active = 0
+
+    def read(self):
+        return self.state
+
+    def update(self, **fields):
+        self.state = replace(self.state, sequence=self.state.sequence + 1, **fields)
+        self.changed.set()
+        self.changed = asyncio.Event()
+        return self.state
+
+    def validate(self, action):
+        if action.name not in ("pack", "carry", "rest", "extra") or action.arguments:
+            raise ValueError("Operation is not registered")
+
+    async def wait_newer(self, after):
+        while self.state.sequence <= after.sequence:
+            await self.changed.wait()
+        return self.state
+
+    async def dispatch(self, action, expected, progress):
+        assert expected == self.state
+        assert action.name in expected.legal
+        self.commands.append(action.name)
+        self.active += 1
+        self.max_active = max(self.max_active, self.active)
+        self.started.set()
+        try:
+            if action.name in self.handlers:
+                return await self.handlers[action.name](progress)
+            frame = self.update(facts={"stock": expected.facts["stock"] + 1})
+            return Effect(True, "delivered", frame.sequence)
+        finally:
+            self.active -= 1
+
+
+def test_owner_view_and_operation_detach_and_validate():
+    features = {"n": 1}
+    state = Frame("p", "e", "day", 1, features, ("pack",))
+    action = Operation("pack", features)
+    features["n"] = 3
+    assert state.facts["n"] == action.arguments["n"] == 1
+    assert isinstance(Cart(), Environment)
+    with pytest.raises(TypeError):
+        state.facts["n"] = 3
+    for fields in ({"owner": ""}, {"sequence": False}, {"legal": ("a", "a")}, {"outcome": "win"},
+                   {"status": "terminated"}, {"facts": {"bad": None}}, {"facts": {"f": float("nan")}},
+                   {"status": "truncated", "legal": (), "outcome": "loss"}):
+        with pytest.raises(ValueError):
+            replace(state, **fields)
+    for args in ({"a": []}, {"b": "x" * 513}, {"k": 2**55}, {"file/path": 1}):
+        with pytest.raises(ValueError):
+            Operation("pack", args)
+    with pytest.raises(ValueError):
+        Effect(True, "ok", 1, retryable=True)
+
+
+def test_recipe_roundtrip_fail_closed_for_arbitrary_or_unbounded_scripts():
+    r = script("carry", call("rest", attempts=2, fallback=Invoke(name="pack")))
+    assert Recipe.decode(r.encode()) == r
+    for source in (b"", b"null", b'{"name":"n","name":"b"}', b"x" * 20000, b"[" * 3400,
+                   b'{"spec":"actor.recipe.v1","name":"a","steps":[{"kind":"exec","code":"x"}]}',
+                   r.encode().replace(b'"carry"', b'"../bad"'),
+                   r.encode().replace(b'"carry"', b'"carry","name":"pack"'),
+                   r.encode().replace(b'"lifetime":120.0', b'"lifetime":NaN'),
+                   r.encode().replace(b'"lifetime":120.0', b'"lifetime":true')):
+        with pytest.raises(ValueError):
+            Recipe.decode(source)
+    with pytest.raises(ValueError):
+        script(*(call("pack", attempts=3) for _ in range(22)))
+    with pytest.raises(ValueError):
+        script(Wait(reason="busy", until=(), timeout=1))
+    with pytest.raises(ValueError):
+        script(call("pack", attempts=0))
+
+
+def test_predicate_type_safety():
+    state = Cart().read()
+    assert Check(fact="stock", value=0.0).holds(state)
+    assert not Check(fact="stock", value=False).holds(state)
+    assert not Check(fact="unknown", test="ne", value="x").holds(state)
+    assert not Check(fact="stock", test="ne", value="0").holds(state)
+    assert Check(fact="stock", test="lt", value=1).holds(state)
+    with pytest.raises(ValueError):
+        Check(fact="stock", test="ge", value=True)
+
+
+async def test_prevalidate_dormant_branches_and_detach_mutable_arguments():
+    cart = Cart()
+    async with JobQueue(cart) as queue:
+        with pytest.raises(ValueError):
+            queue.submit(script(call("pack", fallback=Invoke(name="untrusted"))))
+        r = script("carry")
+        handle = queue.submit(r)
+        r.steps[0].action.arguments["untrusted"] = True
+        outcome = await handle.wait()
+        assert outcome.confirmed == 1 and cart.commands == ["carry"]
+
+
+async def test_serial_jobs_priority_fifo_bounded_capacity_and_goal_short_circuit():
+    cart = Cart()
+    async with JobQueue(cart, capacity=3) as queue:
+        late = queue.submit(script("rest"))
+        high = queue.submit(script("carry", "carry", goal=(Check(fact="stock", value=1),)), priority=3)
+        second = queue.submit(script("pack"), priority=3)
+        with pytest.raises(asyncio.QueueFull):
+            queue.submit(script("rest"))
+        results = await asyncio.gather(late.wait(), high.wait(), second.wait())
+        assert [r.reason for r in results] == ["completed", "goal_confirmed", "completed"]
+        assert cart.commands == ["carry", "pack", "rest"] and cart.max_active == 1
+        skipped = await queue.submit(script("rest", goal=(Check(fact="stock", value=3),))).wait()
+        assert skipped.reason == "already_met" and skipped.calls == 0
+
+
+async def test_urgent_request_displaces_only_lower_priority_and_never_overlaps_cleanup():
+    cart = Cart()
+    events = []
+
+    async def long_work(progress):
+        try:
+            await asyncio.Event().wait()
+        finally:
+            await asyncio.sleep(.01)
+            events.append("stopped")
+
+    cart.handlers["carry"] = long_work
+    async with JobQueue(cart, capacity=1) as queue:
+        slow = queue.submit(script("carry"))
+        await asyncio.wait_for(cart.started.wait(), 1)
+        low = queue.submit(script("rest"))
+        alarm = queue.submit(script("pack"), priority=100, interrupt=True)
+        assert (await asyncio.wait_for(alarm.wait(), 1)).confirmed == 1
+        assert events == ["stopped"] and cart.max_active == 1
+        assert (await slow.wait()).reason == "preempted"
+        assert (await low.wait()).reason == "displaced"
+        assert cart.commands == ["carry", "pack"]
+
+
+async def test_wait_is_observation_driven_and_handles_explicit_cancellation():
+    cart = Cart()
+    script1 = script(Wait(reason="await_delivery", until=(Check(fact="stock", value=3),), timeout=1), "rest")
+    async with JobQueue(cart, history=4) as queue:
+        job = queue.submit(script1)
+        await asyncio.sleep(.005)
+        assert queue.updates()[-1].event == "waiting"
+        last = queue.updates()[-1].sequence
+        waiter = asyncio.create_task(queue.wait_updates(last))
+        cart.update(facts={"stock": 2})
+        await asyncio.sleep(.001)
+        assert not job.done
+        cart.update(facts={"stock": 3})
+        assert (await asyncio.wait_for(waiter, 1))[0].event == "awakened"
+        assert (await job.wait()).waiting > 0
+        assert len(queue.updates()) == 4
+        again = queue.submit(script1)
+        await asyncio.sleep(.005)
+        assert again.cancel()
+        assert (await again.wait()).status == "cancelled"
+        assert not again.cancel()
+    assert await queue.wait_updates(9999) == ()
+
+
+async def test_observer_cancellation_does_not_cancel_execution_and_close_drains():
+    cart = Cart()
+    q = JobQueue(cart)
+    job = q.submit(script(Wait(reason="await_delivery", until=(Check(fact="stock", value=9),), timeout=1)))
+    other = q.submit(script("rest"))
+    with pytest.raises(TimeoutError):
+        await asyncio.wait_for(job.wait(), .01)
+    assert not job.done and other.cancel()
+    await q.close()
+    assert (await job.wait()).reason == "queue_closed"
+    assert (await other.wait()).reason == "cancelled"
+    with pytest.raises(RuntimeError):
+        q.submit(script("carry"))
+
+
+async def test_stall_ignores_repeating_low_water_marks_and_unrelated_frames():
+    cart = Cart()
+
+    async def circle(progress):
+        while True:
+            cart.update()
+            progress(.3)
+            progress(.2)
+            await asyncio.sleep(.002)
+
+    cart.handlers["carry"] = circle
+    async with JobQueue(cart) as q:
+        result = await asyncio.wait_for(q.submit(script(call("carry", stall=.03))).wait(), 1)
+        assert result.reason == "no_progress" and result.acting > .025
+        assert len([e for e in q.updates() if e.event == "progress"]) == 1
+        assert cart.active == 0
+
+
+async def test_increasing_progress_stays_alive_and_queued_work_expires():
+    cart = Cart()
+
+    async def progress_work(progress):
+        for i in range(1, 6):
+            await asyncio.sleep(.012)
+            progress(i / 5)
+        return Effect(True, "delivered", cart.update().sequence)
+
+    cart.handlers["carry"] = progress_work
+    async with JobQueue(cart) as q:
+        first = q.submit(script(call("carry", stall=.04)))
+        expires = q.submit(script("rest", lifetime=.02))
+        assert (await first.wait()).status == "succeeded"
+        assert (await expires.wait()).status == "expired"
+        assert cart.commands == ["carry"]
+
+
+async def test_ambiguous_outcome_never_replays_but_known_no_effect_may_recover():
+    cart = Cart()
+
+    async def missing(progress):
+        return Effect(False, "unknown_outcome", cart.state.sequence)
+
+    async def safe(progress):
+        return Effect(False, "occupied", cart.state.sequence, retryable=True)
+
+    cart.handlers["carry"] = missing
+    async with JobQueue(cart) as q:
+        r = script(call("carry", attempts=2, retry_delay=.01, fallback=Invoke(name="rest")))
+        bad = await q.submit(r).wait()
+        assert bad.status == "failed" and bad.calls == 1 and not bad.fallbacks
+        cart.handlers["carry"] = safe
+        ok = await q.submit(r).wait()
+        assert ok.calls == 3 and ok.retries == ok.fallbacks == ok.confirmed == 1
+        assert cart.commands == ["carry", "carry", "carry", "rest"]
+
+
+@pytest.mark.parametrize("condition,reason", [
+    ("blocked", "prerequisite"), ("skip", "no_applicable_step"), ("mask", "unavailable"),
+    ("phase", "generation_changed"), ("owner", "generation_changed"), ("truncated", "truncated"),
+    ("effect", "postcondition_failed"), ("goal", "goal_unmet"),
+    ("missing", "missing_readback"), ("future", "invalid_sequence"),
+])
+async def test_recheck_conditions_and_generation_at_execution(condition, reason):
+    cart = Cart()
+    never = (Check(fact="stock", value=99),)
+    cases = {
+        "blocked": script("pack", prerequisite=never), "skip": script(call("carry", when=never)),
+        "mask": script("extra"), "effect": script(call("carry", expect=never)), "goal": script("rest", goal=never),
+    }
+
+    async def invalid(progress):
+        return Effect(True, "delivered", cart.state.sequence + int(condition == "future"))
+
+    cart.handlers["pack"] = invalid
+    async with JobQueue(cart) as q:
+        job = q.submit(cases.get(condition, script("pack")))
+        if condition == "phase":
+            cart.update(generation="night")
+        elif condition == "owner":
+            cart.update(owner="other")
+        elif condition == "truncated":
+            cart.update(status="truncated", legal=())
+        assert (await job.wait()).reason == reason
+        if condition in ("blocked", "skip", "mask", "phase", "owner", "truncated"):
+            assert not cart.commands
+
+
+async def test_quarantine_adapter_that_does_not_drain():
+    cart = Cart()
+    released = asyncio.Event()
+
+    async def stubborn(progress):
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            await released.wait()
+            return Effect(False, "cancelled", cart.state.sequence)
+
+    cart.handlers["carry"] = stubborn
+    async with JobQueue(cart, drain_seconds=.02) as q:
+        task = q.submit(script(call("carry", stall=.02)))
+        next_task = q.submit(script("pack"))
+        try:
+            assert (await asyncio.wait_for(task.wait(), 1)).reason == "cleanup_timeout"
+            assert not q.healthy and (await next_task.wait()).reason == "adapter_quarantined"
+            assert cart.commands == ["carry"]
+        finally:
+            released.set()
+            await asyncio.sleep(0)

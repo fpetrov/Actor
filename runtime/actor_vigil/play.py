@@ -40,6 +40,12 @@ class View:
         # No await between reads. Never combine an old puzzle/ballot with a
         # new owner stamp, even if one part of a malformed frame was dropped.
         entries = [context.observation_entry(cap, msg) for cap, msg in OBSERVATIONS]
+        return cls.assemble(entries)
+
+    @classmethod
+    def assemble(cls, entries) -> Self:
+        if any(entry is None for entry in entries):
+            raise SkillError("missing_view", "Wait for all four owner observations")
         if any(entry.sequence != entries[0].sequence or entry.payload.stamp != entries[0].payload.stamp
                for entry in entries[1:]):
             raise SkillError("incoherent_view", "Wait for a complete owner snapshot")

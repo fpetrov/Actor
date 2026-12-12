@@ -1,0 +1,37 @@
+{
+  "spec": "actor.recipe.v1",
+  "name": "vigil.provision",
+  "lifetime": 105,
+  "prerequisite": [
+    {"fact": "phase", "value": "day"},
+    {"fact": "coins", "value": 3},
+    {"fact": "pocket.1", "value": ""}
+  ],
+  "steps": [
+    {
+      "kind": "call",
+      "action": {"name": "vigil.market", "arguments": {"item": "Bread", "max_spend": 2}},
+      "expect": [{"fact": "pocket.1", "value": "Bread"}, {"fact": "coins", "value": 1}],
+      "timeout": 35
+    },
+    {
+      "kind": "call",
+      "when": [{"fact": "selected", "test": "ne", "value": 1}],
+      "action": {"name": "vigil.interact", "arguments": {"operation": "select", "slot": 1, "item": "Bread"}},
+      "expect": [{"fact": "selected", "value": 1}]
+    },
+    {
+      "kind": "call",
+      "action": {"name": "vigil.interact", "arguments": {"operation": "use", "slot": 1, "item": "Bread"}},
+      "expect": [{"fact": "fed", "value": true}, {"fact": "item.bread", "value": 0}]
+    },
+    {
+      "kind": "call",
+      "action": {"name": "vigil.craft"},
+      "timeout": 60,
+      "stall": 12,
+      "expect": [{"fact": "coins", "value": 3}, {"fact": "bench", "value": false}]
+    }
+  ],
+  "goal": [{"fact": "coins", "value": 3}, {"fact": "pocket.1", "test": "ne", "value": ""}]
+}

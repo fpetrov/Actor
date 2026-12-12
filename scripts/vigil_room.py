@@ -249,6 +249,23 @@ async def activities(sessions, scenario):
     views = await start_watch(sessions)
     if any(v.trade != i % 6 or v.inventory for i, v in enumerate(views)):
         raise RuntimeError("Unexpected profession or nonempty start")
+    if scenario == "macro":
+        from dataclasses import asdict
+        from actor_autonomy import JobQueue, Recipe
+        from actor_vigil.jobs import port
+        recipe = Recipe.decode((ROOT / "examples/vigil/provision.json").read_bytes())
+
+        async def execute(seat):
+            async with JobQueue(port(seat)) as queue:
+                result = await queue.submit(recipe).wait()
+                row = {k: round(v, 4) if isinstance(v, float) else v for k, v in asdict(result).items()}
+                row["signals"] = len(queue.updates())
+                print("Macro", json.dumps(row), flush=True)
+                return row
+
+        rows = await asyncio.gather(*(execute(s) for s in sessions))
+        return {"schema": "vigil.macro.v1", "players": len(sessions), "attempts": rows,
+                "passed": all(row["status"] == "succeeded" and row["confirmed"] >= 3 for row in rows)}
     if scenario == "runes":
         selected = [i for i, v in enumerate(views) if v.role in ("werewolf", "vampire")]
     else:
@@ -350,11 +367,13 @@ async def main():
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
-                                                "economy", "council"], default="smoke")
+                                                "economy", "council", "macro"], default="smoke")
     parser.add_argument("--seconds", type=int, default=265)
     args = parser.parse_args()
     if not 1 <= args.seconds <= 1200:
         parser.error("Choose a participation cap of 1..1200 seconds")
+    if args.seats > 6 and args.scenario in ("macro", "craft"):
+        parser.error("Use at most six seats for one distinct workshop per guest")
     onboard = args.scenario == "actorctl"
     async with room(args.player, args.output, args.seats,
                     launcher_seconds=args.seconds if onboard else None) as sessions:
