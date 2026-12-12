@@ -360,3 +360,20 @@ assert result.price == 4 and result.visits == 2
 - `limit` ends the computation without a verdict. No partial path is submitted. Default bounds are eight transactions, 256 expanded states and at most 64 offers per state. Bound execution time of host callbacks separately.
 
 Predictions have no dispatch rights. Translate the first exchange into a registered skill with a spending ceiling. Check the next observation before spending again. Replan if stock, earnings, phase or safety changes. The [enumeration tests](../runtime/tests/test_autonomy_procurement.py) cover cycles, ties, both objectives and constrained path lengths.
+
+## Divide tasks using a single participant's information
+
+[Allocation](../runtime/actor_autonomy/allocation.py) takes eligible worker–task pairs with integer costs. Supply estimates the owner can actually make. Each worker handles at most one task in this round. Each task needs at most one worker.
+
+```python
+from actor_autonomy.allocation import Bid, allocate
+
+seen = [Bid("ava", "bridge", 2), Bid("ava", "mill", 8), Bid("joe", "bridge", 6)]
+guesses = allocate(seen, prefer="latest")
+mine = next((b.task for b in guesses if b.worker == "ava"), None)
+assert mine == "mill"
+```
+
+Only Ava appears able to reach the mill. Taking the shortest journey first would leave it uncovered. Both exact modes choose maximum cardinality. The default `total` then minimises the sum of costs. `latest` first minimises the largest cost, helpful when a round ends with the last arrival. It breaks ties by the sum. `greedy` takes the cheapest remaining edge and serves as a comparison. Missing edges are forbidden. Inputs are bounded at 32 workers and 64 tasks. An observer may get different results from a neighbour who saw another person or missed a promise. The returned tuple grants no authority to command other players. Recheck the local offer, watch for progress and reclaim unattended work after a timeout.
+
+The [test oracle](../runtime/tests/test_autonomy_allocation.py) enumerates assignments for 1,024 small graphs per exact mode, including empty, sparse and rectangular cases. Sorting the identifiers keeps the result independent of observation order.
