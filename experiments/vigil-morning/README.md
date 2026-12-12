@@ -1,0 +1,33 @@
+# Which errand should come first?
+
+## Why new data are necessary
+
+Two [completed panels](../../docs/research/README.md) contain 14,085 recorded objectives. Use [the support audit](../../scripts/vigil_support.py) on the original private game folders to count executed choices after checking the game hashes, process logs and transition chains.
+
+| Panel | Rooms | Jobs | More than one candidate | Chose the first | State and unordered mask pairs | Pairs with two observed choices |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Channels | 108 | 6,610 | 1,409 | 1,409 | 45 | 1 |
+| Agents | 128 | 7,475 | 1,665 | 1,665 | 45 | 0 |
+
+The first civilian job was a field order in 205 + 273 cases, a pledged bandage in 63 + 53 and a watch in 56 + 58. Speech, memory and voting differed. The order of work still came from the same utility agenda. Even perfect imitation here tells us little about another opening.
+
+```sh
+python scripts/vigil_support.py --panel channels --root build/channel-rooms
+python scripts/vigil_support.py --panel agents --root build/agent-rooms
+```
+
+## Plan before collecting new starts
+
+[Fixed starts and thresholds](plan.json). Four local clients use the same social rules, crew memory and personal channels as the base social panel. All start with empty bags. In each watch rotate professions with `(seed + seat) % 6` using zero-based guest order. Require one authority build and matching start fingerprints across repeats. Pilot starts test the instrumentation only.
+
+**Single decision.** At the first job on day one a mobile villager can take a field order, buy one bandage, or look for supplies in a nearby cache. Override the agenda only if the original candidate tuple at its highest priority is exactly `order, provision, search` and the opening still has its initial work and inventory conditions. Stop offering a choice when the day clock passes 0.32. Never replace an earlier job, urgent task, prior assignment, or a commitment. Other decisions follow the usual rules. An assigned move can fail. Keep its measured outcome.
+
+**Exploration.** Run each training start three times. Preassign an independent uniform random permutation of the three options to each seat, including the hidden monster seat, before observing the roles. Use a separate stream for each start and seat. Give a controller only its assigned option. Other players can influence outcomes through ordinary play. This measures a response under varied peer behaviour. It does not isolate a player's contribution to public work. Count incomplete triples and ineligible seats separately. Only seats eligible in all three runs contribute paired training data. Keep the complete start together when estimating stability.
+
+**Target.** From clock 0.30 to 0.55 on the first day, measure the time for which the village has already completed the two required works including the field order and this villager has at least one bandage. Accumulate in tenths of a game second. Credit only subsequent time after an owner observation, with the last observed value held until the next one. Require evidence of crossing the endpoint and reject interrupted windows or long observation gaps. This interval of 45 game seconds ends before the trip to the bell. Training rooms stop after the endpoint. No outcome or episode victory is imputed. Keep time with just the kit and just the public works as separate diagnostics.
+
+**Fit.** Learn a contextual bandit policy with profession as the only context, plus a pooled comparison. Within a start average all eligible seat contrasts for a context before pooling starts. Prefer the largest mean improvement over the order if it retains at least 1.5 seconds of gain when any one start is left out. Require eight independent starts in that context. Ties follow the original action order. Otherwise retain the first action. This is a stability heuristic. It gives no confidence guarantee. Publish all three returns, including those of rejected alternatives.
+
+**Transfer.** Freeze choices before the 18 independent test starts. Compare full watches with the initial order rule, an independent repeat of it, an immediate bandage purchase and a cache search. Include the profession policy when it differs from all fixed policies. The pooled choice is one of the fixed arms. Run all eligible villagers on the assigned policy. Include all three villagers in each room summary regardless of eligibility. Evaluate the primary time prepared, village wins, civilian survival, correct votes, rescues, field orders, hearing and runtime costs. Compare the selected policy and the pooled choice with the original order using paired starts. The repeat estimates timing variability. Do not promote a policy on the preparation proxy alone.
+
+The test targets the joint effect of deploying a policy in a group. It cannot identify how an individual would have fared with all other moves held fixed.

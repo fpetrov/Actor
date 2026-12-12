@@ -319,3 +319,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 - [Sixteen completed context-sensitive games](counsel.md#когда-вопрос-зависит-от-текущего-разговора) on `bc4c238`. All 64 guest logs and all 16 authorities passed. Qwen used 37 direct and 37 cyclic answers, at 199 and 611 tokens per usable response. No deployment change. Both coordination shards are running on `db5d5d1`.
 - [Three staged hand-offs](care.md#delivery-and-interception) on `ff25f65` demonstrated direct and whispered agreements and interception. Next measure actual contact in open play.
 - [MiniLM synthetic paired probe](results/minilm-age/report.json) on `ef7724e`. With eight wait configurations and 72 age pairs the old representation missed 381 of 576 uncovered cases. The longer sentence missed 432. Both short forms missed zero and no method triggered a false call on the covered examples. Keep the seconds form to retain non-integral milliseconds. This is a lexical sensitivity check on one legacy event, not an independent estimate of MiniLM accuracy.
+
+## 2026-12-12 · Full regression and tactical coverage
+
+- With `e1108c8` both integration modes and the original failing 3/2 ms contrast passed. The full offline Python suite passed 3,215 tests and 120 subtests with 5 skips. This includes the existing MiniLM checkpoint.
+- The [choice support audit and new protocol](../../experiments/vigil-morning/README.md) address a limitation of behavioural cloning. All 3,074 decisions with several possible top-level jobs in the 236 initial social and strategy games took the first ranked candidate. The new experiment varies one early decision and records time with a usable bandage after the public work requirement. Both coordination shards remain on their original code.
