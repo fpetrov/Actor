@@ -1,0 +1,14 @@
+{
+  "convene": false,
+  "model_sha256": null,
+  "player_sha256": "4a19b60021b7a91bb91f99d19e879e67fe283a27fcd47d3dccbea63ecfce2582",
+  "policy": "setup",
+  "seats": 4,
+  "seconds": 280,
+  "seeds": [
+    141,
+    142,
+    143
+  ],
+  "study": "vigil.director.v1"
+}

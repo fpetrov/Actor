@@ -1,0 +1,18 @@
+{
+  "config_sha256": "864585e691bbb359c6dc7ea00d39d57e4302f813a6a7a07380a87fa0a5dd2db5",
+  "setups": [
+    {
+      "fingerprint": "043885108fafea57522710a179dc0e075e8785dcf58ff4854d1bdcc3428e4a6e",
+      "seed": 141
+    },
+    {
+      "fingerprint": "13e5a8af946729b88009eb073f4bb7a7d7a56b3012ab793bd354ed8cf520e8be",
+      "seed": 142
+    },
+    {
+      "fingerprint": "e77a4f53acf9774282390b7ef5767b9dcceaed5c78242c7eeda7a294ad51d5b1",
+      "seed": 143
+    }
+  ],
+  "study": "vigil.director.v1"
+}
