@@ -18,8 +18,16 @@ def test_select_only_offline_inputs_and_fixed_commands(tmp_path, monkeypatch):
         assert not {"--local", "--allow-remote", "--player", "--weights"} & set(case.command)
         manifest = runner.artifacts.verify(runner.RESULTS / case.name)
         assert set(case.include) <= manifest["files_sha256"].keys() | manifest["omitted_sha256"].keys()
-        if case.group == "language":
-            assert "--replay" in case.command or "score" in case.command
+        if case.group in ("language", "witnesses"):
+            if "--replay" in case.command:
+                i = case.command.index("--replay")
+                assert case.command[i+1] == runner.RESULTS / case.name
+            elif case.name == "vigil-reword-score":
+                assert case.command[:2] == (ROOT / "scripts/vigil_reword.py", "score")
+            else:
+                assert case.name.startswith(("vigil-claims-", "vigil-expression-"))
+                source = "vigil_expression" if case.name.startswith("vigil-expression-") else "vigil_claims"
+                assert case.command == (ROOT / f"scripts/{source}.py", "replay", "--path", runner.RESULTS / case.name)
     calls.clear()
     runner.main(["--output", str(tmp_path / "second")])
     assert {case.group for case in calls} == {"core", "language"}
