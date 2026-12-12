@@ -230,7 +230,13 @@ def assess(c, row, profiles):
     if s == "macro":
         require(row["schema"] == "vigil.macro.v1"
                 and all(x["recipe"] == "vigil.provision" and x["confirmed"] >= 3 for x in attempts))
+        for x in attempts:
+            require(all(type(x[k]) is int for k in ("progress_steps", "progress_reports", "signals"))
+                    and 1 <= x["progress_steps"] <= 4
+                    and x["progress_steps"] <= x["progress_reports"] < x["signals"] <= 4096)
         return dict(completed=len(attempts), verified=sum(numbers(x, "confirmed")["confirmed"] for x in attempts),
+                    progress_reports=sum(x["progress_reports"] for x in attempts),
+                    progress_steps=sum(x["progress_steps"] for x in attempts),
                     slowest=max(numbers(x, "elapsed")["elapsed"] for x in attempts))
     require(row["schema"] == "vigil.activity.v1" and row["scenario"] == s
             and all(x["skill"] == s and x["commands"] > 0 for x in attempts))

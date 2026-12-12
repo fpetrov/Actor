@@ -371,6 +371,30 @@ async def smoke(sessions):
             "elapsed_after_ready": round(time.monotonic()-started, 3)}
 
 
+def progress_counts(events):
+    """Count increases within each attempt, keeping observed values private."""
+    count, steps, last = 0, set(), 0.
+    active = None
+    for sequence, event in enumerate(events, 1):
+        if event.sequence != sequence:
+            raise RuntimeError("Macro update history has gaps")
+        if event.event == "dispatch":
+            last = 0.
+            active = (event.job, event.step)
+        elif event.event in ("rejected", "confirmed"):
+            active = None
+        if event.event == "progress":
+            if (active != (event.job, event.step) or type(event.progress) is not float
+                    or not last < event.progress <= 1):
+                raise RuntimeError("Expected increasing progress within each dispatch")
+            last = event.progress
+            count += 1
+            steps.add(event.step)
+        elif event.progress is not None:
+            raise RuntimeError("Unexpected progress value on another event")
+    return dict(signals=len(events), progress_reports=count, progress_steps=len(steps))
+
+
 async def activities(sessions, scenario):
     """Choose the professions in the lobby. Never assign roles or move seats through a test API."""
     registry = SkillRegistry.discover()
@@ -407,10 +431,10 @@ async def activities(sessions, scenario):
         recipe = Recipe.decode((ROOT / "examples/vigil/provision.json").read_bytes())
 
         async def execute(seat):
-            async with JobQueue(port(seat)) as queue:
+            async with JobQueue(port(seat), history=4096) as queue:
                 result = await queue.submit(recipe).wait()
                 row = {k: round(v, 4) if isinstance(v, float) else v for k, v in asdict(result).items()}
-                row["signals"] = len(queue.updates())
+                row.update(progress_counts(queue.updates()))
                 print("Macro", json.dumps(row), flush=True)
                 return row
 

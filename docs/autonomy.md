@@ -88,12 +88,14 @@ async with JobQueue(port(session)) as queue:
     while not ticket.done:
         for event in await queue.wait_updates(cursor, seconds=1):
             cursor = event.sequence
-            print(event.job, event.step, event.event, event.code)
+            print(event.job, event.step, event.event, event.code, event.progress)
     result = await ticket.wait()
     print(result.status, result.reason, result.confirmed)
 ```
 
 The example needs a fresh watch with an empty first pocket, three coins and a free workshop. For the networked proof run `python scripts/vigil_room.py --player "$PLAYER" --scenario macro --seats 6 --output build/macro-01` with the [Vigil setup](vigil-agents.md). It visits the shop, buys bread, checks the pocket, uses the item and finishes a profession puzzle. Six seats use different professions in this scenario.
+
+Only a `progress` event carries a numeric `progress` value. Each dispatch starts at zero and accepts strictly increasing values through 1. A retry or fallback starts over. This is the adapter's measure of progress within one attempt. Check the result for the confirmed effects. A late increase cannot revive a stalled operation. The sample aggregates only the number of reports and the number of steps with a report.
 
 ## Script and scheduling semantics
 

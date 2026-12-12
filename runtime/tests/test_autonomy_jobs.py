@@ -214,7 +214,8 @@ async def test_stall_ignores_repeating_low_water_marks_and_unrelated_frames():
     async with JobQueue(cart) as q:
         result = await asyncio.wait_for(q.submit(script(call("carry", stall=.03))).wait(), 1)
         assert result.reason == "no_progress" and result.acting > .025
-        assert len([e for e in q.updates() if e.event == "progress"]) == 1
+        assert [e.progress for e in q.updates() if e.event == "progress"] == [.3]
+        assert all(e.progress is None for e in q.updates() if e.event != "progress")
         assert cart.active == 0
 
 
@@ -234,6 +235,48 @@ async def test_increasing_progress_stays_alive_and_queued_work_expires():
         assert (await first.wait()).status == "succeeded"
         assert (await expires.wait()).status == "expired"
         assert cart.commands == ["carry"]
+        assert [u.progress for u in q.updates() if u.job == first.id and u.event == "progress"] == [
+            .2, .4, .6, .8, 1.]
+
+
+async def test_late_progress_cannot_revive_an_expired_watchdog(monkeypatch):
+    from types import SimpleNamespace
+    from actor_autonomy import jobs
+
+    now = 1.
+    monkeypatch.setattr(jobs, "time", SimpleNamespace(monotonic=lambda: now))
+    cart = Cart()
+
+    async def blocked(progress):
+        nonlocal now
+        progress(.25)
+        now += .5
+        progress(.8)
+        return Effect(True, "delivered", cart.update().sequence)
+
+    cart.handlers["carry"] = blocked
+    async with JobQueue(cart) as q:
+        result = await q.submit(script(call("carry", stall=.5, attempts=2))).wait()
+        assert result.reason == "no_progress" and result.calls == 1 and not result.confirmed
+        assert [u.progress for u in q.updates() if u.progress is not None] == [.25]
+
+
+async def test_progress_is_bounded_and_resets_on_each_attempt():
+    cart = Cart()
+
+    async def report(progress):
+        for value in (True, "private", float("inf"), float("nan"), -1, 2, .3, .3, .1):
+            progress(value)
+        if len(cart.commands) == 1:
+            return Effect(False, "busy", cart.state.sequence, retryable=True)
+        progress(1)
+        return Effect(True, "delivered", cart.update().sequence)
+
+    cart.handlers["carry"] = report
+    async with JobQueue(cart) as q:
+        result = await q.submit(script(call("carry", attempts=2, retry_delay=.01))).wait()
+        assert result.calls == 2 and result.confirmed == 1
+        assert [u.progress for u in q.updates() if u.progress is not None] == [.3, .3, 1.]
 
 
 async def test_pending_expiry_resolves_ticket_and_recovers_space_without_touching_the_lease():

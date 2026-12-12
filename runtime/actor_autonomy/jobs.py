@@ -22,6 +22,7 @@ class Update:
     step: int
     code: str
     seconds: float
+    progress: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,10 +155,10 @@ class JobQueue:
             return ()
         return self.updates(after)
 
-    def _publish(self, job, event, code=""):
+    def _publish(self, job, event, code="", *, progress=None):
         self._sequence += 1
         self._history.append(Update(self._sequence, job.id, event, job.index, code,
-                                    time.monotonic() - job.submitted))
+                                    time.monotonic() - job.submitted, progress))
         self._signal.set()
         self._signal = asyncio.Event()
 
@@ -416,8 +417,12 @@ class JobQueue:
             nonlocal last, high
             if (live and not job.stop.is_set() and type(value) in (int, float)
                     and 0 <= value <= 1 and value > high):
-                high, last = value, time.monotonic()
-                self._publish(job, "progress")
+                now = time.monotonic()
+                # A late callback can win the event-loop race against the
+                # watchdog, especially after a blocking adapter call.
+                if now < deadline and now < last + stall:
+                    high, last = float(value), now
+                    self._publish(job, "progress", progress=high)
 
         operation = asyncio.create_task(run(progress))
         stopped = asyncio.create_task(job.stop.wait())

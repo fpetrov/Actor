@@ -81,6 +81,30 @@ def test_council_requires_readback_after_close_and_after_a_public_statement(name
             gate.assess(c, dict(row, confirmed={**receipts, **changed}), {})
 
 
+def test_macro_requires_progress_in_every_guest_and_keeps_only_counts():
+    from actor_autonomy import Update
+    from dataclasses import replace
+
+    c = gate.CONTROLS["jobs"]
+    verify = gate.vigil_room.progress_counts
+    events = tuple(Update(i, 7, event, 0, "", .1, p) for i, (event, p) in enumerate([
+        ("queued", None), ("dispatch", None), ("progress", .7), ("rejected", None),
+        ("dispatch", None), ("progress", .2), ("progress", 1.), ("confirmed", None)], 1))
+    assert verify(events) == dict(progress_steps=1, progress_reports=3, signals=8)
+    for i, change in [(0, dict(progress=.1)), (1, dict(event="waiting")), (3, dict(sequence=7)),
+                      (5, dict(step=1)), (6, dict(progress=.2)), (6, dict(progress=float("nan")))]:
+        with pytest.raises(RuntimeError):
+            verify([*events[:i], replace(events[i], **change), *events[i+1:]])
+    a = dict(recipe="vigil.provision", status="succeeded", confirmed=3, elapsed=2., **verify(events))
+    row = dict(schema="vigil.macro.v1", players=c.seats, passed=True, seed=c.seed, channels=c.channels,
+               attempts=[a.copy() for _ in range(c.seats)])
+    assert gate.assess(c, row, {})["progress_reports"] == c.seats * 3
+    for delta in (dict(progress_steps=0), dict(progress_steps=4), dict(progress_reports=8), dict(signals=True)):
+        row["attempts"][-1] = dict(a, **delta)
+        with pytest.raises(ValueError):
+            gate.assess(c, row, {})
+
+
 def test_competing_calls_require_one_receipt_without_resuming_any_cancelled_job():
     c = gate.CONTROLS["callers"]
     good = dict(schema="vigil.callers.v1", players=4, channels="personal", seed=677,
