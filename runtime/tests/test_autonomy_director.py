@@ -89,6 +89,64 @@ async def test_advice_cannot_resurrect_an_earlier_mask():
     assert env.calls == ["stock"] * 2 and stats.planner["unavailable"] == 1
 
 
+@pytest.mark.parametrize("kind", ("no_goal", "ineligible", "retired", "backoff", "cooldown"))
+async def test_rest_causes_distinguish_no_task_from_a_permanently_suppressed_option(kind):
+    env = Harbor()
+    async def work(name, frame):
+        if kind in ("retired", "backoff"):
+            return Effect(False, "blocked", frame.sequence, retryable=kind == "backoff")
+    env.work = work
+
+    def plan(frame):
+        choices = (() if kind == "no_goal" else
+                   (option("absent"),) if kind == "ineligible" else
+                   (option("stock", cooldown=2.),))
+        return Agenda(choices, "lookout", .012)
+    report = await Director(env, plan).run(seconds=.085)
+    assert report.reason == "timeout" and len(env.calls) == int(kind not in ("no_goal", "ineligible"))
+    assert report.waiting > .04 and report.pause_causes[kind] == pytest.approx(report.waiting)
+    assert report.longest_rest == pytest.approx(report.waits["lookout"])
+    assert report.retired_goals["stock"] == (report.waiting if kind == "retired" else 0.)
+
+
+async def test_waiting_inside_a_recipe_is_counted_once_and_separately():
+    env = Harbor()
+    ready = Wait(reason="tide", until=(Check(fact="danger", value=True),), timeout=.6)
+    goal = Goal(Recipe(name="alert", steps=(ready,)), 1)
+    async def change():
+        await asyncio.sleep(.04)
+        env.change(facts={"danger": True})
+    task = asyncio.create_task(change())
+    report = await Director(env, lambda _: Agenda((goal,), "lookout")).run(seconds=1, limit=1)
+    await task
+    assert report.waiting > 0 and report.waiting == report.pause_causes["recipe"]
+    assert not report.waits and not report.longest_rest
+
+
+async def test_retirement_intervals_overlap_but_remain_one_pause():
+    env = Harbor()
+    async def unknown(name, frame):
+        return Effect(False, "unknown", frame.sequence)
+    env.work = unknown
+    report = await Director(env, agenda).run(seconds=.1)
+    assert len(env.calls) == 3
+    assert report.waiting == pytest.approx(sum(report.pause_causes.values()))
+    assert report.waiting > 0 and report.longest_rest == report.waiting
+    assert set(report.retired_goals) == set(env.calls)
+    assert report.retired_goals["chart"] == report.retired_goals["stock"] == report.waiting
+
+
+async def test_a_transport_timeout_does_not_spin_in_an_intentional_wait():
+    env = Harbor()
+    async def broken(*args):
+        raise TimeoutError("lost contact")
+    env.wait_newer = broken
+    driver = Director(env, lambda f: Agenda((), "lookout"))
+    with pytest.raises(TimeoutError, match="lost contact"):
+        await driver.run(seconds=.3)
+    assert not driver.activity.reason and driver.activity.waiting < .2
+
+
 @pytest.mark.parametrize("renewable,expected", [((), 1), (("ferry",), 2), (("chart",), 1)])
 async def test_freshly_replan_interrupted_movement_only_with_host_opt_in(renewable, expected):
     env = Harbor()

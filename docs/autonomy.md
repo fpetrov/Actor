@@ -223,3 +223,37 @@ reason to place in that observer's hearing. Never branch a real owner's
 complete private model to simulate a different player's knowledge.
 [The calibration study](research/testimony.md) examines the assumptions
 behind these probabilities.
+
+
+## Where did an agent's time go?
+
+`Director.run()` returns an `Activity`. `acting` includes time spent in
+scheduled operations. `waiting` includes both recipe waits and pauses
+between jobs. `overhead` covers remaining time. A separate reaction can be
+speaking during either activity. Adding its duration to wall time would
+count that time twice.
+
+There are two complementary ways to inspect pauses. `waits` records the
+environment's stated purpose for each pause between jobs. `pause_causes`
+partitions *all* waiting time using the agenda and the most recent local
+observation at the beginning of each interval.
+
+| Cause | Interpretation |
+| --- | --- |
+| `no_goal` | The adapter offered no task, for example while waiting for a ceremony |
+| `ineligible` | The adapter offered work but no first step met the current requirements |
+| `cooldown` | The next eligible goal is temporarily on hold after success |
+| `backoff` | A bounded retry delay is still in effect |
+| `retired` | Every feasible goal has been suppressed for this generation, for example after an ambiguous outcome |
+| `recipe` | A scheduled recipe is waiting for its stated condition |
+
+When several timers apply, use the earliest release for a feasible goal.
+`retired_goals` attributes a retired interval to each feasible name, so
+those durations can overlap. `longest_rest` measures consecutive pause
+seconds until another job starts or the generation changes. Heartbeats and
+periodic reconsideration do not reset it. Recipe waits are excluded from
+that maximum. A timeout in an environment's `wait_newer` propagates to its
+caller. A normal reconsideration deadline simply rechecks the agenda.
+An empty agenda can mean either deliberate observation or missing policy
+coverage. Read the domain purpose, local affordances and outcome together
+before interpreting a pause as avoidable idle time.

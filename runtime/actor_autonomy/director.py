@@ -95,6 +95,11 @@ class Activity:
     selected: Counter = field(default_factory=Counter)
     stops: Counter = field(default_factory=Counter)
     waits: Counter = field(default_factory=Counter)
+    # Independent of the adapter's reason for pausing. Each second of
+    # waiting has one cause. Several retired goals may overlap in time.
+    pause_causes: Counter = field(default_factory=Counter)
+    retired_goals: Counter = field(default_factory=Counter)
+    longest_rest: float = 0.
 
     @property
     def overhead(self):
@@ -147,6 +152,7 @@ class Director:
         self._disabled = False
         self._failures = Counter()
         self._until = {}
+        self._rest_seconds = 0.
 
     async def _cancel_advice(self, reason):
         if self._request is None:
@@ -223,19 +229,39 @@ class Director:
                 last = current
             after = frame
 
-    async def _rest(self, frame, agenda):
+    async def _rest(self, frame, agenda, feasible):
         now = time.monotonic()
-        delays = [v - now for v in self._until.values() if math.isfinite(v) and v > now]
-        delay = min([agenda.reconsider, *delays])
+        delay = agenda.reconsider
+        if not feasible:
+            cause = "ineligible" if agenda.goals else "no_goal"
+        else:
+            # An unrelated old job cannot shorten an intentional pause.
+            first = min(feasible, key=lambda goal: self._until[goal.key])
+            ready = self._until[first.key]
+            if ready <= now:
+                return  # The earliest hold expired while evaluating this frame.
+            if math.isfinite(ready):
+                delay = min(delay, ready - now)
+                cause = "backoff" if self._failures[first.key] else "cooldown"
+            else:
+                cause = "retired"
+        wake = asyncio.timeout(delay)
         try:
-            async with asyncio.timeout(delay):
+            async with wake:
                 await self._change(frame)
         except TimeoutError:
-            pass
+            if not wake.expired():
+                raise
         finally:
             duration = time.monotonic() - now
             self.activity.waiting += duration
             self.activity.waits[agenda.wait_reason] += duration
+            self.activity.pause_causes[cause] += duration
+            if cause == "retired":
+                for goal in feasible:
+                    self.activity.retired_goals[goal.name] += duration
+            self._rest_seconds += duration
+            self.activity.longest_rest = max(self.activity.longest_rest, self._rest_seconds)
 
     async def _work(self, queue, frame, goal):
         ticket = queue.submit(goal.recipe, priority=goal.priority)
@@ -269,6 +295,8 @@ class Director:
         a.confirmed += result.confirmed
         a.acting += result.acting
         a.waiting += result.waiting
+        if result.waiting:
+            a.pause_causes["recipe"] += result.waiting
         a.stops[result.reason] += 1
         if result.status == "succeeded" and (result.confirmed or result.waiting > 0):
             self._failures.pop(goal.key, None)
@@ -318,14 +346,16 @@ class Director:
                     if frame.generation != generation:
                         self._until.clear()
                         self._failures.clear()
+                        self._rest_seconds = 0.
                         generation = frame.generation
                         await self._cancel_advice("stale")
                         continue
                     agenda = self.agenda(frame)
                     now = time.monotonic()
-                    candidates = [g for g in agenda.goals if self._until.get(g.key, 0.) <= now and g.feasible(frame)]
+                    feasible = [g for g in agenda.goals if g.feasible(frame)]
+                    candidates = [g for g in feasible if self._until.get(g.key, 0.) <= now]
                     if not candidates:
-                        await self._rest(frame, agenda)
+                        await self._rest(frame, agenda, feasible)
                         continue
                     priority = max(g.priority for g in candidates)
                     tier = sorted((g for g in candidates if g.priority == priority), key=lambda g: -g.utility)
@@ -341,6 +371,7 @@ class Director:
                         preference = names[0]
                         source = "utility"
                     goal = tier[names.index(preference)]
+                    self._rest_seconds = 0.
                     a.selected[source] += 1
                     self._prefetch(frame, tuple(g for g in tier if g.name != preference))
                     result = await self._work(queue, frame, goal)
