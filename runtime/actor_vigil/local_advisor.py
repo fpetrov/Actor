@@ -218,10 +218,16 @@ class LocalAdvisor:
                     or time.monotonic() >= expires)
 
         self._pending = asyncio.create_task(self._exchange(cue, line, abandoned))
+        failures = self.failures
         try:
             # The read belongs to the child, not to the decision deadline.
             # Late answers still consume input and must drain in order.
-            return await asyncio.shield(self._pending)
+            reply = await asyncio.shield(self._pending)
+            if reply is None and self.failures == failures:
+                # The pipe became free after this deadline but before
+                # the caller's cancellation callback ran.
+                self.abandoned += 1
+            return reply
         except asyncio.CancelledError:
             self.abandoned += 1
             raise

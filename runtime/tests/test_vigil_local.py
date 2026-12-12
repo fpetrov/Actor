@@ -540,3 +540,18 @@ async def test_pooled_brains_reuse_their_own_voice_across_objectives(shared):
     with pytest.raises(ActorError, match="one local"):
         registry.create("vigil-local", shared=shared, model="also")
     await asyncio.gather(*(lane.advisor.close() for lane in lanes))
+
+
+async def test_expired_queue_item_is_counted_without_sending_or_requiring_caller_cancel(shared, child):
+    a, b = await neighbours(shared, child)
+    first = asyncio.create_task(a.ask(cue()))
+    await asyncio.wait_for(child.ready.wait(), 1.)
+    b.speaker.gate.seconds = .001
+    second = asyncio.create_task(b.ask(cue()))
+    await asyncio.sleep(.02)
+    child.stdout.feed_data(b"1 0 145\n")
+    assert await first == cue().options[0] and await second is None
+    assert shared.sent == 1 and shared.tokens == 145
+    assert b.usage().requested == b.usage().abandoned == 1 and not b.usage().computed
+    assert not b.usage().failures and b.remaining == 4096
+    await asyncio.gather(a.close(), b.close())
