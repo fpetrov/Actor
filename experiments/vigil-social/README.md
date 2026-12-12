@@ -553,3 +553,39 @@ passing the action checks. All entries in this protocol are synthetic
 queries built from game rules. The first four-input compatibility check
 on each device has only checked that both kernels run. No timing or
 full-grid result has been collected yet.
+
+## How much of a minute should the foreground scheduler spend listening?
+
+In an installed `vigil-company` seat a parallel speech lane already sees
+the latest observation. The main Brain also waits on `vigil.monitor`.
+Check whether waking both on each new line forces an objective turnover or
+delays a reply near the end of discussion. No change to human timing, game
+networking, the public decision budget or speech limits is under test.
+
+Use real RuntimeSession negotiation, protobuf snapshots, hearing events,
+MatchEpisodeController and the installed skills. Supply an artificial
+eight-seat meeting without Unity. Run in real time at a nominal 10 Hz.
+One neighbour opens with a question. Add 0, 12 or 36 neutral statements
+over the next 54 seconds, rotating their speakers. At second 55 a neighbour
+accuses the controlled villager by name. Record the actual command, echo
+its text privately to that recipient and enforce 1.6 seconds of cooldown.
+At second 60 open the vote for up to 18 seconds. No voice or vote is
+injected on the controlled seat's behalf. Stop after acknowledging the
+ballot or reaching its deadline.
+
+Run both the room launcher delay of 150 ms and the standard participation
+delay of 2 s between objectives. Compare the existing monitoring policy
+to one in which only the active parallel speech lane handles new turns
+during discussion. Keep injury, phase and other actionable wake-ups.
+Keep the ordinary monitor for single-lane brains. Compare matching
+schedules in the same process, reversing order on a second pass. Treat
+the exercise as a deterministic stimulus with machine-dependent latency.
+No inferential claims about people or win rates follow.
+
+Require each proposed run to produce exactly one confirmed defence
+within the five seconds, one valid sealed vote before the deadline and
+the same ballot as its control when available. Reject a claimed gain
+if any proposed run increases foreground decisions or if the crowded
+schedules fail to reduce them. Report per-schedule counts and response
+latencies, phase restarts, and missed inputs. A snapshot gap of one
+second or more invalidates a timing result.
