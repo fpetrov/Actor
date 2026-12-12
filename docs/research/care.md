@@ -122,3 +122,44 @@ The pilots use starts 1797 and 1798 with informal accusations on both sides. Pro
 | Other mobile time with kit, no direct command | 30.23 | 43.64 |
 
 Across the two games 6 of 9 approaches were cancelled. Four came back in contact with the same patient and two with a refuge available. The six treatment decisions yielded four confirmations. At 1797 each of six resident sightings was followed by seeing the resident healthy again. Several observers can see the same resident. At 1798 four resident sightings and three guest sightings remained unresolved. The disappearance of a resident does not prove a death. The two watches motivate a check of why equipped helpers often spend time outside reach. They cannot tell us how the same villages would have fared with a different treatment policy.
+
+## How long did helpers wait for a rescue outcome?
+
+A [retrospective check](results/vigil-aid-waits/report.json) on the 108
+channel and 128 policy games compared all 518 rescue attempts from controlled
+villagers. These are separate from the pilots at 970–971. The time column
+sums wall time inside the rescue job, which can include selection, a few
+steps and the confirmation wait. Different helpers can act at the same time.
+
+| Result | Jobs | Total seconds | Another confirmation within 0 / 2 / 4 / 8 / 12 / 24 revisions |
+| --- | ---: | ---: | --- |
+| Confirmed | 405 | 69.35 | 0 / 0 / 0 / 0 / 6 / 14 |
+| Observation timeout | 81 | 142.86 | 8 / 17 / 19 / 22 / 24 / 28 |
+| Other unsuccessful | 32 | 14.36 | 10 / 12 / 13 / 13 / 13 / 14 |
+
+These windows compare **start** revisions in either direction. The other
+job must belong to another controlled villager and name the same visible
+patient in the same watch, day and phase. The order of execution on the
+authority can differ. The same patient can be hurt again. A timeout can
+also occur while selecting a bandage, following a moving target or waiting
+for a state change. In 53 of 81 timeouts even the widest window found no
+other confirmed rescue by an observed helper. A coordination policy alone
+may leave many of these waits unchanged.
+
+Movement statistics can be equally misleading. The 565 jobs named
+`return` went back towards the **last known** location of someone who
+had left sight. None reached the intended point as a completed job. In 260
+cases the next decision in the same phase was either to approach a patient
+or provide aid. Regaining sight often makes the old destination obsolete.
+No earlier return record identifies which patient prompted the return.
+
+[Anonymous counts by room](results/vigil-aid-waits/blocks.json) have no
+player or patient identifiers. The [collector](../../scripts/vigil_aid_waits.py)
+re-checks both cohorts against the archived scores and audited native logs.
+`verify_research.py` rebuilds the report from the counts, tests nesting of
+the windows and reconciles confirmed rescues with every match.
+
+```sh
+python scripts/vigil_aid_waits.py --channels "$CHANNEL_ROOMS" --agents "$POLICY_ROOMS" \
+  --output build/aid-waits
+```

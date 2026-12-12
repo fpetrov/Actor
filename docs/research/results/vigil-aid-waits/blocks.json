@@ -1,0 +1,1388 @@
+{
+  "agents": {
+    "astra_high": {
+      "840": {
+        "confirmed": 7,
+        "confirmed_us": 963367,
+        "confirmed_within_12": 2,
+        "confirmed_within_24": 2,
+        "followed_by_care": 4,
+        "returns": 11
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 411857
+      },
+      "842": {
+        "confirmed": 4,
+        "confirmed_us": 520482,
+        "followed_by_care": 3,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2113630,
+        "timeout_within_0": 1,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {
+        "confirmed": 2,
+        "confirmed_us": 203347,
+        "followed_by_care": 1,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 2010506
+      },
+      "844": {
+        "confirmed": 4,
+        "confirmed_us": 408305,
+        "confirmed_within_12": 2,
+        "confirmed_within_24": 2,
+        "followed_by_care": 3,
+        "returns": 7
+      },
+      "845": {},
+      "846": {
+        "confirmed": 5,
+        "confirmed_us": 831848,
+        "followed_by_care": 4,
+        "other": 2,
+        "other_us": 408807,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 2,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 7
+      },
+      "847": {}
+    },
+    "astra_low": {
+      "840": {
+        "confirmed": 3,
+        "confirmed_us": 723313,
+        "followed_by_care": 1,
+        "returns": 3,
+        "timeout": 3,
+        "timeout_us": 5037994,
+        "timeout_within_24": 1
+      },
+      "841": {},
+      "842": {
+        "confirmed": 4,
+        "confirmed_us": 639287,
+        "followed_by_care": 1,
+        "returns": 4
+      },
+      "843": {},
+      "844": {},
+      "845": {},
+      "846": {
+        "confirmed": 3,
+        "confirmed_us": 412120,
+        "followed_by_care": 4,
+        "returns": 4
+      },
+      "847": {}
+    },
+    "ensemble": {
+      "840": {
+        "confirmed": 4,
+        "confirmed_us": 624799,
+        "followed_by_care": 2,
+        "other": 1,
+        "other_us": 763746,
+        "returns": 5
+      },
+      "841": {},
+      "842": {
+        "confirmed": 1,
+        "confirmed_us": 99295,
+        "followed_by_care": 2,
+        "returns": 3
+      },
+      "843": {},
+      "844": {},
+      "845": {},
+      "846": {
+        "confirmed": 1,
+        "confirmed_us": 97714,
+        "followed_by_care": 1,
+        "returns": 3
+      },
+      "847": {}
+    },
+    "hybrid": {
+      "840": {
+        "confirmed": 4,
+        "confirmed_us": 868549,
+        "followed_by_care": 1,
+        "returns": 4
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 428620
+      },
+      "842": {
+        "confirmed": 1,
+        "confirmed_us": 115593,
+        "followed_by_care": 2,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2013221,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {
+        "confirmed": 6,
+        "confirmed_us": 1408257,
+        "followed_by_care": 2,
+        "returns": 4
+      },
+      "844": {},
+      "845": {},
+      "846": {},
+      "847": {
+        "confirmed": 1,
+        "confirmed_us": 104132,
+        "followed_by_care": 1,
+        "returns": 2
+      }
+    },
+    "q": {
+      "840": {},
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 405431
+      },
+      "842": {
+        "confirmed": 1,
+        "confirmed_us": 100164,
+        "followed_by_care": 2,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2014894,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {},
+      "844": {
+        "confirmed": 4,
+        "confirmed_us": 609792,
+        "confirmed_within_24": 2,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 301500,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 5
+      },
+      "845": {},
+      "846": {},
+      "847": {}
+    },
+    "qwen": {
+      "840": {
+        "confirmed": 4,
+        "confirmed_us": 833887,
+        "followed_by_care": 1,
+        "returns": 6
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 414793
+      },
+      "842": {
+        "confirmed": 3,
+        "confirmed_us": 725678,
+        "followed_by_care": 3,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2014904,
+        "timeout_within_12": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {
+        "returns": 1
+      },
+      "844": {},
+      "845": {
+        "confirmed": 1,
+        "confirmed_us": 312851
+      },
+      "846": {
+        "confirmed": 3,
+        "confirmed_us": 705917,
+        "followed_by_care": 5,
+        "returns": 6,
+        "timeout": 1,
+        "timeout_us": 2014410,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "847": {
+        "confirmed": 3,
+        "confirmed_us": 415741,
+        "returns": 7,
+        "timeout": 2,
+        "timeout_us": 4067205
+      }
+    },
+    "qwen_brief": {
+      "840": {
+        "confirmed": 6,
+        "confirmed_us": 1231143,
+        "followed_by_care": 1,
+        "returns": 7,
+        "timeout": 1,
+        "timeout_us": 2014531
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 401899
+      },
+      "842": {
+        "confirmed": 1,
+        "confirmed_us": 310189,
+        "other": 1,
+        "other_us": 101236,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 3
+      },
+      "843": {
+        "confirmed": 2,
+        "confirmed_us": 215193,
+        "followed_by_care": 1,
+        "returns": 1
+      },
+      "844": {},
+      "845": {
+        "confirmed": 3,
+        "confirmed_us": 704420
+      },
+      "846": {
+        "confirmed": 3,
+        "confirmed_us": 517906,
+        "followed_by_care": 4,
+        "returns": 6
+      },
+      "847": {
+        "confirmed": 5,
+        "confirmed_us": 1318020
+      }
+    },
+    "qwen_cycle": {
+      "840": {
+        "returns": 2
+      },
+      "841": {},
+      "842": {
+        "confirmed": 1,
+        "confirmed_us": 105343,
+        "followed_by_care": 4,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 1212044
+      },
+      "843": {},
+      "844": {
+        "confirmed": 2,
+        "confirmed_us": 200894,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 107422,
+        "returns": 4
+      },
+      "845": {},
+      "846": {},
+      "847": {}
+    },
+    "qwen_rotate": {
+      "840": {
+        "confirmed": 1,
+        "confirmed_us": 103841,
+        "followed_by_care": 1,
+        "other": 2,
+        "other_us": 220727,
+        "returns": 3
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 417505
+      },
+      "842": {
+        "confirmed": 3,
+        "confirmed_us": 436515,
+        "followed_by_care": 3,
+        "other": 1,
+        "other_us": 1344311,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 5,
+        "timeout": 1,
+        "timeout_us": 1107419
+      },
+      "843": {},
+      "844": {
+        "confirmed": 2,
+        "confirmed_us": 208602,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 1206491
+      },
+      "845": {
+        "confirmed": 1,
+        "confirmed_us": 313851
+      },
+      "846": {
+        "confirmed": 5,
+        "confirmed_us": 1036689,
+        "followed_by_care": 4,
+        "other": 1,
+        "other_us": 12844,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 6,
+        "timeout": 1,
+        "timeout_us": 1205329,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "847": {
+        "confirmed": 2,
+        "confirmed_us": 429503,
+        "followed_by_care": 2,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 2016299
+      }
+    },
+    "random": {
+      "840": {
+        "confirmed": 5,
+        "confirmed_us": 1018269,
+        "followed_by_care": 1,
+        "returns": 5
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 311519
+      },
+      "842": {
+        "confirmed": 2,
+        "confirmed_us": 523073,
+        "followed_by_care": 4,
+        "returns": 5,
+        "timeout": 3,
+        "timeout_us": 6266288,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {
+        "confirmed": 4,
+        "confirmed_us": 812190,
+        "followed_by_care": 2,
+        "returns": 4
+      },
+      "844": {
+        "confirmed": 3,
+        "confirmed_us": 307733,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 831186,
+        "returns": 8,
+        "timeout": 1,
+        "timeout_us": 2014048,
+        "timeout_within_12": 1,
+        "timeout_within_24": 1
+      },
+      "845": {
+        "confirmed": 1,
+        "confirmed_us": 306458
+      },
+      "846": {
+        "confirmed": 3,
+        "confirmed_us": 519437,
+        "followed_by_care": 2,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 2013234,
+        "timeout_within_24": 1
+      },
+      "847": {
+        "confirmed": 2,
+        "confirmed_us": 423430,
+        "followed_by_care": 2,
+        "returns": 3
+      }
+    },
+    "rules": {
+      "840": {
+        "confirmed": 5,
+        "confirmed_us": 518322,
+        "followed_by_care": 3,
+        "other": 1,
+        "other_us": 1144575,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 8
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 432891
+      },
+      "842": {
+        "confirmed": 2,
+        "confirmed_us": 390220,
+        "followed_by_care": 2,
+        "other": 1,
+        "other_us": 98652,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2017601,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {
+        "followed_by_care": 1,
+        "returns": 1
+      },
+      "844": {
+        "confirmed": 4,
+        "confirmed_us": 653800,
+        "followed_by_care": 2,
+        "returns": 10,
+        "timeout": 2,
+        "timeout_us": 3130047
+      },
+      "845": {
+        "confirmed": 1,
+        "confirmed_us": 331806
+      },
+      "846": {
+        "confirmed": 1,
+        "confirmed_us": 100681,
+        "followed_by_care": 2,
+        "returns": 5,
+        "timeout": 2,
+        "timeout_us": 4023050
+      },
+      "847": {}
+    },
+    "sol_high": {
+      "840": {
+        "confirmed": 6,
+        "confirmed_us": 836361,
+        "followed_by_care": 3,
+        "returns": 8
+      },
+      "841": {
+        "confirmed": 3,
+        "confirmed_us": 546265,
+        "other": 1,
+        "other_us": 841423,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2014738,
+        "timeout_within_12": 1,
+        "timeout_within_24": 1,
+        "timeout_within_8": 1
+      },
+      "842": {
+        "confirmed": 2,
+        "confirmed_us": 217354,
+        "followed_by_care": 3,
+        "returns": 7
+      },
+      "843": {
+        "followed_by_care": 1,
+        "returns": 1,
+        "timeout": 1,
+        "timeout_us": 1190486
+      },
+      "844": {
+        "confirmed": 4,
+        "confirmed_us": 850766,
+        "followed_by_care": 1,
+        "returns": 5,
+        "timeout": 2,
+        "timeout_us": 4027629
+      },
+      "845": {
+        "confirmed": 1,
+        "confirmed_us": 305130
+      },
+      "846": {
+        "confirmed": 1,
+        "confirmed_us": 99789,
+        "followed_by_care": 2,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 1102968
+      },
+      "847": {}
+    },
+    "sol_low": {
+      "840": {
+        "confirmed": 2,
+        "confirmed_us": 202215,
+        "followed_by_care": 3,
+        "returns": 10
+      },
+      "841": {},
+      "842": {
+        "confirmed": 2,
+        "confirmed_us": 413637,
+        "followed_by_care": 2,
+        "other": 1,
+        "other_us": 1460527,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 3
+      },
+      "843": {},
+      "844": {},
+      "845": {},
+      "846": {
+        "confirmed": 6,
+        "confirmed_us": 930388,
+        "followed_by_care": 2,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 2014340,
+        "timeout_within_24": 1
+      },
+      "847": {}
+    },
+    "terra_brief": {
+      "840": {
+        "confirmed": 5,
+        "confirmed_us": 528200,
+        "followed_by_care": 2,
+        "other": 1,
+        "other_us": 1336017,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 5
+      },
+      "841": {
+        "confirmed": 2,
+        "confirmed_us": 411287
+      },
+      "842": {
+        "confirmed": 3,
+        "confirmed_us": 414978,
+        "followed_by_care": 4,
+        "other": 1,
+        "other_us": 13542,
+        "returns": 6,
+        "timeout": 1,
+        "timeout_us": 1098045,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {
+        "returns": 1
+      },
+      "844": {
+        "confirmed": 3,
+        "confirmed_us": 503058,
+        "followed_by_care": 1,
+        "other": 2,
+        "other_us": 344180,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 2017398,
+        "timeout_within_24": 1
+      },
+      "845": {},
+      "846": {
+        "confirmed": 4,
+        "confirmed_us": 822857,
+        "followed_by_care": 3,
+        "returns": 6
+      },
+      "847": {}
+    },
+    "terra_high": {
+      "840": {
+        "confirmed": 2,
+        "confirmed_us": 213864,
+        "followed_by_care": 3,
+        "other": 1,
+        "other_us": 101656,
+        "returns": 7,
+        "timeout": 1,
+        "timeout_us": 2016618,
+        "timeout_within_0": 1,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "841": {
+        "confirmed": 4,
+        "confirmed_us": 933557,
+        "returns": 1,
+        "timeout": 1,
+        "timeout_us": 2012131,
+        "timeout_within_12": 1,
+        "timeout_within_24": 1,
+        "timeout_within_8": 1
+      },
+      "842": {
+        "confirmed": 3,
+        "confirmed_us": 625627,
+        "followed_by_care": 2,
+        "returns": 5
+      },
+      "843": {
+        "returns": 1
+      },
+      "844": {
+        "confirmed": 3,
+        "confirmed_us": 519770,
+        "followed_by_care": 1,
+        "other": 2,
+        "other_us": 3007735,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 3
+      },
+      "845": {},
+      "846": {
+        "confirmed": 2,
+        "confirmed_us": 230471,
+        "followed_by_care": 5,
+        "returns": 7
+      },
+      "847": {}
+    },
+    "terra_low": {
+      "840": {
+        "confirmed": 1,
+        "confirmed_us": 99756,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 310181,
+        "returns": 4
+      },
+      "841": {},
+      "842": {
+        "confirmed": 3,
+        "confirmed_us": 515142,
+        "followed_by_care": 9,
+        "returns": 10,
+        "timeout": 1,
+        "timeout_us": 2217994,
+        "timeout_within_0": 1,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "843": {},
+      "844": {},
+      "845": {},
+      "846": {
+        "confirmed": 3,
+        "confirmed_us": 718608,
+        "followed_by_care": 4,
+        "returns": 6,
+        "timeout": 1,
+        "timeout_us": 2014631
+      },
+      "847": {}
+    }
+  },
+  "channels": {
+    "both": {
+      "702": {
+        "confirmed": 1,
+        "confirmed_us": 116449
+      },
+      "703": {
+        "confirmed": 4,
+        "confirmed_us": 813711,
+        "followed_by_care": 3,
+        "returns": 4
+      },
+      "704": {
+        "confirmed": 2,
+        "confirmed_us": 613650,
+        "followed_by_care": 2,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 1105440
+      },
+      "705": {
+        "confirmed": 2,
+        "confirmed_us": 201148,
+        "followed_by_care": 4,
+        "returns": 5
+      },
+      "706": {
+        "confirmed": 5,
+        "confirmed_us": 650558
+      },
+      "707": {},
+      "708": {
+        "confirmed": 3,
+        "confirmed_us": 516500,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 2011068
+      },
+      "709": {},
+      "710": {
+        "confirmed": 2,
+        "confirmed_us": 225066,
+        "followed_by_care": 2,
+        "returns": 10
+      },
+      "711": {
+        "confirmed": 2,
+        "confirmed_us": 412054,
+        "followed_by_care": 3,
+        "returns": 6,
+        "timeout": 2,
+        "timeout_us": 3247634
+      },
+      "712": {},
+      "713": {
+        "confirmed": 4,
+        "confirmed_us": 716373,
+        "followed_by_care": 3,
+        "returns": 6,
+        "timeout": 4,
+        "timeout_us": 7255549,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      }
+    },
+    "direct": {
+      "702": {},
+      "703": {
+        "confirmed": 1,
+        "confirmed_us": 103013
+      },
+      "704": {
+        "confirmed": 1,
+        "confirmed_us": 115804,
+        "followed_by_care": 2,
+        "returns": 3
+      },
+      "705": {
+        "confirmed": 1,
+        "confirmed_us": 103571,
+        "returns": 2
+      },
+      "706": {
+        "confirmed": 6,
+        "confirmed_us": 1140855,
+        "followed_by_care": 4,
+        "returns": 8,
+        "timeout": 1,
+        "timeout_us": 2036631
+      },
+      "707": {
+        "confirmed": 3,
+        "confirmed_us": 409677,
+        "followed_by_care": 3,
+        "returns": 6,
+        "timeout": 2,
+        "timeout_us": 4025825
+      },
+      "708": {
+        "confirmed": 1,
+        "confirmed_us": 118497,
+        "returns": 1
+      },
+      "709": {
+        "confirmed": 1,
+        "confirmed_us": 100133,
+        "followed_by_care": 1,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 2031926
+      },
+      "710": {
+        "confirmed": 4,
+        "confirmed_us": 603989,
+        "followed_by_care": 2,
+        "other": 1,
+        "other_us": 15709,
+        "returns": 5,
+        "timeout": 1,
+        "timeout_us": 2031907,
+        "timeout_within_12": 1,
+        "timeout_within_24": 1
+      },
+      "711": {
+        "confirmed": 4,
+        "confirmed_us": 410678,
+        "confirmed_within_12": 2,
+        "confirmed_within_24": 4,
+        "timeout": 1,
+        "timeout_us": 2015803,
+        "timeout_within_0": 1,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "712": {
+        "confirmed": 1,
+        "confirmed_us": 99201,
+        "returns": 3
+      },
+      "713": {
+        "confirmed": 2,
+        "confirmed_us": 415723,
+        "followed_by_care": 3,
+        "returns": 5,
+        "timeout": 1,
+        "timeout_us": 2014802
+      }
+    },
+    "local": {
+      "702": {
+        "confirmed": 3,
+        "confirmed_us": 305508,
+        "returns": 1
+      },
+      "703": {
+        "confirmed": 3,
+        "confirmed_us": 305375,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 103525,
+        "returns": 3
+      },
+      "704": {
+        "confirmed": 1,
+        "confirmed_us": 107450,
+        "followed_by_care": 2,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2012983,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "705": {
+        "confirmed": 1,
+        "confirmed_us": 103497,
+        "returns": 2
+      },
+      "706": {
+        "confirmed": 4,
+        "confirmed_us": 387142,
+        "confirmed_within_24": 4,
+        "timeout": 1,
+        "timeout_us": 2019518,
+        "timeout_within_0": 1,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "707": {
+        "confirmed": 4,
+        "confirmed_us": 1016323,
+        "followed_by_care": 2,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 2032467
+      },
+      "708": {
+        "confirmed": 5,
+        "confirmed_us": 724300,
+        "returns": 2
+      },
+      "709": {
+        "confirmed": 1,
+        "confirmed_us": 99600,
+        "returns": 1
+      },
+      "710": {
+        "confirmed": 4,
+        "confirmed_us": 725604,
+        "followed_by_care": 2,
+        "returns": 5,
+        "timeout": 1,
+        "timeout_us": 2032708,
+        "timeout_within_12": 1,
+        "timeout_within_24": 1,
+        "timeout_within_8": 1
+      },
+      "711": {
+        "confirmed": 1,
+        "confirmed_us": 99944,
+        "followed_by_care": 2,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 1202756
+      },
+      "712": {},
+      "713": {
+        "confirmed": 2,
+        "confirmed_us": 210172,
+        "followed_by_care": 2,
+        "returns": 5,
+        "timeout": 1,
+        "timeout_us": 1209893
+      }
+    },
+    "meeting": {
+      "702": {},
+      "703": {
+        "confirmed": 1,
+        "confirmed_us": 205453,
+        "followed_by_care": 8,
+        "returns": 8,
+        "timeout": 3,
+        "timeout_us": 3518766
+      },
+      "704": {
+        "confirmed": 1,
+        "confirmed_us": 99912,
+        "followed_by_care": 1,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 2013267
+      },
+      "705": {
+        "confirmed": 1,
+        "confirmed_us": 309152
+      },
+      "706": {
+        "confirmed": 6,
+        "confirmed_us": 720641,
+        "followed_by_care": 1,
+        "returns": 2
+      },
+      "707": {
+        "confirmed": 2,
+        "confirmed_us": 301117,
+        "followed_by_care": 3,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 1212852
+      },
+      "708": {
+        "timeout": 1,
+        "timeout_us": 1209955
+      },
+      "709": {
+        "confirmed": 1,
+        "confirmed_us": 312666,
+        "followed_by_care": 2,
+        "returns": 3
+      },
+      "710": {
+        "returns": 1,
+        "timeout": 1,
+        "timeout_us": 2017219
+      },
+      "711": {
+        "confirmed": 5,
+        "confirmed_us": 1020920,
+        "followed_by_care": 4,
+        "returns": 6
+      },
+      "712": {
+        "confirmed": 1,
+        "confirmed_us": 99780,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 2011996
+      },
+      "713": {
+        "confirmed": 1,
+        "confirmed_us": 107420,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 98800,
+        "returns": 4
+      }
+    },
+    "mixture": {
+      "702": {
+        "timeout": 1,
+        "timeout_us": 1204029
+      },
+      "703": {
+        "confirmed": 2,
+        "confirmed_us": 223749,
+        "followed_by_care": 2,
+        "other": 1,
+        "other_us": 302771,
+        "returns": 4
+      },
+      "704": {
+        "confirmed": 1,
+        "confirmed_us": 103517,
+        "followed_by_care": 2,
+        "returns": 4,
+        "timeout": 1,
+        "timeout_us": 2015907,
+        "timeout_within_0": 1,
+        "timeout_within_12": 1,
+        "timeout_within_2": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "705": {
+        "confirmed": 1,
+        "confirmed_us": 100208,
+        "returns": 2
+      },
+      "706": {
+        "confirmed": 2,
+        "confirmed_us": 409809,
+        "followed_by_care": 1,
+        "returns": 1
+      },
+      "707": {
+        "confirmed": 5,
+        "confirmed_us": 1336991,
+        "other": 1,
+        "other_us": 630267,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1
+      },
+      "708": {
+        "confirmed": 3,
+        "confirmed_us": 600346,
+        "followed_by_care": 1,
+        "returns": 3
+      },
+      "709": {
+        "followed_by_care": 1,
+        "returns": 2
+      },
+      "710": {
+        "confirmed": 5,
+        "confirmed_us": 730482,
+        "followed_by_care": 2,
+        "returns": 4,
+        "timeout": 2,
+        "timeout_us": 4132822,
+        "timeout_within_0": 2,
+        "timeout_within_12": 2,
+        "timeout_within_2": 2,
+        "timeout_within_24": 2,
+        "timeout_within_4": 2,
+        "timeout_within_8": 2
+      },
+      "711": {
+        "followed_by_care": 2,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 1197886
+      },
+      "712": {},
+      "713": {
+        "confirmed": 6,
+        "confirmed_us": 927971,
+        "followed_by_care": 3,
+        "returns": 6
+      }
+    },
+    "personal": {
+      "702": {
+        "timeout": 1,
+        "timeout_us": 2013815
+      },
+      "703": {
+        "followed_by_care": 4,
+        "returns": 5,
+        "timeout": 2,
+        "timeout_us": 2307584
+      },
+      "704": {
+        "confirmed": 1,
+        "confirmed_us": 104913,
+        "returns": 2
+      },
+      "705": {
+        "returns": 1
+      },
+      "706": {
+        "confirmed": 2,
+        "confirmed_us": 403809,
+        "returns": 1
+      },
+      "707": {},
+      "708": {},
+      "709": {
+        "confirmed": 1,
+        "confirmed_us": 108759
+      },
+      "710": {
+        "confirmed": 2,
+        "confirmed_us": 198935,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 14826,
+        "other_within_0": 1,
+        "other_within_12": 1,
+        "other_within_2": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 6,
+        "timeout": 1,
+        "timeout_us": 2016152
+      },
+      "711": {
+        "confirmed": 6,
+        "confirmed_us": 1152959,
+        "followed_by_care": 3,
+        "returns": 7
+      },
+      "712": {},
+      "713": {
+        "confirmed": 1,
+        "confirmed_us": 99641,
+        "followed_by_care": 1,
+        "other": 1,
+        "other_us": 228436,
+        "returns": 5,
+        "timeout": 1,
+        "timeout_us": 2012738
+      }
+    },
+    "recent": {
+      "702": {},
+      "703": {},
+      "704": {},
+      "705": {},
+      "706": {
+        "followed_by_care": 1,
+        "returns": 1
+      },
+      "707": {},
+      "708": {},
+      "709": {
+        "confirmed": 1,
+        "confirmed_us": 99705,
+        "followed_by_care": 1,
+        "returns": 1
+      },
+      "710": {},
+      "711": {
+        "confirmed": 4,
+        "confirmed_us": 414195,
+        "followed_by_care": 2,
+        "returns": 2
+      },
+      "712": {},
+      "713": {}
+    },
+    "repeat": {
+      "702": {},
+      "703": {
+        "confirmed": 2,
+        "confirmed_us": 412037,
+        "other": 1,
+        "other_us": 99753
+      },
+      "704": {
+        "confirmed": 1,
+        "confirmed_us": 111961,
+        "followed_by_care": 2,
+        "returns": 3
+      },
+      "705": {
+        "confirmed": 3,
+        "confirmed_us": 620829
+      },
+      "706": {
+        "confirmed": 1,
+        "confirmed_us": 98876,
+        "returns": 2
+      },
+      "707": {},
+      "708": {},
+      "709": {
+        "confirmed": 1,
+        "confirmed_us": 203549
+      },
+      "710": {
+        "confirmed": 4,
+        "confirmed_us": 747137,
+        "followed_by_care": 3,
+        "returns": 6
+      },
+      "711": {
+        "confirmed": 2,
+        "confirmed_us": 429074,
+        "followed_by_care": 2,
+        "returns": 3
+      },
+      "712": {},
+      "713": {
+        "confirmed": 4,
+        "confirmed_us": 924554,
+        "followed_by_care": 5,
+        "other": 1,
+        "other_us": 117820,
+        "other_within_12": 1,
+        "other_within_24": 1,
+        "other_within_4": 1,
+        "other_within_8": 1,
+        "returns": 7
+      }
+    },
+    "silent": {
+      "702": {
+        "confirmed": 4,
+        "confirmed_us": 609378,
+        "followed_by_care": 3,
+        "returns": 5
+      },
+      "703": {
+        "confirmed": 3,
+        "confirmed_us": 505556,
+        "followed_by_care": 7,
+        "returns": 10
+      },
+      "704": {
+        "confirmed": 1,
+        "confirmed_us": 99822,
+        "returns": 2
+      },
+      "705": {
+        "confirmed": 2,
+        "confirmed_us": 621941,
+        "returns": 1
+      },
+      "706": {
+        "confirmed": 4,
+        "confirmed_us": 811762,
+        "followed_by_care": 3,
+        "returns": 6
+      },
+      "707": {
+        "confirmed": 2,
+        "confirmed_us": 307316,
+        "followed_by_care": 2,
+        "returns": 3,
+        "timeout": 1,
+        "timeout_us": 2016649,
+        "timeout_within_12": 1,
+        "timeout_within_24": 1,
+        "timeout_within_4": 1,
+        "timeout_within_8": 1
+      },
+      "708": {
+        "timeout": 1,
+        "timeout_us": 1231885
+      },
+      "709": {},
+      "710": {
+        "confirmed": 1,
+        "confirmed_us": 98330,
+        "returns": 2,
+        "timeout": 1,
+        "timeout_us": 1197716
+      },
+      "711": {
+        "confirmed": 2,
+        "confirmed_us": 197077,
+        "followed_by_care": 2,
+        "returns": 5
+      },
+      "712": {
+        "confirmed": 3,
+        "confirmed_us": 740646,
+        "returns": 2
+      },
+      "713": {
+        "confirmed": 4,
+        "confirmed_us": 723855,
+        "followed_by_care": 2,
+        "returns": 5
+      }
+    }
+  }
+}

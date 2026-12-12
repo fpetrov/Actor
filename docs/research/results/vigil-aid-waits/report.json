@@ -1,0 +1,53 @@
+{
+  "config_sha256": "8be313e4ffe288b0075356dc7c3e2ac7292f22cb39aa294bd6ef995c54595eac",
+  "panels": {
+    "agents": {
+      "confirmed": 220,
+      "confirmed_us": 38925561,
+      "confirmed_within_12": 4,
+      "confirmed_within_24": 6,
+      "followed_by_care": 139,
+      "other": 23,
+      "other_us": 12750267,
+      "other_within_0": 9,
+      "other_within_12": 10,
+      "other_within_2": 10,
+      "other_within_24": 11,
+      "other_within_4": 10,
+      "other_within_8": 10,
+      "returns": 310,
+      "timeout": 39,
+      "timeout_us": 71240123,
+      "timeout_within_0": 3,
+      "timeout_within_12": 14,
+      "timeout_within_2": 10,
+      "timeout_within_24": 18,
+      "timeout_within_4": 11,
+      "timeout_within_8": 13
+    },
+    "channels": {
+      "confirmed": 185,
+      "confirmed_us": 30428315,
+      "confirmed_within_12": 2,
+      "confirmed_within_24": 8,
+      "followed_by_care": 121,
+      "other": 9,
+      "other_us": 1611907,
+      "other_within_0": 1,
+      "other_within_12": 3,
+      "other_within_2": 2,
+      "other_within_24": 3,
+      "other_within_4": 3,
+      "other_within_8": 3,
+      "returns": 255,
+      "timeout": 42,
+      "timeout_us": 71618148,
+      "timeout_within_0": 5,
+      "timeout_within_12": 10,
+      "timeout_within_2": 7,
+      "timeout_within_24": 10,
+      "timeout_within_4": 8,
+      "timeout_within_8": 9
+    }
+  }
+}

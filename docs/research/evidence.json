@@ -119,6 +119,11 @@
       "entry": "scripts/vigil_matrix.py",
       "status": "panel"
     },
+    "vigil-aid-waits": {
+      "code": "8b90bdad8a04500402d4e4e88cb20f932932642d",
+      "entry": "scripts/vigil_aid_waits.py",
+      "status": "field"
+    },
     "vigil-approaches": {
       "code": "3deba382ac8132f8adaaf3866636bc2dab1a2c7e",
       "entry": "scripts/vigil_care.py",

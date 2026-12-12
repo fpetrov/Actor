@@ -1,0 +1,21 @@
+{
+  "panels": {
+    "agents": {
+      "logs": "419e6291c2511938698e781270a2af57f15e4627bacc09cd1bd393cb2c3dc373",
+      "scores": "fd449adce9cbe4088e3a7a47cf50d83cad060298552d2d7c9f1c327ffdbea043"
+    },
+    "channels": {
+      "logs": "95dfc26a8765f21a44719933217daaaa272b648d15468bbec24ff43dbcf24592",
+      "scores": "56a055efe6778c686c0b53305bfa7c689fb11f29af588194702ddcbfe998a113"
+    }
+  },
+  "study": "vigil.aid_waits.v1",
+  "windows": [
+    0,
+    2,
+    4,
+    8,
+    12,
+    24
+  ]
+}
