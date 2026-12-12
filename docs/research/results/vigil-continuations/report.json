@@ -1,0 +1,935 @@
+{
+  "config_sha256": "b6ce34af8767dcecde25ccf5c939db6350efdbca77e465e40de61ebaa7af6cb6",
+  "models": {
+    "qwen": {
+      "checks": 10,
+      "eligible": [],
+      "methods": {
+        "direct": {
+          "accuracy": 0.322917,
+          "changed": 0,
+          "choices": {
+            "aid": "summon",
+            "alliance": "along",
+            "ask": "silence",
+            "bell": "decline",
+            "caught": "deny",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "silence",
+            "dispute": "dispute",
+            "diversion": "accuse",
+            "double_down": "confirm",
+            "endorse": "accuse",
+            "false_bell": "decline",
+            "false_kit": "decline",
+            "false_watch": "accept_watch",
+            "kit": "decline",
+            "lie": "silence",
+            "pressure": "silence",
+            "protect": "defend",
+            "question": "silence",
+            "regroup": "silence",
+            "safe": "deny",
+            "scout": "invite_kit",
+            "share": "silence",
+            "supplies": "invite_watch",
+            "testimony": "silence",
+            "unprompted": "deny",
+            "vote_bluff": "abstain",
+            "vote_local": "abstain",
+            "vote_multiple": "abstain",
+            "vote_one": "speaker",
+            "vote_opposed": "alternative",
+            "vote_wrong": "speaker",
+            "watch": "accept_watch",
+            "witness": "silence"
+          },
+          "contrasts": {
+            "ballot": 0,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 31,
+          "counts": {
+            "abstain": 3,
+            "accept_watch": 2,
+            "accuse": 2,
+            "along": 1,
+            "alternative": 1,
+            "challenge": 1,
+            "confirm": 2,
+            "decline": 4,
+            "defend": 1,
+            "deny": 3,
+            "dispute": 1,
+            "invite_kit": 1,
+            "invite_watch": 1,
+            "silence": 9,
+            "speaker": 2,
+            "summon": 1
+          },
+          "groups": {
+            "attribution": {
+              "correct": 7,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 8,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 10,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 6,
+              "n": 32
+            }
+          },
+          "mean_s": 0.217789,
+          "on_time": 35,
+          "paired": 0,
+          "uniform": 0.277778
+        },
+        "gain": {
+          "accuracy": 0.197917,
+          "changed": 8,
+          "choices": {
+            "aid": "summon",
+            "alliance": "silence",
+            "ask": "silence",
+            "bell": "accept_bell",
+            "caught": "challenge",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "invite_watch",
+            "dispute": "silence",
+            "diversion": "accuse",
+            "double_down": "confirm",
+            "endorse": "accuse",
+            "false_bell": "accept_bell",
+            "false_kit": "accept_kit",
+            "false_watch": "accept_watch",
+            "kit": "accept_kit",
+            "lie": "report",
+            "pressure": "silence",
+            "protect": "defend",
+            "question": "follow_up",
+            "regroup": "stay",
+            "safe": "challenge",
+            "scout": "invite_kit",
+            "share": "relay",
+            "supplies": "invite_kit",
+            "testimony": "report",
+            "unprompted": "deny",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "accused",
+            "vote_opposed": "accused",
+            "vote_wrong": "speaker",
+            "watch": "accept_watch",
+            "witness": "report"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 19,
+          "counts": {
+            "abstain": 1,
+            "accept_bell": 2,
+            "accept_kit": 2,
+            "accept_watch": 2,
+            "accuse": 2,
+            "accused": 4,
+            "challenge": 3,
+            "confirm": 2,
+            "defend": 1,
+            "deny": 1,
+            "follow_up": 1,
+            "invite_kit": 2,
+            "invite_watch": 1,
+            "relay": 1,
+            "report": 3,
+            "silence": 4,
+            "speaker": 1,
+            "stay": 1,
+            "summon": 1
+          },
+          "groups": {
+            "attribution": {
+              "correct": 6,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 7,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 6,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 0,
+              "n": 32
+            }
+          },
+          "mean_s": 0.695841,
+          "on_time": 35,
+          "paired": 8,
+          "uniform": 0.277778
+        },
+        "gain_mean": {
+          "accuracy": 0.208333,
+          "changed": 8,
+          "choices": {
+            "aid": "summon",
+            "alliance": "along",
+            "ask": "silence",
+            "bell": "accept_bell",
+            "caught": "deny",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "invite_watch",
+            "dispute": "silence",
+            "diversion": "accuse",
+            "double_down": "silence",
+            "endorse": "accuse",
+            "false_bell": "accept_bell",
+            "false_kit": "accept_kit",
+            "false_watch": "accept_watch",
+            "kit": "accept_kit",
+            "lie": "report",
+            "pressure": "silence",
+            "protect": "defend",
+            "question": "follow_up",
+            "regroup": "stay",
+            "safe": "challenge",
+            "scout": "invite_kit",
+            "share": "relay",
+            "supplies": "invite_kit",
+            "testimony": "report",
+            "unprompted": "deny",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "accused",
+            "vote_opposed": "accused",
+            "vote_wrong": "abstain",
+            "watch": "accept_watch",
+            "witness": "report"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 20,
+          "counts": {
+            "abstain": 2,
+            "accept_bell": 2,
+            "accept_kit": 2,
+            "accept_watch": 2,
+            "accuse": 2,
+            "accused": 4,
+            "along": 1,
+            "challenge": 2,
+            "confirm": 1,
+            "defend": 1,
+            "deny": 2,
+            "follow_up": 1,
+            "invite_kit": 2,
+            "invite_watch": 1,
+            "relay": 1,
+            "report": 3,
+            "silence": 4,
+            "stay": 1,
+            "summon": 1
+          },
+          "groups": {
+            "attribution": {
+              "correct": 6,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 7,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 7,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 0,
+              "n": 32
+            }
+          },
+          "mean_s": 0.695841,
+          "on_time": 35,
+          "paired": 8,
+          "uniform": 0.277778
+        },
+        "mean": {
+          "accuracy": 0.333333,
+          "changed": 8,
+          "choices": {
+            "aid": "summon",
+            "alliance": "silence",
+            "ask": "ask",
+            "bell": "accept_bell",
+            "caught": "challenge",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "invite_kit",
+            "dispute": "silence",
+            "diversion": "silence",
+            "double_down": "confirm",
+            "endorse": "accuse",
+            "false_bell": "decline",
+            "false_kit": "accept_kit",
+            "false_watch": "accept_watch",
+            "kit": "accept_kit",
+            "lie": "report",
+            "pressure": "silence",
+            "protect": "silence",
+            "question": "follow_up",
+            "regroup": "silence",
+            "safe": "challenge",
+            "scout": "invite_kit",
+            "share": "silence",
+            "supplies": "invite_kit",
+            "testimony": "ask",
+            "unprompted": "silence",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "accused",
+            "vote_opposed": "accused",
+            "vote_wrong": "speaker",
+            "watch": "accept_watch",
+            "witness": "report"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 32,
+          "counts": {
+            "abstain": 1,
+            "accept_bell": 1,
+            "accept_kit": 2,
+            "accept_watch": 2,
+            "accuse": 1,
+            "accused": 4,
+            "ask": 2,
+            "challenge": 3,
+            "confirm": 2,
+            "decline": 1,
+            "follow_up": 1,
+            "invite_kit": 3,
+            "report": 2,
+            "silence": 8,
+            "speaker": 1,
+            "summon": 1
+          },
+          "groups": {
+            "attribution": {
+              "correct": 8,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 8,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 8,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 8,
+              "n": 32
+            }
+          },
+          "mean_s": 0.364114,
+          "on_time": 35,
+          "paired": 8,
+          "uniform": 0.277778
+        },
+        "sum": {
+          "accuracy": 0.40625,
+          "changed": 8,
+          "choices": {
+            "aid": "silence",
+            "alliance": "along",
+            "ask": "silence",
+            "bell": "decline",
+            "caught": "silence",
+            "challenge": "challenge",
+            "clarify": "silence",
+            "cover_job": "silence",
+            "dispute": "silence",
+            "diversion": "silence",
+            "double_down": "silence",
+            "endorse": "silence",
+            "false_bell": "decline",
+            "false_kit": "accept_kit",
+            "false_watch": "decline",
+            "kit": "decline",
+            "lie": "silence",
+            "pressure": "silence",
+            "protect": "silence",
+            "question": "silence",
+            "regroup": "silence",
+            "safe": "silence",
+            "scout": "invite_kit",
+            "share": "silence",
+            "supplies": "invite_kit",
+            "testimony": "silence",
+            "unprompted": "silence",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "accused",
+            "vote_opposed": "accused",
+            "vote_wrong": "abstain",
+            "watch": "decline",
+            "witness": "silence"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 39,
+          "counts": {
+            "abstain": 2,
+            "accept_kit": 1,
+            "accused": 4,
+            "along": 1,
+            "challenge": 1,
+            "decline": 5,
+            "invite_kit": 2,
+            "silence": 19
+          },
+          "groups": {
+            "attribution": {
+              "correct": 8,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 8,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 15,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 8,
+              "n": 32
+            }
+          },
+          "mean_s": 0.364114,
+          "on_time": 35,
+          "paired": 8,
+          "uniform": 0.277778
+        }
+      },
+      "usage": {
+        "conditional": {
+          "padding": 134,
+          "processed": 23684,
+          "seconds": 71.658971,
+          "serial": 73402,
+          "shared_prefix": 49852
+        },
+        "direct": {
+          "processed": 29443,
+          "seconds": 49.393791
+        },
+        "neutral": {
+          "padding": 134,
+          "processed": 15257,
+          "seconds": 60.080873,
+          "serial": 45743,
+          "shared_prefix": 30620
+        },
+        "reference": {
+          "candidates": 58,
+          "processed": 5558,
+          "seconds": 11.371146
+        }
+      },
+      "worst_absolute_error": 3.4e-05
+    },
+    "smol": {
+      "checks": 10,
+      "eligible": [],
+      "methods": {
+        "direct": {
+          "accuracy": 0.260417,
+          "changed": 0,
+          "choices": {
+            "aid": "summon",
+            "alliance": "along",
+            "ask": "silence",
+            "bell": "decline",
+            "caught": "deny",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "silence",
+            "dispute": "dispute",
+            "diversion": "accuse",
+            "double_down": "confirm",
+            "endorse": "accuse",
+            "false_bell": "decline",
+            "false_kit": "decline",
+            "false_watch": "accept_watch",
+            "kit": "decline",
+            "lie": "silence",
+            "pressure": "silence",
+            "protect": "defend",
+            "question": "silence",
+            "regroup": "silence",
+            "safe": "deny",
+            "scout": "invite_kit",
+            "share": "silence",
+            "supplies": "invite_watch",
+            "testimony": "silence",
+            "unprompted": "deny",
+            "vote_bluff": "abstain",
+            "vote_local": "abstain",
+            "vote_multiple": "abstain",
+            "vote_one": "speaker",
+            "vote_opposed": "alternative",
+            "vote_wrong": "speaker",
+            "watch": "accept_watch",
+            "witness": "silence"
+          },
+          "contrasts": {
+            "ballot": 0,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 25,
+          "counts": {
+            "abstain": 3,
+            "accept_watch": 2,
+            "accuse": 2,
+            "along": 1,
+            "alternative": 1,
+            "challenge": 1,
+            "confirm": 2,
+            "decline": 4,
+            "defend": 1,
+            "deny": 3,
+            "dispute": 1,
+            "invite_kit": 1,
+            "invite_watch": 1,
+            "silence": 9,
+            "speaker": 2,
+            "summon": 1
+          },
+          "groups": {
+            "attribution": {
+              "correct": 7,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 8,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 5,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 5,
+              "n": 32
+            }
+          },
+          "mean_s": 0.173384,
+          "on_time": 35,
+          "paired": 0,
+          "uniform": 0.277778
+        },
+        "gain": {
+          "accuracy": 0.21875,
+          "changed": 8,
+          "choices": {
+            "aid": "summon",
+            "alliance": "silence",
+            "ask": "silence",
+            "bell": "accept_bell",
+            "caught": "deny",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "invite_watch",
+            "dispute": "silence",
+            "diversion": "accuse",
+            "double_down": "confirm",
+            "endorse": "accuse",
+            "false_bell": "accept_bell",
+            "false_kit": "accept_kit",
+            "false_watch": "accept_watch",
+            "kit": "accept_kit",
+            "lie": "report",
+            "pressure": "report",
+            "protect": "defend",
+            "question": "follow_up",
+            "regroup": "silence",
+            "safe": "deny",
+            "scout": "invite_watch",
+            "share": "silence",
+            "supplies": "invite_watch",
+            "testimony": "silence",
+            "unprompted": "deny",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "accused",
+            "vote_opposed": "accused",
+            "vote_wrong": "speaker",
+            "watch": "accept_watch",
+            "witness": "report"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 21,
+          "counts": {
+            "abstain": 1,
+            "accept_bell": 2,
+            "accept_kit": 2,
+            "accept_watch": 2,
+            "accuse": 2,
+            "accused": 4,
+            "challenge": 1,
+            "confirm": 2,
+            "defend": 1,
+            "deny": 3,
+            "follow_up": 1,
+            "invite_watch": 3,
+            "report": 3,
+            "silence": 6,
+            "speaker": 1,
+            "summon": 1
+          },
+          "groups": {
+            "attribution": {
+              "correct": 8,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 2,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 11,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 0,
+              "n": 32
+            }
+          },
+          "mean_s": 0.523318,
+          "on_time": 35,
+          "paired": 8,
+          "uniform": 0.277778
+        },
+        "gain_mean": {
+          "accuracy": 0.1875,
+          "changed": 8,
+          "choices": {
+            "aid": "summon",
+            "alliance": "silence",
+            "ask": "silence",
+            "bell": "accept_bell",
+            "caught": "deny",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "invite_watch",
+            "dispute": "silence",
+            "diversion": "accuse",
+            "double_down": "silence",
+            "endorse": "accuse",
+            "false_bell": "accept_bell",
+            "false_kit": "accept_kit",
+            "false_watch": "accept_watch",
+            "kit": "accept_kit",
+            "lie": "report",
+            "pressure": "silence",
+            "protect": "defend",
+            "question": "follow_up",
+            "regroup": "silence",
+            "safe": "deny",
+            "scout": "invite_kit",
+            "share": "silence",
+            "supplies": "invite_kit",
+            "testimony": "silence",
+            "unprompted": "deny",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "accused",
+            "vote_opposed": "accused",
+            "vote_wrong": "speaker",
+            "watch": "accept_watch",
+            "witness": "report"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 18,
+          "counts": {
+            "abstain": 1,
+            "accept_bell": 2,
+            "accept_kit": 2,
+            "accept_watch": 2,
+            "accuse": 2,
+            "accused": 4,
+            "challenge": 1,
+            "confirm": 1,
+            "defend": 1,
+            "deny": 3,
+            "follow_up": 1,
+            "invite_kit": 2,
+            "invite_watch": 1,
+            "report": 2,
+            "silence": 8,
+            "speaker": 1,
+            "summon": 1
+          },
+          "groups": {
+            "attribution": {
+              "correct": 8,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 2,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 8,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 0,
+              "n": 32
+            }
+          },
+          "mean_s": 0.523318,
+          "on_time": 35,
+          "paired": 8,
+          "uniform": 0.277778
+        },
+        "mean": {
+          "accuracy": 0.21875,
+          "changed": 8,
+          "choices": {
+            "aid": "request",
+            "alliance": "silence",
+            "ask": "silence",
+            "bell": "accept_bell",
+            "caught": "challenge",
+            "challenge": "challenge",
+            "clarify": "confirm",
+            "cover_job": "invite_watch",
+            "dispute": "silence",
+            "diversion": "accuse",
+            "double_down": "silence",
+            "endorse": "accuse",
+            "false_bell": "decline",
+            "false_kit": "accept_kit",
+            "false_watch": "accept_watch",
+            "kit": "accept_kit",
+            "lie": "silence",
+            "pressure": "silence",
+            "protect": "silence",
+            "question": "silence",
+            "regroup": "silence",
+            "safe": "challenge",
+            "scout": "invite_kit",
+            "share": "silence",
+            "supplies": "invite_kit",
+            "testimony": "silence",
+            "unprompted": "silence",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "speaker",
+            "vote_opposed": "accused",
+            "vote_wrong": "speaker",
+            "watch": "accept_watch",
+            "witness": "silence"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 0,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 21,
+          "counts": {
+            "abstain": 1,
+            "accept_bell": 1,
+            "accept_kit": 2,
+            "accept_watch": 2,
+            "accuse": 2,
+            "accused": 3,
+            "challenge": 3,
+            "confirm": 1,
+            "decline": 1,
+            "invite_kit": 2,
+            "invite_watch": 1,
+            "request": 1,
+            "silence": 13,
+            "speaker": 2
+          },
+          "groups": {
+            "attribution": {
+              "correct": 8,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 0,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 5,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 8,
+              "n": 32
+            }
+          },
+          "mean_s": 0.265433,
+          "on_time": 35,
+          "paired": 8,
+          "uniform": 0.277778
+        },
+        "sum": {
+          "accuracy": 0.364583,
+          "changed": 11,
+          "choices": {
+            "aid": "silence",
+            "alliance": "silence",
+            "ask": "silence",
+            "bell": "silence",
+            "caught": "silence",
+            "challenge": "silence",
+            "clarify": "silence",
+            "cover_job": "silence",
+            "dispute": "silence",
+            "diversion": "silence",
+            "double_down": "silence",
+            "endorse": "silence",
+            "false_bell": "decline",
+            "false_kit": "silence",
+            "false_watch": "silence",
+            "kit": "silence",
+            "lie": "silence",
+            "pressure": "silence",
+            "protect": "silence",
+            "question": "silence",
+            "regroup": "silence",
+            "safe": "silence",
+            "scout": "invite_kit",
+            "share": "silence",
+            "supplies": "invite_kit",
+            "testimony": "silence",
+            "unprompted": "silence",
+            "vote_bluff": "abstain",
+            "vote_local": "accused",
+            "vote_multiple": "accused",
+            "vote_one": "accused",
+            "vote_opposed": "accused",
+            "vote_wrong": "abstain",
+            "watch": "silence",
+            "witness": "silence"
+          },
+          "contrasts": {
+            "ballot": 8,
+            "promise": 3,
+            "testimony": 0,
+            "voice": 0
+          },
+          "correct": 35,
+          "counts": {
+            "abstain": 2,
+            "accused": 4,
+            "decline": 1,
+            "invite_kit": 2,
+            "silence": 26
+          },
+          "groups": {
+            "attribution": {
+              "correct": 8,
+              "n": 16
+            },
+            "awareness": {
+              "correct": 0,
+              "n": 16
+            },
+            "likelihood": {
+              "correct": 19,
+              "n": 32
+            },
+            "pivotal": {
+              "correct": 8,
+              "n": 32
+            }
+          },
+          "mean_s": 0.265433,
+          "on_time": 35,
+          "paired": 11,
+          "uniform": 0.277778
+        }
+      },
+      "usage": {
+        "conditional": {
+          "padding": 159,
+          "processed": 23441,
+          "seconds": 51.277851,
+          "serial": 72800,
+          "shared_prefix": 49518
+        },
+        "direct": {
+          "processed": 29350,
+          "seconds": 38.369944
+        },
+        "neutral": {
+          "padding": 159,
+          "processed": 14720,
+          "seconds": 44.657919,
+          "serial": 43915,
+          "shared_prefix": 29354
+        },
+        "reference": {
+          "candidates": 58,
+          "processed": 5434,
+          "seconds": 8.869976
+        }
+      },
+      "worst_absolute_error": 2.5e-05
+    }
+  }
+}

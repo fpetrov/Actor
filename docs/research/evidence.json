@@ -134,6 +134,11 @@
       "entry": "scripts/vigil_audience.py",
       "status": "profile"
     },
+    "vigil-bell-instrument": {
+      "code": "b19b58bba3be27e3ee24b4f09961a60994eb4638",
+      "entry": "scripts/vigil_social.py",
+      "status": "development"
+    },
     "vigil-channel-beliefs": {
       "code": "c70deabb6be78a5a144170c387ec82367bb6c9dd",
       "entry": "scripts/vigil_debrief.py",
@@ -188,6 +193,11 @@
       "code": "5559a5791674ee4f3b67d949abdf11e29203a84a",
       "entry": "scripts/vigil_study.py",
       "status": "field"
+    },
+    "vigil-continuations": {
+      "code": "4d48ae0dbc897a36b43ae835b08a2575a6ac0980",
+      "entry": "scripts/vigil_continuations.py",
+      "status": "profile"
     },
     "vigil-coordination": {
       "code": "db5d5d132de8bd5b13a3d96d10add252092b255a",

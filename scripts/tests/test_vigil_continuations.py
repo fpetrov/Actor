@@ -77,3 +77,12 @@ def test_partial_or_disagreeing_sentinel_cannot_be_published():
     rows[0]["neutral"]["reference"] = [-3] * len(rows[0]["lengths"])
     with pytest.raises(ValueError, match="independent"):
         study.measure_results(rows)
+
+
+def test_posthoc_diagnostic_does_not_use_the_correct_answer_to_break_length_ties():
+    import vigil_shortcuts as checks
+    assert checks.shortest([1, 2, 1], 0) == ([0, 2], .5)
+    assert checks.shortest([1, 2, 1], 1) == ([0, 2], 0.)
+    report = checks.audit(Path(__file__).parents[2] / "docs/research/results/vigil-continuations")
+    assert report["qwen"]["likelihood"]["shortest_expected"] == 18.5
+    assert report["smol"]["likelihood"]["correct"] == report["smol"]["likelihood"]["without_question"] == 19
