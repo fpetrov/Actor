@@ -197,6 +197,15 @@ message NavigateCommand {
   bool stop = 4;
 }
 
+// A command lease for speech can coexist with a job. Same admission,
+// rate limits, recipients and readback as ActionCommand.say or .speak.
+message VoiceCommand {
+  Stamp expected = 1;
+  string voice = 2; // talk, whisper, call, aside or council
+  string text = 3;
+  int32 target = 4; // directed civilian, required for aside, forbidden at council
+}
+
 enum ActionKind {
   ACTION_KIND_UNSPECIFIED = 0;
   ACTION_KIND_START = 1;

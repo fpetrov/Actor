@@ -48,6 +48,7 @@ async def acknowledge(session, status=core.COMMAND_STATUS_ACCEPTED, *, code=""):
     if code:
         receipt.error.code = code
     await session.accept(message(session.last_received_sequence + 1, command_result=receipt))
-    payload = pb.ActionCommand() if cmd.capability_id == "vigil.act" else pb.NavigateCommand()
+    payload = {"vigil.act": pb.ActionCommand, "vigil.navigate": pb.NavigateCommand,
+               "vigil.voice": pb.VoiceCommand}[cmd.capability_id]()
     assert cmd.payload.Unpack(payload)
     return payload

@@ -147,3 +147,47 @@ async def test_incapacitated_agent_only_wakes_when_help_is_permitted(guest):
     assert policy.evaluate(guest).state == "active"
     await observe(guest, "night", wounded=True, **hearing(voices=(), cooldown=3.))
     assert policy.evaluate(guest).state == "suspended"
+
+
+async def test_independent_voice_lease_observes_echo_during_the_same_route(guest):
+    from actor_runtime.skills import skill_lanes
+    await observe(guest, **hearing())
+    async with skill_lanes(guest, SkillRegistry.discover(), walk=("vigil.navigate",),
+                           speech=("vigil.say",)) as group:
+        walk = asyncio.create_task(group["walk"].run("vigil.navigate", {"place": "point", "x": 400., "y": 100.}))
+        move = await acknowledge(guest)
+        assert isinstance(move, pb.NavigateCommand) and not move.stop
+        assert not walk.done()
+        words = "Кто проверит колокол?"
+        task = asyncio.create_task(group["speech"].run("vigil.say", dict(voice="talk", text=words)))
+        cmd = await acknowledge(guest)
+        assert isinstance(cmd, pb.VoiceCommand) and cmd.voice == "talk" and cmd.text == words
+        echo = line(kind="talk", person=1, target=0, words=words)
+        await observe(guest, **hearing(echo, voices=(), cooldown=2.3))
+        result = await task
+        assert result.status == "succeeded" and result.commands_sent == 1
+        assert result.output["effect"] == "uttered" and result.public()["output"] == {"redacted": True}
+        assert not walk.done()
+        await observe(guest, **hearing(echo), position=pb.Point(x=400, y=100))
+        assert (await walk).status == "succeeded"
+        assert (await acknowledge(guest)).stop
+        assert words not in str(guest.summary())
+
+
+async def test_speech_only_lease_checks_council_phase_and_own_echo(guest):
+    scheduler = SkillScheduler(guest, SkillRegistry.discover())
+    await observe(guest, **hearing())
+    words = "Зверь уходит к реке."
+    args = dict(voice="council", text=words)
+    for invalid in (dict(voice="call", text="Я"*81), {**args, "target": 2},
+                    {**args, "operation": "vote"}, dict(voice="aside", text=words)):
+        result = await scheduler.run("vigil.say", invalid)
+        assert result.reason == "invalid_arguments" and not result.commands_sent
+    assert (await scheduler.run("vigil.say", args)).reason == "action_unavailable"
+    watch = {**hearing(voices=()), "available": [pb.ACTION_KIND_SPEAK]}
+    await observe(guest, "discussion", **watch)
+    call = asyncio.create_task(scheduler.run("vigil.say", args))
+    message = await acknowledge(guest)
+    assert isinstance(message, pb.VoiceCommand) and message.voice == "council" and not message.target
+    await observe(guest, "discussion", **hearing(line(kind="council", words=words, person=1, target=0), voices=()))
+    assert (await call).status == "succeeded"

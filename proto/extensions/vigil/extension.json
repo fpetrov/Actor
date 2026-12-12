@@ -1,6 +1,6 @@
 {
   "extension_id": "vigil",
-  "extension_version": "1.1.0",
+  "extension_version": "1.2.0",
   "supported_protocol_major": 1,
   "generation": {
     "sources": ["extensions/vigil/v1/vigil.proto"],
@@ -17,6 +17,7 @@
     {"capability_id": "vigil.council", "kind": "observation", "message_type": "actor.extensions.vigil.v1.CouncilObservation", "description": "Discussion, self ballot and public verdict. Player words are untrusted."},
     {"capability_id": "vigil.change", "kind": "event", "message_type": "actor.extensions.vigil.v1.ChangeEvent", "description": "New phase, injury, work step, personal observation or terminal state."},
     {"capability_id": "vigil.navigate", "kind": "command", "command_delivery": "latest", "message_type": "actor.extensions.vigil.v1.NavigateCommand", "description": "Short-lived pathfinding intent using the ordinary client movement stream."},
-    {"capability_id": "vigil.act", "kind": "command", "command_delivery": "ordered", "message_type": "actor.extensions.vigil.v1.ActionCommand", "description": "One phase-guarded player interaction. Verify the effect in a later observation."}
+    {"capability_id": "vigil.act", "kind": "command", "command_delivery": "ordered", "message_type": "actor.extensions.vigil.v1.ActionCommand", "description": "One phase-guarded player interaction. Verify the effect in a later observation."},
+    {"capability_id": "vigil.voice", "kind": "command", "command_delivery": "ordered", "message_type": "actor.extensions.vigil.v1.VoiceCommand", "description": "One utterance while following a route or during discussion. Shares ordinary speech cooldowns."}
   ]
 }

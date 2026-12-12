@@ -7,12 +7,12 @@ from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillM
 from pydantic import Field, model_validator
 
 from . import pb
-from .actions import Action, affordable, perform
+from .actions import Action, Utterance, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
 from .guidance import guidance_skills
 from .handbook import handbook
-from .play import ACTION, MOVE, READ, Destination, Player, View, distance
+from .play import ACTION, MOVE, READ, SPEECH, Destination, Player, View, distance
 
 
 class Outcome(SkillModel):
@@ -178,6 +178,8 @@ class VigilSkill(ActorSkill):
                 current, effect = await player.walk(arguments), "arrived"
             case Action():
                 current, effect = await perform(player, arguments), arguments.operation
+            case Utterance():
+                current, effect = await arguments.deliver(player), "uttered"
             case Market():
                 current, effect = await market(player, arguments), arguments.operation
             case Order():
@@ -212,6 +214,8 @@ def ready_in(model, v):
         return False
     if model is Action:
         return any(a != pb.ACTION_KIND_START for a in w.available)
+    if model is Utterance:
+        return v.available(pb.ACTION_KIND_SAY) or v.available(pb.ACTION_KIND_SPEAK)
     if model is Craft and v.work.HasField("puzzle"):
         return True
     if v.phase not in FIELD | {"lobby"} or not w.can_move:
@@ -233,13 +237,16 @@ def ready_in(model, v):
 
 def skill_package():
     def make(name, model, description, timeout):
-        commands = (MOVE,) if model is Destination else (ACTION,) if model is Action else (MOVE, ACTION)
+        commands = {Destination: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
         return SkillDefinition(f"vigil.{name}", "1.0.0", description, model, Outcome, VigilSkill,
             READ + commands, tuple(c.capability_id for c in commands), timeout_seconds=timeout,
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
 
     return (
         *guidance_skills(),
+        make("say", Utterance, "Speak once. Use council in discussion (90 characters). Outside use talk, "
+             "whisper or call (80, nearby listeners can overhear), or aside (one nearby target required). "
+             "Only say intended words. A receipt confirms your own echo, never who else heard.", 5),
         make("navigate", Destination, "Walk to a visible place or point. Replan once if blocked. "
              "Person requires target. Roost indices start at zero.", 55),
         make("interact", Action, "One currently available action at this location. Inventory requires "

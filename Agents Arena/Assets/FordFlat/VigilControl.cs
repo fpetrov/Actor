@@ -53,6 +53,7 @@ namespace Actor.Presentation
                 r.RegisterCommand<VA.NavigateCommand>("vigil.navigate", "Renew or stop a movement intent.",
                     game.VigilNavigate, CommandDelivery.Latest);
                 r.RegisterCommand<VA.ActionCommand>("vigil.act", "Submit an ordinary player action.", game.VigilAct);
+                r.RegisterCommand<VA.VoiceCommand>("vigil.voice", "Speak while travelling or in discussion.", game.VigilVoice);
             }
 
             public void ObserveChanges()

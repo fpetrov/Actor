@@ -9,13 +9,14 @@ from actor.core.v1 import actor_pb2 as core
 from actor_runtime.skills import CapabilityRequirement, SkillContext, SkillError, SkillModel, SkillTimeout
 from pydantic import Field, model_validator
 
-from . import ACT, COUNCIL, NAVIGATE, NEARBY, WATCH, WORK, pb
+from . import ACT, COUNCIL, NAVIGATE, NEARBY, VOICE, WATCH, WORK, pb
 
 OBSERVATIONS = ((WATCH, pb.WatchObservation), (WORK, pb.WorkObservation),
                 (NEARBY, pb.NearbyObservation), (COUNCIL, pb.CouncilObservation))
 READ = tuple(CapabilityRequirement(cap, cls, "observation", 1.0) for cap, cls in OBSERVATIONS)
 MOVE = CapabilityRequirement(NAVIGATE, pb.NavigateCommand, "command")
 ACTION = CapabilityRequirement(ACT, pb.ActionCommand, "command")
+SPEECH = CapabilityRequirement(VOICE, pb.VoiceCommand, "command")
 
 
 def distance(a, b) -> float:

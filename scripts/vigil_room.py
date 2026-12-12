@@ -25,7 +25,7 @@ from actor_runtime.extensions import ExtensionRegistry
 from actor_runtime.brains import BrainRegistry
 from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController, MatchPolicyRegistry
 from actor_runtime.server import RuntimeServer
-from actor_runtime.skills import SkillRegistry, SkillScheduler
+from actor_runtime.skills import SkillRegistry, SkillScheduler, skill_lanes
 from actor_vigil import ACT, COUNCIL, NAVIGATE, WATCH, WORK, pb
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -441,6 +441,34 @@ async def exercise(sessions, scenario, channels=None):
 
     if scenario == "speech":
         return await speech(sessions, run, channels or "personal")
+    if scenario == "crossing":
+        # Start a continuous steering lease. Confirm speech before the trip
+        # ends, then confirm the same job arrives and the audience changes.
+        speaker, listener = sessions[:2]
+        origin = state(speaker).position
+        def distance(w):
+            return math.hypot(w.position.x - origin.x, w.position.y - origin.y)
+        words = "Я проверю мельницу. Как там у вас?"
+        async with skill_lanes(speaker, schedulers[0].registry, travel=("vigil.navigate",),
+                               speech=("vigil.say",)) as group:
+            trip = asyncio.create_task(group["travel"].run(
+                "vigil.navigate", dict(place="point", x=1215., y=733.)))
+            await wait_watch(speaker, lambda w: distance(w) >= 10 and w.route_remaining > 120)
+            sent = await group["speech"].run("vigil.say", dict(voice="talk", text=words))
+            await wait_watch(listener, lambda w: any(r.words == words for r in w.earshot.recent))
+            overlap = not trip.done() and state(speaker).route_remaining > 0
+            reached = await trip
+        if (not overlap or reached.status != "succeeded" or sent.status != "succeeded" or
+                sent.commands_sent != 1 or distance(state(speaker)) <= 260):
+            raise RuntimeError(f"Overlapping trip and speech failed ({reached.reason}, {sent.reason})")
+        await wait_watch(speaker, lambda w: "talk" in w.earshot.available)
+        missed = await schedulers[0].run("vigil.say", dict(voice="talk", target=state(listener).earshot.self,
+                                                         text="Я на месте."))
+        if missed.commands_sent or missed.reason != "listener_missing":
+            raise RuntimeError("A second speech lease addressed a stale listener")
+        return {"schema": "vigil.crossing.v1", "passed": True, "overlap": overlap,
+                "route_commands": reached.commands_sent, "distance": round(distance(state(speaker))),
+                "speech_commands": sent.commands_sent, "out_of_range": missed.reason}
     if scenario == "economy":
         await run(0, "market", item="Bread", max_spend=2)
         await run(0, operation="swap", slot=1, item="Bread", other_slot=5)
@@ -485,7 +513,7 @@ async def main():
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
-                                                "economy", "council", "macro", "speech"], default="smoke")
+                                                "economy", "council", "macro", "speech", "crossing"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
     parser.add_argument("--seconds", type=int, default=265)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
@@ -501,7 +529,7 @@ async def main():
             report = await match(sessions, args.seconds)
         elif args.scenario == "smoke":
             report = await smoke(sessions)
-        elif args.scenario in ("economy", "council", "speech"):
+        elif args.scenario in ("economy", "council", "speech", "crossing"):
             report = await exercise(sessions, args.scenario, args.channels)
         else:
             report = await activities(sessions, args.scenario)

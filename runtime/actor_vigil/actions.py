@@ -6,7 +6,7 @@ from typing import Literal, Self
 from actor_runtime.skills import SkillError, SkillModel
 from pydantic import Field, model_validator
 
-from . import pb
+from . import VOICE, pb
 from .handbook import handbook
 from .play import Player, View
 
@@ -98,6 +98,31 @@ class Action(SkillModel):
             if not affordable(view, offer):
                 raise SkillError("missing_material", "Insufficient coins or recipe ingredients")
         return args
+
+
+class Utterance(SkillModel):
+    """The speech-only lease cannot carry an inventory or movement operation."""
+    voice: Literal["talk", "whisper", "call", "aside", "council"]
+    text: str = Field(min_length=1, max_length=90)
+    target: int | None = Field(None, ge=1)
+
+    @model_validator(mode="after")
+    def valid(self) -> Self:
+        self.action()
+        return self
+
+    def action(self):
+        council = self.voice == "council"
+        return Action(operation="speak" if council else "say", voice=None if council else self.voice,
+                      text=self.text, target=self.target)
+
+    async def deliver(self, player: Player):
+        action, before = self.action(), player.view()
+        if not before.available(action.kind):
+            raise SkillError("action_unavailable", "No permission for this voice in the current phase")
+        action.fields(before)
+        await player.send(VOICE, pb.VoiceCommand(expected=before.watch.stamp, **self.model_dump(exclude_none=True)))
+        return await player.until(lambda v: changed(action, before, v))
 
 
 def affordable(view: View, offer) -> bool:

@@ -86,6 +86,19 @@ namespace Actor.Presentation
             };
         }
 
+        private CommandOutcome VigilVoice(CommandContext context, VA.VoiceCommand command)
+        {
+            bool council = command.Voice == "council";
+            if (command.Target < 0 || council && command.Target != 0)
+                return CommandOutcome.Rejected("InvalidListener", "Choose a current local listener.");
+            return VigilAct(context, new VA.ActionCommand
+            {
+                Expected = command.Expected,
+                Kind = council ? Act.Speak : Act.Say,
+                Text = command.Text, Target = command.Target, Voice = command.Voice
+            });
+        }
+
         private CommandOutcome VigilAct(CommandContext context, VA.ActionCommand command)
         {
             if (!VigilAccepts(command.Expected))

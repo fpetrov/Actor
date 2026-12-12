@@ -148,3 +148,9 @@ The median uses all 36 gaps per arm. Outside dispatch includes first-plan time, 
 ## 2026-12-12 · Readable speech
 
 [Actual client frames and Play Mode timings](spatial.md#reading-and-composing). Four distinct personal histories across four guests at two desktop sizes. Added input isolation, a fallback journal for late lines, mobile composition and market priority. A wound could have widened a pending whisper to a call. The fixed build discards the draft and passes 147 Play Mode checks. Next compare autonomous exchanges and practical changes to work, warnings, aid and ballots.
+
+## 2026-12-12 · Speech during work
+
+`5e0b462` and `5242453` together passed all 504 checks in eight Play Mode suites. The cold imports sometimes printed UnityEditor.Search index exceptions at startup, before game execution. The first guild test raced the prior pocket transition. The second ran through the source-settle assertion and measured an intermediate focus of 1.05 between 1 and 3 in a separate repeat.
+
+The extra four Keeper watches with bell enabled (seeds 630–633) had 145/182 confirmed operations, 31 interrupts, 12/12 controlled civilian survivors and four losses. No confirmed rescues. Some approaches were interrupted by shelter and did not resume. Track interrupted movement and access to the last known location in further experiments. `e39b2e6` lets a trusted host explicitly partition command ownership. Extension 1.2.0 separates speech from steering and ordinary actions. The four-client seed 626 trial delivered a message during a single 305 px trip with 14 route commands and rejected a second directed message out of range. All 66 generated artifacts passed freshness checks.
