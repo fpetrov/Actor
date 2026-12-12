@@ -345,3 +345,62 @@ async def test_advice_cannot_follow_a_name_to_a_different_incident():
 
     stats = await Director(env, plan, advice=Advice(choose, 1)).run(limit=2)
     assert env.calls == ["stock"] * 2 and stats.planner["unavailable"] == 1
+
+
+@pytest.mark.parametrize("floor, successor, expected_confirmed", [
+    (None, 68, False), (72, 68, True), (72, 72, True), (72, 75, False), (72, 97, False),
+])
+async def test_receipt_can_follow_the_observation_that_enabled_the_next_action(floor, successor, expected_confirmed):
+    env = Harbor()
+    goal = option("stock", priority=55, interrupt_floor=floor)
+    observed = asyncio.Event()
+
+    def urgency(frame):
+        if frame.facts["n"]:
+            observed.set()
+            return successor
+        return 0
+
+    async def work(name, frame):
+        env.change(facts={"n": 1})
+        await observed.wait()
+        if not expected_confirmed:
+            await asyncio.Event().wait()
+        return Effect(True, "receipt", env.read().sequence)
+
+    env.work = work
+    d = Director(env, lambda _: Agenda((goal,), "delivery"), urgency=urgency)
+    result = await d.run(seconds=1, limit=1)
+    assert env.calls == ["stock"]
+    assert result.preemptions == int(not expected_confirmed)
+    assert result.confirmed == int(expected_confirmed)
+    assert result.reason == "budget"
+
+
+async def test_an_interruption_floor_never_promotes_a_purchase_over_more_important_work():
+    for priority, floor, winner in ((55, 72, "alert"), (72, None, "stock"), (55, None, "alert")):
+        env = Harbor()
+        goals = option("stock", priority=priority, interrupt_floor=floor), option("alert", priority=60)
+        d = Director(env, lambda _: Agenda(goals, "delivery"))
+        await d.run(seconds=1, limit=1)
+        assert env.calls == [winner]
+
+
+async def test_no_interruption_floor_can_preserve_work_across_a_phase_boundary():
+    env = Harbor()
+
+    async def work(name, frame):
+        env.change(generation="evening")
+        await asyncio.Event().wait()
+
+    env.work = work
+    goal = option("stock", priority=55, interrupt_floor=100)
+    d = Director(env, lambda _: Agenda((goal,), "delivery"))
+    result = await d.run(seconds=1, limit=1)
+    assert result.preemptions == 1 and result.confirmed == 0
+
+
+@pytest.mark.parametrize("value", [True, "72", 54, 72., 101])
+def test_interrupt_floor_does_not_relax_or_exceed_its_host_priority(value):
+    with pytest.raises(ValueError, match="floor"):
+        option("stock", priority=55, interrupt_floor=value)

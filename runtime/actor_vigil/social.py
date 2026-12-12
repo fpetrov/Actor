@@ -267,9 +267,9 @@ def urgency(frame, *, convene=True):
     if x.get("assisting"):
         return 0
     if x.get("check_ready") and x["can.use"]:
-        priority = max(priority, 72)
+        priority = max(priority, inquiry.CHECK)
     elif x.get("check_near") and x["can.select"] and x["active"] != inquiry.MIRROR:
-        priority = max(priority, 68)
+        priority = max(priority, inquiry.SELECT)
     if x["role"] == "villager" and x["item.bandage"] and x["heard_request"] and (x["call_x"] or x["call_y"]):
         priority = max(priority, 79)
     if x.get("avoid_post") and not x["bench"]:

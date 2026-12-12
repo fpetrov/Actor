@@ -443,3 +443,19 @@ counts completed foreground Skills with at least one issued command.
 A single journey may produce many movement commands and only one arrival.
 See the [rotation measurements](research/architecture.md#waiting-for-a-fresh-objective)
 and [instrumented example](research/results/rotation-meter/profile.json).
+
+### A successor can become available before the receipt
+
+Suppose buying supplies ranks at 55, calling a meeting at 60, and inspecting
+a delivered item at 72. Raising the priority of buying to 72 would put it
+ahead of the meeting whenever both are possible. Instead, installed host
+code may create `Goal(recipe, utility=1, priority=55, interrupt_floor=72)`.
+The goal still competes at 55. Once it is running, a new opportunity at
+68 or 72 leaves the existing lease alone. An emergency above 72 can still
+interrupt it. The same holds if a receipt never arrives. The original
+deadline, watchdog and cancellation paths remain active.
+
+The optional threshold must be an integer between the priority and 100.
+Its default is the goal's priority. Switching phase or owner always ends
+the task's authority, even with a floor of 100. No observed inventory change
+by itself confirms a command. See the [interleaving and selection tests](../runtime/tests/test_autonomy_director.py).

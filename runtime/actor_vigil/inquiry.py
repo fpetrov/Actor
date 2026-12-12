@@ -9,6 +9,8 @@ from .supplies import Bag, acquire, deal
 
 MODES = ("purchase", "frugal", "express")
 MIRROR = "MirrorCharm"
+SELECT = 68
+CHECK = 72
 
 
 class Inquiry:
@@ -87,16 +89,19 @@ def goals(x):
     if x.get("procure"):
         mode, offer = deal(x["procure"])
         visit = action("market", operation=mode, item=offer.item, max_spend=offer.coins)
-        yield keeper.scoped(objective("procure", 1, visit, priority=55), x["procure"])
+        # The inventory refresh and the receipt can reach the holder in
+        # either order. Seeing a viable check isn't itself an emergency.
+        transaction = objective("procure", 1, visit, priority=55, interrupt_floor=CHECK)
+        yield keeper.scoped(transaction, x["procure"])
     ref = x.get("check_ref", 0)
     if ref:
         slot = pocket(x, MIRROR)
         if x["check_ready"] and x["can.use"]:
             use = interact("use", item=MIRROR, slot=slot, target=ref)
-            yield keeper.scoped(objective("reflect", 1, use, priority=72), f"person.{ref}")
+            yield keeper.scoped(objective("reflect", 1, use, priority=CHECK), f"person.{ref}")
         elif x["active"] != MIRROR and x["check_near"] and x["can.select"]:
             select = interact("select", item=MIRROR, slot=slot)
-            yield objective("select_mirror", 1, select, priority=68)
+            yield objective("select_mirror", 1, select, priority=SELECT, interrupt_floor=CHECK)
         elif x["can_approach"] and x["clock"] < .71:
             walk = approach("person", 17., target=ref)
             yield keeper.scoped(objective("follow_lead", 1, walk, priority=56, cooldown=1.), f"person.{ref}")

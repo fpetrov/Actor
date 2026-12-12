@@ -63,9 +63,9 @@ def interact(operation, **kwargs):
     return action("interact", operation=operation, **kwargs)
 
 
-def objective(name, utility, *steps, priority=10, cooldown=0., prerequisite=(), goal=()):
+def objective(name, utility, *steps, priority=10, cooldown=0., prerequisite=(), goal=(), interrupt_floor=None):
     return Goal(Recipe(name=name, steps=steps, prerequisite=prerequisite, goal=goal, lifetime=160.),
-                utility, priority, cooldown)
+                utility, priority, cooldown, interrupt_floor=interrupt_floor)
 
 
 def approach(place, within=18., **kwargs):

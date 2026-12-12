@@ -24,6 +24,9 @@ class Goal:
     priority: int = 10
     cooldown: float = 0.
     incident: str | None = None
+    # A completed subtask can enable a more valuable next action before
+    # its own receipt arrives. Do not raise its rank in the initial choice.
+    interrupt_floor: int | None = None
 
     def __post_init__(self):
         if (not isinstance(self.recipe, Recipe) or type(self.priority) is not int or not 0 <= self.priority <= 100
@@ -32,6 +35,9 @@ class Goal:
             raise ValueError("Invalid objective")
         if self.incident is not None:
             identifier(self.incident)
+        if self.interrupt_floor is not None and (type(self.interrupt_floor) is not int
+                                                  or not self.priority <= self.interrupt_floor <= 100):
+            raise ValueError("Interruption floor must be between goal priority and 100")
 
     @property
     def name(self):
@@ -276,7 +282,8 @@ class Director:
     async def _work(self, queue, frame, goal):
         ticket = queue.submit(goal.recipe, priority=goal.priority)
         done = asyncio.create_task(ticket.wait())
-        changed = asyncio.create_task(self._change(frame, goal.priority))
+        threshold = goal.priority if goal.interrupt_floor is None else goal.interrupt_floor
+        changed = asyncio.create_task(self._change(frame, threshold))
         try:
             await asyncio.wait((done, changed), return_when=asyncio.FIRST_COMPLETED)
             if changed.done() and not done.done():

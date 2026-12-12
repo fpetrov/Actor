@@ -108,3 +108,16 @@ def test_no_tracking_an_absent_or_anonymous_source():
         assert not f.facts.get("check_ref") and "follow_lead" not in jobs and "reflect" not in jobs
     with pytest.raises(ValueError):
         inquiry.Inquiry("oracle")
+
+
+def test_newly_enabled_inspection_keeps_purchase_receipt_but_danger_still_preempts():
+    p = social.Perspective(conduct="purchase")
+    _, market = options(p, make(coins=13, completed=2))
+    transaction = market["procure"]
+    near = [participant(2, x=128, targetable=True)]
+    selection, tasks = options(p, make(people=near, items=[inquiry.MIRROR], seq=2))
+    focus = tasks["select_mirror"]
+    ready, tasks = options(p, make(people=near, items=[inquiry.MIRROR], selected=1, seq=3))
+    assert transaction.priority < 60 < social.urgency(selection) <= transaction.interrupt_floor
+    assert focus.priority < social.urgency(ready) <= focus.interrupt_floor < 75
+    assert tasks["reflect"].priority == transaction.interrupt_floor
