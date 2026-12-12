@@ -295,3 +295,23 @@ same-owner continuation would produce +0.6. Fit and online updates use
 the same rule. The marker survives `dataclasses.asdict` and prevents a
 silent conversion to plain `Experience`. This corrects the sign of a known
 reply. It cannot recover replies that are missing from the data.
+
+### Missing replies
+
+[ReplyBounds](../runtime/actor_autonomy/bounds.py) is a stricter optional
+check for public, deterministic, acyclic games. Feed it one-ply
+`RivalTurn` records and terminal `Experience` records, with zero shaping,
+no time cost and terminal utility in [−1,+1]. Every state key must
+specify a complete position and every legal action. The graph rejects
+observed cycles, inconsistent masks and conflicting edges. No observation
+can prove that a state key contains enough information, or rule out a
+stochastic outcome. Validate those assumptions in the adapter.
+
+A missing action could have any result in [−1,+1]. A known response
+with bounds [L,H] gives the previous mover [−H,−L]. Each decision takes
+the maximum of the lower endpoints and the maximum of the upper endpoints.
+Induction from leaves gives bounds for optimal play with missing branches.
+Prefer moves with maximal lower endpoint on **every** decision, then use
+a learned score to break ties. Forming this partial graph needs no
+simulator calls at inference. Never pool private observations from Vigil
+or simultaneous choices for this purpose.
