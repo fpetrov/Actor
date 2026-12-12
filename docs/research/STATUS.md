@@ -358,3 +358,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - On `94cad9b` the [motion collector](architecture.md#two-complete-watches-with-a-private-motion-trace) reconciled 2,206 commands including 36 replacements at the bridge. All ten displaced steering updates were followed by cancellation stops. Keep the distinction between receipt, arrival and confirmed effect.
 - The same [two watches](care.md#two-different-dawns-under-the-same-council-result) exposed 46.67 observer-seconds with a visible casualty and no bandage in the lost watch. Four of six cancelled approaches across both games ended in contact. Public verdict and ending checks passed. These are exploratory measurements, excluded from the planned factorial comparisons.
+
+## 2026-12-12 · Playable local seats and route accounting
+
+- [Two complete watches on the editable install](results/vigil-play-smoke/report.json) with `13a4926` and the silent test client covered four agents under `--watch` and three agents beside a fourth, ordinary unbridged guest. Both reached the result and all seven agents observed it. The room logs were clean. The seats made 326 decisions, 63 active completions and 32 of 34 immediate reactions. Four reactions overlapped longer work. The ordinary seat accepted no automated inputs. Keyboard and window interaction require a separate check.
+- The [route pilot](tactics.md#when-an-interrupted-walk-ends-in-aid) motivated tracking the immediate successor of a repeated approach. `aac3666` separates the walk from its effect. Fourteen tests cover identity, segment boundaries, totals and incomplete traces. Keep both pilot sets outside the registered comparisons.

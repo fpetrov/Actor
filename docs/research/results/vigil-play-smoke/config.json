@@ -1,0 +1,35 @@
+{
+  "build": {
+    "assembly": "3abe2f1a00b9d7ef295f4d9368f99e201608c240e78fbc5b74031173dacae6c7",
+    "executable": "2c6cbb9a7698c6f7255221c2f130786776439971f0bc247941bc933772757b19"
+  },
+  "cases": {
+    "human": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "profile": "",
+      "scenario": "human",
+      "seats": 4,
+      "seed": 676
+    },
+    "watch": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "profile": "hybrid",
+      "scenario": "watch",
+      "seats": 4,
+      "seed": 675
+    }
+  },
+  "group": "play",
+  "profiles": {
+    "hybrid": "b029440b26bbb713a5af8e31abb4c878432ffccdd27a50c867fe4d37da16e567"
+  },
+  "recipe": null,
+  "runner": "dba9980d82efbab4544b6dff79476e23aa8f9d2807b556a5d49e8d746d3eb7d2",
+  "seconds": 285,
+  "source": "49d631d9aa93f3e1487f4c3aa45a32800a5d0c34daf062f3bfb8d40372da7d8b",
+  "study": "vigil.checks.v1",
+  "table": "bfad699dfb912c40f53859b2dfed61fc543fa6c0d296902984e308fd945ae490",
+  "weights": null
+}

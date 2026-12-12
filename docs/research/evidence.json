@@ -253,6 +253,11 @@
       "entry": "scripts/vigil_motion.py",
       "status": "profile"
     },
+    "vigil-play-smoke": {
+      "code": "13a4926afcb0bf4c04393aa7bca675f93ef3142c",
+      "entry": "scripts/vigil_checks.py",
+      "status": "pilot"
+    },
     "vigil-prefix-cpu": {
       "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
       "entry": "scripts/vigil_prefix.py",
