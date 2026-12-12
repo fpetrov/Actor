@@ -69,3 +69,54 @@ def test_matching_seeds_with_different_roles_are_not_a_pair(tmp_path):
     make_panel(tmp_path, mismatch=True)
     with pytest.raises(ValueError, match="initial conditions"):
         vm.score(plan(), tmp_path, tmp_path / "bad")
+
+
+def test_verified_tables_are_bound_to_matching_arms():
+    source = Path(__file__).resolve().parents[2] / "docs/research/results/counsel-v1"
+    b = vm.vigil_guides.Bundle("ensemble", decisions=source)
+    p = plan(arms={"open": {"channels": "personal", "guide": "ensemble"},
+                   "random": {"channels": "personal", "guide": "random"}})
+    cfg = p.settings(1, "open", {"assembly": "x"}, {"open": b.identity})
+    assert cfg["strategy"]["guide"] == "ensemble" and "guide" not in cfg
+    with pytest.raises(ValueError, match="unexpected"):
+        p.settings(1, "random", {}, {"random": b.identity})
+    first, counts = b.seat(0, 0)
+    second, separate = b.seat(0, 1)
+    assert first.select("vote_wrong", ("speaker", "abstain"), "abstain", 1) == "speaker"
+    assert counts["ensemble"] == 1 and not second.decisions and not separate
+
+
+def test_native_exploration_to_fitted_policy_rejects_evaluation_leakage(tmp_path):
+    root = tmp_path / "train"
+    p = plan()
+    build = {"executable": "compiled", "assembly": "immutable"}
+    cfg = p.settings(1, "private", build) | {"strategy": {"guide": "explore"}, "seeds": [20, 21, 22, 23]}
+    run = vm.files.Run(root, cfg)
+    matches = []
+    for seed in cfg["seeds"]:
+        people = list(samples())
+        choice = "ask" if seed % 2 else "silence"
+        result = "village" if seed % 2 else "monster"
+        for seat in people:
+            seat.update(sources={}, advice=[])
+            seat["summary"]["result"] = result
+        people[0].update(sources={"random": 1},
+            advice=[dict(key="ask", default="ask", action=choice, labels=["ask", "silence"], revision=3)],
+            speech=[dict(status="succeeded" if choice == "ask" else "withheld", choice=choice, revision=3,
+                         topic="inquire", reply=0, voice="council")])
+        row = dict(seed=seed, fingerprint=str(seed), winner=result, **vm.conversations.grade(people))
+        vm.files.save(run.path / f"match-{seed}.json", row)
+        vm.files.save(run.path / f"private-{seed}.json", people)
+        matches.append(row)
+    run.finish(dict(study=cfg["study"], config_sha256=run.config, **vm.conversations.summary(matches)),
+               [vm.conversations])
+    out = tmp_path / "fitted"
+    vm.vigil_guides.fit(root, out)
+    with pytest.raises(ValueError, match="split"):
+        vm.vigil_guides.Bundle("q", fitted=out, test=[27, 21], build=build)
+    with pytest.raises(ValueError, match="build"):
+        vm.vigil_guides.Bundle("q", fitted=out, test=[40], build={"executable": "other"})
+    b = vm.vigil_guides.Bundle("q", fitted=out, test=[26, 27], build=build)
+    agent, sources = b.seat(1, 1)
+    assert agent.select("ask", ("ask", "silence"), "silence", 3) == "ask"
+    assert sources["q"] == 1

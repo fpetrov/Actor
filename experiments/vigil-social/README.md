@@ -35,3 +35,49 @@ python scripts/vigil_matrix.py score --config experiments/vigil-social/channels.
 The first command resumes by verifying existing finished cells. The root
 contains private participant diagnostics and should never be published.
 The second command only reads local data and writes aggregate results.
+
+
+## Native comparison of strategy, prompts, effort and return models
+
+This is a **separate** panel. Freeze the [language records](../../docs/research/counsel.md)
+and [agent arms](agents.json) before training. All 16 policies receive the same personal
+channels and evidence memory. Include every completed language strategy, including
+the Qwen order controls. The primary outcomes are village wins and correct votes per
+civilian relative to rules. The random policy samples uniformly among the same legal
+social choices. It cannot issue commands outside the mask or change direct sightings.
+Track how often the intervention reaches a decision and changes the default. A change
+in task score is not a change in the game policy. A given model's strategic choices
+are reused across starts. The study describes their deployment, conditional on one
+generation per strategy, and cannot measure within-model sampling variation.
+
+Training starts 800–823 are for exploration only. With 80% probability a player
+samples uniformly from the current valid social labels, otherwise they use the rule.
+There is one independent policy random stream per seat and start index. The agent
+does not receive the authority's seed. After the watch, fit 10 synchronous passes
+of tabular Q over intention transitions. Each completed match supplies +1 for
+victory or −1 for defeat, subject to +0.25/−0.25 for a confirmed correct/incorrect
+civilian ballot, zero for abstention and −0.05 for an unsuccessful attempt to speak.
+Unit discount, no reward from language preferences. Discard unsupported actions
+from fitting and continuation estimates. This can truncate the credit horizon.
+A choice needs at least two options supported on at least two different starts
+each, with unequal estimates. Fall back to a plurality vote of four teachers
+(Terra, Sol, Astra at low effort, direct Qwen) for hybrid and to ordinary rules for Q.
+Ties in the teacher vote use the first tied option in the local mask. The ensemble
+is also evaluated alone. Write and reload a data-only checkpoint before evaluation.
+
+```sh
+python scripts/vigil_social.py --player "$PLAYER" --channels personal --guide explore \
+  --seats 4 --seconds 285 --seeds 800 801 802 803 804 805 806 807 808 809 810 811 \
+  812 813 814 815 816 817 818 819 820 821 822 823 --output build/social-train
+python scripts/vigil_guides.py --train build/social-train --output build/social-fit
+python scripts/vigil_matrix.py run --player "$PLAYER" --config experiments/vigil-social/agents.json \
+  --decisions docs/research/results/counsel-v1 --fitted build/social-fit --root build/agents
+python scripts/vigil_matrix.py score --config experiments/vigil-social/agents.json \
+  --root build/agents --output build/agents-scores
+```
+
+The evaluation seeds 840–847 are held out by the loader. Same-start comparisons
+use whole game blocks. Avoid reading p-values into exploratory differences with
+eight starts and many combinations. Repeated votes on one start cannot enlarge
+the number of independent samples. If a cell is incomplete, keep the failed
+folder separately before resuming that exact condition.

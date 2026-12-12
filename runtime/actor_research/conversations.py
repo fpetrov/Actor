@@ -76,6 +76,16 @@ def grade(players):
         me = p["ref"]
         civilian = me != monster
         stats = p["summary"]
+        if "advice" in p:
+            if sum(p["sources"].values()) != len(p["advice"]):
+                raise ValueError("Missing attributed choice")
+            for source, n in p["sources"].items():
+                counts["selected_" + source] += n
+            for d in p["advice"]:
+                counts["advised"] += 1
+                counts["altered"] += d["action"] is not None and d["action"] != d["default"]
+                counts["ballot_changes"] += bool(d["key"].startswith("vote_") and d["action"] is not None
+                                                 and d["action"] != d["default"])
         counts["civilian_survivors"] += civilian and stats["survived"]
         counts["marked_survivors"] += not civilian and stats["survived"]
         counts["person_s"] += p["profile"].get("survival_s", 0.)

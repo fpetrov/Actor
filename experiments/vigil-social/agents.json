@@ -1,0 +1,83 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 20420,
+  "seeds": [
+    840,
+    841,
+    842,
+    843,
+    844,
+    845,
+    846,
+    847
+  ],
+  "reference": "rules",
+  "arms": {
+    "rules": {
+      "channels": "personal",
+      "guide": "rules"
+    },
+    "random": {
+      "channels": "personal",
+      "guide": "random"
+    },
+    "terra_low": {
+      "channels": "personal",
+      "guide": "terra_low"
+    },
+    "terra_high": {
+      "channels": "personal",
+      "guide": "terra_high"
+    },
+    "terra_brief": {
+      "channels": "personal",
+      "guide": "terra_brief"
+    },
+    "sol_low": {
+      "channels": "personal",
+      "guide": "sol_low"
+    },
+    "sol_high": {
+      "channels": "personal",
+      "guide": "sol_high"
+    },
+    "astra_low": {
+      "channels": "personal",
+      "guide": "astra_low"
+    },
+    "astra_high": {
+      "channels": "personal",
+      "guide": "astra_high"
+    },
+    "qwen": {
+      "channels": "personal",
+      "guide": "qwen"
+    },
+    "qwen_brief": {
+      "channels": "personal",
+      "guide": "qwen_brief"
+    },
+    "qwen_rotate": {
+      "channels": "personal",
+      "guide": "qwen_rotate"
+    },
+    "qwen_cycle": {
+      "channels": "personal",
+      "guide": "qwen_cycle"
+    },
+    "ensemble": {
+      "channels": "personal",
+      "guide": "ensemble"
+    },
+    "q": {
+      "channels": "personal",
+      "guide": "q"
+    },
+    "hybrid": {
+      "channels": "personal",
+      "guide": "hybrid"
+    }
+  }
+}

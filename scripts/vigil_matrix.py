@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, conversations, stats
+import vigil_guides
 import vigil_room
 import vigil_social
 import vigil_study
@@ -25,6 +26,7 @@ class Arm(BaseModel):
     channels: Literal["meeting", "local", "both", "personal"]
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
+    guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class Panel(BaseModel):
@@ -52,9 +54,15 @@ class Panel(BaseModel):
             for name in order:
                 yield seed, name
 
-    def settings(self, seed, arm, build):
-        return dict(study="vigil.social.v2", seats=self.seats, seconds=self.seconds, seeds=[seed],
-                    convene=True, renew=True, build=build, **self.arms[arm].model_dump())
+    def settings(self, seed, arm, build, guides=None):
+        expected = dict(study="vigil.social.v2", seats=self.seats, seconds=self.seconds, seeds=[seed],
+                        convene=True, renew=True, build=build, **self.arms[arm].model_dump(exclude={"guide"}))
+        guide = self.arms[arm].guide
+        if guide is not None:
+            if not guides or guides.get(arm, {}).get("guide") != guide:
+                raise ValueError("Missing or unexpected advisory policy")
+            expected["strategy"] = guides[arm]
+        return expected
 
 
 def source():
@@ -62,7 +70,7 @@ def source():
     # even when not listed individually in the entry point's run manifest.
     base = vigil_room.ROOT
     code = [base / "scripts" / n for n in ("vigil_room.py", "vigil_study.py", "vigil_learning.py",
-                                          "vigil_social.py", "vigil_matrix.py")]
+                                          "vigil_social.py", "vigil_matrix.py", "vigil_guides.py")]
     code.append(base / "deploy/ford/room_broker.py")
     code.append(base / "runtime/actor_vigil/rules.json")
     code.extend((base / "generated/python/extensions/vigil/metadata").glob("vigil.v1.*"))
@@ -108,16 +116,21 @@ def cohort(rows):
             "overheard_used": c.get("overheard_used", 0), "rescues": c["rescues"],
             "agreements": c["agreements"], "orders": c["village_orders"],
             "work_share": c["active_s"] / c["seconds"],
+            "alternatives": c.get("altered", 0), "adjusted_ballots": c.get("ballot_changes", 0),
         }
     return result, metrics
 
 
-async def run(panel, root, player, shard, shards, limit):
+async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitted=None):
     if not (0 <= shard < shards <= len(panel.seeds) and 1 <= limit <= 144):
         raise ValueError("Invalid seed shard or game limit")
     build = vigil_study.identify(player)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     config = {"panel": panel.model_dump(), "build": build, "source": source()}
+    bundles = {name: vigil_guides.Bundle(arm.guide, decisions=decisions, fitted=fitted, test=panel.seeds,
+                                         build=build) for name, arm in panel.arms.items() if arm.guide}
+    if bundles:
+        config["guides"] = {name: b.identity for name, b in bundles.items()}
     if not (root / "panel.json").exists():
         files.save(root / "panel.json", config)
     if files.read_json(root / "panel.json") != config:
@@ -131,11 +144,12 @@ async def run(panel, root, player, shard, shards, limit):
             if new == limit:
                 break
             args = argparse.Namespace(seats=panel.seats, seconds=panel.seconds, seeds=[seed], output=folder,
-                player=player, no_bell=False, locked=False, **panel.arms[name].model_dump())
+                player=player, no_bell=False, locked=False, offset=panel.seeds.index(seed),
+                **panel.arms[name].model_dump())
             print("Starting", seed, name, flush=True)
-            await vigil_social.run(args)
+            await vigil_social.run(args, bundle=bundles.get(name))
             new += 1
-        match, signature, _ = cell(folder, panel.settings(seed, name, build))
+        match, signature, _ = cell(folder, panel.settings(seed, name, build, config.get("guides")))
         reference = reference or signature
         if signature != reference or setups.setdefault(seed, match["fingerprint"]) != match["fingerprint"]:
             raise ValueError("Manifests or seeded initial conditions diverged")
@@ -150,7 +164,7 @@ def score(panel, root, output):
     signature = None
     for seed, name in panel.order():
         path = root / f"{seed}-{name}"
-        row, sha, origin = cell(path, panel.settings(seed, name, config["build"]))
+        row, sha, origin = cell(path, panel.settings(seed, name, config["build"], config.get("guides")))
         if (signature and signature != sha) or setups.setdefault(seed, row["fingerprint"]) != row["fingerprint"]:
             raise ValueError("Cannot compare different code or different initial conditions")
         signature = sha
@@ -184,10 +198,13 @@ def main():
     parser.add_argument("--limit", type=int, default=144)
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
+    parser.add_argument("--decisions", type=Path)
+    parser.add_argument("--fitted", type=Path)
     args = parser.parse_args()
     panel = Panel.model_validate(files.read_json(args.config))
     if args.mode == "run" and args.player:
-        asyncio.run(run(panel, args.root, args.player, args.shard, args.shards, args.limit))
+        asyncio.run(run(panel, args.root, args.player, args.shard, args.shards, args.limit,
+                        decisions=args.decisions, fitted=args.fitted))
     elif args.mode == "score" and args.output:
         score(panel, args.root, args.output)
     else:

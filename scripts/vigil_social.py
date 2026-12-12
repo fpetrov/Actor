@@ -10,15 +10,17 @@ import time
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, conversations, stats
 from actor_runtime import skills
-from actor_vigil import dialogue, duties, initiative, jobs, keeper, social, social_memory, training
+from actor_vigil import counsel, dialogue, duties, initiative, jobs, keeper, social, social_learning, social_memory, training
+import vigil_guides
 import vigil_learning
 import vigil_room
 import vigil_study
 
 
-async def play(session, options):
+async def play(session, options, *, policy=None):
     start = time.monotonic()
     tape = training.Tape(duties.read(session))
+    advisor, sources = policy or (None, None)
     actions = []
     def record(d):
         tape(d)
@@ -28,7 +30,7 @@ async def play(session, options):
                         "reason": d.result.reason, "patient": x["patient"], "heard_id": x["heard_id"],
                         "target": x["vote_ref"] if d.choice == "vote" else 0,
                         "seconds": d.result.elapsed})
-    driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
+    driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory, choice=advisor,
         communicate=not options.silent, renew=not options.locked, record=record, convene=not options.no_bell)
     final = driver.env.read()
     rows, labels = tape.close(final)
@@ -37,6 +39,7 @@ async def play(session, options):
     if book is None:
         raise RuntimeError("Missing owner-only perception")
     return stats.rounded({
+        **({"advice": advisor.decisions, "sources": dict(sources)} if advisor is not None else {}),
         "ref": book.me, "summary": summary, "actions": actions, "learn": training.records(rows, labels),
         "speech": view.initiative.log, "events": list(book.events), "profile": dict(view.profile),
         "assignment": book.assignment, "allies": sorted(book.allies), "evicted": book.counts["missed"],
@@ -44,7 +47,7 @@ async def play(session, options):
     })
 
 
-async def run(args):
+async def run(args, *, bundle=None):
     if (not 1 <= len(args.seeds) <= 48 or len(set(args.seeds)) != len(args.seeds)
             or any(not 0 <= k < 2**31 for k in args.seeds) or not 10 <= args.seconds <= 900):
         raise ValueError("Use 1–48 different seeds and 10–900 seconds per natural watch")
@@ -52,15 +55,24 @@ async def run(args):
               "memory": args.memory, "silent": args.silent, "renew": not args.locked,
               "convene": not args.no_bell, "channels": args.channels, "seconds": args.seconds,
               "build": vigil_study.identify(args.player)}
+    if bundle is None and getattr(args, "guide", None):
+        bundle = vigil_guides.Bundle(args.guide, decisions=args.decisions, fitted=args.fitted, test=args.seeds,
+                                     build=config["build"])
+    if bundle is not None:
+        if args.silent:
+            raise ValueError("Use a communicating treatment with a social strategy")
+        config["strategy"] = bundle.identity
     run = artifacts.Run(args.output, config)
     matches = []
-    for seed in args.seeds:
+    for index, seed in enumerate(args.seeds):
         async with vigil_room.room(args.player, run.path / f"room-{seed}", seats=args.seats,
                                    seed=seed, channels=args.channels) as sessions:
             await vigil_learning.ready(sessions, tuple(i % 6 for i in range(args.seats)))
             fingerprint = vigil_study.setup(sessions)
             async with asyncio.TaskGroup() as group:
-                playing = [group.create_task(play(s, args)) for s in sessions]
+                playing = [group.create_task(play(s, args,
+                    policy=bundle.seat(index + getattr(args, "offset", 0), i) if bundle else None))
+                    for i, s in enumerate(sessions)]
             participants = [task.result() for task in playing]
         artifacts.save(run.path / f"private-{seed}.json", participants)
         scores = conversations.grade(participants)
@@ -72,7 +84,7 @@ async def run(args):
     report = {"study": config["study"], "config_sha256": run.config, **conversations.summary(matches)}
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
-                        initiative, training, director, beliefs])
+                        initiative, training, director, beliefs, vigil_guides, social_learning, counsel])
     artifacts.verify(run.path)
 
 
@@ -88,4 +100,7 @@ if __name__ == "__main__":
     parser.add_argument("--silent", action="store_true")
     parser.add_argument("--locked", action="store_true")
     parser.add_argument("--no-bell", action="store_true")
+    parser.add_argument("--guide", help="rules, random, explore, ensemble, q, hybrid or a recorded probe name")
+    parser.add_argument("--decisions", type=Path, help="verified offline language strategy folder")
+    parser.add_argument("--fitted", type=Path, help="verified social return model")
     asyncio.run(run(parser.parse_args()))
