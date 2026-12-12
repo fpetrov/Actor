@@ -125,3 +125,11 @@ python scripts/vigil_frames.py measure --player "$PLAYER" --pilot --output build
 python scripts/vigil_frames.py measure --player "$PLAYER" --display 1280x720 --output build/frames
 python scripts/vigil_frames.py replay --path build/frames --output build/frames-replay
 ```
+
+### Uninterrupted time on screen
+
+The initial pilot exposed a placement defect. All sixteen receipts appeared at least once. Two long warnings lasted only 0.300 and 0.125 seconds. A second pilot showed a different failure mode. A line disappeared and came back after another speaker's turn, although its timer kept counting down. A delayed receipt could jump ahead of letters already on screen when placement reverted to arrival order on the next frame.
+
+The pilot also exposed an analysis problem. Unity supplied the platform default `-1` for `Application.targetFrameRate`. The initial parser rejected it. `6c0fbe6` accepts this value only for that display field. The pilot stays outside the comparison.
+
+Before repeating the four pairs with changed placement, add a [continuity check](../../scripts/vigil_readability.py). For each receipt record how many times it appeared and the length of the longest uninterrupted display. Unseen receipts count as zero. The timing trace omits the order of authors, so compare each duration with the **shortest** intended reading time within its burst. Compute it from the same clamp of `2.7 + 0.058 × UTF-16 length` as the client. Allow 50 ms of tolerance for frame boundaries. A shortfall proves underexposure under this criterion. Passing cannot establish that the longest sentence got its full time or that a human read all four simultaneous lines. Compare aggregate shortfalls and interruptions per busy room, plus p95 CPU time and repaint gaps. Include the quiet control on each build. Chronological comparison across builds is susceptible to machine load.
