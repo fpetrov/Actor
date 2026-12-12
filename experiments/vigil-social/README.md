@@ -538,3 +538,18 @@ miss its deadline. Freeze this plan before running the alternatives.
   at the first seat even when the last seat improves. A method that
   misses the gate stays experimental. An apparent gain here does not
   establish a change in live win rate or player activity.
+
+Use the strongest established serial control on each device. Public
+prefix reuse is plain on CPU and repeats gaps up to 0.25 on Metal,
+where the previous test found a tie. For the two new methods apply the
+same guard on both devices. A timed group starts with four ready
+questions in a single process. Record release when each individual
+response is ready. Release the joint result together after its checks.
+Include tokenization, masking, model execution and repeat calculations.
+Exclude environment, event-loop and network transfer time. The primary
+latency comparison is the mean paired difference of the last release.
+Choose the existing reference by lowest mean last release among methods
+passing the action checks. All entries in this protocol are synthetic
+queries built from game rules. The first four-input compatibility check
+on each device has only checked that both kernels run. No timing or
+full-grid result has been collected yet.
