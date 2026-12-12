@@ -27,7 +27,8 @@ def module_path(module, meta):
         raise ValueError("Unexpected module name")
     if module == "actor_pettingzoo":
         return "runtime/actor_pettingzoo/__init__.py"
-    return ("scripts/" if module.startswith("vigil_") else "runtime/") + module.replace(".", "/") + ".py"
+    script = module.startswith("vigil_") or module == "verify_research"
+    return ("scripts/" if script else "runtime/") + module.replace(".", "/") + ".py"
 
 
 def panel_source(paths):
