@@ -86,7 +86,7 @@ namespace Actor.Presentation
             var idle = drawing.Find("IdleSouth");
             var renderer = Place("Спутник", idle.frames[0], at, 0, false);
             secondTraveller = AddResident(drawing, renderer, idle, at);
-            SeedTravellerBag(secondTraveller);
+            Owner(secondTraveller);
             otherPose = new TravellerPose { job = job, facing = Vector2.up, heading = "South" };
             PoseFigure(renderer, at);
         }

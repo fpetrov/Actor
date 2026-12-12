@@ -15,7 +15,7 @@ namespace Actor.Presentation
             public float flightStarted, flightUntil, flightReady, dazzledUntil;
             public bool trailStarted, flightArrived;
             public int repels, coins = StartingCoins;
-            public bool wounded, patrolBleeding, lost, leftFoot, seeded;
+            public bool wounded, patrolBleeding, lost, leftFoot;
             public FordItem markKind, restraint;
             public SpriteRenderer hand, flightInk;
             public float beforeFlightAlpha;
@@ -97,10 +97,7 @@ namespace Actor.Presentation
             PrepareItemInks();
             // Travellers have moving ground contacts. Their static map placements must no longer reposition them.
             foreach (var person in residents)
-            {
-                Owner(person);
                 standingScenery.RemoveAll(piece=>piece.ink==person.figure);
-            }
             satchelReady=true;
             ResetSatchelRound();
         }
@@ -119,29 +116,10 @@ namespace Actor.Presentation
             pocketOwners.Clear();
             foreach (var person in residents)
             {
-                var owner=Owner(person);
+                Owner(person);
                 person.figure.enabled=true;
-                if (person!=localResident && !IsSecondTraveller(person)) continue;
-                SeedTravellerBag(person);
             }
-            // The watch deposits tools on separate patches beside the square; every tool is also renewable by work.
-            Vector2 square=flatView.StartAt;
-            SpawnItem(FordItem.WispSalt,2,DropSpot(square,new Vector2(-1,-.8f),26));
-            SpawnItem(FordItem.Crossbow,1,DropSpot(square,new Vector2(.5f,-1),30));
-            SpawnItem(FordItem.Bolt,4,DropSpot(square,new Vector2(1,-.15f),33));
-            SpawnItem(FordItem.Snare,2,DropSpot(square,new Vector2(.9f,.8f),27));
             if (targetSeal) targetSeal.enabled=false;
-        }
-
-        void SeedTravellerBag(Resident person)
-        {
-            if (!satchelReady || person==null) return;
-            var a=Owner(person);
-            if (a.seeded) return;
-            a.seeded=true;
-            a.bag.Add(FordItem.Oil,1);
-            a.bag.Add(FordItem.Bread,1);
-            a.bag.Add(FordItem.Bandage,1);
         }
 
         int ItemCount(FordItem kind) => satchelReady ? Bag.Total(kind) : 0;

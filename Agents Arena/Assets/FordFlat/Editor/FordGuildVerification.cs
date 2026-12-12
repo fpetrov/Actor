@@ -161,12 +161,15 @@ namespace Actor.Presentation.FordFlat.Editor
                 while (run.MoveNext()) yield return null;
                 yield break;
             }
+            CheckEmptyStart("Fresh village");
             run=Picture("01-square"); while(run.MoveNext()) yield return null;
             run=Tap(Key.F1); while(run.MoveNext()) yield return null;
             Check((bool)V("HudConsumesInput"),"F1 opens control sheet");
             run=Picture("02-controls"); while(run.MoveNext()) yield return null;
             run=Tap(Key.Escape); while(run.MoveNext()) yield return null;
             Check(!(bool)V("HudConsumesInput"),"Esc returns control to village");
+            Call("AwardItem",FordItem.Oil,1);
+            Call("AwardItem",FordItem.Bread,1);
             run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
             Check((int)V("ActiveSlot")==0,"Digit 1 equips the first occupied pocket");
             run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
@@ -196,6 +199,20 @@ namespace Actor.Presentation.FordFlat.Editor
             Check(failures.Count==0,"No exception or runtime error during gameplay scenarios");
         }
 
+        static bool EmptyPockets()
+        {
+            if ((int)V("ActiveSlot")!=-1) return false;
+            for (int i=0;i<5;i++)
+                if ((int)Call("CountAt",i)!=0 || (FordItem)Call("ItemAt",i)!=FordItem.None) return false;
+            return true;
+        }
+
+        static void CheckEmptyStart(string stage)
+        {
+            Check(EmptyPockets() && ((IList)V("looseItems")).Count==0,
+                stage+" starts with empty hands, five empty pockets and no loose items");
+        }
+
         static IEnumerator WatchAndSeats()
         {
             var spawn=village.GetComponent<FordFlatVillage>();
@@ -211,17 +228,19 @@ namespace Actor.Presentation.FordFlat.Editor
             object first=V("localResident");
             IEnumerator run;
             Call("ResetSatchelRound");
+            CheckEmptyStart("Reset after earning items");
             Call("AwardItem",FordItem.WispSalt,2);
             Set(village,"worldHeading",Vector2.right);
-            run=Tap(Key.Digit4); while(run.MoveNext()) yield return null;
+            run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
             run=Tap(Key.B); while(run.MoveNext()) yield return null;
             Check((int)Call("ItemCount",FordItem.WispSalt)==1,"First traveller drops one salt from a stack with B");
             run=Tap(Key.F2); while(run.MoveNext()) yield return null;
             object second=V("localResident");
             Check(first!=second && ReferenceEquals(first,V("secondTraveller")),"First F2 immediately transfers control to an independent traveller");
+            Check(EmptyPockets(),"A new companion has no free supplies");
             run=Tap(Key.Z); while(run.MoveNext()) yield return null;
             Check((int)Call("ItemCount",FordItem.WispSalt)==1,"Second traveller picks up exactly the first traveller's dropped salt");
-            run=Tap(Key.Digit4); while(run.MoveNext()) yield return null;
+            run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
             var saltUser=Call("Owner",second);
             for(int i=0;i<12 && !ReferenceEquals(Get(saltUser,"focus"),first);i++)
             { run=Tap(Key.V); while(run.MoveNext()) yield return null; }
@@ -250,6 +269,7 @@ namespace Actor.Presentation.FordFlat.Editor
                 yield return null;
             }
             Check((bool)V("WatchRunning") && V("watchHunter")!=null && V("secondTraveller")!=null,"New watch preserves both seats and assigns a disguised resident");
+            CheckEmptyStart("New watch");
             float sim=Time.timeSinceLevelLoad;
             for(int i=0;i<1800 && (int)V("hunterRunes")<3;i++) Call("StepWatchHunter",sim+=.1f,.1f);
             Check((int)V("hunterRunes")==3,"Autonomous disguised wolf reaches and depletes three actual altars");
@@ -277,9 +297,10 @@ namespace Actor.Presentation.FordFlat.Editor
             }
             Call("SetTorchLit",fire,true);
             Stand(approach); Set(village,"timeOfDay",.82f); yield return null;
-            IEnumerator run=Tap(Key.Digit2); while(run.MoveNext()) yield return null;
+            Call("AwardItem",FordItem.Bread,1);
+            IEnumerator run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
             int count=(int)Call("ItemCount",FordItem.Bread);
-            Check((int)V("ActiveSlot")==1,"Before warming the traveller holds the loaf");
+            Check((int)V("ActiveSlot")==0 && count==1,"Before warming the traveller holds the loaf");
             for(int i=0;i<120 && (float)Get(V("localResident"),"waitAtFire")<2.81f;i++) yield return null;
             var owner=Call("Owner",V("localResident"));
             Check((float)Get(V("localResident"),"waitAtFire")>=2.8f && (int)V("ActiveSlot")==-1 &&
@@ -293,9 +314,9 @@ namespace Actor.Presentation.FordFlat.Editor
                 if((bool)Call("CanStand",at) && Call("HeatAt",at)==null) { away=at; break; }
             }
             Stand(away); yield return null; yield return null;
-            run=Tap(Key.Digit2); while(run.MoveNext()) yield return null;
-            Check((int)V("ActiveSlot")==1,"Leaving the fire allows re-equipping the same loaf");
-            run=Tap(Key.Digit2); while(run.MoveNext()) yield return null;
+            run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
+            Check((int)V("ActiveSlot")==0,"Leaving the fire allows re-equipping the same loaf");
+            run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
             Call("SetTorchLit",fire,wasLit);
             Stand(original); Set(village,"timeOfDay",clock);
         }
@@ -309,6 +330,7 @@ namespace Actor.Presentation.FordFlat.Editor
             { yield return null; fresh=Object.FindAnyObjectByType<FordVillage>(); }
             village=fresh;
             Check(V("watchHunter")==null && V("rivalTraveller")!=null && !AnyWound(),"Shift+F3 starts a clean watch with one human carrying the curse");
+            CheckEmptyStart("Duel");
             IEnumerator run;
             if (!(bool)village.carriesWolfMark) { run=Tap(Key.F2); while(run.MoveNext()) yield return null; }
             var wolf=V("localResident");
@@ -345,7 +367,7 @@ namespace Actor.Presentation.FordFlat.Editor
             Stand(left); yield return null;
             run=Tap(Key.F2); while(run.MoveNext()) yield return null;
             Call("AwardItem",FordItem.Crossbow,1); Call("AwardItem",FordItem.Bolt,3);
-            run=Tap(Key.Digit4); while(run.MoveNext()) yield return null;
+            run=Tap(Key.Digit1); while(run.MoveNext()) yield return null;
             var holder=Call("Owner",V("localResident"));
             for(int i=0;i<12 && !ReferenceEquals(Get(holder,"focus"),wolf);i++)
             {run=Tap(Key.V); while(run.MoveNext()) yield return null;}

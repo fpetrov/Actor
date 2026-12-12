@@ -63,7 +63,7 @@ namespace Actor.Presentation.FordFlat.Editor
             IEnumerator test;
             var first=(FordItem)Call("ItemAt",0); var second=(FordItem)Call("ItemAt",1);
             Assert(first!=FordItem.None && second==FordItem.Bread && (FordItem)Call("ItemAt",3)==FordItem.None,
-                "HUD scenario starts with the traveller's three working provisions");
+                "HUD scenario has supplies from the verification fixture");
             test=Pointer(Pocket(0),true); while(test.MoveNext()) yield return null;
             test=Pointer(Pocket(0),false); while(test.MoveNext()) yield return null;
             Assert((int)Read("ActiveSlot")==0,"A single pointer click equips a real pocket");

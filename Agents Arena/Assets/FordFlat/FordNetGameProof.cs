@@ -204,6 +204,7 @@ namespace Actor.Presentation
                     if(loose!=null) ProofPlace(guest,loose.at);
                     break;
                 case ProofStage.LightTorch:
+                    Owner(owner).bag.RestorePocket(0,FordItem.Oil,1);
                     qa.index=0; var torch=torches[0]; SetTorchLit(torch,false);
                     ProofPlace(owner,DropSpot(torch.position,Vector2.up,12));
                     ProofPlace(guest,DropSpot(torch.position,Vector2.right,48));
@@ -270,6 +271,7 @@ namespace Actor.Presentation
                     ProofPlace(netSeats[wolfPeer],flatView.StartAt); ProofPlace(npc,DropSpot(flatView.StartAt,Vector2.right,5));
                     break;
                 case ProofStage.Rescue:
+                    Owner(netSeats[villager]).bag.RestorePocket(0,FordItem.Bandage,1);
                     qa.actor=villager; ProofPlace(netSeats[villager],npc.at); break;
                 case ProofStage.NightBellDenied: case ProofStage.EarlyBellDenied: case ProofStage.Ring:
                     qa.actor=villager;

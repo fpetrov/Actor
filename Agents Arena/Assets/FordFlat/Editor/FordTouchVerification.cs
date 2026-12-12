@@ -161,6 +161,7 @@ namespace Actor.Presentation.FordFlat.Editor
             Finger(11,contact+Vector2.right*39,TouchPhase.Moved);
             yield return null; yield return null;
             Check(((Vector2)Read(input,"Stick")).x<-.20f,"reversing responds before returning to the first contact");
+            Call(village,"AwardItem",FordItem.Oil,1);
             var belt=(Rect)Call(village,"BeltBounds",width,height);
             Vector2 slot=((Rect)Call(village,"PocketBounds",belt,0)).center;
             Finger(33,slot,TouchPhase.Began);

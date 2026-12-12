@@ -125,7 +125,7 @@ namespace Actor.Presentation
             if(pocketOwners.TryGetValue(p,out var previous) && previous.hand) Destroy(previous.hand.gameObject);
             pocketOwners.Remove(p);
             if (p==localResident || !NetIsHuman(localResident)) BindNetPose(p,netPoses[p]);
-            SeedTravellerBag(p); netNextState=0;
+            Owner(p); netNextState=0;
         }
         private void NetExpire(int peer)
         {
@@ -237,7 +237,7 @@ namespace Actor.Presentation
             {
                 var p=pair.Value; int job=NetActorTrade(p);
                 netPoses[p]=new TravellerPose {job=job,marked=p==rivalTraveller,heading="South",facing=Vector2.up};
-                NetCivilianArt(p,job); SeedTravellerBag(p);
+                NetCivilianArt(p,job);
             }
             if (netPoses.TryGetValue(localResident,out var local)) BindNetPose(localResident,local);
             foreach(var stone in stones) { stone.phase=StonePhase.Dormant; stone.debris=false; if(stone.figure) stone.figure.enabled=false; if(stone.remains) stone.remains.enabled=false; }

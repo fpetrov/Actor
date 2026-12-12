@@ -236,10 +236,27 @@ namespace Actor.Presentation
                 StepCouncil(.1f);
         }
 
+        private bool EmptyStart()
+        {
+            if (looseItems.Count!=0) return false;
+            foreach (var person in residents)
+            {
+                var owner=Owner(person);
+                if (owner.bag.Active!=-1 || owner.coins!=StartingCoins) return false;
+                for (int i=0;i<FordSatchel.Size;i++)
+                    if (owner.bag.Count(i)!=0 || owner.bag.Item(i)!=FordItem.None) return false;
+            }
+            return true;
+        }
+
         private void VerifyWorkshopAndVisibility(RoomProjectionCheck room, FordVillage client)
         {
             float now = Time.timeSinceLevelLoad;
+            room.Check(EmptyStart(),"New network seats start empty and retain the starting purse");
+            Owner(netSeats[1]).bag.Add(FordItem.Oil,1);
+            SpawnItem(FordItem.Bread,1,flatView.StartAt);
             NetStartWatch();
+            room.Check(EmptyStart(),"Starting a watch clears pre-game supplies and ground drops");
             int humans = netSeats.Count, bots = residents.Count - humans;
             room.Check(WatchRunning && humans == 2 && bots > 0 && netSeats.ContainsValue(rivalTraveller),
                        $"Two humans and {bots} simulated villagers start with one human wolf");
@@ -603,6 +620,7 @@ namespace Actor.Presentation
                            !Owner(civilian).lost,
                        "Replay resets transformations, old runes and incapacitation");
             room.Project(2);
+            room.Check(EmptyStart() && client.EmptyStart(),"A rematch clears both authoritative and replicated inventory");
             room.Check(client.netRound == 2 && !client.bridgeMended && client.timeOfDay == .30f &&
                            client.councilBays[0].exile == null,
                        "Connected observer joins the new epoch and applies a clean world snapshot");
