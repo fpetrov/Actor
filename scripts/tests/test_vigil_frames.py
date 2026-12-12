@@ -29,6 +29,27 @@ def test_measure_per_receipt_and_count_a_missing_label():
     assert paints.summary(samples(False), 0)["first_display_s"] == []
 
 
+def test_real_platform_default_target_is_allowed_only_in_the_header_field():
+    rows = samples()
+    rows[0] = "v1\t1280\t720\t-1\t1\t1000"
+    assert paints.summary(rows, 3)["target"] == -1
+    for i, bad in [(0, "v1\t1280 720 -2 1 1000"), (0, "v1\t1280 720 120 -1 1000"),
+                   (1, "0 0 -1 0 0 0 0")]:
+        invalid = rows.copy()
+        invalid[i] = bad
+        with pytest.raises(ValueError):
+            paints.summary(invalid, 3)
+
+
+def test_time_hidden_never_counts_towards_a_continuous_read():
+    rows = samples()
+    rows[5] = "5 12000 1 3 1 0 1"
+    result = paints.summary(rows, 3)
+    assert result["appearances"] == [2, 1, 0]
+    assert result["continuous_s"] == [34., 3., 0.]
+    assert result["on_screen_s"] == [38., 3., 0.]
+
+
 @pytest.mark.parametrize("index,change", [
     (0, "v1\t0 0 0 1 1000"), (2, "0 3000 1 0 0 0 0"), (2, "1 3000 1 0 1 0 0"),
     (3, "2 5000 1 3 8 2 0"), (3, "2 5000 1 3 1 3 0"),

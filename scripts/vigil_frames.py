@@ -31,9 +31,11 @@ def order(plan, pilot):
             for condition in (conditions[::-1] if i in (1, 2) else conditions)]
 
 
-def numbers(row, size):
+def numbers(row, size, *, display=False):
     fields = row.split()
-    if len(fields) != size or any(not re.fullmatch("[0-9]{1,14}", f) for f in fields):
+    # Unity sets Application.targetFrameRate to -1 for the platform default.
+    if len(fields) != size or any(not (display and i == 2 and f == "-1")
+                                  and not re.fullmatch("[0-9]{1,14}", f) for i, f in enumerate(fields)):
         raise ValueError("Invalid frame row")
     return tuple(map(int, fields))
 
@@ -41,13 +43,14 @@ def numbers(row, size):
 def summary(lines, expected):
     if not 3 <= len(lines) <= 16_385 or not lines[0].startswith("v1\t") or not 0 <= expected <= 24:
         raise ValueError("Unsupported frame trace")
-    width, height, target, sync, hz = numbers(lines[0][3:], 5)
+    width, height, target, sync, hz = numbers(lines[0][3:], 5, display=True)
     if not (320 <= width <= 8192 and 240 <= height <= 8192 and 1_000 <= hz <= 10**12):
         raise ValueError("Missing display or timer")
     rows = [numbers(row, 7) for row in lines[1:]]
     if rows[0][:2] != (0, 0) or rows[-1][1] < 46 * hz or rows[-1][3] != expected:
         raise ValueError("Short trace or missing delivery")
     first, waiting, residence = {}, {}, [0] * expected
+    run, longest, appearances = ([0] * expected for _ in range(3))
     times, work, peak, pending = [], [], 0, 0
     for row, after in zip(rows, rows[1:]):
         tick, t, cost, serial, mask, queue, collections = row
@@ -65,6 +68,12 @@ def summary(lines, expected):
             if mask & (1 << index):
                 waiting.setdefault(index, (t - first[index]) / hz)
                 residence[index] += duration
+                if not run[index]:
+                    appearances[index] += 1
+                run[index] += duration
+                longest[index] = max(longest[index], run[index])
+            else:
+                run[index] = 0
     if (not times or len(first) != expected or rows[-1][4] >= 1 << expected
             or rows[-1][4].bit_count() > 4 or rows[-1][5] + rows[-1][4].bit_count() > expected):
         raise ValueError("No stable window or unmatched deliveries")
@@ -81,6 +90,7 @@ def summary(lines, expected):
                 received=expected, displayed=len(waiting), simultaneous=peak, pending=pending,
                 arrivals_s=[first[i] / hz for i in range(expected)],
                 first_display_s=[waiting.get(i) for i in range(expected)],
+                appearances=appearances, continuous_s=[value / hz for value in longest],
                 on_screen_s=[value / hz for value in residence])
 
 
