@@ -101,10 +101,14 @@ def verdict(panel):
                               starts=panel["seeds"], paired=matched.family(series)), digits=10)
 
 
-def planned(panel, names, reference, families):
+def check_design(panel, names, reference):
     if (panel["reference"] != reference or set(panel["arms"]) != set(names) or panel["seats"] != 4
             or len(set(panel["seeds"])) != len(panel["seeds"])):
         raise ValueError("Unrelated experiment or duplicated starts")
+
+
+def planned(panel, names, reference, families):
+    check_design(panel, names, reference)
     results = {}
     for family, contrasts in families.items():
         series = {}
@@ -117,6 +121,56 @@ def planned(panel, names, reference, families):
         results[family] = matched.family(series)
     return stats.rounded(dict(config=panel["config"], comparisons=sum(map(len, results.values())),
                               starts=panel["seeds"], families=results), digits=10)
+
+
+def reword(panel):
+    names = ("original", "literal", "expanded", "passing", "pause")
+    pairs = (("expanded", "literal"), ("passing", "expanded"), ("pause", "passing"), ("pause", "original"))
+    return planned(panel, names, names[0], {"promises": [("pledges", 1, a, b) for a, b in pairs]})
+
+
+def professions(panel):
+    names = ("purchase", "frugal", "express")
+    pairs = (("frugal", "purchase"), ("express", "purchase"), ("frugal", "express"))
+    return planned(panel, names, names[0], {"findings": [("mirror_before_vote", 1, a, b) for a, b in pairs]})
+
+
+def care(panel):
+    names = ("standard", "repeat", "signal", "greedy", "total", "pledges")
+    pairs = [(a, "standard") for a in names[2:]] + [
+        ("greedy", "signal"), ("total", "signal"), ("total", "greedy"), ("pledges", "total")]
+    result = planned(panel, names, names[0], {"rescues": [("successful_rescues", 1, a, b) for a, b in pairs]})
+    repeat, baseline = [integers(panel, "successful_rescues", 1, k) for k in ("repeat", "standard")]
+    result["repeat"] = matched.contrast([r - b for r, b in zip(repeat, baseline, strict=True)])
+    return result
+
+
+def timing(panel):
+    names = ("evidence", "recent", "early", "rush")
+    check_design(panel, names, names[0])
+    series = {}
+    for metric, unit in (("village_win", 1), ("correct_ballots_per_civilian", 3)):
+        columns = [integers(panel, metric, unit, k) for k in names]
+        if any(n > unit for column in columns for n in column):
+            raise ValueError("Score exceeds the eligible voter count")
+        rows = list(zip(*columns, strict=True))
+        series[metric + "/replication"] = ([r - e for e, r, a, b in rows], unit)
+        series[metric + "/interaction"] = ([(b - a) - (r - e) for e, r, a, b in rows], unit)
+    return stats.rounded(dict(config=panel["config"], comparisons=len(series),
+                              starts=panel["seeds"], paired=matched.family(series)), digits=10)
+
+
+def sharing(panel):
+    names = ("open", "open_share", "personal", "personal_share")
+    check_design(panel, names, names[0])
+    columns = [integers(panel, "successful_rescues", 1, k) for k in names]
+    rows = list(zip(*columns, strict=True))
+    series = {
+        "sharing": ([(b - a) + (d - c) for a, b, c, d in rows], 2),
+        "interaction": ([(d - c) - (b - a) for a, b, c, d in rows], 1),
+    }
+    return stats.rounded(dict(config=panel["config"], comparisons=len(series),
+                              starts=panel["seeds"], paired=matched.family(series)), digits=10)
 
 
 def families(panel):
@@ -160,6 +214,7 @@ def summarize(panel):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     reports = {"agents": summarize, "transfer": transfer, "verdict": verdict,
+               "reword": reword, "care": care, "professions": professions, "timing": timing, "sharing": sharing,
                "coordination": coordination, "routes": routes, "families-live": families, "standby": standby}
     p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")

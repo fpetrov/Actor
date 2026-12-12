@@ -136,3 +136,47 @@ def test_standby_compares_position_to_an_equipped_person():
         "near_at_ring/standby_minus_equipped": 1,
         "early_aid/standby_minus_equipped": 1,
     }
+
+
+def design(name, **values):
+    plan = artifacts.read_json(table.scores.PLANS / (name + ".json"))
+    sample = {metric: {a: dict(points=[n]*len(plan["seeds"])) for a, n in zip(plan["arms"], row, strict=True)}
+              for metric, row in values.items()}
+    return dict(plan, config="a"*64, metrics=sample)
+
+
+@pytest.mark.parametrize("study,metric,scores,family,n,key,delta", [
+    ("reword", "pledges", [2, 0, 1, 1, 3], "promises", 4, "pause_minus_passing", 2),
+    ("professions", "mirror_before_vote", [0, 1, 2], "findings", 3, "frugal_minus_express", -1),
+    ("care", "successful_rescues", [0, 2, 1, 1, 3, 0], "rescues", 8, "pledges_minus_total", -3),
+])
+def test_secondary_discrete_families_are_complete_and_exclude_repeat_controls(study, metric, scores,
+                                                                             family, n, key, delta):
+    sample = design(study, **{metric: scores})
+    report = getattr(table, study)(sample)
+    rows = report["families"][family]
+    assert report["comparisons"] == len(rows) == n
+    assert rows[metric + "/" + key]["delta"] == delta
+    assert all("repeat" not in k for k in rows)
+    if study == "care":
+        assert report["repeat"]["delta"] == 2
+    sample["seeds"][-1] = sample["seeds"][0]
+    with pytest.raises(ValueError):
+        getattr(table, study)(sample)
+
+
+def test_timing_uses_the_same_four_arms_and_keeps_the_civilian_denominator():
+    sample = design("timing", village_win=[0, 1, 1, 0], correct_ballots_per_civilian=[0, 2/3, 1/3, 2/3])
+    rows = table.timing(sample)["paired"]
+    assert rows["village_win/replication"]["delta"] == 1
+    assert rows["village_win/interaction"]["delta"] == -2
+    assert rows["correct_ballots_per_civilian/interaction"]["delta"] == pytest.approx(-1/3)
+    sample["metrics"]["correct_ballots_per_civilian"]["early"]["points"][0] = 4/3
+    with pytest.raises(ValueError, match="eligible"):
+        table.timing(sample)
+
+
+def test_sharing_averages_channel_effects_without_counting_transfers_as_treatments():
+    sample = design("sharing", successful_rescues=[1, 1, 0, 1])
+    rows = table.sharing(sample)["paired"]
+    assert rows["sharing"]["delta"] == .5 and rows["interaction"]["delta"] == 1
