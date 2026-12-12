@@ -4,7 +4,11 @@ using UnityEngine;
 
 namespace Actor.Presentation
 {
-    internal enum Voice : byte { Talk = 1, Whisper, Call, Aside, Council }
+    internal enum Voice : byte
+    {
+        Talk = 1, Whisper, Call, Aside, Council,
+        SeenRune, SeenChange, SeenAttack, UnknownBeast
+    }
 
     // This is an audibility rule in map pixels. A flight of stairs, the river
     // and a closed wall are all unwalkable but do not block speech in the same way.

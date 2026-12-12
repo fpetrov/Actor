@@ -28,7 +28,7 @@ EFFECTS = {
 
 
 class Question(SkillModel):
-    topic: Literal["order", "profession", "item", "market", "council", "night", "watch"]
+    topic: Literal["order", "profession", "item", "market", "council", "night", "watch", "speech"]
     item: str | None = Field(None, min_length=1, max_length=32)
 
     @model_validator(mode="after")
@@ -61,6 +61,15 @@ def rule_card(q: Question, v: View):
         return {"location": "Day. Use vigil.market with item, operation and max_spend. Ask item for materials.",
                 "coins": v.watch.coins, "reach": book.shopReach,
                 "buy": {s.item: s.coins for s in book.shop}, "make": {s.item: s.coins for s in book.recipes}}
+    if q.topic == "speech":
+        return {"rules": "During a watch use interact say with voice and text up to 80. Walls block, "
+                "obstacles reduce range. Only talk and call turn corners. Whisper is audible to all nearby. "
+                "An aside requires a single nearby target. Other addressed modes can be overheard. "
+                "When wounded you can call. Changed forms cannot speak. Use speak in discussion only. "
+                "No receipt reveals who listened. Only sight entries are direct observations.",
+                "channels": list(v.watch.earshot.channels), "available": list(v.watch.earshot.available),
+                "pixels": {"talk": 144, "whisper": 48, "call": 256, "aside": 26},
+                "seconds": {"talk": 2.5, "whisper": 2, "call": 5, "aside": 2.5, "same_words": 12}}
     if q.topic == "council":
         return {"window": [book.bellStart, book.bellEnd], "discussionSeconds": book.discussionSeconds,
                 "votingSeconds": book.votingSeconds, "cooldown": book.bellCooldown,
@@ -88,7 +97,7 @@ class Consult(ActorSkill):
 
 
 class MonitorInput(SkillModel):
-    reason: Literal["safety", "cooldown", "council", "recovery", "nightfall", "supplies"]
+    reason: Literal["safety", "cooldown", "council", "recovery", "nightfall", "supplies", "listening"]
     seconds: float = Field(ge=.2, le=40)
 
 
@@ -107,6 +116,7 @@ def cues(v: View):
         "patients": frozenset(p.ref for p in v.nearby.people if p.wounded),
         "danger": frozenset(p.ref for p in v.nearby.people if p.ref == 10000),
         "speech": tuple((s.number, s.words) for s in v.council.seats if s.words),
+        "heard": v.watch.earshot.recent[-1].number if v.watch.earshot.recent else 0,
     }
 
 

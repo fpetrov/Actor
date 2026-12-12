@@ -51,6 +51,7 @@ namespace Actor.Presentation
                 if (CountAt(i) > 0) value.Inventory.Add(new VA.Pocket
                     {Slot = i + 1, Item = VigilItem(ItemAt(i)), Count = CountAt(i)});
             AddVigilActions(value.Available);
+            if (WatchRunning && !owner.lost) value.Earshot = VigilEarshot(now);
             return value;
         }
 
@@ -72,12 +73,13 @@ namespace Actor.Presentation
             var value = new VA.NearbyObservation {Stamp = VigilStamp()};
             if (CouncilActive || ResidentFallen(localResident) || WatchFinished) return value;
             float now = Time.timeSinceLevelLoad;
+            bool address = OutsideReady;
             foreach (var person in residents.Where(VigilVisible).OrderBy(p => (p.at - feet).sqrMagnitude))
             {
                 if (value.People.Count >= 24) { value.Partial = true; break; }
                 var owner = Owner(person);
                 int handle = VigilHandle(person);
-                value.People.Add(new VA.Person
+                var personView = new VA.Person
                 {
                     Ref = handle, At = Pixel(person.at),
                     Appearance = handle == BeastHandle ? NetMorphing(person) ? "changing" : MonsterDrawingName :
@@ -86,7 +88,12 @@ namespace Actor.Presentation
                     Restrained = IsSnaredResident(person), InHand = VigilItem(owner.bag.Equipped),
                     Targetable = VigilUsableOn(person), Moving = NetResidentMoving(person),
                     Flying = IsBatFlying(person), Dazzled = owner.dazzledUntil > now
-                });
+                };
+                if (address && handle != BeastHandle && NetIsHuman(person))
+                    foreach (var mode in StreetVoices)
+                        if (MaySpeakOutside(mode) && CanDirect(mode, person))
+                            personView.Addressable.Add(VoiceCode(mode));
+                value.People.Add(personView);
             }
             void Add(string kind, Vector2 at, int index = 0, FordItem item = FordItem.None, int quantity = 0)
             {

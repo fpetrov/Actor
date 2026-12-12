@@ -115,7 +115,12 @@ namespace Actor.Presentation
             if (!NetAuthority || peer<=0 || peer>8) return;
             // A resumed seat may have a fresh command counter after restarting its application.
             netLastCommand.Remove(peer); netPacketBudget.Remove(peer);
-            if (netSeats.ContainsKey(peer)) { netNextState=0; return; }
+            if (netSeats.TryGetValue(peer, out var returning))
+            {
+                if (ears.TryGetValue(returning, out var book)) book.written = book.serial;
+                netNextState=0;
+                return;
+            }
             int id=peer==1 ? netBaseCount : peer<=netBaseCount ? peer-1 : peer;
             NetEnsureResident(id);
             var p=NetResident(id); netSeats.Add(peer,p);
@@ -133,6 +138,7 @@ namespace Actor.Presentation
             if (!NetAuthority || !netSeats.TryGetValue(peer,out var p)) return;
             var pose=netPoses[p];
             ForgetVillageJob(p);
+            ears.Remove(p);
             netPoses.Remove(p);
             netSeats.Remove(peer); netLastCommand.Remove(peer); netPacketBudget.Remove(peer); netUrgent.Remove(peer); netNotices.Remove(peer);
             var seat=SeatFor(p); if(seat!=null) seat.isTraveller=false;
@@ -282,16 +288,18 @@ namespace Actor.Presentation
                 if(op==NetStart) { if(peer==net.OwnerPeer) NetStartWatch(); }
                 else if(op==40) NetCraftCommand(peer,r);
                 else WithNetPeer(peer,()=>NetAction(peer,op,r));
-                netUrgent.Add(peer);
+                // Voice uses the normal reliable snapshot cadence. A forced
+                // extra world revision would announce activity to other seats.
+                if(op!=NetSpeak) netUrgent.Add(peer);
             }
-            catch(EndOfStreamException) { return; }
+            catch(IOException) { return; }
             catch(FormatException) { return; }
         }
         private void NetAction(int peer,byte op,BinaryReader r)
         {
+            if(op==NetSpeak) { ReceiveSpeech(r); return; }
             if(CouncilActive)
             {
-                if(op==NetSpeak) CouncilSpeak(r.ReadString());
                 if(op==NetVote) CouncilVote(r.ReadSByte());
                 return;
             }

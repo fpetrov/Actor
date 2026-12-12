@@ -16,7 +16,7 @@ namespace Actor.Presentation
         {
             var w=netWriter; netBuffer.SetLength(0);
             float t=Time.timeSinceLevelLoad;
-            w.Write((byte)2); w.Write(netSerial); w.Write(netRound);
+            w.Write((byte)3); w.Write(netSerial); w.Write(netRound);
             w.Write(timeOfDay); w.Write((byte)vigil); w.Write(watchDay); w.Write((byte)watchJobs); w.Write(watchResult??"");
             w.Write((byte)nightWeather); w.Write(strikeAt); w.Write(t-strikeAt); w.Write(strikeSeed); NetPoint(w,strikeGround);
             if(!netNotices.TryGetValue(peer,out var notice) || notice.until<=t) netNotices.TryGetValue(0,out notice);
@@ -72,6 +72,7 @@ namespace Actor.Presentation
             w.Write(clue); if(clue!=0) NetPoint(w,point);
             NetWriteVillageExtensions(w,recipient,t);
             NetWritePatrols(w,t,viewpoint);
+            NetWriteSpeech(w,recipient,t);
             net.SendState(peer,netBuffer.GetBuffer(),true,(int)netBuffer.Length);
         }
 
@@ -81,7 +82,7 @@ namespace Actor.Presentation
             using var stream=new MemoryStream(data,0,length,false);
             using var r=new BinaryReader(stream);
             byte wire=r.ReadByte();
-            if(wire!=1 && wire!=2) return;
+            if(wire!=1 && wire!=2 && wire!=3) return;
             int seq=r.ReadInt32(); if(seq<=netSnapshotSequence) return;
             netSnapshotSequence=seq;
             int epoch=r.ReadInt32();
@@ -177,6 +178,7 @@ namespace Actor.Presentation
             NetReadVillageExtensions(r,t);
             if(r.BaseStream.Position<r.BaseStream.Length) NetReadPatrols(r,t);
             else EndPatrols();
+            if(wire>=3) NetReadSpeech(r,t);
             netReceived=true;
             vigilLastSnapshot=Time.realtimeSinceStartupAsDouble;
         }
@@ -210,7 +212,8 @@ namespace Actor.Presentation
                 w.Write((byte)NetResidentId(s.person)); w.Write((byte)s.trade); w.Write((byte)s.likeness); w.Write(s.name);
                 // Other ballots remain sealed. Positive sentinel counts a returned stone without identifying its target.
                 w.Write((sbyte)(s.person==recipient ? s.ballot : s.ballot==Uncast ? Uncast : councilPhase==CouncilPhase.Verdict && s.ballot==Abstain ? Abstain : 0));
-                w.Write((byte)(councilPhase==CouncilPhase.Verdict?s.votes:0)); w.Write(s.spoken??""); w.Write(NetLeft(s.speechUntil,t));
+                // Words only travel in each participant's private delta.
+                w.Write((byte)(councilPhase==CouncilPhase.Verdict?s.votes:0)); w.Write(""); w.Write(0f);
             }
             w.Write((byte)councilBays.Count);
             foreach(var b in councilBays)

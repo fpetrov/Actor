@@ -47,6 +47,10 @@ namespace Actor.Presentation
 
         private void BeginStudy()
         {
+            channels = StudyChannels(NetAuthority, Environment.GetEnvironmentVariable("FORD_LOOPBACK_ONLY"),
+                Environment.GetEnvironmentVariable("FORD_STUDY_CHANNELS"));
+            if (NetAuthority && Environment.GetEnvironmentVariable("FORD_LOOPBACK_ONLY") == "1")
+                Debug.Log("VIGIL_CHANNELS " + (int)channels);
             study = StudyStreams.Open(NetAuthority, Environment.GetEnvironmentVariable("FORD_LOOPBACK_ONLY"),
                 Environment.GetEnvironmentVariable("FORD_STUDY_SEED"), netRound + 1);
             if (study == null) return;

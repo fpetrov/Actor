@@ -29,6 +29,7 @@ from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import ACT, COUNCIL, NAVIGATE, WATCH, WORK, pb
 
 ROOT = Path(__file__).resolve().parents[1]
+CHANNELS = {"meeting": 1, "local": 2, "both": 3, "personal": 7}
 
 
 def port(kind: int) -> int:
@@ -97,11 +98,13 @@ async def wait_watch(session, predicate, *, timeout=10):
 
 
 @asynccontextmanager
-async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None):
+async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
         raise ValueError("Use a nonnegative 32-bit authority seed")
+    if channels is not None and channels not in CHANNELS:
+        raise ValueError("Unknown channel treatment")
     exe = player.resolve(strict=True)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -116,6 +119,8 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                       FORD_LOG_DIR=str(output))
     if seed is not None:
         broker_env["FORD_STUDY_SEED"] = str(seed)
+    if channels is not None:
+        broker_env["FORD_STUDY_CHANNELS"] = channels
     clients, servers, sessions = [], [], []
     registry = ExtensionRegistry.discover()
     with (output / "broker.log").open("wb") as log:
@@ -173,10 +178,15 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                 await asyncio.gather(*(stop(c) for c in clients))
             finally:
                 await stop(broker)
-    if seed is not None:
+    if seed is not None or channels is not None:
         workers = [p for p in output.glob("*-*.log") if not p.name.startswith("seat-")]
-        if len(workers) != 1 or b"VIGIL_STUDY seeded-v1" not in workers[0].read_bytes():
+        if len(workers) != 1:
+            raise RuntimeError("Expected a single isolated authority log")
+        log = workers[0].read_bytes().splitlines()
+        if seed is not None and b"VIGIL_STUDY seeded-v1" not in log:
             raise RuntimeError("This authority did not acknowledge the requested seeded study")
+        if channels is not None and f"VIGIL_CHANNELS {CHANNELS[channels]}".encode() not in log:
+            raise RuntimeError("This authority did not acknowledge the requested channels")
 
 
 async def command(session, capability, request, *, reject=False):
@@ -324,7 +334,90 @@ def include_participant(report, participant):
                 report["non_success"][row["reason"]] += 1
 
 
-async def exercise(sessions, scenario):
+async def speech(sessions, run, channels):
+    """Exercise simultaneous fan-out, overhearing and a listener leaving the square."""
+    count = len(sessions)
+    expected = set()
+    if channels != "meeting":
+        expected.update(("talk", "whisper", "call"))
+    if channels != "local":
+        expected.add("council")
+    if channels == "personal":
+        expected.add("aside")
+    books = [state(s).earshot for s in sessions]
+    people = {b.self for b in books}
+    if len(people) != count or not all(set(b.channels) == expected and not b.recent and
+           {p.ref for p in b.participants} == people for b in books):
+        raise RuntimeError("Authority did not project the expected empty, participant-only journals")
+    report = {"schema": "vigil.speech.v1", "players": count, "channels": channels, "passed": True}
+    if channels == "meeting":
+        for s in sessions:
+            await command(s, ACT, pb.ActionCommand(expected=state(s).stamp, kind=pb.ACTION_KIND_SAY,
+                                                   voice="call", text="Вызов"), reject=True)
+        return dict(report, local_rejected=count)
+
+    def rows(index):
+        return state(sessions[index]).earshot.recent
+
+    async def ready(index, mode):
+        await wait_watch(sessions[index], lambda w: mode in w.earshot.available, timeout=8)
+
+    async def wait_line(index, text):
+        return await wait_watch(sessions[index], lambda w: any(row.words == text for row in w.earshot.recent))
+
+    before = time.monotonic()
+    await asyncio.gather(*(run(i, operation="say", voice="talk", text=f"С площади {i}") for i in range(count)))
+    await asyncio.gather(*(wait_watch(s, lambda w: len(w.earshot.recent) >= count) for s in sessions))
+    report["burst_ms"] = round(1000 * (time.monotonic() - before), 2)
+    for i in range(count):
+        if ({p.person for p in rows(i)} != people or [p.number for p in rows(i)] != list(range(1, count + 1))
+                or any(p.kind != "talk" or p.target for p in rows(i))):
+            raise RuntimeError("Concurrent speech lost, duplicated or misattributed")
+    report["burst_deliveries"] = count * count
+    await ready(0, "whisper")
+    await run(0, operation="say", voice="whisper", target=books[1].self, text="Слышишь ручей?")
+    await asyncio.gather(*(wait_line(i, "Слышишь ручей?") for i in range(count)))
+    if any(rows(i)[-1].target != books[1].self for i in range(count)):
+        raise RuntimeError("Missing explicit whisper addressee")
+    report["overheard"] = count - 2
+    if channels == "personal":
+        await ready(1, "aside")
+        await run(1, operation="say", voice="aside", target=books[0].self, text="У тихой воды")
+        await wait_line(0, "У тихой воды")
+        report["personal"] = 2
+    else:
+        await command(sessions[1], ACT, pb.ActionCommand(expected=state(sessions[1]).stamp,
+            kind=pb.ACTION_KIND_SAY, voice="aside", target=books[0].self, text="У тихой воды"), reject=True)
+        report["personal"] = 0
+
+    # An actual walk along the public route leaves normal, whisper and call range.
+    origin = state(sessions[0]).position
+    def distance(point):
+        return math.hypot(origin.x - point.x, origin.y - point.y)
+    # Public watermill entrance from FordVillageJobBook. The nearest work
+    # destinations vary by trade and some all fall within call distance.
+    await run(count - 1, "navigate", place="point", x=1215., y=733.)
+    report["away_pixels"] = round(distance(state(sessions[-1]).position))
+    if report["away_pixels"] <= 260:
+        raise RuntimeError("Expected to leave earshot")
+    await ready(0, "call")
+    await run(0, operation="say", voice="call", text="Осторожно у кузницы")
+    await asyncio.gather(*(wait_line(i, "Осторожно у кузницы") for i in range(count - 1)))
+    # Ambient snapshots beyond the reliable send, without assuming equal guest clocks.
+    rev = state(sessions[-1]).stamp.revision
+    await wait_watch(sessions[-1], lambda w: w.stamp.revision >= rev + 4)
+    for i in range(count):
+        private = sum(row.kind == "aside" for row in rows(i))
+        if private != int(channels == "personal" and i < 2):
+            raise RuntimeError("Wrong personal audience")
+        if any(row.kind == "call" for row in rows(i)) != (i < count - 1):
+            raise RuntimeError("Wrong warning audience")
+        if any(row.words in str(sessions[i].summary()) for row in rows(i)):
+            raise RuntimeError("Session diagnostics included private speech")
+    return dict(report, warning_received=count - 1)
+
+
+async def exercise(sessions, scenario, channels=None):
     """Bounded player actions with explicit readbacks in one isolated watch."""
     await start_watch(sessions)
     schedulers = [SkillScheduler(s, SkillRegistry.discover()) for s in sessions]
@@ -337,6 +430,8 @@ async def exercise(sessions, scenario):
             raise RuntimeError(f"Unable to confirm {label}: {result.status} {result.reason}")
         counts[label] += 1
 
+    if scenario == "speech":
+        return await speech(sessions, run, channels or "personal")
     if scenario == "economy":
         await run(0, "market", item="Bread", max_spend=2)
         await run(0, operation="swap", slot=1, item="Bread", other_slot=5)
@@ -357,8 +452,14 @@ async def exercise(sessions, scenario):
         await wait_watch(sessions[0], lambda v: pb.ACTION_KIND_RING in v.available, timeout=80)
         await run(0, operation="ring")
         await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "discussion") for s in sessions))
-        await run(0, operation="speak", text="Кому нужна повязка?")
-        await wait_watch(sessions[1], lambda _: any(seat.words == "Кому нужна повязка?" for seat in ballot(1).seats))
+        if channels == "local":
+            if any(pb.ACTION_KIND_SPEAK in state(s).available for s in sessions):
+                raise RuntimeError("Speech unexpectedly available during a silent meeting")
+            await asyncio.gather(*(command(s, ACT, pb.ActionCommand(expected=state(s).stamp,
+                kind=pb.ACTION_KIND_SPEAK, text="Тишина"), reject=True) for s in sessions))
+        else:
+            await run(0, operation="speak", text="Кому нужна повязка?")
+            await wait_watch(sessions[1], lambda _: any(seat.words == "Кому нужна повязка?" for seat in ballot(1).seats))
         await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting", timeout=35) for s in sessions))
         await run(0, operation="vote", index=0)
         if ballot(1).voted or any(seat.votes for seat in ballot(1).seats):
@@ -375,7 +476,8 @@ async def main():
     parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
-                                                "economy", "council", "macro"], default="smoke")
+                                                "economy", "council", "macro", "speech"], default="smoke")
+    parser.add_argument("--channels", choices=CHANNELS)
     parser.add_argument("--seconds", type=int, default=265)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args()
@@ -385,13 +487,13 @@ async def main():
         parser.error("Use at most six seats for one distinct workshop per guest")
     onboard = args.scenario == "actorctl"
     async with room(args.player, args.output, args.seats,
-                    launcher_seconds=args.seconds if onboard else None, seed=args.seed) as sessions:
+                    launcher_seconds=args.seconds if onboard else None, seed=args.seed, channels=args.channels) as sessions:
         if args.scenario in ("match", "actorctl"):
             report = await match(sessions, args.seconds)
         elif args.scenario == "smoke":
             report = await smoke(sessions)
-        elif args.scenario in ("economy", "council"):
-            report = await exercise(sessions, args.scenario)
+        elif args.scenario in ("economy", "council", "speech"):
+            report = await exercise(sessions, args.scenario, args.channels)
         else:
             report = await activities(sessions, args.scenario)
     if onboard:
@@ -405,6 +507,8 @@ async def main():
                             and report["cleanup"] and result["outcome"]["winner"] == report["winner"])
     if args.seed is not None:
         report["seed"] = args.seed
+    if args.channels:
+        report["channels"] = args.channels
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     if not report.get("passed", True):

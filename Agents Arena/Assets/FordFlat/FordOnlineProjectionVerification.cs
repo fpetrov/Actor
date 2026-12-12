@@ -19,7 +19,7 @@ namespace Actor.Presentation
         public static IEnumerator VerifyOnlineProjection(Action<string> report)
         {
             string path = SceneManager.GetActiveScene().path;
-            for (int suite = 0; suite < 4; suite++)
+            for (int suite = 0; suite < 5; suite++)
             {
                 var serverScene =
                     EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
@@ -46,8 +46,10 @@ namespace Actor.Presentation
                     server.VerifyWorldResume(room, client);
                 else if (suite == 2)
                     server.VerifyExpiredHunter(room, client);
-                else
+                else if (suite == 3)
                     server.VerifyMonsterTravelProjection(room, client);
+                else
+                    server.VerifySpeechProjection(room, client);
             }
             static FordVillage VillageIn(Scene scene)
             {
@@ -142,7 +144,9 @@ namespace Actor.Presentation
             }
             public void ResumeWorker()
             {
-                SetSession(nameof(FordNetSession.Peers), peers);
+                var connected = new System.Collections.Generic.List<int>(session.Peers) { 1 };
+                connected.Sort();
+                SetSession(nameof(FordNetSession.Peers), connected.ToArray());
                 server.NetJoin(1, "Марта");
             }
             public void Admit(int peer)

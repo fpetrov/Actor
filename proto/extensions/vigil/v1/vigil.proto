@@ -59,6 +59,36 @@ message WatchObservation {
   string weather = 34;
   float marked = 35;
   int32 route_remaining = 36;
+  Earshot earshot = 37; // personal to this seat, only while participating
+}
+
+// This directory uses admission names and stable civilian handles. It
+// carries neither locations nor a mapping from a beast to a civilian.
+message Participant {
+  int32 ref = 1;
+  string name = 2;
+}
+
+// Numbers are consecutive within one recipient and watch. Eviction from
+// this tail and reconnect can leave gaps. All words and names are untrusted.
+message Percept {
+  int32 number = 1;
+  int32 day = 2;
+  float age = 3;
+  string kind = 4; // talk, whisper, call, aside, council or sight_*
+  int32 person = 5; // speaker or observed civilian, zero for unknown beast
+  string name = 6;
+  string words = 7; // always empty on direct sight
+  int32 target = 8; // an explicitly named addressee only
+}
+
+message Earshot {
+  int32 self = 1;
+  repeated Participant participants = 2;
+  repeated string channels = 3; // room rules
+  repeated string available = 4; // permitted outside voices at this instant
+  float cooldown = 5;
+  repeated Percept recent = 6;
 }
 
 message Person {
@@ -73,6 +103,7 @@ message Person {
   bool moving = 9;
   bool flying = 10;
   bool dazzled = 11;
+  repeated string addressable = 12; // directed modes in reach, civilian players only
 }
 
 message Site {
@@ -190,6 +221,7 @@ enum ActionKind {
   ACTION_KIND_RING = 20;
   ACTION_KIND_SPEAK = 21;
   ACTION_KIND_VOTE = 22;
+  ACTION_KIND_SAY = 23;
 }
 
 message ActionCommand {
@@ -198,7 +230,7 @@ message ActionCommand {
   int32 slot = 3;
   int32 other_slot = 4;
   bool whole_stack = 5;
-  int32 target = 6; // Person.ref when using an item
+  int32 target = 6; // Person.ref when using an item or addressing a listener
   int32 index = 7; // market, recipe, roost or council number (0 abstains)
   string text = 8;
   int32 offer = 9;
@@ -207,4 +239,5 @@ message ActionCommand {
   string tool = 12; // left, right, up, down, press, undo, turn, release
   string hold = 13; // left, right, pour or empty
   string item = 14; // expected contents of the selected or affected slot
+  string voice = 15; // say only, talk, whisper, call or aside
 }

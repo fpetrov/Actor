@@ -52,3 +52,25 @@ aseprite -b --script-param mode=export \
 ```
 
 Reopening the master reported six layers and eight slices. A second export into an empty directory reproduced both PNGs byte for byte.
+
+## Authority and personal observations
+
+The room broker and Netcode worker agree on admission protocol 4. The voice opcode binds the authenticated peer, watch, strictly increasing input sequence, day, meeting phase and daylight state. The authority checks room permissions, current form and incapacity, target, distance, cooldown and the bitmap alphabet. A fresh authority uses all channels. Only an explicitly loopback-bound test operator can set `FORD_STUDY_CHANNELS` to `meeting`, `local`, `both` or `personal`. A silent meeting still runs its bell, discussion timer, sealed ballots and verdict. It cannot contribute hearsay to NPC ballots. Self-witnessed information remains usable.
+
+An accepted outside line reaches active travellers in earshot and returns a copy to its author. A directed talk, whisper or call names a listener and leaves the bystanders eligible. An aside names one nearby target and suppresses all bystanders. A changed form cannot speak or be directly named, but can listen on the ground. An incapacitated traveller can still call. Flight, death, disconnection and spectator status do not grant remote hearing. A client may read its own old observations after walking out of range. A bystander walking in later cannot catch up. In local two-traveller play the books are separate, though people sharing a physical screen can of course see it.
+
+Per-recipient bounded books use independent sequence numbers. New lines ride the next reliable recipient snapshot once. The legacy shared council slots carry empty strings. The guest reconstructs meeting bubbles from its own book. No address list is returned to the speaker. Age and day are attached at the source. The client gets the same first-hand cues used for NPC council testimony. Seeing an attack without identifying a change does not identify a civilian. The Actor extension is `vigil` 1.1.0, additive to the v1 protobuf field numbers. Bindings and schema hash must agree. [Agent commands and information scope](../vigil-agents.md).
+
+The Unity projection suite passed 128 checks including packet-level absence, phase and rematch boundaries, location changes after acceptance, stale and malformed input, repetition, ineligible recipients, rejoining, 8 simultaneous senders, bounded eviction and the Actor projection. The tests use two live scenes, with a simulated transport. Native loopback trials additionally run the worker, broker, separate Unity guests, separate Runtime instances and the actual Skill scheduler. From an installed environment and a fresh build, use a new private output directory for each invocation.
+
+```sh
+python scripts/vigil_room.py --player "$PLAYER" --scenario speech --channels personal \
+  --seats 8 --seed 611 --output build/voices-personal
+for mode in meeting local both
+do
+  python scripts/vigil_room.py --player "$PLAYER" --scenario speech --channels "$mode" \
+    --seats 4 --seed 611 --output "build/voices-$mode"
+done
+```
+
+The initial test destination depended on trade and fell inside the call radius. The fixed watermill entrance is a public destination. Across separate clients on the M3 Pro (seed 611), the full-room burst delivered all 64 copies including eight echoes to authors. The measured time to all eight owners' readbacks was 141 ms. The addressed whisper had six additional listeners. The aside had just two participants. A traveller who walked 305 px away missed the call received by the other seven. The local and combined arms each delivered 16/16, with two bystanders, zero personal copies and 3/4 warning recipients after the walk. The meeting-only arm rejected all four local commands. These samples test delivery. Inference quality and player outcomes require independent matches.

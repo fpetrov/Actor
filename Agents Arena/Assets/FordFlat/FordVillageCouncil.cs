@@ -91,6 +91,7 @@ namespace Actor.Presentation
 
         private void ResetCouncil()
         {
+            ears.Clear();
             ResetPatrolNight();
             councilPhase = CouncilPhase.None;
             councilLastDay = councilDawns = 0;
@@ -123,18 +124,8 @@ namespace Actor.Presentation
                 int trade = CouncilTrade(person);
                 int nth = tradeCount[trade]++;
                 if (ResidentFallen(person)) continue;
-                var names = CouncilNames[trade];
-                string name = nth < names.Length ? names[nth] : TradeNames[trade] + " " + (nth + 1);
+                string name = VillageName(person, trade, nth);
                 int peer=net ? NetPeerOf(person) : 0;
-                if (peer>0 && !string.IsNullOrWhiteSpace(net.GetName(peer)))
-                {
-                    name=net.GetName(peer);
-                    // The same display name is valid at admission. Public accusations must still name exactly one seat.
-                    bool duplicate=Array.Exists(CouncilNames,list=>Array.Exists(list,n=>n.Equals(name,StringComparison.OrdinalIgnoreCase)));
-                    foreach(var pair in netSeats)
-                        if(pair.Key!=peer && net.GetName(pair.Key).Equals(name,StringComparison.OrdinalIgnoreCase)) duplicate=true;
-                    if(duplicate) name+=" · "+peer;
-                }
                 CouncilSeats.Add(new CouncilSeat { person = person, trade = trade, name = name, likeness = nth % CouncilPortraitRows,
                     number = CouncilSeats.Count + 1, isTraveller = net ? peer>0 : person == localResident || person == secondTraveller });
             }
@@ -233,18 +224,11 @@ namespace Actor.Presentation
         private bool CouncilSpeak(string text)
         {
             var seat = CouncilLocalSeat;
-            if (councilPhase != CouncilPhase.Discussion || seat == null || string.IsNullOrWhiteSpace(text) ||
+            if (!MeetingsHeard || councilPhase != CouncilPhase.Discussion || seat == null ||
+                !Listening(localResident) || !ValidSpeech(text, MeetingLetters) ||
                 Time.timeSinceLevelLoad < seat.speechUntil - 3.4f) return false;
-            if (NetGuest) { NetSendCommand(NetSpeak,w=>w.Write(text)); return true; }
-            var line = new System.Text.StringBuilder();
-            foreach (char ch in text.Trim())
-            {
-                if (line.Length >= 90) break;
-                if (char.IsControl(ch) || ch == '<' || ch == '>') continue;
-                line.Append(ch);
-            }
-            string words = line.ToString().Trim();
-            if (words.Length == 0) return false;
+            string words = text.Trim();
+            if (NetGuest) { SendSpeech(Voice.Council, 0, words); return true; }
             foreach (var candidate in CouncilSeats)
             {
                 if (seat == candidate) continue;
@@ -255,10 +239,12 @@ namespace Actor.Presentation
             return true;
         }
 
-        private static void SayToCouncil(CouncilSeat seat, string words)
+        private void SayToCouncil(CouncilSeat seat, string words)
         {
+            if (!MeetingsHeard || councilPhase != CouncilPhase.Discussion) return;
             seat.spoken = words;
             seat.speechUntil = Time.timeSinceLevelLoad + 5;
+            HearAtFire(seat, words);
         }
 
         // Only neighbours with a clear view remember an act. Villagers never consult the hidden role to accuse someone.
@@ -277,10 +263,12 @@ namespace Actor.Presentation
                 {
                     // Seeing a wolf is not enough to recognise its civilian identity.
                     if (!known) councilWitnesses[observer] = new Witness { sight = CouncilSight.UnknownWolf };
+                    RememberSight(observer, CouncilSight.UnknownWolf, null);
                     continue;
                 }
                 if (sight == CouncilSight.Rune && sawChange) continue;
                 councilWitnesses[observer] = new Witness { suspect = suspect, sight = sight };
+                RememberSight(observer, sight, suspect);
             }
         }
 
@@ -321,6 +309,7 @@ namespace Actor.Presentation
         private int ChooseBallot(CouncilSeat voter)
         {
             if (voter.accusation >= 0) return voter.accusation;
+            if (!MeetingsHeard) return Abstain;
             // Each distinct speaker supplies one piece of hearsay. Repeating a line cannot create extra evidence.
             var hearsay = new int[CouncilSeats.Count];
             foreach (var speaker in CouncilSeats)

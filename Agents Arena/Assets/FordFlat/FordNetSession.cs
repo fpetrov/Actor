@@ -59,7 +59,7 @@ namespace Actor.Presentation
         private readonly byte[] incoming = new byte[32768];
         private const string RosterTag="ford/r", CommandTag="ford/c", StateTag="ford/s", InputTag="ford/i", MotionTag="ford/m";
 
-        private const int RoomProtocol=3;
+        private const int RoomProtocol=4;
         [Serializable] private class Request { public int protocol=RoomProtocol,capacity; public string name,playerName,resumeToken,ticket; }
         [Serializable] private class Admission { public string code,host,ticket,resumeToken,serverName; public int peer,port,protocol; public bool ready,secure; }
         [Serializable] private class Listings { public FordLobbyInfo[] rooms; }

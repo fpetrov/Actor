@@ -335,7 +335,7 @@ namespace Actor.Presentation
                 case ProofStage.Speak:
                     // The bell finishes acoustically before chat opens. Retry only if the
                     // fixture is still ringing and no chat command has yet been submitted.
-                    if(councilPhase==CouncilPhase.Discussion) NetSendCommand(NetSpeak,w=>w.Write("У брода "+net.LocalPeer));break;
+                    if(councilPhase==CouncilPhase.Discussion) CouncilSpeak("У брода "+net.LocalPeer);break;
                 case ProofStage.SealBallot: case ProofStage.ExileWolf:
                     if(councilPhase==CouncilPhase.Voting && SeatFor(NetResident(qa.subject)) is CouncilSeat target)
                         NetSendCommand(NetVote,w=>w.Write((sbyte)(actor ? target.number-1 : Abstain)));

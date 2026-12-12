@@ -22,10 +22,11 @@ namespace Actor.Presentation
             {
                 var me = CouncilLocalSeat;
                 if (me == null) return;
-                if (councilPhase == CouncilPhase.Discussion && now >= me.speechUntil - 3.4f) actions.Add(Act.Speak);
+                if (MeetingsHeard && councilPhase == CouncilPhase.Discussion && now >= me.speechUntil - 3.4f) actions.Add(Act.Speak);
                 if (councilPhase == CouncilPhase.Voting && me.ballot == Uncast) actions.Add(Act.Vote);
                 return;
             }
+            if (OutsideReady) actions.Add(Act.Say);
             if (CraftOpen)
             {
                 actions.Add(Act.Close);
@@ -165,6 +166,8 @@ namespace Actor.Presentation
                     break;
                 case Act.Tool: return SubmitVigilTool(command, deadline);
                 case Act.Ring: return TryRingCouncil();
+                case Act.Say:
+                    return SpeakOutside(OutsideMode(command.Voice), command.Target, command.Text);
                 case Act.Speak:
                     if (command.Text.Length > 90 || command.Text.Any(c => char.IsControl(c) ||
                         char.IsSurrogate(c) || c == '<' || c == '>')) return false;

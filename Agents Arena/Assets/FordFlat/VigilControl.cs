@@ -23,6 +23,7 @@ namespace Actor.Presentation
         {
             private readonly FordVillage game;
             private ActorEventPublisher<VA.ChangeEvent> changed;
+            private int lastHeard;
             private VA.Stamp previous;
             private bool wounded;
             private int stage, offer;
@@ -69,9 +70,11 @@ namespace Actor.Presentation
                         reason = current.Phase == "ended" ? "ended" : "phase";
                     }
                     else if (hurt != wounded) reason = hurt ? "wounded" : "recovered";
+                    else if (game.PersonalSerial > lastHeard) reason = "heard";
                     else if (card != null && (stage != card.stage || offer != card.offer)) reason = "order";
                 }
                 previous = current;
+                lastHeard = game.PersonalSerial;
                 wounded = hurt;
                 stage = card?.stage ?? -1;
                 offer = card?.offer ?? -1;

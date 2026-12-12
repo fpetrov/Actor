@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from typing import Literal, Self
-import unicodedata
 
 from actor_runtime.skills import SkillError, SkillModel
 from pydantic import Field, model_validator
@@ -13,7 +12,15 @@ from .play import Player, View
 
 Operation = Literal["trade", "select", "swap", "drop", "pickup", "use", "rescue", "interact",
                     "transform", "torch", "fly", "salvage", "buy", "make", "job", "begin",
-                    "tool", "close", "ring", "speak", "vote"]
+                    "tool", "close", "ring", "speak", "vote", "say"]
+
+
+def printable(text: str) -> bool:
+    """Hearth's bitmap alphabet minus markup delimiters."""
+    return bool(text.strip()) and all(
+        " " <= c <= "~" and c not in "<>" or "А" <= c <= "я" or c in "ЁёІіЇїЄєҐґ·—–«»…°×‹›"
+        for c in text
+    )
 
 
 class Action(SkillModel):
@@ -25,6 +32,7 @@ class Action(SkillModel):
     target: int | None = Field(None, ge=1)
     index: int | None = Field(None, ge=0, le=64)
     text: str | None = Field(None, min_length=1, max_length=90)
+    voice: Literal["talk", "whisper", "call", "aside"] | None = None
     tool: Literal["left", "right", "up", "down", "press", "turn", "undo"] | None = None
 
     @model_validator(mode="after")
@@ -35,19 +43,19 @@ class Action(SkillModel):
             raise ValueError("Only inventory actions require slot and expected item")
         if (op == "swap") != (self.other_slot is not None) or op == "swap" and self.slot == self.other_slot:
             raise ValueError("Swap requires a distinct destination slot")
-        if self.whole_stack and op != "drop" or self.target is not None and op != "use":
-            raise ValueError("Only drop takes whole_stack and only use takes target")
+        if self.whole_stack and op != "drop" or self.target is not None and op not in ("use", "say"):
+            raise ValueError("Only drop takes whole_stack and only use or say takes target")
         if self.item is not None and self.item not in {i.id for i in handbook().items}:
             raise ValueError("Unknown item")
         sizes = {"fly": len(handbook().roosts), "buy": len(handbook().shop),
                  "make": len(handbook().recipes), "vote": 65}
         if (op in sizes) != (self.index is not None) or op in sizes and self.index >= sizes[op]:
             raise ValueError("Buy, make, fly and vote require a valid index")
-        if (op == "speak") != (self.text is not None) or (op == "tool") != (self.tool is not None):
-            raise ValueError("Only speak takes text and only tool takes a workshop key")
-        if self.text is not None and (not self.text.strip() or any(
-                c in "<>" or ord(c) > 65535 or unicodedata.category(c).startswith("C")
-                for c in self.text)):
+        if (op in ("speak", "say")) != (self.text is not None) or (op == "tool") != (self.tool is not None):
+            raise ValueError("Only speech takes text and only tool takes a workshop key")
+        if (op == "say") != (self.voice is not None) or self.voice == "aside" and self.target is None:
+            raise ValueError("Say requires a voice and aside requires a nearby target")
+        if self.text is not None and (not printable(self.text) or op == "say" and len(self.text) > 80):
             raise ValueError("Use a short, single line of plain speech")
         return self
 
@@ -57,6 +65,13 @@ class Action(SkillModel):
 
     def fields(self, view: View):
         args = self.model_dump(exclude={"operation"}, exclude_none=True, exclude_defaults=True)
+        if self.operation == "say":
+            if self.voice not in view.watch.earshot.available:
+                raise SkillError("voice_unavailable", "Choose an available voice after the cooldown")
+            if self.target is not None:
+                person = view.person(self.target)
+                if person is None or self.voice not in person.addressable:
+                    raise SkillError("listener_missing", "No such listener in reach for this voice")
         if self.slot is not None:
             pocket = view.pocket(self.slot)
             if pocket is None or pocket.item != self.item:
@@ -149,6 +164,13 @@ def changed(action: Action, before: View, after: View) -> bool:
                     or a.placed != b.placed or a.alternate != b.alternate or a.listening != b.listening)
         case "ring":
             return after.phase in ("ringing", "discussion")
+        case "say" | "speak" if now.HasField("earshot"):
+            previous = old.earshot.recent
+            cursor = previous[-1].number if previous else 0
+            return (old.stamp.round == now.stamp.round and old.earshot.self == now.earshot.self
+                    and any(row.number > cursor and row.kind == (action.voice or "council")
+                            and row.person == now.earshot.self and row.target == (action.target or 0)
+                            and row.words == action.text.strip() for row in now.earshot.recent))
         case "speak":
             return any(s.number == after.council.self and s.words == action.text.strip() for s in after.council.seats)
         case "vote":
