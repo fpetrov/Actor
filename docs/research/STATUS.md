@@ -345,3 +345,10 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 - [The first unscripted exchange](care.md#four-unscripted-watches) occurred in one of four free pilot watches on `e5972e4`. The recipient had a confirmed unit but no confirmed later rescue. Both ordered pairs in reach involved that one recipient. Keep the distance and privacy rules unchanged. The follow-up at `0cdeed1` crosses access to private speech and permission to offer a spare over 48 watches on new starts. It includes all starts, even those with no need.
 - [Night observer](care.md#when-an-injured-person-is-visible) at `94cad9b` separates kit shortage, health, proximity, threat and availability of a direct command. It captures the condition at the end of an interrupted approach. Missing sightings stay unresolved. The two pilot watches record command receipts and first-day verdicts as well. Aggregate results are pending.
 - The offline verifier accepted 74 archives with 224 recorded result files. Confirmatory channel, strategy and live panels still cover 252 complete rooms at this checkpoint. Short interventions, controlled exercises and pilots have separate status.
+
+
+## 2026-12-12 · Quiet test clients and a local human seat
+
+- Paused the two test runners to disable audio at the user's request. Kept 40 + 26 completed coordination rooms. Moved incomplete 931 standard and the interrupted motion pilot out of the scoring roots, then restarted with the same code and seeds. [Audio settings and scope](reproduce.md#как-запускать-матчи-без-звука).
+- For three empty menu samples the macOS CoreAudio property `kAudioProcessPropertyIsRunningOutput` was 1 for the original test client and 0 for each variant with audio disabled. It stayed 0 in checks of both authorities and all eight guests after restart, including at council time. No sound was recorded and no system volume control was changed.
+- `a6269c4` adds a local human seat or a view through a single agent. Hidden clients and the private authority get a per-process quiet flag. Only agents have an Actor endpoint. 29 launcher, join and broker tests passed. Native acceptance of this path remains separate.
