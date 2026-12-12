@@ -97,12 +97,14 @@ async def test_owner_only_card_and_untrusted_claim_are_deduplicated(guest):
 
 
 @pytest.mark.parametrize("topic", ["order", "profession", "item", "market", "council", "night", "watch",
-                                   "speech", "controls", "timeline", "contacts", "cooperation", "patrol", "options"])
+                                   "speech", "controls", "timeline", "contacts", "cooperation", "patrol", "options",
+                                   "offer"])
 async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert set(EFFECTS) == {i.id for i in handbook().items}
     await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})
     scheduler = SkillScheduler(guest, SkillRegistry.discover())
-    result = await scheduler.run("vigil.consult", {"topic": topic, **({"item": "Bandage"} if topic == "item" else {})})
+    item = {"item": "Bandage"} if topic in ("item", "offer") else {}
+    result = await scheduler.run("vigil.consult", {"topic": topic, **item})
     assert result.status == "succeeded" and result.commands_sent == 0
     assert len(result.model_dump_json().encode()) < 2048
     assert result.public()["output"] == {"redacted": True}
@@ -229,6 +231,12 @@ async def test_market_options_agree_with_action_inputs_without_storing_pockets(g
         row = await scheduler.run("vigil.consult", {"topic": "options"})
         assert row.output["card"]["make"] == expected and not row.output["card"]["buy"]
         assert not row.commands_sent and "Cloth" not in str(row.output)
+        advice = await scheduler.run("vigil.consult", {"topic": "offer", "item": "Bandage"})
+        recipe = advice.output["card"]["offers"]["make"]
+        assert recipe["canTradeHere"] == recipe["fits"] == bool(expected)
+        assert recipe["fitsAfterSelect"] == ([] if expected else [{"slot": 2, "item": "Cloth"}])
+        assert not advice.output["card"]["offers"]["buy"]["canTradeHere"]
+        assert "Bread" not in str(advice.output) and not advice.commands_sent
         _, now = jobs.read_view(guest)
         assert now.total("Cloth") == 3 and now.watch.coins == 1
         with pytest.raises(SkillError, match="Check coins"):

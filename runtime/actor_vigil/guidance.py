@@ -7,9 +7,10 @@ from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillM
 from pydantic import Field, JsonValue, model_validator
 
 from . import WATCH, pb
-from .actions import Operation, indexed_choices
+from .actions import Operation, counter_open, indexed_choices
 from .handbook import handbook
 from .play import READ, Destination, View, boundary
+from .supplies import Bag, diagnose
 
 EFFECTS = {
     "Oil": "Light an unlit nearby torch. A field Light step instead uses job.",
@@ -30,7 +31,7 @@ EFFECTS = {
 
 
 Topic = Literal["order", "profession", "item", "market", "council", "night", "watch", "speech",
-                "controls", "contacts", "timeline", "cooperation", "patrol", "options"]
+                "controls", "contacts", "timeline", "cooperation", "patrol", "options", "offer"]
 
 
 class Question(SkillModel):
@@ -39,8 +40,8 @@ class Question(SkillModel):
 
     @model_validator(mode="after")
     def target(self) -> Self:
-        if (self.topic == "item") != (self.item is not None) or self.item and self.item not in EFFECTS:
-            raise ValueError("Supply one known item ID for an item question")
+        if (self.topic in ("item", "offer")) != (self.item is not None) or self.item and self.item not in EFFECTS:
+            raise ValueError("Supply one known item ID for item or offer only")
         return self
 
 
@@ -52,6 +53,23 @@ class Answer(SkillModel):
 def rule_card(q: Question, v: View):
     book = handbook()
     clock, speech = book.clock, book.speech
+    if q.topic == "offer":
+        bag = Bag.read(v.watch)
+        offers = {}
+        for op, index, stock in book.source(q.item):
+            gap = diagnose(bag, stock, v.watch.coins)
+            offers[op] = {
+                "index": index, "quantity": stock.quantity, "price": stock.coins,
+                "shortCoins": gap.coins, "shortItems": dict(gap.ingredients), "fits": gap.fits,
+                "canTradeHere": counter_open(v, op) and gap.feasible,
+                "fitsAfterSelect": [{"slot": i, "item": bag.slots[i - 1][0]} for i in gap.select],
+            }
+        return {"revision": v.watch.stamp.revision, "item": q.item, "offers": offers,
+                "canSelect": v.available(pb.ACTION_KIND_SELECT),
+                "rules": "Shortfalls use your current purse and pockets at either counter. "
+                         "Fits is unknown until materials are present. If needed, each listed select "
+                         "would make space after crafting. Choose at most one, then check again. "
+                         "Only canTradeHere includes location and phase. Apply your own spending limit."}
     if q.topic == "options":
         allowed = indexed_choices(v)
         return {"revision": v.watch.stamp.revision,
@@ -239,9 +257,9 @@ def guidance_skills():
         return View.read(ctx).phase != "ended"
 
     return (
-        SkillDefinition("vigil.consult", "1.3.0", "Read a short rule card for this traveller. Controls lists "
+        SkillDefinition("vigil.consult", "1.4.0", "Read a short rule card for this traveller. Controls lists "
                         "current operations, options lists valid buy, make, fly and vote indices, contacts lists "
-                        "visible addressees. Use an exact item ID only for item.",
+                        "visible addressees. Use an exact item ID for item or offer. Offer checks shortages and space.",
                         Question, Answer, Consult, READ, timeout_seconds=2, result_policy="session_only",
                         availability=coherent),
         SkillDefinition("vigil.monitor", "1.0.0", "Wait with an explicit reason and deadline. Wake earlier "

@@ -148,6 +148,11 @@ def ballot_indices(view: View) -> tuple[int, ...]:
     return (0, *sorted(s.number for s in c.seats if 1 <= s.number <= 64 and s.number != c.self))
 
 
+def counter_open(view: View, operation: Literal["buy", "make"]) -> bool:
+    kind = {"buy": pb.ACTION_KIND_BUY, "make": pb.ACTION_KIND_MAKE}[operation]
+    return not view.watch.out and view.phase in ("day", "lobby") and view.available(kind)
+
+
 def indexed_choices(view: View) -> dict[str, tuple[int, ...]]:
     """On-demand mask for the four operations taking an index, before personal spending limits.
 
@@ -155,11 +160,8 @@ def indexed_choices(view: View) -> dict[str, tuple[int, ...]]:
     from this same bag. Crafting can free the last pocket before filling it.
     """
     choices = {"buy": (), "make": (), "fly": flight_indices(view), "vote": ballot_indices(view)}
-    if view.watch.out or view.phase not in ("day", "lobby"):
-        return choices
-    for name, kind, stock in (("buy", pb.ACTION_KIND_BUY, handbook().shop),
-                              ("make", pb.ACTION_KIND_MAKE, handbook().recipes)):
-        if view.available(kind):
+    for name, stock in (("buy", handbook().shop), ("make", handbook().recipes)):
+        if counter_open(view, name):
             bag = Bag.read(view.watch)
             choices[name] = tuple(i for i, offer in enumerate(stock) if affordable(view, offer, bag=bag))
     return choices

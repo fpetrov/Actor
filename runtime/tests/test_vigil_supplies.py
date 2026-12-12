@@ -4,7 +4,7 @@ import pytest
 
 from actor_vigil import pb
 from actor_vigil.handbook import handbook
-from actor_vigil.supplies import Bag, acquire, deal
+from actor_vigil.supplies import Bag, acquire, deal, diagnose
 
 
 def pack(*items, selected=0):
@@ -72,3 +72,19 @@ def test_checked_costs_against_all_public_recipes_and_all_partial_component_sets
     for key in ("none.0", "buy.-1", "make.9"):
         with pytest.raises(ValueError):
             deal(key)
+
+def test_shortfalls_separate_cost_materials_capacity_and_toggling_the_hand():
+    recipe = handbook().recipes[0]
+    missing = diagnose(pack(), recipe, 0)
+    assert missing.coins == 1 and missing.ingredients == (("Cloth", 1),)
+    assert missing.fits is None and not missing.feasible and not missing.select
+    unpaid = diagnose(pack("Cloth"), recipe, 0)
+    assert unpaid.fits and not unpaid.feasible and unpaid.coins == 1
+    assert diagnose(pack("Cloth"), recipe, 1).feasible
+    full = pack("Cloth", ("Cloth", 2), "Bread", ("Bandage", 6), "Glass", selected=2)
+    blocked = diagnose(full, recipe, 1)
+    assert blocked.fits is False and not blocked.feasible and not blocked.coins and not blocked.ingredients
+    assert blocked.select == (1, 2, 3, 4, 5)
+    assert full.selected == 2 and full.total("Cloth") == 3
+    full = pack("Oil", ("Cloth", 2), "Resin", "Glass", "WispSalt", selected=2)
+    assert not diagnose(full, recipe, 1).select

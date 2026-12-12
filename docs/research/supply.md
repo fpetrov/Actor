@@ -114,3 +114,9 @@ Neither model solved both sides of any of the 24 eligibility pairs, even with th
 For the application, one offer cut the price-list input roughly in half. Use the exact trade draft to determine feasibility. Keep the model budget available for deciding what to pursue. The figures concern constrained letter scores under this prompt and these two checkpoints.
 
 Run `python scripts/replay_research.py --only vigil-knowledge --output build/knowledge-replay` to check the full table offline. To repeat inference use `python scripts/vigil_knowledge.py --local build/autonomy --output build/knowledge-fresh` with the [pinned snapshots](families.md). Timings are machine dependent.
+
+### Diagnosing a refused offer
+
+The [offer card](../vigil-agents.md) and [Shortfall](../../runtime/actor_vigil/supplies.py) expose money and material gaps separately. A missing ingredient leaves the capacity question open. An agent can inspect the shortfall while travelling. The current counter and phase still gate trade.
+
+[Recheck every receipt](../../scripts/tests/test_vigil_options.py) with `python -m pytest scripts/tests/test_vigil_options.py`. Of the 4,096 engineering trials, 3,742 lacked ingredients, 16 would fit but needed money and 176 were funded but lacked space. In five of those 176, selecting a different first stack would make room without discarding anything. The 156 accepted recipes and 2,470 accepted shop purchases agree with Unity. Every proposed change of pocket was rechecked using the full Python draft. Only the original choices have independent Unity receipts for all 512 bags.

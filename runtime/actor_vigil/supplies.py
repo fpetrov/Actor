@@ -1,7 +1,8 @@
 """Predict a Vigil trade from this guest's pockets and the public price list."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from actor_autonomy.procurement import Exchange, Quote, quote
@@ -71,6 +72,39 @@ class Bag:
                 if not remaining:
                     return Bag(tuple(slots), selected)
         return None
+
+
+@dataclass(frozen=True, slots=True)
+class Shortfall:
+    coins: int
+    ingredients: tuple[tuple[str, int], ...]
+    fits: bool | None
+    # Arguments to a single select command. Selecting the current pocket clears the hand.
+    select: tuple[int, ...] = ()
+
+    @property
+    def feasible(self):
+        return not self.coins and self.fits is True
+
+
+def diagnose(bag: Bag, offer: Offer, coins: int) -> Shortfall:
+    """Independent gaps for one offer. Capacity is unknown before missing materials arrive."""
+    cost = max(0, offer.coins - coins)
+    needed = Counter()
+    for p in offer.ingredients:
+        needed[p.item] += p.count
+    deficit = tuple((k, n - bag.total(k)) for k, n in needed.items() if n > bag.total(k))
+    if deficit:
+        return Shortfall(cost, deficit, None)
+    if bag.trade(offer) is not None:
+        return Shortfall(cost, (), True)
+    # A different first stack can free space. Check every occupied pocket,
+    # including a toggle back to the default order. Never propose discards.
+    choices = ()
+    if offer.ingredients:
+        choices = tuple(i for i, (_, n) in enumerate(bag.slots, 1) if n and
+                        replace(bag, selected=0 if bag.selected == i else i).trade(offer) is not None)
+    return Shortfall(cost, (), False, choices)
 
 
 @lru_cache(maxsize=32)

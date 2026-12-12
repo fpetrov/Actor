@@ -749,6 +749,9 @@ async def exercise(sessions, scenario, channels=None):
         await run(0, "market", item="Bread", max_spend=2)
         if (await run(0, "consult", topic="options")).output["card"]["buy"]:
             raise RuntimeError("A second purchase would exceed the remaining one coin")
+        bread = (await run(0, "consult", topic="offer", item="Bread")).output["card"]["offers"]["buy"]
+        if bread["shortCoins"] != 1 or not bread["fits"] or bread["canTradeHere"]:
+            raise RuntimeError("The guest has room for bread but needs one more coin")
         await run(0, operation="swap", slot=1, item="Bread", other_slot=5)
         await run(0, operation="select", slot=5, item="Bread")
         await run(0, operation="drop", slot=5, item="Bread")
@@ -765,6 +768,10 @@ async def exercise(sessions, scenario, channels=None):
         offers = (await run(1, "consult", topic="options")).output["card"]
         if set(offers["make"]) != {"Bandage"} or offers["buy"]:
             raise RuntimeError("The engineer should accept only the cloth recipe")
+        kit = (await run(1, "consult", topic="offer", item="Bandage")).output["card"]["offers"]
+        if (not kit["make"]["canTradeHere"] or kit["make"]["shortItems"] or kit["buy"]["canTradeHere"]
+                or kit["make"]["index"] != offers["make"]["Bandage"]):
+            raise RuntimeError("The bandage advice contradicts the active engineer menu")
         await run(1, operation="make", index=offers["make"]["Bandage"])
         w = state(sessions[1])
         if w.coins or len(w.inventory) != 1 or w.inventory[0].item != "Bandage" or w.inventory[0].count != 2:
