@@ -85,3 +85,13 @@ In an isolated Editor copy the market proof used seed 2239 and 512 generated sta
 Both Play Mode runs passed 46 checks and produced identical receipt bytes. [Python](../../scripts/vigil_options.py) reproduced the entire transition digest and every action mask. These are fixture counts. In particular, 3,045 errors from ignoring room in a pocket are **not** an estimate of how often that error occurs during play. Opportunities still depend on the particular guest, its current position, personal spending limits and the authority's response at dispatch.
 
 To regenerate, use the market suite in a [disposable copy](reproduce.md). Add `-vigilOffers` after `-fordMarketProof /absolute/output` when calling `Actor.Presentation.FordFlat.Editor.FordGuildVerification.Run`. Run `python scripts/vigil_options.py --receipt /absolute/output/offers.json --output build/trades`. For offline verification use `python scripts/replay_research.py --only vigil-options --output build/trade-replay`.
+
+## Choosing what information to send
+
+[Fixed program](../../scripts/vigil_knowledge.py) · [Balanced scoring](calibration.md) · [Public input](results/vigil-options/offers.json)
+
+Before running the models, freeze 32 pairs at seed 2240. Eight pairs change the empty purse across the price of an ordinary good. Eight hold cash fixed with all five pockets occupied and the requested item already present. Eight concern making two bandages from cloth. Two of the latter change only the equipped pocket. The first 24 pairs ask for trade or wait. In eight more pairs both purchases would fail. The task is to tell whether one extra coin or one free pocket suffices. The bags within a pair can differ in other respects. The test uses fixed synthetic receipts with Unity outcomes, without assuming independent draws from natural matches.
+
+Each condition reuses those questions and answer order. Compare state alone, the current counter's entire public list of offers, one matching offer and that same offer plus the list of currently valid products from `vigil.consult`. This last condition gives the answer to the eligibility test by membership. It probes whether the model can read the menu. Only the active product list changes between the two final prompts.
+
+On CPU with two threads, score both answer orders for each of the two pinned local models. No generation. Limit to 512 forwards per family, 1,024 tokens per forward. Compare single-pass and two-pass scores. Primary measures are fully solved pairs, individual accuracy, agreement when answer order is reversed and input tokens. Picking one label throughout gets exactly 32/64 answers and zero pairs. Keep the symbolic check at dispatch in all cases. No model can bypass this requirement by achieving a particular score.
