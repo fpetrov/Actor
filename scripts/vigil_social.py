@@ -8,7 +8,7 @@ import sys
 import time
 
 from actor_autonomy import beliefs, director
-from actor_research import artifacts, care, conversations, morning, repair, stats, stock, verdict
+from actor_research import artifacts, bells, care, conversations, morning, repair, stats, stock, verdict
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, training, triage)
@@ -66,6 +66,11 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         tape(d)
         x = d.before.facts
         survey = {}
+        if d.choice == "convene":
+            after = d.after.facts
+            survey = dict(transition=d.observed_transition, calls=d.result.calls, status=d.result.status,
+                          assigned=x["assignment"] == "bell", caller=after["called_by_self"],
+                          final_day=after["day"], final_revision=after["revision"], final_phase=after["phase"])
         if aid_window and d.choice in ("approach", "rescue"):
             after = d.after.facts
             survey = dict(kit_delta=x["item.bandage"] - after["item.bandage"],
@@ -115,6 +120,10 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
     return stats.rounded({
         "economy": True,
         "stock_deltas": True,
+        "councils": [dict(day=day, revision=revision, own=own)
+                     for day, (revision, own) in view.councils.items()],
+        "convene_transitions": driver.activity.observed_transitions["convene"],
+        "assignment_day": book.day,
         "care": getattr(options, "conduct", "standard"),
         **({"aid_window": True} if aid_window else {}),
         **({"stock": diary.rows} if diary else {}),
@@ -202,7 +211,7 @@ async def run(args, *, bundle=None):
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
-                        audience, partners, repair, aid, care, triage, sharing, stock, morning, verdict])
+                        audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict])
     artifacts.verify(run.path)
 
 

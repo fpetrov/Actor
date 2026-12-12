@@ -53,6 +53,7 @@ class Perspective(keeper.Outlook):
         self._seen = {}
         self._recovery = None
         self._last_social = None
+        self.councils = {}
 
     def __call__(self, session):
         # The route observer, planner and speech lane all see the same
@@ -75,6 +76,10 @@ class Perspective(keeper.Outlook):
         recovered = self.profile["recoveries_seen"]
         extra = super().update(frame, v)
         w, now, x = v.watch, self.clock(), frame.facts
+        if v.at_council:
+            first, own = self.councils.setdefault(x["day"], (x["revision"], v.called_by_self))
+            if own != v.called_by_self or x["revision"] < first:
+                raise ValueError("Conflicting observations of the same council")
         if self.started is None:
             self.started = now
         if w.out and self.eliminated is None:

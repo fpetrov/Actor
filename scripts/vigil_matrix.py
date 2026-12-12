@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from actor_research import artifacts as files, care, conversations, morning, repair, stats, stock, verdict
+from actor_research import artifacts as files, bells, care, conversations, morning, repair, stats, stock, verdict
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -198,6 +198,9 @@ def cohort(rows):
                 "suspect_switches": c.get("switched", 0),
                 "belief_errors": c.get("deceived_into_switch", 0),
             })
+        if c.get("bell_games"):
+            metrics[seed].update({k: c[k] for k in bells.METRICS})
+            metrics[seed].update({k: c.get(k, 0.) for k in ("wait_delegate", "bell_delegated_s", "backup_due_s")})
         if c.get("care_games"):
             metrics[seed].update({k: c[k] for k in care.COUNTS})
         if c.get("timed_aid_games"):
@@ -448,7 +451,7 @@ def score(panel, root, output, *, opening=None):
                               **aid_effects(panel, reports), **timing_effects(panel, reports),
                               **sharing_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
-               [sys.modules[__name__], conversations, stats, files])
+               [sys.modules[__name__], bells, conversations, stats, files])
     files.verify(output)
 
 

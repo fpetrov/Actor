@@ -12,6 +12,23 @@ def player(ref, role, **overrides):
     return result
 
 
+def test_a_matching_promise_does_not_change_the_count_of_confirmed_jobs():
+    row = dict(goal="convene", day=1, phase="day", revision=55, ok=False, status="cancelled", reason="cancelled",
+               calls=1, assigned=True, caller=True, backup=False, final_revision=56, final_phase="ringing",
+               final_day=1, transition=True)
+    p = player(1, "villager", actions=[row], councils=[dict(day=1, revision=56, own=True)],
+               assignment_day=1, assignment="bell", convene_transitions=1)
+    other = player(2, "werewolf", councils=[dict(day=1, revision=57, own=False)],
+                   assignment_day=1, assignment="bell", convene_transitions=0)
+    report = grade([p, other])
+    c = report["counts"]
+    assert c["accepted"] == c["confirmed"] == 2
+    assert c["fulfilled"] == c["bell_transitions"] == c["convened"] == 1
+    assert "convene" not in report["goals"]
+    p["assignment_day"] = 2
+    assert not grade([p, other])["counts"]["fulfilled"]
+
+
 def test_missing_or_inconsistent_outcome_is_not_a_loss():
     one = player(1, "villager")
     for result in ["village", None]:

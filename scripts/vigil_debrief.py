@@ -106,7 +106,7 @@ def execute(root, scores, output, openings=False):
     files.save(run.path / "blocks.json", stats.rounded(data))
     run.finish(stats.rounded({"config_sha256": run.config, "arms": result}),
                [sys.modules[__name__], vigil_matrix, vigil_matrix.conversations,
-                perspectives, social_memory, dialogue, events, beliefs, files, stats, *([cascades] if openings else [])])
+                perspectives, vigil_matrix.bells, social_memory, dialogue, events, beliefs, files, stats, *([cascades] if openings else [])])
     files.verify(output)
 
 

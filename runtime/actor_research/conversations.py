@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from statistics import fmean
 import math
 
+from . import bells
 from .stats import rounded
 
 SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise", "avoid"))
@@ -225,6 +226,8 @@ def grade(players, *, meter=None):
             p.get("economy") is True and p.get("stock_deltas") is True for p in players):
         raise ValueError("Partial inventory tracking")
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
+    ringing, credits = bells.reconcile(players)
+    counts.update(ringing)
     counts.update(exposure(players))
     if any("verdict" in p for p in players):
         from . import verdict
@@ -355,7 +358,11 @@ def grade(players, *, meter=None):
                     answered.add(a["heard_id"])
         if p["assignment"] in ASSIGNMENTS:
             counts["accepted"] += 1
-            counts["fulfilled"] += bool(stats["effects"].get(ASSIGNMENTS[p["assignment"]]))
+            if p["assignment"] == "bell" and credits:
+                counts["fulfilled"] += any(p["actions"][i]["assigned"]
+                                           and p["actions"][i]["day"] == p["assignment_day"] for i in credits[me])
+            else:
+                counts["fulfilled"] += bool(stats["effects"].get(ASSIGNMENTS[p["assignment"]]))
         for e in p["events"]:
             if e["echo"] or e["voice"].startswith("sight_"):
                 continue

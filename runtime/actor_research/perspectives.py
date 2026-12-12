@@ -14,6 +14,8 @@ from actor_vigil.dialogue import Statement
 from actor_vigil.events import ANONYMOUS, SIGHTS, VOICES
 from actor_vigil.social_memory import Ledger, Receipt, MEMORIES
 
+from . import bells
+
 
 @dataclass(frozen=True)
 class Estimate:
@@ -198,7 +200,7 @@ OFFERS = {
 }
 
 
-def promises(p, culprit):
+def promises(p, culprit, *, credits=()):
     """Join an offer, a successful answer and a subsequent confirmed goal.
 
     One action cannot discharge two promises. Do not count earlier work,
@@ -229,7 +231,8 @@ def promises(p, culprit):
             counts["missing_echo"] += 1
             continue
         echoes.add(echo["number"])
-        candidates = [(i, a) for i, a in enumerate(p["actions"]) if i not in used and a["ok"]
+        candidates = [(i, a) for i, a in enumerate(p["actions"]) if i not in used
+                      and (a["ok"] or a["goal"] == "convene" and i in credits)
                       and a["day"] == echo["day"] and a["revision"] >= echo["revision"]]
         if task == "bell" and any(a["goal"] == "keep_promise" for _, a in candidates):
             counts["belfry_visits"] += 1
@@ -278,6 +281,7 @@ def evaluate(people, memory):
             or sum(p["summary"]["role"] == "villager" for p in people) != len(people)-1):
         raise ValueError("Inconsistent teams or outcomes")
     counts = Counter(watches=1)
+    _, credits = bells.reconcile(people)
     for p in people:
         role = p["summary"]["role"]
         stats = p["summary"]
@@ -299,5 +303,5 @@ def evaluate(people, memory):
     culprit = marked[0]["ref"]
     counts.update(perceptions(people, culprit, memory))
     for p in people:
-        counts.update(promises(p, culprit))
+        counts.update(promises(p, culprit, credits=credits.get(p["ref"], ())))
     return counts

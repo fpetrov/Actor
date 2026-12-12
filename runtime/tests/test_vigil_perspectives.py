@@ -129,6 +129,18 @@ def job(ref, name, *, day=1):
     return row(ref, 2, a, 0, 1, "talk", day), row(ref+1, 1, b, 0, 2, "talk", day)
 
 
+def test_only_verified_calls_after_an_answer_echo_count_toward_one_promise():
+    p = person(1, *job(2, "bell"), *job(4, "bell"))
+    p.update(speech=[answer("accept_bell", n, n) for n in (2, 4)],
+             actions=[action("convene", 1, ok=False, transition=True),
+                      action("convene", 6, ok=False, transition=True),
+                      action("convene", 8, day=2, ok=False, transition=True)])
+    assert not analysis.promises(p, 4)["fulfilled_bell"]
+    assert not analysis.promises(p, 4, credits={0, 2})["fulfilled_bell"]
+    score = analysis.promises(p, 4, credits={1})
+    assert score["pledges_bell"] == 2 and score["fulfilled_bell"] == score["fulfilled"] == 1
+
+
 def test_each_answer_requires_its_offer_echo_and_later_unique_action_on_the_same_day():
     p = person(1, *job(1, "kit"), *job(3, "watch"), *job(5, "watch"), *job(7, "bell"))
     p.update(speech=[answer("accept_" + name, n, n) for n, name in
