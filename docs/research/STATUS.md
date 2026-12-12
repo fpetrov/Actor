@@ -352,3 +352,9 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 - Paused the two test runners to disable audio at the user's request. Kept 40 + 26 completed coordination rooms. Moved incomplete 931 standard and the interrupted motion pilot out of the scoring roots, then restarted with the same code and seeds. [Audio settings and scope](reproduce.md#как-запускать-матчи-без-звука).
 - For three empty menu samples the macOS CoreAudio property `kAudioProcessPropertyIsRunningOutput` was 1 for the original test client and 0 for each variant with audio disabled. It stayed 0 in checks of both authorities and all eight guests after restart, including at council time. No sound was recorded and no system volume control was changed.
 - `a6269c4` adds a local human seat or a view through a single agent. Hidden clients and the private authority get a per-process quiet flag. Only agents have an Actor endpoint. 29 launcher, join and broker tests passed. Native acceptance of this path remains separate.
+
+
+## 2026-12-12 · Navigation and care pilot
+
+- On `94cad9b` the [motion collector](architecture.md#two-complete-watches-with-a-private-motion-trace) reconciled 2,206 commands including 36 replacements at the bridge. All ten displaced steering updates were followed by cancellation stops. Keep the distinction between receipt, arrival and confirmed effect.
+- The same [two watches](care.md#two-different-dawns-under-the-same-council-result) exposed 46.67 observer-seconds with a visible casualty and no bandage in the lost watch. Four of six cancelled approaches across both games ended in contact. Public verdict and ending checks passed. These are exploratory measurements, excluded from the planned factorial comparisons.

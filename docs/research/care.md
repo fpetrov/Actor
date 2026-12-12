@@ -105,3 +105,20 @@ The pilots use starts 1797 and 1798 with informal accusations on both sides. Pro
 * Primary outcome is the number of confirmed rescues per game across all controlled civilians. Use the average of the within-channel effects of enabling sharing. A person with a second bandage may need it themselves. Do not count a hand-off as a rescue.
 * Record requests, replies, matched transfers, later rescues by recipients, total time spent waiting and win and survival rates. Report the difference of sharing effects across channel sets. Study the number of bystander and monster receipts of the two exchange intents in the sharing arms. One line can reach several listeners. Include receipts even when the sender did not see its echo in time to confirm the send. Treat any bystander receipt of an aside as an error.
 * Keep every game in the denominator. Contact and remaining supplies are outcomes, not random assignments. An earlier conversation can change a route, a purchase, or the council result. Addressability checks may also exclude someone during voice cooldown. No one can identify the effect on would-be donors from a subset selected for completed trades. Report paired intervals over starts, with no deployment decision from a small number of trades. Starts 1600–1603 and the scripted transfers at 705 are excluded.
+
+
+### Two different dawns under the same council result
+
+[Two four-person watches](results/vigil-motion-pilot/report.json). Both councils retained everyone. Each time a single civilian correctly named the monster and the two ordinary residents abstained. In both watches the village completed the work requirement. At 1797 the village won at dawn. At 1798 it lost with two controlled civilians eliminated. There were two confirmed night treatments in each.
+
+| Civilian observer-seconds | 1797 | 1798 |
+| --- | ---: | ---: |
+| Observed night | 232.21 | 231.86 |
+| At least one visible casualty | 39.57 | 124.93 |
+| Helper unable to act | 0 | 26.75 |
+| Mobile but no kit | 0 | 46.67 |
+| Direct command available | 0.22 | 2.34 |
+| Mobile with kit, close threat, no direct command | 9.12 | 5.54 |
+| Other mobile time with kit, no direct command | 30.23 | 43.64 |
+
+Across the two games 6 of 9 approaches were cancelled. Four came back in contact with the same patient and two with a refuge available. The six treatment decisions yielded four confirmations. At 1797 each of six resident sightings was followed by seeing the resident healthy again. Several observers can see the same resident. At 1798 four resident sightings and three guest sightings remained unresolved. The disappearance of a resident does not prove a death. The two watches motivate a check of why equipped helpers often spend time outside reach. They cannot tell us how the same villages would have fared with a different treatment policy.

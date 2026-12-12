@@ -163,3 +163,14 @@ globally unless movement commands are lost or completion improves.
 | Await acknowledgement | 192 | 192 | 0 | 0 | 1,734.97 ms |
 
 For each seat subtract the two eager block times from the two confirmed times and divide by 16 legs. The mean extra time per leg over the four seats was 0.22, 6.79 and 6.27 ms by room. In each immediate block, the next turn replaced the seven intermediate stops inside Python. The last stop in every block reached the bridge. This leaves a separate question. Natural matches in the [advisor comparison](counsel.md) did produce `CommandSuperseded` from the bridge. An application dominated by queued jobs and cancellation can differ from one Skill walking all eight legs. The next check records the kind of motion command, cleanup flag and outcome during ordinary watches without saving destinations or message payloads.
+
+
+### Two complete watches with a private motion trace
+
+[Reconciled report](results/vigil-motion-pilot/report.json) · [Reader and check](../../scripts/vigil_motion.py) · [Opportunity measurements](care.md#when-an-injured-person-is-visible)
+
+`python scripts/vigil_motion.py --player "$PLAYER" --seeds 1797 1798 --endorsement both --output build/motion-pilot` runs the council wording pilot. It adds a passive per-owner callback. For each queued navigation envelope the observer retains its command ID and stop flag. It checks synchronous issuance against the originating Skill's cleanup flag, eventual stream reply and final wire count. The next on-wire motion command can differ from the next locally issued one. Directing the actor, saving route payloads and reading another session are outside the observer.
+
+Across the two watches the eight players issued 2,206 commands of all kinds. All reached the bridge. Of 1,908 steering updates, 1,898 were accepted and ten were replaced. Every one of those ten was followed by a stop during cancellation cleanup. Of 104 stops, 78 were accepted and 26 were replaced by steering. Of the 35 stops marked as cleanup, 22 were accepted and 13 were superseded. There were no unaccounted navigation commands. Replacement describes delivery. Acknowledging steering does not establish arrival. Blocking all future turns on individual stop acknowledgements is not warranted by these pilots.
+
+For the independent profiles use formal accusations, starts 1830–1833 with four guests, then 1834–1835 with eight. Check both command categories, the successor of each replacement, and whether lost steering appears outside cancellation.

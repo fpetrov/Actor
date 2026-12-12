@@ -248,6 +248,11 @@
       "entry": "scripts/vigil_morning.py",
       "status": "pilot"
     },
+    "vigil-motion-pilot": {
+      "code": "94cad9b344390fbbb02f3009e4de2ab571c6e84e",
+      "entry": "scripts/vigil_motion.py",
+      "status": "profile"
+    },
     "vigil-prefix-cpu": {
       "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
       "entry": "scripts/vigil_prefix.py",
