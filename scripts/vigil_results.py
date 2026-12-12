@@ -36,6 +36,8 @@ EXTRA = {
     "timing": ("mistaken_ballots_per_civilian", "abstentions_per_civilian", "marked_switches"),
     "transfer": ("mistaken_ballots_per_civilian", "abstentions_per_civilian", "alternatives", "adjusted_ballots"),
     "morning": ("opening_choices", "morning_ready_s", "morning_work_s", "morning_kit_s"),
+    "verdict": ("resident_correct", "resident_mistakes", "resident_abstain", "correct_exile",
+                "innocent_exile", "one_switch", "outvoted", "ready_at_loss"),
 }
 
 

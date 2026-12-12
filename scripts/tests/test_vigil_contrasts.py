@@ -58,3 +58,19 @@ def test_transfer_preserves_half_units_and_controls_for_four_planned_comparisons
     groups["both"]["points"].pop()
     with pytest.raises(ValueError):
         table.transfer(sample)
+
+
+def test_resident_endorsement_analysis_uses_only_the_four_assigned_cells():
+    plan = artifacts.read_json(table.scores.PLANS / "verdict.json")
+    n = len(plan["seeds"])
+    values = dict(formal=4, plain_village=0, plain_monster=5, plain_both=2, repeat=6)
+    sample = dict(plan, config="a"*64,
+                  metrics={"resident_correct": {k: dict(points=[v]*n) for k, v in values.items()}})
+    report = table.verdict(sample)
+    assert report["comparisons"] == 3 and n == 16
+    assert {k: v["delta"] for k, v in report["paired"].items()} == dict(
+        plain_village=-3.5, plain_monster=1.5, interaction=1)
+    assert report["paired"]["plain_monster"]["holm"] == round(6 / 2**n, 10)
+    sample["metrics"]["resident_correct"]["repeat"]["points"][0] = 1.5
+    with pytest.raises(ValueError):
+        table.verdict(sample)

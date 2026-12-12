@@ -1,4 +1,4 @@
-"""Explicit, paired comparisons of multiple strategic interventions on two game outcomes."""
+"""Explicit, paired comparisons of predeclared interventions on discrete game outcomes."""
 from __future__ import annotations
 
 import argparse
@@ -44,6 +44,22 @@ def transfer(panel):
                               starts=panel["seeds"], paired=matched.family(series)), digits=10)
 
 
+def verdict(panel):
+    names = ("formal", "plain_village", "plain_monster", "plain_both")
+    if (panel["reference"] != "formal" or set(panel["arms"]) != {*names, "repeat"} or panel["seats"] != 4
+            or len(set(panel["seeds"])) != len(panel["seeds"])):
+        raise ValueError("Unrelated endorsement study")
+    groups = {k: integers(panel, "resident_correct", 1, k) for k in panel["arms"]}
+    rows = list(zip(*(groups[k] for k in names), strict=True))
+    series = {
+        "plain_village": ([v + b - f - m for f, v, m, b in rows], 2),
+        "plain_monster": ([m + b - f - v for f, v, m, b in rows], 2),
+        "interaction": ([b - m - v + f for f, v, m, b in rows], 1),
+    }
+    return stats.rounded(dict(config=panel["config"], comparisons=len(series),
+                              starts=panel["seeds"], paired=matched.family(series)), digits=10)
+
+
 def summarize(panel):
     pairs = [(a, panel["reference"]) for a in panel["arms"] if a != panel["reference"]] + list(DIRECT)
     if len(pairs) != len(set(pairs)):
@@ -60,8 +76,9 @@ def summarize(panel):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--panel", choices=("agents", "transfer"), default="agents")
+    reports = {"agents": summarize, "transfer": transfer, "verdict": verdict}
+    p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")
     args = p.parse_args()
-    function = transfer if args.panel == "transfer" else summarize
+    function = reports[args.panel]
     print(json.dumps(function(scores.read_panel(args.results, args.panel)), indent=2))
