@@ -1,0 +1,27 @@
+{
+  "study": "language.v1",
+  "seed": 166541,
+  "train": {"start": 91000, "count": 256},
+  "validation": {"start": 92000, "count": 48},
+  "test": {"start": 93000, "count": 96},
+  "calls": 8,
+  "token_stop": 46000,
+  "timeout": 90,
+  "probes": [
+    {"name": "astra_63", "model": "gpt-6.3-astra", "effort": "low"},
+    {"name": "sol_62", "model": "gpt-6.2-sol", "effort": "low"},
+    {"name": "terra_low", "model": "gpt-6.1-terra", "effort": "low"},
+    {"name": "terra_high", "model": "gpt-6.1-terra", "effort": "high"},
+    {"name": "sol_61_low", "model": "gpt-6.1-sol", "effort": "low"},
+    {"name": "sol_61_high", "model": "gpt-6.1-sol", "effort": "high"},
+    {"name": "astra_6_low", "model": "gpt-6-astra", "effort": "low"},
+    {"name": "astra_6_high", "model": "gpt-6-astra", "effort": "high"},
+    {"name": "terra_brief", "model": "gpt-6.1-terra", "effort": "low", "style": "brief"},
+    {"name": "terra_recent", "model": "gpt-6.1-terra", "effort": "low", "memory": "recent"},
+    {"name": "qwen", "model": "Qwen/Qwen3-0.6B"},
+    {"name": "qwen_brief", "model": "Qwen/Qwen3-0.6B", "style": "brief"},
+    {"name": "qwen_recent", "model": "Qwen/Qwen3-0.6B", "memory": "recent"},
+    {"name": "qwen_ledger", "model": "Qwen/Qwen3-0.6B", "memory": "ledger"},
+    {"name": "qwen_rotate", "model": "Qwen/Qwen3-0.6B", "rotate": true}
+  ]
+}

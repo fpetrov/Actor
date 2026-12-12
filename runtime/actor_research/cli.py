@@ -12,10 +12,15 @@ def main(argv=None):
     sub = p.add_subparsers(dest="command", required=True)
     for command, description in [("relay", "run a paired Relay study on CPU"),
                                  ("induce", "learn, validate and reload portable delivery recipes"),
-                                 ("robust", "repeat Relay against a bidding team with CPU neural policies")]:
+                                 ("robust", "repeat Relay against a bidding team with CPU neural policies"),
+                                 ("language", "compare frozen language guidance on Relay and generated items")]:
         study = sub.add_parser(command, help=description)
         study.add_argument("--config", type=Path, required=True)
         study.add_argument("--output", type=Path, required=True)
+        if command == "language":
+            study.add_argument("--allow-remote", action="store_true", help="enable bounded Codex choices")
+            study.add_argument("--local", type=Path, help="use verified offline Qwen weights")
+            study.add_argument("--replay", type=Path, help="score a previous run without providers")
     check = sub.add_parser("verify", help="verify a completed directory against its checksums")
     check.add_argument("path", type=Path)
     args = p.parse_args(argv)
@@ -30,6 +35,12 @@ def main(argv=None):
             from . import induction
             def execute(config, output):
                 return asyncio.run(induction.execute(config, output))
+        elif args.command == "language":
+            import asyncio
+            from . import language
+            def execute(config, output):
+                return asyncio.run(language.execute(config, output, allow_remote=args.allow_remote,
+                                                     local=args.local, replay=args.replay))
         elif args.command == "robust":
             import torch
             from .robustness import execute
