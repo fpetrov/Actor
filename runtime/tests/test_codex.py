@@ -52,6 +52,7 @@ class FakeSDK:
                                                 "arguments": {"duration_seconds": 0.01}}},
                                    {"decision": {"kind": "finish", "status": "success", "reason": None}}]
         self.clients, self.inputs, self.schemas, self.thread_options = [], [], [], []
+        self.efforts = []
         self.interrupted = []
         self.blocked = blocked
         self.started = asyncio.Event()
@@ -105,7 +106,8 @@ class FakeSDK:
         class Thread:
             active = None
 
-            async def turn(self, input, *, output_schema):
+            async def turn(self, input, *, output_schema, **kwargs):
+                sdk.efforts.append(kwargs)
                 sdk.inputs.append(input)
                 sdk.schemas.append(output_schema)
                 if self.active is None:
@@ -276,6 +278,17 @@ async def test_one_sdk_process_fresh_thread_between_self_contained_decisions(ses
     assert sum(isinstance(item, TextInput) for item in sdk.inputs)==2
     assert sum(isinstance(item, ExternalMessage) for item in sdk.inputs) == 2
     assert brain.report()["adapter"]["unique_model_turns"] == 2
+    assert sdk.efforts == [{}] * 4
+
+
+async def test_effort_belongs_to_both_public_turn_inputs_and_rotates_with_thread(session):
+    sdk = FakeSDK()
+    brain = CodexBrain(adapter=sdk.adapter(effort="medium"))
+    result = await ObjectiveRunner(session, registry(), brain).run(Objective(text="Wait briefly and finish"))
+    assert result.status == "succeeded" and sdk.efforts == [{"effort": "medium"}] * 4
+    assert brain.report()["adapter"]["effort"] == "medium"
+    with pytest.raises(ValueError):
+        sdk.adapter(effort="invented")
 
 
 async def test_cancel_during_model_turn_interrupts_sdk_no_skill_starts(session):

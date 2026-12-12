@@ -132,6 +132,7 @@ def join(args):
     if args.operation=="match":runtime += ["--match-policy",args.match_policy or profile.match_policy]
     if args.config:runtime += ["--config",str(args.config.resolve())]
     if args.model:runtime += ["--model",args.model]
+    if getattr(args,"effort",None):runtime += ["--effort",args.effort]
     processes=[]
     previous_handlers={}
     spawning=_RegisteredSpawn()
@@ -211,6 +212,7 @@ def main(argv=None):
     join_parser.add_argument("room");join_parser.add_argument("--game");join_parser.add_argument("--brain")
     join_parser.add_argument("--operation",choices=("match","agent"),default="match")
     join_parser.add_argument("--match-policy");join_parser.add_argument("--objective");join_parser.add_argument("--model")
+    join_parser.add_argument("--effort",help="Requested reasoning effort for a supported provider and model")
     join_parser.add_argument("--config",type=Path);join_parser.add_argument("--client",type=Path)
     join_parser.add_argument("--client-manifest",type=Path);join_parser.add_argument("--client-sha256")
     join_parser.add_argument("--player-name",default="Agent Pilot");join_parser.add_argument("--port",type=int,default=0)

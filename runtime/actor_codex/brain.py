@@ -23,13 +23,13 @@ class CodexBrain:
         "codex_stream_limit",
     })
 
-    def __init__(self, *, model=None, adapter=None, max_turns=24,
+    def __init__(self, *, model=None, effort=None, adapter=None, max_turns=24,
                  usage_warning_tokens=100000, usage_limit_tokens=200000):
         if (type(max_turns) is not int or max_turns < 1 or
                 type(usage_warning_tokens) is not int or usage_warning_tokens < 1 or
                 type(usage_limit_tokens) is not int or usage_limit_tokens < usage_warning_tokens):
             raise ValueError("Codex episode limits must be positive and ordered")
-        self.adapter = adapter or OfficialCodexAdapter(model=model)
+        self.adapter = adapter or OfficialCodexAdapter(model=model, effort=effort)
         self.turns = []
         self.max_turns, self.usage_warning_tokens, self.usage_limit_tokens = max_turns, usage_warning_tokens, usage_limit_tokens
         self.usage_totals = {}

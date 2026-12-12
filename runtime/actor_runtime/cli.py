@@ -149,6 +149,8 @@ async def serve(args, *, server_factory=None):
                 except TimeoutError:
                     pass
             options = {"model": args.model} if args.model else {}
+            if getattr(args, "effort", None):
+                options["effort"] = args.effort
             if args.brain == "codex":
                 options.update(max_turns=config.brain.max_decisions,
                     usage_warning_tokens=config.brain.usage_warning_tokens,
@@ -236,6 +238,7 @@ def main(*, server_factory=None):
     parser.add_argument("--objective", help="User objective for the selected Brain")
     parser.add_argument("--match-policy", default="agents-arena", help="Installed actor.match_policies lifecycle policy")
     parser.add_argument("--model", help="Optional provider model override; otherwise uses its configured default")
+    parser.add_argument("--effort", help="Optional provider reasoning effort for a model supporting this setting")
     parser.add_argument("--decision-timeout", type=float)
     parser.add_argument("--objective-timeout", type=float)
     parser.add_argument("--max-decisions", type=int)

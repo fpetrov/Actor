@@ -19,6 +19,7 @@ from .launch import codex_launch_args, filtered_environment
 from .policy import PolicyPreflight, RESTRICTIVE_OVERRIDES, mcp_disable_override
 
 SDK_VERSION = "0.162.1"
+EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 BASE_INSTRUCTIONS = (
     "You control an ACTOR game agent by choosing an available Runtime Skill or a bounded plan at a decision point. "
     "A plan has up to four sequential Skill calls, up to two one-shot conditions and an optional failure fallback. "
@@ -116,8 +117,11 @@ def _thread_policy(names):
 
 
 class OfficialCodexAdapter:
-    def __init__(self, *, model: str | None = None, sdk=None,
+    def __init__(self, *, model: str | None = None, effort: str | None = None, sdk=None,
                  config_client_factory=None, config_response_model=None):
+        if effort is not None and (type(effort) is not str or effort not in EFFORTS):
+            raise ValueError("Unsupported reasoning effort")
+        self.effort = effort
         self.model = model
         self.sdk = sdk
         self.client = self.thread = self.workspace = None
@@ -179,6 +183,16 @@ class OfficialCodexAdapter:
             await owner.close()
 
     async def start_episode(self, objective: str, catalog: list[dict]):
+        schema = decision_schema(catalog)
+        compact = compact_catalog(catalog)
+        trusted_catalog = json.dumps(compact, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        metrics = {"source_bytes": len(json.dumps(catalog, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":")).encode()), "trusted_bytes": len(trusted_catalog.encode()),
+            "unique_schemas": len(compact["schemas"])}
+        await self._prepare(objective, schema, BASE_INSTRUCTIONS,
+                            "Available Runtime Skill catalog (trusted installed metadata):\n" + trusted_catalog, metrics)
+
+    async def _prepare(self, objective, schema, instructions, developer, metrics):
         if self.thread is not None:
             raise ActorError("codex_episode_busy", "A Codex objective episode is already active")
         if self._policy_preflight is not None and not self._policy_preflight.closed:
@@ -198,12 +212,8 @@ class OfficialCodexAdapter:
         self._thread_generation=self._thread_decisions=self._thread_rotations=0
         self._decision_epoch = 0
         self._decision_interrupt_requested = False
-        self.schema = decision_schema(catalog)
-        compact = compact_catalog(catalog)
-        trusted_catalog = json.dumps(compact, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-        self.catalog_metrics = {"source_bytes": len(json.dumps(catalog, ensure_ascii=False, sort_keys=True,
-            separators=(",", ":")).encode()), "trusted_bytes": len(trusted_catalog.encode()),
-            "unique_schemas": len(compact["schemas"])}
+        self.schema = schema
+        self.catalog_metrics = metrics
         try:
             self.workspace = tempfile.TemporaryDirectory(prefix="actor-codex-")
             self.closed = False
@@ -218,9 +228,9 @@ class OfficialCodexAdapter:
                 raise ActorError("codex_authentication_required", "Sign in with: actor-runtime codex login")
             self._thread_options = dict(cwd=self.workspace.name,
                 sandbox=self.sdk.Sandbox.read_only, approval_mode=self.sdk.ApprovalMode.deny_all,
-                ephemeral=True, model=self.model, base_instructions=BASE_INSTRUCTIONS,
+                ephemeral=True, model=self.model, base_instructions=instructions,
                 config=_thread_policy(names),
-                developer_instructions="Available Runtime Skill catalog (trusted installed metadata):\n" +trusted_catalog)
+                developer_instructions=developer)
             self._episode_objective=objective
             self.interrupt_requested = False
             self.closed = False
@@ -250,7 +260,10 @@ class OfficialCodexAdapter:
         # A cancelled request can reach the SDK before returning its handle.
         # Register the attempt before awaiting; empty handles then remain unknown.
         self._decision_turn_request_attempted = True
-        handle = await self.thread.turn(input, output_schema=self.schema)
+        options = {"output_schema": self.schema}
+        if self.effort is not None:
+            options["effort"] = self.effort
+        handle = await self.thread.turn(input, **options)
         self.handles.append(handle)
         generation=self._turn_threads.setdefault(handle.id,self._thread_generation)
         if generation!=self._thread_generation:
@@ -280,6 +293,11 @@ class OfficialCodexAdapter:
         return dict(self._last_decision_tools)
 
     async def decide(self, external_json: str) -> CodexReply:
+        if type(external_json) is not str:
+            raise TypeError("Expected a string snapshot")
+        return await self._decide(external_json)
+
+    async def _decide(self, external_json: str | None) -> CodexReply:
         if self._decision_task is None:
             self._last_decision_tools = {}
         if self.thread is None or self.closed:
@@ -302,8 +320,9 @@ class OfficialCodexAdapter:
                 objective = self.objective
                 self.objective = None
                 await self._start_turn(self.sdk.TextInput(objective))
-            external = self.sdk.ExternalMessage(tool_name="actor_game", namespace="world_state", content=external_json)
-            await self._start_turn(external)
+            if external_json is not None:
+                external = self.sdk.ExternalMessage(tool_name="actor_game", namespace="world_state", content=external_json)
+                await self._start_turn(external)
             # ExternalMessage joins a regular active turn. Consume each public handle's
             # subscription even when both refer to the same turn; count unique IDs only.
             results = await asyncio.gather(*(self._run_handle(handle) for handle in self.handles))
@@ -441,6 +460,7 @@ class OfficialCodexAdapter:
 
     def report(self):
         return {"sdk_version": SDK_VERSION, "authentication_mode": self.authentication_mode,
+                **({"effort": self.effort} if self.effort is not None else {}),
                 "sandbox": "read-only", "ephemeral": True, "schema_mode": "wrapped_any_of",
                 "unique_model_turns": len(self.turn_ids), "interrupted": bool(self.interrupted_turn_ids),
                 "interrupted_turns": len(self.interrupted_turn_ids),
