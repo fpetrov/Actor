@@ -301,7 +301,13 @@ namespace Actor.Presentation
 
         private void PlanHunterRoute(Vector2 from, Vector2 to)
         {
-            hunterDestination = to; hunterWaypoint = 0; hunterPath.Clear();
+            hunterDestination = to; hunterWaypoint = 0;
+            PlanVillageRoute(from, to, hunterPath);
+        }
+
+        private void PlanVillageRoute(Vector2 from, Vector2 to, List<Vector2> path)
+        {
+            path.Clear();
             // Join the shared trail network from doorways and from between grid points.
             int start = Node(from), sx = start%trailWidth, sy = start/trailWidth;
             float nearest = float.PositiveInfinity;
@@ -338,8 +344,8 @@ namespace Actor.Presentation
                     if (d<bestDistance) { bestDistance=d; best=n; }
                 }
             }
-            for (int n=best;n>=0;n=parentNode[n]) hunterPath.Add(TrailPoint(n));
-            hunterPath.Reverse();
+            for (int n=best;n>=0;n=parentNode[n]) path.Add(TrailPoint(n));
+            path.Reverse();
         }
     }
 }

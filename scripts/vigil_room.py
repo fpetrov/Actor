@@ -1,0 +1,218 @@
+"""Bounded local room for exercising the real Vigil client, authority and Actor bridge.
+
+Only loopback URLs and our own child processes are used. Each participant has
+its own RuntimeServer and owner credential. A coordinator may grade both seats
+after the match but a policy receives just its own RuntimeSession.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+from contextlib import asynccontextmanager
+import json
+import math
+import os
+from pathlib import Path
+import secrets
+import socket
+import sys
+import time
+import urllib.request
+
+from actor.core.v1 import actor_pb2 as core
+from actor_runtime.extensions import ExtensionRegistry
+from actor_runtime.server import RuntimeServer
+from actor_vigil import ACT, NAVIGATE, WATCH, WORK, pb
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def port(kind: int) -> int:
+    with socket.socket(socket.AF_INET, kind) as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+async def stop(process):
+    if process.returncode is not None:
+        return
+    try:
+        process.terminate()
+        await asyncio.wait_for(process.wait(), 12)
+    except ProcessLookupError:
+        await process.wait()
+    except TimeoutError:
+        process.kill()
+        await process.wait()
+
+
+async def wait_until(predicate, timeout: float, label: str, processes=()):
+    async with asyncio.timeout(timeout):
+        while not (value := predicate()):
+            if any(p.returncode is not None for p in processes):
+                raise RuntimeError(f"Local process exited while waiting for {label}")
+            await asyncio.sleep(.03)
+        return value
+
+
+async def rooms(api, broker):
+    # Listing never leaves the isolated broker. Do not inherit HTTP proxies.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler())
+
+    def query():
+        with opener.open(api + "/rooms", timeout=1) as response:
+            return json.load(response)["rooms"]
+
+    async with asyncio.timeout(15):
+        while broker.returncode is None:
+            try:
+                return await asyncio.to_thread(query)
+            except OSError:
+                await asyncio.sleep(.1)
+        raise RuntimeError("Local room broker failed to start")
+
+
+def state(session):
+    return session.world.latest(pb.WatchObservation, capability_id=WATCH)
+
+
+def work(session):
+    return session.world.latest(pb.WorkObservation, capability_id=WORK)
+
+
+async def wait_watch(session, predicate, *, timeout=10):
+    async with asyncio.timeout(timeout):
+        async with session.world.changed:
+            while True:
+                if session.closed.is_set():
+                    raise RuntimeError("Local player disconnected")
+                view = state(session)
+                if view is not None and predicate(view):
+                    return view
+                await session.world.changed.wait()
+
+
+@asynccontextmanager
+async def room(player: Path, output: Path, seats=2):
+    if not 2 <= seats <= 8 or not player.is_file():
+        raise ValueError("Require a Vigil executable and 2..8 participants")
+    exe = player.resolve(strict=True)
+    output = output.resolve()
+    output.mkdir(parents=True, exist_ok=False, mode=0o700)
+    http_port = port(socket.SOCK_STREAM)
+    api = f"http://127.0.0.1:{http_port}"
+    clean = {key: os.environ[key] for key in ("PATH", "HOME", "LANG", "SYSTEMROOT", "SystemRoot",
+             "TMPDIR", "TEMP", "TMP", "USER", "LOGNAME", "USERPROFILE", "LOCALAPPDATA", "APPDATA")
+             if key in os.environ}
+    broker_env = dict(clean, FORD_SERVER=str(exe), FORD_HTTP_PORT=str(http_port),
+                      FORD_BIND="127.0.0.1", FORD_PUBLIC_HOST="127.0.0.1", FORD_LOOPBACK_ONLY="1",
+                      FORD_FIRST_PORT=str(port(socket.SOCK_DGRAM)), FORD_MAX_ROOMS="1",
+                      FORD_LOG_DIR=str(output))
+    clients, servers, sessions = [], [], []
+    registry = ExtensionRegistry.discover()
+    with (output / "broker.log").open("wb") as log:
+        broker = await asyncio.create_subprocess_exec(
+            sys.executable, str(ROOT / "deploy/ford/room_broker.py"),
+            env=broker_env, stdout=log, stderr=log, stdin=asyncio.subprocess.DEVNULL)
+    try:
+        if await rooms(api, broker):
+            raise RuntimeError("Isolated room broker must be empty")
+        code = None
+        for number in range(1, seats + 1):
+            token = secrets.token_urlsafe(36)
+            server = RuntimeServer(registry, token, port=0, command_timeout_ms=800)
+            await server.start()
+            servers.append(server)
+            client = await asyncio.create_subprocess_exec(
+                str(exe), "-batchmode", "-nographics", "-logFile", str(output / f"seat-{number}.log"),
+                "--ford-api", api, "--ford-name", f"Pilot {number}", "--ford-capacity", str(seats),
+                "--control-mode", "actor", "--actor-endpoint", f"http://127.0.0.1:{server.port}",
+                *(["--ford-join", code] if code else ["--ford-create", "Local research"]),
+                env=dict(clean, ACTOR_BRIDGE_TOKEN=token), stdin=asyncio.subprocess.DEVNULL,
+                stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+            clients.append(client)
+            session = await server.next_session(timeout=70)
+            await asyncio.wait_for(session.ready.wait(), 10)
+            await wait_watch(session, lambda v: v.stamp.phase == "lobby")
+            sessions.append(session)
+            if code is None:
+                listing = await rooms(api, broker)
+                if len(listing) != 1:
+                    raise RuntimeError("Expected one isolated room")
+                code = listing[0]["code"]
+            print(f"Vigil guest {number}/{seats} ready", flush=True)
+        await asyncio.gather(*(wait_watch(s, lambda v: v.players == seats) for s in sessions))
+        yield sessions
+    finally:
+        try:
+            await asyncio.gather(*(s.stop() for s in servers), return_exceptions=True)
+        finally:
+            try:
+                await asyncio.gather(*(stop(c) for c in clients))
+            finally:
+                await stop(broker)
+
+
+async def command(session, capability, request, *, reject=False):
+    number = session.command(capability, request, ttl_ms=750)
+    result = await wait_until(lambda: next((r for r in session.command_results if r.command_id == number), None),
+                              3, "bridge response")
+    expected = core.COMMAND_STATUS_REJECTED if reject else core.COMMAND_STATUS_ACCEPTED
+    if result.status != expected:
+        raise RuntimeError(f"Unexpected {capability} reply {result.status} ({result.error.code})")
+    return result
+
+
+async def start_watch(sessions):
+    owner = next(s for s in sessions if state(s).host)
+    await command(owner, ACT, pb.ActionCommand(expected=state(owner).stamp, kind=pb.ACTION_KIND_START))
+    return await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "day") for s in sessions))
+
+
+async def smoke(sessions):
+    started = time.monotonic()
+    guest = next(s for s in sessions if not state(s).host)
+    lobby = state(guest).stamp
+    await command(guest, ACT, pb.ActionCommand(expected=lobby, kind=pb.ACTION_KIND_START), reject=True)
+    views = await start_watch(sessions)
+    if (sum(v.role in ("werewolf", "vampire") for v in views) != 1 or
+            not all(v.coins == 3 and not v.inventory and not v.selected for v in views)):
+        raise RuntimeError("Unexpected role or starting inventory")
+    await command(guest, ACT, pb.ActionCommand(expected=lobby, kind=pb.ACTION_KIND_TRADE), reject=True)
+    await command(guest, NAVIGATE, pb.NavigateCommand(expected=state(guest).stamp,
+                  destination=pb.Point(x=-1), within=12), reject=True)
+    pos = state(guest).position
+    dest = work(guest).order.destination
+    if not work(guest).order.HasField("destination"):
+        raise RuntimeError("No active personal order")
+    if math.hypot(pos.x - dest.x, pos.y - dest.y) < 65:
+        dest = work(guest).engineer
+    await command(guest, NAVIGATE, pb.NavigateCommand(expected=state(guest).stamp, destination=dest, within=12))
+    await wait_watch(guest, lambda v: math.hypot(pos.x-v.position.x, pos.y-v.position.y) > 7, timeout=4)
+    await asyncio.sleep(1.2)
+    after = state(guest).position
+    await asyncio.sleep(.6)
+    settled = state(guest).position
+    drift = math.hypot(after.x - settled.x, after.y - settled.y)
+    if drift > 2:
+        raise RuntimeError("An expired navigation intent kept moving the client")
+    return {"schema": "vigil.smoke.v1", "players": len(sessions), "private_roles": True,
+            "empty_start": True, "expected_rejections": 3, "expiry_drift": round(drift, 2),
+            "observed_motion": round(math.hypot(pos.x-after.x, pos.y-after.y), 2),
+            "elapsed_after_ready": round(time.monotonic()-started, 3)}
+
+
+async def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--player", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True, help="new private diagnostics directory")
+    parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
+    args = parser.parse_args()
+    async with room(args.player, args.output, args.seats) as sessions:
+        report = await smoke(sessions)
+    (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

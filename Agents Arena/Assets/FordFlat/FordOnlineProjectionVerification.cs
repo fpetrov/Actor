@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -204,6 +205,14 @@ namespace Actor.Presentation
                     SetSession(nameof(FordNetSession.IsAuthority), true);
                 }
             }
+            // Only set the owned-input flag while evaluating the adapter.
+            // The projection fixture has no transport for RTT interpolation.
+            public void AsControlledGuest(Action inspect)
+            {
+                SetSession(nameof(FordNetSession.IsClientReady), true);
+                try { AsClient(inspect); }
+                finally { SetSession(nameof(FordNetSession.IsClientReady), false); }
+            }
             public void Project(int peer)
             {
                 ++server.netSerial;
@@ -346,6 +355,34 @@ namespace Actor.Presentation
             bool SeesDroppedBread() => client.looseItems.Exists(x => x.kind == FordItem.Bread && x.count == 9);
             room.Project(2);
             var remote = client.NetResident(NetResidentId(wolf));
+            room.AsControlledGuest(() =>
+            {
+                var view = client.VigilWatch();
+                room.Check(view.Role == "villager" && view.Runes == 0 && !view.Transformed &&
+                           view.Coins == Owner(civilian).coins && client.VigilWork().Order != null,
+                           "Vigil bridge exposes only the receiving player's role, purse and card");
+                room.Check(client.VigilFresh && client.VigilAccepts(view.Stamp),
+                           "Vigil bridge accepts a current stamp on the owned guest");
+                var stale = view.Stamp.Clone();
+                ++stale.Round;
+                room.Check(!client.VigilAccepts(stale), "Vigil bridge rejects an action from another watch");
+                stale = view.Stamp.Clone();
+                stale.Phase = "voting";
+                room.Check(!client.VigilAccepts(stale), "Vigil bridge rejects an action across phases");
+                stale = view.Stamp.Clone();
+                ++stale.Revision;
+                room.Check(!client.VigilAccepts(stale), "Vigil bridge rejects a future snapshot");
+                var visible = client.VigilNearby();
+                room.Check(!visible.People.Any(p => p.Ref == BeastHandle ||
+                           p.Ref == client.NetResidentId(remote)) && !visible.Sites.Any(
+                           s => s.Kind == "pickup" && s.Item == "Bread" && s.Quantity == 9),
+                           "Vigil bridge removes hidden residents and distant dropped items");
+                var last = client.vigilLastSnapshot;
+                client.vigilLastSnapshot -= 2;
+                room.Check(!client.VigilFresh && !client.VigilAccepts(view.Stamp),
+                           "Vigil bridge fails closed while snapshots are stale");
+                client.vigilLastSnapshot = last;
+            });
             room.Check(!client.netInSight.Contains(remote) && !client.NetActorWolf(remote) &&
                            client.Owner(remote).bag.Equipped == FordItem.None && !client.carriesWolfMark &&
                            client.runeCount == 0,
@@ -376,6 +413,17 @@ namespace Actor.Presentation
             room.Check(client.NetActorWolf(remote) && client.netInSight.Contains(remote) &&
                            client.Owner(remote).bag.Equipped == FordItem.Crossbow,
                        "Approaching reveals the transformed resident in view");
+            room.AsClient(() =>
+            {
+                // These fixture snapshots do not replay the motion stream.
+                var prior = client.feet;
+                client.feet = civilian.at;
+                var visible = client.VigilNearby();
+                room.Check(visible.People.Any(p => p.Ref == BeastHandle) &&
+                           !visible.People.Any(p => p.Ref == client.NetResidentId(remote)),
+                           "The visible changed form has no civilian identifier in the bridge");
+                client.feet = prior;
+            });
             room.Check(client.hearthPrints.Count == 1 && client.hearthPrints[0].paw && client.watchBolts.Count == 1 &&
                            client.dustCircles.Count == 1 && client.watchSnares.Count == 1 && SeesDroppedBread() &&
                            client.stones[stone].phase == StonePhase.Spent,
@@ -410,6 +458,17 @@ namespace Actor.Presentation
             room.Check(client.SeatFor(remote).ballot != 4 && client.CouncilLocalSeat.ballot == 2 &&
                            client.SeatFor(remote).votes == 0,
                        "During voting each client sees its own ballot and a sealed receipt for the other");
+            room.AsClient(() =>
+            {
+                var ballot = client.VigilCouncil();
+                room.Check(ballot.Voted && ballot.OwnChoice == 3 &&
+                           ballot.Seats.All(s => s.Votes == 0) &&
+                           client.VigilNearby().People.Count == 0,
+                           "Vigil voting exposes only the owner's choice and no hidden tally or exploration");
+                client.SeatFor(remote).ballot = 7;
+                room.Check(ballot.Equals(client.VigilCouncil()),
+                           "Changing another seat's unannounced vote leaves the entire council view unchanged");
+            });
             room.Check(CouncilSeats.Count == residents.Count && CouncilSeats.FindAll(s => s.isTraveller).Count == 2,
                        "Council includes both humans and " + bots + " NPCs with independent ballots");
         }

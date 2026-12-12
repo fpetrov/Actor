@@ -11,9 +11,14 @@ from actor_runtime.errors import ActorError
 from actor_runtime.extensions import ExtensionPackage, ExtensionRegistry, OpaquePayload, type_url
 from actor_standard import extension_package as standard_package, Transform2DObservation
 from actor_agents_arena import extension_package as arena_package, RoomMembershipObservation
+from actor_vigil import pb as vigil
 
 
 @pytest.mark.parametrize("value", [Transform2DObservation(x=2, y=-3),
+                                   vigil.WatchObservation(role="villager", coins=3),
+                                   vigil.NavigateCommand(destination=vigil.Point(x=77, y=91), within=12),
+                                   vigil.ActionCommand(kind=vigil.ACTION_KIND_JOB, stage=2),
+                                   vigil.ChangeEvent(reason="wounded"),
                                    RoomMembershipObservation(room_id="engineering")])
 def test_known_any_roundtrip(registry, value):
     packed = Any()
@@ -25,7 +30,7 @@ def test_known_any_roundtrip(registry, value):
 
 
 def test_actual_installed_entry_point_discovery(registry):
-    assert set(registry.packages) == {"actor.standard", "actor.standard.communication", "agents-arena"}
+    assert set(registry.packages) == {"actor.standard", "actor.standard.communication", "agents-arena", "vigil"}
 
 
 def test_discovery_loads_plugin_factory_without_game_branch():

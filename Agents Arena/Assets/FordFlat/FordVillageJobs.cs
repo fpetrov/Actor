@@ -185,6 +185,11 @@ namespace Actor.Presentation
         private void HandleVillageJobInput(Keyboard keys)
         {
             if (keys?.mKey.wasPressedThisFrame != true || !VillageJobNear) return;
+            SubmitVillageJob();
+        }
+
+        private void SubmitVillageJob()
+        {
             var card = LocalVillageJob;
             if (NetGuest)
             {

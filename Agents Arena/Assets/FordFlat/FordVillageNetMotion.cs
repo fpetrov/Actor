@@ -214,7 +214,7 @@ namespace Actor.Presentation
             if(!session.IsClientReady || !motionSpawned) { motionAccumulator=0; return; }
             previousFeet=feet;
             var input=acceptLocalKeys && !CraftOpen && !HudConsumesInput && !CouncilActive ?
-                FordMotion.Axis.Of(NetTestDirection ?? ReadNetworkDirection()) : default;
+                FordMotion.Axis.Of(vigilControl ? VigilDirection() : NetTestDirection ?? ReadNetworkDirection()) : default;
             float speed=NetActorSpeed(localResident);
             var stats=OnlineMotionStats;
             while(motionAccumulator>=FordMotion.Step)

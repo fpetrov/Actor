@@ -178,6 +178,7 @@ namespace Actor.Presentation
             if(r.BaseStream.Position<r.BaseStream.Length) NetReadPatrols(r,t);
             else EndPatrols();
             netReceived=true;
+            vigilLastSnapshot=Time.realtimeSinceStartupAsDouble;
         }
 
         // F4 can admit someone from a solo watch, with a local companion, an NPC wolf, or a workbench open.

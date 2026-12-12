@@ -211,7 +211,8 @@ namespace Actor.Presentation
             FordItem.SunPowder => 56, FordItem.AshSeal => 22, FordItem.MirrorCharm => 39, _ => 0 };
         bool IsValidFocus(Resident person,float radius,FordItem kind)
         {
-            if (person==null || person==localResident || ResidentFallen(person) || IsBatFlying(person) ||
+            if (person==null || person==localResident || NetGuest && !netInSight.Contains(person) ||
+                ResidentFallen(person) || IsBatFlying(person) ||
                 (feet-person.at).sqrMagnitude>radius*radius) return false;
             if (kind==FordItem.Bandage && !IsWoundedResident(person)) return false;
             return OpenSegment(feet,person.at);
@@ -265,7 +266,8 @@ namespace Actor.Presentation
             float best=28*28;
             foreach (var p in residents)
             {
-                if (p==localResident || IsWoundedResident(p) || ResidentFallen(p) || ResidentIsWolf(p)) continue;
+                if (p==localResident || NetGuest && !netInSight.Contains(p) ||
+                    IsWoundedResident(p) || ResidentFallen(p) || ResidentIsWolf(p)) continue;
                 float d=(p.at-feet).sqrMagnitude;
                 if (d>best || !OpenSegment(feet,p.at)) continue;
                 victim=p; best=d;

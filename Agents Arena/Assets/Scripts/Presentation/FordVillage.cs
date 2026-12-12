@@ -112,7 +112,11 @@ namespace Actor.Presentation
         private void Start()
         {
             if (library.Count == 0) CreateVillage(null);
-            if (flatView) FordNetSession.EnsureFor(gameObject.scene);
+            if (flatView)
+            {
+                FordNetSession.EnsureFor(gameObject.scene);
+                ConfigureVigilControl();
+            }
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (flatView && !netHeadlessWorld)
             {
@@ -281,6 +285,7 @@ namespace Actor.Presentation
 
         private void OnDestroy()
         {
+            StopVigilControl();
 #if UNITY_ANDROID || UNITY_EDITOR
             DisableMobileTouch();
             DisposeMobileResolution();

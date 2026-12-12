@@ -69,7 +69,7 @@ namespace Actor.Presentation
         [Serializable] private class Heartbeat { public bool started; public Member[] seats; public Receipt[] ack; }
         [Serializable] private class BeatResult { public Receipt[] expired; }
         [Serializable] private class Roster { public bool started; public Member[] seats; public int owner; }
-        private static string Arg(string name,string fallback="")
+        internal static string Arg(string name,string fallback="")
         {
             var args=Environment.GetCommandLineArgs();
             int index=Array.IndexOf(args,name);
@@ -169,7 +169,9 @@ namespace Actor.Presentation
                     transport.UseEncryption=true;
                 }
                 manager.ConnectionApprovalCallback=Approve;
-                transport.SetConnectionData("0.0.0.0",port,"0.0.0.0");
+                string bind = Environment.GetEnvironmentVariable("FORD_LOOPBACK_ONLY") == "1"
+                    ? "127.0.0.1" : "0.0.0.0";
+                transport.SetConnectionData(bind, port, bind);
                 IsAuthority=manager.StartServer();
                 if(!IsAuthority) throw new InvalidOperationException("Could not bind Ford UDP port");
                 RegisterMessages();

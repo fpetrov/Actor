@@ -164,6 +164,7 @@ namespace Actor.Presentation
             var s=FordNetSession.Active;
             if(!s || !s.IsAuthority && !s.IsClientReady)
             {
+                if (vigilBridge != null) StopVigilControl();
                 if(WaitingForOnlineWorld(s))
                 {
                     if(netReceived) { netReceived=false; NetStopMovement(); }
@@ -383,10 +384,11 @@ namespace Actor.Presentation
         }
         private void NetClientFrame(float time,float dt)
         {
-            var keys=Keyboard.current;
-            UpdateFlatHudInput();
+            var keys=vigilControl ? null : Keyboard.current;
+            if (!vigilControl) UpdateFlatHudInput();
             if(keys?.f3Key.wasPressedThisFrame==true && !OnlineMenuOpen && !CouncilActive && !CraftOpen) NetSendCommand(NetStart);
-            NetCraftFrame(time,dt,!OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !WatchFinished && ResidentCanAct(localResident));
+            NetCraftFrame(time,dt,!vigilControl && !OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !WatchFinished && ResidentCanAct(localResident));
+            if (vigilControl) PumpVigilControl();
             bool canInput=!OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !CraftConsumesInput && !CraftOpen && !WatchFinished;
             if(canInput && keys!=null && ResidentCanAct(localResident))
             {

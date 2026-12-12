@@ -102,7 +102,7 @@ namespace Actor.Presentation
             CraftConsumesInput=CraftOpen;
             AdvanceWorkDisplay(dt);
             VerifyCraftFromClient();
-            if (craftReceipt!=null) return;
+            if (craftReceipt!=null || vigilControl) return;
             var keys=Keyboard.current;
             if (!CraftOpen)
             {
