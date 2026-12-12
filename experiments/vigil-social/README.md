@@ -81,3 +81,33 @@ use whole game blocks. Avoid reading p-values into exploratory differences with
 eight starts and many combinations. Repeated votes on one start cannot enlarge
 the number of independent samples. If a cell is incomplete, keep the failed
 folder separately before resuming that exact condition.
+
+
+## Local inference on a moving game clock
+
+A smaller [live panel](live.json) compares four different speech selectors on
+four unused starts. Every arm uses the same evidence memory, movement and
+ballot rules. The cached arm looks up direct Qwen answers, with the same
+emergency exclusions as the live arms. Actual local scoring adds eight finite
+facts from the current observer. Measure the number of answers still
+applicable, response time including backlog, attempts dropped, and measured
+tokens per usable answer. Use room wins, confirmed actions and vote accuracy
+as descriptive outcomes. A single processor worker serves separate forward
+passes in order. Direct and cyclic scoring share the same weights.
+
+```sh
+HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false python scripts/vigil_matrix.py run \
+  --player "$PLAYER" --config experiments/vigil-social/live.json --device mps \
+  --local "$QWEN" --decisions docs/research/results/counsel-v1 --root build/live
+python scripts/vigil_matrix.py score --config experiments/vigil-social/live.json \
+  --root build/live --output build/live-scores
+```
+
+Use `--device cpu` on hosts without Metal. Each live player gets at most six
+decisions with a 0.9 second deadline. The game can progress while the local
+model is running. We separately account for a warmup before joining.
+The observed deadline starts on request. A label must also be current on
+the next available frame. Under load a completed forward can still miss a
+valid opportunity. Track all forwards, including abandoned results. Cyclic
+scoring is one decision with multiple forwards. No prompted names, message
+text, role labels of other players or conversation history go to the model.

@@ -93,7 +93,10 @@ def cell(folder, expected):
     if (len(participants) != expected["seats"] or match["seed"] != seed
             or match["winner"] != participants[0]["summary"]["result"]):
         raise ValueError("Unexpected seats, winner or start")
-    grade = conversations.grade(participants)
+    active = expected.get("strategy", {}).get("guide") in vigil_guides.LOCAL
+    if active != (match.get("meter") is not None):
+        raise ValueError("Missing or unexpected runtime measurement")
+    grade = conversations.grade(participants, meter=match.get("meter"))
     if any(match[k] != grade[k] for k in grade):
         raise ValueError("Match grade differs from trajectories")
     report = files.read_json(folder / "report.json")
@@ -117,18 +120,20 @@ def cohort(rows):
             "agreements": c["agreements"], "orders": c["village_orders"],
             "work_share": c["active_s"] / c["seconds"],
             "alternatives": c.get("altered", 0), "adjusted_ballots": c.get("ballot_changes", 0),
+            "speech_changes": c.get("model_changes", 0), "live_tokens": c.get("worker_total_tokens", 0),
         }
     return result, metrics
 
 
-async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitted=None):
+async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitted=None, local=None, device="cpu"):
     if not (0 <= shard < shards <= len(panel.seeds) and 1 <= limit <= 144):
         raise ValueError("Invalid seed shard or game limit")
     build = vigil_study.identify(player)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     config = {"panel": panel.model_dump(), "build": build, "source": source()}
+    engine = vigil_guides.model([arm.guide for arm in panel.arms.values()], local, device)
     bundles = {name: vigil_guides.Bundle(arm.guide, decisions=decisions, fitted=fitted, test=panel.seeds,
-                                         build=build) for name, arm in panel.arms.items() if arm.guide}
+                                         build=build, engine=engine) for name, arm in panel.arms.items() if arm.guide}
     if bundles:
         config["guides"] = {name: b.identity for name, b in bundles.items()}
     if not (root / "panel.json").exists():
@@ -200,11 +205,13 @@ def main():
     parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--fitted", type=Path)
+    parser.add_argument("--local", type=Path)
+    parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     args = parser.parse_args()
     panel = Panel.model_validate(files.read_json(args.config))
     if args.mode == "run" and args.player:
         asyncio.run(run(panel, args.root, args.player, args.shard, args.shards, args.limit,
-                        decisions=args.decisions, fitted=args.fitted))
+                        decisions=args.decisions, fitted=args.fitted, local=args.local, device=args.device))
     elif args.mode == "score" and args.output:
         score(panel, args.root, args.output)
     else:

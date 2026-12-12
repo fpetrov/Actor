@@ -63,3 +63,20 @@ def test_unique_audience_alignment_excludes_repeated_lines_and_known_gaps():
     e["voice"] = "aside"
     with pytest.raises(ValueError, match="escaped"):
         exposure([one, two, three])
+
+
+def test_charges_abandoned_forwards_and_rejects_unmetered_choices():
+    one = player(1, "villager", inference={"requested": 2, "accepted": 1, "expired": 1},
+                 speech=[dict(source="policy", topic="inquire", options=["ask", "silence"],
+                              choice="silence", status="withheld", reply=0)])
+    other = player(2, "werewolf")
+    meter = dict(usage=dict(scheduled=2, computed=2, abandoned=1, total_tokens=400, input_tokens=400),
+                 latency=[.2, 1.3])
+    result = summary([grade([one, other], meter=meter)])
+    assert result["rates"]["tokens_per_used"] == 400 and result["rates"]["live_coverage"] == .5
+    assert result["rates"]["mean_latency"] == .75 and result["counts"]["model_changes"] == 1
+    with pytest.raises(ValueError, match="inference"):
+        grade([one, other], meter={**meter, "latency": [.2]})
+    one["inference"]["accepted"] = 2
+    with pytest.raises(ValueError, match="decisions"):
+        grade([one, other], meter=meter)

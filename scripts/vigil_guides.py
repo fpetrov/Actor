@@ -3,21 +3,58 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from importlib.metadata import version
 from pathlib import Path
 import sys
 
 from actor_autonomy import learning
-from actor_research import artifacts as files, conversations, strategy
+from actor_research import artifacts as files, conversations, live, providers, qwen, strategy
 from actor_vigil import counsel, social_learning as learn
+from actor_vigil.live import LiveSpeaker
 
 TEACHERS = ("terra_low", "sol_low", "astra_low", "qwen")
+LOCAL = ("live", "live_cycle")
+
+
+class CachedSpeaker:
+    """Apply the same emergency exclusions and decision cap without runtime inference."""
+    def __init__(self, table):
+        self.table = table
+        self.metrics = Counter()
+
+    def __call__(self, frame, choice):
+        cue = LiveSpeaker.cue(frame, choice)
+        if cue and self.metrics["accepted"] < 6:
+            self.metrics["accepted"] += 1
+            return self.table[cue.task]
+
+
+def model(modes, path, device):
+    if not set(modes).intersection(LOCAL):
+        return None
+    if path is None:
+        raise ValueError("A live player needs a local Qwen directory")
+    engine = providers.LocalChoice(path, device=device)
+    # Compile the kernels before joining a room. No player data.
+    prompt = strategy.question("supplies", 3371)
+    warm = engine.answer([prompt], "evidence")
+    print("Local warmup", warm.usage, flush=True)
+    return engine
 
 
 class Bundle:
     """No transcripts or study seeds enter a policy factory."""
-    def __init__(self, mode, *, decisions=None, fitted=None, test=(), build=None):
+    def __init__(self, mode, *, decisions=None, fitted=None, test=(), build=None, engine=None):
         self.mode, self.model, self.teachers = mode, None, {}
         self.identity = {"guide": mode}
+        self.engine = None
+        if mode in LOCAL:
+            if engine is None:
+                raise ValueError("Missing local inference engine")
+            self.engine = engine
+            self.identity.update(device=engine.device, weights=qwen.REVISION, torch=version("torch"),
+                                 transformers=version("transformers"), calls=6, deadline=.9, seed=3371)
+            return
         if mode in {"q", "hybrid"}:
             if fitted is None or not test:
                 raise ValueError("Require fitted training artifact and test seeds")
@@ -32,6 +69,8 @@ class Bundle:
             self.identity["model_sha256"] = meta["files_sha256"]["values.json"]
             self.identity["fit_sha256"] = meta["config_sha256"]
         required = TEACHERS if mode in {"ensemble", "hybrid"} else () if mode in learn.MODES else (mode,)
+        if mode == "cached":
+            required = ("qwen",)
         if required:
             if decisions is None:
                 raise ValueError("Supply a verified language record")
@@ -43,6 +82,17 @@ class Bundle:
         # Independent of the authority seed, hidden role and any other player's trace.
         return learn.policy(self.mode, stream=123731 + index * 8 + position,
                             teachers=self.teachers, model=self.model)
+
+    def worker(self, n):
+        if self.engine is not None:
+            return live.LocalWorker(self.engine, capacity=n, calls=n * 6, cycle=self.mode == "live_cycle")
+
+    def controls(self, index, seat, worker):
+        if self.mode == "cached":
+            return {"speaker": CachedSpeaker(self.teachers["qwen"])}
+        if self.mode in LOCAL:
+            return {"speaker": LiveSpeaker(worker, budget=6, timeout=.9)}
+        return {"policy": self.seat(index, seat)}
 
 
 def fit(root, output):

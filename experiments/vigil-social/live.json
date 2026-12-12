@@ -1,0 +1,14 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 63357,
+  "seeds": [875, 876, 877, 878],
+  "reference": "cached",
+  "arms": {
+    "rules": {"channels": "personal"},
+    "cached": {"channels": "personal", "guide": "cached"},
+    "live": {"channels": "personal", "guide": "live"},
+    "cycle": {"channels": "personal", "guide": "live_cycle"}
+  }
+}

@@ -57,7 +57,7 @@ def exposure(players):
     return counts
 
 
-def grade(players):
+def grade(players, *, meter=None):
     """Score an observed room once. Never treat a missing outcome as a loss."""
     population = {p["ref"] for p in players}
     roles = {p["ref"]: p["summary"]["role"] for p in players}
@@ -76,6 +76,8 @@ def grade(players):
         me = p["ref"]
         civilian = me != monster
         stats = p["summary"]
+        for key, value in p.get("inference", {}).items():
+            counts["model_" + key] += value
         if "advice" in p:
             if sum(p["sources"].values()) != len(p["advice"]):
                 raise ValueError("Missing attributed choice")
@@ -118,6 +120,9 @@ def grade(players):
         story = set()
         for u in p["speech"]:
             topics[u["topic"]] += 1
+            if "inference" in p:
+                counts["model_used"] += u["source"] == "policy"
+                counts["model_changes"] += u["source"] == "policy" and u["choice"] != u["options"][0]
             counts["opportunities"] += 1
             if u["status"] == "withheld":
                 counts["silence"] += 1
@@ -184,6 +189,21 @@ def grade(players):
             counts["influential"] += abs(e["risk_after"] - e["risk_before"]) >= .05
     counts["agreements"] = len(agreements)
     counts["civilian_pairs"] = sum(monster not in pair for pair in agreements)
+    if counts["model_used"] != counts["model_accepted"]:
+        raise ValueError("Unaccounted local decisions")
+    if meter is not None:
+        usage = Counter(meter["usage"])
+        observed = meter["latency"]
+        if (usage["computed"] + usage["failed"] + usage["skipped"] != usage["scheduled"]
+                or usage["scheduled"] > counts["model_requested"] or counts["model_requested"] > 6 * len(players)
+                or counts["model_accepted"] > usage["computed"] or len(observed) != usage["computed"]
+                or usage["total_tokens"] != usage["input_tokens"] + usage["output_tokens"]
+                or usage["total_tokens"] < usage["computed"] or any(t < 0 or not math.isfinite(t) for t in observed)):
+            raise ValueError("Unaccounted local inference work")
+        for key, value in usage.items():
+            if key != "peak":
+                counts["worker_" + key] += value
+        counts["response_s"] += sum(observed)
     return rounded({"counts": counts, "voices": modes, "intents": moves, "topics": topics, "goals": goals})
 
 
@@ -216,5 +236,8 @@ def summary(rows):
         "influence": ratio("influential", "claims"), "voted_after_shift": ratio("voted_switch", "switched"),
         "voluntary_silence": ratio("silence", "opportunities"),
         "survival_seconds": ratio("person_s", "people"),
+        "live_coverage": ratio("model_accepted", "model_requested"),
+        "mean_latency": ratio("response_s", "worker_computed"),
+        "tokens_per_used": ratio("worker_total_tokens", "model_used") if totals["worker_computed"] else None,
         "mean_lines_per_match": fmean(row["counts"].get("lines", 0) for row in rows),
     }})

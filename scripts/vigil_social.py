@@ -32,9 +32,15 @@ async def play(session, options, *, policy=None, speaker=None):
                         "seconds": d.result.elapsed})
     if speaker is not None and advisor is not None:
         raise ValueError("Use one speech selector at a time")
-    driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
-        choice=advisor if speaker is None else speaker,
-        communicate=not options.silent, renew=not options.locked, record=record, convene=not options.no_bell)
+    try:
+        driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
+            choice=advisor if speaker is None else speaker,
+            communicate=not options.silent, renew=not options.locked, record=record, convene=not options.no_bell)
+    finally:
+        if isinstance(speaker, vigil_guides.LiveSpeaker):
+            await speaker.close()
+    metrics = speaker.gate.metrics if isinstance(speaker, vigil_guides.LiveSpeaker) else (
+        speaker.metrics if speaker is not None else None)
     final = driver.env.read()
     rows, labels = tape.close(final)
     summary = vigil_study.participant_summary(driver, tape, time.monotonic() - start, final)
@@ -43,6 +49,7 @@ async def play(session, options, *, policy=None, speaker=None):
         raise RuntimeError("Missing owner-only perception")
     return stats.rounded({
         **({"advice": advisor.decisions, "sources": dict(sources)} if advisor is not None else {}),
+        **({"inference": dict(metrics)} if metrics is not None else {}),
         "ref": book.me, "summary": summary, "actions": actions, "learn": training.records(rows, labels),
         "speech": view.initiative.log, "events": list(book.events), "profile": dict(view.profile),
         "assignment": book.assignment, "allies": sorted(book.allies), "evicted": book.counts["missed"],
@@ -59,8 +66,9 @@ async def run(args, *, bundle=None):
               "convene": not args.no_bell, "channels": args.channels, "seconds": args.seconds,
               "build": vigil_study.identify(args.player)}
     if bundle is None and getattr(args, "guide", None):
+        engine = vigil_guides.model([args.guide], args.local, args.device)
         bundle = vigil_guides.Bundle(args.guide, decisions=args.decisions, fitted=args.fitted, test=args.seeds,
-                                     build=config["build"])
+                                     build=config["build"], engine=engine)
     if bundle is not None:
         if args.silent:
             raise ValueError("Use a communicating treatment with a social strategy")
@@ -72,15 +80,24 @@ async def run(args, *, bundle=None):
                                    seed=seed, channels=args.channels) as sessions:
             await vigil_learning.ready(sessions, tuple(i % 6 for i in range(args.seats)))
             fingerprint = vigil_study.setup(sessions)
-            async with asyncio.TaskGroup() as group:
-                playing = [group.create_task(play(s, args,
-                    policy=bundle.seat(index + getattr(args, "offset", 0), i) if bundle else None))
-                    for i, s in enumerate(sessions)]
+            worker = bundle.worker(len(sessions)) if bundle else None
+            try:
+                with_index = index + getattr(args, "offset", 0)
+                async with asyncio.TaskGroup() as group:
+                    playing = [group.create_task(play(s, args,
+                        **(bundle.controls(with_index, i, worker) if bundle else {})))
+                        for i, s in enumerate(sessions)]
+            finally:
+                if worker:
+                    await worker.close()
             participants = [task.result() for task in playing]
         artifacts.save(run.path / f"private-{seed}.json", participants)
-        scores = conversations.grade(participants)
+        meter = (stats.rounded(dict(usage=dict(worker.profile), latency=worker.times)) if worker else None)
+        scores = conversations.grade(participants, meter=meter)
         match = {"seed": seed, "fingerprint": fingerprint, "winner": participants[0]["summary"]["result"],
                  **scores}
+        if meter is not None:
+            match["meter"] = meter
         artifacts.save(run.path / f"match-{seed}.json", match)
         matches.append(match)
         print("Watch", seed, match["winner"], scores["voices"], scores["intents"], flush=True)
@@ -106,4 +123,6 @@ if __name__ == "__main__":
     parser.add_argument("--guide", help="rules, random, explore, ensemble, q, hybrid or a recorded probe name")
     parser.add_argument("--decisions", type=Path, help="verified offline language strategy folder")
     parser.add_argument("--fitted", type=Path, help="verified social return model")
+    parser.add_argument("--local", type=Path, help="verified Qwen directory for live and live_cycle")
+    parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     asyncio.run(run(parser.parse_args()))
