@@ -348,3 +348,17 @@ keeping affected rooms in the denominator. Its purpose is to diagnose the
 old experiments. It cannot certify successful gameplay or replace the
 scorer. Both modes export aggregates. Raw logs can contain room identifiers
 and participant messages and must stay private.
+
+## Repeating deadline tests with a known source tree
+
+The initial CPU and Metal [development timing](../../docs/research/counsel.md) records include a hash of an intermediate version of `actor_research.live` for which no committed copy was found. Keep these observations separate. Before collecting replacements, fix the source and the order of eight fresh interpreters to CPU, Metal, Metal, CPU, Metal, CPU, CPU, Metal. Use the same laptop, fp32 on CPU with two threads, fp16 on Metal, one model per launch and no deliberate eviction of system caches.
+
+Each launch measures loading and a first four-request burst separately. Submit four simultaneous finite social choices after warming, for each of the four rotations of their arrival order. Then repeat the rotations with label cycling. The primary outcome is how many of the 64 decisions per device and method finish within 900 ms, including the wait behind earlier decisions. Report the response by slot and by launch, the median and p95, measured input tokens and agreement of actions in adjacent paired launches. Count deadlines on saved microsecond-resolution timestamps. Check all 47 reference labels and the subset of 35 action choices. These are repeated measurements of the same four prompts. No vote, gameplay effect or general inference quality follows from meeting the deadline. Precision varies with device and the two methods always run in the same order within an interpreter.
+
+```sh
+python scripts/vigil_queue.py --local "$QWEN" --output build/queue
+python scripts/vigil_queue.py --replay build/queue --output build/queue-replay
+actor-research match build/queue build/queue-replay --include rows.json
+```
+
+Fresh measurement requires local weights, working Metal and the optional `local-model` dependencies. The sibling `build/queue-processes` directory retains all eight original manifests. Replay needs the aggregate archive and recorded bursts only.
