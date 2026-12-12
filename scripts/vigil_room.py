@@ -229,15 +229,13 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
              "TMPDIR", "TEMP", "TMP", "USER", "LOGNAME", "USERPROFILE", "LOCALAPPDATA", "APPDATA")
              if key in os.environ}
     broker_env = dict(clean, FORD_SERVER=str(exe), FORD_HTTP_PORT=str(http_port),
-                      FORD_BIND="127.0.0.1", FORD_PUBLIC_HOST="127.0.0.1", FORD_LOOPBACK_ONLY="1",
+                      FORD_BIND="127.0.0.1", FORD_PUBLIC_HOST="127.0.0.1", FORD_LOOPBACK_ONLY="1", FORD_QUIET="1",
                       FORD_FIRST_PORT=str(port(socket.SOCK_DGRAM)), FORD_MAX_ROOMS="1",
                       FORD_LOG_DIR=str(output))
     if seed is not None:
         broker_env["FORD_STUDY_SEED"] = str(seed)
     if channels is not None:
         broker_env["FORD_STUDY_CHANNELS"] = channels
-    if window:
-        broker_env["FORD_QUIET"] = "1"
     clients, servers, sessions = [], [], []
     registry = ExtensionRegistry.discover()
     with (output / "broker.log").open("wb") as log:
@@ -275,10 +273,11 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
             server = RuntimeServer(registry, token, port=0, command_timeout_ms=800)
             await server.start()
             servers.append(server)
-            rendering = ["-batchmode", "-nographics"]
+            # Batch mode alone can still open Core Audio for each guest.
+            rendering = ["-batchmode", "-nographics", "-disableaudio"]
             if display and number == 1:
                 w, h = display.split("x")
-                rendering = ["-screen-fullscreen", "0", "-screen-width", w, "-screen-height", h,
+                rendering = ["-disableaudio", "-screen-fullscreen", "0", "-screen-width", w, "-screen-height", h,
                              "--vigil-frame-proof" if time_frames else "--vigil-voice-proof", str(output / "frames")]
             name = ("Марта", "Лев", "Луна", "Ян")[number-1] if display and number <= 4 else f"Pilot {number}"
             if window:

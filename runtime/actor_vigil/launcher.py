@@ -14,7 +14,7 @@ def arguments(*, room, player_name, endpoint, report, log, headless, api_url):
     args = ["--ford-join", room, "--ford-name", player_name,
             "--control-mode", "actor", "--actor-endpoint", endpoint, "-logFile", str(log)]
     if headless:
-        args += ["-batchmode", "-nographics"]
+        args += ["-batchmode", "-nographics", "-disableaudio"]
     if api_url:
         args += ["--ford-api", api_url]
     return args

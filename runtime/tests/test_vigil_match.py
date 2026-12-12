@@ -43,7 +43,9 @@ def test_profile_only_joins_and_never_places_a_bridge_secret_in_arguments(tmp_pa
                 log=tmp_path / "log", report=tmp_path / "report", api_url="http://127.0.0.1:50058", headless=True)
     argv = arguments(**base)
     assert argv[:4] == ["--ford-join", "ABC234", "--ford-name", "Путник"]
-    assert "-batchmode" in argv and "-nographics" in argv and "--ford-create" not in argv
+    assert {"-batchmode", "-nographics", "-disableaudio"} <= set(argv) and "--ford-create" not in argv
+    visible = arguments(**dict(base, headless=False))
+    assert not {"-batchmode", "-nographics", "-disableaudio"}.intersection(visible)
     assert argv[-2:] == ["--ford-api", base["api_url"]]
     for changes in ({"room": "ABC123"}, {"player_name": "p" * 19}, {"player_name": "x\ny"},
                     {"player_name": "--ford-create"}):

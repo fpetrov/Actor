@@ -102,7 +102,8 @@ async def test_window_lifecycle(monkeypatch, mode):
 
 
 @pytest.mark.asyncio
-async def test_human_join_has_no_runtime_endpoint_or_token(tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", ["human", "muted", "batch", "display"])
+async def test_audio_is_limited_to_the_interactive_window_and_human_gets_no_token(tmp_path, monkeypatch, mode):
     local = play.local
     calls, closed = [], []
     class Process:
@@ -137,16 +138,23 @@ async def test_human_join_has_no_runtime_endpoint_or_token(tmp_path, monkeypatch
     monkeypatch.setattr(local, "check_native_logs", lambda *a: None)
     monkeypatch.setattr(local.asyncio, "create_subprocess_exec", spawn)
     monkeypatch.setenv("ACTOR_BRIDGE_TOKEN", "external")
-    w = Window(human="Веста")
-    async with local.room(Path(__file__), tmp_path / "local", 2, window=w) as sessions:
-        assert len(sessions) == 1 and w.process
+    w = Window(human="Веста", mute=mode == "muted") if mode in ("human", "muted") else None
+    display = local.SIZES[0] if mode == "display" else None
+    async with local.room(Path(__file__), tmp_path / "local", 2, window=w, display=display) as sessions:
         (_, env), (other, agent), (shown, human) = calls
         assert env["FORD_QUIET"] == env["FORD_LOOPBACK_ONLY"] == "1"
         assert "--actor-endpoint" in other and agent["ACTOR_BRIDGE_TOKEN"] != "external"
-        assert "ACTOR_BRIDGE_TOKEN" not in human and "--control-mode" not in shown
-        assert "--actor-endpoint" not in shown and "--ford-join" in shown and "Веста" in shown
-        assert human.get("FORD_QUIET") is None and "-disableaudio" not in shown
-    assert len(closed) == 3 and w.process in closed
+        assert other.count("-disableaudio") == 1
+        assert ("-batchmode" in other) == (mode != "display")
+        assert human.get("FORD_QUIET") is None
+        assert shown.count("-disableaudio") == (mode != "human")
+        if w:
+            assert len(sessions) == 1 and w.process
+            assert "ACTOR_BRIDGE_TOKEN" not in human and "--control-mode" not in shown
+            assert "--actor-endpoint" not in shown and "--ford-join" in shown and "Веста" in shown
+        else:
+            assert len(sessions) == 2 and "-batchmode" in shown
+    assert len(closed) == 3 and (not w or w.process in closed)
 
 
 def test_lineup_in_lobby_order_is_loaded_before_launch_and_only_counts_agents(tmp_path):
