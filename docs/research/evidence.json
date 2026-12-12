@@ -257,6 +257,11 @@
       "code": "fbb03c5846c92479a9f72212afced8c2289fe53c",
       "entry": "scripts/vigil_reading.py",
       "status": "benchmark"
+    },
+    "vigil-withdrawal": {
+      "code": "733b5c8a4c80eb6b149f09344d9d418a2b690242",
+      "entry": "scripts/vigil_exchange.py",
+      "status": "pilot"
     }
   },
   "diagnostics": {
