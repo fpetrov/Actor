@@ -1,0 +1,215 @@
+"""A participant in Vigil. All input is available to this one player."""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import replace
+import math
+import time
+
+from actor_autonomy.director import Agenda, Director
+from actor_runtime.skills import SkillRegistry, skill_lanes
+
+from . import WATCH, duties, jobs, keeper, pb
+from .duties import action, approach, interact, objective
+from .initiative import Initiative, destination
+from .play import distance
+from .social_memory import Ledger
+
+WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
+
+
+class Perspective(keeper.Outlook):
+    def __init__(self, *, memory="evidence", select=None, clock=time.monotonic):
+        super().__init__(clock=clock)
+        self.memory, self.select = memory, select
+        self.book = self.initiative = self.view = None
+        self.frame = None
+        self.incident = 0
+        self._hurt = False
+        self._seen = {}
+
+    def __call__(self, session):
+        # The route observer, planner and speech lane all see the same
+        # immutable frame. Re-use only within the same live observation.
+        w = session.world.latest_entry(pb.WatchObservation, capability_id=WATCH)
+        if (w and self.frame is not None and self.frame.owner == session.world.self_actor_id
+                and w.sequence == self.last and self.view.watch is w.payload
+                and not session.closed.is_set() and time.monotonic() - w.received_at < 1):
+            return self.frame
+        return self.observe(*jobs.read_view(session))
+
+    def observe(self, frame, view):
+        value = super().observe(frame, view)
+        self.view = view
+        self.frame = replace(value, legal=tuple(n for n in value.legal if n != "vigil.say"))
+        return self.frame
+
+    def update(self, frame, v):
+        start = time.perf_counter_ns()
+        extra = super().update(frame, v)
+        w, now, x = v.watch, self.clock(), frame.facts
+        if w.HasField("earshot"):
+            if self.book is None:
+                self.book = Ledger(w, frame.episode, memory=self.memory)
+                self.initiative = Initiative(self.book, select=self.select)
+            self.book.observe(v, now)
+        if w.wounded and not self._hurt:
+            self.incident += 1
+        self._hurt = w.wounded
+        for p in v.nearby.people:
+            if p.wounded:
+                self._seen[p.ref] = (now, p.at.x, p.at.y)
+            else:
+                self._seen.pop(p.ref, None)
+        unseen = [(math.hypot(px - x["x"], py - x["y"]), ref, px, py)
+                  for ref, (t, px, py) in self._seen.items() if 0 < now - t <= 22 and not v.person(ref)]
+        back = min(unseen, default=(0., 0, 0., 0.))
+        extra.update(injury=self.incident, recoveries_seen=self.profile["recoveries_seen"],
+                     return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
+        extra.update(self._social_features(v, now))
+        self.profile["projection_ns"] += time.perf_counter_ns() - start
+        self.profile["projection_count"] += 1
+        return extra
+
+    def _social_features(self, v, now):
+        b, w = self.book, v.watch
+        fields = dict(heard_request=False, heard_danger=False, heard_id=0, call_x=0., call_y=0.,
+                      receipt=0, assignment="", allies=0, escort=0, suspected=0, risk_top=0.,
+                      distrust=0, vote_index=0, vote_ref=0, opening=False, alert_post="",
+                      private_sighting=False, discussion=False, confirmed_report=False)
+        if b is None or not w.HasField("earshot"):
+            return fields
+        by_seat = {s.person_ref: s.number for s in v.council.seats if s.number != v.council.self}
+        # Suppress an unsubstantiated ballot even if the agent could cast one.
+        who = b.suspect()
+        if b.cursed:
+            who = next((r.subject for r in reversed(b.turns) if r.speaker == b.me
+                        and r.intent in ("report", "accuse") and r.day == b.day), 0)
+        aid = b.recent(now, "alarm", "request", within=13.)
+        warning = b.recent(now, "danger", "sight_beast", within=8.)
+        fields.update(receipt=b.last, assignment=b.assignment, allies=len(b.allies),
+                      suspected=who, risk_top=max(b.estimates.values(), default=0.),
+                      distrust=len(b.conflicts), vote_index=by_seat.get(who, 0),
+                      vote_ref=who if who in by_seat else 0, private_sighting=bool(b.direct),
+                      discussion="council" in w.earshot.channels,
+                      confirmed_report=bool(who and b.witnesses(who)),
+                      opening=(v.phase == "day" and w.stamp.day == 1 and w.clock < .305
+                               and not b.assignment and "talk" in w.earshot.channels
+                               and self.initiative.index % 2 == 1 and not sum(b.sent.values())),
+                      heard_danger=bool(warning))
+        if aid and b.trust(aid.speaker) >= .45:
+            position = destination(v, aid.note.place)
+            source = v.person(aid.speaker)
+            if not position and source is not None:
+                position = (source.at.x, source.at.y)
+            fields.update(heard_request=True, heard_id=aid.number)
+            if position and math.dist(position, (w.position.x, w.position.y)) > 36:
+                fields.update(call_x=position[0], call_y=position[1])
+        if warning and not b.cursed:
+            fields["alert_post"] = warning.note.place
+        for ally in sorted(b.allies):
+            p = v.person(ally)
+            if (p is not None and b.risk(ally) < .45 and b.trust(ally) >= .53 and not p.wounded
+                    and distance(w.position, p.at) > 105):
+                fields["escort"] = ally
+                break
+        return fields
+
+
+class Company(keeper.Keeper):
+    """An ordinary agenda. New evidence changes eligibility, priority and ballots."""
+    def council(self, frame):
+        x = frame.facts
+        if x["can.vote"] and x["council"] and not x["voted"]:
+            vote = objective("vote", 1, interact("vote", index=x["vote_index"]), priority=100)
+            return Agenda((vote,), "council")
+        return Agenda((), "council", 8.)
+
+    def __call__(self, frame):
+        x = frame.facts
+        if x["opening"]:
+            return Agenda((), "listen", .35)
+        agenda = super().__call__(frame)
+        if (x["role"] != "villager" or x["phase"] not in ("day", "night") or x["out"] or x["bench"]
+                or x["busy"] or x["changing"] or x["bleeding"] or x["wounded"] or not x["can_move"]):
+            return agenda
+        goals = list(agenda.goals)
+        if x["phase"] == "day":
+            if x["assignment"] == "kit" and not x["item.bandage"] and x["coins"] >= 3:
+                goals = [g for g in goals if g.name != "provision"]
+                goals.append(objective("pledged_kit", 9, action("market", item="Bandage", max_spend=3),
+                                       priority=35))
+            if (x["assignment"] == "watch" and x["clock"] < .48 and not x["private_sighting"]
+                    and 50 < x["near.rune"] <= 460):
+                goals.append(objective("observe", 1, approach("rune", 38.), priority=32, cooldown=18.))
+            if (x["assignment"] == "bell" and .54 <= x["clock"] < .75
+                    and not x["bell_near"] and not x["can.ring"]):
+                goals.append(objective("keep_promise", 1, approach("belfry"), priority=52))
+        if x["item.bandage"] and not x["patient"]:
+            if x["return_id"] and not x["refuge"]:
+                where = approach("point", 30., x=x["return_x"], y=x["return_y"])
+                goals.append(keeper.scoped(objective("return", 3, where, priority=77, cooldown=8.),
+                                           "patient." + str(x["return_id"])))
+            if x["heard_request"] and (x["call_x"] or x["call_y"]):
+                where = approach("point", 23., x=x["call_x"], y=x["call_y"])
+                goals.append(keeper.scoped(objective("answer", 5, where, priority=79, cooldown=12.),
+                                           "call." + str(x["heard_id"])))
+        if x["phase"] == "night" and not x["danger"] and not x["patient"]:
+            # Avoid the reported post. A warning cannot establish who the beast is.
+            if x["heard_danger"] and x["alert_post"]:
+                goals = [g for g in goals if g.name != "survey" or x["survey"] != x["alert_post"]]
+            if x["escort"] and not x["heard_danger"] and x["item.bandage"]:
+                goals.append(keeper.scoped(objective("accompany", 4, approach("person", 34., target=x["escort"]),
+                                                     cooldown=22.), "ally." + str(x["escort"])))
+        return Agenda(tuple(goals), agenda.wait_reason, agenda.reconsider)
+
+
+def wake(frame):
+    x = frame.facts
+    return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"],
+            x["opening"], x["heard_danger"], x["heard_request"], x["vote_index"])
+
+
+def urgency(frame):
+    x = frame.facts
+    priority = keeper.urgency(frame)
+    if x["role"] == "villager" and x["item.bandage"] and x["heard_request"] and (x["call_x"] or x["call_y"]):
+        priority = max(priority, 79)
+    return priority
+
+
+async def speak_while_working(agent, view, channel):
+    """One observation wakeup per new view. No conversation polling timer."""
+    while True:
+        frame = agent.env.read()
+        if frame.status != "playing":
+            return
+        if view.initiative:
+            args = view.initiative.voice(frame, view.view, view.clock())
+            if args:
+                attempt = view.initiative.log[-1]
+                result = await channel.run("vigil.say", args)
+                attempt.update(status=result.status, reason=result.reason, commands=result.commands_sent,
+                               elapsed=result.duration_seconds)
+        await agent.env.wait_newer(frame)
+
+
+async def participate(session, *, seconds=285., memory="evidence", communicate=True, select=None,
+                      record=None, convene=True, choice=None, renew=True, limit=256, clock=time.monotonic):
+    """Run an isolated Director with a concurrent optional speech lane."""
+    perspective = Perspective(memory=memory, select=choice, clock=clock)
+    registry = SkillRegistry.discover()
+    async with skill_lanes(session, registry, work=WORK, speech=("vigil.say",)) as lanes:
+        env = duties.controller_port(session, perspective, scheduler=lanes["work"])
+        agent = Director(env, Company(convene=convene), wake=wake, urgency=urgency, select=select,
+                         record=record, renewable=("vigil.navigate",) if renew else ())
+        async with asyncio.TaskGroup() as group:
+            if communicate:
+                voice = group.create_task(speak_while_working(agent, perspective, lanes["speech"]))
+            try:
+                await agent.run(seconds=seconds, limit=limit)
+            finally:
+                if communicate:
+                    await lanes["speech"].cancel()
+                    voice.cancel()
+    return agent, perspective

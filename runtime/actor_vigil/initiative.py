@@ -1,0 +1,260 @@
+"""Situational speech choices. The proposal and the spoken words are separate."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+
+from . import pb
+from .duties import BEAST
+from .dialogue import LANDMARKS, MILL, Proposal, Statement
+from .play import distance
+
+
+def landmark(v, point):
+    points = {k: (getattr(v.work, k).x, getattr(v.work, k).y) for k in LANDMARKS
+              if k != "mill" and v.work.HasField(k)}
+    points["mill"] = MILL
+    d, name = min((math.hypot(point.x - x, point.y - y), k) for k, (x, y) in points.items())
+    return name if d <= 85 else ""
+
+
+def destination(v, place):
+    if place == "mill":
+        return MILL
+    if place in LANDMARKS and v.work.HasField(place):
+        at = getattr(v.work, place)
+        return at.x, at.y
+    return None
+
+
+@dataclass(frozen=True, slots=True)
+class Choice:
+    topic: str
+    trigger: int
+    options: tuple[Proposal | None, ...]
+
+    @property
+    def labels(self):
+        return tuple(p.statement.intent if p else "silence" for p in self.options)
+
+
+def propose(intent, voice="council", *, subject=0, target=0, reply=0, place=""):
+    return Proposal(Statement(intent, subject, place), voice, target, reply)
+
+
+class Initiative:
+    """Choose at most once per opportunity. No provider waits in this loop."""
+    def __init__(self, ledger, *, select=None, max_choices=48):
+        self.book, self.select = ledger, select
+        self.max_choices = max_choices
+        self.handled = set()
+        self.log = []
+        self.last_try = -math.inf
+        self.index = sorted(ledger.names).index(ledger.me)
+        self.cover = 0
+
+    def voice(self, frame, v, now):
+        b, w = self.book, v.watch
+        if (len(self.log) >= self.max_choices or frame.status != "playing"
+                or w.out or w.changing or w.transformed or w.flight_remaining > 0
+                or not w.HasField("earshot") or now - self.last_try < .45):
+            return
+        if v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK):
+            if b.channels_used["council"] >= 4 or now - b.last_send < 2.4:
+                return
+            options = self.at_fire(v, now)
+        elif v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
+            if sum(b.channels_used.values()) - b.channels_used["council"] >= 9:
+                return
+            options = self.outside(frame, v, now)
+        else:
+            return
+        for choice in options:
+            key = (b.day, choice.topic, choice.trigger)
+            if key in self.handled:
+                continue
+            self.handled.add(key)
+            offers = choice.labels
+            label = self.select(frame, choice) if self.select else None
+            source = "policy" if label in offers else "rules"
+            i = offers.index(label) if label in offers else 0
+            plan = choice.options[i]
+            self.last_try = now
+            record = {"day": b.day, "phase": v.phase, "topic": choice.topic, "trigger": choice.trigger,
+                      "options": offers, "choice": offers[i], "source": source, "revision": w.stamp.revision,
+                      "status": "withheld", "subject": 0, "target": 0, "reply": 0, "voice": ""}
+            self.log.append(record)
+            if plan is None:
+                return
+            note = plan.statement
+            record.update(subject=note.subject, target=plan.target, reply=plan.reply, voice=plan.voice)
+            if plan.reply:
+                b.replied.add(plan.reply)
+            try:
+                words = plan.render(b.names, self.index + b.day + b.sent[note.intent])
+            except ValueError:
+                # A long or unsupported name must not become a different
+                # accusation by truncation or substitution.
+                record["status"] = "unrenderable"
+                return
+            record["status"] = "proposed"
+            return words
+
+    def outside(self, frame, v, now):
+        b, x, w = self.book, frame.facts, v.watch
+        nearby = {p.ref: p for p in v.nearby.people if p.ref in b.others and p.addressable}
+        local = sorted((i for i in nearby if "talk" in nearby[i].addressable),
+                       key=lambda i: distance(w.position, nearby[i].at))
+        def voice_to(ref, preference):
+            return next((mode for mode in preference if ref in nearby and mode in nearby[ref].addressable), "")
+        def can_warn():
+            return "call" in w.earshot.available and any("call" in p.addressable for p in nearby.values())
+        if w.wounded and not b.cursed and can_warn():
+            yield Choice("wounded", int(x.get("injury", 1)), (propose("alarm", "call",
+                         place=landmark(v, w.position)), None))
+            return
+        if not nearby:
+            return
+        if not b.cursed:
+            if x["danger"] and can_warn() and not b.sent["danger"]:
+                yield Choice("warning", 0, (propose("danger", "call",
+                             place=landmark(v, v.person(BEAST).at)), None))
+            if x["patient"] and not x["item.bandage"] and can_warn() and not b.sent["request"]:
+                yield Choice("no_kit", 0, (propose("request", "call",
+                             place=landmark(v, v.person(x["patient"]).at)), None))
+            if b.direct and local and not b.sent["report"] and not b.sent["change"]:
+                ref, kind = next(iter(b.direct.items()))
+                recipient = next((i for i in local if i != ref), 0)
+                intent = "report" if kind == "sight_rune" else "change"
+                if recipient and not b.exposed(recipient, Statement(intent, ref)):
+                    mode = voice_to(recipient, ("aside", "whisper", "talk"))
+                    yield Choice("testimony", ref, (propose(intent, mode, subject=ref, target=recipient), None))
+        # Never widen an aside or whisper in order to answer it.
+        for r in reversed(b.turns):
+            if (r.day != b.day or r.speaker not in nearby or r.mode == "council"
+                    or r.number in b.replied or now - r.when > 6):
+                continue
+            response = None
+            if r.note.request and x["item.bandage"] and not b.cursed and not b.sent["respond"] and (
+                    x["patient"] or x.get("heard_request")):
+                response = "respond"
+            elif r.intent.startswith("invite_") and r.target == b.me:
+                job = r.intent.removeprefix("invite_")
+                willing = not b.assignment and (job != "kit" or x["item.bandage"] or x["coins"] >= 3)
+                response = "accept_" + job if willing else "decline"
+            elif r.intent == "stay" and r.target == b.me and b.risk(r.speaker) < .5:
+                response = "along"
+            elif r.note.concern and r.subject == b.me and not b.sent["deny"]:
+                response = "deny"
+            elif (r.note.first_hand and r.subject in b.names and not b.sent["challenge"]
+                  and not b.direct and r.target != b.me):
+                # A bystander can challenge an overheard account.
+                response = "challenge"
+            if not response or b.sent[response]:
+                continue
+            modes = ("aside",) if r.mode == "aside" else (
+                ("whisper", "aside") if r.mode == "whisper" else ("talk", "whisper"))
+            mode = voice_to(r.speaker, modes)
+            if not mode:
+                continue
+            answer = propose(response, mode, target=r.speaker, reply=r.number)
+            choices = [answer, None]
+            if response.startswith("accept_"):
+                choices.insert(1, propose("decline", mode, target=r.speaker, reply=r.number))
+            yield Choice("reply", r.number, tuple(choices))
+            return
+        if not local or now - b.last_send < 4:
+            return
+        # Form pairs from the public directory. No simultaneous address
+        # stampede. A passing traveller can still find someone after spawn.
+        if v.phase == "day" and w.clock < .49 and not sum(b.sent.values()):
+            ids = sorted(b.names)
+            if self.index % 2 == 0 and self.index + 1 < len(ids):
+                peer = ids[self.index + 1]
+                if peer in local:
+                    preference = ("aside", "whisper", "talk") if self.index == 0 else ("whisper", "talk")
+                    mode = voice_to(peer, preference)
+                    job = ("kit", "watch", "bell")[self.index // 2 % 3]
+                    invitation = propose("invite_" + job, mode, target=peer)
+                    yield Choice("introduction", 0, (invitation, None))
+                    return
+        if b.cursed and w.runes and not b.sent["deny"]:
+            # An unprompted denial can advertise how much I know.
+            yield Choice("unprompted", 0, (None, propose("deny", "talk", target=local[0])))
+            return
+        if not b.cursed and x.get("recoveries_seen") and not b.sent["healed"]:
+            yield Choice("recovered", 0, (propose("healed", "talk"), None))
+        if v.phase == "night" and not x["danger"] and not x["patient"] and not b.sent["stay"]:
+            ally = next((s for s in local if s in b.allies and b.risk(s) < .45), 0)
+            if ally:
+                yield Choice("regroup", ally, (propose("stay", "talk", target=ally), None))
+        if v.phase == "day" and w.clock >= .53 and not b.sent["ask"] and not b.direct and not b.cursed:
+            yield Choice("encounter", 0, (propose("ask", "talk", target=local[0]), None))
+
+    def at_fire(self, v, now):
+        b = self.book
+        left = v.watch.phase_seconds_left
+        seated = {s.person_ref for s in v.council.seats}
+        if left > 22.5 - .42 * self.index:
+            return
+        pressed = b.accusers(b.me)
+        public = {r.intent for r in b.turns if r.day == b.day and r.mode == "council" and r.speaker == b.me}
+        def line(intent, ref=0, reply=0):
+            return propose(intent, subject=ref, reply=reply)
+        if pressed and "deny" not in public:
+            claim = next((r.number for r in reversed(b.turns) if r.subject == b.me and r.speaker in pressed), 0)
+            yield Choice("defence", 0, (line("deny", reply=claim), line("challenge", reply=claim), None))
+        if b.cursed:
+            others = [i for i in b.others if i in seated]
+            if not others:
+                return
+            # Never silently change a story to match the latest audience.
+            prior = next((r.subject for r in b.turns if r.speaker == b.me and r.note.first_hand), 0)
+            if not self.cover:
+                self.cover = prior or min(others, key=lambda p: (p in b.allies, p not in pressed, p))
+            if self.cover not in others:
+                return
+            if "report" not in public and left < 17:
+                lie = line("report", self.cover)
+                # More than one independent witness against me makes a
+                # confident counter-accusation a poor bluff.
+                choices = (None, lie) if len(pressed) >= 2 else (lie, None)
+                yield Choice("cover", 0, choices)
+            if "report" in public and "accuse" not in public and left < 11:
+                yield Choice("divert", 0, (line("accuse", self.cover), None))
+            return
+        if b.direct:
+            who, how = next(iter(b.direct.items()))
+            if who in seated and not public.intersection(("report", "change")):
+                yield Choice("witness", 0, (line("report" if how == "sight_rune" else "change", who), None))
+        suspect = b.suspect()
+        if suspect in seated and suspect and "accuse" not in public:
+            basis = next((r.number for r in reversed(b.turns)
+                          if r.subject == suspect and (r.note.first_hand or r.mode.startswith("sight_"))), 0)
+            yield Choice("endorse", suspect, (line("accuse", suspect, basis), None))
+        for liar in sorted(b.conflicts):
+            if liar in b.others and not b.sent["dispute"]:
+                yield Choice("contradiction", liar, (line("dispute", liar), None))
+        for ally in sorted(b.allies):
+            if (b.accusers(ally) and b.risk(ally) < .5 and ally != suspect and ally in seated
+                    and not b.defended(ally) and "defend" not in public):
+                yield Choice("protect", ally, (line("defend", ally), None))
+        if suspect:
+            return
+        inquiry = next((r for r in reversed(b.turns) if r.day == b.day and r.note.first_hand
+                        and r.subject != b.me and r.speaker != b.me), None)
+        if inquiry and "challenge" not in public and left >= 6:
+            if inquiry.mode == "council":
+                yield Choice("challenge", 0, (line("challenge", reply=inquiry.number), None))
+            elif inquiry.subject in seated and inquiry.mode != "aside":
+                yield Choice("share", 0, (line("relay", inquiry.subject, inquiry.number), None))
+        if public:
+            return
+        if left > 17 and not any(r.day == b.day and r.mode == "council"
+                                   and r.intent in ("ask", "report", "change") for r in b.turns):
+            yield Choice("inquire", 0, (line("ask"), None))
+        if 9 < left < 14 and v.total("Bandage") and not any(
+                r.mode == "council" and r.day == b.day and r.intent == "ready" for r in b.turns):
+            yield Choice("available", 0, (line("ready"), None))
+        if 1 < left < 5 and b.contested and self.index % 2 == 1:
+            yield Choice("doubt", 0, (line("caution"), None))

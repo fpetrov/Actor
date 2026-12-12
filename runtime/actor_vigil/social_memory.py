@@ -1,0 +1,283 @@
+"""One observer's account of offers, testimony and what others may know."""
+from __future__ import annotations
+
+from collections import Counter, deque
+from dataclasses import dataclass
+
+from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
+
+from .dialogue import Statement, interpret, vocabulary
+from .events import SIGHTS
+
+
+def person(ref):
+    return f"person-{ref}"
+
+
+@dataclass(frozen=True, slots=True)
+class Receipt:
+    number: int
+    day: int
+    when: float
+    mode: str
+    speaker: int
+    target: int
+    note: Statement
+
+    @property
+    def intent(self):
+        return self.note.intent
+
+    @property
+    def subject(self):
+        return self.note.subject
+
+
+MEMORIES = ("evidence", "mixture", "recent", "direct")
+
+
+class Ledger:
+    """Each verified echo or receipt is processed at most once per owner.
+
+    Only an identified sight can override the probabilistic role estimate.
+    An attribution of knowledge to another player predicts exposure, not
+    whether the other player believes the claim. No remote book is inspected.
+    """
+    def __init__(self, watch, episode, *, memory="evidence"):
+        book = watch.earshot
+        self.me = book.self
+        self.names = {p.ref: p.name for p in book.participants}
+        if (memory not in MEMORIES or not 1 <= self.me <= 64 or self.me not in self.names
+                or not 1 <= len(self.names) == len(book.participants) <= 8
+                or not all(1 <= n <= 64 for n in self.names)):
+            raise ValueError("A participating owner and a bounded roster are required")
+        self.scope = (watch.stamp.round, self.me, watch.role)
+        self.episode = episode
+        self.memory = memory
+        self.cursed = watch.role in ("werewolf", "vampire")
+        self.others = tuple(sorted(n for n in self.names if n != self.me))
+        self.lexicon = vocabulary(self.names)
+        self.model = None
+        if not self.cursed and self.others and memory in ("evidence", "mixture"):
+            # References are just slots in the protocol. Register potential
+            # public witnesses without reading any NPC location or allegiance.
+            fixed = tuple(person(i) for i in range(1, 65) if i not in self.names)
+            cls = Mixture if memory == "mixture" else Beliefs
+            self.model = cls(person(self.me), episode, tuple(map(person, self.others)), known=fixed)
+        self.last = 0
+        self.day = 0
+        self.direct = {}
+        self.current = deque(maxlen=4)
+        self.turns = deque(maxlen=48)
+        self.events = deque(maxlen=512)
+        self.counts = Counter()
+        self.estimates = {}
+        self.declared = {}
+        self.conflicts = set()
+        self.allies = set()
+        self.offers = {}
+        self.assignment = ""
+        self._claimed = {}
+        self._heard_by = set()
+        self._accused_by = set()
+        self._defended = set()
+        self._reset_day(watch.stamp.day)
+        self._estimate()
+
+    def _reset_day(self, day):
+        self.day = day
+        self.offers.clear()
+        self._accused_by.clear()
+        self._defended.clear()
+        self.assignment = ""
+        self.sent = Counter()
+        self.replied = set()
+        self.channels_used = Counter()
+        self.last_send = -1e6
+        self.last_words = None
+
+    def _estimate(self):
+        n = len(self.others)
+        if not n or self.cursed:
+            self.estimates = {}
+        elif self.direct:
+            # The only hidden faction member is the one marked traveller.
+            self.estimates = {p: float(p in self.direct) / len(self.direct) for p in self.others}
+        elif self.model:
+            values = self.model.posterior()
+            self.estimates = {p: values[person(p)] for p in self.others}
+        elif self.memory == "recent":
+            # Recency baseline counts the last four accusations, including
+            # repeated votes of confidence. It has no model of dependence.
+            weights = {p: 1 + 6 * self.current.count(p) for p in self.others}
+            self.estimates = {p: w / sum(weights.values()) for p, w in weights.items()}
+        else:
+            self.estimates = {p: 1 / n for p in self.others}
+
+    def risk(self, ref):
+        return self.estimates.get(ref, 0.)
+
+    def trust(self, source):
+        if source == self.me:
+            return 1.
+        if self.cursed:
+            return .5
+        if source in self.conflicts:
+            return .08
+        if self.direct:
+            return .08 if source in self.direct else .90
+        if self.model and 1 <= source <= 64:
+            return self.model.trust(person(source))
+        return .86 - .61 * self.risk(source)
+
+    def suspect(self, minimum=.64):
+        if not self.estimates:
+            return 0
+        best = max(self.estimates, key=self.estimates.get)
+        return best if self.risk(best) >= minimum else 0
+
+    def exposed(self, listener, statement):
+        return (listener, statement.intent, statement.subject) in self._heard_by
+
+    def accusers(self, who):
+        return frozenset(s for s, p in self._accused_by if p == who)
+
+    @property
+    def contested(self):
+        return bool(self._accused_by)
+
+    def witnesses(self, who):
+        return frozenset(p for p, target in self._claimed.items() if target == who)
+
+    def defended(self, who):
+        return who in self._defended
+
+    def recent(self, now, *intents, within=12., others=True):
+        return next((r for r in reversed(self.turns)
+                     if (not others or r.speaker != self.me) and now - r.when <= within
+                     and r.day == self.day and r.intent in intents), None)
+
+    def _evidence(self, r):
+        sight = r.mode in SIGHTS
+        subject = r.subject
+        if sight and subject in self.others:
+            self.direct[subject] = r.mode
+        elif sight or r.speaker == self.me:
+            return "unidentified" if sight else "echo"
+        if subject not in self.names:
+            return "other"
+        if r.note.concern and not sight:
+            self._accused_by.add((r.speaker, subject))
+            if subject != self.me:
+                self.current.append(subject)
+        if r.intent == "defend":
+            self._defended.add(subject)
+        if r.intent not in ("report", "change", "deny", "relay", "accuse", "check") and not sight:
+            return "social"
+        if not sight and r.note.first_hand:
+            old = self._claimed.setdefault(r.speaker, subject)
+            # Two mutually exclusive first-person identifications cannot
+            # both hold. Keep the first report but do not count the second.
+            if old != subject:
+                self.conflicts.add(r.speaker)
+                return "contradiction"
+            if subject == self.me and not self.cursed:
+                self.conflicts.add(r.speaker)
+        sign = r.intent != "deny"
+        if not self.model:
+            return "observation" if sight else "unweighted"
+        source = self.me if sight else r.speaker
+        kind = "observed" if sight else "claim" if r.note.first_hand or not sign else "relay"
+        event = Incident(f"marked-{subject}", person(subject), .999, .001)
+        shift = self.model.record(Evidence(person(self.me), self.episode, str(r.number), event,
+                                           person(source), sign, kind))
+        if shift.status == "contradiction" or (not sight and shift.consistency is not None
+                                                and shift.consistency < .1):
+            self.conflicts.add(source)
+        return shift.status
+
+    def _social(self, r, attendees):
+        # I know the author heard their own words. At the fire the rules
+        # guarantee public delivery, and accepted directed speech reaches
+        # the named listener. Nearby bystanders are deliberately unknown.
+        if r.mode in SIGHTS:
+            return
+        if r.mode == "council":
+            listeners = set(attendees)
+        else:
+            listeners = {r.target} if r.target else set()
+        for ref in listeners | {r.speaker}:
+            if ref in self.others:
+                self._heard_by.add((ref, r.intent, r.subject))
+        if r.day != self.day:
+            return
+        if r.speaker == self.me:
+            self.sent[r.intent] += 1
+            self.channels_used[r.mode] += 1
+            self.last_send, self.last_words = r.when, r.note
+        if not r.target or self.me not in (r.target, r.speaker):
+            return
+        other = r.target if self.me == r.speaker else r.speaker
+        if other not in self.others:
+            return
+        if r.intent.startswith("invite_") or r.intent == "stay":
+            job = r.intent.removeprefix("invite_")
+            self.offers[r.speaker, r.target] = (job, r.when)
+        elif r.intent.startswith("accept_") or r.intent == "along":
+            job = "stay" if r.intent == "along" else r.intent.removeprefix("accept_")
+            promise = self.offers.get((r.target, r.speaker))
+            if promise and promise[0] == job and 0 <= r.when - promise[1] <= 12:
+                if other not in self.allies:
+                    self.counts["agreements"] += 1
+                self.allies.add(other)
+                if r.speaker == self.me:
+                    self.assignment = job
+
+    def observe(self, v, now):
+        w = v.watch
+        if not w.HasField("earshot"):
+            return
+        b = w.earshot
+        if self.scope != (w.stamp.round, b.self, w.role) or w.stamp.day < self.day:
+            raise ValueError("Never share a social ledger between accounts or watches")
+        if self.day != w.stamp.day:
+            self._reset_day(w.stamp.day)
+        if not b.recent or b.recent[-1].number <= self.last:
+            return
+        attendees = {seat.person_ref for seat in v.council.seats}
+        for row in b.recent:
+            if row.number <= self.last:
+                continue
+            if row.number > self.last + 1:
+                self.counts["missed"] += row.number - self.last - 1
+            self.last = row.number
+            if row.kind in SIGHTS:
+                note = Statement(row.kind, row.person)
+            else:
+                note = interpret(row.words, self.lexicon)
+                if note.intent == "deny":
+                    note = Statement("deny", row.person)
+            r = Receipt(row.number, row.day, now - row.age, row.kind, row.person, row.target, note)
+            self.turns.append(r)
+            self._social(r, attendees)
+            self._record(r)
+
+    def _record(self, r):
+        old, prior, trust = self.suspect(), self.risk(r.subject), self.trust(r.speaker)
+        status = self._evidence(r)
+        self._estimate()
+        echo = r.mode not in SIGHTS and r.speaker == self.me
+        bystander = bool(r.target and self.me not in (r.speaker, r.target))
+        self.counts["sight" if r.mode in SIGHTS else "echo" if echo else "heard"] += 1
+        self.counts["overheard"] += bystander
+        self.counts["contradictions"] += status == "contradiction"
+        # The private evaluator never needs raw words or names. Record
+        # pre-update reliability before knowing if this report is correct.
+        self.events.append({
+            "number": r.number, "day": r.day, "source": r.speaker, "target": r.target,
+            "voice": r.mode, "intent": r.intent, "subject": r.subject, "echo": echo,
+            "overheard": bystander, "status": status, "trust_before": trust,
+            "risk_before": prior, "risk_after": self.risk(r.subject),
+            "suspect_before": old, "suspect_after": self.suspect(),
+            "disputed": r.speaker in self.conflicts,
+        })

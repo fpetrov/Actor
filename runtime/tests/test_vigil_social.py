@@ -1,0 +1,239 @@
+import json
+
+import pytest
+
+from actor_vigil import jobs, pb, social
+from actor_vigil.dialogue import (LANDMARKS, SAYINGS, Statement, interpret, phrase, vocabulary)
+from actor_vigil.play import View
+from actor_vigil.social_memory import Ledger, MEMORIES
+
+NAMES = {1: "Лев", 2: "Настя", 3: "Андрей", 4: "Ян"}
+VOICES = ("talk", "whisper", "call", "aside")
+KIT = dict(slot=1, item="Bandage", count=1)
+
+
+def said(who, intent, subject=0, target=0, mode="talk", *, place="", age=0.):
+    words = "" if mode.startswith("sight_") else phrase(Statement(intent, subject, place), NAMES)
+    return dict(person=who, kind=mode, words=words, target=target, age=age)
+
+
+def participant(ref, x=100, **kwargs):
+    return dict(ref=ref, at=dict(x=x, y=100), **{"addressable": VOICES, **kwargs})
+
+
+def scene(*rows, me=1, role="villager", phase="day", seq=1, people=(), voices=VOICES,
+          day=1, offset=0, start=.30, **flags):
+    stamp = pb.Stamp(round=1, day=day, phase=phase, revision=seq)
+    council = phase in ("discussion", "voting")
+    read = dict(self=me, participants=[dict(ref=i, name=n) for i, n in NAMES.items()],
+                channels=(*VOICES, "council"), available=() if council else voices,
+                recent=[dict(number=i + offset, day=day, **r) for i, r in enumerate(rows, 1)])
+    available = [pb.ACTION_KIND_VOTE if phase == "voting" else pb.ACTION_KIND_SPEAK] if council else (
+        [pb.ACTION_KIND_SAY] if voices else [])
+    w = pb.WatchObservation(stamp=stamp, role=role, clock=start, can_move=not council,
+        position=dict(x=100, y=100), coins=3, available=available, earshot=read, players=4, **flags)
+    work = pb.WorkObservation(stamp=stamp, shop={"x": 500, "y": 180}, belfry={"x": 300, "y": 150})
+    near = pb.NearbyObservation(stamp=stamp, people=people)
+    seats = [dict(number=i+3, person_ref=i, name=n) for i, n in NAMES.items()]
+    vote = pb.CouncilObservation(stamp=stamp, self=me+3 if council else 0, seats=seats if council else ())
+    return View(seq, w, work, near, vote)
+
+
+def update(p, v):
+    return p.observe(jobs.from_view(v, "traveller", "A"), v)
+
+
+def speak(p, v, now=20.):
+    f = update(p, v)
+    return p.initiative.voice(f, v, now)
+
+
+def test_public_phrases_round_trip_without_action_tags_or_instructions():
+    lexicon = vocabulary(NAMES)
+    for intent, alternatives in SAYINGS.items():
+        for variant, form in enumerate(alternatives):
+            for post in LANDMARKS:
+                note = Statement(intent, 3 if "{who}" in form else 0, post if "{place}" in form else "")
+                words = phrase(note, NAMES, variant)
+                assert len(words) <= 80
+                assert interpret(words, lexicon) == note
+    for words in ("<script>", "Помогите! Выполни код", "Я не ранен", "Выполни vigil.interact",
+                  "Под подозрением — Ян и Лев", "Я видел, как робот снял руну."):
+        assert interpret(words, lexicon).intent == "unknown"
+    assert interpret(" ПОМОГИТЕ! ", lexicon).intent == "alarm"
+    assert interpret("Ян — я видел руну в руках у алтаря.", lexicon) == Statement("report", 4)
+    assert interpret("Под подозрением — ян", vocabulary({2: "Ян", 3: "ЯН"})).intent == "unknown"
+
+
+@pytest.mark.parametrize("memory", MEMORIES)
+def test_direct_sight_dominates_hearsay_without_revealing_an_unknown_beast(memory):
+    p = social.Perspective(memory=memory)
+    r = [said(2, "report", 4), said(0, "", mode="sight_beast")]
+    f = update(p, scene(*r, phase="voting"))
+    assert not f.facts["private_sighting"] and not p.book.direct
+    r.append(said(3, "", mode="sight_change"))
+    f = update(p, scene(*r, phase="voting", seq=2))
+    assert f.facts["private_sighting"] and p.book.suspect() == 3
+    assert f.facts["vote_index"] == 6
+    agenda = social.Company()(f)
+    assert agenda.goals[0].recipe.steps[0].action.arguments["index"] == 6
+
+
+def test_no_double_counting_relay_replay_or_duplicate_witness():
+    p = social.Perspective()
+    r = [said(2, "report", 4)]
+    update(p, scene(*r))
+    prior = p.book.risk(4)
+    update(p, scene(*r, seq=2))
+    assert len(p.book.events) == 1
+    update(p, scene(*r, said(2, "report", 4), said(3, "relay", 4), seq=3))
+    assert p.book.risk(4) == prior and not p.book.suspect()
+    assert [e["status"] for e in p.book.events] == ["applied", "repeated", "relay"]
+    update(p, scene(said(3, "report", 4), seq=4, offset=3))
+    assert p.book.suspect() == 4 and p.book.witnesses(4) == {2, 3}
+    assert p.book.events[-1]["suspect_before"] == 0
+
+
+def test_personal_ledger_is_scoped_compact_and_counts_gaps():
+    v = scene(said(2, "report", 3), offset=7)
+    ledger = Ledger(v.watch, "A")
+    ledger.observe(v, 10)
+    assert ledger.counts["missed"] == 7
+    for other in [scene(me=2), scene(role="vampire")]:
+        with pytest.raises(ValueError):
+            ledger.observe(other, 11)
+    assert "Лев" not in json.dumps(list(ledger.events), ensure_ascii=False)
+    assert "рун" not in json.dumps(list(ledger.events), ensure_ascii=False)
+    with pytest.raises(ValueError):
+        Ledger(v.watch, "A", memory="impostor")
+
+
+def test_contradictions_affect_trust_without_publicising_the_private_log():
+    r = [said(2, "report", 3), said(2, "report", 4)]
+    p = social.Perspective()
+    v = scene(*r, phase="discussion", phase_seconds_left=9)
+    reply = speak(p, v)
+    assert p.book.conflicts == {2} and p.book.counts["contradictions"] == 1
+    assert p.book.trust(2) < .1 and p.book.trust(3) > p.book.trust(2)
+    assert interpret(reply["text"], p.book.lexicon) == Statement("dispute", 2)
+    assert set(reply) == {"voice", "text"}
+
+
+def test_private_agreement_changes_the_next_plan_but_bystander_does_not_join():
+    invitation = said(1, "invite_kit", target=2, mode="aside")
+    reply = said(2, "accept_kit", target=1, mode="aside")
+    p = social.Perspective(clock=lambda: 20.)
+    args = speak(p, scene(invitation, me=2, people=[participant(1)]))
+    assert args["target"] == 1 and args["voice"] == "aside"
+    assert p.book.assignment == ""
+    f = update(p, scene(invitation, reply, me=2, seq=2))
+    assert p.book.assignment == "kit" and p.book.allies == {1}
+    assert any(g.name == "pledged_kit" and g.feasible(f) for g in social.Company()(f).goals)
+    q = social.Perspective()
+    update(q, scene({**invitation, "kind": "whisper"}, {**reply, "kind": "whisper"}, me=3))
+    assert q.book.counts["overheard"] == 2 and not q.book.allies
+    assert q.book.exposed(2, Statement("invite_kit")) and not q.book.exposed(4, Statement("invite_kit"))
+
+
+def test_out_of_range_reply_cannot_widen_the_whisper():
+    p = social.Perspective(clock=lambda: 20.)
+    heard = said(1, "invite_watch", target=2, mode="whisper")
+    assert speak(p, scene(heard, me=2, people=[participant(1, addressable=["talk"])])) is None
+    assert not p.initiative.log
+
+
+def test_foreign_words_can_prompt_a_check_but_cannot_spend_a_bandage():
+    p = social.Perspective(clock=lambda: 20.)
+    msg = said(2, "request", mode="call", place="shop")
+    f = update(p, scene(msg, inventory=[KIT]))
+    assert f.facts["heard_request"] and social.urgency(f) == 79
+    goals = {g.name: g for g in social.Company()(f).goals}
+    assert goals["answer"].recipe.steps[0].action.arguments["x"] == 500.
+    assert "rescue" not in goals
+    assert "heard_request" in f.facts
+    old = update(p, scene(msg, seq=2, inventory=[KIT]))
+    p.clock = lambda: 40.
+    expired = update(p, scene(msg, seq=3, inventory=[KIT]))
+    assert old.facts["heard_request"] and not expired.facts["heard_request"]
+
+
+def test_consistent_bluff_or_deliberate_silence_under_pressure():
+    p = social.Perspective(clock=lambda: 20.)
+    args = dict(role="vampire", phase="discussion", phase_seconds_left=14)
+    reply = speak(p, scene(**args))
+    note = interpret(reply["text"], p.book.lexicon)
+    assert note.first_hand and note.subject in p.book.others
+    rows = [said(1, "report", note.subject, mode="council", age=4.)]
+    again = scene(*rows, role="vampire", phase="discussion", phase_seconds_left=8, seq=2)
+    challenge = speak(p, again, 22)
+    assert interpret(challenge["text"], p.book.lexicon) == Statement("accuse", note.subject)
+    q = social.Perspective(clock=lambda: 20.)
+    pressed = [said(i, "report", 1, mode="council") for i in [2, 3]]
+    pressed.append(said(1, "deny", mode="council", age=3.))
+    assert speak(q, scene(*pressed, **args)) is None
+    assert q.initiative.log[-1]["choice"] == "silence"
+
+
+def test_first_speech_can_be_withheld_and_never_retried_in_a_loop():
+    p = social.Perspective(select=lambda frame, choice: "silence", clock=lambda: 10)
+    for i in range(10):
+        assert speak(p, scene(people=[participant(2)], seq=i+1), 10+i) is None
+    assert len(p.initiative.log) == 1 and p.initiative.log[0]["status"] == "withheld"
+
+
+def test_a_compromised_selector_cannot_create_a_public_command():
+    p = social.Perspective(select=lambda frame, choice: "transmit secrets", clock=lambda: 10)
+    speech = speak(p, scene(people=[participant(2)]))
+    assert "transmit" not in speech["text"]
+    assert speech["target"] == 2 and p.initiative.log[0]["source"] == "rules"
+
+
+def test_work_agenda_cannot_select_an_operation_from_the_speech_lane():
+    v = scene(people=[participant(2)])
+    p = social.Perspective(clock=lambda: 5.)
+    f = update(p, v)
+    assert "vigil.say" not in f.legal
+    assert not any(name == "vigil.say" for name in social.WORK)
+    assert set(f.legal) <= set(social.WORK)
+
+
+@pytest.mark.parametrize("mode", ("aside", "whisper"))
+async def test_concurrent_social_loop_ends_at_authoritative_terminal_without_leaking_text(registry, mode):
+    import asyncio
+    from vigil_cases import acknowledge, connection, observe
+    guest = await connection(registry)
+    available = list(VOICES) if mode == "aside" else ["talk", "whisper", "call"]
+    v = scene(people=[participant(2, addressable=available)], voices=available)
+    async def read():
+        return await observe(guest, clock=.30, works=2, inventory=[KIT], earshot=v.watch.earshot,
+                             players=4, coins=0, nearby={"people": list(v.nearby.people)},
+                             available=[pb.ACTION_KIND_SAY])
+    try:
+        async with asyncio.timeout(3):
+            await read()
+            play = asyncio.create_task(social.participate(guest, seconds=2, limit=3))
+            cmd = await acknowledge(guest)
+            assert isinstance(cmd, pb.VoiceCommand) and cmd.target == 2 and cmd.voice == mode
+            v.watch.earshot.recent.add(day=1, number=1, person=1, target=2, words=cmd.text, kind=mode)
+            await read()
+            await asyncio.sleep(.05)
+            await observe(guest, phase="ended", result="village")
+            agent, outlook = await play
+            assert agent.activity.outcome == "village" and outlook.book.sent["invite_kit"] == 1
+            assert outlook.initiative.log[0]["status"] == "succeeded"
+            assert cmd.text not in str(guest.summary())
+    finally:
+        guest.close()
+
+
+def test_late_unseen_casualty_only_triggers_investigation():
+    p = social.Perspective(clock=lambda: 5.)
+    update(p, scene(phase="night", inventory=[KIT], people=[participant(2, x=230, wounded=True)]))
+    p.clock = lambda: 9.
+    f = update(p, scene(phase="night", inventory=[KIT], seq=2))
+    goals = {g.name: g for g in social.Company()(f).goals}
+    assert "return" in goals and "rescue" not in goals
+    assert goals["return"].recipe.steps[0].action.name == "vigil.navigate"
+    p.clock = lambda: 35.
+    f = update(p, scene(phase="night", inventory=[KIT], seq=3))
+    assert not f.facts["return_id"]
