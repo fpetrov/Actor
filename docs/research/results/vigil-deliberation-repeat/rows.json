@@ -1,0 +1,458 @@
+[
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 12,
+    "defence_ms": [
+      4.737
+    ],
+    "delay": 150,
+    "frames": 621,
+    "gap_ms": 113.341,
+    "lines": 2,
+    "parallel": false,
+    "restart_ms": 150.246,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 171.741
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      4.422
+    ],
+    "delay": 150,
+    "frames": 621,
+    "gap_ms": 113.312,
+    "lines": 2,
+    "parallel": true,
+    "restart_ms": 153.382,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 171.703
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 12,
+    "defence_ms": [
+      4.223
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 113.33,
+    "lines": 2,
+    "parallel": false,
+    "restart_ms": 2002.847,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 2028.073
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      3.979
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 113.343,
+    "lines": 2,
+    "parallel": true,
+    "restart_ms": 2002.714,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 2027.821
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 18,
+    "defence_ms": [
+      7.919
+    ],
+    "delay": 150,
+    "frames": 621,
+    "gap_ms": 106.006,
+    "lines": 14,
+    "parallel": false,
+    "restart_ms": 301.131,
+    "restarts": 2,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 181.651
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      7.467
+    ],
+    "delay": 150,
+    "frames": 622,
+    "gap_ms": 105.54,
+    "lines": 14,
+    "parallel": true,
+    "restart_ms": 155.261,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 181.597
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 17,
+    "defence_ms": [
+      1018.498
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 104.608,
+    "lines": 14,
+    "parallel": false,
+    "restart_ms": 4005.292,
+    "restarts": 2,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 2039.115
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      6.758
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 104.514,
+    "lines": 14,
+    "parallel": true,
+    "restart_ms": 2004.963,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 2038.672
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 42,
+    "defence_ms": [
+      8.401
+    ],
+    "delay": 150,
+    "frames": 622,
+    "gap_ms": 102.683,
+    "lines": 38,
+    "parallel": false,
+    "restart_ms": 603.694,
+    "restarts": 4,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 187.65
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      7.81
+    ],
+    "delay": 150,
+    "frames": 622,
+    "gap_ms": 116.79,
+    "lines": 38,
+    "parallel": true,
+    "restart_ms": 153.57,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 187.478
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 39,
+    "defence_ms": [
+      7.345
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 119.416,
+    "lines": 38,
+    "parallel": false,
+    "restart_ms": 7997.136,
+    "restarts": 4,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 2039.653
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      6.491
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 122.108,
+    "lines": 38,
+    "parallel": true,
+    "restart_ms": 2003.042,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 0,
+    "vote_ms": 2039.73
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      8.387
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 116.506,
+    "lines": 2,
+    "parallel": true,
+    "restart_ms": 1999.13,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 2022.45
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 12,
+    "defence_ms": [
+      7.731
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 116.197,
+    "lines": 2,
+    "parallel": false,
+    "restart_ms": 2001.615,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 2022.314
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      7.513
+    ],
+    "delay": 150,
+    "frames": 622,
+    "gap_ms": 116.124,
+    "lines": 2,
+    "parallel": true,
+    "restart_ms": 151.424,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 186.544
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 12,
+    "defence_ms": [
+      7.343
+    ],
+    "delay": 150,
+    "frames": 622,
+    "gap_ms": 116.071,
+    "lines": 2,
+    "parallel": false,
+    "restart_ms": 157.754,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 186.832
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      6.974
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 103.123,
+    "lines": 14,
+    "parallel": true,
+    "restart_ms": 1998.408,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 2024.591
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 18,
+    "defence_ms": [
+      1011.984
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 107.487,
+    "lines": 14,
+    "parallel": false,
+    "restart_ms": 4001.186,
+    "restarts": 2,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 2024.391
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      5.979
+    ],
+    "delay": 150,
+    "frames": 622,
+    "gap_ms": 107.654,
+    "lines": 14,
+    "parallel": true,
+    "restart_ms": 150.637,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 177.571
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 18,
+    "defence_ms": [
+      5.619
+    ],
+    "delay": 150,
+    "frames": 622,
+    "gap_ms": 107.548,
+    "lines": 14,
+    "parallel": false,
+    "restart_ms": 305.506,
+    "restarts": 2,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 177.798
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      8.127
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 111.823,
+    "lines": 38,
+    "parallel": true,
+    "restart_ms": 2001.6,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 2068.411
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 39,
+    "defence_ms": [
+      7.48
+    ],
+    "delay": 2000,
+    "frames": 624,
+    "gap_ms": 114.945,
+    "lines": 38,
+    "parallel": false,
+    "restart_ms": 7999.151,
+    "restarts": 4,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 2067.632
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 10,
+    "defence_ms": [
+      7.005
+    ],
+    "delay": 150,
+    "frames": 621,
+    "gap_ms": 121.055,
+    "lines": 38,
+    "parallel": true,
+    "restart_ms": 151.12,
+    "restarts": 1,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 184.625
+  },
+  {
+    "attempts": 1,
+    "ballot": 0,
+    "confirmed": 1,
+    "decisions": 42,
+    "defence_ms": [
+      6.487
+    ],
+    "delay": 150,
+    "frames": 621,
+    "gap_ms": 121.401,
+    "lines": 38,
+    "parallel": false,
+    "restart_ms": 606.144,
+    "restarts": 4,
+    "sent": 1,
+    "turn": 1,
+    "vote_ms": 184.809
+  }
+]

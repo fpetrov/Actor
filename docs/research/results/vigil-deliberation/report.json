@@ -85,6 +85,7 @@
       "turn": 1
     }
   ],
+  "config_sha256": "015d083304d81e5505b0caff01daeef31a76c7b8a680450af2d8d3fa1e047de4",
   "eligible": true,
   "study": "vigil.council.monitor.v1",
   "totals": {

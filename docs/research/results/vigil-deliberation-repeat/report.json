@@ -1,0 +1,109 @@
+{
+  "cells": [
+    {
+      "delay": 150,
+      "neutral": 0,
+      "passed": true,
+      "saved": 2,
+      "turn": 0
+    },
+    {
+      "delay": 150,
+      "neutral": 0,
+      "passed": true,
+      "saved": 2,
+      "turn": 1
+    },
+    {
+      "delay": 2000,
+      "neutral": 0,
+      "passed": true,
+      "saved": 2,
+      "turn": 0
+    },
+    {
+      "delay": 2000,
+      "neutral": 0,
+      "passed": true,
+      "saved": 2,
+      "turn": 1
+    },
+    {
+      "delay": 150,
+      "neutral": 12,
+      "passed": true,
+      "saved": 8,
+      "turn": 0
+    },
+    {
+      "delay": 150,
+      "neutral": 12,
+      "passed": true,
+      "saved": 8,
+      "turn": 1
+    },
+    {
+      "delay": 2000,
+      "neutral": 12,
+      "passed": true,
+      "saved": 7,
+      "turn": 0
+    },
+    {
+      "delay": 2000,
+      "neutral": 12,
+      "passed": true,
+      "saved": 8,
+      "turn": 1
+    },
+    {
+      "delay": 150,
+      "neutral": 36,
+      "passed": true,
+      "saved": 32,
+      "turn": 0
+    },
+    {
+      "delay": 150,
+      "neutral": 36,
+      "passed": true,
+      "saved": 32,
+      "turn": 1
+    },
+    {
+      "delay": 2000,
+      "neutral": 36,
+      "passed": true,
+      "saved": 29,
+      "turn": 0
+    },
+    {
+      "delay": 2000,
+      "neutral": 36,
+      "passed": true,
+      "saved": 29,
+      "turn": 1
+    }
+  ],
+  "config_sha256": "015d083304d81e5505b0caff01daeef31a76c7b8a680450af2d8d3fa1e047de4",
+  "eligible": true,
+  "study": "vigil.council.monitor.v1",
+  "totals": {
+    "both": {
+      "decisions": 281,
+      "largest_gap_ms": 121.401,
+      "restart_ms": 30131.702,
+      "restarts": 28,
+      "tested": 12,
+      "valid": 12
+    },
+    "side": {
+      "decisions": 120,
+      "largest_gap_ms": 122.108,
+      "restart_ms": 12925.251,
+      "restarts": 12,
+      "tested": 12,
+      "valid": 12
+    }
+  }
+}

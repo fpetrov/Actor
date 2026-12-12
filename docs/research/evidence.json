@@ -264,8 +264,15 @@
       "status": "field"
     },
     "vigil-deliberation": {
-      "code": "10871a9987c835a26ba9a37c6f88546e55ace072",
+      "code": "dac30e6a1563519f2aecfdbd1f9531cd944af43d",
       "entry": "scripts/vigil_deliberation.py",
+      "measured_at": "10871a9987c835a26ba9a37c6f88546e55ace072",
+      "status": "profile"
+    },
+    "vigil-deliberation-repeat": {
+      "code": "dac30e6a1563519f2aecfdbd1f9531cd944af43d",
+      "entry": "scripts/vigil_deliberation.py",
+      "measured_at": "7ee9a93041590f67284783fae1f937bf050e8a3c",
       "status": "profile"
     },
     "vigil-dialogue-instrument": {

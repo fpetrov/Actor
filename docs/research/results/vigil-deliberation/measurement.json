@@ -1,0 +1,28 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "015d083304d81e5505b0caff01daeef31a76c7b8a680450af2d8d3fa1e047de4",
+  "files_sha256": {
+    "config.json": "7d8059e27b49e91a1163b3d212d4d94ca600f16717a04c45eba7ca7618ff38f9",
+    "report.json": "641ea2ebd89e1b86aa62f64f72803dc01fab7d0446cc58f246108161b9372dee",
+    "rows.json": "9ce3079cf5ccc5b7596d48e0c63f6431d324b4789223f7365430661ffd5361a2"
+  },
+  "python": "3.12.3",
+  "source_sha256": {
+    "__main__": "a8a507467443f3c060c43bedc3d86bbeefa90b6520766b4b2d553a6d23e061bb",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "actor_runtime.episodes": "2b4fccdff66a41b32f495dcabca730c496f86caf5330ee229304947adfcf9931",
+    "actor_runtime.objectives": "d111568658728e43f888f9300cdbdaba8f1a44807bd6776976de86a1ee3fd783",
+    "actor_runtime.reactions": "a85c2ecff5d654ad8b71b66629bef6efda058dd4bd6b30976b6a07502e911177",
+    "actor_runtime.session": "53a1b76dbad4b271a7a5d8e41b28eb936a978042fc6f89804841a93356af1450",
+    "actor_runtime.skills": "b6f683b80e7980f008700e891af8ada5990e682f32c6ff57a816accd1997e3a3",
+    "actor_vigil.dialogue": "e5361b150899065a97dbc2b15dabfb74193f1a08d611e0afd0eae73740d3c332",
+    "actor_vigil.events": "2c9a9c893187fd6712f46b8040f37bd30dde1267aa7ade9a0169f43ca4bb24fc",
+    "actor_vigil.guidance": "92cefef84af0fe0c3126abf89c3bec6e885f6375d6d95651eabeeea7821fd09c",
+    "actor_vigil.initiative": "013cdc245fbd775ddebefff79d6c7cb71bc63072569801cb05ca0f654c762bc8",
+    "actor_vigil.match": "7b8bca0eff0d0a13389d88bdde8f9c628bd1690e1541b1c6bba2b0d956a924b6",
+    "actor_vigil.social": "932733a7152efbfbdd758a394769bac6cd920078f27c13ecfaa7261a67ffce71",
+    "actor_vigil.social_brain": "168da402ad83e37076a55a34af806108639eba9ab801c3b44a288549d9fe781d"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

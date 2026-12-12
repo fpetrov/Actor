@@ -290,3 +290,31 @@ cancelled network operation may continue at the service. The revised
 Director withholds further calls while the adviser drains and awaits
 the remaining cleanup grace at shutdown. Actuator cleanup continues to
 exclude other actuators.
+
+## One listener during a minute of discussion
+
+A council line changed the public portrait, the recipient's journal and sometimes the availability of speech. When an agent already ran a separate reaction for speech, the foreground planner could wake on all three. The background reaction had already decided whether to answer. Replanning also consumed the cooldown before the next job.
+
+[The comparison](../../experiments/vigil-social/README.md#how-much-of-a-minute-should-the-foreground-scheduler-spend-listening) at `39cbb15` fixed the decision rule before either run. A real match controller receives synthetic updates for one of eight participants at 10 Hz. The same question opens every discussion. Between that question and an accusation at second 55 come 0, 12 or 36 neutral lines. The last case exceeds journal capacity. Each input runs twice, reversing launch order, with 150 and 2,000 ms restart cooldowns and both listeners. There is no model, Unity process or network in this measurement.
+
+| Recording, same 12 pairs | Foreground decisions, both listeners | Foreground decisions, speech delegated | Episode restarts | Time in restart cooldown | Confirmed defence and timely ballot |
+| --- | ---: | ---: | --- | --- | --- |
+| [Before integration](results/vigil-deliberation/report.json) | 278 | 120 | 28 → 12 | 30.153 → 12.914 s | 12/12 → 12/12 |
+| [Integrated behaviour](results/vigil-deliberation-repeat/report.json) | 281 | 120 | 28 → 12 | 30.132 → 12.925 s | 12/12 → 12/12 |
+
+All 48 runs received the entire scheduled input. The table gives foreground decisions in the first pair of runs and the repeat. The last two columns show the slowest response across both recordings in milliseconds. Each arrow compares the original listener with the delegated one.
+
+| Neutral lines | Cooldown, ms | First pair | Repeat | Defence | Vote |
+| ---: | ---: | --- | --- | --- | --- |
+| 0 | 150 | 12/12 → 10/10 | 12/12 → 10/10 | 8.6 → 7.7 | 191.6 → 190.5 |
+| 0 | 2,000 | 12/12 → 10/10 | 12/12 → 10/10 | 7.7 → 8.4 | 2,028.1 → 2,027.8 |
+| 12 | 150 | 18/16 → 10/10 | 18/18 → 10/10 | 613.4 → 630.5 | 185.9 → 185.6 |
+| 12 | 2,000 | 17/17 → 10/10 | 17/18 → 10/10 | 1,838.0 → 635.1 | 2,047.7 → 2,048.4 |
+| 36 | 150 | 42/42 → 10/10 | 42/42 → 10/10 | 9.9 → 10.2 | 207.2 → 208.2 |
+| 36 | 2,000 | 39/39 → 10/10 | 39/39 → 10/10 | 10.7 → 11.2 | 2,067.6 → 2,068.4 |
+
+Every pair retained the same ballot. Each delegated listener confirmed exactly one answer in the five seconds available. With 36 neutral lines in the repeat, 39 or 42 decisions fell to ten. The foreground still revisits the meeting every eight seconds. An injury, a phase boundary or another actionable change can wake it sooner. A single-lane listener still wakes on speech. `vigil.monitor` 1.1 accepts `parallel_voice` only for a council wait. A bound company sets it during discussion. The [native test](spatial.md#reading-and-composing) separately checks delivery and voting.
+
+The timings are sums across runs. The largest interval between scripted frames was 637 ms in the first recording and 122 ms in the repeat. These measurements support the change in scheduling work. They do not measure persuasion, win rate or human response time.
+
+To collect new observations run `python scripts/vigil_deliberation.py --output build/meeting-fresh`. To check the archived measurements use `python scripts/replay_research.py --group core --output build/replay-meeting`. The first capture (`10871a9`) opted in to the separate listener experimentally. The second (`7ee9a93`) used the shipped behaviour with an opt-out comparison. Each original score omitted its configuration digest. The scorer at `dac30e6` checked the old scores and added the digest while retaining byte-identical rows and the original manifests in `measurement.json`. `scripts/verify_research.py --history` checks both source sets against Git.

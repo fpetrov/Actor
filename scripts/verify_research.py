@@ -368,7 +368,7 @@ def verify(docs=DOCS, *, history=False):
         for name, meta in registry["archives"].items():
             if "measured_at" in meta:
                 label = name + "/measurement"
-                entries[label] = dict(code=meta["measured_at"], entry=meta["entry"])
+                entries[label] = dict(code=meta["measured_at"], entry=meta["entry"], status=meta["status"])
                 sources[label] = artifacts.read_json(root / name / "measurement.json")
                 inputs[label] = configs[name]
         summary["git"] = research_sources.check(entries, sources, inputs)

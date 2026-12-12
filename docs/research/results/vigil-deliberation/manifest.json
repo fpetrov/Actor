@@ -3,14 +3,15 @@
   "config_sha256": "015d083304d81e5505b0caff01daeef31a76c7b8a680450af2d8d3fa1e047de4",
   "files_sha256": {
     "config.json": "7d8059e27b49e91a1163b3d212d4d94ca600f16717a04c45eba7ca7618ff38f9",
-    "report.json": "641ea2ebd89e1b86aa62f64f72803dc01fab7d0446cc58f246108161b9372dee",
+    "measurement.json": "365c9de55f066f913f382be875bd10dda7e4973ec994d702c08d19fd28cc2d31",
+    "report.json": "af057816769a469675811fb9ce91904879014390ed619f2f9ab7baffb9d597a9",
     "rows.json": "9ce3079cf5ccc5b7596d48e0c63f6431d324b4789223f7365430661ffd5361a2"
   },
   "omitted_sha256": {},
   "python": "3.12.3",
-  "source_manifest_sha256": "365c9de55f066f913f382be875bd10dda7e4973ec994d702c08d19fd28cc2d31",
+  "source_manifest_sha256": "226ad1a8739325101cb4ddc17a19f04607be2737e09a720118e771e09bd2bee7",
   "source_sha256": {
-    "__main__": "a8a507467443f3c060c43bedc3d86bbeefa90b6520766b4b2d553a6d23e061bb",
+    "__main__": "367b0106749060dd7a9d9b07bc12f45467933292cb9dcb24ff24dac028ee3439",
     "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
     "actor_runtime.episodes": "2b4fccdff66a41b32f495dcabca730c496f86caf5330ee229304947adfcf9931",
     "actor_runtime.objectives": "d111568658728e43f888f9300cdbdaba8f1a44807bd6776976de86a1ee3fd783",
@@ -23,7 +24,7 @@
     "actor_vigil.initiative": "013cdc245fbd775ddebefff79d6c7cb71bc63072569801cb05ca0f654c762bc8",
     "actor_vigil.match": "7b8bca0eff0d0a13389d88bdde8f9c628bd1690e1541b1c6bba2b0d956a924b6",
     "actor_vigil.social": "932733a7152efbfbdd758a394769bac6cd920078f27c13ecfaa7261a67ffce71",
-    "actor_vigil.social_brain": "168da402ad83e37076a55a34af806108639eba9ab801c3b44a288549d9fe781d"
+    "actor_vigil.social_brain": "e79c0011bd4634eb7dda391986359b31c769abf1d83fc8f059ac76839c328f84"
   },
   "spec": "actor.study.v1",
   "system": "Darwin"

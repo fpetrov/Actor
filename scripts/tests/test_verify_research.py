@@ -17,6 +17,20 @@ def test_public_evidence_closed_inventory_and_consistent_panels():
     assert result["diagnostics"] >= 7 and result["omitted"] > 0
 
 
+def test_source_audit_includes_measurement_and_rescoring_revisions(monkeypatch):
+    def revisions(entries, manifests, configs):
+        for name in ("vigil-deliberation", "vigil-deliberation-repeat"):
+            measurement = name + "/measurement"
+            assert entries[measurement]["code"] == entries[name]["measured_at"] != entries[name]["code"]
+            assert entries[measurement]["status"] == "profile"
+            assert manifests[measurement] == artifacts.read_json(ROOT / name / "measurement.json")
+            assert configs[measurement] == configs[name]
+        return {"checked": True}
+
+    monkeypatch.setattr(lab.research_sources, "check", revisions)
+    assert lab.verify(history=True)["git"]["checked"]
+
+
 def test_missing_or_undeclared_evidence_and_wrong_status(tmp_path):
     r = artifacts.Run(tmp_path / "experiment", {"study": "small"})
     r.finish({"config_sha256": r.config}, [lab])

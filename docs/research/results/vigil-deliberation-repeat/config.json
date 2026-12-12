@@ -1,0 +1,19 @@
+{
+  "accusation_s": 55,
+  "cooldown_ms": 1600,
+  "discussion_s": 60,
+  "hz": 10,
+  "rounds": 2,
+  "schedules": {
+    "0": "d3c0ab7e6c5f549ddca08c69e3551b92d16e14e63bc5bb4ef1d5eb278886f27d",
+    "12": "3105a764300968aec3d35f9bfabd48b2ae3ee5d7346a8ab5618b3dfe92fa5031",
+    "36": "938cc1887ab4561568935a5b0bda2f959492adf75c7c9eb5fcff1eef2f6cfd85"
+  },
+  "seats": 8,
+  "study": "vigil.council.monitor.v1",
+  "voting_s": 18,
+  "waits_ms": [
+    150,
+    2000
+  ]
+}
