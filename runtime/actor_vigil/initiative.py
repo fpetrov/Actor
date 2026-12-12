@@ -116,7 +116,7 @@ class Initiative:
                 b.replied.add(plan.reply)
             try:
                 variation = self.index + b.day + b.sent[note.intent]
-                words = plan.render(b.names, variation)
+                words = plan.speak(b.names, self.index, b.day, b.sent["alarm"])
                 if choice.topic in ("restate", "request_repeat"):
                     turn = next(t for t in reversed(b.turns) if t.number == plan.reply)
                     if choice.topic == "restate":

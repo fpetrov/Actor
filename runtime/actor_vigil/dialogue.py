@@ -63,6 +63,67 @@ SAYINGS = {
     "check": ("Кто знает, где сейчас {who}?", "Где сейчас {who}? Кто-нибудь знает?"),
 }
 
+# SAYINGS is also the fixed prompt bank for the paraphrase experiment.
+# Additional lines may vary the wording, never the source of a claim, its
+# certainty, the person named, the location or the scope of a commitment.
+# "accuse" is a verbatim server action in FordVillageCouncil.CouncilSpeak.
+_MORE = {
+    "invite_kit": ("Успеешь до ночи зайти за повязкой?", "Сможешь принести повязку из лавки?"),
+    "invite_watch": ("Возьмёшь на себя дозор у алтарей?", "Посмотришь, кто подходит к рунам?"),
+    "invite_bell": ("Сможешь созвать сход под вечер?", "До темноты ударишь в колокол?"),
+    "accept_kit": ("Хорошо, повязку принесу.", "За повязкой зайду, договорились."),
+    "accept_watch": ("Беру дозор у алтарей.", "Ладно, присмотрю за рунами."),
+    "accept_bell": ("К вечеру созову сход.", "Колокол беру на себя."),
+    "decline": ("Не обещаю. Лучше попроси ещё кого-нибудь.", "Боюсь, не успею."),
+    "ready": ("У меня есть повязка. Кому нужна?", "Если понадобится повязка, я здесь."),
+    "ask": ("Кто-нибудь заметил, кто брал руны?", "Кого видели у алтарей?"),
+    "follow_up": ("Что удалось заметить в дозоре?", "Ну как, у рун кто-нибудь был?"),
+    "nothing": ("Никого не могу назвать.", "Пока не знаю, кто это был."),
+    "confirm": ("Да, ручаюсь за свои слова. Ещё кто-нибудь видел?", "Это не слух. Кто ещё видел?"),
+    "unidentified": ("Зверя видно, лица нет.", "Не разглядеть было, кто напал."),
+    "veiled": ("В зеркале лицо скрыто.", "В отражении лица не видно."),
+    "deny": ("Вы ошиблись. Зверь не я.", "Я не зверь. С чего вы взяли?"),
+    "challenge": ("Есть ещё свидетели?", "Это было при тебе или тебе сказали?"),
+    "caution": ("Не хватает улик. Пропущу голосование.", "Мне пока не за кого голосовать."),
+    "respond": ("Несу повязку!", "Иду на помощь с повязкой."),
+    "attend": ("Эту рану перевяжу я.", "Раненому помогу, повязка есть."),
+    "healed": ("Здесь уже лучше. Кому ещё помочь?", "Раненый снова на ногах."),
+    "stay": ("Не расходимся? Вдвоём спокойнее.", "Держись поближе, пойдём вместе."),
+    "along": ("Договорились, не расходимся.", "Идём вместе."),
+    "request": ("Раненый {place}! Несите повязку!", "Раненому нужна повязка {place}!"),
+    "summon": ("Можешь помочь? Раненый {place}!", "Принесёшь повязку? Раненый {place}!"),
+    "danger": ("Берегитесь! Зверь {place}!", "Зверь {place}! Держитесь подальше!",
+               "Не ходите туда! Зверь {place}!", "Чудовище {place}! Осторожно!",
+               "Бегите! Зверь {place}!", "Вижу зверя {place}! Прячьтесь!"),
+    "alarm": ("Мне нужна повязка! Я {place}!", "Я {place}! Помогите перевязать рану!",
+              "У меня рана! Нужна помощь {place}!", "На помощь! Я {place}, нужна повязка!",
+              "Кто может меня перевязать? Я {place}!", "Мне плохо! Нужна повязка {place}!"),
+    "report": ("Знаю, кто снял руну с алтаря. Это {who}.", "При мне руну забрали с алтаря. Это {who}."),
+    "change": ("На моих глазах один из нас стал зверем. Это {who}.", "Я знаю, кто обратился. Это {who}."),
+    "recognize": ("При атаке удалось разглядеть лицо. Это {who}.", "Мне знакомо лицо нападавшего. Это {who}."),
+    "mirror": ("В моём зеркале видна метка. Это {who}.", "{who} — я вижу метку в зеркале."),
+    "alibi": ("В зеркале нет метки. {who} ни при чём.", "{who} — в зеркале метки нет."),
+    "relay": ("Мне сказали, что {who} — зверь. Это правда?", "Говорят, зверь — {who}. Кому верить?"),
+    "defend": ("{who} и я договорились помогать друг другу. Какие у вас улики?",
+               "{who} со мной заодно. Кто может подтвердить обвинение?"),
+    "dispute": ("{who}, почему сначала прозвучало другое имя?", "{who}, показания не сходятся. Имена разные."),
+    "object": ("{who}, я в этом сомневаюсь. Кто ещё видел?", "{who}, по-моему, это не так. Есть свидетели?"),
+    "check": ("Кому известно, где {who}?", "{who} сейчас где, кто знает?"),
+}
+SPOKEN = {key: forms + _MORE.get(key, ()) for key, forms in SAYINGS.items()}
+
+
+def public_form(intent: str, seat: int, day: int, at_fire: bool, calls: int = 0) -> int:
+    """An observer needn't learn that this speaker previously whispered.
+
+    Only repeated cries for help rotate within a phase. The caller is
+    always the patient. A council statement never encodes a prior tell,
+    a role, a decision source, or the listener's private observations.
+    """
+    offset = 2 if at_fire else 4 * calls if intent == "alarm" else 0
+    return (seat + day + offset) % len(SPOKEN[intent])
+
+
 # The NPCs use these phrases in FordVillageCouncil.SpeakAtFire. Parse only
 # the visible words. A traveller can make an identical claim.
 TESTIMONY = (
@@ -97,7 +158,10 @@ class Statement:
 
 def phrase(statement: Statement, names, variation=0):
     variants = SAYINGS[statement.intent]
-    form = variants[variation % len(variants)]
+    return _fill(variants[variation % len(variants)], statement, names)
+
+
+def _fill(form, statement, names):
     value = form.format(who=names.get(statement.subject, ""), place=LANDMARKS.get(statement.place, "рядом"))
     if "{who}" in form and (not statement.subject or not names.get(statement.subject)):
         raise ValueError("This line needs an unambiguous speaker-visible name")
@@ -127,7 +191,7 @@ def vocabulary(names):
             words[key] = Statement("unknown")
         else:
             words[key] = note
-    for key, examples in SAYINGS.items():
+    for key, examples in SPOKEN.items():
         for text in examples:
             if "{place}" in text:
                 for place, label in {"": "рядом", **LANDMARKS}.items():
@@ -227,4 +291,14 @@ class Proposal:
 
     def render(self, names, variation=0):
         text = phrase(self.statement, names, variation)
+        return Utterance(voice=self.voice, target=self.target or None, text=text).model_dump(exclude_none=True)
+
+    def speak(self, names, seat, day, calls=0):
+        note = self.statement
+        slot = public_form(note.intent, seat, day, self.voice == "council", calls)
+        text = _fill(SPOKEN[note.intent][slot], note, names)
+        if note.subject:
+            name = normalize(names[note.subject])
+            if not name or sum(normalize(value) == name for value in names.values()) != 1:
+                raise ValueError("Ambiguous name in testimony")
         return Utterance(voice=self.voice, target=self.target or None, text=text).model_dump(exclude_none=True)
