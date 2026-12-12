@@ -1,0 +1,1062 @@
+{
+  "test": [
+    {
+      "active_s": 15.843465,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 13.907679,
+      "dispatches": 4,
+      "elapsed_s": 17.256654,
+      "gaps_s": [
+        0.352302,
+        0.352818,
+        0.352452
+      ],
+      "initial_s": 0.354645,
+      "last": "completed",
+      "outside_dispatch_s": 1.413188,
+      "room": 0,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 15.434097,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.696447,
+      "dispatches": 4,
+      "elapsed_s": 16.330478,
+      "gaps_s": [
+        0.00162,
+        0.251197,
+        0.291859
+      ],
+      "initial_s": 0.351046,
+      "last": "completed",
+      "outside_dispatch_s": 0.89638,
+      "room": 0,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 1
+    },
+    {
+      "active_s": 11.03713,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 21.066431,
+      "dispatches": 4,
+      "elapsed_s": 11.392533,
+      "gaps_s": [
+        0.001167,
+        0.000816,
+        0.000696
+      ],
+      "initial_s": 0.351958,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.355402,
+      "room": 0,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 21.738421,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 11.037587,
+      "dispatches": 4,
+      "elapsed_s": 21.743884,
+      "gaps_s": [
+        0.00069,
+        0.001007,
+        0.00108
+      ],
+      "initial_s": 0.001487,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.005462,
+      "room": 0,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 3
+    },
+    {
+      "active_s": 11.007302,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 20.14199,
+      "dispatches": 4,
+      "elapsed_s": 11.915406,
+      "gaps_s": [
+        0.002255,
+        0.251347,
+        0.299093
+      ],
+      "initial_s": 0.354696,
+      "last": "completed",
+      "outside_dispatch_s": 0.908105,
+      "room": 1,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 21.450373,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 11.005824,
+      "dispatches": 4,
+      "elapsed_s": 21.806636,
+      "gaps_s": [
+        0.001119,
+        0.000993,
+        0.001105
+      ],
+      "initial_s": 0.351825,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.356263,
+      "room": 1,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 3
+    },
+    {
+      "active_s": 16.781521,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.285138,
+      "dispatches": 4,
+      "elapsed_s": 16.800677,
+      "gaps_s": [
+        0.00131,
+        0.000857,
+        0.001126
+      ],
+      "initial_s": 0.015301,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.019156,
+      "room": 1,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 15.10084,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.534121,
+      "dispatches": 4,
+      "elapsed_s": 16.512867,
+      "gaps_s": [
+        0.353423,
+        0.354612,
+        0.351931
+      ],
+      "initial_s": 0.351339,
+      "last": "completed",
+      "outside_dispatch_s": 1.412027,
+      "room": 1,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 1
+    },
+    {
+      "active_s": 16.81785,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 13.973887,
+      "dispatches": 4,
+      "elapsed_s": 17.174892,
+      "gaps_s": [
+        0.001384,
+        0.001154,
+        0.001116
+      ],
+      "initial_s": 0.352932,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.357042,
+      "room": 2,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 11.769938,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 20.333764,
+      "dispatches": 4,
+      "elapsed_s": 11.803029,
+      "gaps_s": [
+        0.000679,
+        0.000804,
+        0.000826
+      ],
+      "initial_s": 0.030469,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.033091,
+      "room": 2,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 11.203645,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 19.016253,
+      "dispatches": 4,
+      "elapsed_s": 12.620783,
+      "gaps_s": [
+        0.354698,
+        0.35414,
+        0.354498
+      ],
+      "initial_s": 0.352856,
+      "last": "completed",
+      "outside_dispatch_s": 1.417138,
+      "room": 2,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 21.903865,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 10.515803,
+      "dispatches": 4,
+      "elapsed_s": 22.822793,
+      "gaps_s": [
+        0.001879,
+        0.253908,
+        0.310295
+      ],
+      "initial_s": 0.351299,
+      "last": "completed",
+      "outside_dispatch_s": 0.918928,
+      "room": 2,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 3
+    },
+    {
+      "active_s": 16.106837,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.854364,
+      "dispatches": 4,
+      "elapsed_s": 16.156868,
+      "gaps_s": [
+        0.000733,
+        0.00119,
+        0.00119
+      ],
+      "initial_s": 0.046154,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.050031,
+      "room": 3,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 21.811292,
+      "arm": "reactive",
+      "confirmed": 3,
+      "confirmed_per_minute": 7.749456,
+      "dispatches": 4,
+      "elapsed_s": 23.227438,
+      "gaps_s": [
+        0.355353,
+        0.353785,
+        0.354719
+      ],
+      "initial_s": 0.351636,
+      "last": "dispatch_rejected",
+      "outside_dispatch_s": 1.416146,
+      "room": 3,
+      "simulated_plans": 4,
+      "success": false,
+      "trade": 3
+    },
+    {
+      "active_s": 16.893597,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 13.493507,
+      "dispatches": 4,
+      "elapsed_s": 17.786333,
+      "gaps_s": [
+        0.001761,
+        0.247861,
+        0.291142
+      ],
+      "initial_s": 0.351346,
+      "last": "completed",
+      "outside_dispatch_s": 0.892735,
+      "room": 3,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 11.815661,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 19.718294,
+      "dispatches": 4,
+      "elapsed_s": 12.171438,
+      "gaps_s": [
+        0.000988,
+        0.000994,
+        0.001418
+      ],
+      "initial_s": 0.351646,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.355778,
+      "room": 3,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 16.701649,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 13.245484,
+      "dispatches": 4,
+      "elapsed_s": 18.119383,
+      "gaps_s": [
+        0.354595,
+        0.355348,
+        0.352953
+      ],
+      "initial_s": 0.3534,
+      "last": "completed",
+      "outside_dispatch_s": 1.417734,
+      "room": 4,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 11.777114,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 18.953966,
+      "dispatches": 4,
+      "elapsed_s": 12.662258,
+      "gaps_s": [
+        0.002271,
+        0.24239,
+        0.288109
+      ],
+      "initial_s": 0.351561,
+      "last": "completed",
+      "outside_dispatch_s": 0.885143,
+      "room": 4,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 16.218103,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.480501,
+      "dispatches": 4,
+      "elapsed_s": 16.574012,
+      "gaps_s": [
+        0.000936,
+        0.00102,
+        0.000656
+      ],
+      "initial_s": 0.352568,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.355909,
+      "room": 4,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 15.360902,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 15.618667,
+      "dispatches": 4,
+      "elapsed_s": 15.366229,
+      "gaps_s": [
+        0.000938,
+        0.000839,
+        0.001148
+      ],
+      "initial_s": 0.001458,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.005327,
+      "room": 4,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 1
+    },
+    {
+      "active_s": 15.811458,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.381409,
+      "dispatches": 4,
+      "elapsed_s": 16.688211,
+      "gaps_s": [
+        0.001976,
+        0.234053,
+        0.287498
+      ],
+      "initial_s": 0.351812,
+      "last": "completed",
+      "outside_dispatch_s": 0.876754,
+      "room": 5,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 15.48117,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 15.155011,
+      "dispatches": 4,
+      "elapsed_s": 15.836347,
+      "gaps_s": [
+        0.000986,
+        0.001133,
+        0.00081
+      ],
+      "initial_s": 0.351949,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.355177,
+      "room": 5,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 1
+    },
+    {
+      "active_s": 11.094333,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 21.592918,
+      "dispatches": 4,
+      "elapsed_s": 11.114755,
+      "gaps_s": [
+        0.001714,
+        0.001439,
+        0.00095
+      ],
+      "initial_s": 0.015594,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.020422,
+      "room": 5,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 11.589224,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 18.461312,
+      "dispatches": 4,
+      "elapsed_s": 13.00016,
+      "gaps_s": [
+        0.352461,
+        0.352493,
+        0.35392
+      ],
+      "initial_s": 0.351283,
+      "last": "completed",
+      "outside_dispatch_s": 1.410936,
+      "room": 5,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 11.182619,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 20.797059,
+      "dispatches": 4,
+      "elapsed_s": 11.540093,
+      "gaps_s": [
+        0.000684,
+        0.001149,
+        0.000943
+      ],
+      "initial_s": 0.354281,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.357475,
+      "room": 6,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 21.919499,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 10.932241,
+      "dispatches": 4,
+      "elapsed_s": 21.953412,
+      "gaps_s": [
+        0.00103,
+        0.000815,
+        0.000675
+      ],
+      "initial_s": 0.030541,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.033913,
+      "room": 6,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 3
+    },
+    {
+      "active_s": 15.69463,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.027227,
+      "dispatches": 4,
+      "elapsed_s": 17.109583,
+      "gaps_s": [
+        0.353655,
+        0.353558,
+        0.354608
+      ],
+      "initial_s": 0.3521,
+      "last": "completed",
+      "outside_dispatch_s": 1.414953,
+      "room": 6,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 15.408621,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.723745,
+      "dispatches": 4,
+      "elapsed_s": 16.300201,
+      "gaps_s": [
+        0.001444,
+        0.244057,
+        0.29192
+      ],
+      "initial_s": 0.353066,
+      "last": "completed",
+      "outside_dispatch_s": 0.89158,
+      "room": 6,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 1
+    },
+    {
+      "active_s": 16.745399,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.286799,
+      "dispatches": 4,
+      "elapsed_s": 16.798725,
+      "gaps_s": [
+        0.000828,
+        0.000894,
+        0.000994
+      ],
+      "initial_s": 0.049872,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.053326,
+      "room": 7,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 15.430437,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.245499,
+      "dispatches": 4,
+      "elapsed_s": 16.847427,
+      "gaps_s": [
+        0.354958,
+        0.353827,
+        0.353994
+      ],
+      "initial_s": 0.353518,
+      "last": "completed",
+      "outside_dispatch_s": 1.416989,
+      "room": 7,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 1
+    },
+    {
+      "active_s": 10.912355,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 20.309117,
+      "dispatches": 4,
+      "elapsed_s": 11.817353,
+      "gaps_s": [
+        0.003011,
+        0.254214,
+        0.294937
+      ],
+      "initial_s": 0.352299,
+      "last": "completed",
+      "outside_dispatch_s": 0.904998,
+      "room": 7,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 21.81207,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 10.826108,
+      "dispatches": 4,
+      "elapsed_s": 22.168632,
+      "gaps_s": [
+        0.000708,
+        0.002462,
+        0.001309
+      ],
+      "initial_s": 0.351335,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.356563,
+      "room": 7,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 3
+    },
+    {
+      "active_s": 10.827915,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 19.601186,
+      "dispatches": 4,
+      "elapsed_s": 12.244157,
+      "gaps_s": [
+        0.35363,
+        0.35512,
+        0.353887
+      ],
+      "initial_s": 0.353068,
+      "last": "completed",
+      "outside_dispatch_s": 1.416241,
+      "room": 8,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 21.448064,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 10.755735,
+      "dispatches": 4,
+      "elapsed_s": 22.313678,
+      "gaps_s": [
+        0.001616,
+        0.238617,
+        0.272443
+      ],
+      "initial_s": 0.35214,
+      "last": "completed",
+      "outside_dispatch_s": 0.865614,
+      "room": 8,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 3
+    },
+    {
+      "active_s": 16.695795,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.073925,
+      "dispatches": 4,
+      "elapsed_s": 17.052812,
+      "gaps_s": [
+        0.00072,
+        0.001144,
+        0.000985
+      ],
+      "initial_s": 0.352992,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.357017,
+      "room": 8,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 11.824503,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 20.288164,
+      "dispatches": 4,
+      "elapsed_s": 11.829557,
+      "gaps_s": [
+        0.00096,
+        0.000723,
+        0.001089
+      ],
+      "initial_s": 0.001448,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.005054,
+      "room": 8,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 16.719456,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 13.625081,
+      "dispatches": 4,
+      "elapsed_s": 17.614574,
+      "gaps_s": [
+        0.002052,
+        0.249392,
+        0.291347
+      ],
+      "initial_s": 0.351512,
+      "last": "completed",
+      "outside_dispatch_s": 0.895118,
+      "room": 9,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 11.958887,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 19.488373,
+      "dispatches": 4,
+      "elapsed_s": 12.315035,
+      "gaps_s": [
+        0.001249,
+        0.001335,
+        0.000629
+      ],
+      "initial_s": 0.352465,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.356148,
+      "room": 9,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 16.249694,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.751596,
+      "dispatches": 4,
+      "elapsed_s": 16.269426,
+      "gaps_s": [
+        0.001118,
+        0.000795,
+        0.000925
+      ],
+      "initial_s": 0.01608,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.019732,
+      "room": 9,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 21.629333,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 10.416999,
+      "dispatches": 4,
+      "elapsed_s": 23.039266,
+      "gaps_s": [
+        0.351309,
+        0.352972,
+        0.352918
+      ],
+      "initial_s": 0.351541,
+      "last": "completed",
+      "outside_dispatch_s": 1.409932,
+      "room": 9,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 3
+    },
+    {
+      "active_s": 16.235803,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.464494,
+      "dispatches": 4,
+      "elapsed_s": 16.592353,
+      "gaps_s": [
+        0.000645,
+        0.000788,
+        0.001256
+      ],
+      "initial_s": 0.352734,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.35655,
+      "room": 10,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 15.280929,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 15.668453,
+      "dispatches": 4,
+      "elapsed_s": 15.317403,
+      "gaps_s": [
+        0.001217,
+        0.001161,
+        0.001135
+      ],
+      "initial_s": 0.03095,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.036474,
+      "room": 10,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 1
+    },
+    {
+      "active_s": 16.70608,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 13.240447,
+      "dispatches": 4,
+      "elapsed_s": 18.126277,
+      "gaps_s": [
+        0.355898,
+        0.355044,
+        0.355068
+      ],
+      "initial_s": 0.353305,
+      "last": "completed",
+      "outside_dispatch_s": 1.420197,
+      "room": 10,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 4
+    },
+    {
+      "active_s": 11.765173,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 19.057185,
+      "dispatches": 4,
+      "elapsed_s": 12.593676,
+      "gaps_s": [
+        0.00148,
+        0.236258,
+        0.238538
+      ],
+      "initial_s": 0.351413,
+      "last": "completed",
+      "outside_dispatch_s": 0.828503,
+      "room": 10,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 10.916242,
+      "arm": "reuse",
+      "confirmed": 4,
+      "confirmed_per_minute": 21.880785,
+      "dispatches": 4,
+      "elapsed_s": 10.968528,
+      "gaps_s": [
+        0.000669,
+        0.001463,
+        0.00079
+      ],
+      "initial_s": 0.048944,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.052286,
+      "room": 11,
+      "simulated_plans": 0,
+      "success": true,
+      "trade": 2
+    },
+    {
+      "active_s": 11.703413,
+      "arm": "reactive",
+      "confirmed": 4,
+      "confirmed_per_minute": 18.29061,
+      "dispatches": 4,
+      "elapsed_s": 13.121487,
+      "gaps_s": [
+        0.353543,
+        0.355359,
+        0.353895
+      ],
+      "initial_s": 0.35481,
+      "last": "completed",
+      "outside_dispatch_s": 1.418073,
+      "room": 11,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 5
+    },
+    {
+      "active_s": 15.39229,
+      "arm": "overlap",
+      "confirmed": 4,
+      "confirmed_per_minute": 14.733256,
+      "dispatches": 4,
+      "elapsed_s": 16.289679,
+      "gaps_s": [
+        0.001689,
+        0.251837,
+        0.291009
+      ],
+      "initial_s": 0.35207,
+      "last": "completed",
+      "outside_dispatch_s": 0.897388,
+      "room": 11,
+      "simulated_plans": 4,
+      "success": true,
+      "trade": 0
+    },
+    {
+      "active_s": 15.460554,
+      "arm": "macro",
+      "confirmed": 4,
+      "confirmed_per_minute": 15.172796,
+      "dispatches": 4,
+      "elapsed_s": 15.817783,
+      "gaps_s": [
+        0.000693,
+        0.001109,
+        0.001054
+      ],
+      "initial_s": 0.35347,
+      "last": "goal_confirmed",
+      "outside_dispatch_s": 0.357229,
+      "room": 11,
+      "simulated_plans": 1,
+      "success": true,
+      "trade": 1
+    }
+  ],
+  "validation": [
+    {
+      "block": "validate-0",
+      "success": true,
+      "ticks": 461,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-1",
+      "success": true,
+      "ticks": 467,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-2",
+      "success": true,
+      "ticks": 339,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-3",
+      "success": true,
+      "ticks": 646,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-4",
+      "success": true,
+      "ticks": 505,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-5",
+      "success": true,
+      "ticks": 353,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-6",
+      "success": true,
+      "ticks": 481,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-7",
+      "success": true,
+      "ticks": 461,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-8",
+      "success": true,
+      "ticks": 325,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-9",
+      "success": true,
+      "ticks": 642,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-10",
+      "success": true,
+      "ticks": 504,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-11",
+      "success": true,
+      "ticks": 356,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-12",
+      "success": true,
+      "ticks": 484,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-13",
+      "success": true,
+      "ticks": 465,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-14",
+      "success": true,
+      "ticks": 333,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    },
+    {
+      "block": "validate-15",
+      "success": true,
+      "ticks": 648,
+      "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "config_sha256": "6237d0e6f774f7aa785fef94be64f4a572f765ca57c5550e035d7859824689ad",
+  "study": "vigil.provision.v1",
+  "test": {
+    "macro": {
+      "active_s": 15.513835,
+      "confirmed": 48,
+      "confirmed_per_minute": 15.851892,
+      "elapsed_s": 15.870214,
+      "gaps": 36,
+      "initial_s": 0.352513,
+      "median_gap_s": 0.001007,
+      "outside_dispatch_s": 0.356379,
+      "p95_gap_s": 0.001393,
+      "participants": 12,
+      "simulated_plans": 1.0,
+      "successes": 12
+    },
+    "overlap": {
+      "active_s": 15.372783,
+      "confirmed": 48,
+      "confirmed_per_minute": 15.448937,
+      "elapsed_s": 16.26122,
+      "gaps": 36,
+      "initial_s": 0.352022,
+      "median_gap_s": 0.245959,
+      "outside_dispatch_s": 0.888437,
+      "p95_gap_s": 0.295976,
+      "participants": 12,
+      "simulated_plans": 4.0,
+      "successes": 12
+    },
+    "reactive": {
+      "active_s": 15.353494,
+      "confirmed": 47,
+      "confirmed_per_minute": 14.728023,
+      "elapsed_s": 16.76879,
+      "gaps": 36,
+      "initial_s": 0.352792,
+      "median_gap_s": 0.353891,
+      "outside_dispatch_s": 1.415296,
+      "p95_gap_s": 0.355354,
+      "participants": 12,
+      "simulated_plans": 4.0,
+      "successes": 11
+    },
+    "reuse": {
+      "active_s": 15.482352,
+      "confirmed": 48,
+      "confirmed_per_minute": 16.294206,
+      "elapsed_s": 15.510208,
+      "gaps": 36,
+      "initial_s": 0.024025,
+      "median_gap_s": 0.000955,
+      "outside_dispatch_s": 0.027856,
+      "p95_gap_s": 0.001445,
+      "participants": 12,
+      "simulated_plans": 0.0,
+      "successes": 12
+    }
+  },
+  "validation_success": 16,
+  "validation_total": 16,
+  "version": "942a30690040c6cfed766a877de987a0ab20b544e64f0585c8b0c77f094c0a8e"
+}

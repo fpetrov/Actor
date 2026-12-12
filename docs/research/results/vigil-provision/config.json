@@ -1,0 +1,9 @@
+{
+  "planning_seconds": 0.35,
+  "player_sha256": "11f2cd9ab2a1570656503052d8a034563dbd491cb1e76b85dd6f8f1385d6e890",
+  "study": "vigil.provision.v1",
+  "teacher_sha256": "7613b61d716f7878731aa7a252743b21ad1f2618436f5af7614a2cedf4cb9f02",
+  "test": 12,
+  "train": 4,
+  "validate": 16
+}
