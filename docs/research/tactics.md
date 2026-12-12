@@ -1,6 +1,8 @@
 # Testing longer jobs in a running Vigil watch
 
-## Result
+> **Historical observations only.** A later audit of the guest logs found repeated winter animation exceptions in at least one client of all eight training and twenty held-out rooms. Server outcomes and hashes were recorded, but timing and observation delivery could have been affected. Exclude these runs from policy selection. Repeat the training and evaluation with the winter drawing fix and the runtime log check.
+
+## Original observations
 
 The marked side won all eight training and all twenty held-out matches. The field-care alternative increased the number of confirmed operations. It kept 11 of 12 controlled civilian seats alive across four setups, yet the village lost in every setup. Saving one's own group is insufficient under [the actual rules](vigil.md). The supported Q policy and imitation are useful as bounded selectors, with no evidence here for replacing the rule agenda. No strategy became the default on the strength of four seeds.
 

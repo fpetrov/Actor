@@ -14,6 +14,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import secrets
 import socket
 import sys
@@ -30,6 +31,28 @@ from actor_vigil import ACT, COUNCIL, NAVIGATE, WATCH, WORK, pb
 
 ROOT = Path(__file__).resolve().parents[1]
 CHANNELS = {"meeting": 1, "local": 2, "both": 3, "personal": 7}
+NATIVE_FAILURE = re.compile(
+    rb"^(?:Unhandled Exception:|(?:[\w.]+)?Exception:|Fatal error|Crash!!!|Assertion failed|Error:|"
+    rb"VIGIL_\w+_ERROR\b|\s*at Actor\.Presentation\.FordVillage\.)")
+
+
+def check_native_logs(output: Path, seats: int, launcher: bool):
+    """Check every guest and the worker before issuing a valid study result."""
+    workers = [p for p in output.glob("*-*.log") if not p.name.startswith("seat-")]
+    guests = [output / f"seat-{i+1}.log" for i in range(seats - int(launcher))]
+    if launcher:
+        guests.append(output / "joined/client.log")
+    if len(workers) != 1:
+        raise RuntimeError("Expected a single isolated authority log")
+    for number, path in enumerate([*workers, *guests]):
+        if not path.is_file() or path.stat().st_size == 0:
+            raise RuntimeError(f"Missing native log for process {number}")
+        with path.open("rb") as stream:
+            for line, data in enumerate(stream, 1):
+                if NATIVE_FAILURE.match(data):
+                    # Never copy a player-supplied string or a code into the public report.
+                    raise RuntimeError(f"Native gameplay error in process {number} at line {line}")
+    return workers[0]
 
 
 def port(kind: int) -> int:
@@ -187,11 +210,9 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                 await asyncio.gather(*(stop(c) for c in clients))
             finally:
                 await stop(broker)
+    worker = check_native_logs(output, seats, launcher_seconds is not None)
     if seed is not None or channels is not None:
-        workers = [p for p in output.glob("*-*.log") if not p.name.startswith("seat-")]
-        if len(workers) != 1:
-            raise RuntimeError("Expected a single isolated authority log")
-        log = workers[0].read_bytes().splitlines()
+        log = worker.read_bytes().splitlines()
         if seed is not None and b"VIGIL_STUDY seeded-v1" not in log:
             raise RuntimeError("This authority did not acknowledge the requested seeded study")
         if channels is not None and f"VIGIL_CHANNELS {CHANNELS[channels]}".encode() not in log:

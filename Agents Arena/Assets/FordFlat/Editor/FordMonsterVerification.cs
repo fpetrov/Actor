@@ -52,6 +52,15 @@ namespace Actor.Presentation.FordFlat.Editor
                 foreach (var view in new[]{"North","East","South","West"})
                     foreach (var action in new[]{"Idle","Run","Lunge"})
                         Expect(atlas[name].Find(action+view)?.frames.Length >= 4,name+" "+action+view);
+            foreach (var name in new[]{"Werewolf","Vampire","Engineer","Witch"})
+                foreach (var view in new[]{"North","East","South","West"})
+                    foreach (var action in new[]{"Cold","Warm"})
+                    {
+                        var winter=atlas[name+"Winter"].Find(action+view);
+                        Expect(winter != null && winter.length > 0 && winter.At(.5f) &&
+                               atlas[name].Find("Idle"+view).frames.Contains(winter.At(.5f)),
+                               name+" "+action+view+" retains the correct winter appearance");
+                    }
             Expect(atlas["BatFlight"].Find("Flight").frames.Length>=8 && atlas["BatSwoop"].Find("Flight").frames.Length>=5,
                 "both world and camera swarms contain animated cels");
 

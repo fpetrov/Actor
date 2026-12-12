@@ -59,11 +59,27 @@ namespace Actor.Presentation
                     motions[i] = new Motion { name = clip.name, frames = sequence, times = times, length = clip.count * clip.seconds };
                 }
                 library.Add(asset.name, new Drawing { name = asset.name, still = frames[0], motions = motions });
-                // A transformed creature wears its own winter ink. The action API uses the
-                // same winter lookup as villagers, so retain that lookup for both forms.
+                // These atlases keep their own costume in winter, but do not
+                // contain the village's Warm/Cold clips. Share the matching
+                // directional idle frames rather than a missing lookup.
                 if (asset.name is "Werewolf" or "Vampire" or "Witch" or "Engineer")
-                    library.Add(asset.name + "Winter", library[asset.name]);
+                    library.Add(asset.name + "Winter", WinterDrawing(library[asset.name]));
             }
+        }
+
+        private static Drawing WinterDrawing(Drawing body)
+        {
+            var clips = new Motion[8];
+            int i = 0;
+            foreach (string face in new[] {"North", "East", "South", "West"})
+            {
+                var idle = body.Find("Idle" + face) ??
+                    throw new InvalidOperationException("Missing idle drawing for " + body.name + " " + face);
+                foreach (string state in new[] {"Cold", "Warm"})
+                    clips[i++] = new Motion {name = state + face, length = idle.length,
+                        times = idle.times, frames = idle.frames};
+            }
+            return new Drawing {name = body.name + "Winter", still = body.still, motions = clips};
         }
 
         private void ReleaseExtensionDrawings()
