@@ -309,7 +309,8 @@ def grade(players, *, meter=None):
             counts["self_defence"] += u["choice"] == "deny"
             counts["replies"] += bool(u["reply"])
             counts["initiated"] += not u["reply"] and u["topic"] in (
-                "introduction", "inquire", "encounter", "regroup", "warning", "wounded", "no_kit", "testimony", "covert")
+                "introduction", "inquire", "encounter", "regroup", "warning", "wounded", "no_kit",
+                "testimony", "covert", "spare")
             if u["topic"] == "covert":
                 counts["covert_claims"] += 1
             modes[u["voice"]] += 1

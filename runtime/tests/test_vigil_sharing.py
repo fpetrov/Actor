@@ -154,3 +154,71 @@ async def test_never_retarget_when_a_third_party_picks_up_the_pile(guest):
     r = await task
     assert r.reason == "destination_changed" and r.commands_sent == 2
     assert (await acknowledge(guest)).stop
+
+
+def test_conduct_roles_follow_their_personal_views_and_separate_clocks():
+    from test_vigil_social import speak, update
+    from actor_vigil import social
+    a = social.Perspective(conduct="sharing", clock=lambda: 100.)
+    b = social.Perspective(conduct="sharing", clock=lambda: 20.)
+    start = scene(people=[participant(3, 105), participant(2, 110, in_hand="Bandage")], start=.83, phase="night")
+    request = speak(a, start, now=100.)
+    assert request["target"] == 2 and request["voice"] == "aside"
+    turn = dict(person=1, words=request["text"], target=2, kind="aside", age=.3)
+    asked = scene(turn, me=2, people=[participant(1)], inventory=[{**KIT, "count": 2}], start=.83, phase="night")
+    asked.watch.available.append(pb.ACTION_KIND_DROP)
+    reply = speak(b, asked)
+    assert reply["target"] == 1 and reply["voice"] == "aside"
+    lay = dict(person=2, words=reply["text"], target=1, kind="aside", age=.05)
+    agreed_giver = scene(turn, lay, me=2, people=[participant(1)], seq=2, inventory=[{**KIT, "count": 2}],
+                         start=.84, phase="night", offset=6)
+    agreed_giver.watch.available.append(pb.ACTION_KIND_DROP)
+    view = update(b, agreed_giver)
+    goal, = social.Company()(view).goals
+    assert social.urgency(view) >= goal.priority and goal.name == "share_give" and goal.feasible(view)
+    assert goal.recipe.steps[0].action.arguments == dict(operation="give", stock=2, target=1, receipt=8)
+    # The other player has a different counter and cannot pick anything up yet.
+    waiting = scene(turn, lay, people=[participant(2)], seq=2, start=.84, phase="night")
+    view = update(a, waiting)
+    assert view.facts["exchange_wait"] and not social.Company()(view).goals
+    found = scene(turn, lay, people=[participant(2)], seq=3, start=.84, phase="night")
+    found.nearby.sites.add(**item())
+    found.watch.available.append(pb.ACTION_KIND_PICKUP)
+    view = update(a, found)
+    goal, = social.Company()(view).goals
+    assert goal.name == "share_take" and goal.feasible(view)
+    assert goal.recipe.steps[0].action.arguments == dict(operation="take", stock=0, target=2, receipt=2)
+
+
+def test_no_automatic_donation_after_danger_or_spending_part_of_a_stack():
+    from test_vigil_social import update
+    from actor_vigil import social
+    for reason in ("patient", "danger", "spend"):
+        p = social.Perspective(conduct="sharing", clock=lambda: 99.)
+        for seq in range(1, 4):
+            v = agreed()
+            v.watch.inventory[0].count = 2 if reason == "spend" and seq > 1 else 3
+            if seq == 2:
+                if reason == "patient":
+                    v.nearby.people.add(**participant(4, wounded=True))
+                if reason == "danger":
+                    v.nearby.people.add(**participant(10000))
+            frame = update(p, type(v)(seq, v.watch, v.work, v.nearby, v.council))
+            assert bool(frame.facts.get("exchange")) == (seq == 1)
+            assert any(g.name == "share_give" for g in social.Company()(frame).goals) == (seq == 1)
+
+
+def test_never_offer_the_last_bandage_or_announce_an_aside_in_public():
+    from test_vigil_social import speak
+    from actor_vigil import social
+    for n, available in ((1, ("aside", "whisper")), (2, ("talk", "whisper"))):
+        cur = social.Perspective(conduct="sharing", clock=lambda: 20.)
+        row = said(1, "spare", target=2, mode="aside")
+        v = scene(row, me=2, people=[participant(1, addressable=available)], inventory=[{**KIT, "count": n}])
+        v.watch.available.append(pb.ACTION_KIND_DROP)
+        speak(cur, v)
+        assert not any(u["choice"] == "lay" for u in cur.initiative.log)
+    ordinary = social.Perspective(clock=lambda: 20.)
+    proof = agreed()
+    speak(ordinary, proof)
+    assert not ordinary.frame.facts.get("exchange")

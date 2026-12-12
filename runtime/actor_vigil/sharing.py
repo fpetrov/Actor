@@ -115,3 +115,92 @@ async def execute(player, args):
     if after.total(ITEM) != 1:
         raise SkillError("exchange_unconfirmed", "Pickup did not confirm one bandage")
     return after, "bandage_collected"
+
+
+def trusted(book, ref):
+    return ref in book.others and book.trust(ref) >= .45 and book.risk(ref) < .50 and ref not in book.direct
+
+
+class Exchange:
+    """At most one request and one donation per watch day. Never access the other player's bag."""
+
+    def __init__(self):
+        self.ticket = None
+        self.cancelled = 0
+
+    def fields(self, v, book, facts, recent, now):
+        w = v.watch
+        if not book or book.cursed or not w.HasField("earshot"):
+            return {}
+        if (not safe(v) or recent["heard_request"] or recent["heard_danger"]
+                or v.phase == "day" and .56 <= w.clock < .755):
+            # Never revive an existing agreement after an interruption.
+            self.cancelled = book.last
+            return {}
+        pending = agreement(v)
+        if pending:
+            promise, ref = pending
+            person = v.person(ref)
+            if (not person or person.flying or not trusted(book, ref)
+                    or distance(person.at, w.position) > CONTACT):
+                self.cancelled = max(self.cancelled, promise.number)
+            if promise.number <= self.cancelled:
+                return {}
+            call = offer(v)
+            if call:
+                if self.ticket is None or self.ticket.receipt != call.receipt:
+                    self.ticket = call
+                # Never renew a spent promise with a fresh stock count.
+                if self.ticket == call:
+                    return dict(exchange=call.operation, exchange_ref=ref, exchange_receipt=promise.number)
+            # A drop and a pickup need not be visible on the same frame.
+            # Stay only briefly and don't collect the gift back.
+            if promise.age < 1.2 and (promise.person == book.me or not facts["item.bandage"]):
+                return dict(exchange_wait=True)
+            return {}
+
+        # A reply can only concern the last request in this pair, and can
+        # use the same voice or a more private one. The request is allowed
+        # to fail. No long travel, duplicate offers or sharing by a bystander.
+        stock = facts["item.bandage"]
+        spoken = set()
+        for r in reversed(book.turns):
+            if (r.day != book.day or r.mode not in DIRECT or r.number <= self.cancelled
+                    or book.me not in (r.speaker, r.target) or not 0 <= now - r.when <= 3):
+                continue
+            ref = r.speaker if r.speaker != book.me else r.target
+            if ref in spoken:
+                continue
+            spoken.add(ref)
+            person = v.person(ref)
+            if (r.intent != "spare" or not person or not trusted(book, ref)
+                    or distance(w.position, person.at) > CONTACT or piles(v, person)):
+                continue
+            if r.speaker == book.me:
+                if not stock and now - r.when < 1.15:
+                    return dict(exchange_wait=True)
+                continue
+            if (stock >= 2 and v.available(pb.ACTION_KIND_DROP) and not book.sent["lay"]
+                    and r.number not in book.replied):
+                options = reversed(DIRECT[:DIRECT.index(r.mode) + 1])
+                voice = next((k for k in options if k in person.addressable), "")
+                if voice:
+                    return dict(exchange_voice=voice, exchange_ref=ref, exchange_line="lay", exchange_reply=r.number)
+        if (stock or len(w.inventory) >= 5 or book.sent["spare"] or
+                (v.phase == "day" and (w.coins >= 3 or w.clock < .36))):
+            return {}
+        # Prioritise visible evidence of a kit, then a prior volunteer. An
+        # offer is a claim and never a fact about how many items they have.
+        nearby = []
+        for p in v.nearby.people:
+            d = distance(w.position, p.at)
+            if d > CONTACT or p.flying or not trusted(book, p.ref) or piles(v, p):
+                continue
+            voice = next((k for k in DIRECT if k in p.addressable), "")
+            if voice:
+                nearby.append((p.in_hand != ITEM, book.volunteers.get(p.ref) != "kit",
+                               -book.trust(p.ref), d, p.ref, voice))
+        if not nearby:
+            return {}
+        *_, ref, voice = min(nearby)
+        return dict(exchange_voice=voice, exchange_ref=ref, exchange_line="spare", exchange_reply=0)

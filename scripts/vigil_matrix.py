@@ -28,7 +28,7 @@ class Arm(BaseModel):
     silent: bool = False
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
-                     "signal", "greedy", "total", "pledges"] = Field(
+                     "signal", "greedy", "total", "pledges", "sharing"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
