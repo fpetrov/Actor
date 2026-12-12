@@ -38,6 +38,9 @@ EXTRA = {
     "morning": ("opening_choices", "morning_ready_s", "morning_work_s", "morning_kit_s"),
     "verdict": ("resident_correct", "resident_mistakes", "resident_abstain", "correct_exile",
                 "innocent_exile", "one_switch", "outvoted", "ready_at_loss"),
+    "sharing": ("successful_rescues", "stock_pairs", "talk_pairs", "close_pairs", "spare_calls",
+                "lay_replies", "matched_exchanges", "subsequent_help", "exchange_private",
+                "exchange_overheard", "marked_overheard", "exchange_wait_s"),
 }
 
 
