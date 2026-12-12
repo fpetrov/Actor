@@ -1,3 +1,4 @@
+"""Historical movements after a confirmed offer to stay together."""
 from pathlib import Path
 import sys
 
