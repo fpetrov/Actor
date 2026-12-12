@@ -439,3 +439,8 @@ python scripts/vigil_matrix.py run --player "$PLAYER" --config experiments/vigil
 python scripts/vigil_matrix.py score --config experiments/vigil-social/transfer.json \
   --root build/transfer --output build/transfer-scores
 ```
+
+
+### Sharing and privacy
+
+[sharing.json](sharing.json) uses ordinary empty inventories. This [factorial comparison](../../docs/research/care.md#a-private-request-or-a-public-hint) changes whether the controller asks for and agrees to share a spare and whether a private reply is available. It applies the same availability observer in every arm. Read `exchange.contrasts.successful_rescues` in the report. `first` is the average effect of sharing, `second` of enabling aside, `open` and `personal` are effects of sharing in each channel set, and `sharing` compares private access while exchange is enabled.

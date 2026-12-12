@@ -332,6 +332,30 @@ def conduct_effects(panel, reports):
     return factorial_effects(panel, reports, "conduct", "standard", "audience", "partners", "combined")
 
 
+def sharing_effects(panel, reports):
+    """Cross permission to exchange items with access to private speech."""
+    base = panel.arms[panel.reference]
+    if (base.channels != "both" or base.conduct != "standard" or not base.stock
+            or base.silent or len(panel.arms) != 4):
+        return {}
+    order = []
+    for channel in ("both", "personal"):
+        for mode in ("standard", "sharing"):
+            arm = base.model_copy(update=dict(channels=channel, conduct=mode))
+            names = [k for k, a in panel.arms.items() if a == arm]
+            if len(names) != 1:
+                return {}
+            order.extend(names)
+
+    contrasts = {}
+    for k in next(iter(reports[panel.reference][1].values())):
+        a, b, c, d = [{seed: row[k] for seed, row in reports[name][1].items()} for name in order]
+        contrasts[k] = {**stats.factorial(a, b, c, d),
+                        "open": stats.paired(b, a), "personal": stats.paired(d, c),
+                        "sharing": stats.paired(d, b)}
+    return {"exchange": {"first": "sharing", "second": "personal", "arms": order, "contrasts": contrasts}}
+
+
 def route_effects(panel, reports):
     return factorial_effects(panel, reports, "routes", "neither", "village", "monster", "both")
 
@@ -414,6 +438,7 @@ def score(panel, root, output, *, opening=None):
                               **route_effects(panel, reports), **cost_effects(panel, reports),
                               **repair_effects(panel, reports), **transfer_effects(panel, reports),
                               **aid_effects(panel, reports), **timing_effects(panel, reports),
+                              **sharing_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
     files.verify(output)

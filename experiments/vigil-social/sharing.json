@@ -1,0 +1,14 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 15932,
+  "seeds": [1900, 1901, 1902, 1903, 1904, 1905, 1906, 1907, 1908, 1909, 1910, 1911],
+  "reference": "open",
+  "arms": {
+    "open": {"channels": "both", "stock": true},
+    "open_share": {"channels": "both", "stock": true, "conduct": "sharing"},
+    "personal": {"channels": "personal", "stock": true},
+    "personal_share": {"channels": "personal", "stock": true, "conduct": "sharing"}
+  }
+}

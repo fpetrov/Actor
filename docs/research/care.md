@@ -90,3 +90,12 @@ A second measure follows each individual seen hurt by this observer that night. 
 For cancelled approaches report the situation on return, in priority order. The night or watch may have ended, the helper may be unable to act or out of supplies, the selected patient or incident may have changed, help may now be near, or there may be a retreat available. All other cancellations are reported separately. These labels describe the last snapshot. They are not causes of cancellation.
 
 The pilots use starts 1797 and 1798 with informal accusations on both sides. Profile ordinary formal speech at four seats on 1830–1833 and at eight seats on 1834–1835. Room sizes have different starts. This is a check for bottlenecks and command accounting, with no treatment contrast or selection on the winner.
+
+
+## A private request or a public hint
+
+[Registered comparison](../../experiments/vigil-social/sharing.json) on 12 fresh starts, four watches per start, shuffled within setup. Cross autonomous exchange off and on with access to aside off and on. Whisper, ordinary speech, calls and the council stay available. The two variants without exchange retain normal purchase, use, drop and pickup capabilities. No purchase, meeting or supply shortage is staged. Every arm has the same stock observer.
+
+* Primary outcome is the number of confirmed rescues per game across all controlled civilians. Use the average of the within-channel effects of enabling sharing. A person with a second bandage may need it themselves. Do not count a hand-off as a rescue.
+* Record requests, replies, matched transfers, later rescues by recipients, total time spent waiting and win and survival rates. Report the difference of sharing effects across channel sets. Study the number of bystander and monster receipts of the two exchange intents in the sharing arms. One line can reach several listeners. Include receipts even when the sender did not see its echo in time to confirm the send. Treat any bystander receipt of an aside as an error.
+* Keep every game in the denominator. Contact and remaining supplies are outcomes, not random assignments. An earlier conversation can change a route, a purchase, or the council result. Addressability checks may also exclude someone during voice cooldown. No one can identify the effect on would-be donors from a subset selected for completed trades. Report paired intervals over starts, with no deployment decision from a small number of trades. Starts 1600–1603 and the scripted transfers at 705 are excluded.

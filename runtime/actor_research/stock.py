@@ -10,7 +10,8 @@ from actor_vigil.play import distance
 
 COUNT = ("spare_calls", "lay_replies", "stock_pairs", "talk_pairs", "close_pairs",
          "give_attempts", "take_attempts", "successful_drops", "successful_collections",
-         "matched_exchanges", "exchange_wait_s", "subsequent_help")
+         "matched_exchanges", "exchange_wait_s", "subsequent_help",
+         "exchange_addressed", "exchange_overheard", "marked_overheard", "exchange_private")
 
 
 class Diary:
@@ -103,6 +104,22 @@ def counts(players):
         if not math.isfinite(waiting) or not 0 <= waiting <= p["summary"]["seconds"]:
             raise ValueError("Invalid handoff delay")
         out["exchange_wait_s"] += waiting
+        for e in p["events"]:
+            if e["source"] == me or e["intent"] not in ("spare", "lay"):
+                continue
+            # Count the listener's actual receipt, including a line whose
+            # sender never received an acknowledgement before interruption.
+            if (e["source"] not in members or e["target"] not in members - {e["source"]}
+                    or e["voice"] not in ("aside", "talk", "whisper")):
+                raise ValueError("Invalid addressed exchange")
+            if e["target"] == me:
+                out["exchange_addressed"] += 1
+                out["exchange_private"] += e["voice"] == "aside"
+            elif e["voice"] == "aside":
+                raise ValueError("Third party received a private exchange")
+            else:
+                out["exchange_overheard"] += 1
+                out["marked_overheard"] += p["summary"]["role"] != "villager"
         for utterance in p["speech"]:
             if utterance["status"] == "succeeded":
                 out["spare_calls"] += utterance["choice"] == "spare"

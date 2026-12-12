@@ -71,3 +71,15 @@ def test_probe_records_no_words_names_positions_or_other_pockets():
     log(frame, view)
     log(frame, view)
     assert log.rows == [(43, 1, "supply", [2, -3])]
+
+
+def test_only_third_party_receipts_are_counted_as_overheard():
+    a, b = party()
+    visitor = dict(ref=4, stock=[], summary=dict(role="vampire", waits={}, seconds=80.),
+                   speech=[], events=[a["events"][0]], actions=[])
+    result = stock.counts([a, b, visitor])
+    assert result["exchange_addressed"] == 2 and result["exchange_private"] == 1
+    assert result["exchange_overheard"] == result["marked_overheard"] == 1
+    visitor["events"].append(a["events"][1])
+    with pytest.raises(ValueError, match="Third"):
+        stock.counts([a, b, visitor])

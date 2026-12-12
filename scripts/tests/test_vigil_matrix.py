@@ -324,3 +324,19 @@ def test_first_council_tally_is_not_folded_into_last_confirmed_ballot_metrics():
     players[0].pop("verdict")
     with pytest.raises(ValueError, match="Partial verdict"):
         vm.conversations.grade(players)
+
+
+def test_only_compare_sharing_and_privacy_with_full_measurement_and_common_strategy():
+    path = Path(__file__).parents[2] / "experiments/vigil-social/sharing.json"
+    panel = vm.Panel.model_validate(vm.files.read_json(path))
+    reports = {k: (None, {s: {"help": n} for s in panel.seeds})
+               for k, n in zip(panel.arms, [2, 3, 1, 5], strict=True)}
+    x = vm.sharing_effects(panel, reports)["exchange"]["contrasts"]["help"]
+    assert x["open"]["delta"] == 1 and x["personal"]["delta"] == 4
+    assert x["sharing"]["delta"] == 2 and x["interaction"]["delta"] == 3
+    changed = panel.model_dump()
+    changed["arms"]["personal"]["memory"] = "direct"
+    assert not vm.sharing_effects(vm.Panel.model_validate(changed), reports)
+    changed["arms"]["personal"]["stock"] = False
+    with pytest.raises(ValueError, match="equally"):
+        vm.Panel.model_validate(changed)
