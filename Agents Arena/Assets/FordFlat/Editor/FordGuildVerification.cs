@@ -351,7 +351,9 @@ namespace Actor.Presentation.FordFlat.Editor
             run=Tap(Key.F2); while(run.MoveNext()) yield return null;
             run=Tap(Key.T); while(run.MoveNext()) yield return null;
             Check(!(bool)V("wolfForm") && (int)V("runeCount")==3,"Three runes cannot transform the cursed traveller in daylight");
-            Set(village,"timeOfDay",.80f);
+            // Jump past the random patrol call. Its cutscene owns the keyboard
+            // during dusk and has its own FordPatrolVerification suite.
+            Set(village,"timeOfDay",.85f);
             run=Tap(Key.T); while(run.MoveNext()) yield return null;
             for(int i=0;i<140 && (bool)V("ChangingShape");i++) yield return null;
             Check((bool)V("wolfForm") && !(bool)V("ChangingShape") && (int)V("runeCount")==0,"T transforms the human at night and consumes the seal");
