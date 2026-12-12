@@ -1,0 +1,62 @@
+{
+  "build": {
+    "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+    "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+  },
+  "panel": {
+    "arms": {
+      "audience": {
+        "channels": "personal",
+        "conduct": "audience",
+        "memory": "evidence",
+        "silent": false
+      },
+      "combined": {
+        "channels": "personal",
+        "conduct": "combined",
+        "memory": "evidence",
+        "silent": false
+      },
+      "partners": {
+        "channels": "personal",
+        "conduct": "partners",
+        "memory": "evidence",
+        "silent": false
+      },
+      "repeat": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "standard": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 47831,
+    "reference": "standard",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      920,
+      921,
+      922,
+      923,
+      924,
+      925,
+      926,
+      927,
+      928,
+      929,
+      930,
+      931,
+      932,
+      933,
+      934,
+      935
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "source": "26ceb2d28f0b26432c92e91eed90ab78172d384b7b57948d119836a37277d90c"
+}

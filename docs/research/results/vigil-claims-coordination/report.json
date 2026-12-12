@@ -1,0 +1,2004 @@
+{
+  "comparisons": {
+    "all": {
+      "actual": {
+        "abstained": 136,
+        "correct": 60,
+        "mistaken": 0
+      },
+      "ballots": 240,
+      "excluded": 44,
+      "included": 196,
+      "missing": 0,
+      "models": {
+        "attributed": {
+          "abstained": 30,
+          "brier": 0.14544,
+          "correct": 166,
+          "mistaken": 0
+        },
+        "evidence": {
+          "abstained": 136,
+          "brier": 0.407586,
+          "correct": 60,
+          "mistaken": 0
+        },
+        "full": {
+          "abstained": 30,
+          "brier": 0.132351,
+          "correct": 166,
+          "mistaken": 0
+        },
+        "full_neutral": {
+          "abstained": 30,
+          "brier": 0.132351,
+          "correct": 166,
+          "mistaken": 0
+        },
+        "order": {
+          "abstained": 30,
+          "brier": 0.144322,
+          "correct": 166,
+          "mistaken": 0
+        },
+        "recent": {
+          "abstained": 136,
+          "brier": 0.522628,
+          "correct": 48,
+          "mistaken": 12
+        },
+        "story": {
+          "abstained": 30,
+          "brier": 0.144415,
+          "correct": 166,
+          "mistaken": 0
+        },
+        "story_neutral": {
+          "abstained": 30,
+          "brier": 0.144415,
+          "correct": 166,
+          "mistaken": 0
+        },
+        "support": {
+          "abstained": 40,
+          "brier": 0.208565,
+          "correct": 156,
+          "mistaken": 0
+        },
+        "uniform": {
+          "abstained": 196,
+          "brier": 0.666667,
+          "correct": 0,
+          "mistaken": 0
+        }
+      },
+      "observed": 16,
+      "paired": {
+        "attributed_minus_evidence": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.31412,
+              -0.210258
+            ],
+            "delta": -0.262146
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.407008,
+              0.636226
+            ],
+            "delta": 0.522101
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_recent": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.496679,
+              -0.257258
+            ],
+            "delta": -0.377188
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.428063,
+              0.698607
+            ],
+            "delta": 0.563039
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              -0.100481,
+              -0.019231
+            ],
+            "delta": -0.056731
+          }
+        },
+        "attributed_minus_support": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.089855,
+              -0.037153
+            ],
+            "delta": -0.063124
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.010417,
+              0.116667
+            ],
+            "delta": 0.060417
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.021417,
+              -0.003423
+            ],
+            "delta": -0.012064
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_neutral_minus_full": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "order_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.004624,
+              0.002253
+            ],
+            "delta": -0.001118
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.003231,
+              0.001142
+            ],
+            "delta": -0.001025
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_neutral_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        }
+      },
+      "rooms": 80,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 196,
+        "denied_positive": 308,
+        "denied_true": 196,
+        "endorsed_informative": 160,
+        "endorsed_positive": 272,
+        "endorsed_true": 160,
+        "first_target_informative": 160,
+        "first_target_positive": 160,
+        "first_target_true": 88,
+        "identified_informative": 160,
+        "identified_positive": 204,
+        "identified_true": 88,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 46,
+        "named_me_positive": 46,
+        "named_me_true": 46,
+        "opened_informative": 196,
+        "opened_positive": 196,
+        "opened_true": 108,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 160,
+        "rune_claim_positive": 204,
+        "rune_claim_true": 88,
+        "rune_witness_informative": 196,
+        "rune_witness_positive": 250,
+        "rune_witness_true": 162,
+        "symmetric": 0,
+        "testified_informative": 196,
+        "testified_positive": 250,
+        "testified_true": 162
+      }
+    },
+    "audience": {
+      "actual": {
+        "abstained": 31,
+        "correct": 8,
+        "mistaken": 0
+      },
+      "ballots": 48,
+      "excluded": 9,
+      "included": 39,
+      "missing": 0,
+      "models": {
+        "attributed": {
+          "abstained": 10,
+          "brier": 0.21803,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "evidence": {
+          "abstained": 31,
+          "brier": 0.459923,
+          "correct": 8,
+          "mistaken": 0
+        },
+        "full": {
+          "abstained": 10,
+          "brier": 0.194424,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "full_neutral": {
+          "abstained": 10,
+          "brier": 0.194424,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "order": {
+          "abstained": 10,
+          "brier": 0.213591,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "recent": {
+          "abstained": 25,
+          "brier": 0.530959,
+          "correct": 8,
+          "mistaken": 6
+        },
+        "story": {
+          "abstained": 10,
+          "brier": 0.219511,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "story_neutral": {
+          "abstained": 10,
+          "brier": 0.219511,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "support": {
+          "abstained": 10,
+          "brier": 0.241304,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "uniform": {
+          "abstained": 39,
+          "brier": 0.666667,
+          "correct": 0,
+          "mistaken": 0
+        }
+      },
+      "observed": 16,
+      "paired": {
+        "attributed_minus_evidence": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.317405,
+              -0.156529
+            ],
+            "delta": -0.241893
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.333073,
+              0.6875
+            ],
+            "delta": 0.510417
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_recent": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.516751,
+              -0.112178
+            ],
+            "delta": -0.312929
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.1875,
+              0.6875
+            ],
+            "delta": 0.4375
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              -0.25,
+              0.0
+            ],
+            "delta": -0.125
+          }
+        },
+        "attributed_minus_support": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.053681,
+              0.009493
+            ],
+            "delta": -0.023274
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.048355,
+              -0.006656
+            ],
+            "delta": -0.025087
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_neutral_minus_full": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "order_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.012214,
+              0.002191
+            ],
+            "delta": -0.004439
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.001357,
+              0.004723
+            ],
+            "delta": 0.001481
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_neutral_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        }
+      },
+      "rooms": 16,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 39,
+        "denied_positive": 63,
+        "denied_true": 39,
+        "endorsed_informative": 32,
+        "endorsed_positive": 56,
+        "endorsed_true": 32,
+        "first_target_informative": 32,
+        "first_target_positive": 32,
+        "first_target_true": 18,
+        "identified_informative": 32,
+        "identified_positive": 43,
+        "identified_true": 18,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 7,
+        "named_me_positive": 7,
+        "named_me_true": 7,
+        "opened_informative": 39,
+        "opened_positive": 39,
+        "opened_true": 21,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 32,
+        "rune_claim_positive": 43,
+        "rune_claim_true": 18,
+        "rune_witness_informative": 39,
+        "rune_witness_positive": 50,
+        "rune_witness_true": 32,
+        "symmetric": 0,
+        "testified_informative": 39,
+        "testified_positive": 50,
+        "testified_true": 32
+      }
+    },
+    "combined": {
+      "actual": {
+        "abstained": 27,
+        "correct": 12,
+        "mistaken": 0
+      },
+      "ballots": 48,
+      "excluded": 9,
+      "included": 39,
+      "missing": 0,
+      "models": {
+        "attributed": {
+          "abstained": 4,
+          "brier": 0.138595,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "evidence": {
+          "abstained": 27,
+          "brier": 0.411011,
+          "correct": 12,
+          "mistaken": 0
+        },
+        "full": {
+          "abstained": 4,
+          "brier": 0.13122,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "full_neutral": {
+          "abstained": 4,
+          "brier": 0.13122,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "order": {
+          "abstained": 4,
+          "brier": 0.139019,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "recent": {
+          "abstained": 20,
+          "brier": 0.463225,
+          "correct": 13,
+          "mistaken": 6
+        },
+        "story": {
+          "abstained": 4,
+          "brier": 0.139677,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "story_neutral": {
+          "abstained": 4,
+          "brier": 0.139677,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "support": {
+          "abstained": 5,
+          "brier": 0.174543,
+          "correct": 34,
+          "mistaken": 0
+        },
+        "uniform": {
+          "abstained": 39,
+          "brier": 0.666667,
+          "correct": 0,
+          "mistaken": 0
+        }
+      },
+      "observed": 16,
+      "paired": {
+        "attributed_minus_evidence": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.33433,
+              -0.207267
+            ],
+            "delta": -0.272416
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.416667,
+              0.71875
+            ],
+            "delta": 0.572917
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_recent": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.536567,
+              -0.119462
+            ],
+            "delta": -0.32463
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.25,
+              0.71875
+            ],
+            "delta": 0.46875
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              -0.25,
+              0.0
+            ],
+            "delta": -0.125
+          }
+        },
+        "attributed_minus_support": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.082349,
+              0.007132
+            ],
+            "delta": -0.035948
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.09375
+            ],
+            "delta": 0.03125
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.025373,
+              0.003991
+            ],
+            "delta": -0.008457
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_neutral_minus_full": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "order_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.005044,
+              0.005185
+            ],
+            "delta": 0.000424
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.002729,
+              0.004875
+            ],
+            "delta": 0.001082
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_neutral_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        }
+      },
+      "rooms": 16,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 39,
+        "denied_positive": 58,
+        "denied_true": 39,
+        "endorsed_informative": 32,
+        "endorsed_positive": 51,
+        "endorsed_true": 32,
+        "first_target_informative": 32,
+        "first_target_positive": 32,
+        "first_target_true": 18,
+        "identified_informative": 32,
+        "identified_positive": 40,
+        "identified_true": 18,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 8,
+        "named_me_positive": 8,
+        "named_me_true": 8,
+        "opened_informative": 39,
+        "opened_positive": 39,
+        "opened_true": 21,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 32,
+        "rune_claim_positive": 40,
+        "rune_claim_true": 18,
+        "rune_witness_informative": 39,
+        "rune_witness_positive": 48,
+        "rune_witness_true": 30,
+        "symmetric": 0,
+        "testified_informative": 39,
+        "testified_positive": 48,
+        "testified_true": 30
+      }
+    },
+    "partners": {
+      "actual": {
+        "abstained": 26,
+        "correct": 13,
+        "mistaken": 0
+      },
+      "ballots": 48,
+      "excluded": 9,
+      "included": 39,
+      "missing": 0,
+      "models": {
+        "attributed": {
+          "abstained": 10,
+          "brier": 0.194078,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "evidence": {
+          "abstained": 26,
+          "brier": 0.392035,
+          "correct": 13,
+          "mistaken": 0
+        },
+        "full": {
+          "abstained": 10,
+          "brier": 0.16459,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "full_neutral": {
+          "abstained": 10,
+          "brier": 0.16459,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "order": {
+          "abstained": 10,
+          "brier": 0.187742,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "recent": {
+          "abstained": 34,
+          "brier": 0.545205,
+          "correct": 5,
+          "mistaken": 0
+        },
+        "story": {
+          "abstained": 10,
+          "brier": 0.190571,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "story_neutral": {
+          "abstained": 10,
+          "brier": 0.190571,
+          "correct": 29,
+          "mistaken": 0
+        },
+        "support": {
+          "abstained": 13,
+          "brier": 0.281114,
+          "correct": 26,
+          "mistaken": 0
+        },
+        "uniform": {
+          "abstained": 39,
+          "brier": 0.666667,
+          "correct": 0,
+          "mistaken": 0
+        }
+      },
+      "observed": 16,
+      "paired": {
+        "attributed_minus_evidence": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.287467,
+              -0.10937
+            ],
+            "delta": -0.197956
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.1875,
+              0.541667
+            ],
+            "delta": 0.354167
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_recent": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.51915,
+              -0.181521
+            ],
+            "delta": -0.351126
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.3125,
+              0.75
+            ],
+            "delta": 0.53125
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_support": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.13775,
+              -0.038007
+            ],
+            "delta": -0.087036
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.1875
+            ],
+            "delta": 0.09375
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.048273,
+              -0.00682
+            ],
+            "delta": -0.025981
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_neutral_minus_full": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "order_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.013301,
+              0.000882
+            ],
+            "delta": -0.006336
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.007104,
+              1.8e-05
+            ],
+            "delta": -0.003507
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_neutral_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        }
+      },
+      "rooms": 16,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 39,
+        "denied_positive": 66,
+        "denied_true": 39,
+        "endorsed_informative": 32,
+        "endorsed_positive": 59,
+        "endorsed_true": 32,
+        "first_target_informative": 32,
+        "first_target_positive": 32,
+        "first_target_true": 18,
+        "identified_informative": 32,
+        "identified_positive": 45,
+        "identified_true": 18,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 10,
+        "named_me_positive": 10,
+        "named_me_true": 10,
+        "opened_informative": 39,
+        "opened_positive": 39,
+        "opened_true": 21,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 32,
+        "rune_claim_positive": 45,
+        "rune_claim_true": 18,
+        "rune_witness_informative": 39,
+        "rune_witness_positive": 55,
+        "rune_witness_true": 37,
+        "symmetric": 0,
+        "testified_informative": 39,
+        "testified_positive": 55,
+        "testified_true": 37
+      }
+    },
+    "repeat": {
+      "actual": {
+        "abstained": 26,
+        "correct": 13,
+        "mistaken": 0
+      },
+      "ballots": 48,
+      "excluded": 9,
+      "included": 39,
+      "missing": 0,
+      "models": {
+        "attributed": {
+          "abstained": 4,
+          "brier": 0.13557,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "evidence": {
+          "abstained": 26,
+          "brier": 0.394005,
+          "correct": 13,
+          "mistaken": 0
+        },
+        "full": {
+          "abstained": 4,
+          "brier": 0.125614,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "full_neutral": {
+          "abstained": 4,
+          "brier": 0.125614,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "order": {
+          "abstained": 4,
+          "brier": 0.134533,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "recent": {
+          "abstained": 28,
+          "brier": 0.453788,
+          "correct": 11,
+          "mistaken": 0
+        },
+        "story": {
+          "abstained": 4,
+          "brier": 0.134755,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "story_neutral": {
+          "abstained": 4,
+          "brier": 0.134755,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "support": {
+          "abstained": 7,
+          "brier": 0.203961,
+          "correct": 32,
+          "mistaken": 0
+        },
+        "uniform": {
+          "abstained": 39,
+          "brier": 0.666667,
+          "correct": 0,
+          "mistaken": 0
+        }
+      },
+      "observed": 16,
+      "paired": {
+        "attributed_minus_evidence": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.326862,
+              -0.177365
+            ],
+            "delta": -0.258435
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.354167,
+              0.729167
+            ],
+            "delta": 0.541667
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_recent": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.497061,
+              -0.137789
+            ],
+            "delta": -0.318218
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.3125,
+              0.75
+            ],
+            "delta": 0.53125
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_support": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.130251,
+              -0.012656
+            ],
+            "delta": -0.068391
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.1875
+            ],
+            "delta": 0.09375
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.025413,
+              0.002899
+            ],
+            "delta": -0.009142
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_neutral_minus_full": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "order_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.006339,
+              0.003557
+            ],
+            "delta": -0.001037
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.005725,
+              0.004025
+            ],
+            "delta": -0.000814
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_neutral_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        }
+      },
+      "rooms": 16,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 39,
+        "denied_positive": 60,
+        "denied_true": 39,
+        "endorsed_informative": 32,
+        "endorsed_positive": 53,
+        "endorsed_true": 32,
+        "first_target_informative": 32,
+        "first_target_positive": 32,
+        "first_target_true": 18,
+        "identified_informative": 32,
+        "identified_positive": 39,
+        "identified_true": 18,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 10,
+        "named_me_positive": 10,
+        "named_me_true": 10,
+        "opened_informative": 39,
+        "opened_positive": 39,
+        "opened_true": 21,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 32,
+        "rune_claim_positive": 39,
+        "rune_claim_true": 18,
+        "rune_witness_informative": 39,
+        "rune_witness_positive": 49,
+        "rune_witness_true": 31,
+        "symmetric": 0,
+        "testified_informative": 39,
+        "testified_positive": 49,
+        "testified_true": 31
+      }
+    },
+    "standard": {
+      "actual": {
+        "abstained": 26,
+        "correct": 14,
+        "mistaken": 0
+      },
+      "ballots": 48,
+      "excluded": 8,
+      "included": 40,
+      "missing": 0,
+      "models": {
+        "attributed": {
+          "abstained": 2,
+          "brier": 0.107218,
+          "correct": 38,
+          "mistaken": 0
+        },
+        "evidence": {
+          "abstained": 26,
+          "brier": 0.389571,
+          "correct": 14,
+          "mistaken": 0
+        },
+        "full": {
+          "abstained": 2,
+          "brier": 0.103074,
+          "correct": 38,
+          "mistaken": 0
+        },
+        "full_neutral": {
+          "abstained": 2,
+          "brier": 0.103074,
+          "correct": 38,
+          "mistaken": 0
+        },
+        "order": {
+          "abstained": 2,
+          "brier": 0.108301,
+          "correct": 38,
+          "mistaken": 0
+        },
+        "recent": {
+          "abstained": 29,
+          "brier": 0.470879,
+          "correct": 11,
+          "mistaken": 0
+        },
+        "story": {
+          "abstained": 2,
+          "brier": 0.106196,
+          "correct": 38,
+          "mistaken": 0
+        },
+        "story_neutral": {
+          "abstained": 2,
+          "brier": 0.106196,
+          "correct": 38,
+          "mistaken": 0
+        },
+        "support": {
+          "abstained": 5,
+          "brier": 0.180539,
+          "correct": 35,
+          "mistaken": 0
+        },
+        "uniform": {
+          "abstained": 40,
+          "brier": 0.666667,
+          "correct": 0,
+          "mistaken": 0
+        }
+      },
+      "observed": 16,
+      "paired": {
+        "attributed_minus_evidence": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.347453,
+              -0.20331
+            ],
+            "delta": -0.282353
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.395833,
+              0.75
+            ],
+            "delta": 0.583333
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_recent": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.539534,
+              -0.16916
+            ],
+            "delta": -0.363661
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.375,
+              0.78125
+            ],
+            "delta": 0.59375
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "attributed_minus_support": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.135181,
+              -0.017194
+            ],
+            "delta": -0.073321
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.1875
+            ],
+            "delta": 0.09375
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.015569,
+              0.004285
+            ],
+            "delta": -0.003121
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "full_neutral_minus_full": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "order_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.004115,
+              0.005021
+            ],
+            "delta": 0.001083
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_minus_attributed": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              -0.005862,
+              0.003954
+            ],
+            "delta": -0.001022
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        },
+        "story_neutral_minus_story": {
+          "brier": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "correct": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          },
+          "mistaken": {
+            "blocks": 16,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0
+          }
+        }
+      },
+      "rooms": 16,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 40,
+        "denied_positive": 61,
+        "denied_true": 40,
+        "endorsed_informative": 32,
+        "endorsed_positive": 53,
+        "endorsed_true": 32,
+        "first_target_informative": 32,
+        "first_target_positive": 32,
+        "first_target_true": 16,
+        "identified_informative": 32,
+        "identified_positive": 37,
+        "identified_true": 16,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 11,
+        "named_me_positive": 11,
+        "named_me_true": 11,
+        "opened_informative": 40,
+        "opened_positive": 40,
+        "opened_true": 24,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 32,
+        "rune_claim_positive": 37,
+        "rune_claim_true": 16,
+        "rune_witness_informative": 40,
+        "rune_witness_positive": 48,
+        "rune_witness_true": 32,
+        "symmetric": 0,
+        "testified_informative": 40,
+        "testified_positive": 48,
+        "testified_true": 32
+      }
+    }
+  },
+  "config_sha256": "03b5a15ed9fc7ac3af89c690d156e6fa4484301857817725b3019d18f740b3cf",
+  "included": 196
+}

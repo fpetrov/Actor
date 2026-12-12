@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "audience": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 64,
+      "rooms": 16
+    },
+    "combined": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 64,
+      "rooms": 16
+    },
+    "partners": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 64,
+      "rooms": 16
+    },
+    "repeat": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 64,
+      "rooms": 16
+    },
+    "standard": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 64,
+      "rooms": 16
+    }
+  },
+  "logs_sha256": "ebb5b1e4e25bd55f32d0a28526977fa153cc994d5ddfbea7cfa1c3c8e8b4048d",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 320,
+    "rooms": 80
+  }
+}

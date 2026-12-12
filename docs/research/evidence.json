@@ -164,6 +164,11 @@
       "entry": "scripts/vigil_claims.py",
       "status": "field"
     },
+    "vigil-claims-coordination": {
+      "code": "80563a4f98db2231cd6270171f7b751caab58376",
+      "entry": "scripts/vigil_claims.py",
+      "status": "field"
+    },
     "vigil-claims-fit": {
       "code": "5e6a558d6791d9ffef64ac36094ee4e81839b1c4",
       "entry": "scripts/vigil_claims.py",
@@ -184,8 +189,28 @@
       "entry": "scripts/vigil_study.py",
       "status": "field"
     },
+    "vigil-coordination": {
+      "code": "db5d5d132de8bd5b13a3d96d10add252092b255a",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-coordination-beliefs": {
+      "code": "80563a4f98db2231cd6270171f7b751caab58376",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-coordination-logs": {
+      "code": "80563a4f98db2231cd6270171f7b751caab58376",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
     "vigil-corroboration-agents": {
       "code": "84850acecc1d81d5ba49d2263ddd7c446e371ed2",
+      "entry": "scripts/vigil_corroboration.py",
+      "status": "field"
+    },
+    "vigil-corroboration-coordination": {
+      "code": "80563a4f98db2231cd6270171f7b751caab58376",
       "entry": "scripts/vigil_corroboration.py",
       "status": "field"
     },
@@ -409,6 +434,10 @@
       "beliefs": "vigil-channel-beliefs",
       "logs": "vigil-channel-logs",
       "openings": "vigil-channel-openings"
+    },
+    "coordination": {
+      "beliefs": "vigil-coordination-beliefs",
+      "logs": "vigil-coordination-logs"
     },
     "live": {
       "beliefs": "vigil-live-beliefs",

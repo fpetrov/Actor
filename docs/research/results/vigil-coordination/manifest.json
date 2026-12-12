@@ -1,0 +1,20 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "83ba883692db8f863d0a9886a070893e8a1d692ade27798ec34df8e15e5d03df",
+  "files_sha256": {
+    "cells.json": "f703e9b5873350a521362519825e187d03dc799b3e997e6dc390a82f4b3f285f",
+    "config.json": "28217cd54cb970fe50663bf0aa2009d476747f373d339ec1acca4ee154eed4f3",
+    "report.json": "28e4f8c90fde97097e1a61c2752b47c072fdd834f8fa97099cb83cea8a3d6d02"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "8a89f44c9bb482df8771f24e35710323732d916ee54a8c3285fad048ac54f02a",
+  "source_sha256": {
+    "__main__": "bb88087524d1dc860a41af3db0da7607ad56b8315397ee03e427389f62b2b3c5",
+    "actor_research.artifacts": "95cd5c869b3ee091449aaff58be1f9db64bac97c15099110739e7d2be507e17c",
+    "actor_research.conversations": "9b179a8f1839100ae01e4ef233ae52a2c7c8857ebe6bcb2b248b96e054de4bcf",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

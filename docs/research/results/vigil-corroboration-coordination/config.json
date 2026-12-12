@@ -1,0 +1,43 @@
+{
+  "design": {
+    "discovery": "agents",
+    "evaluation": [
+      "coordination",
+      "timing"
+    ],
+    "high_threshold": 0.9,
+    "methods": [
+      "evidence",
+      "automatic",
+      "additional",
+      "high",
+      "unanimous",
+      "guarded"
+    ],
+    "minimum_observations": 5,
+    "model": "attributed",
+    "study": "vigil.corroboration.v1",
+    "threshold": 0.64,
+    "training": "channels"
+  },
+  "panel": "coordination",
+  "parent": "f78d8425dc1442d3c7ab86e54f1b772b84ff15a0d93af2dee3a84c46178032dc",
+  "seeds": [
+    920,
+    921,
+    922,
+    923,
+    924,
+    925,
+    926,
+    927,
+    928,
+    929,
+    930,
+    931,
+    932,
+    933,
+    934,
+    935
+  ]
+}
