@@ -102,3 +102,58 @@ journal, held-out journal and report matched byte for byte. The timings
 vary. Compare the regenerated file hashes to `omitted_sha256` after running
 the [commands](../../experiments/duel/README.md). Version `282587f` contains
 the runner. The stored report covers the first sweep only.
+
+## Actively return to a missing reply
+
+The [follow-up protocol](../../experiments/frontier/README.md) changed only
+how the two training seats sought experience. They shared the initial
+position, public action masks and the training goal. Every return used
+normal moves through two independent controllers. A mismatched position
+or mask invalidates the path. There is no simulator snapshot or search
+engine in the learner. [Frontier](../../runtime/actor_autonomy/explore.py)
+stores a short observed path per public position. The next plan visits an
+incomplete position and tries a missing edge, then explores locally.
+[Go-Explore](https://arxiv.org/abs/1901.10995) motivated returning to a
+discovered state before seeking something new.
+
+Four fresh fits per method. Every method trains the same bounded Q policy,
+with one record per distinct deterministic edge. Stop after 2,048 episodes or
+once all known positions have complete masks and every outgoing move is
+observed. Search evaluates the frozen choices only.
+
+| Collection rule | Games per fit | Complete graphs | Legal values resolved at 512 games | Final suboptimal choice probability | Losses to search / 512 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Uniform cells | 2,048 each | 0/4 | 39.93% | 2.05% | 7 |
+| Untried legal moves here | 1,402–2,048 | 3/4 | 64.91% | 0 | 0 |
+| Return to a missing reply | 638 each | 4/4 | 66.87% | 0 | 0 |
+
+[Results](results/frontier-v1/report.json) · [Recorded hashes](results/frontier-v1/manifest.json) · [First learned table](results/frontier-v1/moves.json)
+
+Return used 4,877–4,890 real moves per fit, including 2,419 to replay
+prefixes. It covered all 627 canonical nonterminal states and 2,096
+state-action groups. This count of games is empirical. We do not claim
+it is minimal. Local exploration missed an edge in one fit but produced
+the same final choices. Against uniform moves the fully covered policy
+had 440 wins, 72 draws and zero losses. Uniform training actually had
+more wins (454) and three losses. The score measures something different
+from the ability to avoid a forced loss.
+
+The move table is compiled **before** exhaustive grading from observed
+positions, ranking by the lower bound first and Q second. The test
+[reloads it](../../runtime/tests/test_research_frontier.py), checks that all
+positions are covered, and verifies that the entire selected set matches
+the best moves on every reachable decision. This fixes the earlier
+second-player vulnerability on this game. Try two independent seats
+using the archived data after installing the [optional extra](../pettingzoo.md).
+
+```sh
+python examples/pettingzoo/play.py --moves docs/research/results/frontier-v1/moves.json
+```
+
+The full follow-up used 17,823 training and 4,608 held-out games in 60.03 s.
+On a second run (60.89 s), the configuration, both journals, learned table
+and report matched byte for byte. Use runner `7d14fa9`. The strategy relies
+on a small deterministic public graph with a repeatable start and control
+of both seats during training. In Vigil, a player cannot replay a public
+opening against an independent hidden role. Reuse the idea of measuring
+missing opportunities there, without sharing routes or hidden data.

@@ -1,6 +1,9 @@
 # Connect a discrete PettingZoo game
 
 For a complete learning experiment using this port, see [the ten-policy comparison](research/duel.md).
+To play with the [learned action table](research/duel.md#actively-return-to-a-missing-reply),
+append `--moves docs/research/results/frontier-v1/moves.json` to the example
+command. This loads choices for both seats entirely offline.
 
 Start with the [runnable example](../examples/pettingzoo/play.py). It uses
 an unmodified environment, two [Directors](autonomy.md) and separate

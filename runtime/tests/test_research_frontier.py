@@ -1,9 +1,24 @@
 import json
+from pathlib import Path
 
 import pytest
 
 from actor_autonomy.explore import Frontier, PlannedMove
 from actor_research import artifacts, board, cells, frontier
+
+
+def test_published_policy_matches_all_optimal_move_sets_after_reload():
+    root = Path(__file__).resolve().parents[2] / "docs/research/results/frontier-v1"
+    artifacts.verify(root)
+    report = artifacts.read_json(root / "report.json")
+    data = artifacts.read_json(root / "moves.json")
+    table = cells.CellTable.restore(data)
+    assert set(data["choices"]) == {board.encode(s).key for s in board.positions()}
+    assert all(table(state) == board.best(state) for state in board.positions())
+    for treatments in report["fits"].values():
+        final = treatments["return"]["2048"]
+        assert final["policy_sha256"] == artifacts.digest(data)
+        assert final["complete"] and final["edges"] == 2096
 
 
 def test_distilled_policy_preserves_the_full_stabilizer_and_falls_back_uniformly():

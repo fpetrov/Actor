@@ -200,3 +200,8 @@ The 166 Vigil tests passed before adding the strategy study. A focused run of 60
 
 - `149eb42` marks zero-sum opposing continuations, `bebd606` bounds unobserved replies, `08026d7` fixes the design and `282587f` runs the [external game study](duel.md). All 63,488 games and the complete repeat passed. Both journals and reports matched byte for byte. Symmetry, perspective, interval and adapter tests passed together (66 checks). One training fit remained vulnerable as second player. Test active collection before increasing the training budget.
 - `ffad1fd` loads a checked data-only strategy on the installed `vigil-company` Brain. It maintains a separate decision log for each owner and rejects a policy swap during play. The [ensemble example](../../examples/vigil/ensemble.json) regenerated exactly. A mock owner chose silence from a loaded table. Full client verification including a fitted social policy is still pending.
+
+## 2026-12-12 · Goal-directed collection
+
+- `ef54242` fixes the [follow-up design](../../experiments/frontier/README.md) and implements guarded replay. `7d14fa9` runs it. [Four training blocks](duel.md#actively-return-to-a-missing-reply) covered the entire small public graph in 638 games each. The second run reproduced the table, report and both journals exactly. The learned table matches all optimal move sets in all reachable decision states. This result depends on cooperative public training. No public graph is shared among Vigil players.
+- Refreshed the local editable install after adding a package. Core tests work without optional environments. A separate path containing the pinned PettingZoo extra ran all 19 adapter and frontier tests, including actual games.
