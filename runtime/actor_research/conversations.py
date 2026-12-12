@@ -5,8 +5,33 @@ import math
 
 from .stats import rounded
 
-SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise"))
+SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise", "avoid"))
 ASSIGNMENTS = {"kit": "pledged_kit", "watch": "observe", "bell": "convene", "stay": "accompany"}
+PAUSES = frozenset(("no_goal", "ineligible", "retired", "cooldown", "backoff", "recipe"))
+PROFILES = ("covering_post_s", "bell_delegated_s", "backup_due_s", "contact_avoidance_s",
+            "request_in_reach_s", "audience_forecasts", "audience_replays")
+
+
+def pauses(p, counts):
+    """Accept older files without telemetry. Never infer that missing time was zero."""
+    stats = p["summary"]
+    causes = stats["pause_causes"]
+    held = stats["retired_goals"]
+    if (not causes.keys() <= PAUSES or any(not 0 <= n <= stats["seconds"] + .01 for n in causes.values())
+            or not math.isclose(sum(causes.values()), stats["waiting_s"], abs_tol=1e-5)
+            or not 0 <= stats["longest_rest"] <= stats["waiting_s"] + 1e-5
+            or any(not 0 <= n <= causes.get("retired", 0.) + 1e-5 for n in held.values())):
+        raise ValueError("Inconsistent pause accounting")
+    counts["profiled"] += 1
+    counts["longest_rest_sum"] += stats["longest_rest"]
+    for key, value in causes.items():
+        counts["pause_" + key] += value
+    for name, value in held.items():
+        counts["retired_" + name] += value
+    for metric in PROFILES:
+        counts[metric] += p["profile"].get(metric, 0)
+    for purpose, value in stats["waits"].items():
+        counts["wait_" + purpose] += value
 
 
 def exposure(players):
@@ -76,6 +101,8 @@ def grade(players, *, meter=None):
         me = p["ref"]
         civilian = me != monster
         stats = p["summary"]
+        if "pause_causes" in stats:
+            pauses(p, counts)
         for key, value in p.get("inference", {}).items():
             counts["model_" + key] += value
         if "advice" in p:
@@ -136,7 +163,9 @@ def grade(players, *, meter=None):
             counts["self_defence"] += u["choice"] == "deny"
             counts["replies"] += bool(u["reply"])
             counts["initiated"] += not u["reply"] and u["topic"] in (
-                "introduction", "inquire", "encounter", "regroup", "warning", "wounded", "no_kit", "testimony")
+                "introduction", "inquire", "encounter", "regroup", "warning", "wounded", "no_kit", "testimony", "covert")
+            if u["topic"] == "covert":
+                counts["covert_claims"] += 1
             modes[u["voice"]] += 1
             moves[u["choice"]] += 1
             if not civilian and u["choice"] in ("report", "change", "recognize", "accuse"):
@@ -149,6 +178,10 @@ def grade(players, *, meter=None):
         for a in p["actions"]:
             if a["ok"]:
                 goals[a["goal"]] += 1
+                if a.get("backup"):
+                    counts["backup_" + a["goal"]] += 1
+                if a.get("avoided"):
+                    counts["identified_avoidance"] += a["avoided"] == monster
                 counts["social_goals"] += a["goal"] in SOCIAL_GOALS
                 if a["goal"] == "answer" and a["heard_id"]:
                     answered.add(a["heard_id"])
@@ -189,6 +222,8 @@ def grade(players, *, meter=None):
             counts["influential"] += abs(e["risk_after"] - e["risk_before"]) >= .05
     counts["agreements"] = len(agreements)
     counts["civilian_pairs"] = sum(monster not in pair for pair in agreements)
+    if counts["profiled"] not in (0, len(players)):
+        raise ValueError("Incomplete pause accounting")
     if counts["model_used"] != counts["model_accepted"]:
         raise ValueError("Unaccounted local decisions")
     if meter is not None:
@@ -217,7 +252,14 @@ def summary(rows):
     totals = sums["counts"]
     def ratio(key, n):
         return totals[key] / totals[n] if totals[n] else None
+    measured = {}
+    if totals["profiled"]:
+        if totals["profiled"] != totals["people"]:
+            raise ValueError("Cannot pool incompatible activity measurements")
+        measured = {"mean_longest_rest": ratio("longest_rest_sum", "profiled"),
+                    **{k + "_share": ratio("pause_" + k, "seconds") for k in PAUSES}}
     return rounded({**sums, "rates": {
+        **measured,
         "village_win": ratio("village_wins", "games"), "civilian_survival": ratio("civilian_survivors", "villagers"),
         "receipts_per_line": ratio("received", "lines"), "use_overheard": ratio("overheard_used", "overheard"),
         "belief_brier": ratio("role_brier_sum", "villagers"), "source_brier": ratio("source_brier_sum", "claims"),

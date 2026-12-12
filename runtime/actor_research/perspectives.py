@@ -236,11 +236,13 @@ def promises(p, culprit):
         counts["pledges_" + task] += 1
         counts["pledges_marked"] += observer == culprit
         counts["pledges_to_marked"] += u["target"] == culprit
-        if task == "stay" and set(p["allies"]) != {u["target"]}:
-            # Old traces do not record the escort target. Use this proxy
-            # only where there is a unique possible partner.
-            counts["ambiguous_escort"] += 1
-            continue
+        if task == "stay":
+            escorts = [(i, a) for i, a in candidates if a["goal"] in goals]
+            if not all("escort" in a for _, a in escorts) and set(p["allies"]) != {u["target"]}:
+                # Older trajectories allow credit only for a unique possible partner.
+                counts["ambiguous_escort"] += 1
+                continue
+            candidates = [(i, a) for i, a in escorts if a.get("escort", u["target"]) == u["target"]]
         action = next((i for i, a in candidates if a["goal"] in goals), None)
         if action is not None:
             used.add(action)

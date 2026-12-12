@@ -27,6 +27,8 @@ class Arm(BaseModel):
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
+    conduct: Literal["standard", "audience", "partners", "combined"] = Field(
+        default="standard", exclude_if=lambda value: value == "standard")
 
 
 class Panel(BaseModel):
@@ -128,6 +130,21 @@ def cohort(rows):
             "alternatives": c.get("altered", 0), "adjusted_ballots": c.get("ballot_changes", 0),
             "speech_changes": c.get("model_changes", 0), "live_tokens": c.get("worker_total_tokens", 0),
         }
+        if c.get("profiled"):
+            metrics[seed].update({
+                "retired_share": c.get("pause_retired", 0.) / c["seconds"],
+                "no_goal_share": c.get("pause_no_goal", 0.) / c["seconds"],
+                "ineligible_share": c.get("pause_ineligible", 0.) / c["seconds"],
+                "mean_longest_rest": c["longest_rest_sum"] / c["profiled"],
+                "interruptions": c["interruptions"], "covert_claims": c.get("covert_claims", 0),
+                "audience_forecasts": c.get("audience_forecasts", 0),
+                "avoided": c.get("identified_avoidance", 0),
+                "confirmed_per_minute": 60 * c["confirmed"] / c["seconds"],
+                "local_lines": sum(row["voices"].get(k, 0) for k in ("aside", "whisper", "call", "talk")),
+                "ballot_successes": c.get("correct_ballots", 0),
+                "suspect_switches": c.get("switched", 0),
+                "belief_errors": c.get("deceived_into_switch", 0),
+            })
     return result, metrics
 
 
@@ -167,6 +184,26 @@ async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitt
         print("Verified", seed, name, flush=True)
 
 
+def conduct_effects(panel, reports):
+    """Only form a factorial comparison when all other settings match."""
+    base = panel.arms[panel.reference]
+    if base.conduct != "standard":
+        return {}
+    same = {name: arm.conduct for name, arm in panel.arms.items()
+            if arm.model_copy(update={"conduct": "standard"}) == base}
+    active = {name: conduct for name, conduct in same.items() if conduct != "standard"}
+    if len(active) != 3 or set(active.values()) != {"audience", "partners", "combined"}:
+        return {}
+    names = {conduct: name for name, conduct in active.items()}
+    order = (panel.reference, names["audience"], names["partners"], names["combined"])
+    def column(group, key):
+        return {index: data[key] for index, data in reports[group][1].items()}
+    columns = next(iter(reports[panel.reference][1].values()))
+    results = {key: stats.factorial(*(column(arm, key) for arm in order)) for key in columns}
+    return {"conduct": {"first": "audience", "second": "partners", "arms": order,
+                        "contrasts": results}}
+
+
 def score(panel, root, output):
     config = files.read_json(root / "panel.json")
     if config["panel"] != panel.model_dump() or config["source"] != source():
@@ -193,7 +230,7 @@ def score(panel, root, output):
     out = files.Run(output, config)
     files.save(out.path / "cells.json", stats.rounded({
         "manifest_sha256": hashes, "starts": setups, "values": {k: v[1] for k, v in reports.items()}}))
-    out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison,
+    out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
     files.verify(output)

@@ -120,3 +120,32 @@ def test_native_exploration_to_fitted_policy_rejects_evaluation_leakage(tmp_path
     agent, sources = b.seat(1, 1)
     assert agent.select("ask", ("ask", "silence"), "silence", 3) == "ask"
     assert sources["q"] == 1
+
+
+def test_conduct_binds_to_the_match_but_does_not_change_old_treatment_keys():
+    p = plan(arms={"open": {"channels": "personal", "conduct": "standard"},
+                   "joint": {"channels": "personal", "conduct": "combined"}})
+    assert "conduct" not in p.model_dump()["arms"]["open"]
+    assert "conduct" not in p.settings(1, "open", {})
+    assert p.settings(2, "joint", {})["conduct"] == "combined"
+    with pytest.raises(ValueError):
+        plan(arms={"open": {"channels": "personal", "conduct": "telepathic"},
+                   "joint": {"channels": "personal"}})
+
+
+def test_factorial_contrasts_hold_other_rules_constant_and_preserve_blocks():
+    protocol = Path(__file__).resolve().parents[2] / "experiments/vigil-social/coordination.json"
+    p = vm.Panel.model_validate(vm.files.read_json(protocol))
+    assert len(list(p.order())) == 80
+    values = {"standard": 0., "repeat": 10., "audience": 1., "partners": 3., "combined": 6.}
+    reports = {name: ({}, {s: {"outcome": level + s} for s in p.seeds}) for name, level in values.items()}
+    effects = vm.conduct_effects(p, reports)["conduct"]["contrasts"]["outcome"]
+    assert effects["first"]["delta"] == 2.
+    assert effects["second"]["delta"] == 4.
+    assert effects["interaction"] == {"delta": 2., "ci95": [2., 2.], "blocks": 16}
+    raw = p.model_dump()
+    raw["arms"]["partners"]["channels"] = "local"
+    assert not vm.conduct_effects(vm.Panel.model_validate(raw), reports)
+    reports["combined"][1].pop(p.seeds[-1])
+    with pytest.raises(ValueError, match="blocks"):
+        vm.conduct_effects(p, reports)

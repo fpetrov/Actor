@@ -80,3 +80,40 @@ def test_charges_abandoned_forwards_and_rejects_unmetered_choices():
     one["inference"]["accepted"] = 2
     with pytest.raises(ValueError, match="decisions"):
         grade([one, other], meter=meter)
+
+
+def test_pause_breakdown_is_complete_and_handles_overlapping_held_goals():
+    one, two = player(1, "villager"), player(2, "werewolf")
+    unmeasured = grade([one, two])
+    assert "retired_share" not in summary([unmeasured])["rates"]
+    for seat in (one, two):
+        seat["summary"].update(pause_causes={"no_goal": 1., "retired": 4., "recipe": .5},
+            retired_goals={"approach": 4., "assemble": 3.}, waiting_s=5.5, longest_rest=4., waits={"guard": 5.})
+    one["profile"].update(audience_forecasts=3, audience_replays=1)
+    result = grade([one, two])
+    report = summary([result])
+    assert report["rates"]["retired_share"] == pytest.approx(4/9, abs=1e-6)
+    assert report["rates"]["mean_longest_rest"] == 4.
+    assert report["counts"]["retired_approach"] == 8. and report["counts"]["retired_assemble"] == 6.
+    assert report["counts"]["audience_forecasts"] == 3 and report["counts"]["wait_guard"] == 10.
+    with pytest.raises(ValueError, match="incompatible"):
+        summary([result, unmeasured])
+    one["summary"]["pause_causes"]["phantom"] = 0
+    with pytest.raises(ValueError, match="pause"):
+        grade([one, two])
+    one["summary"]["pause_causes"].pop("phantom")
+    one["summary"]["waiting_s"] = 0.
+    with pytest.raises(ValueError, match="pause"):
+        grade([one, two])
+    one["summary"].pop("pause_causes")
+    with pytest.raises(ValueError, match="Incomplete"):
+        grade([one, two])
+
+
+def test_only_effects_with_confirmed_readbacks_count_as_avoidance_or_a_backup():
+    p = player(1, "villager", actions=[
+        dict(goal="avoid", ok=True, avoided=2), dict(goal="avoid", ok=False, avoided=2),
+        dict(goal="assemble", ok=True, backup=True), dict(goal="convene", ok=False, backup=True)])
+    report = grade([p, player(2, "werewolf")])
+    assert report["counts"]["identified_avoidance"] == report["counts"]["backup_assemble"] == 1
+    assert "backup_convene" not in report["counts"]

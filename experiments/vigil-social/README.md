@@ -168,3 +168,62 @@ One eligible game has no interval. No eligible observations give a null rate.
 Publish only `config.json`, `manifest.json`, `report.json` and `blocks.json`.
 The latter contains counts and sums per start without transcripts, seat
 keys or message records.
+
+
+## Listener modelling and joint work
+
+[coordination.json](coordination.json) fixes a 2 × 2 experiment with one
+additional independent repeat of the reference. Use four seats, personal
+channels, evidence memory, concurrent local speech, renewable navigation
+and the ordinary council schedule. No remote calls, language tables,
+learned selectors or tuning on these starts. Keep feasibility checks
+outside starts 920–935. Run 80 native rooms, up to 285 seconds per player.
+All seats receive the same variant, including the marked traveller.
+
+| Conduct | Choice of audience | Coordination of field work |
+| --- | --- | --- |
+| `standard` and `repeat` | Closest eligible recipient, quietest mode | Invite for supplies first and watch second |
+| `audience` | [Forecast](../../docs/research/testimony.md#choosing-an-audience-during-a-watch) testimony uptake and use it when selecting a cover | Standard |
+| `partners` | Standard | Invite a scout and a bell keeper first. Observe at most three seconds at a charged altar, defer to a credible volunteer until clock 0.64, designate a single follower and withdraw from a visible identified suspect |
+| `combined` | Forecast | Coordinate |
+
+The audience intervention includes an opportunity for an early private
+bluff and different disclosure choices. It is a test of that policy as a
+whole. The work intervention includes the invitation order. An individual's
+decision to hesitate at a meeting is still their own. An offer without a
+matching acceptance never delegates the bell. Multiple identical reports
+from one speaker do not justify a route change.
+
+Primary contrasts use **village wins** and **correct votes per controlled
+civilian**. Average the two differences for each factor on each seed,
+holding the other factor constant. Report the interaction as the difference
+between its two simple effects. Use paired whole-start bootstrap intervals
+for each contrast. Keep standard vs repeat as a diagnostic for variability,
+excluded from the factorial calculation. Compare the combined treatment
+against standard separately. The five game outcomes for one seed are a
+single block. Consider uncertainty, sparse opportunities and opposite
+effects for different roles before changing installed behaviour.
+
+Secondary diagnostics include Brier score, survival, local lines,
+successful bluffs and avoidance actions, job interruptions, confirmed
+operations per minute, work share, [pause causes](../../docs/autonomy.md#where-did-an-agents-time-go)
+and escort target checks. `covert_claims` counts confirmed covert messages.
+It cannot certify that the other person believed one. `identified_avoidance`
+requires the confirmed route's avoided identity to match the marked role
+after play. `bell_delegated_s`, `covering_post_s` and `backup_due_s` count
+time where the conditions held, using a 0.5 s cap between successive local
+observations. These may overlap with work. `wait_guard` and `wait_delegate`
+are actual pauses in decision execution.
+
+```sh
+python scripts/vigil_matrix.py run --player "$PLAYER" --config experiments/vigil-social/coordination.json \
+  --root build/coordination
+python scripts/vigil_matrix.py score --config experiments/vigil-social/coordination.json \
+  --root build/coordination --output build/coordination-scores
+python scripts/vigil_debrief.py --root build/coordination --scores build/coordination-scores \
+  --output build/coordination-beliefs
+```
+
+For a single unscored trial, pass `--conduct combined` to `vigil_social.py`.
+The run and scoring commands must use the same source snapshot. Any
+change in runner, build, protocol or teaching data needs a fresh root.

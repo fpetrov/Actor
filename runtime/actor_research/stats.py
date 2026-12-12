@@ -44,6 +44,20 @@ def paired(a: Mapping[int, float], b: Mapping[int, float], *, draws=2000, seed=4
     return out
 
 
+def factorial(reference, first, second, both):
+    """Main effects and difference-in-differences for four paired cells."""
+    if not reference or not (reference.keys() == first.keys() == second.keys() == both.keys()):
+        raise ValueError("Require the same nonempty blocks in all four cells")
+    def average(a, b):
+        return {k: (a[k] + b[k]) / 2 for k in reference}
+    return {
+        "first": paired(average(first, both), average(reference, second)),
+        "second": paired(average(second, both), average(reference, first)),
+        "interaction": paired({k: both[k] - second[k] for k in reference},
+                              {k: first[k] - reference[k] for k in reference}),
+    }
+
+
 def rounded(value, digits=6):
     if type(value) is float:
         if not math.isfinite(value):

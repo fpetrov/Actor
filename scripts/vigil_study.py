@@ -26,6 +26,7 @@ def participant_summary(agent, tape, elapsed, final):
         "jobs": a.jobs, "operations": a.operations, "confirmed": a.confirmed,
         "confirmed_per_min": 60 * a.confirmed / max(.001, elapsed),
         "interrupted": a.preemptions, "stops": dict(a.stops), "waits": dict(a.waits),
+        "pause_causes": a.pause_causes, "retired_goals": a.retired_goals, "longest_rest": a.longest_rest,
         "selected": dict(a.selected), "planner": dict(a.planner), "effects": dict(tape.effects),
     })
 
@@ -72,7 +73,15 @@ def summarize(matches):
             stops.update(row["stops"])
             waits.update(row["waits"])
         observed = [row for row in rows if row["won"] is not None]
+        pauses = {}
+        if rows and all("pause_causes" in row for row in rows):
+            for key in ("pause_causes", "retired_goals"):
+                pauses[key] = Counter()
+                for row in rows:
+                    pauses[key].update(row[key])
+            pauses["longest_rest"] = max(row["longest_rest"] for row in rows)
         return {
+            **pauses,
             "seats": len(rows), "observed": len(observed),
             "won": sum(row["won"] for row in observed), "survived": sum(row["survived"] for row in observed),
             "effects": effects, "selected": sources, "stops": stops, "waits": waits,

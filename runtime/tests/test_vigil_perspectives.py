@@ -160,3 +160,13 @@ def test_escort_needs_a_unique_partner_and_rescue_must_match_caller():
     p["actions"][-1]["patient"] = 3
     counts = analysis.promises(p, 4)
     assert counts["fulfilled_stay"] == counts["rescued_caller"] == 1
+
+
+def test_escort_target_supersedes_the_old_proxy_when_observed():
+    p = person(1, *job(1, "stay"))
+    p.update(allies=[2, 3], speech=[answer("along", 1, 1)],
+             actions=[action("accompany", 3, escort=3)])
+    counts = analysis.promises(p, 4)
+    assert not counts["ambiguous_escort"] and not counts["fulfilled"]
+    p["actions"].append(action("accompany", 5, escort=2))
+    assert analysis.promises(p, 4)["fulfilled_stay"] == 1

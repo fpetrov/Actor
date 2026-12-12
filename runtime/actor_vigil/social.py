@@ -37,6 +37,7 @@ class Perspective(keeper.Outlook):
         self._hurt = False
         self._seen = {}
         self._recovery = None
+        self._last_social = None
 
     def __call__(self, session):
         # The route observer, planner and speech lane all see the same
@@ -94,6 +95,17 @@ class Perspective(keeper.Outlook):
         if self.partners:
             extra["divide_work"] = True
             extra.update(self.partners.fields(v, self.book, x, extra, now))
+        if self._last_social:
+            last, conditions = self._last_social
+            for key in conditions:
+                self.profile[key] += min(.5, max(0., now - last))
+        observed = {"covering_post_s": extra.get("guard_s"),
+                    "bell_delegated_s": extra.get("delegated") and x["clock"] >= .56,
+                    "backup_due_s": extra.get("bell_backup"),
+                    "contact_avoidance_s": extra.get("avoid_post"),
+                    "request_in_reach_s": extra["heard_request"] and x["item.bandage"]
+                        and (extra["call_x"] or extra["call_y"] or x["patient"])}
+        self._last_social = (now, tuple(k for k, seen in observed.items() if seen))
         self.profile["projection_ns"] += time.perf_counter_ns() - start
         self.profile["projection_count"] += 1
         return extra

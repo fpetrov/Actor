@@ -10,7 +10,8 @@ import time
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, conversations, stats
 from actor_runtime import skills
-from actor_vigil import counsel, dialogue, duties, initiative, jobs, keeper, social, social_learning, social_memory, training
+from actor_vigil import (audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
+                         social, social_learning, social_memory, training)
 import vigil_guides
 import vigil_learning
 import vigil_room
@@ -28,12 +29,16 @@ async def play(session, options, *, policy=None, speaker=None):
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
                         "day": x["day"], "ok": d.result.status == "succeeded" and d.result.confirmed > 0,
                         "reason": d.result.reason, "patient": x["patient"], "heard_id": x["heard_id"],
+                        "escort": x["escort"] if d.choice == "accompany" else 0,
+                        "avoided": x.get("avoid_id", 0) if d.choice == "avoid" else 0,
+                        "backup": bool(x.get("bell_backup") and d.choice in ("assemble", "convene")),
                         "target": x["vote_ref"] if d.choice == "vote" else 0,
                         "seconds": d.result.elapsed})
     if speaker is not None and advisor is not None:
         raise ValueError("Use one speech selector at a time")
     try:
         driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
+            conduct=getattr(options, "conduct", "standard"),
             choice=advisor if speaker is None else speaker,
             communicate=not options.silent, renew=not options.locked, record=record, convene=not options.no_bell)
     finally:
@@ -47,6 +52,8 @@ async def play(session, options, *, policy=None, speaker=None):
     book = view.book
     if book is None:
         raise RuntimeError("Missing owner-only perception")
+    if view.initiative.audience is not None:
+        view.profile.update({"audience_" + k: n for k, n in view.initiative.audience.metrics.items()})
     return stats.rounded({
         **({"advice": advisor.decisions, "sources": dict(sources)} if advisor is not None else {}),
         **({"inference": dict(metrics)} if metrics is not None else {}),
@@ -65,6 +72,8 @@ async def run(args, *, bundle=None):
               "memory": args.memory, "silent": args.silent, "renew": not args.locked,
               "convene": not args.no_bell, "channels": args.channels, "seconds": args.seconds,
               "build": vigil_study.identify(args.player)}
+    if getattr(args, "conduct", "standard") != "standard":
+        config["conduct"] = args.conduct
     if bundle is None and getattr(args, "guide", None):
         engine = vigil_guides.model([args.guide], args.local, args.device)
         bundle = vigil_guides.Bundle(args.guide, decisions=args.decisions, fitted=args.fitted, test=args.seeds,
@@ -104,7 +113,8 @@ async def run(args, *, bundle=None):
     report = {"study": config["study"], "config_sha256": run.config, **conversations.summary(matches)}
     run.finish(report, [sys.modules[__name__], vigil_learning, vigil_room, vigil_study, artifacts, stats,
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
-                        initiative, training, director, beliefs, vigil_guides, social_learning, counsel])
+                        initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
+                        audience, partners])
     artifacts.verify(run.path)
 
 
@@ -116,6 +126,7 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--channels", choices=vigil_room.CHANNELS, required=True)
     parser.add_argument("--memory", choices=social_memory.MEMORIES, default="evidence")
+    parser.add_argument("--conduct", choices=social.CONDUCT, default="standard")
     parser.add_argument("--seconds", type=int, default=285)
     parser.add_argument("--silent", action="store_true")
     parser.add_argument("--locked", action="store_true")
