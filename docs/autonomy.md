@@ -13,6 +13,22 @@ Provide one `Environment` instance for one participant. The adapter is trusted a
 
 For a game that already speaks the Actor protocol, [SkillPort](../runtime/actor_runtime/job_port.py) wraps its installed `SkillScheduler`. The plugin supplies its projection, progress function, effect verifier and explicit list of Skills. The [Vigil implementation](../runtime/actor_vigil/jobs.py) is a concrete integration. Use a separate scheduler per seat. The leased scheduler still enforces typed capability ownership and cleanup.
 
+### Event callbacks
+
+Bind a [FrameStream](../runtime/actor_autonomy/stream.py) to each participant if the host pushes updates. A port can delegate `read` and `wait_newer` to the stream. Make a new stream on every reset.
+
+```python
+from actor_autonomy import Frame, FrameStream
+
+view = FrameStream(Frame("p", "round-18", "play", 0, {}, ()))
+before = view.read()
+view.publish(Frame("p", "round-18", "play", 1, {"ready": True}, ("move",)))
+latest = await view.wait_newer(before)  # also works if publication came first
+view.truncate()  # wake every observer on external shutdown
+```
+
+Call these methods on one event loop. From a producer thread, schedule `loop.call_soon_threadsafe(view.publish, frame)` with an already projected immutable frame. Readers may skip sequence numbers. Store unacknowledged receipts and incoming events in the adapter until consumed. The stream holds just the latest view. Use a separate bounded log for replay or learning.
+
 ## Concurrent work on one seat
 
 An ordinary Scheduler still excludes every other Scheduler for its session, through cleanup. A trusted adapter can opt into `actor_runtime.skills.skill_lanes` when its commands are independent. Supply named tuples of installed Skills. Each lane runs one at a time. Two lanes can share observations but cannot claim a common command capability, even through different Skill IDs. Each dispatch rechecks availability and execution policy. Pass `guard` to fence off an expired episode.
