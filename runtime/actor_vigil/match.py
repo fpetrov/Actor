@@ -57,7 +57,6 @@ class VigilMatchPolicy:
         # Only the local opt-in provider shares this seat's view. No other
         # provider receives a session, journal or callback into the transport.
         from actor_runtime.reactions import Reaction
-        from .social import Perspective
         from .social_brain import CompanyBrain
 
         if not isinstance(brain, CompanyBrain):
@@ -65,8 +64,11 @@ class VigilMatchPolicy:
         if not self._scope:
             raise ActorError("match_identity_missing", "Wait for a private participation scope")
         if self._voice is None:
-            self._perspective = Perspective()
+            self._strategy_id = brain.strategy_id
+            self._perspective = brain.new_perspective()
             self._voice = Reaction("vigil.say", self._speak, limit=26)
+        elif self._strategy_id != brain.strategy_id:
+            raise ActorError("vigil_strategy_changed", "Keep one voice policy for the entire watch")
         brain.bind(self._perspective, self._scope)
         return self._voice
 

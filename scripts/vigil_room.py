@@ -122,7 +122,7 @@ async def wait_watch(session, predicate, *, timeout=10):
 
 @asynccontextmanager
 async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None, channels=None,
-               display=None, brain="vigil-pilot"):
+               display=None, brain="vigil-pilot", model=None):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
@@ -165,7 +165,8 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                     launcher = await asyncio.create_subprocess_exec(sys.executable, "-m", "actor_runtime.control",
                         "join", code, "--game", "vigil", "--player-name", "Local Pilot", "--api-url", api,
                         "--headless", "--client", str(exe), "--output", str(output / "joined"),
-                        "--config", str(config), "--brain", brain, env=clean, stdin=asyncio.subprocess.DEVNULL,
+                        "--config", str(config), "--brain", brain, *(["--model", str(model)] if model else []),
+                        env=clean, stdin=asyncio.subprocess.DEVNULL,
                         stdout=log, stderr=log)
                 clients.append(launcher)
                 await wait_until(lambda: state(sessions[0]).players == seats, 70, "CLI guest", [launcher])
@@ -323,13 +324,14 @@ async def activities(sessions, scenario):
             "attempts": rows, "passed": bool(rows) and all(row["status"] == "succeeded" for row in rows)}
 
 
-async def match(sessions, seconds, *, brain="vigil-pilot"):
+async def match(sessions, seconds, *, brain="vigil-pilot", model=None):
     """One bounded participation per seat. Only the evaluator aggregates outcomes."""
     brains = BrainRegistry.discover()
 
     async def participate(session):
         controller = MatchEpisodeController(session, SkillRegistry.discover(),
-            lambda: brains.create(brain), MatchPolicyRegistry.create("vigil"),
+            lambda: brains.create(brain, **({"model": str(model)} if model else {})),
+            MatchPolicyRegistry.create("vigil"),
             limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15))
         result = await controller.run()
         print("Participation", result.status, result.reason, result.decisions, flush=True)
@@ -360,11 +362,25 @@ def include_participant(report, participant):
     if side := participant.get("reactions"):
         report.setdefault("reactions", Counter()).update({k: side[k] for k in (
             "attempts", "completed", "commands", "during_work")})
+    sources, digests = Counter(), set()
     for episode in participant.get("episodes", []):
+        provider = episode.get("brain") or {}
+        if provider.get("strategy_sha256"):
+            digests.add(provider["strategy_sha256"])
+            # These are cumulative within one watch, even after a new
+            # ObjectiveRunner takes over. Never add the same decision twice.
+            for k, n in provider.get("watch_sources", {}).items():
+                if k in ("rules", "q", "ensemble") and type(n) is int and 0 <= n <= 64:
+                    sources[k] = max(sources[k], n)
         for row in episode.get("skills", []):
             report["skills"][row["skill_id"]] += 1
             if row["status"] != "succeeded":
                 report["non_success"][row["reason"]] += 1
+    if digests:
+        if len(digests) != 1:
+            raise ValueError("A participant reported multiple strategies")
+        report.setdefault("strategies", Counter()).update(digests)
+        report.setdefault("proposals", Counter()).update(sources)
 
 
 async def speech(sessions, run, channels):
@@ -540,9 +556,16 @@ async def main():
                                                 "economy", "council", "macro", "speech", "crossing"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
     parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company"], default="vigil-pilot")
+    parser.add_argument("--model", type=Path, help="offline strategy file for vigil-company")
     parser.add_argument("--seconds", type=int, default=265)
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args()
+    if args.model:
+        if args.brain != "vigil-company" or args.scenario not in ("actorctl", "match"):
+            parser.error("Use --model with vigil-company and actorctl or match")
+        from actor_vigil.strategy import load
+        args.model = args.model.resolve()
+        strategy_id = load(args.model).sha256
     if not 1 <= args.seconds <= 1200:
         parser.error("Choose a participation cap of 1..1200 seconds")
     if args.seats > 6 and args.scenario in ("macro", "craft"):
@@ -550,9 +573,9 @@ async def main():
     onboard = args.scenario == "actorctl"
     async with room(args.player, args.output, args.seats,
                     launcher_seconds=args.seconds if onboard else None, seed=args.seed, channels=args.channels,
-                    brain=args.brain) as sessions:
+                    brain=args.brain, model=args.model) as sessions:
         if args.scenario in ("match", "actorctl"):
-            report = await match(sessions, args.seconds, brain=args.brain)
+            report = await match(sessions, args.seconds, brain=args.brain, model=args.model)
         elif args.scenario == "smoke":
             report = await smoke(sessions)
         elif args.scenario in ("economy", "council", "speech", "crossing"):
@@ -573,6 +596,8 @@ async def main():
         report["seed"] = args.seed
     if args.channels:
         report["channels"] = args.channels
+    if args.model:
+        report["passed"] = report["passed"] and report.get("strategies") == {strategy_id: args.seats}
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     if not report.get("passed", True):

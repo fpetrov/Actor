@@ -172,3 +172,33 @@ async def test_company_does_not_restart_a_conversation_or_bind_an_unrelated_brai
     assert lane.decide(guest) is None
     assert len(second.seat.initiative.log) == 1
     await second.close()
+
+
+async def test_loaded_mind_can_choose_silence_and_cannot_change_mid_watch(guest, tmp_path):
+    from actor_runtime.errors import ActorError
+    from actor_vigil import strategy
+    from actor_vigil.counsel import SITUATIONS
+
+    teachers = {"teacher": {k: "silence" if "silence" in s.actions else s.actions[-1]
+                            for k, s in SITUATIONS.items()}}
+    profile = strategy.build(mode="ensemble", teachers=teachers, sources={"language": "0" * 64})
+    file = tmp_path / "choice.json"
+    file.write_bytes(profile.encode())
+    registry = BrainRegistry.discover()
+    policy = VigilMatchPolicy()
+    await observe(guest, clock=.30, earshot=book(available=("talk",)), available=[pb.ACTION_KIND_SAY],
+                  nearby={"people": [dict(ref=2, addressable=["talk"], at=dict(x=105, y=100))]})
+    store = WorkingKnowledge(policy.evaluate(guest).scope_id)
+    policy.observe(guest, store)
+    brain = registry.create("vigil-company", model=str(file))
+    lane = policy.reaction(brain)
+    await brain.start(None, ())
+    assert not lane.decide(guest)
+    assert brain.seat.initiative.log[-1]["choice"] == "silence"
+    assert brain.report()["strategy_sha256"] == profile.sha256
+    assert brain.report()["watch_sources"] == {"ensemble": 1}
+    await brain.close()
+    assert "silence" not in str(brain.report())
+    assert policy.reaction(registry.create("vigil-company", model=str(file))) is lane
+    with pytest.raises(ActorError, match="strategy_changed"):
+        policy.reaction(registry.create("vigil-company"))

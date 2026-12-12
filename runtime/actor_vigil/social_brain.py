@@ -8,6 +8,7 @@ from google.protobuf.json_format import ParseDict, ParseError
 from pydantic import ValidationError
 
 from actor_runtime.brains import SkillCall, SkillPlan
+from actor_runtime.errors import ActorError
 from actor_runtime.extensions import type_url
 from actor_runtime.knowledge import KnowledgeRecord
 
@@ -97,6 +98,9 @@ class SocialBrain:
     seat = None
     scope = ""
 
+    def new_perspective(self, sightings=()):
+        return Perspective(sightings=sightings)
+
     async def start(self, objective, catalog):
         self.agenda = Company(convene=True)
         self.perspective, self.pending = self.seat, None
@@ -131,7 +135,7 @@ class SocialBrain:
             return idle(skills, "recovery", .5)
         now = time.monotonic()
         if self.perspective is None:
-            self.perspective = Perspective(sightings=observations(context, v))
+            self.perspective = self.new_perspective(observations(context, v))
         perspective = self.perspective
         sequence = jobs.from_view(v, context.actor_id, self.scope or f"round-{v.watch.stamp.round}")
         if (perspective.origin is not None and (sequence.boundary[:2] != perspective.origin
@@ -183,13 +187,42 @@ class CompanyBrain(SocialBrain):
 
     name = "vigil-company"
 
+    def __init__(self, profile=None):
+        self.profile = profile
+        self.strategy_id = profile.sha256 if profile else None
+        self._sources = {}
+
+    def new_perspective(self, sightings=()):
+        if not self.profile:
+            return super().new_perspective(sightings)
+        view = self.profile.open(sightings)
+        self._sources = view.strategy_sources
+        return view
+
     def bind(self, seat, scope):
         self.seat, self.scope = seat, scope
+        self._sources = getattr(seat, "strategy_sources", {})
+
+    def report(self):
+        data = super().report()
+        if self.profile:
+            data.update(strategy_sha256=self.strategy_id, watch_sources=dict(self._sources))
+        return data
+
+    async def close(self):
+        self._sources = dict(self._sources)
+        await super().close()
 
 
 def provider(**_):
     return SocialBrain()
 
 
-def company(**_):
-    return CompanyBrain()
+def company(*, model=None, **_):
+    if model is None:
+        return CompanyBrain()
+    from .strategy import load
+    try:
+        return CompanyBrain(load(model))
+    except ValueError:
+        raise ActorError("vigil_strategy_invalid", "Select a valid local Vigil strategy with --model") from None

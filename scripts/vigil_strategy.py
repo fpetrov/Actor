@@ -1,0 +1,60 @@
+"""Freeze verified finite answers and fitted returns for actorctl, without journals."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from actor_research import artifacts, strategy
+from actor_vigil import strategy as settings
+from actor_vigil.social import CONDUCT
+from actor_vigil.social_memory import MEMORIES
+from vigil_guides import TEACHERS
+
+
+def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=None, fitted=None, teachers=None):
+    language = mode in ("ensemble", "hybrid")
+    learned = mode in ("q", "hybrid")
+    if (language != (decisions is not None) or learned != (fitted is not None)
+            or not language and teachers is not None):
+        raise ValueError("Provide only the inputs for the requested policy")
+    labels, values, sources = {}, None, {}
+    if language:
+        names = tuple(TEACHERS if teachers is None else teachers)
+        if not 1 <= len(names) <= 12 or len(set(names)) != len(names):
+            raise ValueError("Supply one to twelve distinct names from the verified study")
+        labels = {name: strategy.load(decisions, name) for name in names}
+        sources["language"] = artifacts.checksum(decisions / "manifest.json")
+    if learned:
+        manifest = artifacts.verify(fitted)
+        config = artifacts.read_json(fitted / "config.json")
+        report = artifacts.read_json(fitted / "report.json")
+        if (config["study"] != "vigil.fit.social.v1" or "values.json" not in manifest["files_sha256"]
+                or report["config_sha256"] != manifest["config_sha256"]):
+            raise ValueError("Require a completed social training artifact")
+        values = artifacts.read_json(fitted / "values.json")
+        sources["experience"] = artifacts.checksum(fitted / "manifest.json")
+    return settings.build(mode=mode, memory=memory, conduct=conduct, teachers=labels,
+                          values=values, sources=sources)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=settings.MODES, required=True)
+    parser.add_argument("--memory", choices=MEMORIES, default="evidence")
+    parser.add_argument("--conduct", choices=CONDUCT, default="standard")
+    parser.add_argument("--decisions", type=Path, help="verified counsel study with finite labels")
+    parser.add_argument("--teachers", nargs="+", help="optional subset of the recorded advisors")
+    parser.add_argument("--fitted", type=Path, help="verified output of vigil_guides.py")
+    parser.add_argument("--output", type=Path, required=True, help="new JSON strategy file")
+    args = parser.parse_args(argv)
+    profile = compile_profile(args.mode, memory=args.memory, conduct=args.conduct,
+                              decisions=args.decisions, fitted=args.fitted, teachers=args.teachers)
+    with args.output.open("xb") as sink:
+        sink.write(profile.encode())
+    if settings.load(args.output) != profile:
+        raise ValueError("Strategy did not round trip")
+    print("Strategy", profile.sha256)
+
+
+if __name__ == "__main__":
+    main()
