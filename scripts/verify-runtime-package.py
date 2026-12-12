@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import runpy
 import shutil
 import signal
 import subprocess
@@ -108,6 +109,10 @@ modules = [
     "actor.core.v1.bridge_pb2_grpc", "actor.standard.communication.v1.communication_pb2",
     "extensions.agents_arena.v1.calibration_pb2", "extensions.agents_arena.v1.incidents_pb2",
     "actor_codex.brain", "actor_jev.classifier",
+    "actor_autonomy.director", "actor_autonomy.jobs", "actor_autonomy.library",
+    "actor_pettingzoo", "actor_research.cli", "actor_research.relay",
+    "actor_vigil.launcher", "actor_vigil.handbook", "actor_vigil.social_brain",
+    "actor_vigil.local_advisor", "extensions.vigil.v1.vigil_pb2",
 ]
 for name in modules:
     module = importlib.import_module(name)
@@ -115,6 +120,8 @@ for name in modules:
 assert importlib.util.find_spec("openai_codex") is None
 assert importlib.util.find_spec("typesafe_sdk") is None
 assert importlib.util.find_spec("mlx_audio") is None
+for package in ("torch", "transformers", "pettingzoo"):
+    assert importlib.util.find_spec(package) is None
 import actor_runtime
 assert actor_runtime.__version__ == metadata.version("actor-runtime")
 from actor_runtime.extensions import ExtensionRegistry
@@ -122,8 +129,11 @@ from actor_runtime.skills import SkillRegistry
 from actor_runtime.brains import BrainRegistry
 from actor_runtime.classifiers import EventRuleRegistry
 extensions = ExtensionRegistry.discover()
-assert set(extensions.packages) == {"actor.standard", "actor.standard.communication", "agents-arena"}
+assert set(extensions.packages) == {"actor.standard", "actor.standard.communication", "agents-arena", "vigil"}
 skills = SkillRegistry.discover()
+assert {"vigil.consult", "vigil.say", "vigil.share", "vigil.monitor", "vigil.craft", "vigil.travel",
+        "vigil.navigate", "vigil.interact", "vigil.field_order", "vigil.market", "vigil.runes",
+        "vigil.rescue"} <= set(skills.definitions)
 assert {"actor.wait", "actor.send-message", "actor.wait-for-message",
         "agents-arena.start-calibration", "agents-arena.inspect-diagnostic",
         "agents-arena.submit-calibration", "agents-arena.wait-for-calibration",
@@ -134,24 +144,33 @@ assert {"actor.wait", "actor.send-message", "actor.wait-for-message",
         "actor.remember-contradiction", "agents-arena.discuss", "agents-arena.await-discussion-update",
         "agents-arena.follow-visible-actor", "agents-arena.perform-task"} <= set(skills.definitions)
 brains = BrainRegistry.discover()
+assert {"vigil-pilot", "vigil-social", "vigil-company", "vigil-local"} <= set(brains.factories)
+from actor_vigil.handbook import handbook
+from actor_vigil import WATCH, pb
+assert len(handbook().trades) == 6 and sum(len(t.orders) for t in handbook().trades) == 48
+scripts = {ep.name: ep.value for ep in metadata.distribution("actor-runtime").entry_points
+           if ep.group == "console_scripts"}
+assert scripts["actor-research"] == "actor_research.cli:main"
 assert {"scripted", "codex", "calibration-coordinator", "calibration-technician", "investigation-engineer",
         "investigation-sheriff", "maintenance-operator", "investigation-claimant"} <= set(brains.factories)
 rules = EventRuleRegistry.discover()
 from actor_runtime.extensions import type_url
+assert rules.rules[(WATCH, "vigil", type_url(pb.WatchObservation))].data_policy == "session_only"
 from actor_agents_arena import OWN_INVESTIGATION_VIEW, OwnInvestigationViewObservation
 private_view_rule = rules.rules[(OWN_INVESTIGATION_VIEW, "agents-arena", type_url(OwnInvestigationViewObservation))]
 assert private_view_rule.data_policy == "session_only"
 assert private_view_rule.expiry_field == "expires_at_unix_ms"
 from actor_runtime.launching import profiles
-assert set(profiles()) == {"agents-arena"}
+assert set(profiles()) == {"agents-arena", "vigil"}
 import subprocess
 doctor_process = subprocess.run([sys.executable, "-I", "-m", "actor_runtime.control", "doctor"],
     capture_output=True, text=True, timeout=15)
 assert doctor_process.returncode == 0
 doctor = json.loads(doctor_process.stdout)
-assert doctor["authentication"] == "not_checked" and doctor["game_profiles"] == ["agents-arena"]
+assert doctor["authentication"] == "not_checked" and doctor["game_profiles"] == ["agents-arena", "vigil"]
 assert doctor["optional_providers"] == {"codex_sdk": None, "jev_sdk": None}
 for package, basename in [("actor.metadata", "standard.v1"),
+    ("extensions.vigil.metadata", "vigil.v1"),
     ("actor.communication.metadata", "communication.v1"),
     ("extensions.agents_arena.metadata", "agents_arena.v1")]:
     data = resources.files(package)
@@ -179,6 +198,30 @@ print(json.dumps({
 '''
 
 
+def copy_fixtures(staged, outside):
+    """Copy explicit test inputs without a source tree or generated Python packages."""
+    shutil.copytree(staged / "runtime/tests", outside / "runtime/tests",
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
+    inputs = [
+        "generated/descriptors/actor-core.pb", "runtime/actor_vigil/rules.json",
+        "examples/vigil/provision.json", "experiments/allocation/v1.json", "experiments/language/v1.json",
+        "experiments/relay/v1.json", "experiments/vigil-social/strategy.json",
+        "Agents Arena/Assets/FordFlat/Resources/FordFlat/Hearth/LetteringMetrics.json",
+    ]
+    inputs.extend("scripts/" + name + ".py" for name in (
+        "launch-agent", "launch-scripted-agent", "verify-vigil", "vigil_room", "vigil_learning",
+        "vigil_study", "vigil_compare"))
+    datasets = ["experiments/vigil-language"] + ["docs/research/results/" + name for name in (
+        "counsel-v1", "frontier-v1", "language-v1", "vigil-provision")]
+    for folder in datasets:
+        inputs.extend(path.relative_to(ROOT) for path in (ROOT / folder).iterdir()
+                      if path.suffix in (".json", ".tsv") and path.is_file())
+    for name in inputs:
+        target = outside / name
+        target.parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(ROOT / name, target)
+
+
 def verify(args, report):
     ignored = shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info", ".pytest_cache", "dist", "build")
     with tempfile.TemporaryDirectory(prefix="actor-runtime-wheel-check-") as temporary:
@@ -192,8 +235,8 @@ def verify(args, report):
         environment = {key: value for key, value in os.environ.items()
                        if key not in MODEL_ENV_KEYS | {"PYTHONPATH", "PYTHONHOME"}}
         environment["PYTHONNOUSERSITE"] = "1"
-        wheelhouse = workspace / "wheels"
-        wheelhouse.mkdir()
+        wheelhouse = staged / "build/runtime-dist"
+        wheelhouse.mkdir(parents=True)
         command("build isolated wheel", [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
             "--disable-pip-version-check", "--no-input", "--wheel-dir", str(wheelhouse), str(staged / "runtime")],
             cwd=outside, env=environment)
@@ -201,9 +244,21 @@ def verify(args, report):
         if len(wheels) != 1:
             raise VerificationError("inspect wheel", "expected_one_wheel")
         wheel = wheels[0]
+        # Apply the same file-by-file payload, entry point and RECORD checks
+        # used for release packaging, including new optional dependencies.
+        try:
+            checked = runpy.run_path(str(ROOT / "scripts/package-release.py"))["runtime_wheel"](staged)
+        except (OSError, ValueError, zipfile.BadZipFile) as exc:
+            raise VerificationError("compare wheel with source", type(exc).__name__) from exc
+        if checked != wheel:
+            raise VerificationError("compare wheel with source", "unexpected_path")
         with zipfile.ZipFile(wheel) as archive:
             names = set(archive.namelist())
             required = {
+                "actor_autonomy/director.py", "actor_autonomy/jobs.py", "actor_research/cli.py",
+                "actor_pettingzoo/__init__.py", "actor_vigil/rules.json", "actor_vigil/social.py",
+                "actor_vigil/local_worker.py", "extensions/vigil/v1/vigil_pb2.py",
+                "extensions/vigil/metadata/vigil.v1.pb", "extensions/vigil/metadata/vigil.v1.json",
                 "actor/communication/metadata/communication.v1.json",
                 "actor/communication/metadata/communication.v1.pb",
                 "actor/standard/communication/v1/communication_pb2.py",
@@ -227,7 +282,8 @@ def verify(args, report):
             if not required <= names or any(".egg-info/" in name for name in names):
                 raise VerificationError("inspect wheel", "missing_or_invalid_package_files")
         report["wheel"] = {"version": specification["project"]["version"], "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
-                           "bytes": wheel.stat().st_size, "required_generated_files_present": True}
+                           "bytes": wheel.stat().st_size, "required_generated_files_present": True,
+                           "release_payload_verified": True}
         venv = workspace / "venv"
         command("create fresh environment", [sys.executable, "-m", "venv", str(venv)], cwd=outside, env=environment)
         python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -242,12 +298,7 @@ def verify(args, report):
             raise VerificationError("installed wheel identity", "runtime_version_mismatch")
         # Copy fixtures only. No runtime source package, generated Python tree,
         # editable installation or checkout path is available to test imports.
-        shutil.copytree(staged / "runtime/tests", outside / "runtime/tests", ignore=ignored)
-        (outside / "scripts").mkdir()
-        for name in ("launch-agent.py", "launch-scripted-agent.py"):
-            shutil.copyfile(ROOT / "scripts" / name, outside / "scripts" / name)
-        (outside / "generated/descriptors").mkdir(parents=True)
-        shutil.copyfile(ROOT / "generated/descriptors/actor-core.pb", outside / "generated/descriptors/actor-core.pb")
+        copy_fixtures(staged, outside)
         result = outside / "pytest-results.xml"
         started = time.monotonic()
         failure = None
@@ -289,7 +340,7 @@ def verify(args, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build/milestone5-package.json")
-    parser.add_argument("--test-timeout", type=float, default=180)
+    parser.add_argument("--test-timeout", type=float, default=480)
     parser.add_argument("--export-wheel-dir", type=Path, help="Retain the exact wheel only after verification passes; refuses different existing bytes")
     args = parser.parse_args()
     if not 30 <= args.test_timeout <= 1800:

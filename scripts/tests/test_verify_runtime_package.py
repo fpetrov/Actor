@@ -37,3 +37,15 @@ class RetainedWheelTests(unittest.TestCase):
 
 
 if __name__=="__main__":unittest.main()
+
+
+def test_offline_fixtures_have_no_runtime_code_or_generated_imports(tmp_path):
+    VERIFY.copy_fixtures(VERIFY.ROOT, tmp_path)
+    assert not (tmp_path / "generated/python").exists()
+    assert not any(path for path in (tmp_path / "runtime").rglob("*.py")
+                   if not path.is_relative_to(tmp_path / "runtime/tests"))
+    assert (tmp_path / "scripts/vigil_compare.py").is_file()
+    assert (tmp_path / "runtime/actor_vigil/rules.json").is_file()
+    assert (tmp_path / "experiments/vigil-language/test.tsv").is_file()
+    assert (tmp_path / "docs/research/results/counsel-v1/manifest.json").is_file()
+    assert not list(tmp_path.rglob("*.log"))

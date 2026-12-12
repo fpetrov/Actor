@@ -138,12 +138,16 @@ async def test_offline_replay_scored_without_remote_or_local_provider(tmp_path, 
             return providers.Reply("completed", .01, keys(cases), {"total_tokens": 10}, 0)
 
     monkeypatch.setattr(providers, "LocalChoice", Fake)
+    # The mock has no ML distribution. Capture a deterministic identity for
+    # its simulated run and fail if replay queries any local package at all.
+    monkeypatch.setattr(language, "version", {"torch": "fixture", "transformers": "fixture"}.__getitem__)
     path = tmp_path / "initial"
     a = await language.execute(cfg, path, local=tmp_path)
     assert a["probes"]["terra_low"]["status"] == "disabled"
     assert a["probes"]["qwen_rotate"]["correct"] == 22
     assert a["races"]["distill_qwen_rotate"] == a["races"]["teacher"]
     monkeypatch.setattr(providers, "LocalChoice", None)
+    monkeypatch.setattr(language, "version", lambda name: pytest.fail(f"Offline replay probed {name}"))
     folder = tmp_path / "archive"
     manifest = artifacts.archive(path, folder, include=["answers.json", "sources.json"])
     assert not (folder / "matches.jsonl").exists() and "matches.jsonl" in manifest["omitted_sha256"]
