@@ -1,0 +1,20 @@
+{
+  "bell_window": true,
+  "build": {
+    "assembly": "1da42330d7fb3ffac9c9183a0aa1be363e1a004cdda4a78469c81d709ec62f6d",
+    "executable": "18d03540b33e31adbbcbef058f7ef557b92c0c7196e0e2cec2490929eb3d7462"
+  },
+  "channels": "personal",
+  "conduct": "standby",
+  "convene": true,
+  "memory": "evidence",
+  "renew": true,
+  "seats": 4,
+  "seconds": 285,
+  "seeds": [
+    2068,
+    2069
+  ],
+  "silent": false,
+  "study": "vigil.social.v2"
+}

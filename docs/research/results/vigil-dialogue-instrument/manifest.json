@@ -1,0 +1,44 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "31e6f655fada5ec9b1b28eff4e3c736a4301ec572026c8f0bddcce365ca916e8",
+  "files_sha256": {
+    "config.json": "f1908e5812d78bdae108d3fb7452cd1389661cdb60a709b289d2a1afccb1907b",
+    "report.json": "b24af0d99983855bab9000480e8e0ec84c1f0f466633adee11c869de491addad"
+  },
+  "omitted_sha256": {
+    "match-1080.json": "029f76708c3bb5de5d355478e293323c00e538425549fdd8d8d1ba54fd0a965f",
+    "match-1081.json": "1991f4d217ebc1b900b4c1a4c1d01a3237d867897d46f36450cbdd4672626d23",
+    "private-1080.json": "f9ee41ade3b09b6cfaf4e18fbc078b8ae7156ba581dac114814a3632a40c440a",
+    "private-1081.json": "a48236cf1d8b5a08aea5a7513950e7873b2e42dafa1f0c930e685f7519d0d68b"
+  },
+  "python": "3.12.3",
+  "source_manifest_sha256": "76cf7ed446a9324fe07c24b40ea964f4bcd7f616d035e7aa4fb9c01c4443603c",
+  "source_sha256": {
+    "__main__": "d7f3c5d56d6282b5b43f08c924d7cc2a698582ffae83f0cc9c576450cb6c5068",
+    "actor_autonomy.beliefs": "ba315a22352069201e28a4b300f2ad5706332850cc65f457d79256e7c36e6119",
+    "actor_autonomy.director": "37fec4592d011318280e88a64d495037e576971cd218b7b51c6b3e04cc89d90b",
+    "actor_research.artifacts": "95cd5c869b3ee091449aaff58be1f9db64bac97c15099110739e7d2be507e17c",
+    "actor_research.conversations": "bcdadb7ed0809e06b0ee9f71f492baf8591bbe02d39a058fe6f1567ba48ac283",
+    "actor_research.repair": "25c3e4743ea95f05fe064326cd4d6cb759245b3404bec3e5c22fcae43dff6092",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_runtime.skills": "b6f683b80e7980f008700e891af8ada5990e682f32c6ff57a816accd1997e3a3",
+    "actor_vigil.audience": "fbf7ab2a009c4c6467013ecdb39cad920cd474e3fce68496df522397fad136f9",
+    "actor_vigil.counsel": "cd5eea07f4075809af09a2a3990604d2c1ef69a723f7c91f1be07a878c9e5bb2",
+    "actor_vigil.dialogue": "39c027a16eb1f1b8d74d64c2ffb9cd3b5268b4f1dcf79a5761fc7fdbbb0036ec",
+    "actor_vigil.duties": "51ac1cf01d320792c5f5f520f023e7636c882c9b34dd5482f78adefa0bcdd470",
+    "actor_vigil.initiative": "c06ce914a4be837df35cc5563507b2e59c2b22e8ec2050559ed0dc54718b5eb3",
+    "actor_vigil.jobs": "504725ec84390542ecd648c247b2dd1a8cf2a76aff04110a3fc6f20befcd43c5",
+    "actor_vigil.keeper": "f279af9d1c4731ead4f802ee83aa497eebdbb036b5826fd4d54c39b8c0ab1b8b",
+    "actor_vigil.partners": "134f5c7615aacac6b8ff5ba36857bb925081d1243a129372273fee67adfb680a",
+    "actor_vigil.social": "0c89c5a72197c7b02a113d200410116fc96554c973312e56422bfe5b75b42f01",
+    "actor_vigil.social_learning": "3b52f9e79a40ff3d5d987f00749095b3a3babffba275e5b6eca44eed8adfdcc8",
+    "actor_vigil.social_memory": "61c2fa90dddde9975eaf0c9facfe96e2eeed9bdaf207c6bfdc6e7256a6ecab72",
+    "actor_vigil.training": "5b8d48b2e702e80ad31ad9cf247f5c7c5ab4a0a199d0eda40ab1f0d536c01e97",
+    "vigil_guides": "dfdfacfa07a3899de90b6c1117430ed4f4e05e9c6c99e1af3b4f00d2a2c707a5",
+    "vigil_learning": "b00f0fe2345a0a3043518e99986f236cb7f04a7d6eb1382715e07f4c5fe281c4",
+    "vigil_room": "5d4f41ee438b7b596d30c34499a2550a0c3f9c190f59c6128360ef47b563dafe",
+    "vigil_study": "0f5899f19050467ed1447293bf76fb79491cfb444fb9acd1433a45edf8b7edf9"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

@@ -444,3 +444,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - `ed83b05` completed [60 new watches](supply.md#mirror-results-across-60-watches) on a frozen extension 1.3.0 build. All 240 guest logs and 60 authorities passed. Cumulative completed panel count is 452. The explorer passed all six tables at 320, 375, 768 and 1,280 pixels, including 76 comparisons for the new table.
 - No useful separation of spending policies. The single timely personal clearing under each policy came from the same start. The first [ballot analysis](results/vigil-findings/report.json) used `80ba477`. `8f20927` added assignment and interruption diagnostics after seeing identical purchases. All earlier counts agree. The 15 quote holders per policy were restricted to two occupations and none of the confirmed cards offered a mirror ingredient. Future comparison should rotate professions independent of directory position. Offline replay matched three files.
+
+## 2026-12-12 · Two short instrument checks
+
+- [Bell distances after the fix](coordination.md#проверка-положения-у-звонницы) matched both owner-only ring confirmations and were available for all six civilian views. [Conversation matching](listening.md#проверка-уточнений-на-двух-стартах) aligned 19 of 19 directed turns and identified two successful clarifications. These four watches are development data. Both scored panels use disjoint starts.

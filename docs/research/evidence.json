@@ -229,6 +229,11 @@
       "entry": "scripts/vigil_corroboration.py",
       "status": "field"
     },
+    "vigil-dialogue-instrument": {
+      "code": "bde2d2747368d551f2687e12a97ac435083a4905",
+      "entry": "scripts/vigil_social.py",
+      "status": "development"
+    },
     "vigil-exchange": {
       "code": "964a9bea3947368a34042ba1f95f4ae24a8a9d0c",
       "entry": "scripts/vigil_exchange.py",
@@ -441,6 +446,11 @@
       "code": "e5972e4740e065db1a6dc0a2fdc9cde6cfe4bcc7",
       "entry": "scripts/vigil_social.py",
       "status": "pilot"
+    },
+    "vigil-standby-instrument": {
+      "code": "100c4facb0b120ef95af0ee1ddfd1483e0064c08",
+      "entry": "scripts/vigil_social.py",
+      "status": "development"
     },
     "vigil-stops": {
       "code": "ee9295cd7a89c7b39c19a748e172e7ff9a417b4a",
