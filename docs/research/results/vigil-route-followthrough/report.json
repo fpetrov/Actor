@@ -1,0 +1,62 @@
+{
+  "arms": {
+    "both": {
+      "approach.initial.cancelled.different": 31,
+      "approach.initial.cancelled.next_confirmed": 5,
+      "approach.initial.cancelled.next_failed": 3,
+      "approach.initial.completed.different": 1,
+      "approach.initial.completed.next_confirmed": 6,
+      "approach.initial.completed.unobserved": 1,
+      "approach.initial.other.different": 1,
+      "approach.renewed.cancelled.different": 10,
+      "approach.renewed.cancelled.next_confirmed": 1,
+      "approach.renewed.cancelled.next_failed": 1,
+      "approach.renewed.cancelled.unobserved": 2,
+      "approach.renewed.completed.different": 1,
+      "approach.renewed.completed.next_confirmed": 3,
+      "approach.renewed.other.unobserved": 1,
+      "civilian_other.renewed.cancelled": 3,
+      "civilian_other.renewed.completed": 1,
+      "pursue.initial.cancelled.next_confirmed": 8,
+      "pursue.renewed.cancelled.different": 3,
+      "pursue.renewed.cancelled.next_confirmed": 41,
+      "pursue.renewed.cancelled.next_failed": 3,
+      "pursue.renewed.cancelled.unobserved": 2
+    },
+    "fixed": {
+      "approach.initial.cancelled.different": 17,
+      "pursue.initial.cancelled.next_confirmed": 7
+    },
+    "monster": {
+      "approach.initial.cancelled.different": 19,
+      "approach.initial.cancelled.next_confirmed": 5,
+      "approach.initial.cancelled.unobserved": 1,
+      "approach.initial.completed.next_confirmed": 1,
+      "marked_other.renewed.completed": 1,
+      "pursue.initial.cancelled.next_confirmed": 6,
+      "pursue.initial.cancelled.next_failed": 1,
+      "pursue.renewed.cancelled.different": 5,
+      "pursue.renewed.cancelled.next_confirmed": 30,
+      "pursue.renewed.cancelled.unobserved": 1
+    },
+    "repeat": {
+      "approach.initial.cancelled.different": 21,
+      "pursue.initial.cancelled.next_confirmed": 7
+    },
+    "village": {
+      "approach.initial.cancelled.different": 29,
+      "approach.initial.completed.next_confirmed": 1,
+      "approach.renewed.cancelled.different": 35,
+      "approach.renewed.cancelled.next_confirmed": 4,
+      "approach.renewed.cancelled.next_failed": 2,
+      "approach.renewed.cancelled.unobserved": 3,
+      "approach.renewed.completed.next_confirmed": 1,
+      "approach.renewed.completed.next_failed": 1,
+      "approach.renewed.other.unobserved": 2,
+      "civilian_other.renewed.cancelled": 3,
+      "civilian_other.renewed.other": 1,
+      "pursue.initial.cancelled.next_confirmed": 6
+    }
+  },
+  "config_sha256": "def5abadc9fab82c0785c56f9ed7e633521320e6d0b222625b6c858330802fe8"
+}

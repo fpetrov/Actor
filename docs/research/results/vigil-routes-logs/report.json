@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "both": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "fixed": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "monster": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "repeat": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "village": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    }
+  },
+  "logs_sha256": "b2af79d298a3e40916f9078c3a9d646a3145c94085a6cc011f12f8b8e016395c",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 240,
+    "rooms": 60
+  }
+}

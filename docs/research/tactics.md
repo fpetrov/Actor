@@ -197,3 +197,25 @@ injury. For pursuit the old trace supports only a following lunge, without a
 verified target link. All renewed jobs, including other movement, must sum
 to the independent per-match totals for repetitions and completions. An
 adjacent rescue does not by itself prove that re-evaluation caused it.
+
+### Route renewal across 60 completed watches
+
+All [240 guest and 60 authority logs](results/vigil-routes-logs/report.json) passed. The [public cells](results/vigil-routes/cells.json) contain twelve observations per policy. The table reports totals except for the per-match rate of confirmed steps per participant-minute and mean wait per civilian. A survivor is a civilian agent who had not been removed at the terminal observation. The village can lose because of injuries to other residents, even when all three civilian agents remain.
+
+| Renewal | Village wins / 12 | Civilian survivors / 36 | Correct ballots | Rescues | Successful lunges | Steps/min | Civilian wait, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Neither | 5 | 34 | 22 | 2 | 10 | 3.79 | 84.77 |
+| Repeat neither | 6 | 34 | 22 | 0 | 10 | 3.80 | 81.54 |
+| Villagers | 7 | 32 | 24 | 7 | 18 | 4.35 | 62.72 |
+| Marked player | 6 | 19 | 22 | 17 | 56 | 4.45 | 82.16 |
+| Both | 5 | 22 | 20 | 22 | 60 | 4.56 | 81.35 |
+
+[Factorial estimates](results/vigil-routes/report.json) average a side's change with and without renewal on the opposing side. Intervals below resample complete starts. They are individual 95% intervals, with twelve blocks and many ties. Repeat neither estimates noise and is excluded from these contrasts.
+
+* For villagers, enabling renewal reduced waiting by 11.43 s per civilian (−22.62 to −0.11). Survival changed by +1.39 percentage points (−6.94 to +9.72). For the marked player, enabling renewal increased successful lunges by 3.67 per watch (+1.88 to +5.50), civilian waiting for recovery by 17.27 s (+7.84 to +28.14) and rescues by 1.25 (+0.54 to +2.08). Civilian survival fell by 34.72 points (−54.17 to −16.67). There were more opportunities to rescue people.
+* For this last survival contrast, seven starts worsened and five tied. Omitting any single start left a drop of 28.79 to 37.88 points. The two-sided sign-flip tail is 64/4,096 (0.015625), with Holm-adjusted value **0.125** across eight planned comparisons. No contrast clears the family threshold of 0.05. The village result was identical at every start when comparing both with neither. That observation does not establish equivalent strength.
+* The [next-action check](results/vigil-route-followthrough/report.json) explains how very few finished walks can coincide with more consequential actions. Of 86 renewed routes by a marked player, 85 were pursuits. All 85 ended in cancellation, 71 immediately preceded a confirmed lunge. The only renewed route completed by the marked side was a different kind of movement. Of 75 civilian renewals, 67 were approaches to patients. Five of the 58 cancelled approaches and four of the six completed approaches immediately preceded a confirmed rescue for the same patient and injury. Three other approaches had a different outcome. The [per-start counts](results/vigil-route-followthrough/blocks.json) reconcile to all four renewal counters. No link establishes the target of a lunge.
+
+Keep the ability to re-evaluate an interrupted goal. In comparisons of social policies, hold the setting constant for both sides. Treat it as a change in the capability of each side, especially the marked player. A successful reply to a cry for help may interrupt the very route that made help possible. For future comparisons, judge confirmed help on the same injury, time lost on obsolete approaches and survival together.
+
+[Inspect outcomes by start](explorer/index.html#routes/civilian_survival/both) · [Independent role and belief check](results/vigil-routes-beliefs/report.json). Run `python scripts/vigil_contrasts.py --panel routes` for the discrete checks. With the original private rooms available, run `python scripts/vigil_followthrough.py --root build/autonomy/routepanel --scores docs/research/results/vigil-routes --logs docs/research/results/vigil-routes-logs --output build/followthrough-new`.

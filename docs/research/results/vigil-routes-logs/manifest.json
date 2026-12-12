@@ -1,0 +1,19 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "8b71a3fa95b8519a40d15ffa12e1c2306564cee8c140f5b039696f562a7dea0f",
+  "files_sha256": {
+    "config.json": "d724fa20ee17b205593418c3a6b5d2839cafaff61a31ac08fc2e4eeedf210be1",
+    "report.json": "324f86e8682cf2d1ca469e9699f25c741e7a6fa77fc976fe1bad888030b52d1d"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "f918d725680798818792f4f3dacaf5e76ce234fd7e67f1542312d5997ccbb73a",
+  "source_sha256": {
+    "__main__": "3338c01a0a5fb416f7b73b2577a2907136f8b0a0a960ecfb19572414bccabb2f",
+    "actor_research.artifacts": "aca73eb7be950282ab2c3bff43664b46d609e5ee4897421c2582733d96739d2b",
+    "vigil_matrix": "3a2bb35c3be8237068c53f816d6181a8f81f9a89d3d4393c4df770968525f5d1",
+    "vigil_room": "bae8c253b843bbbbb3c068f65aff7c862480c9ace051db1f4c091c84c7bd4951"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

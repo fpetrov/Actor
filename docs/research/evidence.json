@@ -362,6 +362,26 @@
       "entry": "scripts/vigil_reword.py",
       "status": "benchmark"
     },
+    "vigil-route-followthrough": {
+      "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
+      "entry": "scripts/vigil_followthrough.py",
+      "status": "field"
+    },
+    "vigil-routes": {
+      "code": "d167091e9a0cd78afbe8ca44098e7194b5359785",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-routes-beliefs": {
+      "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-routes-logs": {
+      "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
     "vigil-routes-pilot": {
       "code": "d167091e9a0cd78afbe8ca44098e7194b5359785",
       "entry": "scripts/vigil_social.py",
@@ -481,6 +501,10 @@
     "live": {
       "beliefs": "vigil-live-beliefs",
       "logs": "vigil-live-logs"
+    },
+    "routes": {
+      "beliefs": "vigil-routes-beliefs",
+      "logs": "vigil-routes-logs"
     }
   }
 }
