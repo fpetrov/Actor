@@ -1,0 +1,45 @@
+from itertools import product
+from pathlib import Path
+import sys
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import vigil_contrasts as table
+from actor_research import artifacts, matched
+
+
+@pytest.mark.parametrize("d", ([0] * 8, [1] * 8, [1, -2, 3, 0, -1], [-8, 0, -5, 3, 1, -7]))
+def test_exact_tail_includes_zeros_ties_and_negative_effects(d):
+    result = matched.contrast(d, unit=3)
+    total = abs(sum(d))
+    extreme = sum(abs(sum(x * s for x, s in zip(d, signs))) >= total
+                  for signs in product([-1, 1], repeat=len(d)))
+    assert result["extreme"] == extreme and result["p"] == extreme / 2 ** len(d)
+    assert result["delta"] == sum(d) / (3 * len(d))
+    assert result["better"] + result["worse"] + result["tied"] == len(d)
+
+
+def test_holm_step_down_includes_ties_and_never_drops():
+    rows = matched.family({"b": ([1] * 6, 1), "a": ([1] * 8, 1), "c": ([-1] * 6, 1), "tie": ([0] * 5, 1)})
+    assert rows["a"]["holm"] == 4 / 128
+    assert rows["b"]["holm"] == rows["c"]["holm"] == 3 / 32
+    assert rows["tie"]["holm"] == 1
+
+
+@pytest.mark.parametrize("d", ([1], [2.1, 1], [1, False], [129, -1], [2] * 65))
+def test_refuse_wrong_discrete_unit_or_sample_count(d):
+    with pytest.raises(ValueError):
+        matched.contrast(d)
+
+
+def test_inference_is_by_start_and_preserves_the_whole_family():
+    plan = artifacts.read_json(table.scores.PLANS / "agents.json")
+    n = len(plan["seeds"])
+    sample = dict(plan, config="d"*64, metrics={k: {a: dict(points=[int(a != "rules") / u] * n)
+                  for a in plan["arms"]} for k, u in [("village_win", 1), ("correct_ballots_per_civilian", 3)]})
+    outcome = table.summarize(sample)
+    assert outcome["comparisons"] == 48 and min(r["holm"] for r in outcome["paired"].values()) == .375
+    sample["metrics"]["correct_ballots_per_civilian"]["rules"]["points"][0] = .15
+    with pytest.raises(ValueError):
+        table.summarize(sample)
