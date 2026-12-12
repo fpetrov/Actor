@@ -161,14 +161,17 @@ class MatchEpisodeController:
         if self.knowledge is not None and callable(observer):
             observer(self.session, self.knowledge)
 
+    def _foreground_tokens(self):
+        active_tokens = (self.runner.brain.report().get("usage_totals", {}).get("total_tokens", 0)
+                         if self.runner is not None and self.runner._running and callable(getattr(self.runner.brain, "report", None)) else 0)
+        return self._tokens + (max(active_tokens, 0) if type(active_tokens) is int else 0)
+
     def _budget_reason(self):
         if time.monotonic() - self._started >= self.limits.duration_seconds:
             return "participation_timeout"
         if self._decisions >= self.limits.max_decisions:
             return "participation_decision_limit"
-        active_tokens = (self.runner.brain.report().get("usage_totals", {}).get("total_tokens", 0)
-                         if self.runner is not None and self.runner._running and callable(getattr(self.runner.brain, "report", None)) else 0)
-        if self._tokens + (active_tokens if type(active_tokens) is int else 0) >= self.limits.max_tokens:
+        if self._foreground_tokens() + self._reactions.measure() >= self.limits.max_tokens:
             return "participation_usage_limit"
         return None
 
@@ -194,12 +197,14 @@ class MatchEpisodeController:
         self._tokens += tokens if type(tokens) is int and tokens > 0 else 0
 
     async def _stop_runner(self, task, reason):
-        await self._reactions.pause()
-        if self.runner is not None and task is not None and not task.done():
-            await self.runner.cancel(reason=reason)
-        if task is not None:
-            await task
-            self._collect_runner(task)
+        try:
+            await self._reactions.pause()
+        finally:
+            if self.runner is not None and task is not None and not task.done():
+                await self.runner.cancel(reason=reason)
+            if task is not None:
+                await task
+                self._collect_runner(task)
 
     async def _bounded_cleanup(self, operation, name, *, timeout=5):
         """Cancellation never bypasses release of the participation's ownership."""
@@ -339,7 +344,8 @@ class MatchEpisodeController:
                     # Reserve the entire foreground budget until this episode
                     # is collected. A side call may spend only the excess.
                     spare = self.limits.max_decisions - self._decisions - self.runner.max_decisions
-                    self._decisions += int(self._reactions.poll(active, spare=spare))
+                    left = self.limits.max_tokens - self._foreground_tokens() if self._reactions.advisor is not None else 0
+                    self._decisions += int(self._reactions.poll(active, spare=spare, remaining_tokens=left))
                 # A quiet stream must not insert a poll interval before and
                 # after the configured restart delay. A suspended policy
                 # still needs the ordinary heartbeat for time-based guards.
@@ -390,7 +396,7 @@ class MatchEpisodeController:
         self.result = ParticipationResult(scope_id=scope_id, status=status, reason=reason,
             authoritative_terminal=self._authority_terminal, outcome=outcome,
             duration_seconds=time.monotonic() - self._started, episodes=len(self._reports),
-            decisions=self._decisions, measured_tokens=self._tokens)
+            decisions=self._decisions, measured_tokens=self._tokens + self._reactions.usage.total_tokens)
         return self.result
 
     async def cancel(self):
@@ -427,7 +433,8 @@ class MatchEpisodeController:
             **({"reactions": self._reactions.report()} if self._authority_terminal and self._reactions.spec else {}),
             "episode_count": len(self._reports), "decision_count": self._decisions,
             "provider_telemetry": provider_telemetry(self._reports),
-            "measured_tokens": self._tokens, "active_episode": self.runner is not None and self.runner._running,
+            "measured_tokens": self.result.measured_tokens if self.result else self._tokens,
+            "active_episode": self.runner is not None and self.runner._running,
             "knowledge": self.knowledge.report() if self.knowledge is not None else {},
             "guidance_omitted": self._guidance_omitted,
             "cleanup_errors": self._cleanup_errors})

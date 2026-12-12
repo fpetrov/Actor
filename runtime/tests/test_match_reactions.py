@@ -6,7 +6,7 @@ import pytest
 from actor_runtime.brains import SequenceBrain, SkillCall
 from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController
 from actor_runtime.errors import ActorError
-from actor_runtime.reactions import MatchReactions, Reaction
+from actor_runtime.reactions import AdviceUsage, MatchReactions, Reaction
 from actor_runtime.skills import SkillError, SkillScheduler, reserve_skill
 from test_episodes import Policy, eventually, private_registry
 from test_skills import drive_registry, Drive
@@ -164,3 +164,103 @@ async def test_observation_driven_reply_while_steering_does_not_preempt_work(ses
     result = await task
     assert result.status == "completed" and drive.cleanups == 1 and result.decisions == 2
     assert controller.report()["reactions"]["during_work"] == 1
+
+
+class Advice:
+    def __init__(self):
+        self.allowances = []
+        self.discarded = self.closed = 0
+        self.current = AdviceUsage()
+        self.secret = "custom-internal-hint"
+
+    def prepare(self, remaining_tokens):
+        self.allowances.append(remaining_tokens)
+
+    def discard(self):
+        self.discarded += 1
+
+    def usage(self):
+        return self.current
+
+    async def close(self):
+        self.closed += 1
+
+
+@pytest.mark.parametrize("bad", [
+    {"computed": 1}, {"accepted": 1}, {"abandoned": 1}, {"cached_input_tokens": 11, "input_tokens": 10},
+    {"requested": True}, {"failures": -1}, {"input_tokens": 3.4}, {"ready_ms": "secret"},
+])
+def test_advisory_reporting_requires_coherent_finite_counters(bad):
+    with pytest.raises(ValueError):
+        AdviceUsage(**bad)
+
+
+async def test_advice_budget_persists_across_episodes_and_counts_late_computation_once(session):
+    class Charged(Advice):
+        async def close(self):
+            self.current = replace(self.current, computed=2, abandoned=1, input_tokens=70, output_tokens=5)
+            await super().close()
+
+    def foreground():
+        brain = wait()
+        report = brain.report
+        brain.report = lambda: {**report(), "usage_totals": {"total_tokens": 8}}
+        return brain
+
+    policy, advisor = ReactivePolicy(), Charged()
+    policy.spec = replace(policy.spec, advisor=advisor)
+    controller = MatchEpisodeController(session, private_registry(), foreground, policy,
+        limits=EpisodeLimits(max_tokens=100, restart_cooldown_seconds=.01))
+    task = asyncio.create_task(controller.run())
+    await eventually(lambda: controller._reactions.completed == 1)
+    advisor.current = AdviceUsage(requested=2, computed=1, accepted=1, input_tokens=42, cached_input_tokens=6)
+    await update(session)
+    await eventually(lambda: controller._reactions.completed == 2)
+    assert advisor.allowances[-1] == 100 - 42 - 8
+    assert "advice" not in str(controller.report()) and controller.report()["measured_tokens"] == 0
+    policy.key = "new-episode"
+    await update(session)
+    await eventually(lambda: controller._reactions.completed == 3)
+    assert advisor.discarded and not advisor.closed
+    await update(session)
+    await eventually(lambda: controller._reactions.completed == 4)
+    assert advisor.allowances[-1] == 100 - 42 - 16
+    policy.state = "terminal"
+    await update(session)
+    result = await asyncio.wait_for(task, 3)
+    assert result.status == "completed" and result.measured_tokens == 16 + 75
+    assert advisor.closed == 1
+    report = controller.report()
+    assert report["reactions"]["advice"]["abandoned"] == 1
+    assert report["measured_tokens"] == result.measured_tokens
+    assert advisor.secret not in str(report)
+
+
+async def test_advice_can_exhaust_overall_usage_without_submitting_an_action(session):
+    policy, advisor = ReactivePolicy(), Advice()
+    policy.spec = replace(policy.spec, advisor=advisor, decide=lambda _: None)
+    controller = MatchEpisodeController(session, private_registry(), wait, policy, limits=EpisodeLimits(max_tokens=16))
+    task = asyncio.create_task(controller.run())
+    await eventually(lambda: advisor.allowances)
+    advisor.current = AdviceUsage(requested=1, computed=1, input_tokens=16)
+    await update(session)
+    result = await asyncio.wait_for(task, 2)
+    assert result.reason == "participation_usage_limit" and result.measured_tokens == 16
+    assert advisor.closed == 1 and "reactions" not in controller.report()
+
+
+async def test_corrupt_advice_accounting_stops_both_lanes_and_keeps_last_good_total(session):
+    policy, advisor = ReactivePolicy(), Advice()
+    advisor.current = AdviceUsage(input_tokens=12)
+    policy.spec = replace(policy.spec, advisor=advisor)
+    controller = MatchEpisodeController(session, private_registry(), wait, policy)
+    task = asyncio.create_task(controller.run())
+    await eventually(lambda: controller._reactions.completed == 1)
+    advisor.current = AdviceUsage(input_tokens=11)
+    await update(session)
+    result = await asyncio.wait_for(task, 3)
+    assert result.reason == "reaction_usage_invalid" and result.measured_tokens == 12
+    assert advisor.closed == 1 and controller.runner.brain.closed
+    assert not controller.scheduler.working_skill_metadata()
+    with pytest.raises(ValueError, match="advisor"):
+        replace(policy.spec, advisor=object())

@@ -459,3 +459,14 @@ The optional threshold must be an integer between the priority and 100.
 Its default is the goal's priority. Switching phase or owner always ends
 the task's authority, even with a floor of 100. No observed inventory change
 by itself confirms a command. See the [interleaving and selection tests](../runtime/tests/test_autonomy_director.py).
+
+## Keep a local advisor for an entire match
+
+An installed game policy can pass a `ReactionAdvisor` as the optional `advisor` of a [Reaction](../runtime/actor_runtime/reactions.py). The reaction still owns one installed Skill. Command selection stays synchronous. The advisor never receives a session from the runtime.
+
+* `prepare(remaining_tokens)` runs just before the local selector considers an eligible observation. Start heavyweight work asynchronously. Fall back to an ordinary decision if the model is cold, the input would exceed the allowance or the situation is urgent.
+* `discard()` invalidates any result from the outgoing episode. It must be synchronous, cheap and safe to call repeatedly. Poll a new decision only for a fresh observation, using `Opportunity` or an equivalent guard on owner, scope, phase, recipient and cue.
+* `usage()` returns an `AdviceUsage` snapshot. Counters are cumulative across episodes. Report a completed answer even when the initiating action has gone away. Input includes any cached input. Total measured tokens add input and output once. No raw prompts, recipients or response text are accepted in this record.
+* `async close()` drains background work and releases resources once per participation. Clean up independently of a successful verdict. The controller samples the final totals after closing. Cleanup has a five-second limit.
+
+The allowance subtracts completed episodes, reported usage of the active foreground Brain and previously measured advice. A second provider can finish while a call is running. The match limit is checked between updates and is not a hard reservation for two concurrent providers. Bound the advisor independently, and account for any issued calls until settled. With a deterministic, token-free foreground policy, one outstanding request and a known upper bound per request, the local advisor can refuse work unless its whole input fits. The controller keeps detailed reaction counts private until an authoritative result. Foreground provider telemetry and the optional `reactions.advice` group are separate. `participation.measured_tokens` includes both.
