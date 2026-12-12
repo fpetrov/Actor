@@ -25,12 +25,25 @@ def main(argv=None):
             study.add_argument("--allow-remote", action="store_true", help="enable bounded Codex choices")
             study.add_argument("--local", type=Path, help="use verified offline Qwen weights")
             study.add_argument("--replay", type=Path, help="score a previous run without providers")
+    intents = sub.add_parser("intents", help="compare or replay local bilingual speech classifiers")
+    intents.add_argument("--data", type=Path, required=True)
+    intents.add_argument("--output", type=Path, required=True)
+    intents.add_argument("--mini", type=Path, help="verified bundled MiniLM model directory")
+    intents.add_argument("--local", type=Path, help="verified offline Qwen3-0.6B directory")
+    intents.add_argument("--device", choices=("cpu", "mps"), default="cpu")
+    intents.add_argument("--replay", type=Path)
     check = sub.add_parser("verify", help="verify a completed directory against its checksums")
     check.add_argument("path", type=Path)
     args = p.parse_args(argv)
     if args.command == "verify":
         check = verify(args.path)
         print(f"Verified {len(check['files_sha256'])} files")
+    elif args.command == "intents":
+        from .intents import execute
+        execute(args.data, args.output, mini=args.mini, local=args.local, device=args.device,
+                replay=args.replay)
+        verify(args.output)
+        print(f"Verified {args.output / 'report.json'}")
     else:
         if args.command == "relay":
             from .competition import execute
