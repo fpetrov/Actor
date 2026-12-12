@@ -143,3 +143,16 @@ def test_only_ask_for_repetition_once_and_do_not_accept_new_sight_or_roster_info
     assert p.book.witnesses(3) == {1} and not p.book.direct
     p.clock = lambda: 23.
     assert emit(p, scene(claim, said(1, "repeat", target=2), seq=2, **params)) is None
+
+
+def test_cooldown_removes_addressable_modes_but_does_not_prove_the_peer_has_left():
+    p, invite = intro()
+    repeat = said(2, "repeat", target=1, mode="aside")
+    for seq, x, cooldown, expected in ((2, 116, 2., True), (3, 127, 1., False), (4, 115, 0., False)):
+        v = scene(invite, repeat, seq=seq, voices=(), people=[participant(2, x=x, addressable=())])
+        v.watch.earshot.cooldown = cooldown
+        assert emit(p, v) is None
+        assert p.frame.facts["awaiting_reply"] is expected
+    p.clock = lambda: 22.6
+    answer = emit(p, scene(invite, repeat, seq=5, people=[participant(2, x=116)]))
+    assert answer and answer["voice"] == "aside" and answer["target"] == 2
