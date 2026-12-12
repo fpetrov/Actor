@@ -431,3 +431,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-12 · Independent check of single-pocket remedies
 
 - `38d5951` ran [45,522 counterfactual market attempts](supply.md#diagnosing-a-refused-offer) twice in Play Mode. Both sets of receipts and all 47 checks were identical. All five suggested changes of hand succeeded at the engineer, and the authority found no other single changes that would help. The digest includes rejected attempts. The offline replay matched all three files. Menu and replay tests passed 14 cases.
+
+## 2026-12-12 · Historical travel rules
+
+- The full offline replay agreed on 39 studies but five travel experiments failed hash comparison after the v2 handbook change. The only changed report field was the configuration hash. Comparing the entire public v1 export in `c747c7b` with the v2 data excluding its two new sections verified the earlier schema. The replay now [selects that schema](transit.md#повтор-после-обновления-справочника) explicitly. The five repeated runs matched 15 files. The test changes movement speed and the clock to make sure the check detects a relevant difference. No archived result changed.

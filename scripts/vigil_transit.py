@@ -191,14 +191,28 @@ def profile(matrix, design):
                               p95_us=stats.quantile(times, .95), worst_us=max(times)))
 
 
-def main(config, matrix, output):
+def rules_digest(book, version, design):
+    if book.clock.daySeconds != design.clock_rate:
+        raise ValueError("Scene duration differs from the measured clock")
+    if version == book.version:
+        return files.digest(book.model_dump(mode="json"))
+    if version == 1 and book.version == 2:
+        # Historical matrices use only the public v1 fields. Preserve every
+        # one of them so any change of physics still breaks the replay.
+        previous = book.model_dump(mode="json", exclude={"clock", "speech"})
+        previous["version"] = 1
+        return files.digest(previous)
+    raise ValueError("Unknown travel handbook version")
+
+
+def main(config, matrix, output, rules_version=2):
     design = Design.model_validate(files.read_json(config))
     data = files.read_json(matrix)
     world = Matrix.model_validate(data)
     first = evaluate(world, design)
     retry = evaluate(world, design, retry=True) if world.extra else None
-    plan = dict(**design.model_dump(), matrix_sha256=files.digest(data), rules_sha256=files.digest(
-        rules.handbook().model_dump(mode="json")))
+    plan = dict(**design.model_dump(), matrix_sha256=files.digest(data),
+                rules_sha256=rules_digest(rules.handbook(), rules_version, design))
     out = files.Run(output, plan)
     files.save(output / "matrix.json", data)
     report = dict(config_sha256=out.config, points=len(world.points), legs=len(world.ticks),
@@ -215,5 +229,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--matrix", required=True, type=Path)
+    parser.add_argument("--rules-version", type=int, choices=(1, 2), default=2,
+                        help="use 1 to replay the archived matrices collected before handbook v2")
     parser.add_argument("--output", required=True, type=Path)
     main(**vars(parser.parse_args()))

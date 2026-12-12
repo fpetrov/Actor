@@ -76,3 +76,18 @@ def test_legacy_grid_cannot_invent_a_second_approach():
     snapshot = bench.Matrix.model_validate({**raw, "version": 1})
     with pytest.raises(ValueError, match="measure"):
         bench.evaluate(snapshot, design(), retry=True)
+
+
+def test_replay_projects_the_old_catalogue_but_cannot_ignore_changes_in_movement_rules():
+    book = bench.rules.handbook()
+    prior = bench.files.read_json(Path(__file__).parents[2] /
+                                  "docs/research/results/vigil-transit/config.json")["rules_sha256"]
+    assert bench.rules_digest(book, 1, design()) == prior
+    assert bench.rules_digest(book, 2, design()) == bench.files.digest(book.model_dump(mode="json"))
+    changed = book.model_copy(update={"changedSpeed": book.changedSpeed + 1})
+    assert bench.rules_digest(changed, 1, design()) != prior
+    clock = book.clock.model_copy(update={"daySeconds": 200.})
+    with pytest.raises(ValueError, match="Scene duration"):
+        bench.rules_digest(book.model_copy(update={"clock": clock}), 1, design())
+    with pytest.raises(ValueError, match="Unknown"):
+        bench.rules_digest(book, 0, design())

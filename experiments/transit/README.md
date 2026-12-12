@@ -56,7 +56,7 @@ python scripts/verify-vigil.py --suites jobs --transit --transit-seed 1701 --out
 python scripts/vigil_transit.py --config experiments/transit/v1.json \
   --matrix build/travel-grid/jobs/transit.json --output build/travel-score
 python scripts/vigil_transit.py --config experiments/transit/v1.json \
-  --matrix docs/research/results/vigil-transit/matrix.json --output build/travel-replay
+  --rules-version 1 --matrix docs/research/results/vigil-transit/matrix.json --output build/travel-replay
 cmp build/travel-replay/report.json docs/research/results/vigil-transit/report.json
 ```
 
