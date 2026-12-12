@@ -66,6 +66,21 @@ namespace Actor.Presentation
         public float CameraAngle { get; private set; }
         public int DrawingCount => plates.Count;
 
+        internal static Dictionary<string, Rect> GroundBounds()
+        {
+            var result = new Dictionary<string, Rect>();
+            foreach (string category in new[] { "Buildings", "Objects" })
+            {
+                var book = Resources.Load<TextAsset>("FordFlat/" + category + "/Drawings");
+                foreach (var plate in JsonUtility.FromJson<Album>(book.text).views)
+                {
+                    var f = plate.footprint;
+                    result.Add(plate.name, Rect.MinMaxRect(f[0], f[1], f[2], f[3]));
+                }
+            }
+            return result;
+        }
+
 #if UNITY_ANDROID && !UNITY_EDITOR
         private int previousFrameRate;
 

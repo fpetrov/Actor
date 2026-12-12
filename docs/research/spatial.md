@@ -1,0 +1,39 @@
+# Who can hear whom in Vigil
+
+The [current rules](vigil.md) already make movement, sight, the bell and ballots consequential. Speech must preserve a choice between finding a witness, talking quietly where the group cannot follow and asking the village for help at the cost of revealing something. A room-wide transcript would erase that choice. There is no microphone, speech synthesis or audio capture.
+
+## Design evidence
+
+[Project Winter](https://projectwinter.co/about.html) combines proximity with private radios. [Goose Goose Duck](https://store.steampowered.com/app/1568590/Goose_Goose_Duck/) also uses proximity, and [BetterCrewLink](https://matadogames.itch.io/bettercrewlink) exposes wall blocking. For Vigil there are already scarce supplies, short watches and multiple places to rendezvous. Buying a radio or managing another inventory slot would confound the first comparison. Use an addressed, face-to-face aside. Keep whispers interceptable by a third person nearby. The bell remains the way to convene everyone.
+
+[IC3Net](https://arxiv.org/abs/1812.09755) motivates a decision to speak or withhold. [TarMAC](https://proceedings.mlr.press/v97/das19a.html) separates addressing from payload. Here the game adjudicates which listeners can actually receive the message. A learned preference for a target grants no delivery rights. A [study of deception in Among Us](https://arxiv.org/abs/2603.26635) finds equivocation as well as overt lies. Silence, a false report and a selective disclosure need separate measures. [Auditing belief-conditioned Werewolf agents](https://arxiv.org/abs/2607.10814) motivates a private belief trace and checking whether a change in judgment actually changed an action. See [the broader review](literature.md) for MTGBench, Mafia, Avalon, graph inference and accusation effects, and [the controlled testimony tests](testimony.md) for unreliable sources. Published scores from those settings are not Vigil baselines.
+
+## Acoustic model
+
+The unit is a ground-plane map pixel. Use the authoritative feet positions at acceptance, independent of sprite orientation, projected screen distance and the camera. A rectangular wall rejects any segment touching it, including a tangent or a sub-pixel wall. Endpoints outside the map fail closed. Whisper and aside have one straight segment only. Talk and call can spend distance to reach one or two exterior corners, charging 14 pixels for every turn. The maximum geometric distance can never exceed the nominal radius. These radii and losses are explicit design parameters, without a claim to physical calibration.
+
+| Mode | Budget | Who may receive within the budget |
+|---|---:|---|
+| Talk | 144 | Local listeners, including around a short corner |
+| Whisper | 48 | All listeners with a clear line, including bystanders |
+| Call | 256 | Wider warning with up to two bends |
+| Aside | 26 | One selected nearby participant on a clear line |
+| Council | — | Participants of the current discussion |
+
+[Steam Audio](https://valvesoftware.github.io/steam-audio/doc/capi/guide.html) distinguishes direct sound and pathing. [Triton](https://www.microsoft.com/en-us/research/project/project-triton/) illustrates why occlusion and diffraction matter. The game needs a deterministic yes/no answer on a headless server. A static visibility graph is enough for the actual outdoor map. Full wave simulation and an audio plugin would be hard to justify for text. A longer route through three bends may therefore be silent. Buildings currently have no traversable interiors. Four continuous walls seal a test courtyard. Adding a working door will require invalidating the graph on a door change.
+
+[Source](../../Agents%20Arena/Assets/FordFlat/VigilAcoustics.cs) reads the same footprints, flips and y offset as the village generator. Twenty-two solid structures yield 88 exterior nodes. The belfry, shrine and fences cost 10 per crossed segment. A woodpile, boulder, cart or well costs 6. The witch's stall costs 12. Water, bridge gaps and small props do not seal air. Precompute edges once, cache one speaker's two-hop costs and check only on send. No client positions, expensive per-frame pathfinding or omniscient history are required.
+
+## Map comparison
+
+Run `python3 scripts/verify-vigil.py --suites online` with a fresh output path. Search the Unity log for `VIGIL_SOUND`. The [Play Mode fixture](../../Agents%20Arena/Assets/FordFlat/VigilAcousticVerification.cs) uses seed 601253 and 4,096 walkable pairs with independent offsets in ±280 px. For this comparison alone every possible altar is solid during point selection and movement checks. This removes the variation caused by the randomly drawn altars. LOS excludes only solid buildings. Walking uses the existing `OpenSegment` test with the same range gate. Around counts heard pairs without a clear straight line.
+
+| Mode | Radius only | LOS | Walking | Chosen | Around | p95 µs | p99 µs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Whisper | 128 | 128 | 118 | 128 | 0 | 0.1 | 3.5 |
+| Talk | 1,010 | 983 | 717 | 980 | 9 | 3.8 | 5.1 |
+| Call | 2,846 | 2,614 | 1,424 | 2,716 | 137 | 20.4 | 41.4 |
+
+No sampled pair was asymmetric or audible beyond its radius. The measured model can both lose LOS pairs to attenuation and recover others around a corner. A .03 px partition, a sealed courtyard, a single fence, one and two bends, an invalid coordinate and the inclusive distance threshold have separate assertions. These are comparisons of rules, without ground truth from player judgments. In particular the movement test rejects many crossings of water.
+
+Unity 6000.6.4f1 Play Mode, M3 Pro, two other local room studies running. First graph construction took 3.879 ms. In 512 bursts eight speakers called across two clusters on opposite sides of a real obstruction. Of 28,672 directed queries, 23,248 passed. The entire 56-query burst took 345 / 473 / 524 µs at p50 / p95 / p99. The warmed acoustic loops allocated zero managed bytes on the calling thread. These stopwatch samples exclude message encoding, transport, bots and drawing. Many quick range misses fall below clock resolution. Do not treat timings as a CI limit.

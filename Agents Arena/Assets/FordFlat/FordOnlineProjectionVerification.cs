@@ -38,7 +38,10 @@ namespace Actor.Presentation
                     throw new InvalidOperationException("The two Ford scenes failed to initialize");
                 using var room = new RoomProjectionCheck(server, client, report);
                 if (suite == 0)
+                {
+                    server.VerifyVigilHearing(room);
                     server.VerifyWorkshopAndVisibility(room, client);
+                }
                 else if (suite == 1)
                     server.VerifyWorldResume(room, client);
                 else if (suite == 2)
@@ -617,6 +620,9 @@ namespace Actor.Presentation
             stones[chosenStone].since = t;
             LayWatchSnare(civilian.at + Vector2.left * 7, civilian, t);
             SprinkleFlour(civilian.at + Vector2.right * 8, civilian, t);
+            // The separate salt test at spawn can be outside the chosen
+            // altar's interest radius. Leave a local track for this fixture.
+            WritePrint(wolf, wolf.at, Vector2.down, FordItem.Flour, t);
             ShootBolt(civilian, wolf, t);
             Owner(wolf).bag.RestorePocket(0, FordItem.Crossbow, 1);
             Owner(wolf).bag.RestoreSelection(0);
@@ -675,7 +681,9 @@ namespace Actor.Presentation
                            client.stones[chosenStone].phase == StonePhase.Spent,
                        "Torch and spent rune agree after connection");
             room.Check(client.watchSnares.Count == 1 && client.dustCircles.Count == 1 &&
-                           client.watchBolts.Count == 1 && client.hearthPrints.Count > 0,
+                           client.watchBolts.Count == 1 && client.hearthPrints.Exists(p => p.kind == FordItem.Flour) &&
+                           client.hearthPrints.Count == hearthPrints.FindAll(p => p.kind != FordItem.None &&
+                               NetInRange(civilian.at, p.at)).Count,
                        "Snare, flour, moving bolt and tracks reconstruct from current authority");
             room.Check(client.fauna.Count == fauna.FindAll(x => NetInRange(civilian.at, x.at)).Count,
                        "Live wildlife identities reconstruct without local duplicates");
