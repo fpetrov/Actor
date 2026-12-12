@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
+from actor_autonomy.inference import PENDING
+
 from . import pb
 from .counsel import INVITES
 from .duties import BEAST
@@ -83,9 +85,11 @@ class Initiative:
             key = (b.day, choice.topic, choice.trigger)
             if key in self.handled:
                 continue
-            self.handled.add(key)
             offers = choice.labels
             label = self.select(frame, choice) if self.select else None
+            if label is PENDING:
+                return
+            self.handled.add(key)
             source = "policy" if label in offers else "rules"
             i = offers.index(label) if label in offers else 0
             plan = choice.options[i]

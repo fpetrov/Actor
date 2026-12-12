@@ -115,3 +115,53 @@ Set `Goal.incident` to a stable, bounded key for a genuinely distinct case, such
 ## Interrupted travel
 
 The default Director blocks a cancelled or ambiguous job in its current generation. Trusted adapters may supply `renewable=("example.walk",)` when re-issuing that intent is safe. Only an interrupted single call with one attempt, no fallback and zero confirmed operations qualifies. Eligibility returns after the bounded backoff. The Director asks for a new agenda, verifies the current target and issues a fresh job only if it is still selected. It never blindly resumes a saved script. A timeout, ambiguous outcome, partially completed recipe or changed owner does not use this path. The optional `--keeper --renew-routes` trial in `scripts/vigil_study.py` declares only `vigil.navigate`.
+
+
+## Ask a local model while a job keeps running
+
+For a short-lived action such as a conversation, the next useful decision
+can disappear before inference finishes. Poll `Opportunity` when a new
+observation arrives. The model gets a `Cue` with an explicit feature list
+and acceptable action names. The caller keeps the recipient, actor, guard
+and transport. Each episode and seat gets a fresh instance.
+
+```python
+from actor_autonomy.inference import Cue, Opportunity, PENDING
+
+async def choose(cue):
+    # Replace this small example with a bounded async model client.
+    return "offer" if cue.facts["stock"] else "decline"
+
+gate = Opportunity(choose, budget=4, seconds=0.9)
+try:
+    async for frame, invitation, partner in opportunities:
+        cue = Cue("help", ("offer", "decline"), {"stock": bool(frame.facts["stock"])})
+        token = f"help.{invitation}"
+        result = gate.poll(frame, token, cue, guard=partner)
+        if result is PENDING:
+            continue
+        reply = result if result is not None else local_policy(frame)
+        # Revalidate and consume this invitation once through the game adapter.
+        await send_if_current(frame, invitation, partner, reply)
+finally:
+    await gate.close()
+```
+
+Here `opportunities` is a game-supplied iterator over still-live requests
+on successive observations. It omits already consumed invitations. An
+immutable guard distinguishes a different addressee or new evidence even
+when the public question is identical. Call `gate.discard()` if the request
+ceases to be relevant. A failed, illegal or expired answer lets local
+rules proceed. A slow model never holds the Skill lease. An advisory
+deadline cannot stop a CPU kernel that has already started, so the
+[local worker](../runtime/actor_research/live.py) charges late work and
+keeps pending requests bounded. See [the adapter](../runtime/actor_vigil/live.py)
+for the finite fields used in the game.
+
+Transport progress can differ from the progress of a specific observer.
+The Skill port waits for an actual projection change, termination or loss of
+connection, consuming filtered transport frames only once. In a 100 ms
+reproduction with one entirely rejected frame, the old implementation read
+the same state 1,096 times. With the cursor fix it did two reads including
+closure. The regression test asserts waiting behaviour without relying
+on wall-clock throughput.

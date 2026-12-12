@@ -96,18 +96,22 @@ async def query(model, effort, cases, style, seconds, *, factory=ChoiceAdapter):
 
 class LocalChoice:
     """Local Qwen3, no generated text. Compare next-token logits over valid letters only."""
-    def __init__(self, path, *, threads=2):
+    def __init__(self, path, *, threads=2, device="cpu"):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         if type(threads) is not int or not 1 <= threads <= 4:
             raise ValueError("Use 1 to 4 local CPU threads")
+        if device not in ("cpu", "mps") or device == "mps" and not torch.backends.mps.is_available():
+            raise ValueError("Choose CPU or an available Metal device")
         folder = Path(path)
         qwen.verify(folder)
         torch.set_num_threads(threads)
         self.torch = torch
+        self.device = device
         self.tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True, trust_remote_code=False)
+        precision = torch.float16 if device == "mps" else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(folder, local_files_only=True, trust_remote_code=False,
-                        use_safetensors=True, dtype=torch.float32, attn_implementation="eager").cpu().eval()
+                        use_safetensors=True, dtype=precision, attn_implementation="eager").to(device).eval()
         self.ids = []
         for letter in LETTERS:
             tokens = self.tokenizer.encode(letter, add_special_tokens=False)
@@ -124,7 +128,7 @@ class LocalChoice:
         if tokens.shape[1] > 1024:
             raise ValueError("Local prompt budget exceeded")
         with torch.inference_mode():
-            values = self.model(input_ids=tokens, use_cache=False, logits_to_keep=1).logits[0, -1]
+            values = self.model(input_ids=tokens.to(self.device), use_cache=False, logits_to_keep=1).logits[0, -1]
             scores = values[self.ids[:len(case.options)]]
             if not torch.isfinite(scores).all():
                 raise ValueError("Invalid local logits")

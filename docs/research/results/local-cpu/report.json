@@ -1,0 +1,271 @@
+{
+  "cold": {
+    "answers": {
+      "kit": "decline",
+      "scout": "invite_kit",
+      "supplies": "invite_watch",
+      "watch": "silence"
+    },
+    "elapsed": 1.311565,
+    "response": [
+      0.552934,
+      0.823341,
+      1.074952,
+      1.301885
+    ],
+    "usage": {
+      "cached_input_tokens": 0,
+      "computed": 4,
+      "input_tokens": 648,
+      "output_tokens": 0,
+      "peak": 4,
+      "scheduled": 4,
+      "total_tokens": 648
+    }
+  },
+  "config_sha256": "87c3b70e868d706c41c32f14cc2b144e1d0f23a8c0c0492467ed6e71958f4321",
+  "cycle": {
+    "before_deadline": 2,
+    "consistent": true,
+    "p50": 2.023066,
+    "p95": 3.364945,
+    "runs": [
+      {
+        "answers": {
+          "kit": "accept_kit",
+          "scout": "invite_watch",
+          "supplies": "invite_kit",
+          "watch": "accept_watch"
+        },
+        "elapsed": 3.388685,
+        "response": [
+          0.991906,
+          1.672541,
+          2.667168,
+          3.388236
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 2283,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 2283
+        }
+      },
+      {
+        "answers": {
+          "kit": "accept_kit",
+          "scout": "invite_watch",
+          "supplies": "invite_kit",
+          "watch": "accept_watch"
+        },
+        "elapsed": 3.336651,
+        "response": [
+          0.670549,
+          1.658413,
+          2.355746,
+          3.336183
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 2283,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 2283
+        }
+      },
+      {
+        "answers": {
+          "kit": "accept_kit",
+          "scout": "invite_watch",
+          "supplies": "invite_kit",
+          "watch": "accept_watch"
+        },
+        "elapsed": 3.357634,
+        "response": [
+          0.997919,
+          1.690386,
+          2.683094,
+          3.357181
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 2283,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 2283
+        }
+      },
+      {
+        "answers": {
+          "kit": "accept_kit",
+          "scout": "invite_watch",
+          "supplies": "invite_kit",
+          "watch": "accept_watch"
+        },
+        "elapsed": 3.356093,
+        "response": [
+          0.689211,
+          1.682575,
+          2.358312,
+          3.355599
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 2283,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 2283
+        }
+      }
+    ],
+    "total": 16
+  },
+  "diagnostics": {
+    "grade": {
+      "attribution": {
+        "correct": 1,
+        "missing_evidence": 0,
+        "total": 2
+      },
+      "awareness": {
+        "correct": 1,
+        "missing_evidence": 0,
+        "total": 2
+      },
+      "likelihood": {
+        "correct": 2,
+        "missing_evidence": 0,
+        "total": 4
+      },
+      "pivotal": {
+        "correct": 0,
+        "missing_evidence": 0,
+        "total": 4
+      }
+    },
+    "same_strategies": 35,
+    "same_total": 47,
+    "seconds": 9.868662,
+    "usage": {
+      "cached_input_tokens": 0,
+      "input_tokens": 6461,
+      "output_tokens": 0,
+      "total_tokens": 6461
+    }
+  },
+  "direct": {
+    "before_deadline": 12,
+    "consistent": true,
+    "p50": 0.614357,
+    "p95": 0.965305,
+    "runs": [
+      {
+        "answers": {
+          "kit": "decline",
+          "scout": "invite_kit",
+          "supplies": "invite_watch",
+          "watch": "silence"
+        },
+        "elapsed": 0.955582,
+        "response": [
+          0.255341,
+          0.480167,
+          0.730776,
+          0.955098
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 648,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 648
+        }
+      },
+      {
+        "answers": {
+          "kit": "decline",
+          "scout": "invite_kit",
+          "supplies": "invite_watch",
+          "watch": "silence"
+        },
+        "elapsed": 0.952039,
+        "response": [
+          0.227111,
+          0.478256,
+          0.705395,
+          0.951582
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 648,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 648
+        }
+      },
+      {
+        "answers": {
+          "kit": "decline",
+          "scout": "invite_kit",
+          "supplies": "invite_watch",
+          "watch": "silence"
+        },
+        "elapsed": 0.952492,
+        "response": [
+          0.250793,
+          0.476943,
+          0.724099,
+          0.952059
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 648,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 648
+        }
+      },
+      {
+        "answers": {
+          "kit": "decline",
+          "scout": "invite_kit",
+          "supplies": "invite_watch",
+          "watch": "silence"
+        },
+        "elapsed": 0.996389,
+        "response": [
+          0.24268,
+          0.523319,
+          0.747128,
+          0.995925
+        ],
+        "usage": {
+          "cached_input_tokens": 0,
+          "computed": 4,
+          "input_tokens": 648,
+          "output_tokens": 0,
+          "peak": 4,
+          "scheduled": 4,
+          "total_tokens": 648
+        }
+      }
+    ],
+    "total": 16
+  },
+  "load": 3.370489
+}

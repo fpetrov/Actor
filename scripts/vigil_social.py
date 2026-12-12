@@ -17,7 +17,7 @@ import vigil_room
 import vigil_study
 
 
-async def play(session, options, *, policy=None):
+async def play(session, options, *, policy=None, speaker=None):
     start = time.monotonic()
     tape = training.Tape(duties.read(session))
     advisor, sources = policy or (None, None)
@@ -30,7 +30,10 @@ async def play(session, options, *, policy=None):
                         "reason": d.result.reason, "patient": x["patient"], "heard_id": x["heard_id"],
                         "target": x["vote_ref"] if d.choice == "vote" else 0,
                         "seconds": d.result.elapsed})
-    driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory, choice=advisor,
+    if speaker is not None and advisor is not None:
+        raise ValueError("Use one speech selector at a time")
+    driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
+        choice=advisor if speaker is None else speaker,
         communicate=not options.silent, renew=not options.locked, record=record, convene=not options.no_bell)
     final = driver.env.read()
     rows, labels = tape.close(final)

@@ -308,3 +308,50 @@ def test_evidence_routing_distinguishes_an_alibi_from_multiple_sources():
         f = update(p, scene(*msgs, phase="voting"))
         assert f.facts["vote_ref"] == 0
         assert [d["key"] for d in chooser.decisions] == ([expected] if expected else [])
+
+
+async def test_live_speech_waits_only_for_an_eligible_turn_and_checks_the_receiver_again():
+    import asyncio
+    from actor_vigil.live import LiveSpeaker
+    from actor_research.live import question
+    emitted = []
+    async def answer(cue):
+        emitted.append(question(cue, 731))
+        return "invite_bell"
+    speaker = LiveSpeaker(answer)
+    p = social.Perspective(select=speaker, clock=lambda: 20.)
+    try:
+        one = scene(people=[participant(2)])
+        assert speak(p, one) is None
+        assert p.initiative.handled == set() and not p.initiative.log
+        await asyncio.sleep(0)
+        assert all(n not in emitted[0].present() for n in NAMES.values())
+        # A different listener cannot inherit the deferred invitation.
+        assert speak(p, scene(seq=2, people=[participant(4)])) is None
+        # A new receipt invalidates advice even if the same partner returns.
+        current = scene(said(3, "ask", mode="talk"), seq=3, people=[participant(2)])
+        args = speak(p, current)
+        assert interpret(args["text"], p.book.lexicon).intent == "invite_kit"
+        assert speaker.gate.metrics["stale"] == 1
+    finally:
+        await speaker.close()
+
+
+async def test_local_model_advice_is_used_before_deadline_but_never_delays_a_warning():
+    import asyncio
+    from actor_vigil.live import LiveSpeaker
+    async def answer(cue):
+        return "invite_bell"
+    speaker = LiveSpeaker(answer)
+    p = social.Perspective(select=speaker, clock=lambda: 20.)
+    try:
+        assert speak(p, scene(people=[participant(2)])) is None
+        await asyncio.sleep(0)
+        args = speak(p, scene(people=[participant(2)], seq=2))
+        assert interpret(args["text"], p.book.lexicon).intent == "invite_bell"
+        emergency = scene(phase="night", seq=3, people=[participant(2), participant(10000, addressable=())])
+        alert = speak(p, emergency, 21.)
+        assert alert["voice"] == "call"
+        assert speaker.gate.metrics["accepted"] == speaker.gate.metrics["requested"] == 1
+    finally:
+        await speaker.close()
