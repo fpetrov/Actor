@@ -85,6 +85,7 @@ namespace Actor.Presentation
                 ears[tested++] = listener;
             }
             room.Check(tested == n, "Real walkable listener and speaker pairs on the current map");
+            using var counter = new AllocationProbe();
             foreach (var mode in new[] { Voice.Whisper, Voice.Talk, Voice.Call })
             {
                 int circle = 0, visible = 0, open = 0, heard = 0, around = 0, asymmetric = 0, escaped = 0;
@@ -108,7 +109,7 @@ namespace Actor.Presentation
                     }
                     if (value != world.Hears(to, from, mode)) ++asymmetric;
                 }
-                long before = GC.GetAllocatedBytesForCurrentThread();
+                counter.Start();
                 int checksum = 0;
                 for (int i = 0; i < n; ++i)
                 {
@@ -116,7 +117,7 @@ namespace Actor.Presentation
                     if (world.Hears(sources[i], ears[i], mode)) ++checksum;
                     samples[i] = Stopwatch.GetTimestamp() - then;
                 }
-                long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                int allocated = counter.End();
                 Array.Sort(samples);
                 double Us(int q) => samples[q] * 1000000.0 / Stopwatch.Frequency;
                 Debug.Log(FormattableString.Invariant($"VIGIL_SOUND {mode} setupMs={initial:F3} nodes={world.NodeCount} n={n} radius={circle} los={visible} walking={open} heard={heard} around={around} outside={escaped} asymmetric={asymmetric} p50us={Us(n/2):F3} p95us={Us(n*95/100):F3} p99us={Us(n*99/100):F3} allocated={allocated}"));
@@ -135,7 +136,7 @@ namespace Actor.Presentation
                     occluded.Add(i);
             room.Check(occluded.Count > 100, "Multiple obstructed two-sided crowds");
             int delivered = 0;
-            long previous = GC.GetAllocatedBytesForCurrentThread();
+            int total = 0;
             for (int burst = 0; burst < bursts; ++burst)
             {
                 int k = occluded[burst % occluded.Count];
@@ -145,14 +146,15 @@ namespace Actor.Presentation
                     var p = center + new Vector2(seat % 2 * 3, seat % 4 / 2 * 3);
                     crowd[seat] = CanStand(p) ? p : center;
                 }
+                counter.Start();
                 long then = Stopwatch.GetTimestamp();
                 for (int sender = 0; sender < 8; ++sender)
                     for (int target = 0; target < 8; ++target)
                         if (sender != target && world.Hears(crowd[sender], crowd[target], Voice.Call))
                             ++delivered;
                 frames[burst] = Stopwatch.GetTimestamp() - then;
+                total += counter.End();
             }
-            long total = GC.GetAllocatedBytesForCurrentThread() - previous;
             Array.Sort(frames);
             double Cost(int q) => frames[q * bursts / 100] * 1000000.0 / Stopwatch.Frequency;
             Debug.Log(FormattableString.Invariant($"VIGIL_SOUND bursts={bursts} attempts={bursts*56} delivered={delivered} p50us={Cost(50):F3} p95us={Cost(95):F3} p99us={Cost(99):F3} allocated={total}"));

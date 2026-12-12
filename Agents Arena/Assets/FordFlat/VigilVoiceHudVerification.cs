@@ -151,16 +151,18 @@ namespace Actor.Presentation
             LayoutVoiceLabels(real,640,360,284,now);
             const int frames = 512;
             var samples = new long[frames];
-            long initial = GC.GetAllocatedBytesForCurrentThread();
+            using var counter = new AllocationProbe();
+            int allocated = 0;
             int visible = 0;
             for (int i = 0; i < frames; ++i)
             {
+                counter.Start();
                 long t = Stopwatch.GetTimestamp();
                 LayoutVoiceLabels(real,640,360,284,now);
                 samples[i] = Stopwatch.GetTimestamp() - t;
+                allocated += counter.End();
                 visible += voiceShown.Count;
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - initial;
             Array.Sort(samples);
             double Us(int q) => samples[frames*q/100] * 1000000.0 / Stopwatch.Frequency;
             Debug.Log(FormattableString.Invariant($"VIGIL_LABELS frames={frames} visible={visible} p50us={Us(50):F3} p95us={Us(95):F3} p99us={Us(99):F3} allocated={allocated}"));

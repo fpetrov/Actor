@@ -28,6 +28,13 @@ namespace Actor.Presentation
         private readonly Dictionary<int, (float at, int count)> netPacketBudget = new();
         private readonly Dictionary<int, int> netLastCommand = new();
         private readonly MemoryStream netBuffer = new(4096);
+        // Unity's Mono BinaryWriter.Write(float) allocates a byte array per
+        // field. Write the same IEEE-754 bits via the little-endian int path.
+        private sealed class StateWriter : BinaryWriter
+        {
+            public StateWriter(Stream stream) : base(stream, Encoding.UTF8, true) { }
+            public override void Write(float value) => base.Write(BitConverter.SingleToInt32Bits(value));
+        }
         private BinaryWriter netWriter;
         private int netRound, netSerial, netLocalSequence, netSnapshotSequence, netBaseCount;
         private bool netReceived, netStartedHere;
@@ -189,7 +196,7 @@ namespace Actor.Presentation
                 net=s; netStartedHere=true;
                 netBaseCount=residents.Count;
                 foreach(var p in residents) { netHomes.Add(p.at); netHomeTrades.Add(NetActorTrade(p)); }
-                netWriter=new BinaryWriter(netBuffer,Encoding.UTF8,true);
+                netWriter=new StateWriter(netBuffer);
                 net.PeerJoined+=NetJoin; net.PeerLeft+=NetReleaseBench; net.PeerExpired+=NetExpire;
                 net.Command+=NetReceiveCommand; net.State+=NetReceiveState;
                 if(NetAuthority) foreach(int peer in net.Peers) NetJoin(peer,net.GetName(peer));

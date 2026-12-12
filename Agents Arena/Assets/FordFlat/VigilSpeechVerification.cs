@@ -159,6 +159,7 @@ namespace Actor.Presentation
             room.Check(longRun.lines.Count == Earshot.Limit && longRun.lines[0].number == 477,
                        "A sustained conversation retains a bounded personal tail with detectable eviction");
 
+            VerifyConversationTraffic(room, client);
             ears.Clear();
             client.ears.Clear();
             Set(5, 500);

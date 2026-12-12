@@ -8,6 +8,7 @@ namespace Actor.Presentation
     public sealed partial class FordVillage
     {
         private readonly List<int> netVisibleRows=new();
+        private Predicate<int> privatePrint;
         private List<int> NetRowsInView<T>(List<T> entries,Vector2? observer,Func<T,Vector2> at,Func<T,Vector2> end=null)
         {
             netVisibleRows.Clear();
@@ -30,7 +31,7 @@ namespace Actor.Presentation
             rows=NetRowsInView(watchBolts,viewpoint,b=>b.start,b=>b.end); w.Write((ushort)rows.Count);
             foreach(int i in rows) { var b=watchBolts[i]; NetPoint(w,b.start); NetPoint(w,b.end); w.Write(t-b.fired); w.Write(b.duration); }
             rows=NetRowsInView(hearthPrints,viewpoint,f=>f.at);
-            if (!CanSeeScent(recipient)) rows.RemoveAll(i=>hearthPrints[i].kind==FordItem.None);
+            if (!CanSeeScent(recipient)) rows.RemoveAll(privatePrint ??= i => hearthPrints[i].kind == FordItem.None);
             w.Write((byte)rows.Count);
             foreach(int i in rows)
             { var f=hearthPrints[i]; NetPoint(w,f.at); NetPoint(w,f.direction); w.Write(f.paw); w.Write(f.rightBoot); w.Write((byte)f.kind); w.Write(t-f.born); }
