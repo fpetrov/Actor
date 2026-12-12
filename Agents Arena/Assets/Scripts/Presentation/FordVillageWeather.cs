@@ -49,7 +49,8 @@ namespace Actor.Presentation
             bool night = timeOfDay >= .72f || timeOfDay < .28f;
             if (!(NetGuest && netHasWeather) && night && (!nightSelected || preview))
             {
-                nightWeather = nightSelected ? (NightWeather)(((int)nightWeather + 1) % 4) : WeatherForRoll(weather.Next(100));
+                var sky = study?.Get(Draw.Sky, watchDay) ?? weather;
+                nightWeather = nightSelected ? (NightWeather)(((int)nightWeather + 1) % 4) : WeatherForRoll(sky.Next(100));
                 nextStrike = time + Between(2.5f, 5f);
                 strikeAt = -1000;
             }

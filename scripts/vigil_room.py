@@ -97,9 +97,11 @@ async def wait_watch(session, predicate, *, timeout=10):
 
 
 @asynccontextmanager
-async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None):
+async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, seed=None):
     if not 2 <= seats <= 8 or not player.is_file():
         raise ValueError("Require a Vigil executable and 2..8 participants")
+    if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
+        raise ValueError("Use a nonnegative 32-bit authority seed")
     exe = player.resolve(strict=True)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -112,6 +114,8 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None):
                       FORD_BIND="127.0.0.1", FORD_PUBLIC_HOST="127.0.0.1", FORD_LOOPBACK_ONLY="1",
                       FORD_FIRST_PORT=str(port(socket.SOCK_DGRAM)), FORD_MAX_ROOMS="1",
                       FORD_LOG_DIR=str(output))
+    if seed is not None:
+        broker_env["FORD_STUDY_SEED"] = str(seed)
     clients, servers, sessions = [], [], []
     registry = ExtensionRegistry.discover()
     with (output / "broker.log").open("wb") as log:
@@ -169,6 +173,10 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None):
                 await asyncio.gather(*(stop(c) for c in clients))
             finally:
                 await stop(broker)
+    if seed is not None:
+        workers = [p for p in output.glob("*-*.log") if not p.name.startswith("seat-")]
+        if len(workers) != 1 or b"VIGIL_STUDY seeded-v1" not in workers[0].read_bytes():
+            raise RuntimeError("This authority did not acknowledge the requested seeded study")
 
 
 async def command(session, capability, request, *, reject=False):
@@ -369,6 +377,7 @@ async def main():
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
                                                 "economy", "council", "macro"], default="smoke")
     parser.add_argument("--seconds", type=int, default=265)
+    parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     args = parser.parse_args()
     if not 1 <= args.seconds <= 1200:
         parser.error("Choose a participation cap of 1..1200 seconds")
@@ -376,7 +385,7 @@ async def main():
         parser.error("Use at most six seats for one distinct workshop per guest")
     onboard = args.scenario == "actorctl"
     async with room(args.player, args.output, args.seats,
-                    launcher_seconds=args.seconds if onboard else None) as sessions:
+                    launcher_seconds=args.seconds if onboard else None, seed=args.seed) as sessions:
         if args.scenario in ("match", "actorctl"):
             report = await match(sessions, args.seconds)
         elif args.scenario == "smoke":
@@ -394,6 +403,8 @@ async def main():
         include_participant(report, runtime["cognitive"])
         report["passed"] = (report["passed"] and guest["passed"] and launched["state"] == "completed"
                             and report["cleanup"] and result["outcome"]["winner"] == report["winner"])
+    if args.seed is not None:
+        report["seed"] = args.seed
     (args.output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     if not report.get("passed", True):

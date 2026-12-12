@@ -568,6 +568,25 @@ namespace Actor.Presentation
 
         private void VerifyWorldResume(RoomProjectionCheck room, FordVillage client)
         {
+            room.Check(StudyStreams.Open(true, "0", "211", 1) == null &&
+                       StudyStreams.Open(false, "1", "211", 1) == null &&
+                       StudyStreams.Open(true, "1", null, 1) == null,
+                       "A study seed requires an explicitly local authority with an operator seed");
+            var series = StudyStreams.Open(true, "1", "211", 1);
+            var replica = StudyStreams.Open(true, "1", "211", 1);
+            for (int i = 0; i < 16; i++)
+            {
+                series.Get(Draw.Workshop, 2).Next();
+                series.Get(Draw.Council).Next();
+            }
+            room.Check(series.Get(Draw.Roles).Next() == replica.Get(Draw.Roles).Next() &&
+                       series.Get(Draw.Order, 2).Next() == replica.Get(Draw.Order, 2).Next() &&
+                       series.Get(Draw.Workshop, 3).Next() == replica.Get(Draw.Workshop, 3).Next() &&
+                       series.Get(Draw.Patrol, 1).Next() == replica.Get(Draw.Patrol, 1).Next(),
+                       "Extra workshop and council draws cannot shift roles, orders, other seats or patrols");
+            room.Check(series.Get(Draw.Altar).Next() != StudyStreams.Open(true, "1", "211", 2).Get(Draw.Altar).Next() &&
+                       series.Get(Draw.Sky).Next() != StudyStreams.Open(true, "1", "212", 1).Get(Draw.Sky).Next(),
+                       "A rematch and a changed study seed sample a new world");
             room.Check(FordNetSession.Active == room.session,
                        "Entering the Ford scene creates one networking entry point in Play Mode");
             NetStartWatch();

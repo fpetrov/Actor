@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -209,9 +210,11 @@ namespace Actor.Presentation
         private void NetStartWatch()
         {
             if(net.Peers.Length<2 || WatchRunning) return;
+            BeginStudy();
+            var roles = study?.Get(Draw.Roles) ?? councilRandom;
             NetStopMovement(); NetResetCraft(); FinishCouncilClearing(); NetClearMemorials();
             ResetVillageJobs();
-            vampireNight=councilRandom.Next(2)==0;
+            vampireNight=roles.Next(2)==0;
             batDestination=-1;
             foreach (var site in worksites) { site.orders=site.flour=0; site.ready=0; }
             bridgeMended=false; bellUntil=0;
@@ -220,8 +223,8 @@ namespace Actor.Presentation
             ResetCouncil(); ResetSatchelRound(); netNotices.Clear(); watchJobs=0; watchDay=1; watchHunter=null; secondTraveller=null;
             hunterIsWolf=hunterMoving=false; hunterRunes=hunterWaypoint=0; hunterPath.Clear();
             hunterLastLunge=hunterTransform=-1000; hunterStrike=hunterGait=hunterRepath=0;
-            int[] connected=net.Peers;
-            rivalTraveller=netSeats[connected[councilRandom.Next(connected.Length)]];
+            int[] connected=study == null ? net.Peers : net.Peers.OrderBy(peer => peer).ToArray();
+            rivalTraveller=netSeats[connected[roles.Next(connected.Length)]];
             foreach(var p in residents)
             {
                 if(NetIsHuman(p)) p.at=DropSpot(flatView.StartAt,Vector2.right,NetPeerOf(p)*3);

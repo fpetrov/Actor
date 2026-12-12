@@ -29,7 +29,8 @@ namespace Actor.Presentation
         };
         private static readonly string[] HerbNames = { "Полынь", "Рябина", "Дягиль" };
         private readonly List<Worksite> worksites = new();
-        private readonly System.Random workRandom = new();
+        private readonly System.Random ordinaryWorkRandom = new();
+        private System.Random workRandom => study?.Get(Draw.Workshop, netActingPeer) ?? ordinaryWorkRandom;
         private Worksite workTarget;
         private Vector2 bridgePivot;
         private SpriteRenderer bridgeArt, bellArt;

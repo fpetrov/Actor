@@ -94,7 +94,8 @@ namespace Actor.Presentation
         };
 
         private readonly SalvageCache[] villageSalvage = new SalvageCache[SalvageSites.Length];
-        private readonly System.Random marketRandom = new();
+        private readonly System.Random ordinaryMarketRandom = new();
+        private System.Random marketRandom => study?.Get(Draw.Stock) ?? ordinaryMarketRandom;
         private MarketKeeper witchKeeper, engineerKeeper, openMarket;
         private Sprite salvageFull, salvageEmpty;
         private bool marketReady, marketWasNight;

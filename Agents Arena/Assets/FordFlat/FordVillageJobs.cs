@@ -93,7 +93,8 @@ namespace Actor.Presentation
             {
                 // Traverse all eight offers once before repeating. Different residents
                 // start at different offers, even when they share a profession.
-                card = new JobCard { trade = -1, offset = workRandom.Next(8), stride = 2 * workRandom.Next(4) + 1 };
+                var offers = study?.Get(Draw.Order, NetPeerOf(person)) ?? workRandom;
+                card = new JobCard { trade = -1, offset = offers.Next(8), stride = 2 * offers.Next(4) + 1 };
                 jobCards.Add(person, card);
             }
             if (card.trade != trade)

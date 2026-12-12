@@ -53,10 +53,11 @@ namespace Actor.Presentation
 
         private void RaiseStones()
         {
+            var selection = study?.Get(Draw.Altar, watchDay) ?? weather;
             // Five separate districts, one stone each. Falling stones are ineligible for the new day.
             for (int i = 0; i < districts.Count; i++)
             {
-                int j = weather.Next(i, districts.Count);
+                int j = selection.Next(i, districts.Count);
                 (districts[i], districts[j]) = (districts[j], districts[i]);
             }
             for (int i = 0; i < Mathf.Min(5, districts.Count); i++)
@@ -67,7 +68,7 @@ namespace Actor.Presentation
                     if (wildMap.sites[j].zone != districts[i] || stones[j].phase != StonePhase.Dormant ||
                         (flatView && CouncilReservedForGathering(wildMap.sites[j].Point)) ||
                         Vector2.Distance(feet, wildMap.sites[j].Point) < 20) continue;
-                    if (weather.Next(++choices) == 0) first = j;
+                    if (selection.Next(++choices) == 0) first = j;
                 }
                 if (first >= 0) { stones[first].phase = StonePhase.Charged; stones[first].since = -20; }
             }

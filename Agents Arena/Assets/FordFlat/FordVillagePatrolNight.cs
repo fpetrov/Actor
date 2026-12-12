@@ -31,7 +31,8 @@ namespace Actor.Presentation
             if (!WatchRunning || CouncilActive || patrolRolledDay == watchDay ||
                 timeOfDay < PatrolDusk || timeOfDay > HuntStarts + .004f) return;
             patrolRolledDay = watchDay;
-            if (councilRandom.NextDouble() < PatrolNightChance) RingPatrolBell(councilRandom.Next(), now);
+            var patrol = study?.Get(Draw.Patrol, watchDay) ?? councilRandom;
+            if (patrol.NextDouble() < PatrolNightChance) RingPatrolBell(patrol.Next(), now);
         }
 
         private void RingPatrolBell(int seed, float now)

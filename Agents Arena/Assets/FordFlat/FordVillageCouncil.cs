@@ -41,7 +41,8 @@ namespace Actor.Presentation
             "На верхней площадке было тихо.", "Я вернулся с переправы к сумеркам."
         };
 
-        private readonly System.Random councilRandom = new();
+        private readonly System.Random ordinaryCouncilRandom = new();
+        private System.Random councilRandom => study?.Get(Draw.Council) ?? ordinaryCouncilRandom;
         private readonly List<CouncilSeat> CouncilSeats = new();
         private readonly Dictionary<Resident, Witness> councilWitnesses = new();
         private readonly HashSet<Resident> councilExiles = new();
