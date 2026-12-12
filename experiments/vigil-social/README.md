@@ -362,3 +362,19 @@ actor-research match build/queue build/queue-replay --include rows.json
 ```
 
 Fresh measurement requires local weights, working Metal and the optional `local-model` dependencies. The sibling `build/queue-processes` directory retains all eight original manifests. Replay needs the aggregate archive and recorded bursts only.
+
+## Reusing an instruction, with no conversation history
+
+The fourth turn missed the CPU deadline in all sixteen warmed direct bursts in [the replication](../../docs/research/results/vigil-queue/report.json). A development probe on four examples tested standard PyTorch attention, restricting the output projection to letters, and reusing the 71-token instruction alone. With the existing attention and output projection, three warmed CPU groups took 0.967–0.990 s in full and 0.756–0.876 s with instruction reuse. The same split on Metal changed the individual logits by up to 0.078125. The alternative attention backend changed them by up to 0.109375. Restricting the output projection saved little time on these inputs. Keep both original operations for the declared comparison.
+
+[Comparison code](../../scripts/vigil_prefix.py) uses one local Qwen3-0.6B instance per device. Compare the original path with an immutable cache of the public system instruction. Construct it in a separate pass from system text alone. Validate the token boundary for each question. Copy keys and values into a fresh cache before processing private input. Do not reuse a cache that has ever seen a user token. Count each logical input once, including the reused tokens. Calculate the reusable subset separately.
+
+Measure CPU and Metal independently. After a cold four-request burst on each path, alternate order ABBA BAAB twice per method, with A denoting the original path first and B the reusable path first. Rotate the four questions on each pair. Compare direct and label-cycled answers and their deadlines separately. Count 64 attempts per method and path. Vary eight binary flags in four predefined combinations for each of 35 situations, including intentionally unlikely combinations as numeric stress cases. Also check the 47 synthetic reference prompts without flags. After those 187 comparisons, repeat the final 35 private turns in reverse order. All inputs are synthetic, with no access to actual guests.
+
+Require zero changed actions in the 187 checks, all paired bursts and all 35 repeats for a device to qualify. Time savings also require at least one extra on-time choice under either method and no fewer under the other. A changed decision disqualifies a transparent substitution on that device, even if faster. This checks a finite sample of labels. Logits need not match and equivalence on arbitrary inputs remains unproven.
+
+```sh
+python scripts/vigil_prefix.py --local "$QWEN" --device cpu --output build/header-cpu
+python scripts/vigil_prefix.py --local "$QWEN" --device mps --output build/header-metal
+python scripts/vigil_prefix.py --replay build/header-cpu --output build/header-replay
+```

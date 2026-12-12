@@ -94,45 +94,10 @@ async def query(model, effort, cases, style, seconds, *, factory=ChoiceAdapter):
     return Reply(status, time.perf_counter() - started, choices, dict(client.usage_totals), tools, failure)
 
 
-class LocalChoice:
-    """Local Qwen3, no generated text. Compare next-token logits over valid letters only."""
-    def __init__(self, path, *, threads=2, device="cpu"):
-        import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
-        if type(threads) is not int or not 1 <= threads <= 4:
-            raise ValueError("Use 1 to 4 local CPU threads")
-        if device not in ("cpu", "mps") or device == "mps" and not torch.backends.mps.is_available():
-            raise ValueError("Choose CPU or an available Metal device")
-        folder = Path(path)
-        qwen.verify(folder)
-        torch.set_num_threads(threads)
-        self.torch = torch
-        self.device = device
-        self.tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True, trust_remote_code=False)
-        precision = torch.float16 if device == "mps" else torch.float32
-        self.model = AutoModelForCausalLM.from_pretrained(folder, local_files_only=True, trust_remote_code=False,
-                        use_safetensors=True, dtype=precision, attn_implementation="eager").to(device).eval()
-        self.ids = []
-        for letter in LETTERS:
-            tokens = self.tokenizer.encode(letter, add_special_tokens=False)
-            if len(tokens) != 1:
-                raise ValueError("Expected a one-token letter")
-            self.ids.append(tokens[0])
-
+class Letters:
+    """Score exactly the offered choices and account for every ordering."""
     def logits(self, case, style):
-        torch = self.torch
-        prompt = [{"role": "system", "content": instruction(style)},
-                  {"role": "user", "content": case.present() + " Reply with one letter."}]
-        tokens = self.tokenizer.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True,
-                                                    enable_thinking=False, return_tensors="pt")
-        if tokens.shape[1] > 1024:
-            raise ValueError("Local prompt budget exceeded")
-        with torch.inference_mode():
-            values = self.model(input_ids=tokens.to(self.device), use_cache=False, logits_to_keep=1).logits[0, -1]
-            scores = values[self.ids[:len(case.options)]]
-            if not torch.isfinite(scores).all():
-                raise ValueError("Invalid local logits")
-            return scores.tolist(), int(tokens.shape[1])
+        raise NotImplementedError
 
     def cyclic_logits(self, case, style):
         """Give each meaning every label once. Cancel additive label preferences."""
@@ -159,6 +124,56 @@ class LocalChoice:
         return Reply("completed", time.perf_counter() - start, choices,
                      {"input_tokens": tokens, "output_tokens": 0, "total_tokens": tokens,
                       "cached_input_tokens": 0}, tools=0)
+
+
+class LocalChoice(Letters):
+    """Local Qwen3, no generated text. Compare next-token logits over valid letters only."""
+    def __init__(self, path, *, threads=2, device="cpu"):
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        if type(threads) is not int or not 1 <= threads <= 4:
+            raise ValueError("Use 1 to 4 local CPU threads")
+        if device not in ("cpu", "mps") or device == "mps" and not torch.backends.mps.is_available():
+            raise ValueError("Choose CPU or an available Metal device")
+        folder = Path(path)
+        qwen.verify(folder)
+        torch.set_num_threads(threads)
+        self.torch = torch
+        self.device = device
+        self.tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True, trust_remote_code=False)
+        precision = torch.float16 if device == "mps" else torch.float32
+        self.model = AutoModelForCausalLM.from_pretrained(folder, local_files_only=True, trust_remote_code=False,
+                        use_safetensors=True, dtype=precision, attn_implementation="eager").to(device).eval()
+        self.ids = []
+        for letter in LETTERS:
+            tokens = self.tokenizer.encode(letter, add_special_tokens=False)
+            if len(tokens) != 1:
+                raise ValueError("Expected a one-token letter")
+            self.ids.append(tokens[0])
+
+    def encode(self, style, case=None):
+        prompt = [{"role": "system", "content": instruction(style)}]
+        if case is not None:
+            prompt.append({"role": "user", "content": case.present() + " Reply with one letter."})
+        tokens = self.tokenizer.apply_chat_template(prompt, tokenize=True, add_generation_prompt=case is not None,
+                                                    enable_thinking=False, return_tensors="pt")
+        if tokens.shape[1] > 1024:
+            raise ValueError("Local prompt budget exceeded")
+        return tokens
+
+    def scores(self, tokens, size, *, past=None):
+        torch = self.torch
+        with torch.inference_mode():
+            values = self.model(input_ids=tokens.to(self.device), use_cache=False,
+                                past_key_values=past, logits_to_keep=1).logits[0, -1]
+            scores = values[self.ids[:size]]
+            if not torch.isfinite(scores).all():
+                raise ValueError("Invalid local logits")
+            return scores.tolist()
+
+    def logits(self, case, style):
+        tokens = self.encode(style, case)
+        return self.scores(tokens, len(case.options)), int(tokens.shape[1])
 
 
 @dataclass
