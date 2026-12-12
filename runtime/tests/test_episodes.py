@@ -431,3 +431,49 @@ async def test_private_hypothesis_skill_uses_active_scheduler_and_catalog_cannot
     assert result.status == "succeeded"
     assert session.working_knowledge.records[result.output["note_id"]].kind == "hypothesis"
     assert "This claim is uncertain" not in str(scheduler.report())
+
+
+async def test_runner_can_wake_a_quiet_match_and_keeps_its_own_cancellation(session):
+    controller = MatchEpisodeController(session, registry(), lambda: SequenceBrain([]), Policy())
+    loop = asyncio.get_running_loop()
+    runner = loop.create_future()
+    # A normal timer cannot release the foreground execution.
+    await controller._update(timeout=.005, runner=runner)
+    assert not runner.done()
+    waiting = asyncio.create_task(controller._update(timeout=60, runner=runner))
+    await asyncio.sleep(0)
+    waiting.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await waiting
+    assert not runner.done()
+    async with asyncio.timeout(2):
+        loop.call_soon(runner.set_result, "complete")
+        await controller._update(timeout=60, runner=runner)
+    assert runner.result() == "complete"
+
+
+async def test_restart_wait_tracks_the_configured_deadline_on_a_silent_stream(session):
+    pauses, providers = [], []
+    policy = Policy()
+
+    def factory():
+        if providers:
+            assert providers[-1].closed
+        b = SequenceBrain([FinishObjective(status="success")])
+        providers.append(b)
+        return b
+
+    class Controller(MatchEpisodeController):
+        async def _update(self, *, timeout=.2, runner=None):
+            if runner is None and len(providers) == 1:
+                pauses.append(timeout)
+            if runner is not None and len(providers) == 2:
+                policy.state = "terminal"
+            await super()._update(timeout=timeout, runner=runner)
+
+    controller = Controller(session, registry(), factory, policy,
+                            limits=EpisodeLimits(duration_seconds=3, restart_cooldown_seconds=.05))
+    result = await controller.run()
+    assert result.authoritative_terminal
+    assert len(providers) == 2 and providers[-1].closed
+    assert pauses and max(pauses) <= .05

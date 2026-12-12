@@ -135,7 +135,8 @@ class MatchEpisodeController:
             raise ActorError("match_identity_changed", "A participation cannot silently enter another scope")
         return value
 
-    async def _update(self, *, timeout=0.2):
+    async def _update(self, *, timeout=0.2, runner=None):
+        """Wake on runner completion without taking ownership of its cancellation."""
         sequence = self.session.last_received_sequence
         async def changed():
             async with self.session.world.changed:
@@ -143,7 +144,8 @@ class MatchEpisodeController:
         tasks = [asyncio.create_task(changed()), asyncio.create_task(self.session.closed.wait()),
                  asyncio.create_task(self._cancel.wait())]
         try:
-            await asyncio.wait(tasks, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+            wake = tasks if runner is None else [*tasks, runner]
+            await asyncio.wait(wake, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
         finally:
             for task in tasks: task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
@@ -337,7 +339,13 @@ class MatchEpisodeController:
                     # is collected. A side call may spend only the excess.
                     spare = self.limits.max_decisions - self._decisions - self.runner.max_decisions
                     self._decisions += int(self._reactions.poll(active, spare=spare))
-                await self._update()
+                # A quiet stream must not insert a poll interval before and
+                # after the configured restart delay. A suspended policy
+                # still needs the ordinary heartbeat for time-based guards.
+                timeout = .2
+                if active is None and directive.state == "active":
+                    timeout = min(timeout, max(0., next_start - time.monotonic()))
+                await self._update(timeout=timeout, runner=active)
         except asyncio.CancelledError:
             self._cancel.set()
             status, reason = "cancelled", "participation_cancelled"

@@ -53,3 +53,45 @@ The portable part should be implementable against either an async game stream or
 * **Execution** — one action owner, cancellable operation, absolute deadline and bounded cleanup. A blocked execution cannot grant the next owner before it drains. A stale queued operation cannot acquire a new generation implicitly.
 * **Control** — the planner proposes validated data. A tactical selector chooses an allowed objective or an explicit observation wait. Hard interrupts can displace ordinary work. Background inference must not hold movement rights.
 * **Study** — collect episode and transition outcomes, with objective credit separated from demonstrations, proposed goals and critiques. A learner may consume an immutable trajectory after grading. Match-private evidence remains scoped to the active owner.
+
+## Waiting for a fresh objective
+
+An episode can finish even if the game has no new observation to send. The
+original match supervisor waited for observations, cancellation or a 200 ms
+timer. Completion could miss that wake-up. The next timed check could also
+overshoot a mandatory restart delay. With a 20 ms policy delay this put
+hundreds of milliseconds between episodes.
+
+The [measurement](../../scripts/episode_latency.py) runs the real
+`RuntimeSession`, `MatchEpisodeController` and `ObjectiveRunner` in one
+process. Each provider executes a 15 ms `actor.wait` and finishes its
+objective. An empty observation stream runs at a nominal 10 Hz in half the
+cases. The other half send no observations after negotiation. For each
+handoff compute elapsed time from the end of the old provider's `close`
+to entry into the next `start`, minus the required delay. Results include
+cleanup and new context setup outside those two calls. They exclude remote
+inference and are serial measurements on one machine.
+
+| Required ms | Hz | Transitions | Original median excess ms | Wake median excess ms | Original p95 ms | Wake p95 ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 0 | 20 | 365.340 | 3.325 | 366.476 | 3.611 |
+| 20 | 10 | 20 | 164.018 | 3.013 | 165.266 | 3.848 |
+| 150 | 0 | 20 | 234.633 | 3.357 | 236.531 | 4.161 |
+| 150 | 10 | 20 | 135.488 | 3.344 | 137.601 | 4.136 |
+| 2,000 | 0 | 4 | 201.429 | 3.246 | 202.745 | 3.779 |
+| 2,000 | 10 | 4 | 112.961 | 3.616 | 118.611 | 4.193 |
+
+[Before, revision 7767896](results/rotation-original/profile.json) · [After](results/rotation-wake/profile.json)
+
+All 88 transitions in each run respected the configured delay. The last two
+rows have only four samples each, so p95 there is the maximum. To repeat on
+either revision, run `python scripts/episode_latency.py --output build/rotation`
+in a fresh output directory. The configuration and code hashes accompany
+the measurements. The small gaps are scheduler observations, not a claim
+about match outcomes.
+
+The controller now waits on the foreground task as well as the stream.
+When the next episode is allowed but has a future release time, that
+deadline caps the next heartbeat. Cancellation still belongs to the
+existing runner, and the heartbeat continues to check for stale state
+or suspended participation.
