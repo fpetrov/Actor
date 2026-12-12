@@ -59,7 +59,7 @@ def expected_audience(v, plan, others):
 class Initiative:
     """Choose at most once per opportunity. No provider waits in this loop."""
     def __init__(self, ledger, *, select=None, max_choices=48, audience=False,
-                 clarify="passing", wording=None):
+                 clarify="passing", wording=None, early_cover=False):
         if clarify not in clarification.MODES:
             raise ValueError("Unknown clarification strategy")
         self.clarify, self.wording = clarify, wording
@@ -71,6 +71,7 @@ class Initiative:
         self.last_try = -math.inf
         self.index = sorted(ledger.names).index(ledger.me)
         self.cover = 0
+        self.early_cover = early_cover
 
     def voice(self, frame, v, now):
         b, w = self.book, v.watch
@@ -343,7 +344,9 @@ class Initiative:
                         else min(others, key=lambda p: (p in b.allies, p not in pressed, p)))
             if self.cover not in others:
                 return
-            if "report" not in public and left < 17:
+            # Change only when the bluff becomes eligible. Both policies
+            # keep the ordinary stagger, defence, audience and silence rules.
+            if "report" not in public and (self.early_cover or left < 17):
                 lie = line("report", self.cover)
                 # More than one independent witness against me makes a
                 # confident counter-accusation a poor bluff.

@@ -215,3 +215,34 @@ def test_aid_controls_and_preregistered_comparisons():
     assert len(contrasts) == 4 and contrasts["pledges_minus_total"]["successful_rescues"]["delta"] == 1
     panel.arms["total"] = panel.arms["total"].model_copy(update={"channels": "local"})
     assert list(vm.aid_effects(panel, reports)["aid"]) == ["greedy_minus_signal"]
+
+
+def test_timing_factorial_keeps_false_and_missed_votes_separate():
+    file = Path(__file__).resolve().parents[2] / "experiments/vigil-social/timing.json"
+    p = vm.Panel.model_validate_json(file.read_bytes())
+    assert len(p.seeds) == 12 and p.settings(1260, "rush", {})["conduct"] == "early"
+    assert "conduct" not in p.settings(1260, "recent", {})
+    # Paired recency effect +.25 with the regular opposition, -.50 with early cover.
+    reports = {a: ({}, {seed: {"correct": x} for seed in p.seeds}) for a, x in
+               (("early", .5), ("recent", .75), ("rush", 0), ("evidence", .5))}
+    result = vm.timing_effects(p, reports)["timing"]
+    assert result["arms"] == ["evidence", "recent", "early", "rush"]
+    contrasts = result["contrasts"]["correct"]
+    assert contrasts["late"]["delta"] == .25 and contrasts["early"]["delta"] == -.5
+    assert contrasts["within_evidence"]["delta"] == 0 and contrasts["within_recent"]["delta"] == -.75
+    assert contrasts["interaction"]["delta"] == -.75
+    assert contrasts["first"]["delta"] == -.125
+    assert not vm.route_effects(p, reports)
+    p.arms["early"] = p.arms["early"].model_copy(update={"routes": "village"})
+    assert not vm.timing_effects(p, reports)
+    people = list(samples())
+    people.append(dict(people[0], ref=3, estimates={"1": .5, "2": .5}))
+    people[0]["estimates"] = {"2": .5, "3": .5}
+    for vote, mistake, abstention in [(0, 0, .5), (3, .5, 0), (2, 0, 0)]:
+        people[0]["actions"] = [dict(goal="vote", ok=True, target=vote)]
+        _, rows = vm.cohort({1: vm.conversations.grade(people)})
+        assert rows[1]["mistaken_ballots_per_civilian"] == mistake
+        assert rows[1]["abstentions_per_civilian"] == abstention
+    people[0]["actions"] = [dict(goal="vote", ok=False, target=2)]
+    _, rows = vm.cohort({1: vm.conversations.grade(people)})
+    assert rows[1]["mistaken_ballots_per_civilian"] == rows[1]["abstentions_per_civilian"] == 0

@@ -18,7 +18,7 @@ from .requests import READINGS
 from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
-CONDUCT = ("standard", "audience", "partners", "combined", *inquiry.MODES, *triage.MODES)
+CONDUCT = ("standard", "audience", "partners", "combined", "early", *inquiry.MODES, *triage.MODES)
 
 
 class Perspective(keeper.Outlook):
@@ -80,6 +80,7 @@ class Perspective(keeper.Outlook):
                 self.book = Ledger(w, frame.episode, memory=self.memory, sightings=self.sightings, reading=self.reading)
                 self.initiative = Initiative(self.book, select=self.select,
                     clarify=self.clarify, wording=self.wording,
+                    early_cover=self.conduct == "early",
                     audience=self.conduct in ("audience", "combined"))
             self.book.observe(v, now)
             if self.initiative.audience:

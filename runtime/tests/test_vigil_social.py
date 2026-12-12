@@ -157,6 +157,30 @@ def test_foreign_words_can_prompt_a_check_but_cannot_spend_a_bandage():
     assert old.facts["heard_request"] and not expired.facts["heard_request"]
 
 
+@pytest.mark.parametrize("role", ["werewolf", "vampire"])
+def test_first_opportunity_bluff_keeps_the_normal_turn_and_existing_limits(role):
+    def attempt(left, conduct, rows=()):
+        p = social.Perspective(conduct=conduct, clock=lambda: 20.)
+        v = scene(*rows, role=role, phase="discussion", phase_seconds_left=left)
+        reply = speak(p, v)
+        return interpret(reply["text"], p.book.lexicon) if reply else None
+    assert attempt(23, "early") is None
+    assert attempt(22, "standard") is None
+    assert attempt(22, "early") == attempt(16, "standard") == Statement("report", 2)
+    pressed = [said(i, "report", 1, mode="council") for i in (2, 3)]
+    pressed.append(said(1, "deny", mode="council", age=3.))
+    assert attempt(22, "early", pressed) is None
+
+
+def test_changing_cover_timing_does_not_give_civilians_an_observation_or_change_their_choices():
+    for rows in ([], [said(2, "sight_rune", mode="sight_rune")]):
+        scene_at_fire = scene(*rows, phase="discussion", phase_seconds_left=22)
+        def first(conduct):
+            p = social.Perspective(conduct=conduct, clock=lambda: 20.)
+            return speak(p, scene_at_fire), p.book.estimates, p.book.direct
+        assert first("standard") == first("early")
+
+
 def test_consistent_bluff_or_deliberate_silence_under_pressure():
     p = social.Perspective(clock=lambda: 20.)
     args = dict(role="vampire", phase="discussion", phase_seconds_left=14)

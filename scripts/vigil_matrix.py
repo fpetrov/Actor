@@ -27,7 +27,7 @@ class Arm(BaseModel):
     memory: Literal["evidence", "direct", "recent", "mixture"] = "evidence"
     silent: bool = False
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
-    conduct: Literal["standard", "audience", "partners", "combined", "purchase", "frugal", "express",
+    conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
                      "signal", "greedy", "total", "pledges"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
@@ -153,6 +153,10 @@ def cohort(rows):
             "work_share": c["active_s"] / c["seconds"],
             "alternatives": c.get("altered", 0), "adjusted_ballots": c.get("ballot_changes", 0),
             "speech_changes": c.get("model_changes", 0), "live_tokens": c.get("worker_total_tokens", 0),
+            "mistaken_ballots_per_civilian": (c.get("civilian_ballots", 0) - c.get("abstain", 0)
+                                               - c.get("correct_ballots", 0)) / c["villagers"],
+            "abstentions_per_civilian": c.get("abstain", 0) / c["villagers"],
+            "marked_switches": c.get("deceived_into_switch", 0),
         }
         if c.get("profiled"):
             metrics[seed].update({
@@ -254,6 +258,34 @@ def factorial_effects(panel, reports, attribute, off, first, second, both):
     return {attribute: {"first": first, "second": second, "arms": order, "contrasts": results}}
 
 
+def timing_effects(panel, reports):
+    """Cross the listener's memory with the marked player's opportunity to bluff."""
+    base = panel.arms[panel.reference]
+    if (base.memory != "evidence" or base.conduct != "standard" or base.silent
+            or base.channels == "local" or len(panel.arms) != 4):
+        return {}
+    order = []
+    for memory, conduct in (("evidence", "standard"), ("recent", "standard"),
+                            ("evidence", "early"), ("recent", "early")):
+        required = base.model_copy(update=dict(memory=memory, conduct=conduct))
+        matches = [key for key, arm in panel.arms.items() if arm == required]
+        if len(matches) != 1:
+            return {}
+        order.append(matches[0])
+
+    def column(name, key):
+        return {seed: row[key] for seed, row in reports[name][1].items()}
+
+    keys = next(iter(reports[panel.reference][1].values()))
+    contrasts = {}
+    for k in keys:
+        a, b, c, d = [column(name, k) for name in order]
+        contrasts[k] = {**stats.factorial(a, b, c, d),
+                        "late": stats.paired(b, a), "early": stats.paired(d, c),
+                        "within_evidence": stats.paired(c, a), "within_recent": stats.paired(d, b)}
+    return {"timing": {"first": "recent", "second": "early", "arms": order, "contrasts": contrasts}}
+
+
 def conduct_effects(panel, reports):
     return factorial_effects(panel, reports, "conduct", "standard", "audience", "partners", "combined")
 
@@ -329,7 +361,7 @@ def score(panel, root, output):
     out.finish(stats.rounded({"config_sha256": out.config, "paired": comparison, **conduct_effects(panel, reports),
                               **route_effects(panel, reports), **cost_effects(panel, reports),
                               **repair_effects(panel, reports),
-                              **aid_effects(panel, reports),
+                              **aid_effects(panel, reports), **timing_effects(panel, reports),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], conversations, stats, files])
     files.verify(output)

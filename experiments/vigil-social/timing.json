@@ -1,0 +1,14 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 285,
+  "order_seed": 81709,
+  "seeds": [1260, 1261, 1262, 1263, 1264, 1265, 1266, 1267, 1268, 1269, 1270, 1271],
+  "reference": "evidence",
+  "arms": {
+    "evidence": {"channels": "personal"},
+    "recent": {"channels": "personal", "memory": "recent"},
+    "early": {"channels": "personal", "conduct": "early"},
+    "rush": {"channels": "personal", "memory": "recent", "conduct": "early"}
+  }
+}

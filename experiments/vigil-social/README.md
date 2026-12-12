@@ -285,3 +285,40 @@ this study differs from the earlier nonspeaking control.
 python scripts/vigil_matrix.py run --player "$PLAYER" --config experiments/vigil-social/routes.json --root build/renew
 python scripts/vigil_matrix.py score --config experiments/vigil-social/routes.json --root build/renew --output build/renew-scores
 ```
+
+## Held-out timing and private memory
+
+The [channel study](../../docs/research/channels.md) on 702–713 produced a
+large advantage in village wins for the last four accusations with several
+confident errors. Those data are now development data for this follow-up.
+The disadvantage of the marked player may depend on *when* deception is
+allowed. The new [timing panel](timing.json) covers 1260–1271, twelve
+previously unused starts, all personal channels, the same four clients per
+watch and the 1.3.0 game build. Use the registered order within each start.
+No external calls, training, extra runs based on the results or pooling
+with 702–713. An unscored integration trial on 1258–1259 is allowed.
+
+Cross evidence versus the last four accusations with two opening strategies.
+The marked participant can propose a fabricated report either with less than
+17 seconds left at the fire or on their first ordinary turn. A turn still
+requires the normal speaker stagger and cooldown. The same defence,
+consistency, audience and deliberate silence checks apply. No extra sensory
+input is provided. The conduct flag has no effect on civilians. The primary
+replication is recent minus evidence under usual timing in village wins and
+confirmed correct votes per civilian. The primary stress test is that same
+difference under early timing minus the ordinary difference. Negative values
+indicate a loss of the recency advantage. Compare the two timing settings
+within each memory, report the interaction with whole-start paired intervals
+and check actual first-speaker order before attributing any changes to it.
+An earlier opportunity need not lead to an earlier successful report.
+
+Also report incorrect confirmed votes and abstentions separately per
+civilian, marked statements followed by a false switch, survival and final
+Brier score. A missing confirmed vote counts toward neither incorrect votes
+nor abstentions. For diagnosis, record the number of civilian voters who
+received a first-hand identification before voting, the first explicit
+report in their council, and whether another civilian repeated its target
+before their vote. As a sensitivity check, remove the marked player's words
+from personal histories and then remove all third-party words, leaving echoes
+and personal sightings in place. Report which nonempty ballots lose support.
+These deletions leave other players' behaviour untouched.
