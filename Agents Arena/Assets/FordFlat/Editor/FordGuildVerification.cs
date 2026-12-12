@@ -142,6 +142,8 @@ namespace Actor.Presentation.FordFlat.Editor
                 village.VerifyVillageMarket(Record);
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-vigilOffers") >= 0)
                     File.WriteAllText(Path.Combine(output, "offers.json"), village.VerifyVigilOffers(Record));
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-vigilAdvice") >= 0)
+                    File.WriteAllText(Path.Combine(output, "advice.json"), village.VerifyOfferAdvice(Record));
                 run = village.VerifyVillageMarketInput(Record);
                 while (run.MoveNext()) yield return null;
                 yield break;
