@@ -1,0 +1,25 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "fb6e523047e1502c7d6f59be9a367703eb16164443186d14e3a8bc4fad22bff0",
+  "files_sha256": {
+    "blocks.json": "946bb2848017b250bff998b3a695988d19bcc4777f1816b8e77c903a9c5dacd4",
+    "config.json": "ca5caa9555e67292cae409cfbc7aaff695aab2935adc8aafcbe12654950e2664",
+    "report.json": "e38dfabb17dc02f2856610f1f52a01344ba2cf0ee274a6cab49f4e6978182aa1"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "3889a9d08b0ad37df8454d2bba47fbcb45b37fa9dcfd2e6c182803c2cc478689",
+  "source_sha256": {
+    "__main__": "2c36e62b9126ac102f3bb037a0edfb8ef8cbe1579b617e55c56c7395a5fecba1",
+    "actor_research.artifacts": "2c372f656c269fe73ed55d746e52be945a1c901e3fe6b151baceaac95de0f1f8",
+    "actor_research.strategy": "b14311144ff6a04d4496293abe940d9f5fcd533eb5323b883274beef4e592e2e",
+    "actor_vigil.counsel": "cd5eea07f4075809af09a2a3990604d2c1ef69a723f7c91f1be07a878c9e5bb2",
+    "actor_vigil.social_learning": "3b52f9e79a40ff3d5d987f00749095b3a3babffba275e5b6eca44eed8adfdcc8",
+    "vigil_audit": "3338c01a0a5fb416f7b73b2577a2907136f8b0a0a960ecfb19572414bccabb2f",
+    "vigil_debrief": "53145524256efa1f18f11937aa211077c97816bafd2632fea64c3152caad3724",
+    "vigil_guides": "fcab9fcc8f5c8c82589c8aa98a584578dcb12f894f26b988f1eccc7ecde6b56d",
+    "vigil_matrix": "8d08d178d3e8cfc0452f40672c61363ff8e2b5e80323788f820d9225c44eb1fc"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

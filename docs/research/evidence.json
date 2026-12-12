@@ -84,6 +84,21 @@
       "entry": "scripts/vigil_advisors.py",
       "status": "profile"
     },
+    "vigil-agent-beliefs": {
+      "code": "c638de790ce2873719510cd15d52fa0978fd9571",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-agent-logs": {
+      "code": "c638de790ce2873719510cd15d52fa0978fd9571",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
+    "vigil-agents": {
+      "code": "bc4c238497d5cca634a8074b0c0b272beb416afe",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
     "vigil-approaches": {
       "code": "3deba382ac8132f8adaaf3866636bc2dab1a2c7e",
       "entry": "scripts/vigil_care.py",
@@ -114,6 +129,16 @@
       "entry": "scripts/vigil_matrix.py",
       "status": "panel"
     },
+    "vigil-choices": {
+      "code": "c638de790ce2873719510cd15d52fa0978fd9571",
+      "entry": "scripts/vigil_choices.py",
+      "status": "field"
+    },
+    "vigil-claims-agents": {
+      "code": "c638de790ce2873719510cd15d52fa0978fd9571",
+      "entry": "scripts/vigil_claims.py",
+      "status": "field"
+    },
     "vigil-claims-fit": {
       "code": "5e6a558d6791d9ffef64ac36094ee4e81839b1c4",
       "entry": "scripts/vigil_claims.py",
@@ -138,6 +163,11 @@
       "code": "964a9bea3947368a34042ba1f95f4ae24a8a9d0c",
       "entry": "scripts/vigil_exchange.py",
       "status": "pilot"
+    },
+    "vigil-expression-agents": {
+      "code": "c638de790ce2873719510cd15d52fa0978fd9571",
+      "entry": "scripts/vigil_expression.py",
+      "status": "field"
     },
     "vigil-expression-channels": {
       "code": "b79334cce427e891329b4836ab54f4ba21e8386d",
@@ -281,6 +311,10 @@
   },
   "format": "actor.evidence.v1",
   "panels": {
+    "agents": {
+      "beliefs": "vigil-agent-beliefs",
+      "logs": "vigil-agent-logs"
+    },
     "channels": {
       "beliefs": "vigil-channel-beliefs",
       "logs": "vigil-channel-logs",

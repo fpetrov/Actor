@@ -1,0 +1,119 @@
+{
+  "plan": {
+    "arms": {
+      "astra_high": {
+        "channels": "personal",
+        "guide": "astra_high",
+        "memory": "evidence",
+        "silent": false
+      },
+      "astra_low": {
+        "channels": "personal",
+        "guide": "astra_low",
+        "memory": "evidence",
+        "silent": false
+      },
+      "ensemble": {
+        "channels": "personal",
+        "guide": "ensemble",
+        "memory": "evidence",
+        "silent": false
+      },
+      "hybrid": {
+        "channels": "personal",
+        "guide": "hybrid",
+        "memory": "evidence",
+        "silent": false
+      },
+      "q": {
+        "channels": "personal",
+        "guide": "q",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen": {
+        "channels": "personal",
+        "guide": "qwen",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_brief": {
+        "channels": "personal",
+        "guide": "qwen_brief",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_cycle": {
+        "channels": "personal",
+        "guide": "qwen_cycle",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_rotate": {
+        "channels": "personal",
+        "guide": "qwen_rotate",
+        "memory": "evidence",
+        "silent": false
+      },
+      "random": {
+        "channels": "personal",
+        "guide": "random",
+        "memory": "evidence",
+        "silent": false
+      },
+      "rules": {
+        "channels": "personal",
+        "guide": "rules",
+        "memory": "evidence",
+        "silent": false
+      },
+      "sol_high": {
+        "channels": "personal",
+        "guide": "sol_high",
+        "memory": "evidence",
+        "silent": false
+      },
+      "sol_low": {
+        "channels": "personal",
+        "guide": "sol_low",
+        "memory": "evidence",
+        "silent": false
+      },
+      "terra_brief": {
+        "channels": "personal",
+        "guide": "terra_brief",
+        "memory": "evidence",
+        "silent": false
+      },
+      "terra_high": {
+        "channels": "personal",
+        "guide": "terra_high",
+        "memory": "evidence",
+        "silent": false
+      },
+      "terra_low": {
+        "channels": "personal",
+        "guide": "terra_low",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 20420,
+    "reference": "rules",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      840,
+      841,
+      842,
+      843,
+      844,
+      845,
+      846,
+      847
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "scores": "fd449adce9cbe4088e3a7a47cf50d83cad060298552d2d7c9f1c327ffdbea043",
+  "study": "vigil.perspectives.v1"
+}

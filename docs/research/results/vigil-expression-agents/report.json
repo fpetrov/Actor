@@ -1,0 +1,551 @@
+{
+  "config_sha256": "aff89e29409881ddfaf80b20c630306d3a29b1fcb2c41e0f2ee2f6245fca7fde",
+  "listener": {
+    "all": {
+      "legacy_max": 777,
+      "legacy_min": 767,
+      "lines": 6865,
+      "public_max": 131,
+      "public_min": 127,
+      "shared_intent": 1547
+    },
+    "council": {
+      "legacy_max": 334,
+      "legacy_min": 334,
+      "lines": 3303,
+      "public_max": 112,
+      "public_min": 112,
+      "shared_intent": 619
+    },
+    "formal": {
+      "legacy_max": 112,
+      "legacy_min": 112,
+      "lines": 465,
+      "public_max": 112,
+      "public_min": 112,
+      "shared_intent": 112
+    },
+    "intent_accept_bell": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 45,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_accept_kit": {
+      "legacy_max": 3,
+      "legacy_min": 3,
+      "lines": 88,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 3
+    },
+    "intent_accept_watch": {
+      "legacy_max": 24,
+      "legacy_min": 24,
+      "lines": 263,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 24
+    },
+    "intent_accuse": {
+      "legacy_max": 112,
+      "legacy_min": 112,
+      "lines": 465,
+      "public_max": 112,
+      "public_min": 112,
+      "shared_intent": 112
+    },
+    "intent_alarm": {
+      "legacy_max": 161,
+      "legacy_min": 151,
+      "lines": 590,
+      "public_max": 19,
+      "public_min": 15,
+      "shared_intent": 308
+    },
+    "intent_along": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 29,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_ask": {
+      "legacy_max": 13,
+      "legacy_min": 13,
+      "lines": 520,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 28
+    },
+    "intent_caution": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 9,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_challenge": {
+      "legacy_max": 54,
+      "legacy_min": 54,
+      "lines": 481,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 123
+    },
+    "intent_change": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 31,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_confirm": {
+      "legacy_max": 14,
+      "legacy_min": 14,
+      "lines": 315,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 24
+    },
+    "intent_danger": {
+      "legacy_max": 114,
+      "legacy_min": 114,
+      "lines": 624,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 292
+    },
+    "intent_decline": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 59,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_defend": {
+      "legacy_max": 34,
+      "legacy_min": 34,
+      "lines": 324,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 80
+    },
+    "intent_deny": {
+      "legacy_max": 54,
+      "legacy_min": 54,
+      "lines": 458,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 100
+    },
+    "intent_dispute": {
+      "legacy_max": 6,
+      "legacy_min": 6,
+      "lines": 312,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 44
+    },
+    "intent_follow_up": {
+      "legacy_max": 1,
+      "legacy_min": 1,
+      "lines": 34,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 6
+    },
+    "intent_healed": {
+      "legacy_max": 23,
+      "legacy_min": 23,
+      "lines": 252,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 62
+    },
+    "intent_invite_bell": {
+      "legacy_max": 4,
+      "legacy_min": 4,
+      "lines": 84,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 4
+    },
+    "intent_invite_kit": {
+      "legacy_max": 5,
+      "legacy_min": 5,
+      "lines": 137,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 5
+    },
+    "intent_invite_watch": {
+      "legacy_max": 24,
+      "legacy_min": 24,
+      "lines": 273,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 24
+    },
+    "intent_nothing": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 141,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_ready": {
+      "legacy_max": 22,
+      "legacy_min": 22,
+      "lines": 171,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 62
+    },
+    "intent_relay": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 66,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_report": {
+      "legacy_max": 38,
+      "legacy_min": 38,
+      "lines": 501,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 79
+    },
+    "intent_request": {
+      "legacy_max": 10,
+      "legacy_min": 10,
+      "lines": 108,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 17
+    },
+    "intent_respond": {
+      "legacy_max": 34,
+      "legacy_min": 34,
+      "lines": 283,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 84
+    },
+    "intent_stay": {
+      "legacy_max": 26,
+      "legacy_min": 26,
+      "lines": 175,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 63
+    },
+    "intent_summon": {
+      "legacy_max": 1,
+      "legacy_min": 1,
+      "lines": 27,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 3
+    },
+    "street": {
+      "legacy_max": 443,
+      "legacy_min": 433,
+      "lines": 3562,
+      "public_max": 19,
+      "public_min": 15,
+      "shared_intent": 928
+    },
+    "variable": {
+      "legacy_max": 665,
+      "legacy_min": 655,
+      "lines": 6400,
+      "public_max": 19,
+      "public_min": 15,
+      "shared_intent": 1435
+    }
+  },
+  "room": {
+    "all": {
+      "legacy_max": 529,
+      "legacy_min": 529,
+      "lines": 2983,
+      "public_max": 55,
+      "public_min": 55,
+      "shared_intent": 1030
+    },
+    "council": {
+      "legacy_max": 159,
+      "legacy_min": 159,
+      "lines": 1101,
+      "public_max": 48,
+      "public_min": 48,
+      "shared_intent": 284
+    },
+    "formal": {
+      "legacy_max": 48,
+      "legacy_min": 48,
+      "lines": 155,
+      "public_max": 48,
+      "public_min": 48,
+      "shared_intent": 48
+    },
+    "intent_accept_bell": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 19,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_accept_kit": {
+      "legacy_max": 3,
+      "legacy_min": 3,
+      "lines": 60,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 3
+    },
+    "intent_accept_watch": {
+      "legacy_max": 24,
+      "legacy_min": 24,
+      "lines": 117,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 24
+    },
+    "intent_accuse": {
+      "legacy_max": 48,
+      "legacy_min": 48,
+      "lines": 155,
+      "public_max": 48,
+      "public_min": 48,
+      "shared_intent": 48
+    },
+    "intent_alarm": {
+      "legacy_max": 97,
+      "legacy_min": 97,
+      "lines": 249,
+      "public_max": 7,
+      "public_min": 7,
+      "shared_intent": 164
+    },
+    "intent_along": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 14,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_ask": {
+      "legacy_max": 39,
+      "legacy_min": 39,
+      "lines": 306,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 103
+    },
+    "intent_caution": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 3,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_challenge": {
+      "legacy_max": 27,
+      "legacy_min": 27,
+      "lines": 162,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 51
+    },
+    "intent_change": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 24,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 1
+    },
+    "intent_confirm": {
+      "legacy_max": 7,
+      "legacy_min": 7,
+      "lines": 105,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 12
+    },
+    "intent_danger": {
+      "legacy_max": 83,
+      "legacy_min": 83,
+      "lines": 264,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 170
+    },
+    "intent_decline": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 31,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_defend": {
+      "legacy_max": 17,
+      "legacy_min": 17,
+      "lines": 108,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 40
+    },
+    "intent_deny": {
+      "legacy_max": 27,
+      "legacy_min": 27,
+      "lines": 167,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 50
+    },
+    "intent_dispute": {
+      "legacy_max": 3,
+      "legacy_min": 3,
+      "lines": 104,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 21
+    },
+    "intent_follow_up": {
+      "legacy_max": 1,
+      "legacy_min": 1,
+      "lines": 29,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 6
+    },
+    "intent_healed": {
+      "legacy_max": 33,
+      "legacy_min": 33,
+      "lines": 164,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 91
+    },
+    "intent_invite_bell": {
+      "legacy_max": 4,
+      "legacy_min": 4,
+      "lines": 36,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 4
+    },
+    "intent_invite_kit": {
+      "legacy_max": 5,
+      "legacy_min": 5,
+      "lines": 85,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 5
+    },
+    "intent_invite_watch": {
+      "legacy_max": 24,
+      "legacy_min": 24,
+      "lines": 123,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 24
+    },
+    "intent_nothing": {
+      "legacy_max": 15,
+      "legacy_min": 15,
+      "lines": 128,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 46
+    },
+    "intent_ready": {
+      "legacy_max": 11,
+      "legacy_min": 11,
+      "lines": 57,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 27
+    },
+    "intent_relay": {
+      "legacy_max": 0,
+      "legacy_min": 0,
+      "lines": 22,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 0
+    },
+    "intent_report": {
+      "legacy_max": 19,
+      "legacy_min": 19,
+      "lines": 197,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 40
+    },
+    "intent_request": {
+      "legacy_max": 8,
+      "legacy_min": 8,
+      "lines": 51,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 16
+    },
+    "intent_respond": {
+      "legacy_max": 20,
+      "legacy_min": 20,
+      "lines": 125,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 53
+    },
+    "intent_stay": {
+      "legacy_max": 13,
+      "legacy_min": 13,
+      "lines": 65,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 28
+    },
+    "intent_summon": {
+      "legacy_max": 1,
+      "legacy_min": 1,
+      "lines": 13,
+      "public_max": 0,
+      "public_min": 0,
+      "shared_intent": 3
+    },
+    "street": {
+      "legacy_max": 370,
+      "legacy_min": 370,
+      "lines": 1882,
+      "public_max": 7,
+      "public_min": 7,
+      "shared_intent": 746
+    },
+    "variable": {
+      "legacy_max": 481,
+      "legacy_min": 481,
+      "lines": 2828,
+      "public_max": 7,
+      "public_min": 7,
+      "shared_intent": 982
+    }
+  }
+}

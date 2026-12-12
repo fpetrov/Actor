@@ -1,0 +1,124 @@
+{
+  "groups": {
+    "astra_high": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "astra_low": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "ensemble": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "hybrid": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "q": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "qwen": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "qwen_brief": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "qwen_cycle": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "qwen_rotate": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "random": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "rules": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "sol_high": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "sol_low": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "terra_brief": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "terra_high": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "terra_low": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    }
+  },
+  "logs_sha256": "2169a6382ecaf40fbc62f7dabdbf0eb5fa52b1c83640bf6bdc3449cba6fba78d",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 512,
+    "rooms": 128
+  }
+}

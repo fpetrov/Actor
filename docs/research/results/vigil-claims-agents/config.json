@@ -1,0 +1,95 @@
+{
+  "arms": [
+    "astra_high",
+    "astra_low",
+    "ensemble",
+    "hybrid",
+    "q",
+    "qwen",
+    "qwen_brief",
+    "qwen_cycle",
+    "qwen_rotate",
+    "random",
+    "rules",
+    "sol_high",
+    "sol_low",
+    "terra_brief",
+    "terra_high",
+    "terra_low"
+  ],
+  "design": {
+    "features": {
+      "order": [
+        "opened",
+        "first_target"
+      ],
+      "source": [
+        "multiple",
+        "resident",
+        "testified",
+        "named_me",
+        "conflict"
+      ],
+      "story": [
+        "rune_claim",
+        "other_claim",
+        "rune_witness",
+        "other_witness"
+      ],
+      "support": [
+        "identified",
+        "endorsed",
+        "denied",
+        "alibi"
+      ]
+    },
+    "fit_panel": "channels",
+    "iterations": 320,
+    "l2": 0.02,
+    "models": {
+      "attributed": [
+        "support",
+        "source"
+      ],
+      "full": [
+        "support",
+        "source",
+        "story",
+        "order"
+      ],
+      "order": [
+        "support",
+        "source",
+        "order"
+      ],
+      "story": [
+        "support",
+        "source",
+        "story"
+      ],
+      "support": [
+        "support"
+      ]
+    },
+    "primary_panel": "agents",
+    "replication": "coordination",
+    "stress": "timing",
+    "study": "vigil.claims.v1",
+    "threshold": 0.64
+  },
+  "logs": "419e6291c2511938698e781270a2af57f15e4627bacc09cd1bd393cb2c3dc373",
+  "panel": "agents",
+  "scores": "fd449adce9cbe4088e3a7a47cf50d83cad060298552d2d7c9f1c327ffdbea043",
+  "seeds": [
+    840,
+    841,
+    842,
+    843,
+    844,
+    845,
+    846,
+    847
+  ],
+  "study": "vigil.claims.test.v1",
+  "training": "2f487c7f533e078818e528cbd091562a51ee4c0607f9327f20ed1b65a6886f3d"
+}

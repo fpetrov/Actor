@@ -1,0 +1,202 @@
+{
+  "build": {
+    "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+    "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+  },
+  "guides": {
+    "astra_high": {
+      "guide": "astra_high",
+      "policies_sha256": "a4729a9a0ce3011d8006cc9bb1fbdf3127fcda1a3f1660ca8c1871558621ba3a",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "astra_low": {
+      "guide": "astra_low",
+      "policies_sha256": "9e438f782ae479f5a1d5344692ab2d33673c52b7c3efe5a9f422f20b5e3a63cd",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "ensemble": {
+      "guide": "ensemble",
+      "policies_sha256": "26fbd26b519ffcec8f5de1faf549efcfc0eb26e37ec0d83f7e1b4a2a76df4032",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "hybrid": {
+      "fit_sha256": "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a",
+      "guide": "hybrid",
+      "model_sha256": "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a",
+      "policies_sha256": "26fbd26b519ffcec8f5de1faf549efcfc0eb26e37ec0d83f7e1b4a2a76df4032",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "q": {
+      "fit_sha256": "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a",
+      "guide": "q",
+      "model_sha256": "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a"
+    },
+    "qwen": {
+      "guide": "qwen",
+      "policies_sha256": "df942f2c4362a22c8df4a7d4a91b4211ff99406ea0b6551d0dd82432c494081a",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "qwen_brief": {
+      "guide": "qwen_brief",
+      "policies_sha256": "2734872076fdf0eaf855a3103ed2c2678ac195ec0b1dbb7a2862eaf33f610d6e",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "qwen_cycle": {
+      "guide": "qwen_cycle",
+      "policies_sha256": "fc39cb04ad038c6870f66c3d77dc0dc4a16256ff9695e3481975c61d82dcae14",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "qwen_rotate": {
+      "guide": "qwen_rotate",
+      "policies_sha256": "63f3f5d1679fe40131d15f13ec124122c81ecdf75f867467359e1761de224fee",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "random": {
+      "guide": "random"
+    },
+    "rules": {
+      "guide": "rules"
+    },
+    "sol_high": {
+      "guide": "sol_high",
+      "policies_sha256": "340ab7fa436a28cee3a15fb475462f7a12b1c2b96015bbdb250e2b290d1fc88c",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "sol_low": {
+      "guide": "sol_low",
+      "policies_sha256": "1c9b7479b2d4e35810608acfe6cc3bdd3e242e1e5ecaad135fb7210fb6fb7364",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "terra_brief": {
+      "guide": "terra_brief",
+      "policies_sha256": "71f0d672b44bb9e9810ced288e47d7c895a1bda26d2792577e9f0face49ccae3",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "terra_high": {
+      "guide": "terra_high",
+      "policies_sha256": "c0da45446de7c73fb5f170be1ea46894d73408f48c0aedb95f4a55e61ddaa64c",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    },
+    "terra_low": {
+      "guide": "terra_low",
+      "policies_sha256": "9ca9a223ff605b2d508bec4d9302c26e6009f846011a3d91b8101985c34e9be3",
+      "prompts_sha256": "a1e82ffef7a971a9c7d910cd11663358016aaebaa316f517168bc3e492bd0595"
+    }
+  },
+  "panel": {
+    "arms": {
+      "astra_high": {
+        "channels": "personal",
+        "guide": "astra_high",
+        "memory": "evidence",
+        "silent": false
+      },
+      "astra_low": {
+        "channels": "personal",
+        "guide": "astra_low",
+        "memory": "evidence",
+        "silent": false
+      },
+      "ensemble": {
+        "channels": "personal",
+        "guide": "ensemble",
+        "memory": "evidence",
+        "silent": false
+      },
+      "hybrid": {
+        "channels": "personal",
+        "guide": "hybrid",
+        "memory": "evidence",
+        "silent": false
+      },
+      "q": {
+        "channels": "personal",
+        "guide": "q",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen": {
+        "channels": "personal",
+        "guide": "qwen",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_brief": {
+        "channels": "personal",
+        "guide": "qwen_brief",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_cycle": {
+        "channels": "personal",
+        "guide": "qwen_cycle",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_rotate": {
+        "channels": "personal",
+        "guide": "qwen_rotate",
+        "memory": "evidence",
+        "silent": false
+      },
+      "random": {
+        "channels": "personal",
+        "guide": "random",
+        "memory": "evidence",
+        "silent": false
+      },
+      "rules": {
+        "channels": "personal",
+        "guide": "rules",
+        "memory": "evidence",
+        "silent": false
+      },
+      "sol_high": {
+        "channels": "personal",
+        "guide": "sol_high",
+        "memory": "evidence",
+        "silent": false
+      },
+      "sol_low": {
+        "channels": "personal",
+        "guide": "sol_low",
+        "memory": "evidence",
+        "silent": false
+      },
+      "terra_brief": {
+        "channels": "personal",
+        "guide": "terra_brief",
+        "memory": "evidence",
+        "silent": false
+      },
+      "terra_high": {
+        "channels": "personal",
+        "guide": "terra_high",
+        "memory": "evidence",
+        "silent": false
+      },
+      "terra_low": {
+        "channels": "personal",
+        "guide": "terra_low",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 20420,
+    "reference": "rules",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      840,
+      841,
+      842,
+      843,
+      844,
+      845,
+      846,
+      847
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "source": "285d05dd97f0e3124d324b5213b34b38e246da062ef9005a3fe7a0bbe649c5e4"
+}
