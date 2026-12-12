@@ -133,6 +133,8 @@ class Handbook(Rule):
                 < clock.afterCouncil < 1 and self.bellStart <= clock.patrolDusk <= clock.night
                 and clock.minimumVoteSeconds <= self.votingSeconds):
             raise ValueError("Invalid watch timeline")
+        if any(len({o.item for o in stock}) != len(stock) for stock in (self.shop, self.recipes)):
+            raise ValueError("Duplicate item within one market")
         for offer in (*self.shop, *self.recipes):
             if offer.item not in known or any(part.item not in known for part in offer.ingredients):
                 raise ValueError("Unknown market item")

@@ -645,6 +645,9 @@ async def travel_check(sessions, run, *, walk):
     _, after = jobs.read_view(session)
     gap = distance(after.watch.position, pads[target])
     cooled = after.watch.flight_cooldown > 0
+    options = (await run(who, "consult", topic="options")).output["card"]
+    if options["fly"] != (sorted(set(travel.pads(after)) - {target}) if walk else []):
+        raise RuntimeError("Unexpected destinations after travel or during cooldown")
     check_other_views()
     if (gap > destination.within or after.watch.flight_remaining > 0 or not after.watch.transformed
             or after.watch.flight_cooldown < 0 or cooled == walk
@@ -739,7 +742,13 @@ async def exercise(sessions, scenario, channels=None):
                 "route_commands": reached.commands_sent, "distance": round(distance(state(speaker))),
                 "speech_commands": sent.commands_sent, "out_of_range": missed.reason}
     if scenario == "economy":
+        await run(0, "navigate", place="shop", within=18.)
+        offers = (await run(0, "consult", topic="options")).output["card"]
+        if "Bread" not in offers["buy"] or offers["make"]:
+            raise RuntimeError("No bread at the first counter")
         await run(0, "market", item="Bread", max_spend=2)
+        if (await run(0, "consult", topic="options")).output["card"]["buy"]:
+            raise RuntimeError("A second purchase would exceed the remaining one coin")
         await run(0, operation="swap", slot=1, item="Bread", other_slot=5)
         await run(0, operation="select", slot=5, item="Bread")
         await run(0, operation="drop", slot=5, item="Bread")
@@ -751,6 +760,15 @@ async def exercise(sessions, scenario, channels=None):
         w = state(sessions[0])
         if w.inventory or w.fed <= 0 or w.coins != 1:
             raise RuntimeError("Unexpected meal result")
+        await run(1, "market", item="Cloth", max_spend=2)
+        await run(1, "navigate", place="engineer", within=18.)
+        offers = (await run(1, "consult", topic="options")).output["card"]
+        if set(offers["make"]) != {"Bandage"} or offers["buy"]:
+            raise RuntimeError("The engineer should accept only the cloth recipe")
+        await run(1, operation="make", index=offers["make"]["Bandage"])
+        w = state(sessions[1])
+        if w.coins or len(w.inventory) != 1 or w.inventory[0].item != "Bandage" or w.inventory[0].count != 2:
+            raise RuntimeError("The selected recipe failed to turn cloth and one coin into two bandages")
     else:
         def ballot(i):
             return sessions[i].world.latest(pb.CouncilObservation, capability_id=COUNCIL)
@@ -769,7 +787,13 @@ async def exercise(sessions, scenario, channels=None):
             await run(0, operation="speak", text="Кому нужна повязка?")
             await wait_watch(sessions[1], lambda _: any(seat.words == "Кому нужна повязка?" for seat in ballot(1).seats))
         await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting", timeout=35) for s in sessions))
+        permitted = (await run(0, "consult", topic="options")).output["card"]["vote"]
+        own = ballot(0).self
+        if permitted != [0, *sorted(s.number for s in ballot(0).seats if s.number != own)]:
+            raise RuntimeError("Ballot choices must include abstention and other participants only")
         await run(0, operation="vote", index=0)
+        if (await run(0, "consult", topic="options")).output["card"]["vote"]:
+            raise RuntimeError("Ballot was still offered after voting")
         if ballot(1).voted or any(seat.votes for seat in ballot(1).seats):
             raise RuntimeError("An open ballot disclosed another seat's vote")
         await asyncio.gather(*(run(i, operation="vote", index=0) for i in range(1, len(sessions))))

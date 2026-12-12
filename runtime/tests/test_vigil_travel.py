@@ -204,3 +204,18 @@ def test_night_card_uses_only_the_owners_open_indices():
     card = rule_card(query, scene(pads=sites()[:2]))
     assert card["openRoosts"] == [0, 3]
     assert card["roostReach"] == 33. and card["changedSpeed"] == 94.
+
+
+@pytest.mark.parametrize("v,choices", [
+    (scene(), (3, 4)), (scene(600), (0, 3)), (scene(active=False), ()), (scene(200), ()),
+    (scene(role="villager"), ()), (scene(flight_cooldown=1), ()), (scene(wounded=True), ()),
+    (scene(phase="day"), ()), (scene(clock=.4), ()),
+])
+def test_indexed_flight_mask_excludes_current_roost_and_private_or_inactive_choices(v, choices):
+    from actor_vigil.actions import indexed_choices
+    from actor_vigil.guidance import Question, rule_card
+
+    assert indexed_choices(v)["fly"] == choices
+    assert rule_card(Question(topic="options"), v)["fly"] == list(choices)
+    for index in choices:
+        assert Action(operation="fly", index=index).fields(v) == {"index": index}

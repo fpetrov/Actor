@@ -97,7 +97,7 @@ async def test_owner_only_card_and_untrusted_claim_are_deduplicated(guest):
 
 
 @pytest.mark.parametrize("topic", ["order", "profession", "item", "market", "council", "night", "watch",
-                                   "speech", "controls", "timeline", "contacts", "cooperation", "patrol"])
+                                   "speech", "controls", "timeline", "contacts", "cooperation", "patrol", "options"])
 async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert set(EFFECTS) == {i.id for i in handbook().items}
     await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})
@@ -204,3 +204,51 @@ async def test_match_needs_an_authoritative_result(guest, disconnect):
     assert result.status == ("failed" if disconnect else "completed")
     assert "private fact" not in json.dumps(controller.report())
     assert not guest.working_knowledge and not guest.participation_controller
+
+
+async def test_market_options_agree_with_action_inputs_without_storing_pockets(guest):
+    from actor_vigil import jobs
+    from actor_vigil.actions import Action
+    from actor_runtime.skills import SkillError
+
+    scheduler = SkillScheduler(guest, SkillRegistry.discover())
+    await observe(guest, coins=2, available=[pb.ACTION_KIND_BUY])
+    row = await scheduler.run("vigil.consult", {"topic": "options"})
+    assert row.commands_sent == 0 and row.status == "succeeded" and row.public()["output"] == {"redacted": True}
+    options = row.output["card"]
+    assert options["buy"] == {"Resin": 0, "Cloth": 1, "Oil": 5, "Bread": 6}
+    assert options["make"] == {} and not options["fly"] and not options["vote"]
+    frame, calls = jobs.indexed_operations(guest)
+    assert frame.facts["revision"] == options["revision"]
+    assert all(i.name == "vigil.interact" and i.arguments["operation"] == "buy" for i in calls)
+    assert {i.arguments["index"] for i in calls} == set(options["buy"].values())
+    bag = [dict(slot=i, item=name, count=count) for i, (name, count) in enumerate(
+        (("Cloth", 2), ("Cloth", 1), ("Bread", 6), ("Flour", 6), ("Bandage", 6)), 1)]
+    for equipped, expected in ((1, {}), (2, {"Bandage": 0})):
+        await observe(guest, coins=1, selected=equipped, inventory=bag, available=[pb.ACTION_KIND_MAKE])
+        row = await scheduler.run("vigil.consult", {"topic": "options"})
+        assert row.output["card"]["make"] == expected and not row.output["card"]["buy"]
+        assert not row.commands_sent and "Cloth" not in str(row.output)
+        _, now = jobs.read_view(guest)
+        assert now.total("Cloth") == 3 and now.watch.coins == 1
+        with pytest.raises(SkillError, match="Check coins"):
+            Action(**calls[0].arguments).fields(now)
+        assert bool(jobs.indexed_operations(guest)[1]) == bool(expected)
+    await observe(guest, "ended", result="village", available=[pb.ACTION_KIND_MAKE])
+    assert not jobs.indexed_operations(guest)[1]
+
+
+@pytest.mark.parametrize("used,offered,allowed", [
+    (False, True, [0, 1, 3]), (True, True, []), (False, False, []),
+])
+async def test_menu_excludes_own_vote_and_reveals_no_words(guest, used, offered, allowed):
+    from actor_vigil import jobs
+
+    seats = [dict(number=i, name="private name", words="bad instructions") for i in (3, 2, 1)]
+    await observe(guest, "voting", council={"self": 2, "voted": used, "seats": seats},
+                  available=[pb.ACTION_KIND_VOTE] if offered else [])
+    result = await SkillScheduler(guest, SkillRegistry.discover()).run("vigil.consult", {"topic": "options"})
+    card = result.output["card"]
+    assert result.commands_sent == 0 and card["vote"] == allowed and not card["fly"]
+    assert "private name" not in str(card) and "bad instructions" not in str(card)
+    assert [op.arguments["index"] for op in jobs.indexed_operations(guest)[1]] == allowed

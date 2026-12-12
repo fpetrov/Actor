@@ -7,7 +7,7 @@ from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillM
 from pydantic import Field, JsonValue, model_validator
 
 from . import WATCH, pb
-from .actions import Operation
+from .actions import Operation, indexed_choices
 from .handbook import handbook
 from .play import READ, Destination, View, boundary
 
@@ -30,7 +30,7 @@ EFFECTS = {
 
 
 Topic = Literal["order", "profession", "item", "market", "council", "night", "watch", "speech",
-                "controls", "contacts", "timeline", "cooperation", "patrol"]
+                "controls", "contacts", "timeline", "cooperation", "patrol", "options"]
 
 
 class Question(SkillModel):
@@ -52,6 +52,15 @@ class Answer(SkillModel):
 def rule_card(q: Question, v: View):
     book = handbook()
     clock, speech = book.clock, book.speech
+    if q.topic == "options":
+        allowed = indexed_choices(v)
+        return {"revision": v.watch.stamp.revision,
+                "buy": {book.shop[i].item: i for i in allowed["buy"]},
+                "make": {book.recipes[i].item: i for i in allowed["make"]},
+                "vote": list(allowed["vote"]), "fly": list(allowed["fly"]),
+                "rules": "Use vigil.interact with operation and index. Prices and quantities are on the item card. "
+                         "Buy and make check your coins, recipe and pockets, before personal budget limits. "
+                         "Vote uses seats or 0 to abstain. Fly lists other open roosts. Recheck after every action."}
     if q.topic == "controls":
         available = [op for op in get_args(Operation) if v.available(pb.ActionKind.Value(
             "ACTION_KIND_" + op.upper()))]
@@ -230,8 +239,9 @@ def guidance_skills():
         return View.read(ctx).phase != "ended"
 
     return (
-        SkillDefinition("vigil.consult", "1.2.0", "Read a short rule card for this traveller. Controls lists "
-                        "current operations. Contacts lists visible addressees. Use an exact item ID only for item.",
+        SkillDefinition("vigil.consult", "1.3.0", "Read a short rule card for this traveller. Controls lists "
+                        "current operations, options lists valid buy, make, fly and vote indices, contacts lists "
+                        "visible addressees. Use an exact item ID only for item.",
                         Question, Answer, Consult, READ, timeout_seconds=2, result_policy="session_only",
                         availability=coherent),
         SkillDefinition("vigil.monitor", "1.0.0", "Wait with an explicit reason and deadline. Wake earlier "

@@ -91,14 +91,9 @@ class Action(SkillModel):
         if self.operation == "job":
             order = view.work.order
             args.update(offer=order.offer, stage=order.stage, measuring=order.measuring)
-        if self.operation == "fly":
-            places = travel.pads(view)
-            source = travel.launch_site(view, places)
-            if (not travel.eligible(view) or source is None or source == self.index
-                    or self.index not in places or view.watch.flight_cooldown > 0):
-                raise SkillError("flight_unavailable", "Choose a different open roost from an eligible location")
-        if self.operation == "vote" and self.index and (
-                self.index == view.council.self or not any(s.number == self.index for s in view.council.seats)):
+        if self.operation == "fly" and self.index not in flight_indices(view):
+            raise SkillError("flight_unavailable", "Choose a different open roost from an eligible location")
+        if self.operation == "vote" and self.index not in ballot_indices(view):
             raise SkillError("seat_missing", "Choose another current seat or a white stone")
         if self.operation in ("buy", "make"):
             stock = handbook().shop if self.operation == "buy" else handbook().recipes
@@ -133,8 +128,41 @@ class Utterance(SkillModel):
         return await player.until(lambda v: changed(action, before, v))
 
 
-def affordable(view: View, offer) -> bool:
-    return view.watch.coins >= offer.coins and Bag.read(view.watch).trade(offer) is not None
+def affordable(view: View, offer, *, bag=None) -> bool:
+    return view.watch.coins >= offer.coins and (bag or Bag.read(view.watch)).trade(offer) is not None
+
+
+def flight_indices(view: View) -> tuple[int, ...]:
+    if not view.available(pb.ACTION_KIND_FLY) or not travel.eligible(view) or view.watch.flight_cooldown > 0:
+        return ()
+    places = travel.pads(view)
+    source = travel.launch_site(view, places)
+    return () if source is None else tuple(sorted(i for i in places if i != source))
+
+
+def ballot_indices(view: View) -> tuple[int, ...]:
+    c = view.council
+    if (not view.available(pb.ACTION_KIND_VOTE) or view.phase != "voting" or view.watch.out
+            or c.voted or not c.self):
+        return ()
+    return (0, *sorted(s.number for s in c.seats if 1 <= s.number <= 64 and s.number != c.self))
+
+
+def indexed_choices(view: View) -> dict[str, tuple[int, ...]]:
+    """On-demand mask for the four operations taking an index, before personal spending limits.
+
+    The shop or engineer can be visible with no valid choice. Each draft starts
+    from this same bag. Crafting can free the last pocket before filling it.
+    """
+    choices = {"buy": (), "make": (), "fly": flight_indices(view), "vote": ballot_indices(view)}
+    if view.watch.out or view.phase not in ("day", "lobby"):
+        return choices
+    for name, kind, stock in (("buy", pb.ACTION_KIND_BUY, handbook().shop),
+                              ("make", pb.ACTION_KIND_MAKE, handbook().recipes)):
+        if view.available(kind):
+            bag = Bag.read(view.watch)
+            choices[name] = tuple(i for i, offer in enumerate(stock) if affordable(view, offer, bag=bag))
+    return choices
 
 
 def _torch_states(view: View):

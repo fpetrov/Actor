@@ -4,11 +4,12 @@ from __future__ import annotations
 import math
 import time
 
-from actor_autonomy import Effect, Frame
+from actor_autonomy import Effect, Frame, Invoke
 from actor_runtime.job_port import SkillPort
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 
 from . import pb
+from .actions import indexed_choices
 from .handbook import handbook
 from .match import scope
 from .play import OBSERVATIONS, View
@@ -27,6 +28,16 @@ def read_view(session):
 
 def project(session) -> Frame:
     return read_view(session)[0]
+
+
+def indexed_operations(session) -> tuple[Frame, tuple[Invoke, ...]]:
+    """For a policy requesting explicit menu entries, without expanding every movement frame."""
+    frame, view = read_view(session)
+    if "vigil.interact" not in frame.legal:
+        return frame, ()
+    options = indexed_choices(view)
+    return frame, tuple(Invoke(name="vigil.interact", arguments={"operation": op, "index": i})
+                        for op, indices in options.items() for i in indices)
 
 
 def from_view(v: View, owner: str, episode: str, *, stale=False) -> Frame:
