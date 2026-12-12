@@ -13,14 +13,15 @@ PANELS = ("care", "response")
 CHECKS = ("patient_visits", "direct_interventions", "successful_rescues", "player_rescues", "resident_rescues")
 SECONDS = ("civilian_seconds", "wounded_seconds", "visible_seconds")
 FIELDS = (*CHECKS, *SECONDS, "villagers", "seen", "healthy_again", "started", "attempted", "confirmed",
-          "patients_targeted", "several_helpers", "players_treated", "residents_treated")
+          "patients_targeted", "several_helpers", "players_treated", "residents_treated",
+          "anonymous_approaches", "anonymous_started")
 EPS = .00001
 
 
 def design(panel):
     if panel not in PANELS:
         raise ValueError("Unknown patient coverage protocol")
-    return dict(study="vigil.coverage.v1", panel=panel)
+    return dict(study="vigil.coverage.v2", panel=panel)
 
 
 def counts(player, treated):
@@ -36,12 +37,14 @@ def counts(player, treated):
             or max(hurt, visible) > budget + .1):
         raise ValueError("Inconsistent personal injury observations")
     started, attempted, confirmed = set(), set(), set()
+    anonymous, approaches = set(), 0
     for job in player["actions"]:
         if job["goal"] not in ("approach", "rescue"):
             continue
         patient = job["patient"]
         key = job["incident"]
-        if (type(patient) is not int or patient <= 0 or patient in (player["ref"], play.BEAST)
+        if (type(patient) is not int or patient <= 0 or patient == player["ref"]
+                or patient == play.BEAST and job["goal"] != "approach"
                 or not isinstance(key, str) or not key.startswith(f"patient.{patient}.")):
             raise ValueError("Expected a visible patient in this observer's history")
         n = key.removeprefix(f"patient.{patient}.")
@@ -49,6 +52,10 @@ def counts(player, treated):
                 or int(n) > seen or type(job["ok"]) is not bool):
             raise ValueError("Invalid observer episode")
         started.add(key)
+        if patient == play.BEAST:
+            # An appearance can start a trip, but cannot identify a patient.
+            anonymous.add(key)
+            approaches += 1
         if job["goal"] == "rescue":
             attempted.add(key)
             if job["ok"]:
@@ -57,7 +64,8 @@ def counts(player, treated):
     if len(started) > seen:
         raise ValueError("Too many observer episodes")
     return dict(villagers=1, seen=seen, healthy_again=closed, civilian_seconds=budget, wounded_seconds=hurt,
-                visible_seconds=visible, started=len(started), attempted=len(attempted), confirmed=len(confirmed))
+                visible_seconds=visible, started=len(started), attempted=len(attempted), confirmed=len(confirmed),
+                anonymous_started=len(anonymous), anonymous_approaches=approaches)
 
 
 def collect(_seed, _arm, people, _settings):
@@ -69,7 +77,8 @@ def collect(_seed, _arm, people, _settings):
     for player in people:
         if player["summary"]["role"] == "villager":
             out.update(counts(player, treated))
-            visitors.update({j["patient"] for j in player["actions"] if j["goal"] in ("approach", "rescue")})
+            visitors.update({j["patient"] for j in player["actions"] if j["goal"] in ("approach", "rescue")
+                             and j["patient"] != play.BEAST})
     # Join public human handles after the watch. No observer's episode ID
     # or private line is ever shared with another guest or written to blocks.
     out.update(players_treated=len(treated & roster), residents_treated=len(treated - roster),
@@ -89,14 +98,18 @@ def validate(row, cell, seats):
             or row["healthy_again"] > row["seen"]):
         raise ValueError("Inconsistent coverage counts or room scores")
     distinct = row["players_treated"] + row["residents_treated"]
+    named = row["started"] - row["anonymous_started"]
+    trips = row["patient_visits"] - row["anonymous_approaches"]
     if (row["successful_rescues"] != row["player_rescues"] + row["resident_rescues"]
             or row["successful_rescues"] > row["direct_interventions"]
-            or not distinct <= row["confirmed"] <= row["attempted"] <= row["started"] <= row["seen"]
-            or not distinct <= row["patients_targeted"] <= row["started"]
+            or not row["anonymous_started"] <= row["anonymous_approaches"] <= row["patient_visits"]
+            or bool(row["anonymous_started"]) != bool(row["anonymous_approaches"])
+            or not distinct <= row["confirmed"] <= row["attempted"] <= named <= row["started"] <= row["seen"]
+            or not distinct <= row["patients_targeted"] <= named
             or row["several_helpers"] > row["patients_targeted"]
-            or row["patients_targeted"] + row["several_helpers"] > row["started"]
-            or bool(row["patients_targeted"]) != bool(row["started"])
-            or row["started"] > row["attempted"] + row["patient_visits"]
+            or row["patients_targeted"] + row["several_helpers"] > named
+            or bool(row["patients_targeted"]) != bool(named)
+            or named > row["attempted"] + trips or bool(trips) and not named
             or row["players_treated"] > seats):
         raise ValueError("Inconsistent injuries and treatment attempts")
     for distinct_key, total_key in (("players_treated", "player_rescues"), ("residents_treated", "resident_rescues"),

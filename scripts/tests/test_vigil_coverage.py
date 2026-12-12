@@ -51,6 +51,33 @@ def test_anonymous_self_or_missing_patient_is_ineligible(patient):
         block(people)
 
 
+def test_unnamed_form_is_an_observed_episode_and_never_a_shared_identity():
+    trip = action(study.play.BEAST, goal="approach", ok=False)
+    row = block([guest(1, trip, trip, seen=1), guest(2, trip, seen=1), guest(3), guest(4)])
+    assert row["started"] == row["seen"] == row["anonymous_started"] == 2
+    assert row["anonymous_approaches"] == row["patient_visits"] == 3
+    assert row["patients_targeted"] == row["several_helpers"] == row["players_treated"] == 0
+    cell = {k: row[k] for k in study.CHECKS}
+    study.validate(row, cell, 4)
+    for change in (dict(anonymous_started=0), dict(anonymous_started=3), dict(anonymous_approaches=4),
+                   dict(anonymous_approaches=2), dict(patients_targeted=1), dict(several_helpers=1)):
+        with pytest.raises(ValueError):
+            study.validate(dict(row, **change), cell, 4)
+
+
+def test_anonymous_approach_cannot_become_a_recovery_or_erase_a_distinct_patient():
+    people = room()
+    people[0]["actions"].append(action(study.play.BEAST, goal="approach"))
+    row = block(people)
+    assert row["started"] == 5 and row["anonymous_started"] == 1
+    assert row["patients_targeted"] == 2 and row["several_helpers"] == 1
+    assert row["successful_rescues"] == 3
+    study.validate(row, row, 4)
+    people[0]["actions"].append(action(study.play.BEAST, ok=False))
+    with pytest.raises(ValueError, match="patient"):
+        block(people)
+
+
 @pytest.mark.parametrize("incident", ["patient.7.1", "patient.3.0", "patient.3.01", "patient.3.4",
                                       "patient.3.1.2", "patient.3.-1", "patient.3.²", None])
 def test_require_observer_scoped_episode(incident):
