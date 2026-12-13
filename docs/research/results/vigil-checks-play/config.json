@@ -1,0 +1,66 @@
+{
+  "build": {
+    "assembly": "78d2ce6094ad53cfadddc35707b3a501f044450b91ac2c45bd2b3670e5333b4a",
+    "executable": "2d11eec7e036fc552a6a69bdb902387a402d3ced657188e9c87a35fe6bb245da"
+  },
+  "cases": {
+    "human": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "human",
+      "seats": 4,
+      "seed": 676
+    },
+    "mixed": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "mixed",
+      "profile": "",
+      "scenario": "human",
+      "seats": 4,
+      "seed": 678
+    },
+    "varied": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "varied",
+      "profile": "",
+      "scenario": "watch",
+      "seats": 4,
+      "seed": 677
+    },
+    "watch": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "hybrid",
+      "scenario": "watch",
+      "seats": 4,
+      "seed": 675
+    }
+  },
+  "group": "play",
+  "profiles": {
+    "hybrid": "b029440b26bbb713a5af8e31abb4c878432ffccdd27a50c867fe4d37da16e567",
+    "mixed": [
+      "561bfa49246ce1f833c70a8c1ae88dd191bb485e86537a203b35f3b3729f8bad",
+      "b029440b26bbb713a5af8e31abb4c878432ffccdd27a50c867fe4d37da16e567",
+      "561bfa49246ce1f833c70a8c1ae88dd191bb485e86537a203b35f3b3729f8bad"
+    ],
+    "varied": [
+      "61dc315403b0b5e5b22706a578238b4c175fe3226b99c1501e57907e7fabbe95",
+      "827e93cc1ac7fbebb083d5d382b30a11e7c3a5806653d6ffa90d6d9e0ae84295",
+      "057ef6832c77912545783a37de388a4210cf2aa5d2b6224107f19312bb2e2521",
+      "e1be787fcad6e88f40ee60b4733d9bdb1171e2fd6f8c37ba4b24927da96a497d"
+    ]
+  },
+  "recipe": null,
+  "runner": "2dec80a15b0850c0b5ec843ee0276a3c9ca32ebfece3f0ebe98c8655ed0a668c",
+  "seconds": 340,
+  "source": "b0a0c4e47ff3ce40bfad448d1d8b3cf904c0388735805edde9aa96724f060e8b",
+  "study": "vigil.checks.v1",
+  "table": "1d4580076685ea6017ba29ec6a464cf2a58aafa609b0adeac32b3a91dd2d982c",
+  "weights": null
+}

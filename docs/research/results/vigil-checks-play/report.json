@@ -1,0 +1,127 @@
+{
+  "affected_rooms": 0,
+  "checks": {
+    "human": {
+      "active_completions": 31,
+      "agents": 3,
+      "decisions": 139,
+      "elapsed": 222.633,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 2.324658332625404
+      },
+      "reactions": {
+        "attempts": 18,
+        "commands": 18,
+        "completed": 17,
+        "during_work": 1
+      },
+      "terminal": 3,
+      "wall_person_seconds": {
+        "between": 0.35194527893327177,
+        "command": 170.11481879814528,
+        "decision": 0.4262614219915122,
+        "episode_other": 1.3752956909593195,
+        "read_only": 381.6665217131376,
+        "restart": 0.8814938324503601,
+        "suspended": 112.53734718123451,
+        "waiting": 0.44793070713058114
+      },
+      "winner": "monster"
+    },
+    "mixed": {
+      "active_completions": 33,
+      "agents": 3,
+      "decisions": 167,
+      "different_strategies": 2,
+      "elapsed": 222.587,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 1.6467812086921185
+      },
+      "reactions": {
+        "attempts": 12,
+        "commands": 12,
+        "completed": 12,
+        "during_work": 5
+      },
+      "terminal": 3,
+      "wall_person_seconds": {
+        "between": 0.27986432868056,
+        "command": 167.09705979027785,
+        "decision": 0.5800153773743659,
+        "episode_other": 1.8754099593497813,
+        "read_only": 468.4338009573985,
+        "restart": 1.4291170847136527,
+        "suspended": 27.52722312696278,
+        "waiting": 0.3760396260768175
+      },
+      "winner": "monster"
+    },
+    "varied": {
+      "active_completions": 57,
+      "agents": 4,
+      "decisions": 244,
+      "different_strategies": 4,
+      "elapsed": 220.597,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 4.337167415767908
+      },
+      "reactions": {
+        "attempts": 31,
+        "commands": 31,
+        "completed": 27,
+        "during_work": 11
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.5655555785633624,
+        "command": 285.5556829182897,
+        "decision": 0.6200516996905208,
+        "episode_other": 2.0129553850274533,
+        "read_only": 484.491432411829,
+        "restart": 1.604733250103891,
+        "suspended": 106.51632533990778,
+        "waiting": 0.9191443335730582
+      },
+      "winner": "monster"
+    },
+    "watch": {
+      "active_completions": 29,
+      "agents": 4,
+      "decisions": 113,
+      "elapsed": 132.001,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 2.1473830023314804
+      },
+      "proposals": {
+        "ensemble": 7,
+        "q": 14
+      },
+      "reactions": {
+        "attempts": 18,
+        "commands": 18,
+        "completed": 18,
+        "during_work": 1
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.26114632678218186,
+        "command": 154.0880692906212,
+        "decision": 0.29976549558341503,
+        "episode_other": 0.8229417111724615,
+        "read_only": 334.29004991962574,
+        "restart": 0.9952379590831697,
+        "suspended": 36.40582887874916,
+        "waiting": 0.7276688332203776
+      },
+      "winner": "village"
+    }
+  },
+  "config_sha256": "4c86e1c9d97d3e9189c5812145e27c3e1c38a5cd8db27d2b6f7704fae4848d5a",
+  "guests": 16,
+  "logs_sha256": "87a59838618f7fed80585b47233f110811f69fb517919fe796205797a1e82998",
+  "rooms": 4
+}

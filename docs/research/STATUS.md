@@ -841,3 +841,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 * The `20eeb0f` isolated installation matched runtime, autonomy, research, Vigil and generated extension trees. Checked the six group plans, totalling 38 cases and 164 guest seats. Each group requires independent native logs and a fresh verification of its results. These are functional checks outside the paired panels.
 * [Travel](transit.md#полёт-и-ходьба-в-игре) passed four rooms and 16 guests with no flagged logs. The two trips took 2.397 and 2.383 s vs 13.319 and 14.009 s for walking. Both options reached their destination. Only the flyer incurred a cooldown. The three other guests saw no private pads or timers in the checked views.
+
+## 2026-12-13 · Installed room launcher
+
+[Four play cases](acceptance.md#место-для-человека-и-наблюдение-за-агентом) on `20eeb0f` completed with 16 guest processes and no detected native errors. The command-line path reserved the first seat in two cases, assigned every seat in two and confirmed terminal results for all 14 agents. They completed 150 tasks with commands and 74 of 79 reactions. The harness supplied no keyboard or camera input. These cases exercise the seating and lifecycle paths. They do not measure the experience of human participants.
