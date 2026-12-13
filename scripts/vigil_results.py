@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import re
 
-from actor_research import artifacts, council_time, stats
+from actor_research import artifacts, council_time, stats, visits
 from vigil_matrix import Panel
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +62,7 @@ EXTRA = {
                 "exchange_overheard", "marked_overheard", "exchange_wait_s"),
 }
 EXTRA["verdict-minute"] = (*EXTRA["verdict"], *council_time.METRICS)
+EXTRA["visits"] = ("covert_claims", *visits.METRICS)
 
 
 def measured(value):

@@ -6,7 +6,7 @@ from typing import Literal, Self
 from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillModel
 from pydantic import Field, model_validator
 
-from . import aid, appeals, companion, pb, sharing, travel
+from . import aid, appeals, companion, pb, sharing, travel, visits
 from .actions import Action, Utterance, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
@@ -20,9 +20,16 @@ class Walk(Destination):
     follow_wound: bool = False
     companion_receipt: int | None = Field(None, ge=1, lt=2**63)
     standby_after: int | None = Field(None, ge=1, lt=2**63)
+    visit_after: int | None = Field(None, ge=0, lt=2**63)
+    visit_late: bool = False
 
     @model_validator(mode="after")
     def aid_route(self) -> Self:
+        if self.visit_late and self.visit_after is None:
+            raise ValueError("Specify a starting receipt for a late visit")
+        if self.visit_after is not None and (self.place not in ("person", "belfry") or self.follow_wound
+                                             or self.companion_receipt is not None or self.standby_after is not None):
+            raise ValueError("A social visit needs a visible person or the belfry and no other route guard")
         if self.aid_receipt is not None and self.place != "point":
             raise ValueError("A call for aid can only guard an approach to a point")
         if self.follow_wound and self.place != "person":
@@ -220,6 +227,12 @@ class VigilSkill(ActorSkill):
                 current, effect = await sharing.execute(player, arguments)
             case travel.Travel():
                 current, effect = await travel.execute(player, arguments)
+            case Walk(visit_after=n, target=person) if n is not None:
+                window = visits.Window(n, arguments.visit_late)
+                def visiting(v):
+                    return visits.possible(v, initial.watch.earshot.self, person or visits.BELL, window)
+                current = await player.walk(arguments, guard=visiting, seconds=visits.BUDGET)
+                effect = "arrived"
             case Walk(aid_receipt=n) if n is not None:
                 guard = appeals.Approach(initial, n, context.now)
                 current, effect = await player.walk(arguments, guard=guard), "arrived"
@@ -302,7 +315,7 @@ def ready_in(model, v):
 def skill_package():
     def make(name, model, description, timeout):
         commands = {Walk: (MOVE,), Action: (ACTION,), Utterance: (SPEECH,)}.get(model, (MOVE, ACTION))
-        version = {Walk: "1.4.0", Rescue: "1.2.0"}.get(model, "1.0.0")
+        version = {Walk: "1.5.0", Rescue: "1.2.0"}.get(model, "1.0.0")
         return SkillDefinition(f"vigil.{name}", version, description, model, Outcome, VigilSkill,
             READ + commands, tuple(c.capability_id for c in commands), timeout_seconds=timeout,
             result_policy="session_only", availability=lambda ctx: _ready(model, ctx))
@@ -318,6 +331,8 @@ def skill_package():
              "a patient, a new receipt, lost contact or expiry. "
              "Belfry standby_after uses your latest receipt number. Stop on a new receipt, "
              "a patient, danger, a missing spare bandage or the end of the volunteer window. "
+             "For a marked traveller with three runes, visit a visible person or the belfry for up to 8s. "
+             "Set visit_after to the latest turn or zero, visit_late for the full pre-bell window. "
              "Roost indices start at zero. On a point approach, optional aid_receipt "
              "is the fresh local request number. Stop to reconsider on expiry, withdrawal or a visible patient.", 55),
         make("travel", travel.Travel, "Vampire at night. Walk, optionally flying once between known open "

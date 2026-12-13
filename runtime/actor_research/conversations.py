@@ -270,6 +270,10 @@ def grade(players, *, meter=None):
             if "field_choices" not in p:
                 raise ValueError("Incomplete field choice sample")
             counts.update(field_choices.measure(p))
+    if any("visits" in p for p in players):
+        from . import visits
+        counts.update(visits.counts(players, monster))
+        counts["visit_games"] += 1
     if any("stock" in p for p in players):
         from . import stock
         counts.update(stock.counts(players))

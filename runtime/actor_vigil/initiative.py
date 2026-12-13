@@ -6,7 +6,7 @@ import math
 
 from actor_autonomy.inference import PENDING
 
-from . import appeals, clarification, pb
+from . import appeals, clarification, pb, visits
 from .actions import Utterance
 from .audience import Audience
 from .counsel import INVITES
@@ -91,7 +91,7 @@ def expected_audience(v, plan, others):
 class Initiative:
     """Choose at most once per opportunity. No provider waits in this loop."""
     def __init__(self, ledger, *, select=None, max_choices=48, audience=False,
-                 clarify="passing", wording=None, early_cover=False, informal=False):
+                 clarify="passing", wording=None, early_cover=False, informal=False, late_visit=False):
         if clarify not in clarification.MODES:
             raise ValueError("Unknown clarification strategy")
         self.clarify, self.wording = clarify, wording
@@ -104,6 +104,7 @@ class Initiative:
         self.index = sorted(ledger.names).index(ledger.me)
         self.cover = 0
         self.early_cover, self.informal = early_cover, informal
+        self.visit_end = visits.end(late_visit)
 
     def _opportunities(self, frame, v, now):
         b, w = self.book, v.watch
@@ -148,6 +149,8 @@ class Initiative:
             record = {"day": b.day, "phase": v.phase, "topic": choice.topic, "trigger": choice.trigger,
                       "options": offers, "choice": offers[i], "source": source, "revision": w.stamp.revision,
                       "status": "withheld", "subject": 0, "target": 0, "reply": 0, "voice": ""}
+            if choice.topic == "covert":
+                record["cover_tick"] = visits.tick(w.clock)
             if v.phase == "discussion":
                 # Log the decision snapshot, before any wait for a receipt.
                 duration = v.discussion_seconds
@@ -351,7 +354,7 @@ class Initiative:
                     yield Choice("introduction", 0, (*choices, None))
                     return
         if (self.audience and b.cursed and w.runes and not b.declared and not self.cover
-                and v.phase == "day" and .33 <= w.clock < .56 and not b.accusers(b.me)
+                and v.phase == "day" and .33 <= w.clock < self.visit_end and not b.accusers(b.me)
                 and (b.day, "covert", 0) not in self.handled):
             story = self.audience.private_bluff(nearby, local)
             if story:

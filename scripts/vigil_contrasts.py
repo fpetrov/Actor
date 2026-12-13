@@ -101,6 +101,22 @@ def verdict(panel):
                               starts=panel["seeds"], paired=matched.family(series)), digits=10)
 
 
+def visits(panel):
+    names = ("stay", "visit", "linger", "both")
+    check_design(panel, (*names, "repeat"), "stay")
+    groups = {k: integers(panel, "quiet_delivered", 1, k) for k in panel["arms"]}
+    if any(n not in (0, 1) for rows in groups.values() for n in rows):
+        raise ValueError("Expected at most one delivered quiet claim per watch")
+    rows = list(zip(*(groups[k] for k in names), strict=True))
+    series = {
+        "visit": ([v + b - s - l for s, v, l, b in rows], 2),
+        "linger": ([l + b - s - v for s, v, l, b in rows], 2),
+        "interaction": ([b - l - v + s for s, v, l, b in rows], 1),
+    }
+    return stats.rounded(dict(config=panel["config"], comparisons=len(series),
+                              starts=panel["seeds"], paired=matched.family(series)), digits=10)
+
+
 def check_design(panel, names, reference):
     if (panel["reference"] != reference or set(panel["arms"]) != set(names) or panel["seats"] != 4
             or len(set(panel["seeds"])) != len(panel["seeds"])):
@@ -237,7 +253,7 @@ if __name__ == "__main__":
                "witness": witness,
                "reword": reword, "care": care, "professions": professions, "timing": timing, "sharing": sharing,
                "coordination": coordination, "routes": routes, "families-live": families, "standby": standby,
-               "warnings": warnings}
+               "warnings": warnings, "visits": visits}
     p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")
     args = p.parse_args()

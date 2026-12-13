@@ -10,8 +10,9 @@ import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import alerts, council_time, field_choices, markets, recovery, rests, supplements
+from actor_research import alerts, council_time, field_choices, markets, recovery, rests, supplements, visits
 from actor_runtime import skills
+from actor_vigil import visits as meetings
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, strategy, testimony, training, triage, warnings)
 import vigil_guides
@@ -112,6 +113,8 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
             survey["warning_hold"] = x["warning_hold"]
         if d.choice == "recover":
             survey["self_care"] = recovery.receipt(d)
+        if d.choice == "visit":
+            survey.update(destination=x["visit_target"], visit_tick=meetings.tick(x["clock"]), runes=x["runes"])
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
                         **survey,
                         "job": d.result.job, "generation": d.before.generation, "segment": d.segment,
@@ -155,6 +158,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
         "self_transitions": driver.activity.observed_transitions["recover"],
         "assignment_day": book.day,
         "care": getattr(options, "conduct", "standard"),
+        **({"visits": options.conduct} if getattr(options, "conduct", None) in meetings.MODES else {}),
         **({"market_sample": {"first": offers.first, "trade": initial.facts["trade"]}} if offers is not None else {}),
         **({"field_choices": pauses.export()} if pauses is not None else {}),
         **({"aid_window": True} if aid_window else {}),
@@ -196,6 +200,9 @@ async def run(args, *, bundle=None):
     rotate = getattr(args, "trade_cycle", False)
     if rotate:
         config["trade_cycle"] = True
+    if config.get("conduct") in meetings.MODES and (
+            not rotate or args.silent or args.channels != "personal" or args.seats != 4):
+        raise ValueError("Measure visits in speaking four-person rooms with rotating professions")
     if getattr(args, "endorsement", None) is not None:
         if args.endorsement not in verdict.MODES or args.silent or args.channels == "local":
             raise ValueError("Endorsement comparison requires a speaking council")
@@ -257,6 +264,7 @@ async def run(args, *, bundle=None):
             meter["startup"] = stats.rounded(startup)
         morning.check_assignment(participants, seed, first_jobs)
         markets.check_assignment(participants, seed, rotate)
+        visits.check_assignment(participants, config.get("conduct"))
         verdict.check_assignment(participants, config.get("endorsement"))
         council_time.check_assignment(participants, config.get("discussion_seconds"))
         supplements.check_assignment(participants, config.get("witness"), config.get("witness_profile"))
@@ -275,6 +283,7 @@ async def run(args, *, bundle=None):
                         audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
                         markets, rests, field_choices, alerts, warnings, recovery,
                         *([council_time] if "discussion_seconds" in config else []),
+                        *([visits, meetings] if config.get("conduct") in meetings.MODES else []),
                         *([supplements, strategy, testimony] if witness else [])])
     artifacts.verify(run.path)
 

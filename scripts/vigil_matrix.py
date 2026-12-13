@@ -12,8 +12,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import alerts, council_time, markets, positions, recovery, supplements
-from actor_vigil import warnings
+from actor_research import alerts, council_time, markets, positions, recovery, supplements, visits
+from actor_vigil import visits as meetings, warnings
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -40,7 +40,7 @@ class Arm(BaseModel):
     witness: Literal["shadow", "guarded"] | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
                      "signal", "greedy", "total", "pledges", "sharing", "monitor", "attentive",
-                     "equipped", "standby", "notice", "heed", "delayed"] = Field(
+                     "equipped", "standby", "notice", "heed", "delayed", "stay", "visit", "linger", "visit_late"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
@@ -78,6 +78,10 @@ class Panel(BaseModel):
             raise ValueError("Measure warnings in every arm with local speech enabled")
         if len({a.trade_cycle for a in self.arms.values()}) > 1:
             raise ValueError("Rotate professions equally across treatments")
+        if (any(a.conduct in meetings.MODES for a in self.arms.values()) and
+                (self.seats != 4 or any(a.conduct not in meetings.MODES or not a.trade_cycle
+                 or a.channels != "personal" or a.silent for a in self.arms.values()))):
+            raise ValueError("Measure visits throughout a four-person panel with rotating professions")
         if len({a.aid_window for a in self.arms.values()}) > 1:
             raise ValueError("Collect rescue delays equally across treatments")
         if len({a.bell_window for a in self.arms.values()}) > 1:
@@ -167,6 +171,7 @@ def checked_game(folder, meta, expected, seed):
         raise ValueError("Missing or unexpected bell observations")
     morning.check_assignment(participants, seed, expected.get("first_jobs"))
     markets.check_assignment(participants, seed, expected.get("trade_cycle", False))
+    visits.check_assignment(participants, expected.get("conduct"))
     verdict.check_assignment(participants, expected.get("endorsement"))
     council_time.check_assignment(participants, expected.get("discussion_seconds"))
     supplements.check_assignment(participants, expected.get("witness"), expected.get("witness_profile"))
@@ -279,6 +284,8 @@ def cohort(rows):
             metrics[seed].update({k: c[k] for k in supplements.COUNTS})
         if c.get("profession_games"):
             metrics[seed].update({k: c[k] for k in (*markets.METRICS, *markets.TRADES)})
+        if c.get("visit_games"):
+            metrics[seed].update({k: c[k] for k in visits.METRICS})
         if c.get("rest_profiles"):
             if c["rest_profiles"] != c["profiled"]:
                 raise ValueError("Mixed rest schemas within a watch")
@@ -528,12 +535,14 @@ def score(panel, root, output, *, opening=None):
                               **endorsement_effects(panel, reports),
                               **route_effects(panel, reports), **cost_effects(panel, reports),
                               **repair_effects(panel, reports), **transfer_effects(panel, reports),
+                              **factorial_effects(panel, reports, "conduct", "stay", "visit", "linger", "visit_late"),
                               **aid_effects(panel, reports), **timing_effects(panel, reports),
                               **sharing_effects(panel, reports), **conduct_pair(panel, reports, "standby", "equipped"),
                               **conduct_pair(panel, reports, "heed", "delayed"),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], bells, conversations, stats, files, standby, positions, alerts, warnings, recovery,
-                *([council_time] if panel.arms[panel.reference].discussion_seconds else [])])
+                *([council_time] if panel.arms[panel.reference].discussion_seconds else []),
+                *([visits, meetings] if panel.arms[panel.reference].conduct in meetings.MODES else [])])
     files.verify(output)
 
 

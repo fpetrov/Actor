@@ -10,7 +10,7 @@ from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper, pb, sharing, triage, warnings
+from . import WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper, pb, sharing, triage, visits, warnings
 from .duties import action, approach, interact, objective
 from .handbook import handbook
 from .initiative import Initiative, destination
@@ -21,7 +21,7 @@ from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
 CONDUCT = ("standard", "audience", "partners", "combined", "early", "sharing", "monitor", "attentive",
-           "equipped", "standby", "companion", *inquiry.MODES, *triage.MODES, *warnings.DELAYS)
+           "equipped", "standby", "companion", *inquiry.MODES, *triage.MODES, *warnings.DELAYS, *visits.MODES)
 
 
 class Perspective(keeper.Outlook):
@@ -127,7 +127,8 @@ class Perspective(keeper.Outlook):
                 self.initiative = Initiative(self.book, select=self.select,
                     clarify=self.clarify, wording=self.wording,
                     early_cover=self.conduct == "early", informal=self.informal,
-                    audience=self.conduct in ("audience", "combined"))
+                    audience=self.conduct in ("audience", "combined", *visits.MODES),
+                    late_visit=self.conduct in visits.LATE)
             self.book.observe(v, now)
             if self.initiative.audience:
                 self.initiative.audience.watch(v)
@@ -189,6 +190,8 @@ class Perspective(keeper.Outlook):
             extra.update(self.exchanges.fields(v, self.book, x, extra, now))
         if self.warning:
             extra["warning_hold"] = self.warning.observe(self.book, previous, x, extra, now)
+        if self.conduct in visits.WALK and x["role"] != "villager":
+            extra.update(visits.fields(v, self.initiative, self.conduct in visits.LATE))
         if self._last_social:
             last, conditions = self._last_social
             for key in conditions:
@@ -278,6 +281,11 @@ class Company(keeper.Keeper):
         if x["opening"]:
             return Agenda((), "listen", .35)
         agenda = super().__call__(frame)
+        if not agenda.goals and (peer := x.get("visit_target")):
+            window = dict(visit_after=x["visit_after"], visit_late=x["visit_late"])
+            step = (approach("belfry", 40., **window) if peer == visits.BELL else
+                    approach("person", 22., target=peer, **window))
+            return Agenda((objective("visit", 1, step, cooldown=90.),), agenda.wait_reason, 1.)
         if (x["role"] != "villager" or x["phase"] not in ("day", "night") or x["out"] or x["bench"]
                 or x["busy"] or x["changing"] or x["bleeding"] or x["wounded"] or not x["can_move"]):
             return agenda
@@ -355,7 +363,7 @@ def wake(frame):
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
             x.get("prepare_backup"), x.get("position_backup"),
             x.get("check_ref"), x.get("check_ready"), x.get("check_near"), x.get("assisting"),
-            x.get("warning_hold"))
+            x.get("warning_hold"), x.get("visit_target"))
 
 
 def urgency(frame, *, convene=True):

@@ -185,3 +185,16 @@ def test_sharing_averages_channel_effects_without_counting_transfers_as_treatmen
     sample = design("sharing", successful_rescues=[1, 1, 0, 1])
     rows = table.sharing(sample)["paired"]
     assert rows["sharing"]["delta"] == .5 and rows["interaction"]["delta"] == 1
+
+
+def test_movement_and_deadline_are_distinct_comparisons_across_fresh_starts():
+    p = design("visits", quiet_delivered=(0, 1, 1, 0, 1))
+    measured = table.visits(p)
+    assert {k: d["delta"] for k, d in measured["paired"].items()} == dict(
+        visit=1., linger=0., interaction=0.)
+    assert measured["comparisons"] == 3
+    p["metrics"]["quiet_delivered"]["repeat"]["points"][:] = [0] * 16
+    assert table.visits(p) == measured
+    p["metrics"]["quiet_delivered"]["both"]["points"][0] = 2
+    with pytest.raises(ValueError, match="one delivered"):
+        table.visits(p)

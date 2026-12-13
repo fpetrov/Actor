@@ -483,3 +483,20 @@ def test_one_minute_clock_is_measured_for_the_entire_panel_including_silent_watc
     players[1].pop("council_clock")
     with pytest.raises(ValueError, match="clock"):
         vm.conversations.grade(players)
+
+
+def test_visits_preserve_assignment_control_and_rotate_trades():
+    path = Path(__file__).parents[2] / "experiments/vigil-social/visits.json"
+    plan = vm.Panel.model_validate_json(path.read_bytes())
+    assert len(list(plan.order())) == 80
+    assert plan.settings(2800, "both", {})["conduct"] == "visit_late"
+    for changes in (dict(channels="meeting"), dict(conduct="standard"), dict(silent=True)):
+        raw = plan.model_dump()
+        raw["arms"]["visit"].update(changes)
+        with pytest.raises(ValueError, match="visits"):
+            vm.Panel.model_validate(raw)
+    raw = plan.model_dump()
+    for arm in raw["arms"].values():
+        arm["trade_cycle"] = False
+    with pytest.raises(ValueError, match="visits"):
+        vm.Panel.model_validate(raw)

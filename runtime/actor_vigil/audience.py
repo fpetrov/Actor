@@ -149,14 +149,18 @@ class Audience:
                 options.append((key, Delivery(listener, mode, subject, value)))
         return max(options, key=lambda pair: pair[0])[1] if options else None
 
+    def prospects(self, local):
+        b = self.book
+        # Never recruit a possible witness to the same incident, a known
+        # accuser or a partner who has already identified somebody else.
+        return [r for r in local if r not in self.near_collection and r not in b.accusers(b.me)
+                and not any(e.note.first_hand and e.speaker == r for e in b.shared(r))]
+
     def private_bluff(self, nearby, local):
         b = self.book
         if not b.cursed or len(b.others) < 2:
             return None
-        # Never recruit a possible witness to the same incident, a known
-        # accuser or a partner who has already identified somebody else.
-        candidates = [r for r in local if r not in self.near_collection and r not in b.accusers(b.me)
-                      and not any(e.note.first_hand and e.speaker == r for e in b.shared(r))]
+        candidates = self.prospects(local)
         options = []
         for target in b.others:
             if target in b.allies:
