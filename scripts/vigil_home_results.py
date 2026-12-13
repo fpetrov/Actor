@@ -187,3 +187,46 @@ def verify_crowd(entries, manifests, configs, reports):
     source, comparison = (manifests[name]["source_sha256"] for name in CROWD)
     if {k for k in source if source[k] != comparison[k]} != CROWD_POLICY:
         raise ValueError("The eight-seat study must change only the timing policy")
+
+
+DELAYED = ("vigil-delayed-before", "vigil-delayed")
+DELAYED_SOURCES = (CROWD_SOURCES - {"actor_vigil.street"}) | {"vigil_audit"}
+
+
+def verify_delayed(entries, manifests, configs, reports):
+    """Keep every response including zero or several, with an independently audited opening."""
+    from actor_research import artifacts
+
+    names = {n for n, c in configs.items() if n in DELAYED or c.get("study") == "vigil.delayed.v1"}
+    if not names:
+        return
+    first, second = DELAYED
+    if names != set(DELAYED) or artifacts.digest(configs[first]) != artifacts.digest(configs[second]):
+        raise ValueError("Inconsistent delayed openings")
+
+    def times(v):
+        return type(v) is list and len(v) <= 3 and all(integer(0, 10000)(t) for t in v) and v == sorted(v)
+
+    def measurement(gap):
+        return dict(youngest_ms=integer(gap, gap + 1000), oldest_ms=integer(gap, gap + 1000),
+                    own_ms=times, visitor_ms=times, moved=integer(0, 3))
+
+    for name in DELAYED:
+        cfg, manifest, report = configs[name], manifests[name], reports[name]
+        if (entries[name]["status"] != "pilot" or set(manifest["files_sha256"]) != {"config.json", "report.json"}
+                or manifest["source_sha256"].keys() != DELAYED_SOURCES
+                or not matches(dict(study="vigil.delayed.v1", build=dict(assembly=sha, executable=sha),
+                                    profiles=[sha] * 3, seed=2632, guests=4, channels="personal",
+                                    gaps_ms=[1200, 1800], end_ms=7300, prompt="hello"), cfg)
+                or len(set(cfg["profiles"])) != 3
+                or not matches(dict(config_sha256=artifacts.digest(cfg), logs_sha256=sha,
+                                    totals=dict(rooms=2, guests=8, guest_errors=0, authority_errors=0, affected_rooms=0),
+                                    results={str(gap): measurement(gap) for gap in cfg["gaps_ms"]}), report)):
+            raise ValueError("Invalid delayed opening")
+        for row in report["results"].values():
+            if (row["youngest_ms"] > row["oldest_ms"] or len(row["visitor_ms"]) > len(row["own_ms"])
+                    or any(t < row["youngest_ms"] for t in row["own_ms"])):
+                raise ValueError("Unexpected timing or number of heard replies")
+    original, treatment = (manifests[n]["source_sha256"] for n in DELAYED)
+    if {k for k in original if original[k] != treatment[k]} != {"actor_vigil.neighbours"}:
+        raise ValueError("Only change the local timing of replies")
