@@ -245,7 +245,7 @@ class Initiative:
                     yield Choice("no_kit", 0, (specific, ask, None))
                 else:
                     yield Choice("no_kit", 0, (ask, None))
-            if b.direct and local and next(iter(b.direct)) in b.names and not any(b.sent[k] for k in IDENTIFICATIONS):
+            if b.direct and next(iter(b.direct)) in b.names and not any(b.sent[k] for k in IDENTIFICATIONS):
                 ref, kind = next(iter(b.direct.items()))
                 intent = SIGHT_CLAIM[kind]
                 candidates = [i for i in local if i != ref and not nearby[i].wounded and b.trust(i) >= .45
@@ -255,6 +255,29 @@ class Initiative:
                                  and r.subject in (0, b.me)
                                  and r.mode != "council" and r.intent in ("ask", "follow_up")
                                  and r.number not in b.replied and now - r.when <= 6), None)
+                # The witness can still see the person taking the rune.
+                # Make the alarm audible even if the only close person
+                # is the culprit. Do not promote a private conversation,
+                # a retelling or an old recollection to a public alarm.
+                if (not self.audience and not question and kind == "sight_rune"
+                        and ref in nearby and not x["danger"] and not x["patient"]
+                        and not x["heard_request"] and not x["heard_danger"]):
+                    sight = b.recent(now, "sight_rune", within=5.)
+                    if sight and sight.subject == ref and sight.mode == kind and now >= sight.when:
+                        # Give another witness a chance to call first. A
+                        # public alarm does not replace our own testimony
+                        # at the next council or confirm anyone else's story.
+                        if (now - sight.when < .55 + .26 * (self.index % 4)
+                                or any(r.number > sight.number and r.mode in ("call", "talk")
+                                       and r.intent == "report" and r.subject == ref for r in b.turns)):
+                            return
+                        others = set(nearby) - {ref}
+                        close = others and others <= set(local) and "talk" in w.earshot.available
+                        voice = "talk" if close else "call" if can_warn() else ""
+                        if voice:
+                            alarm = propose("report", voice, subject=ref)
+                            yield Choice("rune_alarm", sight.number, (alarm, None))
+                            return
                 recipient, mode = 0, ""
                 if candidates:
                     recipient = question.speaker if question else candidates[0]
