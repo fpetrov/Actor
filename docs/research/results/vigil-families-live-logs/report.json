@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "first": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "qwen": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "qwen_brief": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "repeat": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "rules": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "smol": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "smol_brief": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    }
+  },
+  "logs_sha256": "32c19ca08462a3b9d5b34c9e73d86a1d45e9c26cba1dbe74aa008d237240c5d6",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 224,
+    "rooms": 56
+  }
+}

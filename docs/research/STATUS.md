@@ -845,3 +845,9 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-13 · Installed room launcher
 
 [Four play cases](acceptance.md#место-для-человека-и-наблюдение-за-агентом) on `20eeb0f` completed with 16 guest processes and no detected native errors. The command-line path reserved the first seat in two cases, assigned every seat in two and confirmed terminal results for all 14 agents. They completed 150 tasks with commands and 74 of 79 reactions. The harness supplied no keyboard or camera input. These cases exercise the seating and lifecycle paths. They do not measure the experience of human participants.
+
+## 2026-12-13 · Two local model families against a first-option control
+
+* [56 complete four-seat watches](families.md#что-выбрали-в-56-настоящих-партиях) at `f514d04`. Rechecked the 224 guest and 56 host logs. Live CPU advice was used on 216 of 446 requests, with 169 stale and 61 expired. Computation covered 51,348 input tokens including 19,662 cached, plus 3,080 for startup. No remote inference.
+* Recovered the [per-start option order](results/vigil-position-families-live/blocks.json) from the public seed and legal labels. Of 216 used answers 200 matched the first option. The brief SmolLM2 prompt accounted for 15 of the 16 exceptions on five starts. Eight were deliberate silence. Only nine of the 15 also changed the rules default. Neither planned difference of +1.875 non-first decisions per game survived correction (Holm p = .25).
+* The control got five correct ballots out of 24 eligible. No local guide beat it here. The strongest contrast in local speech (+3.25 per game with full Qwen) had adjusted p = .0625. Keep the models optional. Timing and the use of rule fallback differ between arms. Count 1,084 comparative watches across 18 studies.

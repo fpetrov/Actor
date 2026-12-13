@@ -1,0 +1,143 @@
+{
+  "build": {
+    "assembly": "1da42330d7fb3ffac9c9183a0aa1be363e1a004cdda4a78469c81d709ec62f6d",
+    "executable": "18d03540b33e31adbbcbef058f7ef557b92c0c7196e0e2cec2490929eb3d7462"
+  },
+  "guides": {
+    "first": {
+      "calls": 6,
+      "deadline": 0.9,
+      "guide": "first_choice",
+      "order_sha256": "b0021168c974a2bda08b9060813ca3e8911e3936636a7a9f07318e45550b19bb",
+      "seed": 3371
+    },
+    "qwen": {
+      "calls": 6,
+      "cycle": false,
+      "deadline": 0.9,
+      "device": "cpu",
+      "guide": "live_prefix",
+      "instruction_sha256": "8796f6403b5b8f5cff6a000fe04491c53f6b6a46f13154db977ae91b29e11954",
+      "repository": "Qwen/Qwen3-0.6B",
+      "reuse": true,
+      "seed": 3371,
+      "style": "evidence",
+      "torch": "2.14.1",
+      "transformers": "4.57.6",
+      "weights": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "qwen_brief": {
+      "calls": 6,
+      "cycle": false,
+      "deadline": 0.9,
+      "device": "cpu",
+      "guide": "live_prefix_brief",
+      "instruction_sha256": "e761cca6ec884904e76f158f5939cbd76cd089fae6d28eb2fe7686266278246d",
+      "repository": "Qwen/Qwen3-0.6B",
+      "reuse": true,
+      "seed": 3371,
+      "style": "brief",
+      "torch": "2.14.1",
+      "transformers": "4.57.6",
+      "weights": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "repeat": {
+      "calls": 6,
+      "deadline": 0.9,
+      "guide": "first_choice",
+      "order_sha256": "b0021168c974a2bda08b9060813ca3e8911e3936636a7a9f07318e45550b19bb",
+      "seed": 3371
+    },
+    "smol": {
+      "calls": 6,
+      "cycle": false,
+      "deadline": 0.9,
+      "device": "cpu",
+      "guide": "smol_prefix",
+      "instruction_sha256": "8796f6403b5b8f5cff6a000fe04491c53f6b6a46f13154db977ae91b29e11954",
+      "repository": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "reuse": true,
+      "seed": 3371,
+      "style": "evidence",
+      "torch": "2.14.1",
+      "transformers": "4.57.6",
+      "weights": "a10cc1512eabd3dde888204e902eca88bddb4951"
+    },
+    "smol_brief": {
+      "calls": 6,
+      "cycle": false,
+      "deadline": 0.9,
+      "device": "cpu",
+      "guide": "smol_prefix_brief",
+      "instruction_sha256": "e761cca6ec884904e76f158f5939cbd76cd089fae6d28eb2fe7686266278246d",
+      "repository": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "reuse": true,
+      "seed": 3371,
+      "style": "brief",
+      "torch": "2.14.1",
+      "transformers": "4.57.6",
+      "weights": "a10cc1512eabd3dde888204e902eca88bddb4951"
+    }
+  },
+  "panel": {
+    "arms": {
+      "first": {
+        "channels": "personal",
+        "guide": "first_choice",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen": {
+        "channels": "personal",
+        "guide": "live_prefix",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_brief": {
+        "channels": "personal",
+        "guide": "live_prefix_brief",
+        "memory": "evidence",
+        "silent": false
+      },
+      "repeat": {
+        "channels": "personal",
+        "guide": "first_choice",
+        "memory": "evidence",
+        "silent": false
+      },
+      "rules": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "smol": {
+        "channels": "personal",
+        "guide": "smol_prefix",
+        "memory": "evidence",
+        "silent": false
+      },
+      "smol_brief": {
+        "channels": "personal",
+        "guide": "smol_prefix_brief",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 772213,
+    "reference": "first",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      2152,
+      2153,
+      2154,
+      2155,
+      2156,
+      2157,
+      2158,
+      2159
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "source": "0b8ac9436eca201a3c8562be63862cc881917eb74f792e6cd215a38223819bc0"
+}

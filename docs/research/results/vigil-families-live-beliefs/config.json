@@ -1,0 +1,64 @@
+{
+  "plan": {
+    "arms": {
+      "first": {
+        "channels": "personal",
+        "guide": "first_choice",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen": {
+        "channels": "personal",
+        "guide": "live_prefix",
+        "memory": "evidence",
+        "silent": false
+      },
+      "qwen_brief": {
+        "channels": "personal",
+        "guide": "live_prefix_brief",
+        "memory": "evidence",
+        "silent": false
+      },
+      "repeat": {
+        "channels": "personal",
+        "guide": "first_choice",
+        "memory": "evidence",
+        "silent": false
+      },
+      "rules": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "smol": {
+        "channels": "personal",
+        "guide": "smol_prefix",
+        "memory": "evidence",
+        "silent": false
+      },
+      "smol_brief": {
+        "channels": "personal",
+        "guide": "smol_prefix_brief",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 772213,
+    "reference": "first",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      2152,
+      2153,
+      2154,
+      2155,
+      2156,
+      2157,
+      2158,
+      2159
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "scores": "4130e3a8b6e8e5b230186aa3cb19a015583a5bd2ff833c91b7d2c97716b60dac",
+  "study": "vigil.perspectives.v1"
+}

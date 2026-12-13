@@ -333,6 +333,11 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-cutoff-families-live": {
+      "code": "bc4fdd2307246e35fd37570deb872f7101b24da4",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-cutoff-inquiry": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",
@@ -433,6 +438,21 @@
     "vigil-families": {
       "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
       "status": "benchmark"
+    },
+    "vigil-families-live": {
+      "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-families-live-beliefs": {
+      "code": "bc4fdd2307246e35fd37570deb872f7101b24da4",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-families-live-logs": {
+      "code": "bc4fdd2307246e35fd37570deb872f7101b24da4",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     },
     "vigil-family-pilot-0": {
       "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
@@ -570,6 +590,11 @@
     },
     "vigil-later-coordination": {
       "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-families-live": {
+      "code": "bc4fdd2307246e35fd37570deb872f7101b24da4",
       "entry": "scripts/vigil_later.py",
       "status": "field"
     },
@@ -722,6 +747,11 @@
       "code": "13a4926afcb0bf4c04393aa7bca675f93ef3142c",
       "entry": "scripts/vigil_checks.py",
       "status": "pilot"
+    },
+    "vigil-position-families-live": {
+      "code": "bc4fdd2307246e35fd37570deb872f7101b24da4",
+      "entry": "scripts/vigil_position.py",
+      "status": "field"
     },
     "vigil-position-live": {
       "code": "45e77680b5a881046fde429eabe8e135a3f8b821",
@@ -1132,6 +1162,10 @@
     "coordination": {
       "beliefs": "vigil-coordination-beliefs",
       "logs": "vigil-coordination-logs"
+    },
+    "families-live": {
+      "beliefs": "vigil-families-live-beliefs",
+      "logs": "vigil-families-live-logs"
     },
     "inquiry": {
       "beliefs": "vigil-inquiry-beliefs",
