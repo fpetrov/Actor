@@ -306,6 +306,8 @@ _SHORT = (
     ("invite_bell", re.compile(r"созовешь сход|ударишь в колокол|can you ring the bell")),
 )
 _NAME = r"(?P<who>[\w-]+(?: [\w-]+){0,3}(?: · [0-9]{1,10})?)"
+_ASK_WITNESS = re.compile(_NAME + r", (?:что (?:ты )?(?:видел|заметил)а?|"
+                          r"ты что-нибудь (?:видел|заметил)а?|what did you see|did you see anything)\?")
 _SAW = r"я видел[а]?,? как "
 _SUSPECT = re.compile(r"(?:я )?(?:подозреваю|обвиняю)[:,]? " + _NAME)
 _CLAIMS = (
@@ -343,6 +345,11 @@ def interpret(words, lexicon):
     note = lexicon.get(key)
     if note:
         return note
+    # A vocative selects a respondent. It never changes the delivery channel
+    # or turns the named player into a suspect.
+    if question := _ASK_WITNESS.fullmatch(key):
+        who = getattr(lexicon, "names", {}).get(question["who"], 0)
+        return Statement("ask", who) if who else Statement("unknown")
     short = key.rstrip("!?. ")
     for intent, pattern in _SHORT:
         if pattern.fullmatch(short):

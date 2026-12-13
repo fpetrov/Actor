@@ -48,6 +48,11 @@ def propose(intent, voice="council", *, subject=0, target=0, reply=0, place=""):
     return Proposal(Statement(intent, subject, place), voice, target, reply)
 
 
+def missing_identity(book, now):
+    sight = book.recent(now, "sight_beast", "sight_veiled", within=45.)
+    return {"sight_beast": "unidentified", "sight_veiled": "veiled"}[sight.intent] if sight else "nothing"
+
+
 def expected_audience(v, plan, others):
     """Ex ante first-order exposure estimate, never a delivery receipt."""
     if plan.voice == "aside":
@@ -87,7 +92,8 @@ class Initiative:
                 # In a longer discussion leave room for a late accusation
                 # or a question from a player still composing their point.
                 if v.discussion_seconds >= 45:
-                    response = choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect")
+                    response = (choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect", "answer")
+                                or choice.topic == "witness" and choice.options[0].reply)
                     if not response and (now - b.last_send < 5 or
                                          b.channels_used["council"] >= 3 and w.phase_seconds_left > 12):
                         continue
@@ -210,6 +216,7 @@ class Initiative:
                               and (self.audience or not b.exposed(i, Statement(intent, ref)))]
                 question = next((r for r in reversed(b.turns)
                                  if r.day == b.day and r.speaker in candidates and r.target in (0, b.me)
+                                 and r.subject in (0, b.me)
                                  and r.mode != "council" and r.intent in ("ask", "follow_up")
                                  and r.number not in b.replied and now - r.when <= 6), None)
                 recipient, mode = 0, ""
@@ -247,10 +254,9 @@ class Initiative:
                   and b.trust(r.speaker) >= .45 and not x["danger"] and not x["patient"]
                   and (not b.assignment or v.phase == "night")):
                 response = "along"
-            elif r.intent in ("ask", "follow_up") and r.target == b.me and not b.direct:
-                unknown = b.recent(now, "sight_beast", "sight_veiled", within=45.)
-                response = ({"sight_beast": "unidentified", "sight_veiled": "veiled"}[unknown.intent]
-                            if unknown else "nothing")
+            elif (r.intent in ("ask", "follow_up") and not b.direct
+                  and r.target in (0, b.me) and r.subject in (0, b.me) and b.me in (r.target, r.subject)):
+                response = missing_identity(b, now)
             elif r.note.concern and r.subject == b.me and not b.sent["deny"]:
                 response = "deny"
             elif r.note.concern and r.subject in b.cleared and not b.cursed:
@@ -391,10 +397,15 @@ class Initiative:
             if "report" in public and "accuse" not in public and left < (20 if extended else 11):
                 yield Choice("divert", 0, (line("accuse", self.cover), None))
             return
+        question = next((r.number for r in reversed(floor) if r.intent == "ask" and r.subject == b.me
+                         and r.speaker in seated and r.speaker != b.me and not r.target
+                         and r.number not in b.replied and now - r.when <= 8), 0)
         if b.direct:
             who, how = next(iter(b.direct.items()))
             if who in seated and who in b.names and not public.intersection(IDENTIFICATIONS):
-                yield Choice("witness", 0, (line(SIGHT_CLAIM[how], who), None))
+                yield Choice("witness", 0, (line(SIGHT_CLAIM[how], who, question), None))
+        elif question and not public.intersection({"nothing", "unidentified", "veiled"} | IDENTIFICATIONS):
+            yield Choice("answer", 0, (line(missing_identity(b, now), reply=question), None))
         if "alibi" not in public:
             for who in sorted(b.cleared & seated):
                 charges = spoken_against(who)

@@ -73,13 +73,14 @@ def test_council_requires_readback_after_close_and_after_a_public_statement(name
     receipts = dict(navigate=1, ring=1, vote=c.seats, consult=3)
     times = dict(discussion=60, voting=18)
     if name == "council":
-        receipts.update(consult=4, speak=2)
-        times.update(defence_left=4.1, agent_statements=3)
+        receipts.update(consult=4, speak=3)
+        times.update(defence_left=4.1, agent_statements=3, answer_left=38.5)
     row = dict(schema="vigil.exercise.v1", scenario=c.scenario, players=c.seats, passed=True,
                seed=c.seed, channels=c.channels, confirmed=receipts, **times)
     assert gate.assess(c, row, {}) == dict(confirmed=receipts, **times)
     for changed in (dict(discussion=23), dict(voting=60), dict(defence_left=0), dict(defence_left=5.1),
-                    dict(agent_statements=0), dict(agent_statements=5), dict(agent_statements=1.5)):
+                    dict(answer_left=19), dict(answer_left=40), dict(agent_statements=1),
+                    dict(agent_statements=0), dict(agent_statements=5), dict(agent_statements=2.5)):
         with pytest.raises(ValueError):
             gate.assess(c, dict(row, **changed), {})
     for changed in (dict(consult=receipts["consult"] - 1), dict(speak=0), dict(vote=1)):

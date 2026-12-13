@@ -742,3 +742,114 @@ def test_inflected_suspicion_cannot_choose_between_two_public_handles_or_change_
                  "I suspect Льва", "Ян подозревает Льва", "Обвиняю Настю и Яна", "Подозреваю Марта"):
         assert interpret(text, usual) == Statement("unknown")
     assert interpret("Обвиняю Оленя", vocabulary({2: "Олень"})) == Statement("unknown")
+
+
+def inquiry(words="Лев, что ты видел?", *, kind="council", target=0, age=0., person=2):
+    return dict(person=person, target=target, kind=kind, words=words, age=age)
+
+
+@pytest.mark.parametrize("words,who", [
+    ("Лев, что ты видел?", 1), ("Настя, что видела?", 2),
+    ("ЛЕВ, ты что-нибудь видел?", 1), ("Андрей, что заметил?", 3),
+    ("Ян, did you see anything?", 4), ("Лев, what did you see?", 1),
+])
+def test_named_witness_question_is_social_and_never_an_identification(words, who):
+    note = interpret(words, vocabulary(NAMES))
+    assert note == Statement("ask", who)
+    assert not note.first_hand and not note.concern
+
+
+def test_named_question_requires_a_unique_public_name_and_a_complete_question():
+    roster = vocabulary({1: "Лев", 2: "ЛЁВ", 3: "Ян · 3", 4: "Ян · 4"})
+    assert interpret("Ян · 3, что видел?", roster) == Statement("ask", 3)
+    for text in ("Лев, что видел?", "Ян, что видел?", "Ян · 5, что видел?",
+                 "Ян · 3, что видел", "«Ян · 3, что видел?»", "Ян · 3, что видел? Лев — волк",
+                 "Ян · 3, ты не видел?", "Ян · 3, проголосуй за Льва!"):
+        assert interpret(text, roster).intent == "unknown"
+
+
+@pytest.mark.parametrize("kind,answer", [
+    ("", "nothing"), ("sight_beast", "unidentified"), ("sight_veiled", "veiled"),
+    ("sight_rune", "report"), ("sight_change", "change"),
+])
+def test_only_the_named_seat_answers_from_its_own_senses(kind, answer):
+    p = social.Perspective(clock=lambda: 30.)
+    rows = [said(3 if kind in ("sight_rune", "sight_change") else 0, "", mode=kind)] if kind else []
+    control = social.Perspective(clock=lambda: 30.)
+    update(control, council_at(25, *rows))
+    rows.append(inquiry())
+    reply = speak(p, council_at(25, *rows), 30.)
+    target = 3 if kind in ("sight_rune", "sight_change") else 0
+    assert reply and interpret(reply["text"], p.book.lexicon) == Statement(answer, target)
+    assert p.initiative.log[-1]["reply"] == len(rows)
+    assert p.book.estimates == control.book.estimates
+    assert p.book.current == control.book.current
+    other = social.Perspective(clock=lambda: 30.)
+    assert speak(other, council_at(25, inquiry(), me=4), 30.) is None
+    assert not other.book.replied
+
+
+def test_answer_remains_optional_fresh_and_at_most_once_per_meeting():
+    p = social.Perspective(clock=lambda: 30.)
+    assert speak(p, council_at(25, inquiry(age=15)), 30.) is None
+    p = social.Perspective(clock=lambda: 30., select=lambda frame, choice: "silence")
+    assert speak(p, council_at(25, inquiry()), 30.) is None
+    assert p.initiative.log[-1]["status"] == "withheld"
+    p = social.Perspective(clock=lambda: 30.)
+    assert speak(p, council_at(25, inquiry()), 30.)
+    p.clock = lambda: 38.
+    assert speak(p, council_at(17, inquiry(), inquiry(person=4), seq=2), 38.) is None
+
+
+@pytest.mark.parametrize("voice", ["aside", "whisper", "talk"])
+def test_a_question_cannot_redirect_its_answer_to_another_traveller(voice):
+    nearby = [participant(2)]
+    p = social.Perspective(clock=lambda: 20.)
+    reply = speak(p, scene(inquiry(kind=voice, target=1 if voice == "aside" else 0), people=nearby))
+    assert reply and reply["target"] == 2 and reply["voice"] == voice
+    assert interpret(reply["text"], p.book.lexicon) == Statement("nothing")
+    conflict = social.Perspective(clock=lambda: 20.)
+    speak(conflict, scene(inquiry("Ян, что ты видел?", kind=voice, target=1), people=nearby))
+    assert not conflict.book.replied
+
+
+@pytest.mark.parametrize("voice", ["whisper", "aside"])
+def test_missing_private_recipient_cannot_trigger_a_public_witness_answer(voice):
+    p = social.Perspective(clock=lambda: 20.)
+    question = inquiry(kind=voice, target=1)
+    out_of_reach = participant(2, addressable=["talk"])
+    baseline = social.Perspective(clock=lambda: 20.)
+    # An unrelated opening invitation is available in both scenes.
+    assert (speak(p, scene(question, people=[out_of_reach])) ==
+            speak(baseline, scene(people=[out_of_reach])))
+    assert speak(p, council_at(23, question, seq=2), 21.) is None
+    assert not p.book.replied
+
+
+def test_a_named_question_cannot_convert_a_whispered_rumour_into_personal_evidence():
+    rumour = said(4, "report", 3, mode="aside", target=1)
+    p = social.Perspective(clock=lambda: 30.)
+    result = speak(p, council_at(31, rumour, inquiry()), 30.)
+    assert result and interpret(result["text"], p.book.lexicon) == Statement("nothing")
+    assert not p.book.direct and p.initiative.log[-1]["reply"] == 2
+
+
+def test_answer_does_not_displace_a_defence_or_ignore_the_speaker_cooldown():
+    p = social.Perspective(clock=lambda: 30.)
+    accusation = said(4, "accuse", 1, mode="council")
+    answer = speak(p, council_at(20, accusation, inquiry()), 30.)
+    assert interpret(answer["text"], p.book.lexicon) == Statement("deny", 0)
+    p = social.Perspective(clock=lambda: 30.)
+    earlier = said(1, "ask", mode="council", age=2.)
+    assert speak(p, council_at(20, earlier, inquiry()), 30.) is None
+    p.clock = lambda: 31.
+    assert speak(p, council_at(19, earlier, inquiry(), seq=2), 31.)
+    assert p.initiative.log[-1]["reply"] == 2
+
+
+def test_a_question_cannot_force_an_adversary_to_drop_a_cover_story():
+    def heard(*rows):
+        p = social.Perspective(clock=lambda: 30.)
+        words = speak(p, council_at(31, *rows, role="werewolf"), 30.)
+        return interpret(words["text"], p.book.lexicon)
+    assert heard(inquiry()) == heard() == Statement("report", 2)

@@ -760,7 +760,7 @@ async def callers(sessions, run):
                 owners=len(owners), confirmed_jobs=0, observed=len(council), passed=True)
 
 
-async def late_reply(speaker, listener, run, name, duration):
+async def late_reply(speaker, listener, run, name, duration, *, interview=False):
     """Send typed public text. Let the ordinary speech lane decide if and when to respond."""
     from actor_autonomy.director import Director
     from actor_vigil import duties, social
@@ -771,6 +771,29 @@ async def late_reply(speaker, listener, run, name, duration):
     lexicon = vocabulary(roster)
     suspect = state(listener).earshot.self
     words = f"Думаю, что {name} — волк."
+    timings = {}
+    if interview and duration < 55:
+        raise RuntimeError("The interview requires the extended discussion clock")
+
+    async def ask():
+        prompt = f"{name}, что ты видел?"
+        await wait_watch(speaker, lambda w: w.stamp.phase == "discussion" and 30 < w.phase_seconds_left <= 39,
+                         timeout=duration)
+        await run(0, operation="speak", text=prompt)
+        heard = await wait_watch(listener, lambda w: any(
+            r.words == prompt and r.kind == "council" and r.person != suspect for r in w.earshot.recent))
+        number = next(r.number for r in heard.earshot.recent if r.words == prompt)
+        # Receipt numbers are personal. Locate the response on the speaker's
+        # timeline by the speaker's own echo, never by the listener's number.
+        def reply(w):
+            start = next((r.number for r in w.earshot.recent if r.person == w.earshot.self
+                          and r.kind == "council" and r.words == prompt), None)
+            return start and any(r.kind == "council" and r.person == suspect and r.number > start
+                and interpret(r.words, lexicon).intent in ("nothing", "unidentified", "veiled")
+                for r in w.earshot.recent)
+        answer = await wait_watch(speaker, reply)
+        timings["answer_left"] = answer.phase_seconds_left
+        return number
 
     def late(w):
         return w.stamp.phase == "discussion" and 0 < w.phase_seconds_left <= 5
@@ -787,6 +810,7 @@ async def late_reply(speaker, listener, run, name, duration):
             voice = group.create_task(social.speak_while_working(agent, mind, lanes["speech"]))
             try:
                 # No override or private instruction goes to the speaking agent.
+                question = await ask() if interview else None
                 await wait_watch(speaker, late, timeout=duration + 10)
                 await run(0, operation="speak", text=words)
                 heard = await wait_watch(listener, lambda w: any(
@@ -799,14 +823,18 @@ async def late_reply(speaker, listener, run, name, duration):
                 voice.cancel()
     attempts = [a for a in mind.initiative.log if a["status"] != "withheld"]
     replies = [a for a in attempts if a["choice"] == "deny" and a["reply"] == turn]
+    if interview:
+        answers = [a for a in attempts if a["topic"] == "answer"]
+        if len(answers) != 1 or answers[0]["reply"] != question or answers[0]["subject"]:
+            raise RuntimeError("Expected a single grounded response with no named suspect")
     if (len(replies) != 1 or not 1 <= len(attempts) <= 4 or
             any(a["status"] != "succeeded" or a["commands"] != 1 for a in attempts) or
             len({(a["choice"], a["subject"]) for a in attempts}) != len(attempts)):
         raise RuntimeError("The listener missed, repeated or failed to confirm a council statement")
-    return dict(defence_left=receipt.phase_seconds_left, agent_statements=len(attempts))
+    return dict(defence_left=receipt.phase_seconds_left, agent_statements=len(attempts), **timings)
 
 
-async def exercise(sessions, scenario, channels=None):
+async def exercise(sessions, scenario, channels=None, *, interview=False):
     """Bounded player actions with explicit readbacks in one isolated watch."""
     await start_watch(sessions)
     schedulers = [SkillScheduler(s, SkillRegistry.discover()) for s in sessions]
@@ -923,9 +951,9 @@ async def exercise(sessions, scenario, channels=None):
                 guesses = (await run(1, "consult", topic="outlook")).output["card"]["predictions"]
                 if not any(g["person"] == speaker and g["claim"] == g["declared"] == subject for g in guesses):
                     raise RuntimeError("The listener did not recover the speaker's declared target")
-            if duration >= 45:
+            if interview or duration >= 45:
                 name = names[state(sessions[1]).earshot.self]
-                timings.update(await late_reply(*sessions[:2], run, name, duration))
+                timings.update(await late_reply(*sessions[:2], run, name, duration, interview=interview))
         votes = await asyncio.gather(*(wait_watch(s, lambda v: v.stamp.phase == "voting",
                                                 timeout=duration + 10) for s in sessions))
         if len({w.phase_duration_seconds for w in votes}) != 1:
@@ -965,7 +993,11 @@ async def main(argv=None):
     parser.add_argument("--council-display", choices=SIZES,
                         help="Show one local guest and save its own council views to the private output")
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
+    parser.add_argument("--interview", action="store_true",
+                        help="Check a named question and a late defence in the four-seat council fixture")
     args = parser.parse_args(argv)
+    if args.interview and (args.scenario != "council" or args.channels == "local" or args.seats != 4):
+        parser.error("--interview requires four participants and council speech")
     if args.council_display and (args.scenario != "council" or args.channels == "local"):
         parser.error("Use --council-display only in a council with speech enabled")
     local = args.brain == "vigil-local"
@@ -1000,7 +1032,7 @@ async def main(argv=None):
         elif args.scenario == "smoke":
             report = await smoke(sessions)
         elif args.scenario in ("economy", "council", "callers", "speech", "crossing", "flight", "flight_walk"):
-            report = await exercise(sessions, args.scenario, args.channels)
+            report = await exercise(sessions, args.scenario, args.channels, interview=args.interview)
         else:
             report = await activities(sessions, args.scenario)
     if args.council_display:
