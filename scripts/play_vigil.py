@@ -12,6 +12,7 @@ from actor_runtime.launching import resolve_client
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import strategy
 from actor_vigil.launcher import game_profile
+import vigil_play_stats as stats
 import vigil_room as local
 
 
@@ -166,13 +167,16 @@ async def run(args):
         async with local.room(args.player, directory, args.seats, window=args.window, seed=seed) as sessions:
             if len(sessions) != args.seats - int(not args.watch) or args.window.process is None:
                 raise RuntimeError("Состав локальной комнаты изменился")
-            result = await follow(sessions, args)
+            result, report = await stats.observe(sessions, not args.watch, follow(sessions, args))
             left = result is None
-            return result
     except local.UnseededRoom:
         # Closing the window during the lobby countdown never draws roles.
         if not left or seed is None:
             raise
+        return None
+    if report:
+        stats.save(directory, report)
+    return result
 
 
 def main():
