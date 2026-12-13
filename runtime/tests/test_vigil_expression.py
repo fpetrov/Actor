@@ -35,6 +35,19 @@ def test_council_cannot_encode_an_earlier_aside_or_the_number_of_distress_calls(
         "voice": "council", "text": "Под подозрением — Ян"}
 
 
+def test_declining_to_name_someone_is_not_a_promise_about_the_secret_ballot():
+    proposal = d.Proposal(d.Statement("caution"), "council")
+    variants = {proposal.speak(NAMES, seat, 1)["text"] for seat in NAMES}
+    assert len(variants) == 4
+    assert not any(stem in line.casefold() for line in variants
+                   for stem in ("голос", "воздерж", "пропущ", "камень"))
+    words = d.vocabulary(NAMES)
+    for old in ("Мне не хватает улик. Я пока воздержусь.", "По одному слуху я голосовать не буду.",
+                "Не хватает улик. Пропущу голосование.", "Мне пока не за кого голосовать."):
+        assert old not in variants
+        assert d.interpret(old, words) == requests.listen(old, words) == proposal.statement
+
+
 def test_distress_calls_vary_on_a_second_injury_without_implying_a_previous_one():
     plan = d.Proposal(d.Statement("alarm", place="mill"), "call")
     lines = [plan.speak(NAMES, seat, 1, count)["text"] for seat in range(4) for count in range(2)]

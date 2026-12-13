@@ -39,7 +39,7 @@ SAYINGS = {
     "veiled": ("Зеркало не показало лица.", "В зеркале не удалось разглядеть лицо."),
     "deny": ("Я не зверь. Кто видел обратное?", "Я такой же житель, как и вы. Откуда подозрения?"),
     "challenge": ("Откуда ты это знаешь? Кто был рядом?", "Кто ещё это видел? Одних слухов мало."),
-    "caution": ("Мне не хватает улик. Я пока воздержусь.", "По одному слуху я голосовать не буду."),
+    "caution": ("Пока не буду называть имён.", "С обвинениями пока повременю."),
     "respond": ("Спешу на помощь. Есть повязка.", "Иду к вам с повязкой."),
     "attend": ("Я займусь раненым. Проверьте, нет ли других.",
                "У меня есть повязка. Этому раненому помогу я."),
@@ -90,7 +90,7 @@ _MORE = {
     "veiled": ("В зеркале лицо скрыто.", "В отражении лица не видно."),
     "deny": ("Вы ошиблись. Зверь не я.", "Я не зверь. С чего вы взяли?"),
     "challenge": ("Есть ещё свидетели?", "Это было при тебе или тебе сказали?"),
-    "caution": ("Не хватает улик. Пропущу голосование.", "Мне пока не за кого голосовать."),
+    "caution": ("Я лучше выслушаю остальных.", "Оставлю свои догадки при себе."),
     "respond": ("Несу повязку!", "Иду на помощь с повязкой."),
     "attend": ("Эту рану перевяжу я.", "Раненому помогу, повязка есть."),
     "healed": ("Здесь уже лучше. Кому ещё помочь?", "Раненый снова на ногах."),
@@ -118,6 +118,10 @@ _MORE = {
     "check": ("Кому известно, где {who}?", "{who} сейчас где, кто знает?"),
 }
 SPOKEN = {key: forms + _MORE.get(key, ()) for key, forms in SAYINGS.items()}
+# Earlier clients conflated discretion with abstention. Keep old transcripts
+# readable without committing a speaker to a particular private choice.
+_OLD_CAUTION = ("Мне не хватает улик. Я пока воздержусь.", "По одному слуху я голосовать не буду.",
+                "Не хватает улик. Пропущу голосование.", "Мне пока не за кого голосовать.")
 # First person only, with no question marks, names or added clauses.
 WITHDRAWALS = tuple(text + end for end in ("", ".", "!") for text in (
     "Мне уже помогли", "Мне больше не нужна повязка",
@@ -273,6 +277,8 @@ def vocabulary(names):
                 add(text, Statement(key))
     for text in WITHDRAWALS:
         add(text, Statement("relieved"))
+    for text in _OLD_CAUTION:
+        add(text, Statement("caution"))
     for key, form in (*TESTIMONY, ("accuse", OPINION)):
         for ref, name in names.items():
             add(form.format(who=name), Statement(key, subject=ref))
