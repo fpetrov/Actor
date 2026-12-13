@@ -280,12 +280,14 @@ def test_bandage_is_delivered_to_the_requester_or_kept_when_there_is_no_spare(ev
     case = "share-" + event
     row = dict(event=event, seed=2632, start=1 + spare, response="lay" if spare else "no_spare",
                heard=2, replies=1, delay_s=.74, contact_px=8.9, kept=1, received=spare,
-               others=0, unclaimed=0, private="QuietSecret")
+               others=0, unclaimed=0, requested=1, accepted=spare, declined=1 - spare, laid=spare,
+               private="QuietSecret")
     out = practice.assess(case, row)
-    assert out == dict(heard=2, replies=1, delay_s=.74, contact_px=8.9, start=1 + spare, kept=1, received=spare)
+    assert out == dict(heard=2, replies=1, delay_s=.74, contact_px=8.9, start=1 + spare, kept=1,
+                       received=spare, laid=spare)
     for key, value in dict(event="other", seed=2614, start=2 - spare, response="no_spare" if spare else "lay",
                            heard=1, replies=2, delay_s=3.01, contact_px=11.1, kept=True, received=1 - spare,
-                           others=1, unclaimed=1).items():
+                           others=1, unclaimed=1, requested=0, accepted=1-spare, declined=spare, laid=1-spare).items():
         with pytest.raises(ValueError):
             practice.assess(case, {**row, key: value})
 

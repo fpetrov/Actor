@@ -219,8 +219,11 @@ def assess(name, row):
               and count(row, "heard") == 2 and count(row, "replies") == 1, "Unexpected exchange")
         check(count(row, "kept") == 1 and count(row, "received") == spare
               and not count(row, "others") and not count(row, "unclaimed"), "Wrong final stock")
+        check(count(row, "requested") == 1 and count(row, "accepted") == spare
+              and count(row, "declined") == 1 - spare and count(row, "laid") == spare,
+              "Home debrief differs from the physical exchange")
         return dict(heard=2, replies=1, delay_s=measure(row, "delay_s", 3),
-                    contact_px=measure(row, "contact_px", 11), start=1 + spare, kept=1, received=spare)
+                    contact_px=measure(row, "contact_px", 11), start=1 + spare, kept=1, received=spare, laid=spare)
     if group == "floor":
         check(count(row, "seed") == seed and row["topic"] == event
               and row["active"] is name.endswith("-after") and count(row, "listeners") == 4,

@@ -30,6 +30,7 @@ function readDebrief(raw) {
       ["heard", "openings", "answers", "requests", "accepted", "declined", "ready"]);
     const actions = s.after_accepting == null ? null : counts(s.after_accepting,
       ["walked", "at_place", "bandage", "order", "altar", "bell"]);
+    if (actions && Object.hasOwn(s.after_accepting, "laid")) actions.laid = count(s.after_accepting.laid);
     if (street) {
       require(street.openings + street.requests <= street.heard && street.answers <= street.openings &&
               street.accepted + street.declined + street.ready <= street.requests);

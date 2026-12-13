@@ -1152,3 +1152,9 @@ Ran 573 tests for social behaviour, inventory, guidance, policy and language inc
 ## 2026-12-13 · Stock controls for the installed game
 
 Lock two more cases in the home exercise plan before launch. With the same four seats and the same directed whisper, buy one or two real supplies. Switch the first agent from preparation to its normal brain, then require one answer in both listeners' timelines. For a gift check the physical pile and ordinary pickup. For a refusal allow time for any accidental second action. Compare all four final bags, empty ground and the original purchases. This brings the plan to 37 rooms and 148 guests, separate from the match panels. The assessment, overview and archive checks passed 156 tests. No claim of a native result yet.
+
+## 2026-12-13 · Did the volunteer put a bandage down?
+
+Keep purchase, speech and a physical drop separate. In the private debrief, only accept a directed spare request and a reply no louder than the question within three seconds. Require the giver's valid offer, one fewer bandage and one new nearby pile of quantity one while the same agreement is current. This does not identify the recipient, and a missing sample may miss a real handover. The new practice cases require agreement between that personal counter and the separate four-bag outcome. No additional private identifiers are saved.
+
+182 debrief and practice tests passed. The offline debrief also passed headless Chrome at 320, 390, 840 and 1,280 pixels including a pre-counter document, observer view, incomplete records, 12 malformed inputs and the earlier scripted council. The renderer hides the new line in older reports.

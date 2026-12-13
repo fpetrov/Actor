@@ -9,7 +9,7 @@ import math
 
 from actor_runtime.skills import SkillError
 from actor_vigil.clarification import DIRECT
-from actor_vigil import companion
+from actor_vigil import companion, sharing
 from actor_vigil.dialogue import PARTINGS, interpret, normalize, vocabulary
 from actor_vigil.discussion import INVITATIONS, RESPONSES
 from actor_vigil.neighbours import ACTIVITY, OFFERS, destination
@@ -112,22 +112,27 @@ class Street:
             note, called = explicit or (listen(row.words, lexicon), 0)
             if called not in (0, book.self) or note.subject not in (0, book.self):
                 return
-            if note.intent not in self.ANSWERS and note.intent not in OFFERS:
+            spare = note.intent == "spare" and row.target == book.self and normalize(row.words) in sharing.REQUEST
+            if note.intent not in self.ANSWERS and note.intent not in OFFERS and not spare:
                 return
-            counts["requests" if note.intent in OFFERS else "openings"] += 1
+            counts["requests" if spare or note.intent in OFFERS else "openings"] += 1
             self.pending[row.person] = row.number, row.day, row.kind, note.intent, note.place
             return
 
         if row.target not in self.pending:
             return
         number, day, voice, intent, place = self.pending[row.target]
-        if day != row.day or voice != row.kind:
+        spare = intent == "spare"
+        matches = DIRECT.index(row.kind) <= DIRECT.index(voice) if spare else voice == row.kind
+        if day != row.day or not matches:
             return
         original = next((r for r in book.recent if r.number == number), None)
-        if original is None or not 0 <= original.age - row.age <= 6:
+        if original is None or not 0 <= original.age - row.age <= (3 if spare else 6):
             return
         reply = interpret(row.words, lexicon)
-        if reply.intent in self.ANSWERS.get(intent, ()):
+        if spare and reply.intent in ("lay", "no_spare"):
+            outcome = "accepted" if reply.intent == "lay" else "declined"
+        elif reply.intent in self.ANSWERS.get(intent, ()):
             outcome = "answers"
         elif intent in OFFERS and reply.intent == OFFERS[intent] and place == reply.place:
             outcome = "accepted"
@@ -157,7 +162,7 @@ def near_altar(view):
 class AfterAcceptance:
     """Count observations after an agreement. Never infer a route from the chat alone."""
 
-    KEYS = ("walked", "at_place", "bandage", "order", "altar", "bell")
+    KEYS = ("walked", "at_place", "bandage", "laid", "order", "altar", "bell")
 
     def __init__(self):
         self.totals = defaultdict(Counter)
@@ -173,7 +178,7 @@ class AfterAcceptance:
             return
         # Even an unmatched second promise invalidates attribution to this one.
         if not agreed:
-            if self.peer and interpret(row.words, lexicon).intent in OFFERS.values():
+            if self.peer and interpret(row.words, lexicon).intent in (*OFFERS.values(), "lay"):
                 self.peer = 0
             return
         original, reply = agreed
@@ -198,6 +203,11 @@ class AfterAcceptance:
             if view.total("Bandage") or w.coins < 3:
                 return
             self.coins = w.coins
+        elif self.intent == "lay":
+            call = sharing.offer(view)
+            if not call or call.operation != "give" or call.receipt != row.number or call.target != row.target:
+                return
+            self.stock = call.stock
         elif self.intent == "accept_order":
             self.orders = view.work.order.completed_today
         elif self.intent == "accept_watch" and (view.nearby.partial or near_altar(view)):
@@ -210,7 +220,7 @@ class AfterAcceptance:
         w, job = view.watch, self.intent
         direct = next((r for r in w.earshot.recent if r.number == self.number), None)
         if (not direct or w.out or self.scope != (w.stamp.round, w.stamp.day)
-                or job not in ("along", "accept_bell") and view.phase != "day"):
+                or job not in ("along", "accept_bell", "lay") and view.phase != "day"):
             self.peer = 0
             return
         outcome = None
@@ -227,6 +237,19 @@ class AfterAcceptance:
             outcome = "at_place"
         elif job == "accept_kit" and view.total("Bandage") and w.coins <= self.coins - 3:
             outcome = "bandage"
+        elif job == "lay":
+            peer = view.person(self.peer)
+            if (not sharing.safe(view) or not peer or peer.flying or distance(w.position, peer.at) > sharing.CONTACT
+                    or sharing.agreement(view) != (direct, self.peer)):
+                self.peer = 0
+                return
+            # Stock and ground may arrive in separate observations. A later
+            # pickup cannot tell the donor who actually got the bandage.
+            piles = sharing.piles(view, peer)
+            if (view.total(sharing.ITEM) == self.stock - 1 and len(piles) == 1
+                    and piles[0].item == sharing.ITEM and piles[0].quantity == 1
+                    and distance(piles[0].at, w.position) <= sharing.DROP):
+                outcome = "laid"
         elif job == "accept_order" and view.work.order.completed_today > self.orders:
             outcome = "order"
         elif job == "accept_watch" and w.clock < .48 and near_altar(view):
@@ -429,7 +452,8 @@ def save(directory, report):
             continue
         actions = ", ".join(f"{label} ×{observed[key]}" for key, label in (
             ("walked", "прошёл рядом"), ("at_place", "дошёл до места встречи"), ("bandage", "получил повязку"),
-            ("order", "выполнил заказ"), ("altar", "подошёл к алтарю"), ("bell", "созвал сход")) if observed[key])
+            ("laid", "положил повязку рядом"), ("order", "выполнил заказ"), ("altar", "подошёл к алтарю"),
+            ("bell", "созвал сход")) if observed.get(key))
         note = " Наблюдения неполные." if agent["incomplete"] else ""
         print(f"Агент {i} услышал в деревне {counts['heard']} ваших реплик. "
               f"Ответов на вопросы и приветствия {counts['answers']}, согласий {counts['accepted']}, "

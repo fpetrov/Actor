@@ -15,6 +15,7 @@ from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import dialogue, jobs
 from actor_vigil.play import distance
 import play_vigil
+import vigil_play_stats as stats
 import vigil_room as local
 from vigil_street_check import autonomous, command, require
 
@@ -80,7 +81,7 @@ async def exercise(sessions, event):
     await command(steps[3], "say", text=LINE, voice="whisper", target=target)
     await local.wait_watch(donor, lambda w: any(r.person == asker and r.target == target
                            and r.kind == "whisper" and r.words == LINE for r in w.earshot.recent))
-    async with autonomous([donor]):
+    async with stats.listening([donor]) as observers, autonomous([donor]):
         response, = answer(await local.wait_watch(guest, answer, timeout=5))
         intent, delay = response
         print("Answer", intent, "after", delay, "s", flush=True)
@@ -89,6 +90,10 @@ async def exercise(sessions, event):
             pile, = ground(guest)
             require(pile.item == "Bandage" and pile.quantity == 1 and bags() == [1, 0, 0, 0],
                     "Expected a single physical drop")
+            # Give the requesting client a moment to notice the item,
+            # independently of whether the donor recorded the action.
+            await local.wait_watch(guest, lambda w: any(r.person == target and r.target == asker
+                                   and r.age >= 1. for r in w.earshot.recent), timeout=3)
             await command(steps[3], "navigate", place="pickup", within=12)
             await command(steps[3], "interact", operation="pickup")
         await local.wait_watch(guest, lambda w: any(r.person == asker and r.words == LINE
@@ -96,9 +101,15 @@ async def exercise(sessions, event):
         replies = answer(local.state(guest))
         seen = sum([r[0] for r in answer(local.state(s))] == [intent] for s in (donor, guest))
         kept, other, witness, received = bags()
-        return dict(event=event, start=count, response=intent, delay_s=delay, contact_px=round(gap, 2),
-                    heard=seen, replies=len(replies), kept=kept, received=received,
-                    others=other + witness, unclaimed=len(ground(guest)))
+    observer, = observers
+    summary = observer.counts(asker)
+    require(not summary["incomplete"], "Donor missed a receipt")
+    counts = summary["street"]
+    return dict(event=event, start=count, response=intent, delay_s=delay, contact_px=round(gap, 2),
+                heard=seen, replies=len(replies), kept=kept, received=received,
+                others=other + witness, unclaimed=len(ground(guest)),
+                requested=counts["requests"], accepted=counts["accepted"], declined=counts["declined"],
+                laid=summary["after_accepting"]["laid"])
 
 
 async def check(player, output, seed, event):

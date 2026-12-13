@@ -421,3 +421,69 @@ def test_hearing_a_stop_is_only_an_answer_to_a_where_question(prompt, response, 
     flow, = stats.summary(seats, True)["exchanges"]
     assert flow["confirmed"] and flow["next_within_9s"] == 1
     assert flow["reply_phrases"] == match
+
+def handover(i, *, stock=2, age=.12, gap=7, pile=None, phase="day", ask="Дай бинт", target=2,
+             voice="talk", answer="whisper", reply="lay", delay=.6, more=()):
+    rows = [street_line(1, 8, ask, target=target, kind=voice, age=age + delay),
+            utter(2, 2, reply, kind=answer, age=age), *more]
+    v = observation(i, 2, phase, rows)
+    v.watch.inventory.add(slot=1, count=stock, item="Bandage")
+    v.watch.available.append(pb.ACTION_KIND_DROP)
+    v.nearby.people.add(ref=8, at=pb.Point(x=v.watch.position.x+gap, y=v.watch.position.y))
+    if pile is not None:
+        name, count, dx = pile
+        v.nearby.sites.add(kind="pickup", item=name, quantity=count,
+                           at=pb.Point(x=v.watch.position.x+dx, y=v.watch.position.y))
+    return v
+
+
+@pytest.mark.parametrize("phase", ["day", "night"])
+@pytest.mark.parametrize("voice,reply", [("talk", "whisper"), ("whisper", "aside"), ("aside", "aside")])
+def test_debrief_counts_the_donors_observed_drop_once_and_only_after_both_updates(phase, voice, reply):
+    seat = stats.Seat()
+    for i, changes in enumerate(({}, {"stock": 1}, {"stock": 1, "pile": ("Bandage", 1, 14)},
+                                 {"stock": 1, "pile": ("Bandage", 1, 14)}), 1):
+        seat.see(handover(i, age=i / 10, phase=phase, voice=voice, answer=reply, **changes), i / 10)
+        counts = seat.counts(8)
+        assert counts["street"]["requests"] == counts["street"]["accepted"] == 1
+        assert counts["after_accepting"]["laid"] == int(i >= 3)
+        assert sum(counts["after_accepting"].values()) == int(i >= 3)
+    assert seat.counts(5)["after_accepting"]["laid"] == 0
+    assert not any(w in json.dumps(counts, ensure_ascii=False) for w in ("Дай", "Иней", "Лев", "Bandage"))
+
+
+@pytest.mark.parametrize("changes", [
+    dict(target=0), dict(target=5), dict(voice="aside", answer="talk"), dict(ask="Не дай бинт"),
+    dict(ask="Купи бинт"), dict(delay=3.1), dict(ask="Марта, дай бинт"), dict(reply="ready"),
+])
+def test_ordinary_chatter_and_unconfirmed_stock_promises_do_not_count_as_a_gift(changes):
+    seat = stats.Seat()
+    seat.see(handover(1, **changes), .1)
+    seat.see(handover(2, age=.4, stock=1, pile=("Bandage", 1, 7), **changes), .4)
+    counts = seat.counts(8)
+    assert not counts["street"]["accepted"] and not counts["after_accepting"]["laid"]
+
+
+def test_a_refusal_does_not_count_a_bandage_on_the_ground_as_a_donation():
+    seat = stats.Seat()
+    seat.see(handover(1, stock=1, reply="no_spare"), .1)
+    seat.see(handover(2, stock=0, reply="no_spare", pile=("Bandage", 1, 9)), .3)
+    count = seat.counts(8)
+    assert count["street"]["requests"] == count["street"]["declined"] == 1
+    assert not any(count["after_accepting"].values())
+
+
+@pytest.mark.parametrize("before,after", [
+    (dict(stock=1), {}), (dict(pile=("Oil", 1, 7)), {}), (dict(gap=43), {}),
+    ({}, dict(stock=2)), ({}, dict(stock=0)), ({}, dict(pile=None)), ({}, dict(gap=63)),
+    ({}, dict(pile=("Oil", 1, 7))), ({}, dict(pile=("Bandage", 2, 7))), ({}, dict(pile=("Bandage", 1, 19))),
+    ({}, dict(age=4.1)), ({}, dict(phase="discussion")),
+    ({}, dict(more=[street_line(3, 8, "Стой!", target=2, age=.1)])),
+])
+def test_a_promise_alone_is_insufficient_to_confirm_a_drop(before, after):
+    seat = stats.Seat()
+    seat.see(handover(1, **before), .12)
+    seat.see(handover(2, **{"stock": 1, "pile": ("Bandage", 1, 10), "age": .4, **after}), .4)
+    counts = seat.counts(8)
+    assert counts["street"]["accepted"] == 1
+    assert not any(counts["after_accepting"].values())

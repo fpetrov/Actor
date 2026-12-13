@@ -16,7 +16,7 @@ def sample():
                 near_beast=dict(observed_s=4.3, longest_still_s=.24),
                 near_workshop=dict(observed_s=0, longest_still_s=0),
                 street=dict(heard=4, openings=1, answers=1, requests=3, accepted=2, declined=1, ready=0),
-                after_accepting=dict(walked=1, at_place=0, bandage=0, order=0, altar=1, bell=0))
+                after_accepting=dict(walked=1, at_place=0, bandage=0, order=0, altar=0, bell=0, laid=1))
     return dict(schema="vigil.local-debrief.v1", agents=[seat, {**seat, "outside": 2, "incomplete": True}, seat],
                 councils=[dict(day=1, confirmed=True, human=3, agents=[2, 3, 1], residents=2),
                           dict(day=3, confirmed=False, human=0, agents=[None, 1, 2], residents=None)],
@@ -71,6 +71,7 @@ def verify(pictures=None, rehearsal=None):
             check(page.locator("#council meter").evaluate_all("ns => ns.map(n => n.value)") == [3, 2, 3, 1, 2])
             check(page.locator("#listener .panel").count() == 4)
             check("0,24" in page.locator("#listener").inner_text())
+            check("Положил бинт рядом" in page.locator("#listener").inner_text())
             picture("counts")
             page.select_option("#day", "3")
             page.select_option("#seat", "1")
@@ -80,7 +81,11 @@ def verify(pictures=None, rehearsal=None):
             page.locator("#clear").click()
             check(not page.locator("#council").text_content() and not page.locator("#listener").text_content())
             check(page.locator("#file").evaluate("e => !e.files.length"))
-        seat = {**row["agents"][0], "street": None, "after_accepting": None}
+        first = row["agents"][0]
+        earlier = {k: v for k, v in first["after_accepting"].items() if k != "laid"}
+        load({**row, "agents": [{**first, "after_accepting": earlier}, *row["agents"][1:]]})
+        check("Положил бинт рядом" not in page.locator("#listener").inner_text())
+        seat = {**first, "street": None, "after_accepting": None}
         observer = dict(schema=row["schema"], agents=[seat]*8, exchanges=[],
                         councils=[dict(day=1, confirmed=True, human=None, agents=[1]*8, residents=0)])
         load(observer)
