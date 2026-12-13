@@ -479,6 +479,11 @@
       "entry": "scripts/vigil_findings.py",
       "status": "field"
     },
+    "vigil-footprint-council": {
+      "code": "7c730f556ff7ab36c1dbaa31e139b799daf8cb8b",
+      "entry": "scripts/vigil_footprint.py",
+      "status": "profile"
+    },
     "vigil-footprint-morning": {
       "code": "7c730f556ff7ab36c1dbaa31e139b799daf8cb8b",
       "entry": "scripts/vigil_footprint.py",

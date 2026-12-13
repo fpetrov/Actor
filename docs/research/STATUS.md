@@ -861,3 +861,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-13 · Distinguish blocked approaches and actual idle time
 
 Four [pre-panel checks](care.md#warning-pilots-before-the-paired-watches) at `4e3a608` on seeds 2596–2599 passed, 16 guests and four hosts. Eleven civilians heard the first call, four met the approach restriction. A single person waited for 1.413 seconds. A listener can continue surveying under that restriction. Keep the two counters separate. Started the two fixed shards for 2600–2623 on the current 60-second clock.
+
+## 2026-12-13 · Two concurrent full watches on the 60-second clock
+
+[Six-minute capture and replay](spatial.md#две-полные-партии-с-минутным-обсуждением) matched exactly. On 169 of 181 samples the two four-seat rooms had ten player and authority processes in total. Summed RSS was 0.92 GiB at the median and 1.60 GiB at the peak. CPU time observed across pairs of samples averaged 0.552 cores. These values cover only headless native processes. All ten were silent on an independent check of active audio outputs. Their lifetimes do not support a conclusion about memory growth over a long session.

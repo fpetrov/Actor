@@ -1,0 +1,24 @@
+{
+  "active": {
+    "10": 169,
+    "6": 5,
+    "7": 2,
+    "8": 3,
+    "9": 2
+  },
+  "common_cpu_cs": 19889,
+  "config_sha256": "de626cbde29a0944d8fd81133a0610387696636e135853437f2c9f7fe942f072",
+  "departed": 15,
+  "duration_ms": 359994,
+  "first": 10,
+  "last": 10,
+  "mean_cores": 0.55248,
+  "observed_process_ms": 3501879,
+  "peak_processes": 10,
+  "rss_kib_median": 966592,
+  "rss_kib_p95": 1437168,
+  "rss_kib_peak": 1674912,
+  "samples": 181,
+  "seen": 25,
+  "throughout": 0
+}

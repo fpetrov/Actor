@@ -224,3 +224,38 @@ python scripts/vigil_footprint.py --player "$PLAYER" --intervals 180 --output bu
 python scripts/vigil_footprint.py --replay docs/research/results/vigil-footprint-morning \
   --output build/observed-load-replay
 ```
+
+### Две полные партии с минутным обсуждением
+
+[Второй замер](results/vigil-footprint-council/report.json) относится к началу серии [предупреждений](care.md#warning-pilots-before-the-paired-watches) с четырьмя местами в каждой из двух комнат. Сборка 0.14.0 работала в фоновом режиме без графики и аудио. В поле зрения попали 25 процессов Vigil. На каждом отсчёте работало от шести до десяти процессов. На смежных отсчётах удалось учесть 198,89 с процессорного времени за 359,994 с.
+
+| Что измеряли за шесть минут | Короткие дозоры | Полные партии |
+|---|---:|---:|
+| Одновременно десять процессов | 136 из 181 | 169 из 181 |
+| Медиана суммы RSS, ГиБ | 1,48 | 0,92 |
+| 95-й процентиль, ГиБ | 1,74 | 1,37 |
+| Наибольшее наблюдение, ГиБ | 1,94 | 1,60 |
+| Средняя загрузка в ядрах CPU | 0,551 | 0,552 |
+| Сколько процессов завершилось до конца замера | 60 | 15 |
+
+Например, если оставить только отсчёты с десятью процессами, медианы составят 1,51 и 0,95 ГиБ. Эта дополнительная проверка отделяет паузы между запусками. Длительность жизни процессов, сборка и сцены в игре по-прежнему различаются. Уменьшение RSS нельзя приписывать изменению времени обсуждения. За эти шесть минут ни один процесс не наблюдался от начала до конца. Профиль подходит для оценки нагрузки нескольких комнат в серии. При открытом окне игрока отдельно учитывайте [отрисовку кадров](#cost-of-a-crowded-room).
+
+```sh
+python scripts/vigil_footprint.py --replay docs/research/results/vigil-footprint-council \
+  --output build/full-watch-load-replay
+```
+
+По [исходным отсчётам](results/vigil-footprint-council/blocks.json) можно проверить, как меняется оценка при отборе отсчётов с десятью запущенными процессами. В каждой строке наблюдения хранится время от начала замера в миллисекундах и набор числовых записей процессов.
+
+```python
+import json
+from pathlib import Path
+from statistics import median
+
+for run in ("morning", "council"):
+    path = Path(f"docs/research/results/vigil-footprint-{run}/blocks.json")
+    rows = json.loads(path.read_text())
+    full = [sum(item[3] for item in sample) / 2**20
+            for _, sample in rows if len(sample) == 10]
+    print(run, len(full), round(median(full), 2))
+```
