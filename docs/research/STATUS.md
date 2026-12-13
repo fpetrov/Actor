@@ -794,3 +794,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - [Role tables](explorer/README.md#чем-закончился-дозор-для-каждой-роли) tie the perspective archive to its score before showing the two selected variants. Checked all 884 watches. Villager victories use starts as their denominator, survival and duration use controlled seats. The tables omit absent roles and include silent players. Every pair shared the same marked role. Blocks are checked before aggregating to prevent a role swap from escaping through identical totals.
 - 84 focused tests passed. The browser check read all four rows of every role for 1,117 selected comparisons per viewport, including bookmark reloads at widths 320, 375, 768 and 1,280. Inspected the narrow dark and wide light tables. No private captures are needed to regenerate them.
+
+## 2026-12-13 · Exchange and rescue checks
+
+- Offline replay reconstructed the selected files for all 103 registered calculations at `5a5d437`. One shared-supply room (`1905-open`) failed before guest three joined the bridge, exit status −13. Only two guests were ready. There were no decisions and no completed outcome. Retained the attempt separately in `quarantine-sharingpanel-1905-open-guest-3-sigpipe-01` and resumed the same shard without overwriting any finished room.
+- The [two response checks](care.md#two-checks-of-rescue-timing-before-the-comparison) retained 8 confirmations and separated an ambiguous spend from an observation timeout. All 8 guest records and both rooms verified. The held-out comparison keeps all 12 planned starts. No tuning based on preliminary outcomes.

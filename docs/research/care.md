@@ -397,3 +397,15 @@ python scripts/vigil_progress.py --batch --root build/self-care
 | 1263 | 1 | 1 | 1 | Villager | 3 |
 
 The two observations at 2504 involved the same werewolf and two separate injuries. Counting only completed jobs would miss both. Counting all cancellations as recoveries would skip the required checks on who healed and whether any bandage was spent. Vampire self-care passed a controlled transition test but never occurred in these five watches. Fourteen successful treatments of other players were counted independently. The original 29 cases still have insufficient evidence.
+
+## Two checks of rescue timing before the comparison
+
+In [starts 1998 and 1999](results/vigil-response-pilot/report.json) all eight agents used `attentive`. The guest records and native room checks passed. Eight treatments completed, four for other players and four for residents. Two unconfirmed rescue jobs occupied 2.231 seconds. One timed out after 2.017 seconds with the same bandage count. The other was cancelled after 0.214 seconds with one fewer bandage, then the helper sought shelter. The observer cannot establish who helped from a change in supplies alone. Across 32.650 seconds of approaches, the incident visible at the end differed in three cases totalling 5.485 seconds. Neither start enters the paired comparison.
+
+```sh
+python scripts/vigil_social.py --player "$PLAYER" --seats 4 --seconds 285 --channels personal \
+  --conduct attentive --aid-window --seeds 1998 1999 --output build/response-check
+python scripts/vigil_progress.py --batch --root build/response-check
+```
+
+Use the 1.3 client and `fe11b7c` for collection. The second command runs from the current checkout.

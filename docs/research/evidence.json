@@ -733,6 +733,11 @@
       "entry": "scripts/vigil_repairs.py",
       "status": "benchmark"
     },
+    "vigil-response-pilot": {
+      "code": "fe11b7c07a178e6c70954f338174662b84a6b363",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-retreat": {
       "code": "29c6c4adf998c1e21d3b7c017db4719bc997df5d",
       "entry": "scripts/vigil_retreat.py",
