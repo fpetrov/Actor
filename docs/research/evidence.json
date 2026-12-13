@@ -618,6 +618,11 @@
       "entry": "scripts/vigil_horizons.py",
       "status": "field"
     },
+    "vigil-owner-recovery": {
+      "code": "9197bec0bb981f87f1035d96fc8b76b1f8f2edf2",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-partners": {
       "code": "d4731aa4c79b90c2aa775265e28a06883c07f086",
       "entry": "scripts/vigil_partners.py",

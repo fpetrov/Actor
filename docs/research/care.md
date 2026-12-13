@@ -383,3 +383,17 @@ python scripts/vigil_social.py --player "$PLAYER" --seats 4 --channels personal 
   --seeds 1214 844 2504 2505 1263 --seconds 360 --output build/self-care
 python scripts/vigil_progress.py --batch --root build/self-care
 ```
+
+### Five diagnostic watches
+
+[Combined report](results/vigil-owner-recovery/report.json) · [Build and seeds](results/vigil-owner-recovery/config.json). Five authorities and 20 guests completed the check on `9197bec` with the one-minute council. On all six occasions the action had one call and zero confirmations, and the owner recovered after spending one bandage. The cancellation remained in the job log. The observations occurred on the first night, one to four state revisions after the initial reading.
+
+| Start | Self-care attempts | Cancelled | Cleared and one bandage spent | Role observed | Treatments of others |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 1214 | 2 | 2 | 2 | Villager | 2 |
+| 844 | 1 | 1 | 1 | Villager | 5 |
+| 2504 | 2 | 2 | 2 | Werewolf | 0 |
+| 2505 | 0 | 0 | 0 | — | 4 |
+| 1263 | 1 | 1 | 1 | Villager | 3 |
+
+The two observations at 2504 involved the same werewolf and two separate injuries. Counting only completed jobs would miss both. Counting all cancellations as recoveries would skip the required checks on who healed and whether any bandage was spent. Vampire self-care passed a controlled transition test but never occurred in these five watches. Fourteen successful treatments of other players were counted independently. The original 29 cases still have insufficient evidence.
