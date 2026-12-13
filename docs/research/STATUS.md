@@ -1264,3 +1264,7 @@ Rebuilt the distribution from `51f7a19` after the failed attempt. The 842,572-by
 Replayed `vigil-turns`, `vigil-turns-timing`, `vigil-greetings` and `vigil-whispers-visits`. All four reproduced the deterministic files. Timings are measured anew. The native validation of the new home policy uses its own 37-case plan and output directory. Keep the earlier installation checks and the full watches at their original revisions.
 
 The broader run of `runtime/tests`, `scripts/tests`, `deploy/ford` and `classifiers/minilm/tests` passed 6,378 tests and 120 subtests in 311.40 s with the optional environments enabled. It overlaps the package checks. This run preceded publication of the last comparative and home-game results.
+
+## 2026-12-14 · All planned identical controls
+
+Closed the [repeat comparison](reproduce.md#повтор-с-теми-же-настройками) on all 13 plans with an identical second control. The last plan for the morning policy has three different assignments and no repeat. Among 186 paired starts already counted in the panels, 34 changed winner only, four changed the correct civilian-agent vote count only, eight changed both and 140 changed neither. Omitting the mixed audio start 931 leaves 41 winner changes in 185 pairs. The labels do not encode run order. The second control provides an estimate of variation under the same policy. On starts 2707 and 2708 the village won all four watches. Each reference had three correct agent ballots and each repeat had one.
