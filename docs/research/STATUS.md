@@ -963,3 +963,12 @@ With `--follow --place shop --seed 2632` the initial refuge was the workshop its
 ## 2026-12-13 · Installed checks complete on the frozen snapshot
 
 All 38 [installed scenarios](acceptance.md) at `20eeb0f` now have verified reports across 164 clients. The last five included two single-scorer participants and three rooms sharing a local Qwen3-0.6B process. In the shared rooms 35 requests yielded 28 completed scores and 20 accepted responses. Each of the 15 agents got service. This measures availability and uptake. No remote completions were requested. The archive check found 245 archives, 697 payloads and the two previously documented development hashes. Changes after the playtest have separate checks.
+
+## 2026-12-13 · Getting to the same place and hearing back
+
+[Meeting up in the village](../vigil-agents.md#как-назначить-встречу) uses four known public places. The local request must name exactly one of them. An agent checks its time, trust, obligations, proximity and view before it can agree. It cannot be steered to supplied coordinates. Its confirmed words must name the same landmark and use the same voice. A private or whispered request stays in its original mode. Timeouts, loss of a landmark, danger, treatment and an audible parting end the task. A confirmed order or actual bandage can prompt a short follow-up when the original player is near. The ordinary activity answer accepts only public task categories. Heard public turns inform the order of volunteers for another question.
+
+* `scripts/vigil_street_check.py --case mill` on draw 2632 gave one volunteer at +0.59 s. The volunteer started 314 px away and came within 35 px. The caller came within 33 px. The caller heard the same volunteer acknowledge arrival.
+* `--case cancel` revoked a different walk to the mill. The route cleared with 186 px remaining after starting at 316 px. `--case kit` verified a purchase with three coins, a bandage and the subsequent report heard by the player at the shop.
+* `--case passing` gave one work-related answer at +1.50 s from 80 px. The active task was a field order. The policy never reads a model's internal task description aloud. These scripted exchanges use no remote inference.
+* 2,576 targeted tests passed, including 92 focused tests across neighbour decisions, progress reports and appointments. These examples cover short phrases. Spontaneous human phrasing and timing still need player feedback.

@@ -1,19 +1,36 @@
 """Volunteering on a village street. All decisions use one personal view."""
 from __future__ import annotations
 
+from collections import Counter
+import math
+
 from . import discussion
+from .dialogue import LANDMARKS, MILL
 from .handbook import VOICE_RANGE
 from .play import distance
 
 
 OPEN = ("talk", "whisper")
-OFFERS = {"stay": "along", "invite_kit": "accept_kit", "invite_bell": "accept_bell",
+OFFERS = {"stay": "along", "invite_kit": "accept_kit", "invite_bell": "accept_bell", "invite_meet": "accept_meet",
           "invite_watch": "accept_watch", "invite_order": "accept_order"}
 SMALL_TALK = discussion.INVITATIONS | {"greeting", "ask_work", "ask"}
-DIRECT_REQUESTS = (SMALL_TALK - {"ask"}) | {"invite_order"}
-RESPONSES = frozenset(OFFERS.values()) | discussion.REPLIES | {
+DIRECT_REQUESTS = (SMALL_TALK - {"ask"}) | {"invite_order", "invite_meet"}
+ACTIVITY = {"order": "doing_order", "pledged_order": "doing_order",
+            "finish": "doing_work", "craft": "doing_work", "earn": "doing_work", "supplies": "doing_work",
+            "provision": "doing_trade", "pledged_kit": "doing_trade", "reserve": "doing_trade",
+            "lamp": "doing_trade", "survey": "doing_patrol", "rounds": "doing_patrol"}
+RESPONSES = frozenset(OFFERS.values()) | frozenset(ACTIVITY.values()) | discussion.REPLIES | {
     "hello", "about_orders", "about_kit", "about_bell", "about_watch", "nothing",
     "unidentified", "veiled", "report", "change", "recognize", "mirror", "ready"}
+
+
+def destination(v, place):
+    if place == "mill":
+        return MILL
+    if place in LANDMARKS and v.work.HasField(place):
+        at = getattr(v.work, place)
+        return at.x, at.y
+    return None
 
 
 def opportunity(book, nearby, now):
@@ -54,7 +71,11 @@ def delay(book, view, row):
     # Use a stable tie break even as two neighbours cross paths.
     peers = {p.ref for p in view.nearby.people if p.ref in book.others and not p.wounded
              and p.ref != row.speaker and distance(p.at, origin.at) <= VOICE_RANGE[row.mode]}
-    order = sorted(peers | {book.me})
+    # Leave room for a quieter neighbour on the next question. Freeze
+    # the comparison at the invitation. A private aside cannot bias it.
+    turns = Counter(r.speaker for r in book.turns if r.day == row.day and r.mode == "talk"
+                    and r.number < row.number and 0 <= row.when - r.when <= 18)
+    order = sorted(peers | {book.me}, key=lambda ref: (turns[ref], ref))
     return .38 + .63 * order.index(book.me)
 
 
@@ -102,6 +123,8 @@ def response(book, view, x, row, now):
         if kind == "ask_work":
             if book.assignment == "bell":
                 return "about_bell"
+            if book.activity:
+                return book.activity
             if x["item.bandage"]:
                 return "about_kit"
             if x["orders"]:
@@ -129,7 +152,11 @@ def response(book, view, x, row, now):
         return "along" if book.risk(who) < .5 and (view.phase == "night" or x["clock"] < .55) else "decline"
     if view.phase != "day":
         return "decline"
-    if kind == "invite_kit":
+    if kind == "invite_meet":
+        point = destination(view, row.note.place)
+        possible = (point and math.dist((x["x"], x["y"]), point) <= 620
+                    and book.risk(who) < .5 and x["clock"] < .56)
+    elif kind == "invite_kit":
         if x["item.bandage"]:
             return "ready"
         possible = x["coins"] >= 3 and x["clock"] < .66 and x["free"] > 0 and view.work.HasField("shop")
@@ -140,3 +167,58 @@ def response(book, view, x, row, now):
     else:
         possible = x["clock"] < .53 and view.work.order.HasField("destination")
     return OFFERS[kind] if possible else "decline"
+
+
+def completion(book, view, x, nearby, now):
+    """Share one verified result with the sponsor, only if still true and in reach."""
+    if not book.finished or book.cursed or view.phase != "day":
+        return None
+    echo, at = book.finished
+    peer = nearby.get(echo.target)
+    if (not peer or peer.wounded or not .55 <= now - at <= 16 or now - book.last_send < 1.6
+            or echo.day != book.day or echo.mode not in peer.addressable
+            or echo.mode not in view.watch.earshot.available or x["danger"] or x["wounded"]
+            or x["patient"] or x["heard_request"] or x["heard_danger"]):
+        return None
+    if echo.intent == "accept_kit" and x["item.bandage"]:
+        return "kit_done", echo
+    if echo.intent == "accept_order" and x["orders"]:
+        return "order_done", echo
+    return None
+
+
+class Rendezvous:
+    """One voluntary walk to a fixed public landmark, scoped to the accepted words."""
+    def __init__(self):
+        self.receipt = self.on_route = 0
+        self.until = 0.
+        self.arrived = False
+
+    def observe(self, book, view, x, extra, now):
+        echo = book and book.volunteered
+        before, self.on_route = self.on_route, 0
+        if not echo or book.assignment != "meet":
+            return bool(before)
+        point = destination(view, echo.note.place)
+        if echo.number != self.receipt:
+            self.receipt = echo.number
+            self.until = echo.when + 14
+            self.arrived = False
+        if (point and view.phase == "day" and echo.day == book.day and echo.when <= now < self.until
+                and x["clock"] < .62 and x["role"] == "villager" and x["can_move"]
+                and not (x["wounded"] or x["out"] or x["bleeding"] or x["bench"] or x["busy"]
+                         or x["danger"] or x["patient"] or extra["heard_danger"] or extra["heard_request"]
+                         or extra["return_id"] or view.nearby.partial)
+                and book.trust(echo.target) >= .45 and book.risk(echo.target) < .5):
+            gap = math.dist((x["x"], x["y"]), point)
+            if gap <= 40 and not self.arrived:
+                self.arrived = True
+                self.until = min(self.until, now + 3.5)
+            if gap <= 660 and (not self.arrived or gap <= 52):
+                extra.update(meeting=echo.number, meeting_x=point[0], meeting_y=point[1],
+                             at_meeting=self.arrived, escort=0)
+                if not self.arrived:
+                    self.on_route = echo.number
+        # Revoke a superseded or unsafe journey. A normal arrival does
+        # not require cancelling its last few steps.
+        return before != self.on_route and not (before == echo.number and self.arrived)

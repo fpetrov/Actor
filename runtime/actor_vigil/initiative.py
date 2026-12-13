@@ -24,15 +24,6 @@ def landmark(v, point):
     return name if d <= 85 else ""
 
 
-def destination(v, place):
-    if place == "mill":
-        return MILL
-    if place in LANDMARKS and v.work.HasField(place):
-        at = getattr(v.work, place)
-        return at.x, at.y
-    return None
-
-
 @dataclass(frozen=True, slots=True)
 class Choice:
     topic: str
@@ -293,11 +284,19 @@ class Initiative:
                     options = (report, propose("ask", mode, target=recipient), None) if (
                         intent == "report" and not question) else (report, None)
                     yield Choice("testimony", ref, options)
+        if x.get("at_meeting") and b.volunteered:
+            agreement = b.volunteered
+            peer = agreement.target
+            if (peer in nearby and not nearby[peer].wounded and agreement.mode in nearby[peer].addressable
+                    and agreement.mode in w.earshot.available and now - b.last_send >= 2.):
+                line = propose("arrived", agreement.mode, target=peer, place=agreement.note.place)
+                yield Choice("arrival", agreement.number, (line, None))
         offer = neighbours.opportunity(b, nearby, now)
         if offer:
             response = neighbours.response(b, v, x, offer, now)
             if response and neighbours.may_repeat(b, response, offer):
-                line = propose(response, offer.mode, target=offer.speaker, reply=offer.number)
+                place = offer.note.place if response == "accept_meet" else ""
+                line = propose(response, offer.mode, target=offer.speaker, reply=offer.number, place=place)
                 options = [line, None]
                 if response.startswith("accept_") or response == "along":
                     options.insert(1, propose("decline", offer.mode, target=offer.speaker, reply=offer.number))
@@ -354,6 +353,10 @@ class Initiative:
             if helper and (mode := reply_mode(helper)):
                 reply = propose("relieved", mode, target=helper.speaker, reply=helper.number)
                 yield Choice("relief", x["injury"], (reply, None))
+        if completed := neighbours.completion(b, v, x, nearby, now):
+            result, echo = completed
+            line = propose(result, echo.mode, target=echo.target)
+            yield Choice("errand_done", echo.number, (line, None))
         if (x.get("aid_policy") == "pledges" and x["patients"] == 1 and x["patient"]
                 and any(not (nearby[i].wounded or nearby[i].bleeding or nearby[i].restrained) for i in local)
                 and not x.get("assisting") and not x["danger"] and not x["heard_request"]

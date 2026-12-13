@@ -12,7 +12,7 @@ from actor_runtime.errors import ActorError
 from actor_runtime.extensions import type_url
 from actor_runtime.knowledge import KnowledgeRecord
 
-from . import COUNCIL, NEARBY, WATCH, WORK, jobs
+from . import COUNCIL, NEARBY, WATCH, WORK, jobs, neighbours
 from .events import FIELD, SIGHTS
 from .play import OBSERVATIONS, View
 from .social import Company, Perspective
@@ -117,7 +117,15 @@ class SocialBrain:
         self.blocked = set()
         self.failures = Counter()
 
+    def activity(self, goal=""):
+        # Only an allowlisted public activity can enter an optional
+        # answer. Never put an arbitrary goal or the provider's text in chat.
+        seat = getattr(self, "perspective", None)
+        if seat and seat.book:
+            seat.book.activity = neighbours.ACTIVITY.get(goal, "")
+
     def feedback(self, ctx, now):
+        self.activity()
         pending, self.pending = self.pending, None
         if pending is None:
             return
@@ -185,6 +193,7 @@ class SocialBrain:
                 goal = tier[names.index(chosen)]
                 self.counts["first_" + chosen] += 1
         self.pending = goal.key, goal.cooldown
+        self.activity(goal.name)
         if goal.name == "visit":
             self.counts["visit_plans"] += 1
         steps = []
@@ -200,12 +209,15 @@ class SocialBrain:
         return steps[0] if len(steps) == 1 else SkillPlan(steps=steps)
 
     async def interrupt(self):
+        self.activity()
         self.pending = None
 
     async def interrupt_decision(self):
+        self.activity()
         self.pending = None
 
     async def close(self):
+        self.activity()
         self.closed = True
         self.seat = self.perspective = self.pending = None
         self.scope = ""

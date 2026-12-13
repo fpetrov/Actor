@@ -112,9 +112,11 @@ class Ledger:
 
     def _reset_day(self, day):
         self.day = day
-        self.public_offers = {}
+        self.pending_offers = {}
         self.volunteered = None
-        self.open_walk = False
+        self.finished = None
+        self.activity = ""
+        self.group_invitation = False
         self.draft = None
         self.offers.clear()
         self.volunteers = {}
@@ -319,11 +321,11 @@ class Ledger:
             # from this owner can turn it into this owner's commitment.
             if r.intent in OFFERS:
                 self.offers.pop((r.speaker, self.me), None)
-                self.public_offers[r.speaker] = r
+                self.pending_offers[r.speaker] = r
             elif r.intent == "part":
-                self.public_offers.pop(r.speaker, None)
-                if (self.open_walk and self.volunteered and self.volunteered.target == r.speaker
-                        and self.assignment == "stay"):
+                self.pending_offers.pop(r.speaker, None)
+                if (self.group_invitation and self.volunteered and self.volunteered.target == r.speaker
+                        and self.assignment in ("stay", "meet")):
                     r = replace(r, target=self.me)
         if r.target not in self.names or r.speaker not in self.names or r.target == r.speaker:
             return
@@ -331,17 +333,17 @@ class Ledger:
             # Both parties can end this walk. A bystander can update their
             # estimate, but cannot dismiss a different pair or an unrelated job.
             for a, b in ((r.speaker, r.target), (r.target, r.speaker)):
-                if self.offers.get((a, b), (None,))[0] == "stay":
+                if self.offers.get((a, b), (None,))[0] in ("stay", "meet"):
                     del self.offers[a, b]
-                if self.volunteers.get(a) == "stay" and self.sponsors.get(a) == b:
+                if self.volunteers.get(a) in ("stay", "meet") and self.sponsors.get(a) == b:
                     del self.volunteers[a], self.sponsors[a]
-                    if a == self.me and self.assignment == "stay":
+                    if a == self.me and self.assignment in ("stay", "meet"):
                         self.assignment = ""
                         self.volunteered = None
                 if a == self.me:
-                    pending = self.public_offers.get(b)
-                    if pending and pending.intent == "stay":
-                        del self.public_offers[b]
+                    pending = self.pending_offers.get(b)
+                    if pending and pending.intent in ("stay", "invite_meet"):
+                        del self.pending_offers[b]
                     self.parted.add(b)
                     if self.companion == b:
                         self.companion = 0
@@ -352,17 +354,22 @@ class Ledger:
             job = r.intent.removeprefix("invite_")
             self.offers[r.speaker, r.target] = (job, r.when)
             if r.target == self.me:
-                self.public_offers.pop(r.speaker, None)
+                self.pending_offers.pop(r.speaker, None)
+                if r.intent == "invite_meet" and r.mode in DIRECT:
+                    self.pending_offers[r.speaker] = r
         elif r.intent.startswith("accept_") or r.intent == "along":
             job = "stay" if r.intent == "along" else r.intent.removeprefix("accept_")
             promise = self.offers.get((r.target, r.speaker))
-            offer = self.public_offers.get(r.target) if r.speaker == self.me else None
+            offer = self.pending_offers.get(r.target) if r.speaker == self.me else None
+            if job == "meet" and (not offer or offer.number >= r.number or not r.note.place
+                                  or r.note.place != offer.note.place):
+                return
             if offer and offer.number < r.number:
                 if (r.mode != offer.mode or OFFERS[offer.intent] != r.intent
                         or not 0 <= r.when - offer.when <= 6):
                     return
                 promise = (job, offer.when)
-                self.public_offers.pop(r.target)
+                self.pending_offers.pop(r.target)
             if promise and promise[0] == job and 0 <= r.when - promise[1] <= 12:
                 self.volunteers[r.speaker] = job
                 self.sponsors[r.speaker] = r.target
@@ -376,8 +383,9 @@ class Ledger:
                     self.companion = other
                     self.parted.discard(other)
                 if r.speaker == self.me:
-                    self.volunteered = r if offer or job in ("stay", "order") else None
-                    self.open_walk = bool(offer and job == "stay")
+                    self.finished = None
+                    self.volunteered = r if offer or job in ("stay", "order", "kit") else None
+                    self.group_invitation = bool(offer and not offer.target)
                     self.assignment = job
 
     def remember(self, plan, text, now, again):

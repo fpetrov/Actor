@@ -5,11 +5,12 @@ import argparse
 import asyncio
 from contextlib import asynccontextmanager
 import json
+import math
 from pathlib import Path
 
 from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController
 from actor_runtime.skills import SkillRegistry, SkillScheduler
-from actor_vigil import companion, dialogue, jobs, strategy
+from actor_vigil import companion, dialogue, jobs, neighbours, strategy
 from actor_vigil.match import VigilMatchPolicy
 from actor_vigil.play import distance
 from actor_vigil.social_brain import CompanyBrain
@@ -24,6 +25,8 @@ OFFERS = {
     "hello": ("Привет, ребята!", "hello"),
     "passing": ("Привет! Как дела?", "about_watch"),
     "bell": ("Можете созвать сход?", "accept_bell"),
+    "mill": ("Пойдём вместе к мельнице?", "accept_meet"),
+    "cancel": ("Встретимся у мельницы?", "accept_meet"),
 }
 
 
@@ -81,6 +84,37 @@ async def stroll(steps, leader, volunteer):
                 gap_px=round(distance(follower.position, end)), released=True)
 
 
+async def meet(steps, leader, volunteer, names, cancel):
+    place = dialogue.MILL
+    caller = local.state(leader).earshot.self
+    responder = local.state(volunteer).earshot.self
+
+    def gap(w):
+        return math.dist((w.position.x, w.position.y), place)
+
+    def heard(w, intent):
+        return any(r.person == responder and r.target == caller and r.kind == "talk"
+                   and dialogue.interpret(r.words, names) == dialogue.Statement(intent, place="mill")
+                   for r in w.earshot.recent)
+
+    require(heard(local.state(leader), "accept_meet"), "An unrelated acceptance")
+    start = gap(local.state(volunteer))
+    if cancel:
+        await local.wait_watch(volunteer, lambda w: gap(w) < start - 12 and w.route_remaining > 60, timeout=3)
+        await local.wait_watch(leader, lambda w: "talk" in w.earshot.available, timeout=4)
+        await command(steps, "say", voice="talk", text="Разойдёмся")
+        await local.wait_watch(volunteer, lambda w: any(r.person == caller and r.words == "Разойдёмся"
+                               for r in w.earshot.recent), timeout=3)
+        released = await local.wait_watch(volunteer, lambda w: not w.route_remaining, timeout=2)
+        require(gap(released) > 60, "Only stopped after reaching the mill")
+        return dict(start_px=round(start), released_px=round(gap(released)))
+    await command(steps, "navigate", place="point", x=place[0], y=place[1], within=35)
+    at = await local.wait_watch(volunteer, lambda w: gap(w) <= 40, timeout=10)
+    heard_at = await local.wait_watch(leader, lambda w: heard(w, "arrived"), timeout=5)
+    require(start > 100 and gap(heard_at) <= 40 and not heard_at.out, "Expected both travellers at the mill")
+    return dict(start_px=round(start), volunteer_px=round(gap(at)), caller_px=round(gap(heard_at)), arrived=True)
+
+
 async def exercise(sessions, case):
     agents, leader = sessions[:-1], sessions[-1]
     steps = SkillScheduler(leader, SkillRegistry.discover())
@@ -100,8 +134,9 @@ async def exercise(sessions, case):
         await greet()
 
     def replies(w):
+        suitable = {expected, *neighbours.ACTIVITY.values()} if case == "passing" else {expected}
         return [r for r in w.earshot.recent if r.person in group and r.kind == "talk" and r.target == guest.self
-                and dialogue.interpret(r.words, names).intent == expected]
+                and dialogue.interpret(r.words, names).intent in suitable]
 
     async with autonomous(agents):
         if case == "passing":
@@ -115,14 +150,23 @@ async def exercise(sessions, case):
         gap = round(distance(w.position, local.state(volunteer).position))
         await local.wait_watch(volunteer, lambda w: any(r.person == w.earshot.self and r.words == reply.words
                                                        for r in replies(w)))
-        print("Heard", case, expected, flush=True)
+        print("Heard", case, dialogue.interpret(reply.words, names).intent, flush=True)
         outcome = {}
         if case == "walk":
             outcome = await stroll(steps, leader, volunteer)
+        elif case in ("mill", "cancel"):
+            outcome = await meet(steps, leader, volunteer, names, case == "cancel")
         elif case == "kit":
+            # Meet the volunteer at the shop. The questioner has no
+            # access to the transaction except through an audible line.
+            await command(steps, "navigate", place="shop", within=30)
             receipt = await local.wait_watch(volunteer, lambda w: w.coins == 0 and any(
                 i.item == "Bandage" and i.count for i in w.inventory), timeout=20)
-            outcome = dict(remaining_coins=receipt.coins, stocked=True)
+            await local.wait_watch(leader, lambda w: any(
+                r.person == reply.person and r.target == guest.self and r.number > reply.number
+                and r.kind == "talk" and dialogue.interpret(r.words, names).intent == "kit_done"
+                for r in w.earshot.recent), timeout=5)
+            outcome = dict(remaining_coins=receipt.coins, stocked=True, reported=True)
         elif case == "order":
             await local.wait_watch(volunteer, lambda _: local.work(volunteer).order.completed_today > 0, timeout=65)
             outcome = dict(delivered=True)
@@ -131,7 +175,7 @@ async def exercise(sessions, case):
             outcome = dict(council=True, caller=jobs.read_view(volunteer)[1].called_by_self)
             require(outcome["caller"], "Another player called the council")
         # Check the complete overlap window even if the action finished quickly.
-        if case in ("hello", "passing", "walk", "kit"):
+        if case in ("hello", "passing", "walk", "kit", "mill", "cancel"):
             await local.wait_watch(leader, lambda w: any(r.words == invite and r.person == guest.self
                                                          and r.age >= 7 for r in w.earshot.recent), timeout=10)
         final = replies(local.state(leader))

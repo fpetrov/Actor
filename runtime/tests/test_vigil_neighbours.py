@@ -214,3 +214,70 @@ def test_parting_on_an_open_channel_is_scoped_to_an_open_walk():
     crossed = local(ask(target=1), ask(), ask("Разойдёмся", age=.4), said(1, "along", target=2))
     assert not companion.acceptance(crossed, 2)
     assert not update(p, crossed).facts.get("companion_receipt") and not p.book.assignment
+
+
+@pytest.mark.parametrize("task,spoken", [
+    ("pledged_order", "doing_order"), ("craft", "doing_work"), ("market", "about_watch"),
+    ("provision", "doing_trade"), ("rounds", "doing_patrol"), ("attune", "about_watch"),
+    ("visit", "about_watch"), ("private material", "about_watch"),
+])
+def test_work_questions_refer_only_to_own_current_public_activity(task, spoken):
+    from actor_vigil.social_brain import CompanyBrain
+    p = participant_brain()
+    brain = CompanyBrain()
+    brain.perspective = p
+    update(p, local())
+    brain.activity(task)
+    reply = speak(p, local(ask("Куда идёшь?"), seq=2))
+    assert interpret(reply["text"], p.book.lexicon).intent == spoken
+    brain.activity()
+    assert not p.book.activity
+
+
+@pytest.mark.parametrize("mode,target", [("talk", 0), ("whisper", 0), ("aside", 1)])
+def test_a_delivered_kit_is_reported_once_to_the_original_sponsor_in_the_same_voice(mode, target):
+    p = participant_brain()
+    q = ask("Купи бинт", mode=mode, target=target)
+    accepted = said(1, "accept_kit", target=2, mode=mode)
+    update(p, local(q, accepted, gap=16))
+    assert not p.book.finished and p.book.assignment == "kit"
+    p.clock = lambda: 23.
+    far = scene(q, accepted, seq=2, inventory=[KIT])
+    speak(p, far, now=23.)
+    assert p.book.finished and not p.book.assignment
+    assert not any(c["topic"] == "errand_done" for c in p.initiative.log)
+    p.clock = lambda: 26.
+    v = local(q, accepted, seq=3, gap=18, inventory=[KIT])
+    answer = speak(p, v, now=26.)
+    assert answer["target"] == 2 and answer["voice"] == mode
+    assert interpret(answer["text"], p.book.lexicon) == Statement("kit_done")
+    speak(p, v, now=27.)
+    assert sum(c["topic"] == "errand_done" for c in p.initiative.log) == 1
+
+
+@pytest.mark.parametrize("lost", ["spent", "absent", "unsafe", "late", "wrong_voice"])
+def test_no_stale_report_or_wider_rebroadcast_when_the_kit_is_no_longer_available(lost):
+    p = participant_brain()
+    rows = (ask("Купи бинт", mode="aside", target=1), said(1, "accept_kit", target=2, mode="aside"))
+    update(p, local(*rows, gap=14))
+    update(p, local(*rows, gap=14, seq=2, inventory=[KIT]))
+    p.clock = lambda: 40. if lost == "late" else 24.
+    v = local(*rows, gap=16, seq=3, inventory=[] if lost == "spent" else [KIT])
+    if lost == "absent":
+        del v.nearby.people[:]
+    if lost == "unsafe":
+        v.nearby.people.add(ref=10000, at=v.watch.position)
+    if lost == "wrong_voice":
+        v.nearby.people[0].addressable[:] = ["talk"]
+    speak(p, v, now=p.clock())
+    assert all(c["topic"] != "errand_done" for c in p.initiative.log)
+
+
+def test_someone_who_replied_publicly_leaves_room_for_a_quieter_neighbour():
+    from actor_vigil.neighbours import delay
+    for mode, expected in (("talk", 1.01), ("aside", .38), ("whisper", .38)):
+        p = participant_brain()
+        v = scene(said(1, "hello", target=2, age=4, mode=mode), ask("Что думаете?"),
+                  people=[participant(2, 115), participant(3, 140)])
+        update(p, v)
+        assert delay(p.book, v, p.book.turns[-1]) == pytest.approx(expected)

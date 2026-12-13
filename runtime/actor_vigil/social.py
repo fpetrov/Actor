@@ -14,7 +14,7 @@ from . import (WATCH, appeals, clarification, companion, duties, inquiry, jobs, 
                neighbours, pb, sharing, triage, visits, warnings)
 from .duties import action, approach, interact, objective
 from .handbook import handbook
-from .initiative import Initiative, destination
+from .initiative import Initiative
 from .partners import Partners
 from .play import distance, identified
 from .requests import READINGS
@@ -49,6 +49,7 @@ class Perspective(keeper.Outlook):
         self._follow_until = 0.
         self._accepted = 0
         self._orders_before = 0
+        self.meeting = neighbours.Rendezvous()
         self.eliminated = None
         self.book = self.initiative = self.view = None
         self.frame = None
@@ -95,7 +96,7 @@ class Perspective(keeper.Outlook):
         # A monitor can time out before the next network observation. Release
         # the wait without replaying a receipt or sampling the same frame twice.
         x = frame.facts
-        if not self.warning and not x.get("awaiting_reply") and not x.get("companion_receipt"):
+        if not self.warning and not x.get("awaiting_reply") and not x.get("companion_receipt") and not x.get("meeting"):
             return frame
         now = self.clock()
         changes = {}
@@ -105,6 +106,8 @@ class Perspective(keeper.Outlook):
             changes["awaiting_reply"] = False
         if x.get("companion_receipt") and now >= self._follow_until:
             changes.update(companion_receipt=0, escort=0, together=False)
+        if x.get("meeting") and now >= self.meeting.until:
+            changes.update(meeting=0, at_meeting=False)
         if changes:
             self._features.update(changes)
             return replace(frame, facts={**x, **changes})
@@ -166,6 +169,8 @@ class Perspective(keeper.Outlook):
                      up_after=self._hurt_after if up and not w.bleeding else -1,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
+        if self.meeting.observe(self.book, v, x, extra, now) and w.route_remaining and v.phase == "day":
+            self.review += 1
         volunteered = self.book and self.book.volunteered
         if volunteered:
             if volunteered.number > self._accepted:
@@ -178,12 +183,15 @@ class Perspective(keeper.Outlook):
                         and self.book.assignment in ("stay", "kit", "order", "watch")):
                     self.review += 1
             job = self.book.assignment
-            done = ((job == "kit" and x["item.bandage"]) or (job == "order" and x["orders"] > self._orders_before)
+            done = ((job == "meet" and not extra.get("meeting"))
+                    or (job == "kit" and x["item.bandage"]) or (job == "order" and x["orders"] > self._orders_before)
                     or (job == "watch" and (x["clock"] >= .48 or self.book.direct))
                     or (job == "stay" and now - volunteered.when >= companion.WINDOW)
                     or (job != "stay" and v.phase != "day"))
             if done:
-                if job == "stay":
+                if v.phase == "day" and job in ("kit", "order"):
+                    self.book.finished = volunteered, now
+                if job in ("stay", "meet"):
                     self.book.parted.add(volunteered.target)
                     self.book.companion = 0
                 self.book.assignment = extra["assignment"] = ""
@@ -272,7 +280,7 @@ class Perspective(keeper.Outlook):
                                and self.initiative.index % 2 == 1 and not sum(b.sent.values())),
                       heard_danger=bool(warning))
         if aid:
-            position = destination(v, aid.note.place)
+            position = neighbours.destination(v, aid.note.place)
             source = v.person(aid.speaker)
             if not position and source is not None:
                 position = (source.at.x, source.at.y)
@@ -337,6 +345,14 @@ class Company(keeper.Keeper):
                 ready = interact("select", item="Bandage", slot=duties.pocket(x, "Bandage"))
                 goals.append(objective("ready_kit", 1, ready, priority=18, cooldown=10.))
         if x["phase"] == "day":
+            if receipt := x.get("meeting"):
+                if x["at_meeting"]:
+                    return Agenda((), "conversation", .45)
+                step = approach("point", 36., x=x["meeting_x"], y=x["meeting_y"])
+                meet = objective("meet", 6, step, priority=40,
+                                 prerequisite=(Check(fact="meeting", value=receipt),))
+                goal = replace(keeper.scoped(meet, f"place.{receipt}"), watch_prerequisite=True)
+                return Agenda((goal,), "conversation", .45)
             if x.get("contract"):
                 goals = [g for g in goals if g.name != "order"]
             goals.extend(inquiry.goals(x))
@@ -392,6 +408,7 @@ def wake(frame):
     x = frame.facts
     return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"], x["heard_id"],
             x.get("exchange_receipt"), x.get("exchange_wait"), x.get("companion_receipt"), x.get("together"),
+            x.get("meeting"), x.get("at_meeting"),
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
             x.get("prepare_backup"), x.get("position_backup"),

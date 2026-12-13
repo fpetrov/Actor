@@ -23,7 +23,16 @@ SAYINGS = {
     "about_kit": ("Повязка у меня с собой. Ты в порядке?", "Если что, у меня есть повязка."),
     "about_bell": ("К вечеру мне к звоннице. А ты куда?", "На мне сегодня колокол."),
     "about_watch": ("Поглядываю по сторонам. А ты?", "Пока осматриваюсь. Что-то случилось?"),
+    "doing_order": ("У меня ещё заказ. А у тебя что?", "Сейчас занимаюсь заказом. Как у тебя?"),
+    "doing_work": ("У меня работа в мастерской.", "У меня пока дела в мастерской. А у тебя как?"),
+    "doing_trade": ("Мне в лавку за припасами. А тебе?", "Хочу кое-что купить у торговца."),
+    "doing_patrol": ("Обхожу деревню. Тихо у вас?", "Ищу припасы и смотрю, кому помочь."),
+    "order_done": ("С заказом всё, спасибо за напоминание.", "Готово, мой заказ сдан."),
+    "kit_done": ("Есть повязка. Если что, я рядом.", "Повязка у меня. Кому нужна помощь?"),
     "accept_order": ("Хорошо, возьмусь за свой заказ.", "Ладно, займусь заказом."),
+    "invite_meet": ("Встретимся {place}?", "Давайте соберёмся {place}."),
+    "accept_meet": ("Договорились, жду {place}.", "Иду. Увидимся {place}."),
+    "arrived": ("Я уже {place}. Что дальше?", "Я на месте, {place}."),
     "compare": ("Давайте. Кто был у алтарей прямо перед звоном?",
                 "Начнём с рун. Кто видел, как их брали?",
                 "Хорошо. Давайте по очереди. Кто где был перед сходом?",
@@ -225,8 +234,8 @@ def normalize(words):
     return " ".join(words.casefold().replace("ё", "е").split())
 
 
-# These are not standalone requests to perform a task. A local recipient
-# and sender must both be explicit before a walk between them can end.
+# Either party can end a directed walk. A group parting from its sponsor
+# also cancels an openly accepted invitation, but not a separate agreement.
 PARTINGS = frozenset(normalize(text + end) for end in ("", ".", "!") for text in (
     "Разойдёмся", "Не иди за мной", "Дальше я сам", "Дальше я сама",
     "Дальше без меня", "Спасибо, дальше я сам", "Спасибо, дальше я сама", "Не ходи за мной",
@@ -330,6 +339,20 @@ _PLACES = {
        for at in ("by", "at", "near") for article in ("", "the ")
        for label, key in (("bell", "belfry"), ("belfry", "belfry"), ("shop", "shop"),
                           ("mill", "mill"), ("engineer", "engineer"))},
+}
+_MEET = re.compile(r"(?:(?:народ|ребята|друзья|эй),? )?(?:давай(?:те)? )?"
+                   r"(?:(?:все|вместе) )?(?:встретимся|соберемся|собраться|встретиться|сбор)"
+                   r"|(?:let's |shall we |can we )?meet(?: up)?")
+_GO = re.compile(r"(?:(?:народ|ребята|друзья|эй),? )?(?:давай(?:те)? )?"
+                 r"(?:(?:все|вместе) )?(?:пойдем|пошли|идем|сходим|побежали|пойдемте|"
+                 r"давайте|иди|идите|подходи|подходите)(?: со мной| вместе)? "
+                 r"(?P<destination>к лавке|в лавку|к магазину|к торговцу|к мельнице|на мельницу|"
+                 r"к колоколу|к звоннице|к инженеру)"
+                 r"|(?:let's go|come|walk with me|shall we go) to (?:the )?(?P<english>shop|mill|bell|belfry|engineer)")
+_DESTINATIONS = {
+    "к лавке": "shop", "в лавку": "shop", "к магазину": "shop", "к торговцу": "shop",
+    "к мельнице": "mill", "на мельницу": "mill", "к колоколу": "belfry", "к звоннице": "belfry",
+    "к инженеру": "engineer", "bell": "belfry",
 }
 _ALARM = re.compile(r"(?:я )?ранен[а]?|помогите(?: мне)?|на помощь|help(?: me)?|i am hurt|i'm hurt")
 _AID = re.compile(r"нужна (?:помощь|повязка)|здесь раненый|раненый|(?:we |i )?need (?:help|a bandage)")
@@ -443,6 +466,13 @@ def interpret(words, lexicon):
     for intent, pattern in _SHORT:
         if pattern.fullmatch(short):
             return Statement(intent)
+    if match := _GO.fullmatch(short):
+        place = match["destination"] or match["english"]
+        return Statement("invite_meet", place=_DESTINATIONS.get(place, place))
+    if _MEET.match(short):
+        stem, place = split_landmark(short)
+        if place and _MEET.fullmatch(stem):
+            return Statement("invite_meet", place=place)
     if "?" in key:
         return Statement("unknown")
     if _DENIAL.fullmatch(short):
