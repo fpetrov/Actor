@@ -64,6 +64,7 @@ CONTROLS = {
     "broadcast": Case("speech", 4, 663, "both"),
     "council": Case("council", 4, 665),
     "discretion": Case("discretion", 4, 683),
+    "reasons": Case("reasons", 4, 685, "meeting"),
     "quiet": Case("council", 4, 665, "local"),
     "callers": Case("callers", 4, 677),
 }
@@ -226,6 +227,13 @@ def assess(c, row, profiles):
                 and all(type(row[k]) is int and row[k] == v for k, v in expected.items())
                 and type(row["public_statements"]) is int and 1 <= row["public_statements"] <= 4)
         return dict(**expected, own_vote=True, public_statements=row["public_statements"])
+    if s == "reasons":
+        expected = dict(witnesses=2, questions=2, explanations=1, journals=4)
+        left = row["answer_left"]
+        require(row["schema"] == "vigil.reasons.v1" and row["own_vote"] is True
+                and all(type(row[k]) is int and row[k] == v for k, v in expected.items())
+                and type(left) in (int, float) and 17 < left <= 35)
+        return dict(**expected, own_vote=True, answer_left=left)
     if s == "speech":
         require(row["schema"] == "vigil.speech.v1")
         if c.channels == "meeting":

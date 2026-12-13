@@ -189,6 +189,7 @@ def rule_card(q: Question, v: View):
                 "No receipt reveals who listened. Only sight entries are direct observations.",
                 "channels": list(v.watch.earshot.channels), "available": speaking_modes(v),
                 "examples": {"ask": "{name}, что ты видел?", "challenge": "{name}, откуда ты это знаешь?",
+                             "ask_opinion": "{name}, кого подозреваешь?", "ask_basis": "{name}, почему?",
                              "accuse": "Думаю, что {name} — волк."},
                 "canTurnCorners": [mode.id for mode in speech.voices if mode.canTurn],
                 "pixels": {mode.id: mode.pixels for mode in speech.voices},

@@ -842,6 +842,24 @@ async def late_reply(speaker, listener, run, name, duration, *, interview=False)
     return dict(defence_left=receipt.phase_seconds_left, agent_statements=len(attempts), **timings)
 
 
+async def gather_at_bell(sessions, run, caller):
+    await run(caller, "navigate", place="belfry")
+    await wait_watch(sessions[caller], lambda w: pb.ACTION_KIND_RING in w.available, timeout=80)
+    await run(caller, operation="ring")
+    await asyncio.gather(*(wait_watch(s, lambda w: w.stamp.phase == "discussion") for s in sessions))
+
+
+async def check_listener_vote(sessions, run, guest, decisions, expected):
+    official = sessions[guest].world.latest(pb.CouncilObservation, capability_id=COUNCIL)
+    if (len(decisions) != 1 or decisions[0].choice != "vote" or not decisions[0].result.confirmed
+            or decisions[0].result.status != "succeeded" or decisions[0].before.facts["vote_ref"] != expected
+            or not official.voted or not any(seat.number == official.own_choice and seat.person_ref == expected
+                                             for seat in official.seats)):
+        raise RuntimeError("The chosen suspect did not match the sealed ballot")
+    await asyncio.gather(*(run(i, operation="vote", index=0) for i in range(4) if i != guest))
+    await asyncio.gather(*(wait_watch(s, lambda w: w.stamp.phase == "verdict", timeout=22) for s in sessions))
+
+
 async def discretion(sessions, run):
     """A false private accusation may change a vote without turning into public testimony."""
     from actor_vigil import social
@@ -861,10 +879,7 @@ async def discretion(sessions, run):
     await run(author, operation="say", voice="aside", target=who, text=words)
     await wait_watch(listener, lambda w: any(r.person == source and r.target == who and r.words == words
                                               and r.kind == "aside" for r in w.earshot.recent))
-    await run(2, "navigate", place="belfry")
-    await wait_watch(sessions[2], lambda w: pb.ACTION_KIND_RING in w.available, timeout=80)
-    await run(2, operation="ring")
-    await asyncio.gather(*(wait_watch(s, lambda w: w.stamp.phase == "discussion") for s in sessions))
+    await gather_at_bell(sessions, run, 2)
     for i, session in enumerate(sessions):
         heard = [r for r in state(session).earshot.recent if r.words == words or r.kind == "aside"]
         if len(heard) != int(i in (guest, author)):
@@ -889,16 +904,62 @@ async def discretion(sessions, run):
         if len(spoken) != len(attempts) or any(interpret(line, lexicon).intent not in ("ask", "caution")
                                               for line in spoken):
             raise RuntimeError("Independent council journals disagree with the public answer")
-    official = listener.world.latest(pb.CouncilObservation, capability_id=COUNCIL)
-    if (len(decisions) != 1 or decisions[0].choice != "vote" or not decisions[0].result.confirmed
-            or decisions[0].result.status != "succeeded" or decisions[0].before.facts["vote_ref"] != source
-            or not official.voted or not any(seat.number == official.own_choice and seat.person_ref == source
-                                             for seat in official.seats)):
-        raise RuntimeError("The private suspicion did not survive to the sealed ballot")
-    await asyncio.gather(*(run(i, operation="vote", index=0) for i in range(4) if i != guest))
-    await asyncio.gather(*(wait_watch(s, lambda w: w.stamp.phase == "verdict", timeout=22) for s in sessions))
+    await check_listener_vote(sessions, run, guest, decisions, source)
     return dict(schema="vigil.discretion.v1", players=4, private_copies=2, public_answers=1,
                 public_statements=len(attempts), journals=4, named=0, own_vote=True, passed=True)
+
+
+async def reasons(sessions, run):
+    """Two public reports, the agent's own opinion, then two questions from the accused."""
+    from actor_vigil import social
+    from actor_vigil.dialogue import Statement, interpret, phrase, vocabulary
+
+    guest = next(i for i in (0, 1) if state(sessions[i]).role == "villager")
+    listener, asker = sessions[guest], sessions[3]
+    refs = [state(s).earshot.self for s in sessions]
+    who, accused = refs[guest], refs[3]
+    names = {p.ref: p.name for p in state(listener).earshot.participants}
+    lexicon = vocabulary(names)
+    await gather_at_bell(sessions, run, 2)
+    report = Statement("report", accused)
+    for i, seat in enumerate((1 - guest, 2)):
+        await run(seat, operation="speak", text=phrase(report, names, i))
+
+    def journal(w):
+        return [(r.person, interpret(r.words, lexicon)) for r in w.earshot.recent if r.kind == "council"]
+
+    opening = [(refs[1 - guest], report), (refs[2], report)]
+    endorsement = (who, Statement("accuse", accused))
+    prompt = (accused, Statement("ask_basis", who))
+    reason = (who, Statement("basis_public"))
+    await wait_watch(listener, lambda w: all(r in journal(w) for r in opening))
+    decisions = []
+    async with asyncio.TaskGroup() as group:
+        agent = group.create_task(social.participate(listener, seconds=77, limit=1, record=decisions.append))
+        await wait_watch(asker, lambda w: endorsement in journal(w))
+        await wait_watch(asker, lambda w: w.stamp.phase == "discussion" and 25 < w.phase_seconds_left <= 35,
+                         timeout=45)
+        await run(3, operation="speak", text=f"{names[who]}, почему ты так думаешь?")
+        received = await wait_watch(asker, lambda w: reason in journal(w))
+        await wait_watch(asker, lambda w: w.stamp.phase == "discussion" and 9 < w.phase_seconds_left <= 15,
+                         timeout=28)
+        await run(3, operation="speak", text=f"{names[who]}, почему?")
+    _, mind = agent.result()
+    public = [row for row in mind.initiative.log if row["status"] != "withheld"]
+    for session in sessions:
+        timeline = journal(state(session))
+        # Ignore unrelated resident speech, but require all four travellers'
+        # words in order, including the unanswered second question.
+        if [r for r in timeline if r[0] in refs] != [*opening, endorsement, prompt, reason, prompt]:
+            raise RuntimeError("Public accounts disagree or an extra statement was made")
+    asked = [r.number for r in state(listener).earshot.recent if r.kind == "council" and r.person == accused
+             and interpret(r.words, lexicon) == prompt[1]]
+    if (len(asked) != 2 or [p["topic"] for p in public] != ["endorse", "basis"]
+            or public[1]["reply"] != asked[0] or any(p["status"] != "succeeded" for p in public)):
+        raise RuntimeError("The explanation must refer to the first question on the listener's timeline")
+    await check_listener_vote(sessions, run, guest, decisions, accused)
+    return dict(schema="vigil.reasons.v1", players=4, witnesses=2, questions=2, explanations=1, journals=4,
+                answer_left=received.phase_seconds_left, own_vote=True, passed=True)
 
 
 async def exercise(sessions, scenario, channels=None, *, interview=False):
@@ -922,6 +983,8 @@ async def exercise(sessions, scenario, channels=None, *, interview=False):
         return await speech(sessions, run, channels or "personal")
     if scenario == "discretion":
         return await discretion(sessions, run)
+    if scenario == "reasons":
+        return await reasons(sessions, run)
     if scenario == "callers":
         return await callers(sessions, run)
     if scenario == "crossing":
@@ -1062,7 +1125,7 @@ async def main(argv=None):
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=2)
     parser.add_argument("--scenario", choices=["smoke", "field_order", "craft", "runes", "match", "actorctl",
                                                 "economy", "council", "callers", "macro", "speech", "crossing",
-                                                "flight", "flight_walk", "discretion"], default="smoke")
+                                                "flight", "flight_walk", "discretion", "reasons"], default="smoke")
     parser.add_argument("--channels", choices=CHANNELS)
     parser.add_argument("--brain", choices=["vigil-pilot", "vigil-social", "vigil-company", "vigil-local"],
                         default="vigil-pilot")
@@ -1076,6 +1139,8 @@ async def main(argv=None):
     args = parser.parse_args(argv)
     if args.scenario == "discretion" and (args.channels != "personal" or args.seats != 4):
         parser.error("Discretion requires --channels personal and --seats 4")
+    if args.scenario == "reasons" and (args.channels != "meeting" or args.seats != 4):
+        parser.error("Reasons requires --channels meeting and --seats 4")
     if args.interview and (args.scenario != "council" or args.channels == "local" or args.seats != 4):
         parser.error("--interview requires four participants and council speech")
     if args.council_display and (args.scenario != "council" or args.channels == "local"):
@@ -1112,7 +1177,7 @@ async def main(argv=None):
         elif args.scenario == "smoke":
             report = await smoke(sessions)
         elif args.scenario in ("economy", "council", "callers", "speech", "crossing", "flight", "flight_walk",
-                                "discretion"):
+                                "discretion", "reasons"):
             report = await exercise(sessions, args.scenario, args.channels, interview=args.interview)
         else:
             report = await activities(sessions, args.scenario)

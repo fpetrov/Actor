@@ -53,6 +53,32 @@ def missing_identity(book, now):
     return {"sight_beast": "unidentified", "sight_veiled": "veiled"}[sight.intent] if sight else "nothing"
 
 
+def public_basis(floor, me, seated, question):
+    """Explain the last public statement, using only earlier council words.
+
+    No posterior, role, local report, private sight, vote or model output
+    enters this function. Even a bluff can be reaffirmed as a public story.
+    """
+    own = next((r for r in reversed(floor) if r.speaker == me), None)
+    if (not own or own.target or own.number >= question or me not in seated
+            or own.subject == me or own.subject not in seated):
+        return None
+    if own.note.first_hand:
+        return "confirm"
+    if own.intent != "accuse":
+        return None
+    prior = [r for r in floor if r.number < own.number and not r.target]
+    last = next((r for r in reversed(prior) if r.speaker == me and r.note.concern), None)
+    if last and last.note.first_hand and last.subject == own.subject:
+        return "confirm"
+    accounts = [r for r in prior if r.speaker != me and r.note.first_hand]
+    if any(r.speaker == own.subject and r.subject == me for r in accounts):
+        return "basis_dispute"
+    if any(r.subject == own.subject for r in accounts):
+        return "basis_public"
+    return "basis_guess"
+
+
 def expected_audience(v, plan, others):
     """Ex ante first-order exposure estimate, never a delivery receipt."""
     if plan.voice == "aside":
@@ -93,7 +119,7 @@ class Initiative:
                 # or a question from a player still composing their point.
                 if v.discussion_seconds >= 45:
                     response = (choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect",
-                                                 "answer", "opinion")
+                                                 "answer", "opinion", "basis")
                                 or choice.topic == "witness" and choice.options[0].reply)
                     if not response and (now - b.last_send < 5 or
                                          b.channels_used["council"] >= 3 and w.phase_seconds_left > 12):
@@ -388,6 +414,10 @@ class Initiative:
                          and r.speaker in seated and r.speaker != b.me and not r.target
                          and r.number not in b.replied and 0 <= now - r.when <= 8), 0)
 
+        question = addressed("ask_basis")
+        if question and not public.intersection({"basis_guess", "basis_public", "basis_dispute", "confirm"}):
+            if basis := public_basis(floor, b.me, seated, question):
+                yield Choice("basis", 0, (line(basis, reply=question), None))
         question = addressed("ask_opinion")
         if question and not public.intersection({"accuse", "caution"}):
             # Asking about suspicion cannot force disclosure of a private

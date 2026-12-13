@@ -91,6 +91,29 @@ def test_private_exercise_rejects_unsupported_channels_and_sizes_before_launch(t
     assert exc.value.code == 2 and not path.exists()
 
 
+def test_reason_needs_the_earlier_opinion_two_questions_one_answer_and_an_independent_vote():
+    c = gate.CONTROLS["reasons"]
+    expected = dict(witnesses=2, questions=2, explanations=1, journals=4, answer_left=34.4, own_vote=True)
+    data = dict(schema="vigil.reasons.v1", seed=c.seed, players=4, channels="meeting", passed=True,
+                question_text="private", **expected)
+    assert gate.assess(c, data, {}) == expected
+    for changed in (dict(witnesses=1), dict(questions=1), dict(explanations=True), dict(explanations=2),
+                    dict(journals=3), dict(own_vote=1), dict(own_vote=False), dict(answer_left=36),
+                    dict(answer_left=17), dict(answer_left=float("nan")), dict(channels="personal")):
+        with pytest.raises(ValueError):
+            gate.assess(c, {**data, **changed}, {})
+
+
+@pytest.mark.parametrize("options", [[], ["--seats", "4", "--channels", "personal"],
+                                    ["--seats", "3", "--channels", "meeting"]])
+def test_explanation_needs_a_four_player_public_meeting(tmp_path, options):
+    path = tmp_path / "unused"
+    with pytest.raises(SystemExit) as exc:
+        asyncio.run(gate.vigil_room.main(["--player", "unused", "--scenario", "reasons",
+                                         "--output", str(path), *options]))
+    assert exc.value.code == 2 and not path.exists()
+
+
 @pytest.mark.parametrize("name", ["council", "quiet"])
 def test_council_requires_readback_after_close_and_after_a_public_statement(name):
     c = gate.CONTROLS[name]

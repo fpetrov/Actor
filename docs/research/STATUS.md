@@ -683,3 +683,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-13 · A public answer leaves the ballot open
 
 - Across the 12 sealed panels through witness, three personal histories contained a council echo from the speaker with intent `caution`. Two recorded a subsequent successful named ballot that day and one recorded abstention. The archive stores intent, so this does not identify the literal words. None of the four current formulations promises a particular ballot. The listener accepts all four older forms. The new regression assertion failed before editing the dialogue. All 242 social, expression and reword checks passed afterwards.
+
+## 2026-12-13 · A reason for a public suspicion
+
+- [Named questions](listening.md#почему-ты-так-думаешь) can refer back to an agent's last public claim. The answer uses earlier testimony from the same discussion. A change of subject or a subsequent relay cannot supply a new personal confirmation. An answer does not count as another sighting or another source. The new options are outside the fixed strategy questionnaire.
+- Before adding this behaviour, 28 of the first 48 tests failed. Four further cases caught references to an older assertion after the speaker had changed their story or repeated a rumour. All 54 now pass. The full Python integration run passed 4,474 tests and 120 subtests. The new four-client exercise requires two different witnesses, a spontaneous nomination, two questions, one public explanation, four independent journals and the speaker's own ballot. The native exercise and installed wheel checks are pending.
