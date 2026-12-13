@@ -1,0 +1,102 @@
+{
+  "arms": {
+    "guarded": {
+      "all_final": 5.88081411,
+      "at_end": 5.88081411,
+      "at_vote": 6.902713967,
+      "decision_brier": 0.287613082,
+      "final_brier": 0.245033921,
+      "improved": 2,
+      "incomplete": 0,
+      "later_brier_change": -0.042579161,
+      "later_receipts": 134,
+      "missing": 0,
+      "scored": 24,
+      "viewers": 24,
+      "with_later": 12,
+      "worsened": 0
+    },
+    "shadow": {
+      "all_final": 3.915142251,
+      "at_end": 3.915142251,
+      "at_vote": 6.902713967,
+      "decision_brier": 0.287613082,
+      "final_brier": 0.163130927,
+      "improved": 8,
+      "incomplete": 0,
+      "later_brier_change": -0.124482155,
+      "later_receipts": 201,
+      "missing": 0,
+      "scored": 24,
+      "viewers": 24,
+      "with_later": 18,
+      "worsened": 0
+    }
+  },
+  "complete": true,
+  "config_sha256": "f0c3bc95becfe7be22a3682795d0c0249e4da5366e5b017d9c2eba041e93ac44",
+  "metrics": {
+    "decision_brier": {
+      "guarded": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0,
+        "points": [
+          0.03017791,
+          0.333627654,
+          0.340633286,
+          0.429498692,
+          0.340633286,
+          0.429498692,
+          0.340633286,
+          0.056201852
+        ]
+      },
+      "shadow": {
+        "points": [
+          0.03017791,
+          0.333627654,
+          0.340633286,
+          0.429498692,
+          0.340633286,
+          0.429498692,
+          0.340633286,
+          0.056201852
+        ]
+      }
+    },
+    "later_brier_change": {
+      "guarded": {
+        "ci": [
+          0.0088222,
+          0.188879921
+        ],
+        "delta": 0.081902994,
+        "points": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.340633286,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "shadow": {
+        "points": [
+          0.0,
+          0.0,
+          -0.170316643,
+          -0.070577599,
+          -0.340633286,
+          -0.414329711,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

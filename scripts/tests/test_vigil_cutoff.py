@@ -54,6 +54,20 @@ def test_missing_and_incomplete_are_not_abstentions_or_zero_errors():
         study.snapshot(p, (1, 2, 3, 4), "evidence")
 
 
+def test_an_untrue_late_report_can_worsen_risk_without_altering_the_earlier_measurement():
+    people = [seat(ref) for ref in range(1, 5)]
+    for owner, p in enumerate(people[:3], 1):
+        book = perspectives.replay_ledger(owner, (1, 2, 3, 4), [], "evidence")
+        if owner == 1:
+            book._record(social_memory.Receipt(1, 1, 0., "talk", 2, 0, dialogue.Statement("report", 3)))
+            book.events[-1].update(phase="night", revision=2)
+        p.update(events=list(book.events), estimates=book.estimates, suspect=book.suspect())
+    row = study.collect(1, "example", people, {"memory": "evidence", "seats": 4})
+    assert row["worsened"] == 1 and row["improved"] == 0
+    assert row["at_end"] > row["at_vote"] == observations()["at_vote"]
+    study.validate(row, {"belief_brier": row["at_end"]/3}, 3)
+
+
 def fixture():
     plan = SimpleNamespace(seats=4, arms={"base": {}, "new": {}}, reference="base", seeds=(9, 4))
     first = observations(when=1, phase="discussion")

@@ -1,0 +1,218 @@
+{
+  "cached": {
+    "875": {
+      "all_final": 1.454585407,
+      "at_end": 1.454585407,
+      "at_vote": 1.454585407,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 22,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "876": {
+      "all_final": 2.0,
+      "at_end": 2.0,
+      "at_vote": 2.0,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 19,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "877": {
+      "all_final": 0.727292704,
+      "at_end": 0.727292704,
+      "at_vote": 1.454585407,
+      "improved": 1,
+      "incomplete": 0,
+      "later_receipts": 23,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "878": {
+      "all_final": 0.510949929,
+      "at_end": 0.510949929,
+      "at_vote": 2.060626037,
+      "improved": 3,
+      "incomplete": 0,
+      "later_receipts": 44,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    }
+  },
+  "cycle": {
+    "875": {
+      "all_final": 1.000882961,
+      "at_end": 1.000882961,
+      "at_vote": 1.000882961,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 20,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "876": {
+      "all_final": 1.133688098,
+      "at_end": 1.133688098,
+      "at_vote": 1.133688098,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 9,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 2,
+      "worsened": 0
+    },
+    "877": {
+      "all_final": 1.152643595,
+      "at_end": 1.152643595,
+      "at_vote": 1.288496075,
+      "improved": 1,
+      "incomplete": 0,
+      "later_receipts": 43,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "878": {
+      "all_final": 0.090974634,
+      "at_end": 0.090974634,
+      "at_vote": 1.133688098,
+      "improved": 3,
+      "incomplete": 0,
+      "later_receipts": 40,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    }
+  },
+  "live": {
+    "875": {
+      "all_final": 0.727292704,
+      "at_end": 0.727292704,
+      "at_vote": 1.238242632,
+      "improved": 1,
+      "incomplete": 0,
+      "later_receipts": 46,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "876": {
+      "all_final": 2.060626037,
+      "at_end": 2.060626037,
+      "at_vote": 2.060626037,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 23,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "877": {
+      "all_final": 1.115590592,
+      "at_end": 1.115590592,
+      "at_vote": 2.0,
+      "improved": 2,
+      "incomplete": 0,
+      "later_receipts": 57,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "878": {
+      "all_final": 0.510949929,
+      "at_end": 0.510949929,
+      "at_vote": 2.060626037,
+      "improved": 3,
+      "incomplete": 0,
+      "later_receipts": 49,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    }
+  },
+  "rules": {
+    "875": {
+      "all_final": 1.288496075,
+      "at_end": 1.288496075,
+      "at_vote": 1.288496075,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 26,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "876": {
+      "all_final": 1.000882961,
+      "at_end": 1.000882961,
+      "at_vote": 1.000882961,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 32,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "877": {
+      "all_final": 1.076763278,
+      "at_end": 1.076763278,
+      "at_vote": 1.288496075,
+      "improved": 2,
+      "incomplete": 0,
+      "later_receipts": 38,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 3,
+      "worsened": 0
+    },
+    "878": {
+      "all_final": 0.168605555,
+      "at_end": 0.168605555,
+      "at_vote": 0.168605555,
+      "improved": 0,
+      "incomplete": 0,
+      "later_receipts": 0,
+      "missing": 0,
+      "scored": 3,
+      "viewers": 3,
+      "with_later": 0,
+      "worsened": 0
+    }
+  }
+}

@@ -293,6 +293,66 @@
       "entry": "scripts/vigil_coverage.py",
       "status": "field"
     },
+    "vigil-cutoff-agents": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-care": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-channels": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-coordination": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-inquiry": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-live": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-professions": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-reword": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-routes": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-timing": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-transfer": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
+    "vigil-cutoff-witness": {
+      "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-deliberation": {
       "code": "dac30e6a1563519f2aecfdbd1f9531cd944af43d",
       "entry": "scripts/vigil_deliberation.py",

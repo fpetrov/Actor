@@ -85,7 +85,7 @@ button[aria-pressed="true"] .point { height: 12px; width: 12px; top: 6px; backgr
 .delta small { color: var(--muted); font-size: .81rem }
 #ticks { display: flex; justify-content: space-between; padding-top: .3rem; font-family: var(--mono) }
 #summary { gap: .25rem .95rem; margin: .55rem 0 .95rem; color: var(--muted); font-size: .9rem }
-#seeds { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 6px }
+#seeds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: 6px }
 .pair { background: var(--faint); padding: .6rem .7rem; border-radius: .25rem }
 .pair span { display: block; font-size: .8rem; color: var(--muted) }
 .pair b { font-weight: 530; font-size: .94rem }
@@ -112,7 +112,7 @@ details p { margin-top: .75rem; max-width: 80ch }
   .delta { grid-column: 1 / 3; text-align: left !important }
   .delta, .delta small { font-size: .8rem }
   #scale { display: none }
-  #seeds { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)) }
+  #seeds { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)) }
   .pair { padding-inline: .5rem }
   .pair b { font-size: .87rem }
   .hashes { grid-template-columns: 1fr }
