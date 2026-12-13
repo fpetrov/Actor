@@ -877,3 +877,8 @@ Four [pre-panel checks](care.md#warning-pilots-before-the-paired-watches) at `4e
 * The current [room helper](../../scripts/vigil_room.py) now watches session closure and subprocess exits while waiting for the full roster. It rereads all views together before handing out control. A guest can disconnect without another world update. The caller receives a seat number and stage instead of inferring the failing seat from the last line printed. No extension of automatic retry eligibility. Corrected the launcher notes to put the human entrant in the last seat.
 * Sixty-five focused tests passed. They include a stale earlier view, an already counted guest closing silently, the external participant exiting, expiry, cancellation, and a change during monitor cleanup. The 18 published studies and ongoing scheduled runs use their original versions.
 * The preceding independent replay matched all 115 available studies by SHA-256. Regrading the private recordings reproduced 1,084 complete watches with 4,336 controlled seats across 210 starts.
+
+## 2026-12-13 · Native confirmation of roster handoff
+
+* The three [targeted reruns](acceptance.md#передача-управления-после-подключения) on `d5c9fd7` passed for the all-agent lobby, an externally launched agent and a reserved human seat. Re-read the three private receipts and checked 11 guests with three authorities. Keep these apart from the six acceptance groups pinned to `20eeb0f`.
+* At `2616-delayed` a second warning setup ended early. Guest 2 exited with status −13 before its first bridge connection. No log existed for that process. The failed setup was kept separately, the same shard resumed with its original frozen code and the same cell passed. Neither incident produced an agent decision.
