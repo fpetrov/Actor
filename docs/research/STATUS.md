@@ -1280,3 +1280,11 @@ For a new installation, test a brief grace interval on a witnessed group exchang
 ## 2026-12-14 · Late starts in four native rooms
 
 The [four-room pilot](listening.md#сколько-приветствий-услышал-игрок-после-паузы) at `7c410be` and `51f7a19` used the same three strategies and the same installed Runtime. After 1.2 s two greetings became one. After 1.8 s three became one and the first response came 99 ms later. The visitor heard every confirmed answer. All sixteen guests and four authorities passed the native scan. The two versions have the same plan digest. Registry and history passed with 269 archives and two legacy exceptions. One run in each cell cannot estimate an ordinary player's chance of hearing a duplicate.
+
+## 2026-12-14 · A brief first chance at the bell
+
+All nine remaining `+vigil.13` encounters passed in their original directory. The incomplete cohort stays at 36/37. In its two scripted councils each visitor gave three prompts and received three recognisable responses in 1.27–1.98 s. Agents had 1/2/1 and 1/2/2 lines. Two additional resident lines per watch. The human playtest predates these counters.
+
+Six of the first nine [controlled checks](../../runtime/tests/test_vigil_bell_turn.py) failed before `ad21107`. After the change 506 tests passed, including all twelve bell cases. Bystanders who heard the complete exchange on the same channel can [defer ringing](../vigil-agents.md#кто-созвал-сход) for the existing grace period. Roles, jobs, alliances and the server rule are unchanged. A person with low trust can still ring. Of the historical local logs, none identifies the alternate caller.
+
+While the remaining checks were running, built `0.8.0+vigil.14` in an isolated source copy. Compared 550 paths against the checkout including both test files and packaging scripts. No differences. [The same bytes](reproduce.md#установка-из-wheel) passed the base and full dependency checks, including Rill. Installed `f76cdda` into the home environment. `pip check` passed. Started the separate 37-case cohort. In the first room the volunteer accepted after 0.58 s and received the server's own-call confirmation. One success cannot exclude future races. Both guest and original volunteer conditions remain mandatory.
