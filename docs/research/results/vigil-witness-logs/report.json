@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "guarded": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    },
+    "shadow": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 32,
+      "rooms": 8
+    }
+  },
+  "logs_sha256": "3c03288c8ef02062dfc33365dfa8ddddfc882bbc61b888455102f75b4f515916",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 64,
+    "rooms": 16
+  }
+}

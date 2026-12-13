@@ -650,3 +650,10 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - Registered the [offline procedure](verdict.md#which-side-benefits-from-a-different-ballot-rule) in `116234b` while the eight-start witness trial ran, before the first verdict room. Reuse the transfer model and all 80 planned histories. Exact inference uses only the four original wording conditions and 16 paired starts. Missing votes cannot supply a hypothetical improvement.
 - Verified the previous 192 live choices from either policy against the audited transfer receipts. An independent count from individual slips reproduced every outcome in 1,296 six-seat scenarios. The first test run caught two incorrect fixtures. Resident testimony already reached the suspicion threshold, and an attempted negative check supplied the existing abstention count. Corrected both. All 81 focused checks passed.
+
+
+## 2026-12-13 · One minute to weigh testimony
+
+- All 4,374 source tests and 120 subtests passed at `0a79d8c`. Verified no active audio output on the ten native workers. The fixed [witness trial](witnesses.md#когда-свидетель-изменил-исход-схода) ran with `f24fbee` on assembly `78d2ce6094ad` and the original fit. Sixteen complete rooms, 64 guests, all 80 native logs clean. Four agreed supplements and zero erroneous replacements. Two starts accounted for all four. The village won four games versus three. All four Holm-adjusted values were 1. Keep the guard optional.
+- Rechecked all 732 matches, 132 starting blocks and 2,928 participant histories across 12 native comparison panels. The registry verified 156 archives and 1,535 source matches. The interactive comparison passed 48 combinations of panel, width and theme.
+- In the first attempted wording room, guest two exited with status −13 before bridge connection. There was no match or choice. Kept the unsealed attempt separately in `quarantine-verdictpanel-1800-plain_both-bridge-sigpipe-01`. The unchanged setup established all four connections on retry and passed the first room check.

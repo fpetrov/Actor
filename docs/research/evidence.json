@@ -757,6 +757,21 @@
       "code": "733b5c8a4c80eb6b149f09344d9d418a2b690242",
       "entry": "scripts/vigil_exchange.py",
       "status": "pilot"
+    },
+    "vigil-witness": {
+      "code": "f24fbeee61a778283e76f5eed0dd3236469efea5",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-witness-beliefs": {
+      "code": "0a79d8ced89c450579f4f12315e1248fb7cee466",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-witness-logs": {
+      "code": "0a79d8ced89c450579f4f12315e1248fb7cee466",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     }
   },
   "diagnostics": {
@@ -821,6 +836,10 @@
     "transfer": {
       "beliefs": "vigil-transfer-beliefs",
       "logs": "vigil-transfer-logs"
+    },
+    "witness": {
+      "beliefs": "vigil-witness-beliefs",
+      "logs": "vigil-witness-logs"
     }
   }
 }

@@ -1,0 +1,38 @@
+{
+  "plan": {
+    "arms": {
+      "guarded": {
+        "channels": "personal",
+        "endorsement": "formal",
+        "memory": "evidence",
+        "silent": false,
+        "witness": "guarded"
+      },
+      "shadow": {
+        "channels": "personal",
+        "endorsement": "formal",
+        "memory": "evidence",
+        "silent": false,
+        "witness": "shadow"
+      }
+    },
+    "order_seed": 86419,
+    "reference": "shadow",
+    "seats": 4,
+    "seconds": 360,
+    "seeds": [
+      2500,
+      2501,
+      2502,
+      2503,
+      2504,
+      2505,
+      2506,
+      2507
+    ],
+    "study": "vigil.panel.v1",
+    "witness_profile": "8bfe65d5b87b8e50efbeca8986f2803adf6e5a883a5db773104a0ebeb6f9fdb4"
+  },
+  "scores": "f27046356002c834643b6b020abbe74c0d81bbbb566270a66855231fd6d18c1a",
+  "study": "vigil.perspectives.v1"
+}
