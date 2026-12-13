@@ -10,6 +10,8 @@ The Vigil guest integration in this checkout uses a separate `vigil` extension. 
 
 [Play Vigil with local agents or follow one participant](docs/vigil-agents.md#сыграть-с-агентами-на-одном-компьютере). With the Runtime installed and Vigil built from the Unity menu, run `python scripts/play_vigil.py --seats 4` from the repository root. This reuses one local build for every seat. Pass `--player /path/to/Vigil.app` to select another executable. Add `--watch` to follow one player or `--mute` to silence the visible window. Practice a fixed local opening as a human with `--role werewolf` or `--role vampire`. Add [`--varied`](docs/vigil-agents.md#как-собрать-разных-агентов-за-одним-столом) to mix different goals and memories, or set one offline strategy file per agent with `--lineup`. Agents use the offline company policy by default. No public room or model account is needed.
 
+In Vigil, press **Shift + Enter** near a traveller and leave the recipient open to invite anyone nearby. Try “Давайте вместе ходить”. A volunteer can walk with you and break away if the situation changes. At council, press **Enter** to speak and **Page Up** to read what you heard. [First watch walkthrough](docs/vigil-agents.md#что-попробовать-в-первой-партии) · [Read your private debrief](docs/vigil-agents.md#сводка-после-дозора)
+
 [Spatial speech and the council](docs/research/spatial.md) · [Channel comparison](docs/research/channels.md) · [Offline match explorer](docs/research/explorer/README.md)
 
 ## What ACTOR is
