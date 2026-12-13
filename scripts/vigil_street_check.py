@@ -234,12 +234,22 @@ async def exercise(sessions, case):
                                                          and r.age >= 7 for r in w.earshot.recent), timeout=10)
         final = replies(local.state(leader))
         require(len(final) == 1 and final[0].number == reply.number, "Duplicate or missing volunteer")
-        return dict(case=case, recipients=len(agents), echoes=1, delay_s=delay, contact_px=gap, **outcome)
+        return dict(case=case, recipients=len(agents), echoes=1, delay_s=delay, contact_px=gap,
+                    first_volunteered=volunteer is agents[0], **outcome)
 
 
-async def check(player, output, case):
-    async with local.room(player, output, 4, seed=2632) as sessions:
+# Seeded-v1 draws. The operator can check the first guest's allegiance after
+# the exercise. The caller, agent profiles and their actions do not get a seed.
+FIRST = {2632: "villager", 2607: "werewolf", 2609: "vampire"}
+
+
+async def check(player, output, case, seed=2632):
+    async with local.room(player, output, 4, seed=seed) as sessions:
         result = await exercise(sessions, case)
+        require(local.state(sessions[0]).role == FIRST[seed], "Unexpected practice draw")
+        if seed != 2632:
+            require(result["first_volunteered"], "Another traveller accepted the invitation")
+        result["seed"] = seed
     with (output / "street.json").open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
     print("Verified", result, flush=True)
@@ -249,6 +259,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--case", choices=OFFERS, required=True)
+    parser.add_argument("--seed", type=int, choices=FIRST, default=2632,
+                        help="2632 places the hidden role last, 2607 or 2609 checks the first volunteer")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    asyncio.run(check(args.player, args.output, args.case))
+    if args.seed != 2632 and args.case == "named":
+        parser.error("The named check asks the last agent, not the first")
+    asyncio.run(check(args.player, args.output, args.case, args.seed))

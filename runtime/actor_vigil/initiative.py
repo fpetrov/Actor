@@ -327,14 +327,11 @@ class Initiative:
                     and (x["patient"] or x["call_x"] or x["call_y"])):
                 response = "respond"
             elif r.intent in ("invite_kit", "invite_watch", "invite_bell") and r.target == b.me:
-                job = r.intent.removeprefix("invite_")
-                willing = (not b.assignment and b.trust(r.speaker) >= .45 and v.phase == "day"
-                           and w.clock < (.48 if job == "watch" else .70)
-                           and (job != "kit" or x["item.bandage"] or x["coins"] >= 3))
-                response = "accept_" + job if willing else "decline"
-            elif (r.intent == "stay" and r.target == b.me and b.risk(r.speaker) < .5
+                response = neighbours.offer_response(b, v, x, r)
+            elif (r.intent == "stay" and r.target == b.me and neighbours.willing(b, r.speaker, v.phase, travel=True)
+                  and neighbours.in_company(v) and (not b.cursed or x["clock"] < .54)
                   and b.offers.get((r.speaker, b.me)) == ("stay", r.when)
-                  and b.trust(r.speaker) >= .45 and not x["danger"] and not x["patient"]
+                  and not x["danger"] and not x["patient"]
                   and (not b.assignment or v.phase == "night")):
                 response = "along"
             elif (r.intent in ("ask", "follow_up") and not b.direct

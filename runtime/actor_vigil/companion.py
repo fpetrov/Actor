@@ -6,7 +6,7 @@ from actor_runtime.skills import SkillError
 from .clarification import DIRECT
 from .dialogue import PARTINGS, SAYINGS, Lexicon, normalize, vocabulary
 from .handbook import VOICE_RANGE
-from .neighbours import OPEN, WALK_SECONDS
+from .neighbours import OPEN, WALK_SECONDS, in_company, willing
 from .play import BEAST, distance
 from .requests import listen
 from .street import invitation
@@ -28,7 +28,7 @@ def acceptance(view, peer):
     w = view.watch
     b = w.earshot
     if (peer == b.self or not peer or peer not in {p.ref for p in b.participants}
-            or w.role != "villager" or view.phase not in ("day", "night")):
+            or not in_company(view)):
         return None
     echo = None
     withdrawn = False
@@ -118,11 +118,11 @@ def card(view):
 
 def commitment(view, book, facts, now):
     """Select only the consenting volunteer. Never schedule both ends to follow."""
-    if (not book or book.cursed or book.assignment != "stay" or not book.companion
+    if (not book or book.assignment != "stay" or not book.companion
             or facts["heard_request"] or facts["heard_danger"] or facts["return_id"]):
         return None
     peer = book.companion
-    if (book.risk(peer) >= .5 or book.trust(peer) < .45
+    if (not willing(book, peer, view.phase, travel=True)
             or book.sponsors.get(book.me) != peer
             or book.volunteers.get(peer) == "stay" and book.sponsors.get(peer) == book.me and book.me < peer):
         return None
@@ -146,11 +146,11 @@ class Follow:
         self.peer = peer
         self.clock = clock
         self.until = clock() + WINDOW - echo.age
-        self.scope = (w.stamp.round, w.stamp.day, view.phase, w.earshot.self, w.earshot.recent[-1].number)
+        self.scope = (w.stamp.round, w.stamp.day, view.phase, w.role, w.earshot.self, w.earshot.recent[-1].number)
 
     def __call__(self, view):
         w = view.watch
         rows = w.earshot.recent
-        return (self.clock() < self.until and w.role == "villager" and bool(rows)
-                and self.scope == (w.stamp.round, w.stamp.day, view.phase, w.earshot.self, rows[-1].number)
+        return (self.clock() < self.until and in_company(view) and bool(rows)
+                and self.scope == (w.stamp.round, w.stamp.day, view.phase, w.role, w.earshot.self, rows[-1].number)
                 and safe_distance(view, self.peer) is not None)

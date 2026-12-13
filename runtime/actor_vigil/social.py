@@ -47,6 +47,7 @@ class Perspective(keeper.Outlook):
         self.sightings = tuple(sightings)
         self.started = None
         self._follow_until = 0.
+        self._cover_until = 0.
         self._accepted = 0
         self._orders_before = 0
         self.meeting = neighbours.Rendezvous()
@@ -97,7 +98,8 @@ class Perspective(keeper.Outlook):
         # A monitor can time out before the next network observation. Release
         # the wait without replaying a receipt or sampling the same frame twice.
         x = frame.facts
-        if not self.warning and not x.get("awaiting_reply") and not x.get("companion_receipt") and not x.get("meeting"):
+        if not self.warning and not any(x.get(k) for k in (
+                "awaiting_reply", "companion_receipt", "meeting", "cover_receipt")):
             return frame
         now = self.clock()
         changes = {}
@@ -109,6 +111,8 @@ class Perspective(keeper.Outlook):
             changes.update(companion_receipt=0, escort=0, together=False)
         if x.get("meeting") and now >= self.meeting.until:
             changes.update(meeting=0, at_meeting=False)
+        if x.get("cover_receipt") and now >= self._cover_until:
+            changes.update(cover_receipt=0, assignment="")
         if changes:
             self._features.update(changes)
             return replace(frame, facts={**x, **changes})
@@ -184,13 +188,27 @@ class Perspective(keeper.Outlook):
                         and self.book.assignment in ("stay", "kit", "order", "watch")):
                     self.review += 1
             job = self.book.assignment
+            completed = ((job == "kit" and x["item.bandage"])
+                         or (job == "order" and x["orders"] > self._orders_before))
+            cover = self.book.cursed and job in ("kit", "order")
+            if cover:
+                self._cover_until = volunteered.when + neighbours.ERRAND_SECONDS
             done = ((job == "meet" and not extra.get("meeting"))
-                    or (job == "kit" and x["item.bandage"]) or (job == "order" and x["orders"] > self._orders_before)
+                    or completed or (cover and (now >= self._cover_until or not neighbours.in_company(v)))
                     or (job == "watch" and (x["clock"] >= .48 or self.book.direct))
-                    or (job == "stay" and now - volunteered.when >= companion.WINDOW)
+                    or (job == "stay" and (now - volunteered.when >= companion.WINDOW
+                                          or not neighbours.in_company(v)))
                     or (job != "stay" and v.phase != "day"))
+            if (cover and not done and not (x["danger"] or x["patient"] or x["can.transform"]
+                    or extra["heard_request"] or extra["heard_danger"] or extra["return_id"])):
+                extra["cover_receipt"] = volunteered.number
+            elif (cover and not completed and self._features.get("cover_receipt") == volunteered.number
+                  and w.route_remaining and not x["bench"] and v.phase == "day"):
+                # Revoke the route also on the foreground ObjectiveRunner,
+                # which can be midway through a multi-step shopping trip.
+                self.review += 1
             if done:
-                if v.phase == "day" and job in ("kit", "order"):
+                if v.phase == "day" and completed:
                     self.book.finished = volunteered, now
                 if job in ("stay", "meet"):
                     self.book.parted.add(volunteered.target)
@@ -274,7 +292,7 @@ class Perspective(keeper.Outlook):
                 who = proposed
         aid = appeals.current(b, now)
         warning = b.recent(now, "danger", "sight_beast", "sight_veiled", within=8.)
-        fields.update(receipt=b.last, assignment=b.assignment, allies=len(b.allies),
+        fields.update(receipt=b.last, assignment=b.assignment, allies=len(b.allies), met_today=b.day in self.councils,
                       suspected=who, risk_top=max(b.estimates.values(), default=0.),
                       distrust=len(b.conflicts), vote_index=by_seat.get(who, 0),
                       vote_ref=who if who in by_seat else 0, private_sighting=bool(b.direct),
@@ -314,6 +332,66 @@ class Company(keeper.Keeper):
             return Agenda((vote,), "council")
         return Agenda((), "council", 8.)
 
+    @staticmethod
+    def meeting(x):
+        if x["at_meeting"]:
+            return Agenda((), "conversation", .45)
+        receipt = x["meeting"]
+        step = approach("point", 36., x=x["meeting_x"], y=x["meeting_y"])
+        meet = objective("meet", 6, step, priority=40, prerequisite=(Check(fact="meeting", value=receipt),))
+        goal = replace(keeper.scoped(meet, f"place.{receipt}"), watch_prerequisite=True)
+        return Agenda((goal,), "conversation", .45)
+
+    @staticmethod
+    def walk(x):
+        if x["together"]:
+            return Agenda((), "lookout", .45)
+        receipt = x["companion_receipt"]
+        step = approach("person", companion.ARRIVE, target=x["escort"], companion_receipt=receipt)
+        goal = objective("accompany", 4, step, priority=34, cooldown=.4,
+                         prerequisite=(Check(fact="companion_receipt", value=receipt),))
+        reunion = replace(keeper.scoped(goal, f"ally.{receipt}"), watch_prerequisite=True)
+        return Agenda((reunion,), "lookout", .25)
+
+    @staticmethod
+    def errand(frame, *, prerequisite=()):
+        x = frame.facts
+        if x["assignment"] == "order" and x["clock"] < .68 and "vigil.field_order" in frame.legal:
+            return objective("pledged_order", 9, action("field_order"), priority=35, prerequisite=prerequisite)
+        if x["assignment"] == "kit" and not x["item.bandage"] and x["coins"] >= 3:
+            return objective("pledged_kit", 9, action("market", item="Bandage", max_spend=3),
+                             priority=35, prerequisite=prerequisite)
+        return None
+
+    def daylight_cover(self, frame):
+        # A visible commitment can further the marked player's own interests.
+        # Suspend the private route only while the agreement is still live.
+        x = frame.facts
+        if (x["phase"] != "day" or x["night_form"] or x["can.transform"] or x["patient"]
+                or x["heard_request"] or x["heard_danger"] or x["danger"] or x["return_id"]):
+            return None
+        if x.get("meeting"):
+            return self.meeting(x)
+        if x.get("companion_receipt"):
+            return self.walk(x)
+        # Ringing can support the cover story once the private objective
+        # is complete. An unfinished objective can take precedence instead.
+        if (self.convene and x["assignment"] == "bell" and x["runes"] >= 3
+                and .54 <= x["clock"] < handbook().bellEnd and not x["met_today"]
+                and (x["clock"] < handbook().bellStart or x["bell"])):
+            if x["can.ring"]:
+                return Agenda((duties.call_council(x),), "council")
+            if not x["bell_near"]:
+                journey = objective("keep_promise", 1, approach("belfry"), priority=52)
+                return Agenda((journey,), "conversation", 1.)
+            return Agenda((), "conversation", .45)
+        if receipt := x.get("cover_receipt"):
+            bound = (Check(fact="cover_receipt", value=receipt),)
+            if job := self.errand(frame, prerequisite=bound):
+                task = replace(keeper.scoped(job, f"errand.{receipt}"), watch_prerequisite=True)
+                return Agenda((task,), "conversation", .45)
+        return None
+
     def __call__(self, frame):
         x = frame.facts
         if x.get("awaiting_reply"):
@@ -323,6 +401,10 @@ class Company(keeper.Keeper):
         if x["opening"]:
             return Agenda((), "listen", .35)
         agenda = super().__call__(frame)
+        if (x["role"] in ("vampire", "werewolf") and not x["out"] and x["can_move"]
+                and not (x["bench"] or x["busy"] or x["changing"] or x["bleeding"] or x["wounded"])):
+            if cover := self.daylight_cover(frame):
+                return cover
         if not agenda.goals and (peer := x.get("visit_target")):
             window = dict(visit_after=x["visit_after"], visit_late=x["visit_late"])
             step = (approach("belfry", 40., **window) if peer == visits.BELL else
@@ -350,28 +432,19 @@ class Company(keeper.Keeper):
                 ready = interact("select", item="Bandage", slot=duties.pocket(x, "Bandage"))
                 goals.append(objective("ready_kit", 1, ready, priority=18, cooldown=10.))
         if x["phase"] == "day":
-            if receipt := x.get("meeting"):
-                if x["at_meeting"]:
-                    return Agenda((), "conversation", .45)
-                step = approach("point", 36., x=x["meeting_x"], y=x["meeting_y"])
-                meet = objective("meet", 6, step, priority=40,
-                                 prerequisite=(Check(fact="meeting", value=receipt),))
-                goal = replace(keeper.scoped(meet, f"place.{receipt}"), watch_prerequisite=True)
-                return Agenda((goal,), "conversation", .45)
+            if x.get("meeting"):
+                return self.meeting(x)
             if x.get("contract"):
                 goals = [g for g in goals if g.name != "order"]
             goals.extend(inquiry.goals(x))
-            if x["assignment"] == "order" and x["clock"] < .68 and "vigil.field_order" in frame.legal:
-                goals = [g for g in goals if g.name != "order"]
-                goals.append(objective("pledged_order", 9, action("field_order"), priority=35))
-            if x["assignment"] == "kit" and not x["item.bandage"] and x["coins"] >= 3:
-                goals = [g for g in goals if g.name != "provision"]
-                goals.append(objective("pledged_kit", 9, action("market", item="Bandage", max_spend=3),
-                                       priority=35))
+            if errand := self.errand(frame):
+                original = "order" if x["assignment"] == "order" else "provision"
+                goals = [g for g in goals if g.name != original]
+                goals.append(errand)
             if (x["assignment"] == "watch" and x["clock"] < .48 and not x["private_sighting"]
                     and 50 < x["near.rune"] <= 460):
                 goals.append(objective("observe", 1, approach("rune", 38.), priority=32, cooldown=18.))
-            if (x["assignment"] == "bell" and .54 <= x["clock"] < handbook().bellEnd
+            if (x["assignment"] == "bell" and not x.get("met_today") and .54 <= x["clock"] < handbook().bellEnd
                     and not x["bell_near"] and not x["can.ring"]):
                 goals.append(objective("keep_promise", 1, approach("belfry"), priority=52))
         if x["item.bandage"] and not x["patient"]:
@@ -395,15 +468,8 @@ class Company(keeper.Keeper):
                 trip = objective("accompany", 4, approach("person", 34., target=ally), cooldown=22.,
                                  prerequisite=(Check(fact=f"stay.{ally}", value=True),))
                 goals.append(replace(keeper.scoped(trip, f"ally.{ally}"), watch_prerequisite=True))
-        receipt = x.get("companion_receipt")
-        if receipt and not any(g.priority >= 35 for g in goals):
-            if x["together"]:
-                return Agenda((), "lookout", .45)
-            step = approach("person", companion.ARRIVE, target=x["escort"], companion_receipt=receipt)
-            goal = objective("accompany", 4, step, priority=34, cooldown=.4,
-                             prerequisite=(Check(fact="companion_receipt", value=receipt),))
-            reunion = replace(keeper.scoped(goal, f"ally.{receipt}"), watch_prerequisite=True)
-            return Agenda((reunion,), "lookout", .25)
+        if x.get("companion_receipt") and not any(g.priority >= 35 for g in goals):
+            return self.walk(x)
         if x.get("partners"):
             return Partners.plan(x, goals, agenda, self.convene)
         return Agenda(tuple(goals), agenda.wait_reason, agenda.reconsider)

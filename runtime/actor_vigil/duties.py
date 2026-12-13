@@ -114,6 +114,13 @@ def urgency(frame):
     return 0
 
 
+def call_council(x):
+    call = objective("convene", 1, interact("ring"), priority=60)
+    return replace(call, transition=(Check(fact="called_by_self", value=True),
+                                     Check(fact="day", value=x["day"]),
+                                     Check(fact="revision", test="gt", value=x["revision"])))
+
+
 class Duties:
     def __init__(self, *, convene=False):
         self.convene = convene
@@ -206,10 +213,7 @@ class Duties:
         clock = x["clock"]
         if not marked and self.convene and .56 <= clock < handbook().bellEnd:
             if x["can.ring"]:
-                call = objective("convene", 1, interact("ring"), priority=60)
-                goals.append(replace(call, transition=(Check(fact="called_by_self", value=True),
-                                                       Check(fact="day", value=x["day"]),
-                                                       Check(fact="revision", test="gt", value=x["revision"]))))
+                goals.append(call_council(x))
             elif not x["bell_near"]:
                 goals.append(objective("assemble", 1, approach("belfry"), priority=50))
             else:

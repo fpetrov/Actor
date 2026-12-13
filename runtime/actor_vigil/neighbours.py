@@ -64,6 +64,31 @@ def opportunity(book, nearby, now, *, include_direct=False):
 
 CHAT_SECONDS = 5.
 WALK_SECONDS = 12.
+ERRAND_SECONDS = 12.
+
+
+def in_company(view):
+    """The two hidden roles may travel with a neighbour in their ordinary daylight form."""
+    w = view.watch
+    if w.out or w.changing or w.transformed or w.flight_remaining:
+        return False
+    return (w.role == "villager" and view.phase in ("day", "night")
+            or w.role in ("werewolf", "vampire") and view.phase == "day")
+
+
+def willing(book, who, phase, *, travel=False):
+    """For a short daylight favour, distinguish small-table priors from evidence."""
+    if who not in book.others or who in book.direct or who in book.conflicts:
+        return False
+    if book.trust(who) >= .45 and (not travel or book.risk(who) < .5):
+        return True
+    # With just one or two other seats the uniform prior alone would
+    # prevent all joint walks. Do not lower the threshold at night, after
+    # testimony or for any other decision (in particular, voting).
+    return (phase == "day" and len(book.others) <= 2
+            and not (book.current or book.direct or book.cleared)
+            and math.isclose(book.risk(who), 1 / len(book.others))
+            and not any(r.note.concern and r.subject == who for r in book.turns))
 
 
 def _exchange(book, echo, request):
@@ -181,7 +206,7 @@ def response(book, view, x, row, now):
         return None
     if x["danger"] or x["patient"] or x["heard_request"] or x["heard_danger"] or x["wounded"]:
         return None
-    who, kind = row.speaker, row.intent
+    kind = row.intent
     if kind in SMALL_TALK:
         if not willing_to_chat(view, row):
             return None
@@ -209,6 +234,15 @@ def response(book, view, x, row, now):
             return "compare"
         return None if book.direct or book.declared else "uncertain"
 
+    return offer_response(book, view, x, row)
+
+
+def offer_response(book, view, x, row):
+    """Use the same cost and capacity checks whether addressed or overhearing an offer."""
+    who, kind = row.speaker, row.intent
+    if (kind not in OFFERS or x["danger"] or x["patient"] or x["wounded"]
+            or x["heard_request"] or x["heard_danger"]):
+        return None
     # Whispered requests never produce an answer on a wider channel.
     # A partner may suggest where to go during an accepted walk.
     # A new route still requires a separate offer and an echoed answer.
@@ -217,18 +251,17 @@ def response(book, view, x, row, now):
                 and x.get("companion_receipt") == walk.number and book.companion == who
                 and (book.group_invitation or row.target == book.me))
     busy = book.assignment and not together and not (book.assignment == "kit" and x["item.bandage"])
-    if (book.cursed or busy or book.trust(who) < .45 or who in book.direct
+    if (not in_company(view) or busy or not willing(book, who, view.phase, travel=kind in ("stay", "invite_meet"))
             or x["bench"] or x["busy"] or x["bleeding"] or not x["can_move"]
-            or view.nearby.partial or view.person(who).wounded):
+            or view.nearby.partial or view.person(who).wounded or (book.cursed and x["clock"] >= .54)):
         return "decline"
     if kind == "stay":
-        return "along" if book.risk(who) < .5 and (view.phase == "night" or x["clock"] < .55) else "decline"
+        return "along" if view.phase == "night" or x["clock"] < .55 else "decline"
     if view.phase != "day":
         return "decline"
     if kind == "invite_meet":
         point = destination(view, row.note.place)
-        possible = (point and math.dist((x["x"], x["y"]), point) <= 620
-                    and book.risk(who) < .5 and x["clock"] < .56)
+        possible = point and math.dist((x["x"], x["y"]), point) <= 620 and x["clock"] < .56
     elif kind == "invite_kit":
         if x["item.bandage"]:
             return "ready"
@@ -236,7 +269,7 @@ def response(book, view, x, row, now):
     elif kind == "invite_watch":
         possible = x["clock"] < .46 and 0 <= x["near.rune"] <= 460 and not book.direct
     elif kind == "invite_bell":
-        possible = x["clock"] < .66 and view.work.HasField("belfry")
+        possible = not x.get("met_today") and x["clock"] < .66 and view.work.HasField("belfry")
     else:
         possible = x["clock"] < .53 and view.work.order.HasField("destination")
     return OFFERS[kind] if possible else "decline"
@@ -244,7 +277,7 @@ def response(book, view, x, row, now):
 
 def completion(book, view, x, nearby, now):
     """Share one verified result with the sponsor, only if still true and in reach."""
-    if not book.finished or book.cursed or view.phase != "day":
+    if not book.finished or view.phase != "day" or not in_company(view):
         return None
     echo, at = book.finished
     peer = nearby.get(echo.target)
@@ -287,7 +320,7 @@ class Conversation:
         peer = view.person(self.echo.target)
         if (not free or not book or book.day != self.echo.day or not self.listening(now)
                 or view.phase != "day" or view.watch.clock >= .54 or view.nearby.partial
-                or book.assignment or book.direct or book.trust(self.echo.target) < .45
+                or book.assignment or book.direct or not willing(book, self.echo.target, view.phase)
                 or peer is None or peer.wounded or peer.flying or self.echo.mode not in peer.addressable
                 or distance(view.watch.position, peer.at) > 2 * VOICE_RANGE["whisper"]):
             self.echo = None
@@ -313,11 +346,11 @@ class Rendezvous:
             self.until = echo.when + 14
             self.arrived = False
         if (point and view.phase == "day" and echo.day == book.day and echo.when <= now < self.until
-                and x["clock"] < .62 and x["role"] == "villager" and x["can_move"]
+                and x["clock"] < .62 and in_company(view) and x["can_move"]
                 and not (x["wounded"] or x["out"] or x["bleeding"] or x["bench"] or x["busy"]
                          or x["danger"] or x["patient"] or extra["heard_danger"] or extra["heard_request"]
                          or extra["return_id"] or view.nearby.partial)
-                and book.trust(echo.target) >= .45 and book.risk(echo.target) < .5):
+                and willing(book, echo.target, view.phase, travel=True)):
             gap = math.dist((x["x"], x["y"]), point)
             if gap <= 40 and not self.arrived:
                 self.arrived = True
