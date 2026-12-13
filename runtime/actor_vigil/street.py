@@ -11,7 +11,7 @@ from .requests import listen
 
 _WORDS = vocabulary({})
 _HANDLE = re.compile(r"[\w-]+(?: [\w-]+){0,3}(?: · [0-9]{1,10})?")
-_GROUP = re.compile(r"^(?:ребята|народ|друзья|всем привет|привет|кто-нибудь|hey everyone|guys)[,!]? ")
+_GROUP = re.compile(r"^(?:ребята?|народ|друзья|слушай(?:те)?|всем привет|привет|кто-нибудь|hey everyone|guys)[,!]? ")
 _POLITE = re.compile(r"^(можешь|можете|сможешь|сможете),? пожалуйста,? ")
 _VOLUNTEER = re.compile(r"^(?:кто(?:-нибудь)? (?:может|сможет)|кто из вас может) ")
 _THIRD = re.compile(r"^кто(?:-нибудь)? (купит|сходит|проверит|созовет|выполнит|возьмет) (.+)$")
@@ -19,9 +19,12 @@ _VERBS = {"купит": "купи", "сходит": "сходи", "провер�
           "созовет": "созови", "выполнит": "выполни", "возьмет": "возьми"}
 _BRIEF = {
     "stay": re.compile(r"кто (?:пойдет |побежит )?(?:со мной|за мной)|кто-нибудь (?:пойдет )?со мной"
+                       r"|(?:го|погнали|побежали|давай(?:те)?) (?:со мной|за мной)"
+                       r"|(?:давай(?:те)? )?(?:походим|побегаем) вместе"
                        r"|(?:пойдем|пойдете|пойдешь|го|давай(?:те)?|погнали|побежали) (?:вместе|вдвоем)"
                        r"|(?:можно|можем) (?:пойти |ходить )?вместе|who(?:'s| is) (?:coming )?with me"),
-    "ask_work": re.compile(r"(?:а )?(?:ты|вы) куда|куда (?:собрался|собралась|собрались|направляешься)"
+    "ask_work": re.compile(r"(?:а )?(?:ты|вы) куда|куда (?:ты |вы )?(?:собрался|собралась|собрались|"
+                           r"направляешься|бежишь|бежите|идем)|(?:а )?что (?:мы )?делаем"
                            r"|что (?:у тебя|у вас) (?:за дело|по плану)|where are you going"),
     "greeting": re.compile(r"есть минутка|можно (?:тебя |вас )?(?:на минутку|спросить)"
                            r"|постой(?:те)?,? (?:минутку|есть разговор)|got a minute"),
@@ -41,7 +44,7 @@ def _request(text):
     if match := _THIRD.fullmatch(short):
         text = _VERBS[match[1]] + " " + match[2]
     note = listen(text, _WORDS)
-    if not note.subject and (note.intent in OFFERS or note.intent in ("greeting", "ask_work")):
+    if not note.subject and (note.intent in OFFERS or note.intent in ("greeting", "ask_work", "ask_where")):
         return note
     return None
 
@@ -103,10 +106,11 @@ def card(view, voices):
         "examples": {"greeting": "Привет!", "ask_work": "Как дела?", "stay": "Пойдём вместе?",
                      "invite_meet": "Встретимся у лавки?", "invite_order": "Помогите с заказами",
                      "invite_kit": "Купите бинт", "invite_watch": "Проверьте алтари",
-                     "invite_bell": "Созовите сход", "part": "Разойдёмся"},
+                     "invite_bell": "Созовите сход", "part": "Разойдёмся", "ask_where": "Где ты был?"},
         "rules": "Current uses up to six seconds of local hearing. A request is optional. Check safety, "
                  "time, resources and prior promises. To answer use vigil.say with target=sender in the same "
                  "voice. Only aside is private. Check the echo before acting. Use talk or whisper without "
                  "a target to invite volunteers. Wait for a reply. A walk lasts up to 12 s. Check companion. "
                  "A meeting names one public place. The order is your own and the bandage goes into your bag. "
-                 "Check cooperation to give a spare. Do not assume anyone heard or agreed."}
+                 "Check cooperation to give a spare. Report only your own visits today if asked where you went. "
+                 "A location claim is not proof. Do not assume anyone heard or agreed."}

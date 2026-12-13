@@ -109,7 +109,7 @@ def _exchange(book, echo, request):
 
 
 def _continuation(book, row):
-    if row.intent not in OFFERS and row.intent not in ("ask_work", "ask"):
+    if row.intent not in OFFERS and row.intent not in ("ask_work", "ask", "ask_where"):
         return 0
     for r in reversed(book.turns):
         if (r.number >= row.number or r.day != row.day or r.mode != row.mode
@@ -231,6 +231,10 @@ def response(book, view, x, row, now):
             return None
         if kind == "greeting":
             return "hello"
+        if kind == "ask_where":
+            if book.stop.place:
+                return "last_stop"
+            return "no_stop" if row.target or row.called else None
         if kind == "ask_work":
             if book.assignment == "bell":
                 return "about_bell"

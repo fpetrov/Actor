@@ -11,7 +11,7 @@ from actor_runtime.skills import SkillError
 from actor_vigil.clarification import DIRECT
 from actor_vigil import companion
 from actor_vigil.dialogue import PARTINGS, interpret, normalize, vocabulary
-from actor_vigil.discussion import INVITATIONS, REPLIES
+from actor_vigil.discussion import INVITATIONS, RESPONSES
 from actor_vigil.neighbours import ACTIVITY, OFFERS, destination
 from actor_vigil.play import BEAST, OBSERVATIONS, View, distance
 
@@ -51,7 +51,7 @@ class Exchanges:
     def advance(self, recent, row=None, intent=None):
         if self.pending is None:
             return
-        number, speaker = self.pending
+        number, speaker, question = self.pending
         age = next((r.age for r in recent if r.number == number), None)
         # Only two ages in a single snapshot share the same reference time.
         # A truncated discussion or missing receipt is not evidence of silence.
@@ -65,14 +65,14 @@ class Exchanges:
         elif row.person == speaker:
             outcome = "continued"
         else:
-            outcome = "reply" if intent in REPLIES else "other"
+            outcome = "reply" if intent in RESPONSES[question] else "other"
         self.outcomes[speaker][outcome] += 1
         self.pending = None
 
     def turn(self, recent, row, note):
         self.advance(recent, row, note.intent)
         if not row.target and not note.subject and note.intent in INVITATIONS:
-            self.pending = row.number, row.person
+            self.pending = row.number, row.person, note.intent
 
     def counts(self, speaker):
         seen = self.outcomes.get(speaker, Counter()).copy()
@@ -90,7 +90,7 @@ class Street:
         "greeting": {"hello"},
         "ask_work": {"about_orders", "about_kit", "about_bell", "about_watch", *ACTIVITY.values()},
         "ask": {"unidentified", "veiled", "nothing", "report", "change", "recognize", "mirror"},
-        **dict.fromkeys(INVITATIONS, REPLIES),
+        **RESPONSES,
     }
     KEYS = ("heard", "openings", "answers", "requests", "accepted", "declined", "ready")
 

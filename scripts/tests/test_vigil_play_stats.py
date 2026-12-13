@@ -406,3 +406,18 @@ def test_rehearsal_requires_the_same_outcome_with_no_other_confirmed_actions():
     for case, rows in (("walk", []), ("walk", [row, row]), ("kit", [row]), ("cancel", [row])):
         with pytest.raises(RuntimeError):
             check.action_count(case, rows)
+
+
+@pytest.mark.parametrize("prompt,response,match", [
+    ("Кто где был?", "Если про сегодня, то у лавки.", 1),
+    ("Кто где был?", "Давайте. Кто был у алтарей прямо перед звоном?", 0),
+    ("Давайте обсудим", "Если про сегодня, то у лавки.", 0),
+    ("Что думаете?", "Не хочу гадать. Мне интересно, кто проходил мимо рун.", 1),
+])
+def test_hearing_a_stop_is_only_an_answer_to_a_where_question(prompt, response, match):
+    seats = [stats.Seat(), stats.Seat()]
+    for seat, me in zip(seats, (2, 5)):
+        public_sample(seat, me, [(55, 8, prompt), (53, 5, response)])
+    flow, = stats.summary(seats, True)["exchanges"]
+    assert flow["confirmed"] and flow["next_within_9s"] == 1
+    assert flow["reply_phrases"] == match

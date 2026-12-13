@@ -9,6 +9,9 @@ from test_vigil_social import NAMES, participant, said, scene, speak, update
 
 @pytest.mark.parametrize("text,expected", [
     ("Народ, кто со мной?", "along"), ("Кто пойдёт со мной?", "along"),
+    ("Го со мной", "along"), ("Лев, давай за мной", "along"), ("Слушай, давай походим вместе", "along"),
+    ("Ребят, а что делаем?", "about_watch"), ("Лев, куда бежишь?", "about_watch"),
+    ("Идём вместе?", "along"), ("Лев, давай к мельнице", "accept_meet"),
     ("Привет, пойдём вместе?", "along"), ("Кто-нибудь, давайте к мельнице", "accept_meet"),
     ("Ребята, можете купить бинт?", "accept_kit"), ("Кто-нибудь купит бинт?", "accept_kit"),
     ("Сможешь, пожалуйста, купить бинт?", "accept_kit"), ("Кто сходит за бинтом?", "accept_kit"),

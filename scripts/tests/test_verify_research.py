@@ -184,7 +184,7 @@ def test_contact_replication_requires_same_setup_and_distinct_room_logs(monkeypa
 def test_separate_home_game_rollup_binds_source_counters_and_case_ids(case):
     helpers = {m: "b"*64 for m in ("vigil_play_stats", "vigil_room", "vigil_escape_check",
                                    "vigil_conversation_check", "vigil_street_check", "vigil_sighting_check",
-                                   "actor_vigil.strategy", "vigil_floor_check")}
+                                   "actor_vigil.strategy", "vigil_floor_check", "vigil_where_check")}
     config = dict(helpers=helpers, seats=4, channels="personal", runner="c"*64, timeout_seconds=420,
                   build=dict(assembly="d"*64, executable="e"*64), profiles=["3"*64, "4"*64, "5"*64],
                   source="1"*64, cases=dict(mill=["street", "mill", 2632]), controls=["6"*64, "7"*64, "8"*64])

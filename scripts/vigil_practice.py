@@ -14,7 +14,6 @@ from types import SimpleNamespace
 from actor_research import artifacts as files
 from actor_runtime import __version__
 from actor_vigil import strategy
-from actor_vigil.discussion import REPLIES
 
 import play_vigil
 import vigil_audit
@@ -28,6 +27,7 @@ import vigil_room
 import vigil_sighting_check as sight
 import vigil_street_check as street
 import vigil_study
+import vigil_where_check as where
 
 
 # Deliberately do not discover cases from the disk or the public report.
@@ -51,7 +51,8 @@ CASES.update({
 })
 CASES.update({f"{topic}-{version}": ("floor", topic, 2632)
               for topic in ("basis", "opinion") for version in ("before", "after")})
-SOURCES = [play_vigil, street, council, escape, sight, floor, vigil_play_stats, vigil_checks,
+CASES.update({f"where-{event}": ("where", event, 2632) for event in ("spawn", "mill", "public")})
+SOURCES = [play_vigil, street, council, escape, sight, floor, where, vigil_play_stats, vigil_checks,
            vigil_room, vigil_audit, vigil_matrix, vigil_study, strategy, files]
 
 
@@ -171,11 +172,34 @@ def questions(seed, r):
         ages = [measure(turn, "delay_s", 9) for turn in w]
         check(ages == sorted(ages), "Replies out of order")
     firsts = [w[0] for w in windows if w]
-    replies = sum(t["intent"] in REPLIES for t in firsts)
+    replies = council.matching(windows)
     check(count(flow, "next_within_9s") == len(firsts) == n - count(flow, "quiet")
           and count(flow, "reply_phrases") == replies, "Guest and agents disagree")
     return dict(guest=n, agents=agents, residents=count(first, "residents"), reply_phrases=replies,
                 next_s=[measure(w[0], "delay_s", 9) if w else None for w in windows])
+
+
+def whereabouts(event, seed, row):
+    group = event == "public"
+    check(row["event"] == event and count(row, "seed") == seed and count(row, "replies") == 1
+          and row["matched"] is (not group) and row["voice"] == ("council" if group else "talk")
+          and count(row, "heard") == (4 if group else 2), "Unconfirmed question or reply")
+    delay = measure(row, "delay_s", 9 if group else 6)
+    result = dict(heard=row["heard"], delay_s=delay, replies=1)
+    check((row["trip"] is not None) == (event == "mill"), "Unexpected meeting")
+    if event == "spawn":
+        check(row["place"] == "" and row["response"] == "no_stop" and row["approach"] is False
+              and count(row, "frames") == 0, "Invented a visit at spawn")
+    else:
+        check(row["place"] in where.dialogue.LANDMARKS and row["response"] == "last_stop"
+              and row["approach"] is True and count(row, "frames") >= 2, "No evidence of that visit")
+        if event == "mill":
+            trip = row["trip"]
+            check(row["place"] == "mill" and trip["arrived"] is True and count(trip, "start_px") > 100
+                  and max(count(trip, "volunteer_px"), count(trip, "caller_px")) <= 40,
+                  "Missing trip to the mill")
+    # No names, handles or routes in the published summary.
+    return dict(**result, stop_confirmed=event != "spawn", near_frames=row["frames"])
 
 
 def assess(name, row):
@@ -184,6 +208,8 @@ def assess(name, row):
         return street_result(event, seed, row, first=addressed(name))
     if group == "rehearsal":
         return questions(seed, row)
+    if group == "where":
+        return whereabouts(event, seed, row)
     if group == "floor":
         check(count(row, "seed") == seed and row["topic"] == event
               and row["active"] is name.endswith("-after") and count(row, "listeners") == 4,
@@ -243,6 +269,8 @@ async def exercise(name, folder, player):
         await council.check(player, folder, seed)
     elif kind == "floor":
         await floor.check(player, folder, seed, event, name.endswith("-after"))
+    elif kind == "where":
+        await where.check(player, folder, seed, event)
     else:
         args = SimpleNamespace(player=player, output=folder, seed=seed, baseline=False)
         if kind == "sighting":

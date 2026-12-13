@@ -124,7 +124,7 @@ class Initiative:
                 # or a question from a player still composing their point.
                 if v.discussion_seconds >= 45:
                     response = (choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect",
-                                                 "answer", "opinion", "basis", "open_reply")
+                                                 "answer", "opinion", "basis", "open_reply", "where")
                                 or choice.topic == "witness" and choice.options[0].reply)
                     if not response and (now - b.last_send < 5 or
                                          b.channels_used["council"] >= 3 and w.phase_seconds_left > 12):
@@ -326,7 +326,8 @@ class Initiative:
             if response == "decline" and not neighbours.may_decline(b, v, offer, now):
                 response = None
             if response and neighbours.may_repeat(b, response, offer):
-                place = offer.note.place if response == "accept_meet" else ""
+                place = (offer.note.place if response == "accept_meet" else
+                         b.stop.place if response == "last_stop" else "")
                 line = propose(response, offer.mode, target=offer.speaker, reply=offer.number, place=place)
                 options = [line, None]
                 if ((response.startswith("accept_") or response == "along")
@@ -515,12 +516,17 @@ class Initiative:
             nameable = candidate in seated and candidate in b.others and candidate not in b.cleared
             opinion = line("accuse", candidate, question) if nameable else line("caution", reply=question)
             yield Choice("opinion", 0, (opinion, None))
+        question = addressed("ask_where")
+        if question and not public.intersection({"last_stop", "no_stop"}):
+            note = Statement("last_stop", place=b.stop.place) if b.stop.place else Statement("no_stop")
+            yield Choice("where", 0, (Proposal(note, "council", reply=question), None))
         if invitation and not b.direct:
             # Reserve a pause for the next speaker, even before our own turn.
             # A simultaneous defence or a personal question takes precedence.
             answer = discussion.answer(b, floor, seated, invitation, now)
             if answer:
-                yield Choice("open_reply", invitation.number, (line(answer.intent, reply=invitation.number), None))
+                yield Choice("open_reply", invitation.number,
+                             (Proposal(answer, "council", reply=invitation.number), None))
             return
         if b.cursed:
             others = [i for i in b.others if i in seated]

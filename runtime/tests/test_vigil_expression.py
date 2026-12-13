@@ -16,6 +16,11 @@ def test_both_listeners_recover_every_form_person_and_landmark(intent):
         for place in ("", *d.LANDMARKS) if "{place}" in form else ("",):
             for person in names if "{who}" in form else (0,):
                 note = d.Statement(intent, person, place)
+                if intent == "last_stop" and not place:
+                    with pytest.raises(ValueError, match="landmark"):
+                        d.Proposal(note, "talk", 2).speak(names, (i - 1) % len(forms), 1)
+                    assert d.interpret(form.format(place="рядом"), words).intent == "unknown"
+                    continue
                 line = d.Proposal(note, "talk", 2).speak(names, (i - 1) % len(forms), 1)
                 assert line == dict(text=form.format(who=names.get(person), place=d.LANDMARKS.get(place, "рядом")),
                                     voice="talk", target=2)

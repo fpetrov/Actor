@@ -6,8 +6,14 @@ from collections import Counter
 from .dialogue import Statement
 
 
-INVITATIONS = frozenset(("open_floor", "room_opinion", "break_silence"))
-REPLIES = frozenset(("compare", "uncertain", "listening", "check_account"))
+RESPONSES = {
+    "open_floor": frozenset(("compare", "check_account")),
+    "room_opinion": frozenset(("uncertain", "check_account")),
+    "break_silence": frozenset(("listening",)),
+    "ask_where": frozenset(("last_stop", "no_stop")),
+}
+INVITATIONS = frozenset(RESPONSES)
+REPLIES = frozenset().union(*RESPONSES.values())
 
 
 def ready(book, seated, now, left):
@@ -22,10 +28,10 @@ def ready(book, seated, now, left):
     last = floor[-1]
     # General invitations have a separate queue. Neither private conversations
     # nor invisible attributes can affect the order in which we give way.
-    if last.intent in INVITATIONS:
+    if last.intent in INVITATIONS and not last.subject:
         return True
     preferred = 0
-    if last.note.concern or last.intent in ("ask_basis", "ask_opinion", "ask", "challenge"):
+    if last.note.concern or last.intent in ("ask_basis", "ask_opinion", "ask", "challenge", "ask_where"):
         preferred = last.subject
     if last.intent == "challenge" and not preferred:
         preferred = next((r.speaker for r in reversed(floor) if r.note.first_hand), 0)
@@ -61,13 +67,18 @@ def answer(book, floor, seated, prompt, now):
     rank = priority.index(book.me)
     # A brief invitation is easier to answer than weighing a suspicion.
     # Keep adjacent opportunities well separated even at eight seats.
-    base = {"open_floor": 1.06, "room_opinion": 1.49, "break_silence": 1.24}[prompt.intent]
+    base = {"open_floor": 1.06, "room_opinion": 1.49, "break_silence": 1.24,
+            "ask_where": 1.26}[prompt.intent]
     pause = base + .12 * (roster.index(book.me) % 3) + .38 * min(spoken[book.me], 2)
     if now - prompt.when < pause + 1.55 * rank:
         return None
     mine = {r.intent for r in floor if r.speaker == book.me}
     if len(mine & REPLIES) >= 2 or any(
             r.intent in REPLIES and 0 <= now - r.when < 5 for r in floor):
+        return None
+    if prompt.intent == "ask_where":
+        if book.stop.place and not mine.intersection({"last_stop", "no_stop"}):
+            return Statement("last_stop", place=book.stop.place)
         return None
     # Do not force an accusation or disclose an aside. A player with
     # first-hand evidence has a separate, higher priority witness turn.

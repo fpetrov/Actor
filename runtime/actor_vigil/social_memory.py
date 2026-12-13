@@ -14,6 +14,7 @@ from .events import IDENTIFIED, SIGHTS
 from .neighbours import OFFERS, OPEN
 from .requests import READINGS, listen
 from .street import invitation
+from .whereabouts import LastStop
 
 
 def person(ref):
@@ -118,6 +119,7 @@ class Ledger:
         self.volunteered = None
         self.finished = None
         self.activity = ""
+        self.stop = LastStop()
         self.group_invitation = False
         self.draft = None
         self.offers.clear()
@@ -411,6 +413,7 @@ class Ledger:
             raise ValueError("Never share a social ledger between accounts or watches")
         if self.day != w.stamp.day:
             self._reset_day(w.stamp.day)
+        self.stop.observe(v, now)
         if self.draft and now - self.draft.when > 4:
             self.draft = None
         if not b.recent or b.recent[-1].number <= self.last:

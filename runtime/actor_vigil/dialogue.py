@@ -23,6 +23,9 @@ SAYINGS = {
     "about_kit": ("Повязка у меня с собой. Ты в порядке?", "Если что, у меня есть повязка."),
     "about_bell": ("К вечеру мне к звоннице. А ты куда?", "На мне сегодня колокол."),
     "about_watch": ("Поглядываю по сторонам. А ты?", "Пока осматриваюсь. Что-то случилось?"),
+    "last_stop": ("Если про сегодня, то {place}.", "Меня сегодня можно было встретить {place}.",
+                  "Я? Сегодня точно {place}. А что?"),
+    "no_stop": ("Даже не знаю, что тут сказать.", "Не хочу путать вас, точно не скажу."),
     "doing_order": ("У меня ещё заказ. А у тебя что?", "Сейчас занимаюсь заказом. Как у тебя?"),
     "doing_work": ("У меня работа в мастерской.", "У меня пока дела в мастерской. А у тебя как?"),
     "doing_trade": ("Мне в лавку за припасами. А тебе?", "Хочу кое-что купить у торговца."),
@@ -230,6 +233,8 @@ def phrase(statement: Statement, names, variation=0):
 
 
 def _fill(form, statement, names):
+    if statement.intent == "last_stop" and statement.place not in LANDMARKS:
+        raise ValueError("No observed public landmark to describe")
     value = form.format(who=names.get(statement.subject, ""), place=LANDMARKS.get(statement.place, "рядом"))
     if "{who}" in form and (not statement.subject or not names.get(statement.subject)):
         raise ValueError("This line needs an unambiguous speaker-visible name")
@@ -246,6 +251,7 @@ PARTINGS = frozenset(normalize(text + end) for end in ("", ".", "!") for text in
     "Разойдёмся", "Не иди за мной", "Дальше я сам", "Дальше я сама",
     "Дальше без меня", "Спасибо, дальше я сам", "Спасибо, дальше я сама", "Не ходи за мной",
     "Можешь идти", "Давайте разойдёмся", "Разделимся", "Хватит за мной ходить",
+    "Давай разойдёмся", "Отстань", "Отстаньте", "Не надо за мной", "Дальше я один", "Дальше я одна",
     "Stop following me", "Let's split up", "I'll go alone", "Don't follow me",
 ))
 
@@ -318,7 +324,8 @@ def vocabulary(names):
     for key, examples in SPOKEN.items():
         for text in examples:
             if "{place}" in text:
-                for place, label in {"": "рядом", **LANDMARKS}.items():
+                places = LANDMARKS if key == "last_stop" else {"": "рядом", **LANDMARKS}
+                for place, label in places.items():
                     add(text.format(place=label), Statement(key, place=place))
             elif "{who}" in text:
                 for ref, name in names.items():
@@ -351,7 +358,7 @@ _MEET = re.compile(r"(?:(?:народ|ребята|друзья|эй),? )?(?:д�
                    r"|(?:let's |shall we |can we )?meet(?: up)?")
 _GO = re.compile(r"(?:(?:народ|ребята|друзья|эй),? )?(?:давай(?:те)? )?"
                  r"(?:(?:все|вместе) )?(?:пойдем|пошли|идем|сходим|побежали|пойдемте|"
-                 r"давайте|иди|идите|подходи|подходите)(?: со мной| вместе)? "
+                 r"давай(?:те)?|го|погнали|иди|идите|подходи|подходите)(?: со мной| вместе)? "
                  r"(?P<destination>к лавке|в лавку|к магазину|к торговцу|к мельнице|на мельницу|"
                  r"к колоколу|к звоннице|к инженеру)"
                  r"|(?:let's go|come|walk with me|shall we go) to (?:the )?(?P<english>shop|mill|bell|belfry|engineer)")
@@ -364,7 +371,12 @@ _ALARM = re.compile(r"(?:я )?ранен[а]?|помогите(?: мне)?|на 
 _AID = re.compile(r"нужна (?:помощь|повязка)|здесь раненый|раненый|(?:we |i )?need (?:help|a bandage)")
 _WARNING = re.compile(r"(?:осторожно[, !]+)?(?:зверь|монстр|волк|вампир|wolf|beast|monster)(?: рядом)?")
 _DENIAL = re.compile(r"я не (?:зверь|волк|вампир)|i(?: am|'m) not (?:a|the) (?:wolf|beast)")
+_WHERE = (r"(?:(?:а |ну )?(?:где (?:ты |вы )?(?:был[аи]?|ходил[аи]?)|(?:ты|вы) где был[аи]?|"
+          r"где (?:ты |вы )?пропадал[аи]?|куда (?:ты |вы )?ходил[аи]?)(?: сегодня)?(?: перед (?:сходом|звоном))?|"
+          r"where (?:were you|have you been|did you go)(?: today)?)")
 _SHORT = (
+    ("ask_where", re.compile(_WHERE + r"|(?:ребята,? )?кто где (?:сегодня )?был(?: перед (?:сходом|звоном))?"
+                                       r"|where was everyone")),
     ("greeting", re.compile(r"(?:всем )?(?:привет(?:ик)?|здравствуй(?:те)?|здорова|здорово|приветствую|"
                             r"добрый (?:день|вечер)|hi|hello|hey)(?:,? (?:всем|ребята|народ|друзья|there|привет))?")),
     ("ask_work", re.compile(r"(?:(?:привет|эй)[,!]? )?(?:(?:ну |а )?как (?:у (?:тебя|вас) )?дела|"
@@ -375,7 +387,7 @@ _SHORT = (
                                r"сделай(?:те)?|сделать|возьмешь) (?:свой )?(?:полевой )?заказ|"
                                r"помоги(?:те)? с заказ(?:ом|ами))|(?:please )?(?:do|finish) (?:your|a) (?:field )?order")),
     ("open_floor", re.compile(r"(?:(?:ну|ребята|народ|друзья|всем привет)[,!]? )?(?:давай(?:те)? (?:начнем )?(?:уже )?(?:обсуждать|обсудим|поговорим|"
-                              r"обсудим,? кто (?:что )?(?:видел|заметил)|обсудим,? что произошло|"
+                              r"обсудим,? кто (?:что )?(?:видел|заметил)|обсудим,? что (?:произошло|случилось)|"
                               r"обсудим это|обсудим улики|делиться версиями)|обсудим|начнем обсуждение|"
                               r"поговорим|давайте по очереди)|let['’]s (?:talk|discuss(?: this)?|compare notes)")),
     ("room_opinion", re.compile(r"(?:(?:а|ну|так|ребята|народ|друзья|всем привет|привет)[,!]? )?(?:(?:что|че) (?:вы |все )?"
@@ -385,7 +397,8 @@ _SHORT = (
     ("break_silence", re.compile(r"(?:(?:ну|ребята|народ),? )?(?:(?:почему|что|чего|чо|че) "
                                  r"(?:(?:вы |мы )?все |вы |мы |так )?(?:молчите|молчат|молчим|тихо|притихли)(?: все)?"
                                  r"|почему никто не (?:говорит|пишет|отвечает)|кто-нибудь (?:здесь|тут)"
-                                 r"|ау|есть кто (?:тут|живой))|why is everyone (?:so )?(?:silent|quiet)|anyone here")),
+                                 r"|ау|есть кто (?:тут|живой)|скажите (?:хоть )?что-нибудь)"
+                                 r"|why is everyone (?:so )?(?:silent|quiet)|anyone here")),
     ("ask", re.compile(r"кто (?:снял|взял|забрал) руну|кто был у алтар(?:я|ей)|"
                        r"кто что видел|кто видел (?:зверя|волка|руну)|who took the rune|"
                        r"who saw the (?:wolf|beast)|did anyone see anything")),
@@ -404,7 +417,9 @@ QUESTIONS = {
 }
 _HANDLE = re.compile(_NAME)
 _QUESTIONS = (
+    ("ask_where", re.compile(_WHERE)),
     ("ask", re.compile(r"что (?:ты )?(?:видел|заметил)а?|ты что(?:-нибудь)? (?:видел|заметил)а?|"
+                       r"(?:ты )?видела?,? кто (?:взял|забрал|брал|снял) руну|"
                        r"what did you see|did you see anything")),
     ("challenge", re.compile(r"откуда ты (?:это )?знаешь|ты сам(?:а)? (?:это )?видел(?:а)?|"
                              r"how do you know|did you see it yourself")),

@@ -64,7 +64,7 @@ def questions():
 
 
 def test_practice_draws_are_not_counted_as_paired_matches():
-    assert len(practice.CASES) == 32
+    assert len(practice.CASES) == 35
     assert sum(spec[0] == "rehearsal" for spec in practice.CASES.values()) == 2
     assert {spec[1] for spec in practice.CASES.values() if spec[0] == "street"} == set(practice.street.OFFERS)
     for name, (group, _, _) in practice.CASES.items():

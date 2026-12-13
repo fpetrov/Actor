@@ -35,7 +35,8 @@ def check_practice(config, report, manifest):
             or report["config_sha256"] != artifacts.digest(config)
             or artifacts.digest(settings) != artifacts.digest({k: config[k] for k in settings})
             or not {"vigil_play_stats", "vigil_room", "vigil_escape_check", "vigil_conversation_check",
-                    "vigil_street_check", "vigil_floor_check", "vigil_sighting_check", "actor_vigil.strategy"} <= helpers.keys()
+                    "vigil_street_check", "vigil_floor_check", "vigil_sighting_check",
+                    "vigil_where_check", "actor_vigil.strategy"} <= helpers.keys()
             or "__main__" in helpers or manifest["source_sha256"] != {"__main__": config["runner"], **helpers}
             or type(config["profiles"]) is not list or type(config.get("controls")) is not list
             or len(config["profiles"]) != 3 or len(config["controls"]) != 3

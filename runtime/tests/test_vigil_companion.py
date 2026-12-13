@@ -115,7 +115,8 @@ def test_guard_never_crosses_owners_receipts_or_a_local_deadline():
 
 
 @pytest.mark.parametrize("speaker,target", [(1, 2), (2, 1)])
-@pytest.mark.parametrize("words", ["Разойдёмся!", "НЕ ИДИ за мной.", "Stop following me", "Let's split up."])
+@pytest.mark.parametrize("words", ["Разойдёмся!", "НЕ ИДИ за мной.", "Stop following me", "Let's split up.",
+                                   "Отстань", "Давай разойдёмся", "Не надо за мной!", "Дальше я одна."])
 def test_either_party_can_end_only_their_own_walk(speaker, target, words):
     departure = dict(PART, person=speaker, target=target, words=words)
     v = pair(REQUEST, ACCEPT, departure)

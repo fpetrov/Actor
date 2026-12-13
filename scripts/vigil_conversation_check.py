@@ -13,7 +13,7 @@ from pathlib import Path
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import pb, strategy
 from actor_vigil.dialogue import interpret, vocabulary
-from actor_vigil.discussion import REPLIES
+from actor_vigil.discussion import RESPONSES
 
 import play_vigil
 import vigil_play_stats as stats
@@ -21,6 +21,13 @@ import vigil_room as room
 
 
 PROMPTS = ((7, "Давайте обсуждать"), (22, "Что думаете?"), (39, "Почему все молчат?"))
+
+
+def matching(windows):
+    """Check the type of the first line against this particular guest question."""
+    prompts = [interpret(text, vocabulary({})).intent for _, text in PROMPTS]
+    return sum(window[0]["intent"] in RESPONSES[prompt]
+               for prompt, window in zip(prompts, windows, strict=True) if window)
 
 
 def after_prompt(w, text):
@@ -77,7 +84,7 @@ async def check(player, output, seed):
         turns = [window[0] for window in questions.result() if window]
         if (not flow["confirmed"] or flow["invitations"] != len(PROMPTS)
                 or flow["next_within_9s"] != len(turns) or flow["continued"] or flow["unknown"]
-                or flow["reply_phrases"] != sum(turn["intent"] in REPLIES for turn in turns)):
+                or flow["reply_phrases"] != matching(questions.result())):
             raise RuntimeError("Public counts do not match the guest's own nine-second windows")
     report = dict(report, scripted=True, seed=seed, windows=questions.result())
     with (output / "rehearsal.json").open("x", encoding="utf-8") as stream:
