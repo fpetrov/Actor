@@ -1,0 +1,30 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 360,
+  "order_seed": 946277,
+  "seeds": [2600, 2601, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2609, 2610, 2611, 2612, 2613, 2614, 2615, 2616, 2617, 2618, 2619, 2620, 2621, 2622, 2623],
+  "reference": "notice",
+  "arms": {
+    "notice": {
+      "channels": "personal",
+      "conduct": "notice",
+      "aid_window": true
+    },
+    "repeat": {
+      "channels": "personal",
+      "conduct": "notice",
+      "aid_window": true
+    },
+    "heed": {
+      "channels": "personal",
+      "conduct": "heed",
+      "aid_window": true
+    },
+    "delayed": {
+      "channels": "personal",
+      "conduct": "delayed",
+      "aid_window": true
+    }
+  }
+}

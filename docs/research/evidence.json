@@ -683,6 +683,11 @@
       "entry": "scripts/vigil_repairs.py",
       "status": "benchmark"
     },
+    "vigil-retreat": {
+      "code": "29c6c4adf998c1e21d3b7c017db4719bc997df5d",
+      "entry": "scripts/vigil_retreat.py",
+      "status": "field"
+    },
     "vigil-reword": {
       "code": "0da9da39b1767e33b6f394548e15d51335f1e145",
       "entry": "scripts/vigil_reword.py",

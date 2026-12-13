@@ -313,3 +313,40 @@ The observation was real. An [online projection check](../../Agents%20Arena/Asse
 The current adapter distinguishes **seeing a wound** from **being able to follow a patient**. The controller still considers the anonymous figure when checking if the untargeted rescue action could reach somebody else. Only an ordinary visible resident can enter the ranking, reserve a helper, interrupt a call for help as a patient or leave a persistent location in memory. A new `vigil.rescue` 1.2 job rejects a temporary handle before a trip or purchase. The game itself keeps its usual physical interactions.
 
 The [five policies](../../runtime/tests/test_vigil_triage.py) previously selected the anonymous form when alone or first in a mixed group. All ten cases now pass, as do a memory check and the [command tests](../../runtime/tests/test_vigil_aid.py). The latter confirm an explicit recipient when a generic action might choose the wrong character. Play Mode passed 208 online checks and the adapter passed 1,018 tests. This tests the fix without revising a single historical match score. No new win-rate estimate is implied.
+
+## Where an interrupted walk leads
+
+An [exploratory audit](results/vigil-retreat/report.json) at `29c6c4a` traced every civilian approach to a visible patient after the first vote in the first 12 completed panels. The first pass omitted 78 walks by people without a later receipt. The released collector includes them. Controllers started 3,698 walks. Of 2,970 cancelled walks, 1,958 led immediately to a shelter job. Those walks used 4,363.49 actor-seconds across 732 rooms. The shelter job finished successfully 1,794 times. Cancellation can represent a necessary retreat.
+
+The next approach or treatment after shelter concerned the same person in 1,103 cases, including 1,085 walks and 18 treatment attempts. In 536 cases the next patient was someone else. In 319 there was no such later job. These counts track decisions by one observer at a time. Multiple decisions can concern the same incident.
+
+The [first decision on a later revision after suspicion changed](perspective.md#ночные-находки-в-первых-732-партиях) was an approach 50 times. Of the 47 cancelled ones, shelter followed 36 immediately. Seven went straight to successful treatment of the same patient. Including nonadjacent decisions gives six later confirmations for the same locally tracked wound among 17 visits with incident keys, and nine for the same person among 30 earlier visits without those keys. The two descriptions overlap. One cannot establish continuity of an injury from the person alone.
+
+### The first public warning
+
+1,323 civilian histories included at least one danger call by another participant after the vote. Count from the first such call received that night by the particular helper. Negative differences, no warning and all later starts go in the last row. The unit here is a recorded state revision. Delivery cadence can vary.
+
+| Start revision minus warning revision | Walks | Cancelled and immediately followed by shelter | Share |
+| --- | ---: | ---: | ---: |
+| 0–35 | 681 | 643 | 94.4% |
+| 36–71 | 371 | 234 | 63.1% |
+| 72–107 | 320 | 155 | 48.4% |
+| Other | 2,326 | 926 | 39.8% |
+
+The alert could reflect a nearby threat that would also interrupt the walk. These associations cannot establish the value of waiting. The intervals and cohort are exploratory.
+
+```sh
+python scripts/vigil_retreat.py --replay docs/research/results/vigil-retreat --output build/check-retreat
+```
+
+To repeat from private trajectories pass `--panel NAME PRIVATE_ROOT` once per source panel listed in the [collector](../../scripts/vigil_retreat.py). The collector audits each set of native processes, binds each game's checksums and cross-checks the 50 later approaches against the owner-specific change-of-mind counts.
+
+## Is an early warning worth waiting for?
+
+[Prospective comparison](../../experiments/vigil-social/warnings.json) registered before any warning pilot. Use the current 60-second discussion, four independent controlled guests, all channels and the same ordinary rule policy. Separate engineering pilots 2596–2599. Run all four arms in shuffled order on each of 24 unused setups, 2600–2623.
+
+* `notice` records the first danger call heard from another player during the night. `repeat` independently repeats that control.
+* `heed` waits until three seconds after that call before considering a new approach to a visible patient outside immediate reach. `delayed` applies the same check from second six up to second nine. Use seconds from the message age and the agent's monotonic clock. These windows do not equate wall time to a revision count.
+* Keep direct help, self-care, other activities, shelter and already running jobs available. A repeated warning never extends the interval. The caller can be mistaken or lying. Never query their private evidence. Both roles can speak and choose their own ballots. Only civilian routes to visible patients can change.
+
+The primary outcome is the per-room count of cancelled night approaches immediately followed by shelter. Include zero-exposure and zero-approach watches. Compare `heed` with `notice` and `delayed`, using paired starts, two-sided exact sign-flips of the mean differences and Holm correction across the two contrasts. Report 95% paired intervals and duplicate-control drift. Secondary checks include confirmed rescues, unsuccessful attempts, controlled civilian survival, village wins, actual wait seconds, start counts, cancelled walk time and repeated approaches to the same person. A lower reversal count alone cannot justify adopting a new default. A policy that simply avoids helping could also lower that count.
