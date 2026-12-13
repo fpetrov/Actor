@@ -49,3 +49,34 @@ def test_offline_fixtures_have_no_runtime_code_or_generated_imports(tmp_path):
     assert (tmp_path / "experiments/vigil-language/test.tsv").is_file()
     assert (tmp_path / "docs/research/results/counsel-v1/manifest.json").is_file()
     assert not list(tmp_path.rglob("*.log"))
+
+
+def test_crossing_needs_matching_game_path_authority_and_cleanup(tmp_path):
+    import json
+    import pytest
+
+    game = dict(course="Bend-7b", docked=True, track=[[0, 0], [1, 0], [2, -1], [2, 0], [3, 0], [4, 0]])
+    supervisor = dict(game="rill", brain="rill-pilot", state="completed", cleanup_complete=True)
+    session = dict(game_id="rill", loaded_extensions=["actor.standard"], inboxes={}, errors=[],
+                   session_id="one", commands_sent=5, observation_frames=6, command_result_rtt_ms=[1]*5)
+    result = dict(status="completed", authoritative_terminal=True, reason="docked",
+                  outcome=dict(docked=True), measured_tokens=0)
+
+    def check():
+        runtime = dict(runtime=dict(sessions=[session]), match=dict(passed=True, result=result))
+        for file, payload in (("client", game), ("runtime", runtime), ("launch", supervisor)):
+            (tmp_path / (file + ".json")).write_text(json.dumps(payload))
+        return VERIFY.check_crossing(tmp_path, "Bend-7b")
+
+    assert check() == "one"
+    for source, key, value in ((game, "course", "Bend-7B"), (game, "track", []),
+             (result, "authoritative_terminal", False), (supervisor, "cleanup_complete", False),
+             (session, "command_result_rtt_ms", [1] * 4), (session, "inboxes", {"other": {}})):
+        original = source[key]
+        source[key] = value
+        with pytest.raises(VERIFY.VerificationError):
+            check()
+        source[key] = original
+    (tmp_path / "client.json").write_text("incomplete")
+    with pytest.raises(VERIFY.VerificationError):
+        VERIFY.check_crossing(tmp_path, "Bend-7b")

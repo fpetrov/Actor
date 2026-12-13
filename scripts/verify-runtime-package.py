@@ -224,6 +224,63 @@ def copy_fixtures(staged, outside):
         shutil.copyfile(ROOT / name, target)
 
 
+def check_crossing(directory, label):
+    """Compare the game's track, the negotiated session and the supervisor's completion."""
+    stage = "external turn game"
+    try:
+        def read(file):
+            return json.loads((directory / file).read_text(encoding="utf-8"))
+        launch, game, runtime = read("launch.json"), read("client.json"), read("runtime.json")
+        session, = runtime["runtime"]["sessions"]
+        match = runtime["match"]
+        result = match["result"]
+        drift = {"Bend-7b": -1, "Bend-7B": 1}[label]
+        expected = [[0, 0], [1, 0], [2, drift], [2, 0], [3, 0], [4, 0]]
+        if (launch["game"] != "rill" or launch["brain"] != "rill-pilot" or launch["state"] != "completed"
+                or launch["cleanup_complete"] is not True or game["course"] != label
+                or game["docked"] is not True or game["track"] != expected):
+            raise VerificationError(stage, "course_or_cleanup_mismatch")
+        if (session["game_id"] != "rill" or session["loaded_extensions"] != ["actor.standard"]
+                or session["inboxes"] != {} or session["errors"] != [] or not session["session_id"]
+                or session["commands_sent"] != 5 or session["observation_frames"] != 6
+                or len(session["command_result_rtt_ms"]) != 5 or match["passed"] is not True
+                or result["status"] != "completed" or result["authoritative_terminal"] is not True
+                or result["reason"] != "docked" or result["outcome"].get("docked") is not True
+                or result["measured_tokens"] != 0):
+            raise VerificationError(stage, "incomplete_match")
+        return session["session_id"]
+    except (ValueError, TypeError, KeyError, OSError, AttributeError):
+        raise VerificationError(stage, "invalid_evidence") from None
+
+
+def verify_external_game(python, staged, outside, environment):
+    # Run last to leave all existing wheel tests on the base installation.
+    source = staged / "rill"
+    shutil.copytree(ROOT / "examples/rill", source,
+        ignore=shutil.ignore_patterns("__pycache__", "*.egg-info", "dist", "build"))
+    target = staged / "game-wheel"
+    target.mkdir()
+    command("build external turn game", [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-index",
+        "--no-build-isolation", "--disable-pip-version-check", "--wheel-dir", str(target), str(source)],
+        cwd=outside, env=environment)
+    wheel, = target.glob("actor_rill-*.whl")
+    command("install external turn game", [str(python), "-I", "-m", "pip", "install", "--no-input",
+        "--disable-pip-version-check", "--no-index", str(wheel)], cwd=outside, env=environment)
+    suffix = ".exe" if os.name == "nt" else ""
+    cli = python.with_name("actorctl" + suffix)
+    player = python.with_name("rill-player" + suffix)
+    sessions = set()
+    for index, label in enumerate(("Bend-7b", "Bend-7B")):
+        output = outside / f"crossing-{index}"
+        command(f"join local course {label}", [str(cli), "join", label, "--game", "rill",
+            "--client", str(player), "--headless", "--output", str(output)], cwd=outside, env=environment, timeout=45)
+        sessions.add(check_crossing(output, label))
+    if len(sessions) != 2:
+        raise VerificationError("external turn game", "reused_session")
+    return {"courses": 2, "commands": 10, "observation_frames": 12, "cleanup": True,
+            "game_wheel_sha256": hashlib.sha256(wheel.read_bytes()).hexdigest()}
+
+
 def verify(args, report):
     ignored = shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info", ".pytest_cache", "dist", "build")
     with tempfile.TemporaryDirectory(prefix="actor-runtime-wheel-check-") as temporary:
@@ -331,6 +388,7 @@ def verify(args, report):
             raise failure
         if not report.get("tests", {}).get("passed"):
             raise VerificationError("test evidence", "missing_test_result")
+        report["external_game"] = verify_external_game(python, staged, outside, environment)
         if args.export_wheel_dir is not None:
             retained = export_wheel(wheel, args.export_wheel_dir, report["wheel"]["sha256"])
             report["wheel"]["retained_artifact"] = {

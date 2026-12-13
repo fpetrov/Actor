@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from actor_runtime import control
+from actor_runtime.launching import GameLaunchProfile
 
 
 class ClosingLog:
@@ -86,7 +87,8 @@ def test_join_registers_each_created_child_before_interrupt_and_cleans_in_order(
             deliver()
         return {"pid": pid, "started": "fixture", "command_sha256": "fixture"}
 
-    profile = SimpleNamespace(default_brain="codex", match_policy="fixture-policy",
+    profile = GameLaunchProfile(game_id="fixture-game", game_version="1", client_candidates=(),
+        default_brain="codex", match_policy="fixture-policy",
         client_arguments=lambda **options: ["--auto-room", options["room"], "--control-mode", "actor"])
     monkeypatch.setattr(control, "profiles", lambda: {"fixture-game": profile})
     monkeypatch.setattr(control.metadata, "entry_points", lambda **_: [object()])
