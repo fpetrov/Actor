@@ -534,6 +534,16 @@
       "entry": "scripts/vigil_frames.py",
       "status": "profile"
     },
+    "vigil-greetings": {
+      "code": "0f6e27264f99ab23a0a2e467e3677ba04ea533c6",
+      "entry": "scripts/vigil_greeting_check.py",
+      "status": "benchmark"
+    },
+    "vigil-greetings-before": {
+      "code": "7c410bee40156eb1c3259ecfebcbf59ca4166058",
+      "entry": "scripts/vigil_greeting_check.py",
+      "status": "benchmark"
+    },
     "vigil-handoff": {
       "code": "ff25f65b7247b78680a79a47b076d028f5fbae37",
       "entry": "scripts/vigil_handoff.py",

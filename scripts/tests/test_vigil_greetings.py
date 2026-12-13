@@ -105,3 +105,36 @@ def test_a_named_or_quiet_turn_keeps_the_original_delay(voice, target, called):
         assert not check.neighbours.reply_turn(book, view, request, 3.2)
         request.intent = "invite_kit"
         assert check.neighbours.reply_turn(book, view, request, 3.2)
+
+
+@pytest.mark.parametrize("fault", ["missing", "totals", "reader", "participants", "mode", "same", "extra"])
+def test_paired_schedules_change_only_the_local_speech_rule(fault):
+    import verify_research as lab
+
+    names = ["vigil-greetings-before", "vigil-greetings"]
+    folders = {n: lab.DOCS / "results" / n for n in names}
+
+    def read(file):
+        return {n: lab.artifacts.read_json(p / (file + ".json")) for n, p in folders.items()}
+
+    entries = lab.artifacts.read_json(lab.DOCS / "evidence.json")["archives"]
+    configs, manifests, reports = read("config"), read("manifest"), read("report")
+    params = entries, manifests, configs, reports
+    lab.check_greetings(*params)
+    name = names[1]
+    if fault == "missing":
+        configs.pop(name)
+    if fault == "totals":
+        reports[name]["totals"]["single"] += 1
+    if fault == "reader":
+        manifests[name]["source_sha256"]["vigil_group_turns"] = "4"*64
+    if fault == "participants":
+        configs[name]["seats"] = [4]
+    if fault == "mode":
+        entries[name]["status"] = "field"
+    if fault == "same":
+        manifests[name]["source_sha256"] = manifests[names[0]]["source_sha256"]
+    if fault == "extra":
+        reports[name]["answer_text"] = "unexpected"
+    with pytest.raises(ValueError):
+        lab.check_greetings(*params)
