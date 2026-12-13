@@ -47,7 +47,6 @@ class Perspective(keeper.Outlook):
         self.sightings = tuple(sightings)
         self.started = None
         self._follow_until = 0.
-        self.review = 0
         self._accepted = 0
         self._orders_before = 0
         self.eliminated = None
@@ -306,7 +305,7 @@ class Company(keeper.Keeper):
         x = frame.facts
         if x.get("awaiting_reply"):
             return Agenda((), "conversation", .25)
-        if x.get("exchange_wait"):
+        if x.get("exchange_wait") and not x["danger"]:
             return Agenda((), "exchange", .25)
         if x["opening"]:
             return Agenda((), "listen", .35)
@@ -323,7 +322,7 @@ class Company(keeper.Keeper):
         if x.get("warning_hold"):
             goals = [g for g in goals if g.name != "approach"]
             agenda = Agenda(tuple(goals), "warning", .25)
-        if operation := x.get("exchange"):
+        if not x["danger"] and (operation := x.get("exchange")):
             receipt = x["exchange_receipt"]
             step = action("share", operation=operation, target=x["exchange_ref"], receipt=receipt,
                           stock=x["item.bandage"])
@@ -331,7 +330,7 @@ class Company(keeper.Keeper):
                              prerequisite=(Check(fact="exchange_receipt", value=receipt),))
             return Agenda((keeper.scoped(goal, f"exchange.{receipt}"),), "exchange", .25)
         if x.get("aid_policy"):
-            if x["assisting"]:
+            if x["assisting"] and not x["danger"]:
                 return Agenda((), "backup", .25)
             if (not x["active"] and x["can.select"] and not x["danger"]
                     and not x["patient"] and not x["heard_request"]):
@@ -365,11 +364,12 @@ class Company(keeper.Keeper):
                 route = objective("answer", 5, where, priority=79, cooldown=12.,
                                   prerequisite=(Check(fact="heard_id", value=call),))
                 goals.append(replace(route, incident=f"call.{call}", watch_prerequisite=True))
-        if x["phase"] == "night" and not x["danger"] and not x["patient"]:
+        if x["phase"] == "night" and not x["patient"]:
             # Avoid the reported post. A warning cannot establish who the beast is.
             if x["heard_danger"] and x["alert_post"]:
-                goals = [g for g in goals if g.name != "survey" or x["survey"] != x["alert_post"]]
-            if x["escort"] and not x.get("companion_receipt") and not x["heard_danger"] and x["item.bandage"]:
+                goals = [g for g in goals if g.name not in ("survey", "rounds") or g.incident != x["alert_post"]]
+            if (not x["danger"] and x["escort"] and not x.get("companion_receipt")
+                    and not x["heard_danger"] and x["item.bandage"]):
                 ally = x["escort"]
                 trip = objective("accompany", 4, approach("person", 34., target=ally), cooldown=22.,
                                  prerequisite=(Check(fact=f"stay.{ally}", value=True),))

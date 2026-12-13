@@ -8,7 +8,7 @@ import time
 from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 
-from . import duties, jobs
+from . import duties, jobs, retreat
 from .duties import action, approach, interact, objective, use
 from .play import distance, identified
 
@@ -26,7 +26,7 @@ def refuge_from(v, threat):
     """
     pos = v.watch.position
     danger = distance(pos, threat)
-    if danger > 130:
+    if danger > retreat.CLOSE:
         return ""
     viable = []
     for name in POSTS:
@@ -51,6 +51,9 @@ class Outlook:
         self.open = set()
         self.visited = {}
         self.profile = Counter()
+        self.escape = retreat.Escape()
+        self.avoid = None
+        self.review = 0
         self._previous = None
         self._features = {}
 
@@ -109,10 +112,40 @@ class Outlook:
             preference = (x["trade"] + i) % len(POSTS)
             posts.append((name, d, age, preference))
         refuge = refuge_from(v, hostile.at) if danger >= 0 else ""
+        mobile = (v.phase == "night" and x["role"] == "villager" and x["can_move"] and not (
+            x["out"] or x["wounded"] or x["bleeding"] or x["bench"] or x["busy"] or x["changing"]
+            or x["can.rescue"] and x["item.bandage"] and patient))
+        escape, review = self.escape.observe(v, now, danger, mobile)
+        if review:
+            self.review += 1
+            self.profile["escape_reviews"] += 1
+        if escape and self.escape.turn:
+            refuge = ""
+        if not mobile:
+            self.avoid = None
+        elif danger >= 0:
+            # An old bearing can discourage immediate backtracking.
+            # Never extrapolate a hidden traveller's position.
+            self.avoid = (now, hostile.at)
+        elif self.avoid and now - self.avoid[0] > 8:
+            self.avoid = None
         unvisited = [(age - .03 * d + preference * 6, name) for name, d, age, preference in posts
                      if d > 320 and age > 35]
         scout = max(unvisited)[1] if unvisited else ""
+        leg, post = None, ""
+        if mobile and not escape and not patient:
+            # Empty-handed travellers can still look for supplies and
+            # companions. Use the same public posts as the survey.
+            for _, name in sorted(unvisited, reverse=True):
+                if leg := retreat.next_leg(pos, getattr(v.work, name), self.avoid[1] if self.avoid else None):
+                    post = name
+                    break
+        if self.avoid:
+            scout = ""
         return {"refuge": refuge, "survey": scout, "risk": round(danger), "visit_count": len(self.visited),
+                "round_post": post, "round_x": leg[0] if leg else 0., "round_y": leg[1] if leg else 0.,
+                "escape_x": escape[0] if escape else 0., "escape_y": escape[1] if escape else 0.,
+                "escape_turn": self.escape.turn if escape else -1,
                 "local_aid": bool(patient and not v.nearby.partial and x["patients"] == 1 and x["can.rescue"]),
                 "patient_range": distance(pos, v.person(patient).at) if patient else -1.,
                 "free": 5 - len(v.watch.inventory), "has_work": v.work.HasField("workshop"),
@@ -145,9 +178,14 @@ class Keeper(duties.Duties):
                     step = interact("rescue") if x["local_aid"] else action("rescue", target=x["patient"])
                 aid = objective("rescue", 1, step, priority=97)
             goals.append(scoped(aid, x["wound"]))
-        if x["refuge"] and not (x["can.use"] and x["in_reach"]):
+        defence = any(g.name == "defend" for g in goals)
+        if x["refuge"] and not defence:
             goals.append(scoped(objective("shelter", 9, approach(x["refuge"], 36.),
                                           priority=93, cooldown=4.), x["refuge"]))
+        if x.get("escape_turn", -1) >= 0 and not defence:
+            step = approach("point", 21., x=x["escape_x"], y=x["escape_y"])
+            goals.append(scoped(objective("evade", 8, step, priority=93),
+                                f"turn.{x['escape_turn']}"))
         if x["phase"] == "day":
             self.prepare(x, goals)
         else:
@@ -181,6 +219,9 @@ class Keeper(duties.Duties):
                 goals.append(objective("search", 2, approach("cache"), interact("salvage"), cooldown=6.))
         if x["survey"] and not x["patient"] and x["item.bandage"] and not x["danger"]:
             goals.append(scoped(objective("survey", 1, approach(x["survey"], 40.), cooldown=35.), x["survey"]))
+        elif x.get("round_post") and not x.get("heard_request"):
+            step = approach("point", 28., x=x["round_x"], y=x["round_y"])
+            goals.append(scoped(objective("rounds", 1, step, priority=4), x["round_post"]))
 
 
 def urgency(frame):
@@ -188,7 +229,7 @@ def urgency(frame):
     if x["role"] == "villager" and not x["bleeding"]:
         if x["local_aid"]:
             return 97
-        if x["refuge"] and not (x["can.use"] and x["in_reach"]):
+        if (x["refuge"] or x.get("escape_turn", -1) >= 0) and not (x["can.use"] and x["in_reach"]):
             return 93
         if x["patient"] and x["item.bandage"]:
             # Falling through to Duties would turn a postponed walk into
@@ -198,7 +239,8 @@ def urgency(frame):
 
 
 def wake(frame):
-    return duties.wake(frame), frame.facts["survey"], frame.facts["refuge"], frame.facts["wound"]
+    x = frame.facts
+    return duties.wake(frame), x["survey"], x["refuge"], x["wound"], x.get("escape_turn", -1)
 
 
 def controller(session, *, convene=False, select=None, record=None, advice=None, renew_routes=False):

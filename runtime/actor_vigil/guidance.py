@@ -11,6 +11,7 @@ from .actions import Operation, counter_open, indexed_choices
 from .dialogue import SAYINGS
 from .handbook import handbook
 from .play import BEAST, READ, Destination, View, boundary, identified
+from . import retreat
 from .supplies import Bag, diagnose
 
 FORMAL_ACCUSATION = SAYINGS["accuse"][0].format(who="{name}")
@@ -266,6 +267,7 @@ def cues(v: View, *, parallel_voice=False):
         "bench": v.work.workshop_cooldown > 0, "bell": v.watch.bell_open,
         "patients": frozenset(p.ref for p in v.nearby.people if p.wounded and identified(p.ref)),
         "danger": frozenset(p.ref for p in v.nearby.people if p.ref == BEAST),
+        "close_threat": retreat.close(v),
         "speech": () if side else tuple((s.number, s.words) for s in v.council.seats if s.words),
         "heard": v.watch.earshot.recent[-1].number if not side and v.watch.earshot.recent else 0,
     }

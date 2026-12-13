@@ -939,3 +939,23 @@ Run `python scripts/vigil_sighting_check.py --player "$PLAYER" --output build/ru
 ## 2026-12-13 · Installed participants
 
 The [frozen controller checks](acceptance.md#участие-разных-стратегий) finished all ten cases with 39/39 terminal results. This brings the installed suite to 33/38 cases and 140/164 clients. The inventory now checks 243 archives and 693 payloads. As before, two development hashes lack a source mapping. Tests of changes after the playtest stay separate from the frozen install.
+
+## 2026-12-13 · A mobile villager stopped in sight of the beast
+
+Run `python scripts/vigil_escape_check.py --player "$PLAYER" --output build/try-escape --seed 2632 --follow`. Use a fresh directory for each run. Omit `--follow` for a stationary pursuer. Add `--baseline` on an older policy to allow a motionless result. Two ordinary clients walk into position. The game controls the night transition, so final distances differ slightly. The third seat is a herbalist with no equipment and an ordinary local sharing policy. The last seat collects three runes, transforms and optionally follows a visible participant for five seconds. It never attacks. Each row covers about twelve seconds with no wound, forced pause or outcome claim.
+
+| Draw and stage | Initial gap (px) | Time to move >5 px | Max displacement (px) | Longest still within 130 px |
+|---|---:|---:|---:|---:|
+| 2632, prior | 88 | no movement | 0 | 12.076 s |
+| 2614, prior | 45 | no movement | 0 | 12.115 s |
+| 2632, short escape | 91 | 0.153 s | 163 | 0 s |
+| 2614, short escape | 45 | 0.310 s | 159 | 0.026 s |
+| 2632, followed | 93 | 0.098 s | 490 | 0.006 s |
+| 2632, followed and resumed rounds | 88 | 0.099 s | 520 | 0.009 s |
+| 2614, followed and resumed rounds | 45 | 0.126 s | 436 | 0.014 s |
+
+On 2632 the mobile witness remained within 45 px of the workshop for the entire baseline. On 2614 the encounter happened away from that radius. Neither had a valid post in the direction of retreat. A short waypoint solved the immediate stop. In the first pursuit a new 4.256 s pause appeared farther away. Allowing unstocked villagers to look for supplies and take a detour reduced the longest overall stop to 0.101 s on a repeat of 2632, 0.014 s on 2614. The same human playtest cannot be reconstructed from these fixtures. Displacement, route length, survival and continuous separation from a moving player are different quantities.
+
+The first waypoint rule missed 157 of 10,448 grid samples at map margins. We added a longer lateral option, then corrected the outermost strip on a separate 6,421-sample grid. [The geometry tests](../../runtime/tests/test_vigil_escape.py) require an in-bounds goal farther from the sighting in all 16,869 cases. This only tests endpoints. Collision avoidance belongs to the actual client. A personal observation can interrupt a journey up to four times per game day. Near the boundary use hysteresis and a limited number of new bearings during a stall. 2,516 focused checks passed after resolving a duplicate test module name during collection.
+
+With `--follow --place shop --seed 2632` the initial refuge was the workshop itself. From a 90 px gap the herbalist started after 0.079 s, passed within 45 px of that building for 1.029 s and continued. No stationary interval was measured over 91 observations. The pursuer covered 382 px from its starting position. The fixture requires actual pursuit, first movement, displacement and increased distance from the initial encounter.
