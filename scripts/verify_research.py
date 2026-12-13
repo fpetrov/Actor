@@ -59,6 +59,32 @@ def check_practice(config, report, manifest):
         raise ValueError("Control and follow-up profiles must be distinct")
 
 
+def check_greetings(entries, manifests, configs, reports):
+    """Require identical fixtures and an isolated change to local turn selection."""
+    pair = ("vigil-greetings-before", "vigil-greetings")
+    names = {n for n, c in configs.items() if n in pair or c.get("study") == "vigil.greetings.v1"}
+    if not names:
+        return
+    if names != set(pair):
+        raise ValueError("Missing greeting comparison")
+    import vigil_greeting_check as check
+    expected = artifacts.digest(check.plan("hello"))
+    for name in pair:
+        cfg, report = configs[name], reports[name]
+        if (entries[name]["status"] != "benchmark" or artifacts.digest(cfg) != expected
+                or set(manifests[name]["files_sha256"]) != {"config.json", "report.json"}
+                or set(report) != {"config_sha256", "totals", "answers"} or report["config_sha256"] != expected
+                or artifacts.digest(report["totals"]) != artifacts.digest(check.totals(cfg, report["answers"]))):
+            raise ValueError("Inconsistent greeting schedules or totals")
+    before, after = (manifests[n]["source_sha256"] for n in pair)
+    sources = {"__main__", "actor_research.artifacts", "actor_vigil.dialogue", "actor_vigil.initiative",
+               "actor_vigil.jobs", "actor_vigil.neighbours", "actor_vigil.social", "actor_vigil.social_memory",
+               "actor_vigil.strategy", "vigil_group_turns"}
+    if (set(before) != sources or set(after) != sources or
+            {key for key in sources if before[key] != after[key]} != {"actor_vigil.neighbours"}):
+        raise ValueError("Expected the same setup with only local response timing changed")
+
+
 def inventory(root, registry):
     if registry.get("format") != "actor.evidence.v1":
         raise ValueError("Unknown research inventory")
@@ -123,6 +149,7 @@ def inventory(root, registry):
             vigil_results.digest(report["logs_sha256"])
         manifests[name], configs[name], reports[name] = manifest, config, report
     vigil_home_results.verify_crowd(entries, manifests, configs, reports)
+    check_greetings(entries, manifests, configs, reports)
     return manifests, configs, reports, legacy
 
 

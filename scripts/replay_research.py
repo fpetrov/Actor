@@ -53,6 +53,8 @@ def studies():
     yield Case("vigil-intents", "language", (*CLI, "intents", "--data", corpus, "--replay",
                                             RESULTS / "vigil-intents"), ("votes.json",))
     yield Case("vigil-turns", "language", (ROOT / "scripts/vigil_group_turns.py", "--study", "--repeats", "1"))
+    if (RESULTS / "vigil-greetings").is_dir():
+        yield Case("vigil-greetings", "language", (ROOT / "scripts/vigil_greeting_check.py",))
     yield Case("vigil-turns-timing", "language", (ROOT / "scripts/vigil_group_turns.py", "--study",
                                                  "--client-timing", "--repeats", "1"))
     for name in ("vigil-travellers", "vigil-travellers-cpu"):

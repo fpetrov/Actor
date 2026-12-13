@@ -35,6 +35,9 @@ def test_select_only_offline_inputs_and_fixed_commands(tmp_path, monkeypatch):
             elif case.name == "vigil-turns":
                 assert case.command == (ROOT / "scripts/vigil_group_turns.py", "--study", "--repeats", "1")
                 assert not case.include
+            elif case.name == "vigil-greetings":
+                assert case.command == (ROOT / "scripts/vigil_greeting_check.py",)
+                assert not case.include
             elif case.name == "vigil-turns-timing":
                 assert case.command == (ROOT / "scripts/vigil_group_turns.py", "--study",
                                         "--client-timing", "--repeats", "1")
