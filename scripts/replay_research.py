@@ -146,6 +146,7 @@ def studies():
                            ("substitutions", ("verdict", "verdict-minute")),
                            ("pauses", ("verdict-minute",)),
                            ("spillover", ("morning", "steward")),
+                           ("whispers", ("visits",)),
                            ("availability", ("sharing",)),
                            ("coverage", ("care", "response"))):
         for panel in groups:

@@ -205,7 +205,7 @@ def check_panels(root, registry, manifests, configs, reports):
 
 
 ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage", "substitutions", "cutoff", "later",
-            "spillover", "availability", "pauses")
+            "spillover", "availability", "pauses", "whispers")
 ANALYSIS_PREFIXES = tuple(f"vigil-{name}-" for name in ANALYSES)
 ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES) | {
     "vigil.findings.v2", "vigil.coverage.v2", "vigil.coverage.v3"}
@@ -223,6 +223,7 @@ def check_analysis(root, registry, origin, configs, label):
     import vigil_spillover
     import vigil_substitutions
     import vigil_waiting
+    import vigil_whispers
 
     if label == "vigil-findings":
         method, panel = "findings", "inquiry"
@@ -237,7 +238,7 @@ def check_analysis(root, registry, origin, configs, label):
     declared, overlap = method == "intentions", method == "overlap"
     trial = {"pauses": vigil_pauses, "findings": vigil_findings, "waiting": vigil_waiting, "coverage": vigil_coverage,
              "substitutions": vigil_substitutions, "cutoff": vigil_cutoff, "later": vigil_later,
-             "spillover": vigil_spillover, "availability": vigil_availability}.get(method)
+             "spillover": vigil_spillover, "availability": vigil_availability, "whispers": vigil_whispers}.get(method)
     cfg = trial.design(panel) if trial else vigil_horizons.design(panel, declared, overlap)
     cfg.update(scores=origin(scores), logs=origin(logs))
     if artifacts.digest(cfg) != artifacts.digest(configs[label]):
