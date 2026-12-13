@@ -130,3 +130,49 @@ def test_pilot_fails_closed_including_the_last_guest(tmp_path, capsys, change):
     assert status.main(["--root", str(folder), "--batch"]) == 2
     out = capsys.readouterr()
     assert not out.out and "PrivateOnly" not in out.err and "secret-code" not in out.err
+
+
+def test_lobby_attempts_are_verified_once_and_never_count_as_games(tmp_path, monkeypatch, capsys):
+    base = audit.controls.plan(lobby_retries=1)
+    monkeypatch.setattr(audit.controls, "plan", lambda: base)
+    finish = status.files.Run.finish
+
+    def with_lobby(self, *args, **kwargs):
+        if self.path.name in {"1-open", "1-private", "2-open", "2-private"}:
+            seed = int(self.path.name.split("-")[0])
+            attempts = []
+            if self.path.name == "1-open":
+                failed = self.path / "interrupted-1-1"
+                logs = failed / "logs"
+                logs.mkdir(parents=True)
+                (logs / "broker.log").touch()
+                (logs / "authority-101.log").write_text("PrivateOnly")
+                (logs / "seat-1.log").write_text("PrivateOnly")
+                digest = audit.controls.vm.vigil_social.failed_logs(logs, 2)
+                record = dict(guest=2, status=-13, stage="bridge connection", logs=digest)
+                status.files.save(failed / "attempt.json", record)
+                attempts.append(record)
+            status.files.save(self.path / f"lobby-{seed}.json", attempts)
+        return finish(self, *args, **kwargs)
+
+    monkeypatch.setattr(status.files.Run, "finish", with_lobby)
+    scores = audit.prepare(tmp_path)
+    path = tmp_path / "chosen.json"
+    status.files.save(path, base.model_dump())
+    snapshot = status.inspect(tmp_path, base, 2)
+    assert snapshot["lobby_restarts"] == 1 and snapshot["checks"] == {"checked": 4}
+    cli = ["--root", str(tmp_path), "--config", str(path)]
+    assert status.main(cli) == 0
+    first = capsys.readouterr().out
+    assert "repeated lobby starts 1" in first and "PrivateOnly" not in first
+    batch_cli = ["--root", str(tmp_path / "1-open"), "--batch", "--json"]
+    assert status.main(batch_cli) == 0
+    assert json.loads(capsys.readouterr().out) == dict(study="vigil.batch_check.v1", rooms=1, guests=2,
+                                                        lobby_restarts=1)
+    audit.logcheck.audit(tmp_path, tmp_path / "original", scores=scores)
+    (tmp_path / "1-open/interrupted-1-1/logs/seat-1.log").write_text("changed")
+    assert status.main(cli + ["--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["checks"] == {"checked": 3, "invalid": 1}
+    with pytest.raises(ValueError, match="failure record"):
+        audit.logcheck.audit(tmp_path, tmp_path / "changed", scores=scores)
+    assert status.main(batch_cli) == 2

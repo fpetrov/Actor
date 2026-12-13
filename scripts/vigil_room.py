@@ -143,6 +143,14 @@ async def wait_watch(session, predicate, *, timeout=10):
                 await session.world.changed.wait()
 
 
+class GuestExit(RuntimeError):
+    """Native process exit while assembling a lobby, before returning the sessions."""
+
+    def __init__(self, number, status, stage):
+        self.number, self.status, self.stage = number, status, stage
+        super().__init__(f"Vigil guest {number} exited with status {status} during {stage}")
+
+
 async def join_guest(server, client, number):
     """Fail promptly on an early native exit, even before the first log file."""
     stage = "bridge connection"
@@ -160,7 +168,7 @@ async def join_guest(server, client, number):
     try:
         done, _ = await asyncio.wait((joined, stopped), return_when=asyncio.FIRST_COMPLETED)
         if stopped in done:
-            raise RuntimeError(f"Vigil guest {number} exited with status {stopped.result()} during {stage}")
+            raise GuestExit(number, stopped.result(), stage)
         try:
             return joined.result()
         except TimeoutError as exc:

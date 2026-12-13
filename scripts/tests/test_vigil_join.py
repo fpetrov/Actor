@@ -52,8 +52,9 @@ async def test_wait_for_lobby_does_not_wait_for_the_end_of_a_running_game(monkey
 async def test_stop_before_connection_closes_the_pending_waiter():
     c = Connection()
     c.exit.set()
-    with pytest.raises(RuntimeError, match=r"guest 3 exited with status -9 during bridge connection"):
+    with pytest.raises(vigil_room.GuestExit, match=r"guest 3 exited with status -9 during bridge connection") as failure:
         await asyncio.wait_for(vigil_room.join_guest(c, c, 3), 2)
+    assert (failure.value.number, failure.value.status, failure.value.stage) == (3, -9, "bridge connection")
     assert c.ended == {"connect", "wait"}
 
 

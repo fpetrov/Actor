@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
+import signal
 import sys
 import time
 
@@ -181,6 +183,90 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
     })
 
 
+def retry_limit(n):
+    if type(n) is not int or not 0 <= n <= 2:
+        raise ValueError("Allow zero, one or two repeat lobby starts")
+    return n
+
+
+def failed_logs(path, guest):
+    """Retain a digest, never paths or log lines, in the private attempt record."""
+    if not path.is_dir() or path.is_symlink():
+        raise ValueError("Expected a local lobby log folder")
+    logs = sorted(path.iterdir())
+    if not logs or any(p.is_symlink() or not p.is_file() or p.suffix != ".log" for p in logs):
+        raise ValueError("Unexpected lobby files")
+    seats = {p.name for p in logs if p.name.startswith("seat-")}
+    hosts = [p for p in logs if p.name not in seats and p.name != "broker.log"]
+    if (not (path / "broker.log").is_file() or len(hosts) > 1
+            or guest > 1 and (not hosts or any(p.stat().st_size == 0 for p in logs if p.name != "broker.log"))
+            or len({(p.stat().st_dev, p.stat().st_ino) for p in logs}) != len(logs)):
+        raise ValueError("Unexpected lobby process logs")
+    if seats != {f"seat-{i}.log" for i in range(1, guest)} or any(vigil_room.first_native_error(p) for p in logs):
+        raise ValueError("Guest already logged or native errors found in lobby")
+    return artifacts.digest({p.name: artifacts.checksum(p) for p in logs})
+
+
+def check_lobby(root, seed, seats, limit):
+    """A completed attempt journal must account for every saved pre-connection failure."""
+    receipt = root / f"lobby-{seed}.json"
+    found = {p.name for p in root.glob(f"interrupted-{seed}-*")}
+    if not retry_limit(limit):
+        if found or receipt.is_symlink() or receipt.exists():
+            raise ValueError("Undeclared repeat lobby starts")
+        return
+    if receipt.is_symlink() or not receipt.is_file():
+        raise ValueError("Missing lobby journal")
+    attempts = artifacts.read_json(receipt)
+    if (type(attempts) is not list or len(attempts) > limit
+            or found != {f"interrupted-{seed}-{i+1}" for i in range(len(attempts))}):
+        raise ValueError("Unexpected lobby attempts")
+    for i, row in enumerate(attempts, 1):
+        folder = root / f"interrupted-{seed}-{i}"
+        guest = row.get("guest") if type(row) is dict else None
+        record = folder / "attempt.json"
+        if (type(guest) is not int or not 1 <= guest <= seats or folder.is_symlink() or record.is_symlink()
+                or not record.is_file() or {p.name for p in folder.iterdir()} != {"attempt.json", "logs"}
+                or artifacts.digest(row) != artifacts.digest(artifacts.read_json(record))
+                or artifacts.digest(row) != artifacts.digest(dict(guest=guest, status=-13, stage="bridge connection",
+                                                                 logs=failed_logs(folder / "logs", guest)))):
+            raise ValueError("Inconsistent pre-connection failure record")
+
+
+@asynccontextmanager
+async def lobby(args, root, seed):
+    """A repeat is allowed only before this context has yielded to the game."""
+    limit = retry_limit(getattr(args, "lobby_retries", 0))
+    output = root / f"room-{seed}"
+    attempts = []
+    while True:
+        joined = False
+        try:
+            async with vigil_room.room(args.player, output, seats=args.seats,
+                                       seed=seed, channels=args.channels) as sessions:
+                joined = True
+                if limit:
+                    artifacts.save(root / f"lobby-{seed}.json", attempts)
+                yield sessions
+            return
+        except vigil_room.GuestExit as exc:
+            # The room context has already closed every child and bridge. Keep
+            # timeouts, runtime errors, user cancellation and later exits fatal.
+            if (joined or len(attempts) >= limit or exc.stage != "bridge connection"
+                    or getattr(signal, "SIGPIPE", None) != 13 or exc.status != -13
+                    or not 1 <= exc.number <= args.seats):
+                raise
+            digest = failed_logs(output, exc.number)
+            dest = root / f"interrupted-{seed}-{len(attempts)+1}"
+            dest.mkdir(mode=0o700, exist_ok=False)
+            output.rename(dest / "logs")
+            row = dict(guest=exc.number, status=exc.status, stage=exc.stage, logs=digest)
+            artifacts.save(dest / "attempt.json", row)
+            attempts.append(row)
+            print(f"Vigil guest {exc.number} exited before connecting. Retrying lobby {len(attempts)}/{limit}",
+                  flush=True)
+
+
 async def run(args, *, bundle=None):
     if (not 1 <= len(args.seeds) <= 48 or len(set(args.seeds)) != len(args.seeds)
             or any(not 0 <= k < 2**31 for k in args.seeds) or not 10 <= args.seconds <= 900):
@@ -189,6 +275,8 @@ async def run(args, *, bundle=None):
               "memory": args.memory, "silent": args.silent, "renew": route_mode(args) != "neither",
               "convene": not args.no_bell, "channels": args.channels, "seconds": args.seconds,
               "build": vigil_study.identify(args.player)}
+    if limit := retry_limit(getattr(args, "lobby_retries", 0)):
+        config["lobby_retries"] = limit
     if getattr(args, "conduct", "standard") != "standard":
         config["conduct"] = args.conduct
     if getattr(args, "stock", False):
@@ -242,8 +330,7 @@ async def run(args, *, bundle=None):
     run = artifacts.Run(args.output, config)
     matches = []
     for index, seed in enumerate(args.seeds):
-        async with vigil_room.room(args.player, run.path / f"room-{seed}", seats=args.seats,
-                                   seed=seed, channels=args.channels) as sessions:
+        async with lobby(args, run.path, seed) as sessions:
             await vigil_learning.ready(sessions, tuple(morning.trade(seed, i) if first_jobs is not None or rotate
                                                        else i % 6 for i in range(args.seats)))
             fingerprint = vigil_study.setup(sessions)
@@ -258,6 +345,7 @@ async def run(args, *, bundle=None):
                 if worker:
                     await worker.close()
             participants = [task.result() for task in playing]
+        check_lobby(run.path, seed, args.seats, config.get("lobby_retries", 0))
         artifacts.save(run.path / f"private-{seed}.json", participants)
         meter = (stats.rounded(dict(usage=dict(worker.profile), latency=worker.times)) if worker else None)
         if index == 0 and startup is not None:
@@ -295,6 +383,8 @@ if __name__ == "__main__":
     parser.add_argument("--witness", choices=supplements.MODES, help="Only with four seats and --endorsement formal")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=4)
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
+    parser.add_argument("--lobby-retries", type=int, choices=(0, 1, 2), default=0,
+                        help="Repeat only a guest SIGPIPE before initial bridge connection and before its log exists")
     parser.add_argument("--channels", choices=vigil_room.CHANNELS, required=True)
     parser.add_argument("--memory", choices=social_memory.MEMORIES, default="evidence")
     parser.add_argument("--conduct", choices=social.CONDUCT, default="standard")

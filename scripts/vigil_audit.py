@@ -64,10 +64,11 @@ def panel_rooms(root, scores, config):
         cell = root / f"{seed}-{name}"
         if cell.is_symlink() or files.checksum(cell / "manifest.json") != saved[cell.name]:
             raise ValueError("The scored game is missing or changed")
-        files.verify(cell)
+        meta = files.verify(cell)
         expected = panel.settings(seed, name, config["build"], config.get("guides"))
         if files.read_json(cell / "config.json") != expected:
             raise ValueError("The game does not have the expected treatment")
+        vigil_matrix.check_setup(cell, meta, expected, seed)
         yield name, cell / f"room-{seed}", panel.seats, False, expected["channels"], saved[cell.name]
 
 

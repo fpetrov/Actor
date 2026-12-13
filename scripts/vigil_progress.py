@@ -35,7 +35,10 @@ def batch(root: Path):
     totals = vigil_audit.inspect(rooms)["totals"]
     if totals["affected_rooms"]:
         raise ValueError("Native process error")
-    return dict(study="vigil.batch_check.v1", rooms=totals["rooms"], guests=totals["guests"])
+    result = dict(study="vigil.batch_check.v1", rooms=totals["rooms"], guests=totals["guests"])
+    if config.get("lobby_retries"):
+        result["lobby_restarts"] = sum(len(files.read_json(root / f"lobby-{s}.json")) for s in seeds)
+    return result
 
 
 def room_state(path, seed, arm, expected):
@@ -79,6 +82,7 @@ def inspect(root: Path, plan: Panel, shards: int):
     # be privileged. Hold the complete block or the cohort for inspection.
     totals, divisions, attention = Counter(), [Counter() for _ in range(shards)], []
     ready = Counter()
+    restarts = 0
     for seed, arm, state in rows:
         if state == "checked" and len(sources) != 1:
             state = "sources_differ"
@@ -87,14 +91,23 @@ def inspect(root: Path, plan: Panel, shards: int):
         shard = plan.seeds.index(seed) % shards
         if state == "checked":
             ready[seed] += 1
+            if plan.lobby_retries:
+                restarts += len(files.read_json(root / f"{seed}-{arm}" / f"lobby-{seed}.json"))
         elif state != "pending":
             attention.append(dict(seed=seed, arm=arm, state=state, shard=shard))
         totals[state] += 1
         divisions[shard][state] += 1
     count = sum(n == len(plan.arms) for n in ready.values())
-    return dict(study="vigil.progress.v1", rooms=len(rows), checks=dict(totals),
-                blocks=len(plan.seeds), complete_blocks=count, shards=[dict(c) for c in divisions],
-                attention=attention)
+    result = dict(study="vigil.progress.v1", rooms=len(rows), checks=dict(totals),
+                  blocks=len(plan.seeds), complete_blocks=count, shards=[dict(c) for c in divisions],
+                  attention=attention)
+    if plan.lobby_retries:
+        result["lobby_restarts"] = restarts
+    return result
+
+
+def lobby_note(result):
+    return f" · repeated lobby starts {result['lobby_restarts']}" if "lobby_restarts" in result else ""
 
 
 def main(argv=None):
@@ -116,7 +129,7 @@ def main(argv=None):
                   file=sys.stderr)
             return 2
         print(json.dumps(result, sort_keys=True) if args.json else
-              f"Verified {result['rooms']} rooms and {result['guests']} guests")
+              f"Verified {result['rooms']} rooms and {result['guests']} guests" + lobby_note(result))
         return 0
     try:
         snapshot = inspect(args.root, Panel.model_validate(files.read_json(args.config)), args.shards)
@@ -128,7 +141,7 @@ def main(argv=None):
     else:
         checks = snapshot["checks"]
         print(f"Checked rooms {checks.get('checked', 0)}/{snapshot['rooms']} · "
-              f"complete starts {snapshot['complete_blocks']}/{snapshot['blocks']}")
+              f"complete starts {snapshot['complete_blocks']}/{snapshot['blocks']}" + lobby_note(snapshot))
         for i, counts in enumerate(snapshot["shards"]):
             print(f"Shard {i} · {counts.get('checked', 0)}/{sum(counts.values())} checked · "
                   f"{counts.get('pending', 0)} not started")

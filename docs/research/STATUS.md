@@ -820,3 +820,9 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-13 · Live advice controls
 
 - All three [compatibility watches](families.md#три-проверки-до-сравнения) passed host and guest audit. On different setups Qwen used six of eleven proposals and SmolLM2 ten of nineteen. The first-position control changed eleven defaults in twelve decisions. The local position checks put all 28 applied choices at the first presented position. These pilots stay outside the 56-watch study.
+
+## 2026-12-13 · A bounded restart before any participant can act
+
+- A second guest exited with status −13 before bridge connection on `2075-equipped`. Separated the original folder as `quarantine-standbypanel-2075-equipped-guest-2-sigpipe-01`, preserved its logs and resumed the same frozen runner. The recheck found the same 22 finished rooms before continuing. No changes to the running assignments.
+- [Opt-in lobby repeats](reproduce.md#если-клиент-вышел-до-подключения) accept only this specific exit with no log for the missing guest. A typed error, the stage before yielding sessions, complete cleanup, verified earlier logs and a budget bound the repeat. Earlier versions use zero by default. No retry is attempted for a game, a timeout, a state transition or a cancellation. The successful capture records previous attempts in a checksummed journal.
+- A simulated join with copies of all five preserved pre-connection logs (1800, 1804 twice, 1905 and 2075) reached a replacement lobby once in each case, after cleanup. Separate tests checked the first failure, exhaustion, cancellation, a late failure of the same type, invalid native logs, changed receipts and the distinction between lobby attempts and games. This did not induce a crash in a running player.

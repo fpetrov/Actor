@@ -59,6 +59,7 @@ class Panel(BaseModel):
     seeds: list[Seed] = Field(min_length=2, max_length=32)
     reference: Name
     arms: dict[Name, Arm] = Field(min_length=2, max_length=16)
+    lobby_retries: int = Field(default=0, ge=0, le=2, exclude_if=lambda v: v == 0)
     opening_fit: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
     team_fit: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
     witness_profile: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
@@ -119,6 +120,8 @@ class Panel(BaseModel):
                         **self.arms[arm].model_dump(exclude={"guide", "routes"}))
         if routes in ("village", "monster"):
             expected["routes"] = routes
+        if self.lobby_retries:
+            expected["lobby_retries"] = self.lobby_retries
         if self.witness_profile:
             expected["witness_profile"] = self.witness_profile
         guide = self.arms[arm].guide
@@ -154,8 +157,15 @@ def trajectories(folder, expected):
     return match, participants, meta
 
 
+def check_setup(folder, meta, expected, seed):
+    if expected.get("lobby_retries") and f"lobby-{seed}.json" not in meta["files_sha256"]:
+        raise ValueError("Missing checksum for lobby journal")
+    vigil_social.check_lobby(folder, seed, expected["seats"], expected.get("lobby_retries", 0))
+
+
 def checked_game(folder, meta, expected, seed):
     """Regrade one game from a verified single-room or multi-start capture."""
+    check_setup(folder, meta, expected, seed)
     names = (f"private-{seed}.json", f"match-{seed}.json")
     if not set(names) <= meta["files_sha256"].keys():
         raise ValueError("No checksummed trajectories to regrade")
@@ -365,6 +375,7 @@ async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitt
             if new == limit:
                 break
             args = argparse.Namespace(seats=panel.seats, seconds=panel.seconds, seeds=[seed], output=folder,
+                lobby_retries=panel.lobby_retries,
                 player=player, no_bell=False, locked=False, offset=panel.seeds.index(seed),
                 **panel.arms[name].model_dump())
             print("Starting", seed, name, flush=True)
