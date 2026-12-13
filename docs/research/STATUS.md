@@ -749,3 +749,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - [Overview](reproduce.md#как-проверить-ход-серии) checks the published index, the exact schedules and optionally private captures for unpublished comparisons. Reject duplicates. A single unsealed room can leave a whole start unfinished. Without an explicit local folder only archived games are counted.
 - At this checkpoint the 20 fixed full-match schedules totalled 1,268 planned rooms. Of these 812 games in 148 complete blocks had published records. The short opening study was still in progress, so its as-yet undetermined full-watch comparison was outside this denominator. This fraction describes scheduled comparisons only. All 36 progress, audit and overview tests passed.
+
+## 2026-12-13 · Cost of parallel rooms
+
+- Verification and offline replay passed for the [six-minute macOS sample](spatial.md#два-коротких-дозора-одновременно). Two simultaneous four-guest training rooms occupied up to 1.94 GiB in summed RSS. Persistent processes across adjacent samples used 0.55 CPU cores on average. Neither number covers the Python workers. No process spanned the entire sample.
+- All 930 Unity logs inspected across three cohorts recorded a ComputeBuffer warning during shutdown. The check is distinct from the native exception gate. A single-session memory leak is still untested. The second sample is reserved for full-length matches with the new council.
