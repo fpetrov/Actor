@@ -717,3 +717,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - At `4e3a608` all 4,618 tests and 120 subtests passed. A subsequent review found [29 recorded attempts at self-care](care.md#when-stopping-a-job-is-part-of-getting-well), all cancelled. In eight cases the next job began with no wound. The older records do not include the necessary inventory and timing evidence to count these.
 - Ten new regressions failed before the fix. Seven exercised overly broad evidence in the direct Skill, including a neighbouring player's recovery. Three showed the same missing transition for a villager, a werewolf and a vampire. The separate observation keeps cancellations intact. 441 focused tests passed, with successful regrading of 732 rooms from their private files. Five diagnostic starts are specified in the recovery protocol. Existing comparisons keep their frozen policies.
+
+## 2026-12-13 · One first decision per participant
+
+- Python at `9197bec` passed 4,685 tests and 120 subtests. Before collecting the [opening policy](../../experiments/vigil-morning/README.md), adversarial summaries exposed seven ways to count an invalid or repeated opening and a missing acceptance check. One participant can start several objectives in a watch, each with its own Brain. The room report now allows at most one choice across that participant's episodes. The installed-profile test will require at least one observed decision, at most three across four seats and only the three eligible actions. It publishes no seat identities. All 170 focused tests passed.

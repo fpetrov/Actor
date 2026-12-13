@@ -156,3 +156,27 @@ def test_small_witness_profile_matches_all_anonymous_patterns_on_three_previous_
         vigil_strategy.compile_profile("rules", witness=fit, memory="recent")
     with pytest.raises(ValueError):
         vigil_strategy.compile_profile("rules", witness=fit.parent / "vigil-claims-coordination")
+
+
+@pytest.mark.parametrize("episodes", [
+    [{"first_order": True}], [{"first_provision": 2}], [{"first_search": -1}],
+    [{"first_search": 1.0}], [{"first_search": 1, "first_order": 1}],
+    [{"first_provision": 1}, {}, {"first_provision": 1}], [{"first_search": 1}, {"first_order": 1}],
+])
+def test_only_one_opening_decision_is_possible_across_episode_restarts(episodes):
+    from collections import Counter
+    report = dict(terminal=0, decisions=0, reasons=Counter())
+    life = {"authoritative_terminal": True, "decisions": 3, "reason": "watch_ended"}
+    with pytest.raises(ValueError, match="opening"):
+        vigil_room.include_participant(report, dict(participation=life, episodes=[dict(brain=e) for e in episodes]))
+    assert "opening_choices" not in report
+
+
+def test_first_assignment_counted_once_per_owner_not_per_room():
+    from collections import Counter
+    report = dict(terminal=0, decisions=0, reasons=Counter())
+    life = {"authoritative_terminal": True, "decisions": 4, "reason": "watch_ended"}
+    for action in ("search", "provision", "search", None):
+        brain = {"first_" + action: 1} if action else {}
+        vigil_room.include_participant(report, dict(participation=life, episodes=[{}, dict(brain=brain), {}]))
+    assert report["opening_choices"] == {"search": 2, "provision": 1}

@@ -17,7 +17,7 @@ import sys
 
 from actor_research import artifacts as files, qwen
 from actor_runtime.reactions import AdviceUsage
-from actor_vigil import strategy
+from actor_vigil import morning, strategy
 
 import play_vigil
 import vigil_audit
@@ -170,6 +170,12 @@ def participation(c, row, profiles):
             n = row.get("conversation_waits")
             require(type(n) is int and 0 < n <= row["decisions"])
             data["conversation_waits"] = n
+        if c.profile == "morning":
+            chosen = row.get("opening_choices")
+            require(type(chosen) is dict and chosen.keys() <= set(morning.ACTIONS)
+                    and all(type(n) is int and n > 0 for n in chosen.values())
+                    and 1 <= sum(chosen.values()) < agents)
+            data["opening_choices"] = dict(chosen)
         data["proposals"] = numbers(row["proposals"], *(k for k in ("ensemble", "q", "rules", "outside_scope")
                                                        if k in row["proposals"]))
         if c.profile == "witness":

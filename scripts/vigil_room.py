@@ -28,7 +28,7 @@ from actor_runtime.brains import BrainRegistry
 from actor_runtime.episodes import EpisodeLimits, MatchEpisodeController, MatchPolicyRegistry
 from actor_runtime.server import RuntimeServer
 from actor_runtime.skills import SkillRegistry, SkillScheduler, skill_lanes
-from actor_vigil import ACT, COUNCIL, NAVIGATE, WATCH, WORK, pb
+from actor_vigil import ACT, COUNCIL, NAVIGATE, WATCH, WORK, morning, pb
 from actor_vigil.actions import printable
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -550,6 +550,7 @@ def include_participant(report, participant, *, expected_strategy=None):
             report.setdefault("advice", Counter()).update(asdict(measured))
             report["advised_players"] = report.get("advised_players", 0) + 1
     sources, digests = Counter(), set()
+    opening = None
     for episode in participant.get("episodes", []):
         provider = episode.get("brain") or {}
         if "conversation_waits" in provider:
@@ -557,9 +558,14 @@ def include_participant(report, participant, *, expected_strategy=None):
             if type(n) is not int or not 0 <= n <= provider.get("decisions", 0):
                 raise ValueError("Invalid count of conversation waits")
             report["conversation_waits"] = report.get("conversation_waits", 0) + n
-        for action in ("order", "provision", "search"):
-            if provider.get("first_" + action) == 1:
-                report.setdefault("opening_choices", Counter())[action] += 1
+        # A new Brain per objective still shares a single first-job
+        # decision for this participant. Reject repeated credit.
+        for action in morning.ACTIONS:
+            count = provider.get("first_" + action, 0)
+            if type(count) is not int or count not in (0, 1) or (count and opening is not None):
+                raise ValueError("Invalid or repeated opening decision")
+            if count:
+                opening = action
         if provider.get("strategy_sha256"):
             digests.add(provider["strategy_sha256"])
             # These are cumulative within one watch, even after a new
@@ -586,6 +592,8 @@ def include_participant(report, participant, *, expected_strategy=None):
             raise ValueError("A participant reported multiple strategies")
         report.setdefault("strategies", Counter()).update(digests)
         report.setdefault("proposals", Counter()).update(sources)
+    if opening is not None:
+        report.setdefault("opening_choices", Counter())[opening] += 1
 
 
 async def speech(sessions, run, channels):

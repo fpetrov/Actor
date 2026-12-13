@@ -201,6 +201,15 @@ def test_keep_proposal_sources_and_timing_but_drop_extra_text_or_key():
     for updated in (dict(terminal=3), dict(cleanup=False), dict(strategies={"4"*64: 2}), dict(timed_players=2)):
         with pytest.raises(ValueError):
             gate.assess(c, {**good, **updated}, profile)
+    opening = gate.Case("actorctl", 4, 1750, brain="vigil-company", profile="morning")
+    sample = dict(good, seed=opening.seed, proposals={})
+    for decisions in (dict(order=1), dict(search=1, provision=2)):
+        row = dict(sample, opening_choices=decisions)
+        assert gate.assess(opening, row, {"morning": "4"*64})["opening_choices"] == decisions
+    for bad in (None, {}, dict(order=False), dict(order=1.), dict(order=-1), dict(attack=1),
+                dict(order=3, search=1), dict(search=4), dict(provision=0)):
+        with pytest.raises(ValueError):
+            gate.assess(opening, dict(sample, opening_choices=bad), {"morning": "4"*64})
 
 
 def test_group_invariants_and_controller_invitations():
