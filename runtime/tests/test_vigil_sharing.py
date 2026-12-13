@@ -358,3 +358,72 @@ async def test_installed_card_keeps_an_active_exchange_within_the_response_budge
     card = result.output["card"]
     assert card["exchange"] == sharing.offer(v).model_dump()
     assert {"lay", "no_spare", "spare"} <= card["phrases"].keys()
+
+
+def test_choosing_the_offer_does_not_start_an_errand_before_the_echo():
+    from actor_vigil import social
+    from test_vigil_social import speak, update
+
+    agent = social.Perspective(conduct="sharing", clock=lambda: 20.)
+    offered = supplier(2, ask(words="Дай бинт, пожалуйста"))
+    words = speak(agent, offered)
+    assert words and words["target"] == 1
+    # The concurrent voice can be scheduled either before or after the
+    # movement planner on this very same frame.
+    for frame in (agent.frame, update(agent, offered)):
+        assert not social.Company()(frame).goals
+        assert not frame.facts.get("exchange") and not sharing.offer(offered)
+    agent.clock = lambda: 20.18
+    pending = supplier(2, ask(age=.58), seq=2, people=[participant(1, addressable=[])])
+    waiting = update(agent, pending)
+    assert waiting.facts["exchange_wait"] and not social.Company()(waiting).goals
+    assert not waiting.facts.get("exchange") and not sharing.offer(pending)
+    echo = dict(person=2, words=words["text"], target=1, kind="whisper", age=.05)
+    agent.clock = lambda: 20.35
+    accepted = update(agent, supplier(2, ask(age=.75), echo, seq=3))
+    goal, = social.Company()(accepted).goals
+    assert goal.name == "share_give" and goal.feasible(accepted)
+
+
+@pytest.mark.parametrize("select", [None, lambda *_: "silence"])
+def test_neither_silence_nor_a_missing_echo_can_renew_the_donors_wait(select):
+    from actor_vigil import social
+    from test_vigil_social import speak, update
+
+    agent = social.Perspective(conduct="sharing", clock=lambda: 20., select=select)
+    reply = speak(agent, supplier(2, ask()))
+    assert bool(reply) == (select is None)
+    for seq in range(2, 10):
+        delay = .2 * (seq-1)
+        agent.clock = lambda: 20. + delay
+        frame = update(agent, supplier(2, ask(age=.4 + delay), seq=seq))
+        assert not frame.facts.get("exchange")
+        assert not agent.initiative.voice(frame, agent.view, agent.clock())
+    assert not frame.facts.get("exchange_wait")
+    assert social.Company()(frame).wait_reason != "exchange"
+
+
+def test_only_confirmed_eligible_gift_releases_an_older_route_once():
+    from actor_vigil import social
+    from test_vigil_social import speak, update
+
+    agent = social.Perspective(conduct="sharing", clock=lambda: 20.)
+    request = supplier(2, ask())
+    request.watch.route_remaining = 70
+    words = speak(agent, request)
+    assert agent.review == 0
+    echo = dict(person=2, words=words["text"], target=1, kind="whisper", age=.05)
+    for seq in (2, 3):
+        active = supplier(2, ask(), echo, seq=seq)
+        active.watch.route_remaining = 70
+        assert update(agent, active).facts["exchange"] == "give"
+        assert agent.review == 1
+    # A transient change in the list of legal actions must not keep
+    # restarting a route for the same receipt.
+    paused = supplier(2, ask(), echo, seq=4)
+    paused.watch.available.remove(pb.ACTION_KIND_DROP)
+    assert not update(agent, paused).facts.get("exchange")
+    resumed = supplier(2, ask(), echo, seq=5)
+    resumed.watch.route_remaining = 67
+    assert update(agent, resumed).facts["exchange"] == "give"
+    assert agent.review == 1

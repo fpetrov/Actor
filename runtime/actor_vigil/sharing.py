@@ -20,6 +20,7 @@ CONTACT = 38.
 # The drop point is at most 14 px from the giver. A nearby pile can merge.
 DROP = 15.
 LIFETIME = 4.
+ECHO_WAIT = 1.
 
 
 class Share(SkillModel):
@@ -128,6 +129,8 @@ class Exchange:
     def __init__(self):
         self.ticket = None
         self.cancelled = 0
+        self.offered = 0
+        self.wait_until = 0.
 
     def fields(self, v, book, facts, recent, now):
         w = v.watch
@@ -182,6 +185,14 @@ class Exchange:
                     return dict(exchange_wait=True)
                 continue
             line = "lay" if stock >= 2 else "no_spare"
+            # Movement and speech read the same frame in either order.
+            # Hold a new errand briefly while the promise is in flight,
+            # including the cooldown before the speaker receives its echo.
+            # Never renew the hold or authorize a drop from the draft.
+            reserving = (line == "lay" and self.offered == r.number and now < self.wait_until
+                         and not book.sent[line])
+            if reserving and r.number in book.replied:
+                return dict(exchange_wait=True)
             if (r.number in book.replied or book.sent[line]
                     or line == "lay" and not v.available(pb.ACTION_KIND_DROP)):
                 continue
@@ -190,7 +201,13 @@ class Exchange:
             if voice:
                 if now - r.when < .25:
                     return dict(exchange_wait=True)
-                return dict(exchange_voice=voice, exchange_ref=ref, exchange_line=line, exchange_reply=r.number)
+                reply = dict(exchange_voice=voice, exchange_ref=ref, exchange_line=line, exchange_reply=r.number)
+                if line == "lay" and self.offered != r.number:
+                    self.offered, self.wait_until = r.number, now + ECHO_WAIT
+                    reserving = True
+                if reserving:
+                    reply["exchange_wait"] = True
+                return reply
         if (stock or len(w.inventory) >= 5 or book.sent["spare"] or
                 (v.phase == "day" and (w.coins >= 3 or w.clock < .36))):
             return {}

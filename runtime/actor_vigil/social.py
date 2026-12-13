@@ -267,7 +267,12 @@ class Perspective(keeper.Outlook):
         if self.conduct in ("monitor", "attentive") and x["role"] == "villager":
             extra.update(monitor_aid=True, review_approach=self.conduct == "attentive")
         if self.exchanges:
+            prior_ticket = self.exchanges.ticket
             extra.update(self.exchanges.fields(v, self.book, x, extra, now))
+            # A verified promise can preempt a trip already in progress.
+            # A nearby request or an undelivered reply cannot.
+            if extra.get("exchange") == "give" and w.route_remaining and self.exchanges.ticket != prior_ticket:
+                self.review += 1
         if self.warning:
             extra["warning_hold"] = self.warning.observe(self.book, previous, x, extra, now)
         if self.conduct in visits.WALK and x["role"] != "villager":

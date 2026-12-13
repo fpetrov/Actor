@@ -248,7 +248,7 @@ class Initiative:
             return
         if not nearby:
             return
-        if x.get("exchange") or x.get("exchange_wait"):
+        if x.get("exchange") or (x.get("exchange_wait") and x.get("exchange_line") != "lay"):
             return
         if note := x.get("exchange_line"):
             peer = x["exchange_ref"]
