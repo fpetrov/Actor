@@ -1,0 +1,15 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 360,
+  "order_seed": 313795,
+  "seeds": [2700, 2701, 2702, 2703, 2704, 2705, 2706, 2707, 2708, 2709, 2710, 2711, 2712, 2713, 2714, 2715],
+  "reference": "formal",
+  "arms": {
+    "formal": {"channels": "personal", "endorsement": "formal", "discussion_seconds": 60},
+    "repeat": {"channels": "personal", "endorsement": "formal", "discussion_seconds": 60},
+    "plain_village": {"channels": "personal", "endorsement": "village", "discussion_seconds": 60},
+    "plain_monster": {"channels": "personal", "endorsement": "monster", "discussion_seconds": 60},
+    "plain_both": {"channels": "personal", "endorsement": "both", "discussion_seconds": 60}
+  }
+}
