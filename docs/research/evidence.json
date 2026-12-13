@@ -158,6 +158,11 @@
       "entry": "scripts/vigil_audience.py",
       "status": "profile"
     },
+    "vigil-availability-sharing": {
+      "code": "7d77add3c05a69259d1cc19a9d0a90d4973243ae",
+      "entry": "scripts/vigil_availability.py",
+      "status": "field"
+    },
     "vigil-balanced": {
       "code": "3c6d8b9171f857c40bf64e76f640d01da27507c4",
       "entry": "scripts/vigil_balanced.py",

@@ -430,3 +430,24 @@ Enabling the exchange routine changed confirmed treatments by **−0.542 per roo
 ```sh
 python scripts/vigil_contrasts.py --panel sharing
 ```
+
+### Which side was missing?
+
+This is a retrospective [count of rooms](results/vigil-availability-sharing/report.json), prompted by the absence of exchanges. It uses the same private diaries with the same eligibility filters. The [public blocks](results/vigil-availability-sharing/blocks.json) contain counts and flags only. A nearby listener in an owner's diary can be any controlled player, including the marked guest. The two people need not see one another in that sample.
+
+| Variant | Spare observed | Supplier had someone in speech range | Someone within 38 px and no pile | Shortfall observed | Different people on same day | At same revision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Open | 12 | 9 | 6 | 1 | 1 | 0 |
+| Open with exchange | 12 | 10 | 7 | 0 | 0 | 0 |
+| Private available | 12 | 9 | 7 | 2 | 2 | 0 |
+| Private with exchange | 12 | 10 | 7 | 0 | 0 | 0 |
+
+All 48 watches had qualifying surplus. In 27 the supplier had someone close at least once. Only three watches ever showed a qualified shortfall. In just one of them that owner had an addressable neighbour nearby. All three occurred in controls. The two sides occurred on the same game day, but without a single common observed revision. A traveller who has no bandage may still be able to buy one or be busy responding to a wound. Short encounters can also fall between updates. Widening the radius would not have joined the sampled diaries. This does not show what would happen if the rule changed earlier jobs, prices or purchases.
+
+For an alternative that can help with an **existing injury** while the holder still has supplies, see the [response comparison](#changing-the-plan-when-the-patient-changes). It does not require a separate encounter with an empty-handed volunteer.
+
+```sh
+python scripts/vigil_availability.py --panel sharing --scores docs/research/results/vigil-sharing \
+  --logs docs/research/results/vigil-sharing-logs --replay docs/research/results/vigil-availability-sharing \
+  --output build/availability-check
+```

@@ -1,0 +1,73 @@
+{
+  "arms": {
+    "open": {
+      "both": 1,
+      "different_people": 1,
+      "mutual_contact": 0,
+      "mutual_speech": 0,
+      "need": 1,
+      "need_contact": 0,
+      "need_samples": 1,
+      "need_speech": 0,
+      "rooms": 12,
+      "same_day": 1,
+      "same_revision": 0,
+      "supply": 12,
+      "supply_contact": 6,
+      "supply_samples": 2732,
+      "supply_speech": 9
+    },
+    "open_share": {
+      "both": 0,
+      "different_people": 0,
+      "mutual_contact": 0,
+      "mutual_speech": 0,
+      "need": 0,
+      "need_contact": 0,
+      "need_samples": 0,
+      "need_speech": 0,
+      "rooms": 12,
+      "same_day": 0,
+      "same_revision": 0,
+      "supply": 12,
+      "supply_contact": 7,
+      "supply_samples": 2770,
+      "supply_speech": 10
+    },
+    "personal": {
+      "both": 2,
+      "different_people": 2,
+      "mutual_contact": 0,
+      "mutual_speech": 0,
+      "need": 2,
+      "need_contact": 1,
+      "need_samples": 392,
+      "need_speech": 1,
+      "rooms": 12,
+      "same_day": 2,
+      "same_revision": 0,
+      "supply": 12,
+      "supply_contact": 7,
+      "supply_samples": 3201,
+      "supply_speech": 9
+    },
+    "personal_share": {
+      "both": 0,
+      "different_people": 0,
+      "mutual_contact": 0,
+      "mutual_speech": 0,
+      "need": 0,
+      "need_contact": 0,
+      "need_samples": 0,
+      "need_speech": 0,
+      "rooms": 12,
+      "same_day": 0,
+      "same_revision": 0,
+      "supply": 12,
+      "supply_contact": 7,
+      "supply_samples": 2704,
+      "supply_speech": 10
+    }
+  },
+  "config_sha256": "6d70b154c6fafdc6129e8fcd62a73d5138d01872b2eb8fd063ff4dc079c5ea04"
+}
