@@ -1,0 +1,32 @@
+{
+  "build": {
+    "assembly": "1da42330d7fb3ffac9c9183a0aa1be363e1a004cdda4a78469c81d709ec62f6d",
+    "executable": "18d03540b33e31adbbcbef058f7ef557b92c0c7196e0e2cec2490929eb3d7462"
+  },
+  "channels": "personal",
+  "convene": true,
+  "memory": "evidence",
+  "renew": true,
+  "seats": 4,
+  "seconds": 285,
+  "seeds": [
+    2150
+  ],
+  "silent": false,
+  "strategy": {
+    "calls": 6,
+    "cycle": false,
+    "deadline": 0.9,
+    "device": "cpu",
+    "guide": "live_prefix",
+    "instruction_sha256": "8796f6403b5b8f5cff6a000fe04491c53f6b6a46f13154db977ae91b29e11954",
+    "repository": "Qwen/Qwen3-0.6B",
+    "reuse": true,
+    "seed": 3371,
+    "style": "evidence",
+    "torch": "2.14.1",
+    "transformers": "4.57.6",
+    "weights": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "study": "vigil.social.v2"
+}

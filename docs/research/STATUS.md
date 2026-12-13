@@ -816,3 +816,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - At `4082dc8` regraded 980 watches on 190 starts directly from the checked private trajectories and published only [counts by treatment and room](care.md#treatment-targets-in-the-first-980-watches). All 1,391 successful operations reconcile with their original scores. Identified 761 controlled targets and 602 resident targets, with 28 anonymous. These are counts of actions.
 - Removed 21 anonymous jobs in an independent reconstruction of all six early timing windows. Of 75 remaining observation timeouts, 27 had another helper's confirmation within 24 revisions. There were 28 such flags for 81 timeouts before correcting the target criterion. 99 tests passed. A public replay matched the private calculation exactly. The remaining six planned series have a separate `followup` audit.
+
+## 2026-12-13 · Live advice controls
+
+- All three [compatibility watches](families.md#три-проверки-до-сравнения) passed host and guest audit. On different setups Qwen used six of eleven proposals and SmolLM2 ten of nineteen. The first-position control changed eleven defaults in twelve decisions. The local position checks put all 28 applied choices at the first presented position. These pilots stay outside the 56-watch study.

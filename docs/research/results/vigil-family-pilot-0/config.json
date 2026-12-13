@@ -1,0 +1,24 @@
+{
+  "build": {
+    "assembly": "1da42330d7fb3ffac9c9183a0aa1be363e1a004cdda4a78469c81d709ec62f6d",
+    "executable": "18d03540b33e31adbbcbef058f7ef557b92c0c7196e0e2cec2490929eb3d7462"
+  },
+  "channels": "personal",
+  "convene": true,
+  "memory": "evidence",
+  "renew": true,
+  "seats": 4,
+  "seconds": 285,
+  "seeds": [
+    2149
+  ],
+  "silent": false,
+  "strategy": {
+    "calls": 6,
+    "deadline": 0.9,
+    "guide": "first_choice",
+    "order_sha256": "b0021168c974a2bda08b9060813ca3e8911e3936636a7a9f07318e45550b19bb",
+    "seed": 3371
+  },
+  "study": "vigil.social.v2"
+}

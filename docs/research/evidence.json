@@ -419,6 +419,21 @@
       "code": "c4ee9505f7bb7849fb8fb233d0c6b5c62d128f33",
       "status": "benchmark"
     },
+    "vigil-family-pilot-0": {
+      "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-family-pilot-1": {
+      "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-family-pilot-2": {
+      "code": "f514d04c9f7f84e0ed3ac325b76a549272fb3bab",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-findings": {
       "code": "8f20927d66b2a7134b93219b7da5879e8000c33e",
       "entry": "scripts/vigil_findings.py",

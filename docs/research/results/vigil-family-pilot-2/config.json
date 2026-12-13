@@ -1,0 +1,32 @@
+{
+  "build": {
+    "assembly": "1da42330d7fb3ffac9c9183a0aa1be363e1a004cdda4a78469c81d709ec62f6d",
+    "executable": "18d03540b33e31adbbcbef058f7ef557b92c0c7196e0e2cec2490929eb3d7462"
+  },
+  "channels": "personal",
+  "convene": true,
+  "memory": "evidence",
+  "renew": true,
+  "seats": 4,
+  "seconds": 285,
+  "seeds": [
+    2151
+  ],
+  "silent": false,
+  "strategy": {
+    "calls": 6,
+    "cycle": false,
+    "deadline": 0.9,
+    "device": "cpu",
+    "guide": "smol_prefix_brief",
+    "instruction_sha256": "e761cca6ec884904e76f158f5939cbd76cd089fae6d28eb2fe7686266278246d",
+    "repository": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "reuse": true,
+    "seed": 3371,
+    "style": "brief",
+    "torch": "2.14.1",
+    "transformers": "4.57.6",
+    "weights": "a10cc1512eabd3dde888204e902eca88bddb4951"
+  },
+  "study": "vigil.social.v2"
+}
