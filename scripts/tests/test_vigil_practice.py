@@ -7,6 +7,7 @@ import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import vigil_home_results as public
 import vigil_practice as practice
 
 
@@ -71,6 +72,51 @@ def test_practice_draws_are_not_counted_as_paired_matches():
         if group == "street":
             m = practice.assess(name, street(name))
             assert "QuietSecret" not in str(m)
+            public.verify({name: m}, {name: list(practice.CASES[name])})
+
+
+@pytest.mark.parametrize("name,field,value", [
+    ("chat", "same_speaker", 1), ("quick", "waited_s", 2.5), ("chat", "waited_s", 2.99),
+    ("cancel", "released_px", 280), ("detour", "accepted", 1), ("kit-short", "declined", False),
+    ("first-vampire-kit", "first_replied", False), ("order", "delivered", False),
+    ("hello", "answers", 0), ("bell", "caller", None), ("named", "local_effects", ["QuietSecret"]),
+    ("walk", "contact_px", []), ("kit", "delay_s", float("nan")), ("passing", "answers", True),
+])
+def test_public_fields_are_checked_independently_of_the_seal(name, field, value):
+    row = practice.assess(name, street(name))
+    row[field] = value
+    with pytest.raises(ValueError, match="public home"):
+        public.verify({name: row}, {name: list(practice.CASES[name])})
+
+
+@pytest.mark.parametrize("name", ["questions-first", "questions-second", "herbalist-patrol",
+                                  "herbalist-workshop", "herbalist-shop", "sight-far", "sight-near",
+                                  "sight-invited"])
+def test_nested_public_counts_require_exact_shape_and_consistency(name):
+    group, event, seed = practice.CASES[name]
+    if group == "rehearsal":
+        record = dict(questions(), seed=seed)
+    elif group == "escape":
+        patrol = event == "patrol"
+        record = pursuit(seed=seed, briefing=patrol, initial_post="workshop", start_to_door_px=120 if patrol else 18,
+                         place="workshop" if patrol else event)
+    else:
+        record = sighting(seed=seed, invited=event == "invited", near=event != "far")
+        if event == "invited":
+            record.update(trip=dict(start_px=115, moved_px=78, accepted=1, altar=1, waited_s=2.1))
+    row = practice.assess(name, record)
+    case = {name: list(practice.CASES[name])}
+    public.verify({name: row}, case)
+    if group == "rehearsal":
+        row["next_s"] = [None] * 3
+    elif group == "escape":
+        row["near_beast"]["longest_still_s"] = 2.5
+    elif event == "invited":
+        row["trip"]["message"] = "QuietSecret"
+    else:
+        row["distances_px"][1] = 76
+    with pytest.raises(ValueError, match="public home"):
+        public.verify({name: row}, case)
 
 
 @pytest.mark.parametrize("name,change", [
@@ -283,6 +329,10 @@ def test_bandage_is_delivered_to_the_requester_or_kept_when_there_is_no_spare(ev
                others=0, unclaimed=0, requested=1, accepted=spare, declined=1 - spare, laid=spare,
                private="QuietSecret")
     out = practice.assess(case, row)
+    cases = {case: list(practice.CASES[case])}
+    public.verify({case: out}, cases)
+    with pytest.raises(ValueError, match="public home"):
+        public.verify({case: dict(out, received=1-spare)}, cases)
     assert out == dict(heard=2, replies=1, delay_s=.74, contact_px=8.9, start=1 + spare, kept=1,
                        received=spare, laid=spare)
     for key, value in dict(event="other", seed=2614, start=2 - spare, response="no_spare" if spare else "lay",

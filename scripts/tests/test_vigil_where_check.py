@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 from actor_vigil import dialogue as d, pb
 from actor_vigil.play import View
 import vigil_practice as suite
+import vigil_home_results as public
 import vigil_where_check as trial
 
 
@@ -24,6 +25,12 @@ def example(event, **changes):
 
 @pytest.mark.parametrize("event", ["spawn", "public", "mill"])
 def test_release_contains_no_names_or_routes(event):
+    name = "where-" + event
+    cases = {name: list(suite.CASES[name])}
+    row = suite.assess(name, example(event))
+    public.verify({name: row}, cases)
+    with pytest.raises(ValueError, match="public home"):
+        public.verify({name: dict(row, near_frames=1)}, cases)
     assert suite.assess("where-" + event, example(event, message="user text", identity="name")) == dict(
         heard=4 if event == "public" else 2, replies=1, stop_confirmed=event != "spawn",
         near_frames=0 if event == "spawn" else 4, delay_s=2.1)

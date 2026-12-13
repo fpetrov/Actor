@@ -6,6 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import vigil_floor_check as f
+import vigil_home_results as public
 import vigil_practice as practice
 
 
@@ -29,6 +30,12 @@ def test_controls_and_travellers_are_separate(topic, turns, reply):
     data = practice.assess(topic + "-after", dict(base, active=True, rows=turns))
     assert data["reply"] == reply and data["questions"] == 1 and data["quiet_s"] >= 20
     ctrl = practice.assess(topic + "-before", dict(base, active=False, rows=turns[:2]))
+    pair = {topic + "-before": ctrl, topic + "-after": data}
+    cases = {name: list(practice.CASES[name]) for name in pair}
+    public.verify(pair, cases)
+    for changed in (dict(shortest_s=.64), dict(delay_s=9), dict(reply="heard"), dict(turns=1)):
+        with pytest.raises(ValueError, match="public home"):
+            public.verify({**pair, topic + "-after": dict(data, **changed)}, cases)
     assert ctrl == {"turns": 2, "questions": 0, "speakers": 2, "shortest_s": 1.7}
     for change in (dict(topic="other"), dict(seed=2602), dict(listeners=3), dict(active=False),
                    dict(active=1), dict(rows=turns[:2])):

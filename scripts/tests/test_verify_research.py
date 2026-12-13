@@ -180,15 +180,19 @@ def test_contact_replication_requires_same_setup_and_distinct_room_logs(monkeypa
 
 @pytest.mark.parametrize("case", ["wrong_rooms", "guest_count", "guest_errors", "missing", "extra", "helper",
                                   "seed", "log", "source", "clock", "profiles", "private", "authority",
-                                  "control", "short", "same"])
+                                  "control", "short", "same", "inside", "wrong_effect", "wrong_draw",
+                                  "missing_arrival", "text", "coerced", "runtime", "setting"])
 def test_separate_home_game_rollup_binds_source_counters_and_case_ids(case):
-    helpers = {m: "b"*64 for m in ("vigil_play_stats", "vigil_room", "vigil_escape_check",
-                                   "vigil_conversation_check", "vigil_street_check", "vigil_sighting_check",
-                                   "actor_vigil.strategy", "vigil_floor_check", "vigil_where_check", "vigil_share_check")}
-    config = dict(helpers=helpers, seats=4, channels="personal", runner="c"*64, timeout_seconds=420,
+    from vigil_practice import SOURCES
+
+    helpers = {m.__name__: "b"*64 for m in SOURCES}
+    config = dict(study="vigil.practice.v1", runtime="0.8.0+vigil.11",
+                  helpers=helpers, seats=4, channels="personal", runner="c"*64, timeout_seconds=420,
                   build=dict(assembly="d"*64, executable="e"*64), profiles=["3"*64, "4"*64, "5"*64],
                   source="1"*64, cases=dict(mill=["street", "mill", 2632]), controls=["6"*64, "7"*64, "8"*64])
-    report = dict(config_sha256=artifacts.digest(config), logs_sha256="2"*64, checks=dict(mill=dict(accepted=1)),
+    mill = dict(accepted=1, answers=0, first_replied=False, local_effects=["at_place"], delay_s=.8, contact_px=7,
+                start_px=320, caller_px=32, volunteer_px=31)
+    report = dict(config_sha256=artifacts.digest(config), logs_sha256="2"*64, checks=dict(mill=mill),
                   totals=dict(rooms=1, guests=4, guest_errors=0, affected_rooms=0, authority_errors=0))
     manifest = dict(source_sha256={"__main__": config["runner"], **helpers})
     lab.check_practice(config, report, manifest)
@@ -202,6 +206,11 @@ def test_separate_home_game_rollup_binds_source_counters_and_case_ids(case):
         "authority": (report["totals"], "authority_errors", False),
         "control": (config, "controls", ["6"*64, "7"*64, "mistake"]),
         "short": (config, "controls", []), "same": (config, "controls", config["profiles"]),
+        "inside": (mill, "name", "secret"), "wrong_effect": (mill, "local_effects", ["walked"]),
+        "wrong_draw": (config["cases"], "mill", ["street", "mill", 2602]),
+        "missing_arrival": (mill, "volunteer_px", 41), "text": (mill, "delay_s", "secret"),
+        "coerced": (mill, "accepted", True), "runtime": (config, "runtime", "private"),
+        "setting": (config, "private", "unwanted"),
     }
     doc, key, value = change[case]
     doc[key] = value

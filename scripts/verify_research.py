@@ -9,6 +9,7 @@ import re
 from actor_research import artifacts
 import research_sources
 import vigil_budget
+import vigil_home_results
 import vigil_retrain
 import vigil_results
 
@@ -27,26 +28,32 @@ def exact(folder, expected):
 
 def check_practice(config, report, manifest):
     """Check the binding to the installed home policy, independently of the earlier cohorts."""
+    from vigil_practice import SOURCES
+
     cases = config["cases"]
     helpers = config["helpers"]
     settings = dict(seats=4, channels="personal", timeout_seconds=420)
-    if (not cases or report["checks"].keys() != cases.keys()
+    if (set(config) != {"study", "runtime", "build", "source", "runner", "helpers", "profiles",
+                        "controls", "cases", *settings}
+            or config["study"] != "vigil.practice.v1"
+            or not isinstance(config["runtime"], str)
+            or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\+vigil\.[0-9]+)?", config["runtime"])
             or set(report) != {"config_sha256", "checks", "logs_sha256", "totals"}
             or report["config_sha256"] != artifacts.digest(config)
             or artifacts.digest(settings) != artifacts.digest({k: config[k] for k in settings})
-            or not {"vigil_play_stats", "vigil_room", "vigil_escape_check", "vigil_conversation_check",
-                    "vigil_street_check", "vigil_floor_check", "vigil_sighting_check",
-                    "vigil_where_check", "vigil_share_check", "actor_vigil.strategy"} <= helpers.keys()
-            or "__main__" in helpers or manifest["source_sha256"] != {"__main__": config["runner"], **helpers}
+            or helpers.keys() != {m.__name__ for m in SOURCES}
+            or manifest["source_sha256"] != {"__main__": config["runner"], **helpers}
             or type(config["profiles"]) is not list or type(config.get("controls")) is not list
             or len(config["profiles"]) != 3 or len(config["controls"]) != 3
             or set(config["build"]) != {"assembly", "executable"}):
         raise ValueError("Mismatch between the home game checks, runner and installed policy")
+    vigil_home_results.verify(report["checks"], cases)
     totals = dict(rooms=len(cases), guests=4 * len(cases), affected_rooms=0, guest_errors=0, authority_errors=0)
     if artifacts.digest(report["totals"]) != artifacts.digest(totals):
         raise ValueError("Incomplete or erroneous home game checks")
     profiles = config["profiles"] + config["controls"]
-    for sha in (report["logs_sha256"], config["source"], *profiles, *config["build"].values()):
+    for sha in (report["logs_sha256"], config["source"], *profiles, *config["build"].values(),
+                *manifest["source_sha256"].values()):
         vigil_results.digest(sha)
     if len(set(profiles)) != 6:
         raise ValueError("Control and follow-up profiles must be distinct")
@@ -100,7 +107,10 @@ def inventory(root, registry):
             if capture is None or not re.fullmatch(r"[0-9a-f]{40}", meta.get("measured_at", "")):
                 raise ValueError("Missing original discussion recording or its Git revision")
         if config.get("study") == "vigil.practice.v1" or name == "vigil-practice":
-            if config.get("study") != "vigil.practice.v1" or name != "vigil-practice" or meta["status"] != "field":
+            from vigil_practice import CASES
+            if (config.get("study") != "vigil.practice.v1" or name != "vigil-practice" or meta["status"] != "field"
+                    or artifacts.digest(config["cases"]) != artifacts.digest(CASES)
+                    or set(manifest["files_sha256"]) != {"config.json", "report.json"}):
                 raise ValueError("Unexpected home game cohort")
             check_practice(config, report, manifest)
         if config.get("study") == "vigil.checks.v1":
