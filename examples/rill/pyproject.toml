@@ -7,7 +7,7 @@ name = "actor-rill"
 version = "1.0.0"
 description = "A two-bank Python simulator and external plugins for the Actor turns example"
 requires-python = ">=3.12"
-dependencies = ["actor-runtime==0.8.0+vigil.7"]
+dependencies = ["actor-runtime==0.8.0+vigil.8"]
 
 [project.scripts]
 rill-player = "rill.game:main"
