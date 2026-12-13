@@ -15,6 +15,7 @@ from actor_vigil.match import VigilMatchPolicy
 from actor_vigil.play import distance
 from actor_vigil.social_brain import CompanyBrain
 import play_vigil
+import vigil_play_stats as stats
 import vigil_room as local
 
 
@@ -144,7 +145,21 @@ async def follow_up(steps, leader, volunteer, reply, names, resume):
     return dict(typing_px=offset, same_speaker=True, **walked)
 
 
-async def exercise(sessions, case):
+def check_counts(case, seats):
+    rows = stats.summary(seats, True)["agents"]
+    require(len(rows) == 3 and all(s["street"] and not s["incomplete"] for s in rows),
+            "Missing listeners or incomplete local counts")
+    totals = {key: sum(s["street"][key] for s in rows) for key in ("accepted", "answers", "requests")}
+    expected = 0 if case in ("hello", "resume", "passing") else 2 if case == "detour" else 1
+    require(totals["accepted"] == expected, "Local counts disagree with confirmed commitments")
+    require(totals["answers"] == int(case in ("hello", "chat", "resume", "passing")),
+            "Local counts disagree with the guest's greeting or question")
+    if case == "named":
+        require(totals["requests"] == 1, "A named request was attributed to bystanders")
+    return dict(accepted=totals["accepted"], answers=totals["answers"])
+
+
+async def exercise(sessions, case, *, counts=False):
     agents, leader = sessions[:-1], sessions[-1]
     steps = SkillScheduler(leader, SkillRegistry.discover())
     await play_vigil.seats(agents)
@@ -173,7 +188,7 @@ async def exercise(sessions, case):
         return [r for r in w.earshot.recent if r.person in group and r.kind == "talk" and r.target == guest.self
                 and dialogue.interpret(r.words, names).intent in suitable]
 
-    async with autonomous(agents):
+    async with autonomous(agents), stats.listening(agents if counts else []) as observers:
         if case == "passing":
             await local.wait_watch(agents[0], lambda w: w.route_remaining > 30, timeout=6)
             await greet()
@@ -234,8 +249,10 @@ async def exercise(sessions, case):
                                                          and r.age >= 7 for r in w.earshot.recent), timeout=10)
         final = replies(local.state(leader))
         require(len(final) == 1 and final[0].number == reply.number, "Duplicate or missing volunteer")
-        return dict(case=case, recipients=len(agents), echoes=1, delay_s=delay, contact_px=gap,
-                    first_volunteered=volunteer is agents[0], **outcome)
+    if counts:
+        outcome["local_counts"] = check_counts(case, observers)
+    return dict(case=case, recipients=len(agents), echoes=1, delay_s=delay, contact_px=gap,
+                first_volunteered=volunteer is agents[0], **outcome)
 
 
 # Seeded-v1 draws. The operator can check the first guest's allegiance after
@@ -243,9 +260,9 @@ async def exercise(sessions, case):
 FIRST = {2632: "villager", 2607: "werewolf", 2609: "vampire"}
 
 
-async def check(player, output, case, seed=2632):
+async def check(player, output, case, seed=2632, *, counts=False):
     async with local.room(player, output, 4, seed=seed) as sessions:
-        result = await exercise(sessions, case)
+        result = await exercise(sessions, case, counts=counts)
         require(local.state(sessions[0]).role == FIRST[seed], "Unexpected practice draw")
         if seed != 2632:
             require(result["first_volunteered"], "Another traveller accepted the invitation")
@@ -262,7 +279,8 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, choices=FIRST, default=2632,
                         help="2632 places the hidden role last, 2607 or 2609 checks the first volunteer")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--counts", action="store_true", help="Compare the guest's echoes to the private counters")
     args = parser.parse_args()
     if args.seed != 2632 and args.case == "named":
         parser.error("The named check asks the last agent, not the first")
-    asyncio.run(check(args.player, args.output, args.case, args.seed))
+    asyncio.run(check(args.player, args.output, args.case, args.seed, counts=args.counts))

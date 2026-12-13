@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter, defaultdict
+from contextlib import asynccontextmanager
 import json
 import math
 
 from actor_runtime.skills import SkillError
+from actor_vigil.clarification import DIRECT
 from actor_vigil.dialogue import interpret, vocabulary
 from actor_vigil.discussion import INVITATIONS, REPLIES
+from actor_vigil.neighbours import ACTIVITY, OFFERS
 from actor_vigil.play import BEAST, OBSERVATIONS, View, distance
 
 
@@ -79,6 +82,67 @@ class Exchanges:
                     quiet=seen["quiet"], unknown=seen["unknown"])
 
 
+class Street:
+    """Pair only a listener's own replies with the neighbour they actually reached."""
+
+    ANSWERS = {
+        "greeting": {"hello"},
+        "ask_work": {"about_orders", "about_kit", "about_bell", "about_watch", *ACTIVITY.values()},
+        "ask": {"unidentified", "veiled", "nothing", "report", "change", "recognize", "mirror"},
+        **dict.fromkeys(INVITATIONS, REPLIES),
+    }
+    KEYS = ("heard", "openings", "answers", "requests", "accepted", "declined", "ready")
+
+    def __init__(self):
+        self.heard = defaultdict(Counter)
+        self.pending = {}
+
+    def observe(self, row, book, lexicon):
+        from actor_vigil.requests import listen
+        from actor_vigil.street import invitation
+
+        if row.person != book.self:
+            self.pending.pop(row.person, None)
+            counts = self.heard[row.person]
+            counts["heard"] += 1
+            if row.target not in (0, book.self) or (not row.target and row.kind == "aside"):
+                return
+            explicit = invitation(row.words, lexicon, row.target, row.person)
+            note, called = explicit or (listen(row.words, lexicon), 0)
+            if called not in (0, book.self) or note.subject not in (0, book.self):
+                return
+            if note.intent not in self.ANSWERS and note.intent not in OFFERS:
+                return
+            counts["requests" if note.intent in OFFERS else "openings"] += 1
+            self.pending[row.person] = row.number, row.day, row.kind, note.intent, note.place
+            return
+
+        if row.target not in self.pending:
+            return
+        number, day, voice, intent, place = self.pending[row.target]
+        if day != row.day or voice != row.kind:
+            return
+        original = next((r for r in book.recent if r.number == number), None)
+        if original is None or not 0 <= original.age - row.age <= 6:
+            return
+        reply = interpret(row.words, lexicon)
+        if reply.intent in self.ANSWERS.get(intent, ()):
+            outcome = "answers"
+        elif intent in OFFERS and reply.intent == OFFERS[intent] and place == reply.place:
+            outcome = "accepted"
+        elif intent in OFFERS and reply.intent == "decline":
+            outcome = "declined"
+        elif intent == "invite_kit" and reply.intent == "ready":
+            outcome = "ready"
+        else:
+            return
+        self.heard[row.target][outcome] += 1
+        del self.pending[row.target]
+
+    def counts(self, player):
+        return {key: self.heard.get(player, {}).get(key, 0) for key in self.KEYS}
+
+
 class Seat:
     """Consume one traveller's personal receipt sequence, independent of the other seats."""
 
@@ -87,6 +151,7 @@ class Seat:
         self.roster = set()
         self.councils = defaultdict(Counter)
         self.exchanges = defaultdict(Exchanges)
+        self.street = Street()
         self.lexicon = None
         self.started, self.finished, self.gaps = set(), set(), set()
         self.witnessed = set()
@@ -130,24 +195,26 @@ class Seat:
                 self.runes += 1
                 self.witnessed.add(row.person)
             note = None
+            if row.kind in DIRECT and row.person in self.roster:
+                self.street.observe(row, book, self.words(book))
             if row.kind == "council":
                 self.councils[row.day][row.person] += 1
                 if row.person in self.roster:
-                    note = self.read(row, book)
+                    note = interpret(row.words, self.words(book))
                     self.exchanges[row.day].turn(book.recent, row, note)
             if row.person == self.me and not row.kind.startswith("sight_"):
                 self.outside += int(row.kind != "council")
                 if self.witnessed:
-                    note = note or self.read(row, book)
+                    note = note or interpret(row.words, self.words(book))
                     if note.intent == "report" and note.subject in self.witnessed:
                         self.told += 1
         if view.phase == "discussion" and day in self.exchanges:
             self.exchanges[day].advance(book.recent)
 
-    def read(self, row, book):
+    def words(self, book):
         if self.lexicon is None:
             self.lexicon = vocabulary({p.ref: p.name for p in book.participants})
-        return interpret(row.words, self.lexicon)
+        return self.lexicon
 
     async def listen(self, session):
         world = session.world
@@ -164,8 +231,9 @@ class Seat:
                         break
                 await world.changed.wait()
 
-    def counts(self):
+    def counts(self, player=None):
         return dict(outside=self.outside, rune_sights=self.runes, rune_reports=self.told,
+                    street=self.street.counts(player) if player is not None else None,
                     incomplete=bool(self.gaps or not self.me), near_beast=self.close.counts(),
                     near_workshop=self.at_workshop.counts())
 
@@ -198,21 +266,29 @@ def summary(seats, human):
             agree = confirmed and all(c == copies[0] for c in copies)
             exchanges.append(dict(day=day, confirmed=agree, **(copies[0] if agree else {})))
     return dict(schema="vigil.local-debrief.v1", councils=rows, exchanges=exchanges,
-                agents=[s.counts() for s in seats])
+                agents=[s.counts(player) for s in seats])
 
 
-async def observe(sessions, human, play):
+@asynccontextmanager
+async def listening(sessions):
     """Collect in memory. No data flow back into the game."""
     seats = [Seat() for _ in sessions]
     tasks = [asyncio.create_task(s.listen(session)) for s, session in zip(seats, sessions)]
     try:
-        result = await play
+        yield seats
     finally:
         for task in tasks:
             task.cancel()
         status = await asyncio.gather(*tasks, return_exceptions=True)
-    if result and result.get("passed"):
         if any(isinstance(e, Exception) for e in status):
+            seats.clear()
+
+
+async def observe(sessions, human, play):
+    async with listening(sessions) as seats:
+        result = await play
+    if result and result.get("passed"):
+        if not seats:
             print("Часть наблюдений недоступна. Сводка не сохранена.", flush=True)
             return result, None
         return result, summary(seats, human)

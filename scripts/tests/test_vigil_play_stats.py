@@ -191,3 +191,97 @@ def test_no_exchange_counts_from_spectators_missing_or_disagreeing_ears():
     for seat, me in zip(gapped, (2, 5)):
         public_sample(seat, me, [(12, 8, "Что думаете?")], start=2)
     assert stats.summary(gapped, True)["exchanges"] == [dict(day=1, confirmed=False)]
+
+
+def street_line(i, ref, text, *, kind="talk", target=0, age=0., day=1):
+    row = turn(i, ref, kind, text, day)
+    row.target = target
+    row.age = age
+    return row
+
+
+def utter(i, ref, intent, *, place="", target=8, **kwargs):
+    from actor_vigil.dialogue import Statement, phrase
+    words = phrase(Statement(intent, place=place), {})
+    return street_line(i, ref, words, target=target, **kwargs)
+
+
+def street_stats(*rows):
+    seats = [stats.Seat(), stats.Seat()]
+    for seat, me in zip(seats, (2, 5)):
+        seat.see(observation(1, me, "day", rows), 1.)
+        seat.see(observation(2, me, "day", rows), 1.1)
+    return stats.summary(seats, True)
+
+
+def test_street_counts_are_per_listener_with_no_global_recipient_guess():
+    report = street_stats(
+        street_line(1, 8, "Привет!", age=16), utter(2, 2, "hello", age=15),
+        street_line(3, 8, "Куда идёшь?", age=13), utter(4, 5, "doing_trade", age=12),
+        street_line(5, 8, "Лев, сходи за бинтом", age=10), utter(6, 2, "accept_kit", age=9),
+        street_line(7, 8, "Давайте ходить вместе", age=6), utter(8, 2, "decline", age=5),
+        utter(9, 5, "along", age=4), utter(10, 5, "along", age=3),
+        street_line(11, 8, "Купи бинт", target=5, age=2), utter(12, 5, "ready", age=1))
+    first, second = [seat["street"] for seat in report["agents"]]
+    assert first == dict(heard=5, openings=2, answers=1, requests=2, accepted=1, declined=1, ready=0)
+    assert second == dict(heard=5, openings=2, answers=1, requests=2, accepted=1, declined=0, ready=1)
+    for secret in ("Марта", "Лев", "Иней", "Привет", "бинт"):
+        assert secret not in json.dumps(report, ensure_ascii=False)
+
+
+@pytest.mark.parametrize("reason", ["late", "wrong_day", "wrong_person", "wrong_place", "wrong_voice",
+                                     "withdrawn", "unheard", "other_reply", "valid"])
+def test_street_response_requires_a_recent_matching_echo_to_the_same_caller(reason):
+    intro = street_line(1, 8, "Пойдём к мельнице?", age=6.01 if reason == "late" else 6,
+                        target=2, kind="aside")
+    rows = [] if reason == "unheard" else [intro]
+    if reason == "withdrawn":
+        rows.append(street_line(2, 8, "Разойдёмся", target=2, kind="aside", age=1))
+    rows.append(utter(len(rows)+1, 2, "accept_meet" if reason != "other_reply" else "accept_order",
+                      place="shop" if reason == "wrong_place" else "mill" if reason != "other_reply" else "",
+                      target=5 if reason == "wrong_person" else 8, day=2 if reason == "wrong_day" else 1,
+                      kind="talk" if reason == "wrong_voice" else "aside"))
+    seat = stats.Seat()
+    seat.see(observation(1, 2, "day", rows), 3.)
+    bystander = stats.Seat()
+    bystander.see(observation(1, 5, "day"), 3.)
+    first, second = stats.summary([seat, bystander], True)["agents"]
+    assert first["street"]["accepted"] == int(reason == "valid")
+    assert not any(second["street"].values())
+    assert stats.summary([seat], True)["agents"][0]["street"] is None
+    third = stats.Seat()
+    third.see(observation(1, 8, "day"), 3.)
+    assert all(s["street"] is None for s in stats.summary([seat, bystander, third], False)["agents"])
+
+
+async def test_failed_observer_never_relabels_an_automated_seat_as_the_human(monkeypatch):
+    async def recorder(seat, session):
+        if session == "bad":
+            raise RuntimeError("Unrecoverable observation")
+        seat.see(observation(1, session), .1)
+
+    async def play():
+        await asyncio.sleep(0)
+        return {"passed": True}
+
+    monkeypatch.setattr(stats.Seat, "listen", recorder)
+    result, report = await stats.observe([2, "bad"], True, play())
+    assert result["passed"] and report is None
+
+
+def test_rehearsal_requires_consistent_ears_and_distinguishes_a_named_request():
+    import vigil_street_check as check
+    seats = [stats.Seat() for _ in range(3)]
+    rows = [street_line(1, 8, "Марта, пойдём вместе?", age=1), utter(2, 5, "along")]
+    for seat, me in zip(seats, (2, 5, 7)):
+        view = observation(1, me, "day", rows)
+        view.watch.earshot.participants.add(ref=7, name="Дан")
+        seat.see(view, 1.)
+    assert check.check_counts("named", seats) == {"accepted": 1, "answers": 0}
+    with pytest.raises(RuntimeError, match="commitments"):
+        check.check_counts("detour", seats)
+    with pytest.raises(RuntimeError, match="listeners"):
+        check.check_counts("named", seats[:2])
+    seats[-1].gaps.add(1)
+    with pytest.raises(RuntimeError, match="incomplete"):
+        check.check_counts("named", seats)
