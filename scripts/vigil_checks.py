@@ -335,9 +335,7 @@ async def run(root, group, player, select, weights):
         raise ValueError("Choose distinct cases in the requested group")
     config = plan(group, player)
     root.mkdir(exist_ok=True, parents=True, mode=0o700)
-    if not (root / "plan.json").exists():
-        files.save(root / "plan.json", config)
-    require(files.read_json(root / "plan.json") == config)
+    files.pin_plan(root / "plan.json", config)
     for name in select:
         c, path = cases[name], root / name
         receipt = path / "verified.json"
@@ -364,7 +362,7 @@ async def run(root, group, player, select, weights):
 
 def score(root, group, player, output):
     config = plan(group, player)
-    require(config == files.read_json(root / "plan.json"))
+    files.check_plan(root / "plan.json", config)
     cases = GROUPS[group]
     rows, seals = {}, []
     for name in cases:

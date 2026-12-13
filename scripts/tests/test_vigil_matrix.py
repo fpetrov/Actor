@@ -435,3 +435,23 @@ def test_each_profession_gets_two_lobby_assignments_at_each_position():
     assert len(list(panel.order())) == 36 and all(a.trade_cycle for a in panel.arms.values())
     for i in range(panel.seats):
         assert sorted(vm.morning.trade(s, i) for s in panel.seeds) == sorted(list(range(6)) * 2)
+
+def test_scoring_rejects_boolean_and_numeric_configuration_substitution(tmp_path):
+    p = plan()
+    make_panel(tmp_path)
+    path = tmp_path / "panel.json"
+    doc = vm.files.read_json(path)
+    doc["panel"]["seeds"][0] = True
+    assert doc["panel"] == p.model_dump()
+    path.write_text(vm.files.canonical(doc))
+    with pytest.raises(ValueError, match="recorded"):
+        vm.score(p, tmp_path, tmp_path / "rejected")
+    assert not (tmp_path / "rejected").exists()
+
+
+def test_resume_rechecks_types_against_the_manifest_before_looking_at_trajectories(tmp_path):
+    config = plan().settings(1, "open", {"build": "first"})
+    folder = tmp_path / "first"
+    vm.files.Run(folder, dict(config, seeds=[True])).finish({}, [])
+    with pytest.raises(ValueError, match="Unexpected treatment"):
+        vm.trajectories(folder, config)

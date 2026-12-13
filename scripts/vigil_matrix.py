@@ -136,7 +136,7 @@ def trajectories(folder, expected):
     """Recompute the match grade independently of the aggregate report format."""
     meta = files.verify(folder)
     seed, = expected["seeds"]
-    if files.read_json(folder / "config.json") != expected:
+    if meta["config_sha256"] != files.digest(expected):
         raise ValueError("Unexpected treatment, build or seed")
     match, participants = checked_game(folder, meta, expected, seed)
     return match, participants, meta
@@ -172,7 +172,7 @@ def checked_game(folder, meta, expected, seed):
             enabled = expected["renew"] and expected.get("routes", "both") in ("both", team)
             if p.get("routes", {}).get("enabled") is not enabled:
                 raise ValueError("Unexpected per-seat route treatment")
-    if (len(participants) != expected["seats"] or match["seed"] != seed
+    if (len(participants) != expected["seats"] or type(match["seed"]) is not int or match["seed"] != seed
             or match["winner"] != participants[0]["summary"]["result"]):
         raise ValueError("Unexpected seats, winner or start")
     guide = expected.get("strategy", {}).get("guide")
@@ -330,10 +330,7 @@ async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitt
                for name, arm in panel.arms.items() if arm.guide}
     if bundles:
         config["guides"] = {name: b.identity for name, b in bundles.items()}
-    if not (root / "panel.json").exists():
-        files.save(root / "panel.json", config)
-    if files.read_json(root / "panel.json") != config:
-        raise ValueError("The study plan, executable or source changed")
+    files.pin_plan(root / "panel.json", config)
     new, reference, setups = 0, None, {}
     for seed, name in panel.order():
         if panel.seeds.index(seed) % shards != shard:
@@ -488,9 +485,12 @@ def repair_effects(panel, reports):
 
 
 def score(panel, root, output, *, opening=None):
+    if (root / "panel.json").is_symlink():
+        raise ValueError("Expected the original study plan")
     config = files.read_json(root / "panel.json")
     check_opening(panel, config["build"], opening)
-    if config["panel"] != panel.model_dump() or config["source"] != source():
+    if (files.canonical(config["panel"]) != files.canonical(panel.model_dump())
+            or config["source"] != source()):
         raise ValueError("Run the scorer from the recorded code and configuration")
     arms, setups, hashes = defaultdict(dict), {}, {}
     signature = None

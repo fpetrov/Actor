@@ -8,6 +8,7 @@ from pathlib import Path
 import platform
 import re
 import sys
+import tempfile
 
 
 def canonical(data):
@@ -59,6 +60,31 @@ def save(path, data):
     with Path(path).open("x", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2, sort_keys=True, allow_nan=False, ensure_ascii=False)
         f.write("\n")
+
+
+def check_plan(path, expected):
+    """Check a published plan without initialising a missing one at scoring time."""
+    path = Path(path)
+    if (path.is_symlink() or not path.is_file()
+            or canonical(read_json(path)) != canonical(expected)):
+        raise ValueError("The study plan, executable or source changed")
+
+
+def pin_plan(path, expected):
+    """Publish a shared plan before any shard starts, with no partial reads or replacement."""
+    path = Path(path)
+    if not path.exists() and not path.is_symlink():
+        # A private staging file on the same volume makes publication a single
+        # create-if-absent operation. A losing writer must check the winner.
+        with tempfile.TemporaryDirectory(dir=path.parent, prefix=".plan-") as folder:
+            stage = Path(folder) / "plan.json"
+            save(stage, expected)
+            check_plan(stage, expected)
+            try:
+                os.link(stage, path)
+            except FileExistsError:
+                pass
+    check_plan(path, expected)
 
 
 class Run:

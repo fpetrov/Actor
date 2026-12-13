@@ -160,3 +160,21 @@ def test_compile_installed_policy_keeps_only_actions_and_training_checksum(tmp_p
     profile = vigil_strategy.compile_profile("rules", opening=folder)
     assert profile.open().first_job.policy.choices == ("order", "search") * 3
     assert len(profile.encode()) < 512 and b"samples" not in profile.encode()
+
+def test_a_disjoint_shard_cannot_start_with_a_different_build(tmp_path, monkeypatch):
+    import asyncio
+
+    study = design()
+    build = dict(assembly="1"*64)
+    monkeypatch.setattr(lab.vigil_study, "identify", lambda _: build.copy())
+    monkeypatch.setattr(lab, "play_case", lambda *_: pytest.fail("Opened a room before checking the plan"))
+    player = tmp_path / "player"
+    config = lab.configuration(study, player, "train")
+    lab.files.pin_plan(tmp_path / "plan.json", config)
+    build.update(assembly="2"*64)
+    with pytest.raises(ValueError, match="plan"):
+        asyncio.run(lab.run(tmp_path, study, player, "train", 1, 2, 1))
+    with pytest.raises(ValueError, match="plan"):
+        lab.score(tmp_path, study, player, "train", tmp_path / "rejected")
+    assert list(tmp_path.iterdir()) == [tmp_path / "plan.json"]
+    lab.files.check_plan(tmp_path / "plan.json", config)

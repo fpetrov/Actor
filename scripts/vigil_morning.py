@@ -178,6 +178,7 @@ async def run(root, plan, player, split, shard, shards, limit):
         raise ValueError("Invalid run bounds")
     root.mkdir(exist_ok=True, mode=0o700, parents=True)
     config = configuration(plan, player, split)
+    files.pin_plan(root / "plan.json", config)
     new, starts = 0, {}
     for k, (seed, index) in enumerate(plan.cases(split)):
         if k // len(ACTIONS) % shards != shard:
@@ -260,6 +261,7 @@ def fit(config, blocks):
 
 def score(root, plan, player, split, output):
     config = configuration(plan, player, split)
+    files.check_plan(root / "plan.json", config)
     blocks = {f"{s}-{i}": verify_case(root / f"{s}-{i}", config, plan, s, i) for s, i in plan.cases(split)}
     report = fit(config, blocks)
     archive = files.Run(output, config)
