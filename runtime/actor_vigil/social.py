@@ -304,6 +304,13 @@ class Perspective(keeper.Outlook):
                       private_sighting=False, discussion=False, confirmed_report=False, guard_s=0.)
         if b is None or not w.HasField("earshot"):
             return fields
+        # Only defer the actual ring. Approaching the bell and urgent work
+        # remain available. The same backup interval applies as for a pair.
+        if (b.group_ringer and not b.cursed and b.assignment != "bell" and v.phase == "day"
+                and w.bell_open and v.available(pb.ACTION_KIND_RING)
+                and handbook().bellStart <= round(w.clock, 6) < handbook().bellStart + Partners.BELL_GRACE
+                and Partners.trusted_ringer(b, b.group_ringer)):
+            fields["defer_ring"] = True
         by_seat = {s.person_ref: s.number for s in v.council.seats if s.number != v.council.self}
         # Suppress an unsubstantiated ballot even if the agent could cast one.
         who = b.suspect()
@@ -457,6 +464,9 @@ class Company(keeper.Keeper):
                 ready = interact("select", item="Bandage", slot=duties.pocket(x, "Bandage"))
                 goals.append(objective("ready_kit", 1, ready, priority=18, cooldown=10.))
         if x["phase"] == "day":
+            if x.get("defer_ring") and self.convene:
+                goals = [g for g in goals if g.name != "convene"]
+                agenda = Agenda((), "delegate", .45)
             if x.get("meeting"):
                 return self.meeting(x)
             if x.get("contract"):
@@ -508,7 +518,8 @@ def wake(frame):
             x.get("exchange_receipt"), x.get("exchange_wait"), x.get("companion_receipt"), x.get("together"),
             x.get("meeting"), x.get("at_meeting"), x.get("at_altar"),
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
-            x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
+            x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), x.get("defer_ring"),
+            bool(x.get("guard_s")),
             x.get("prepare_backup"), x.get("position_backup"),
             x.get("check_ref"), x.get("check_ready"), x.get("check_near"), x.get("assisting"),
             x.get("warning_hold"), x.get("visit_target"))

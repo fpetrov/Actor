@@ -17,6 +17,11 @@ BELL_WORK = frozenset(("convene", "assemble", "keep_promise"))
 
 class Partners:
     LOOKOUT_SECONDS = 3.
+    BELL_GRACE = .02
+
+    @staticmethod
+    def trusted_ringer(book, ref):
+        return ref in book.others and ref not in book.direct and book.trust(ref) >= .52
 
     def __init__(self, mode="partners"):
         self.mode = mode
@@ -32,9 +37,8 @@ class Partners:
         # Assume only a short grace period for a *heard* promise. A secret
         # agreement in another part of the village has no effect here.
         volunteer = next((p for p in sorted(book.volunteers)
-                          if p in book.others and book.volunteers[p] == "bell"
-                          and book.trust(p) >= .52 and p not in book.direct), 0)
-        deadline = handbook().bellStart + .02
+                          if book.volunteers[p] == "bell" and self.trusted_ringer(book, p)), 0)
+        deadline = handbook().bellStart + self.BELL_GRACE
         delegated = (volunteer if x["clock"] < deadline and book.assignment != "bell"
                      and self.council != day and v.phase == "day" else 0)
         # Use only the two halves of an exchange this owner actually heard.

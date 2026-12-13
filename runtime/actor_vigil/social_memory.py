@@ -121,6 +121,7 @@ class Ledger:
         self.activity = ""
         self.stop = LastStop()
         self.group_invitation = False
+        self.group_ringer = 0
         self.draft = None
         self.offers.clear()
         self.volunteers = {}
@@ -365,6 +366,14 @@ class Ledger:
                     self.pending_offers[r.speaker] = r
         elif r.intent.startswith("accept_") or r.intent == "along":
             job = "stay" if r.intent == "along" else r.intent.removeprefix("accept_")
+            # An open question and its directed reply can both be audible to
+            # a third player. Remember the volunteer without joining the pact.
+            if job == "bell" and self.me not in (r.speaker, r.target):
+                request = self.pending_offers.get(r.target)
+                if (request and request.intent == "invite_bell" and not request.called and not request.target
+                        and request.mode == r.mode and request.number < r.number
+                        and 0 <= r.when - request.when <= 6):
+                    self.group_ringer = r.speaker
             promise = self.offers.get((r.target, r.speaker))
             offer = self.pending_offers.get(r.target) if r.speaker == self.me else None
             if job == "meet" and (not offer or offer.number >= r.number or not r.note.place
