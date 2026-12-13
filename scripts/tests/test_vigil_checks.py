@@ -70,10 +70,10 @@ def test_control_requires_full_burst_private_pair_and_missing_listener():
 @pytest.mark.parametrize("name", ["council", "quiet"])
 def test_council_requires_readback_after_close_and_after_a_public_statement(name):
     c = gate.CONTROLS[name]
-    receipts = dict(navigate=1, ring=1, vote=c.seats, consult=3)
+    receipts = dict(navigate=1, ring=1, vote=c.seats, consult=5)
     times = dict(discussion=60, voting=18)
     if name == "council":
-        receipts.update(consult=4, speak=3)
+        receipts.update(consult=7, speak=3)
         times.update(defence_left=4.1, agent_statements=3, answer_left=38.5)
     row = dict(schema="vigil.exercise.v1", scenario=c.scenario, players=c.seats, passed=True,
                seed=c.seed, channels=c.channels, confirmed=receipts, **times)

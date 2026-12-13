@@ -932,6 +932,13 @@ async def exercise(sessions, scenario, channels=None, *, interview=False):
         duration = timings["discussion"] = durations.pop() or 23
         if [i for i in range(len(sessions)) if ballot(i).called_by_self] != [0]:
             raise RuntimeError("Expected exactly one private bell receipt")
+
+        async def check_voices(expected):
+            card = (await run(0, "consult", topic="speech")).output["card"]
+            if card["available"] != expected:
+                raise RuntimeError("Speech guidance disagrees with this player's council permissions")
+
+        await check_voices([] if channels == "local" else ["council"])
         if channels == "local":
             if any(pb.ACTION_KIND_SPEAK in state(s).available for s in sessions):
                 raise RuntimeError("Speech unexpectedly available during a silent meeting")
@@ -947,6 +954,7 @@ async def exercise(sessions, scenario, channels=None, *, interview=False):
                 subject = state(sessions[2 if len(sessions) > 2 else 1]).earshot.self
                 words = phrase(Statement("report", subject), names)
                 await run(0, operation="speak", text=words)
+                await check_voices([])
                 await wait_watch(sessions[1], lambda _: any(seat.words == words for seat in ballot(1).seats))
                 guesses = (await run(1, "consult", topic="outlook")).output["card"]["predictions"]
                 if not any(g["person"] == speaker and g["claim"] == g["declared"] == subject for g in guesses):
@@ -959,6 +967,7 @@ async def exercise(sessions, scenario, channels=None, *, interview=False):
         if len({w.phase_duration_seconds for w in votes}) != 1:
             raise RuntimeError("The guests received different voting clocks")
         timings["voting"] = votes[0].phase_duration_seconds
+        await check_voices([])
         closed = (await run(1, "consult", topic="outlook")).output["card"]
         if closed["status"] != "outside_forecast_window" or closed["predictions"]:
             raise RuntimeError("Forecast should close when the sealed ballot opens")

@@ -51,6 +51,16 @@ class Answer(SkillModel):
     card: dict[str, JsonValue]
 
 
+def speaking_modes(v: View) -> list[str]:
+    """Combine room settings, the local voice list and the current action mask."""
+    ear = v.watch.earshot
+    if v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK) and "council" in ear.channels:
+        return ["council"]
+    if v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
+        return [m for m in ear.available if m in ear.channels and m != "council"]
+    return []
+
+
 def rule_card(q: Question, v: View):
     book = handbook()
     clock, speech = book.clock, book.speech
@@ -115,16 +125,16 @@ def rule_card(q: Question, v: View):
         return card
     if q.topic == "contacts":
         # No player strings, unseen locations, identity guesses or global rosters.
-        available = set(v.watch.earshot.available)
+        available = set(speaking_modes(v))
         people = []
-        if v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
+        if available and "council" not in available:
             for p in v.nearby.people:
                 modes = sorted(set(p.addressable) & available)
                 if modes:
                     people.append({"target": p.ref, "voices": modes})
         return {"addressable": people[:8], "partial": v.nearby.partial or len(people) > 8,
                 "cooldown": v.watch.earshot.cooldown,
-                "canSpeakAtCouncil": v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK),
+                "canSpeakAtCouncil": "council" in available,
                 "rules": "Local targets are visible refs. Only aside is private. Anyone who hears "
                          "a directed whisper, call or talk may act on it. Check again after moving. "
                          "Council is public. An empty list does not imply you are alone."}
@@ -174,12 +184,15 @@ def rule_card(q: Question, v: View):
                 "obstacles reduce range. Whisper can be overheard nearby. "
                 "An aside requires a single nearby target. Other addressed modes can be overheard. "
                 "When wounded you can call. Changed forms cannot speak. "
-                f"Council in discussion only, limit {speech.meetingLetters}. "
+                f"Council in discussion only, limit {speech.meetingLetters}. Omit target at council. "
+                "Replace {name} with an exact public name. Questions and opinions are not sightings. "
                 "No receipt reveals who listened. Only sight entries are direct observations.",
-                "channels": list(v.watch.earshot.channels), "available": list(v.watch.earshot.available),
+                "channels": list(v.watch.earshot.channels), "available": speaking_modes(v),
+                "examples": {"ask": "{name}, что ты видел?", "accuse": "Думаю, что {name} — волк."},
                 "canTurnCorners": [mode.id for mode in speech.voices if mode.canTurn],
                 "pixels": {mode.id: mode.pixels for mode in speech.voices},
-                "seconds": {mode.id: mode.seconds for mode in speech.voices} | {"same_words": speech.repeatSeconds}}
+                "seconds": {mode.id: mode.seconds for mode in speech.voices} |
+                           {"same_words": speech.repeatSeconds, "council": speech.meetingSeconds}}
     if q.topic == "council":
         return {"window": [book.bellStart, book.bellEnd], "discussionSeconds": v.discussion_seconds,
                 "votingSeconds": book.votingSeconds, "cooldown": book.bellCooldown,
@@ -274,7 +287,7 @@ def guidance_skills():
         return View.read(ctx).phase != "ended"
 
     return (
-        SkillDefinition("vigil.consult", "1.6.0", "Read a short rule card for this traveller. Controls lists "
+        SkillDefinition("vigil.consult", "1.7.0", "Read a short rule card for this traveller. Controls lists "
                         "current operations, options lists valid buy, make, fly and vote indices, contacts lists "
                         "visible addressees. Use an exact item ID for item or offer. Offer checks shortages and space. "
                         "Outlook estimates other votes. Companion checks your own acceptance of a walk.",

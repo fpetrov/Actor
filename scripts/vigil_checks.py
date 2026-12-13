@@ -246,7 +246,7 @@ def assess(c, row, profiles):
             expected = dict(market=2, swap=1, drop=1, pickup=1, use=1, select=confirmed["select"],
                             consult=5, navigate=2, make=1)
         else:
-            expected = dict(navigate=1, ring=1, vote=n, consult=3)
+            expected = dict(navigate=1, ring=1, vote=n, consult=5)
             times = numbers(row, "discussion", "voting")
             require(times == dict(discussion=60, voting=18))
             if c.channels != "local":
@@ -254,7 +254,7 @@ def assess(c, row, profiles):
                 require(0 < times["defence_left"] <= 5 and 20 < times["answer_left"] <= 39
                         and type(times["agent_statements"]) is int and 2 <= times["agent_statements"] <= 4)
                 expected["speak"] = 3
-                expected["consult"] += 1
+                expected["consult"] += 2
             else:
                 require(not {"defence_left", "agent_statements", "answer_left"}.intersection(row))
         require(confirmed == expected)
