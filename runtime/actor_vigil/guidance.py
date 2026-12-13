@@ -156,14 +156,11 @@ def rule_card(q: Question, v: View):
         return {"phrases": phrases,
             "exchange": exchange.model_dump() if exchange else None,
             "places": LANDMARKS,
-            "rules": "For an agreement address the other traveller with target. Wait for their "
-                     "reply. A promise is a claim. For one spare bandage use spare then lay, directed "
-                     "at each other from nearby. With fewer than two, decline with no_spare or stay silent. "
-                     "If willing, pass exchange to vigil.share while valid. "
-                     "Others may take it. Deliver items by dropping one nearby and letting "
-                     "the other player pick it up. Recheck before spending. In danger call for help "
-                     "with a public landmark. A personal withdrawal only retracts that player's own cry. "
-                     "On a point approach pass aid_receipt to vigil.navigate within 13 s. Silence is allowed."}
+            "rules": "Target each other nearby. A promise is only a claim. Ask spare. Reply lay only "
+                     "with 2+ bandages, decline with no_spare or stay silent. If willing, pass valid "
+                     "exchange to vigil.share. Drop one. Anyone may pick it up. Recheck costs. "
+                     "Call for help with a landmark. Retract only your own cry. Approach with "
+                     "vigil.navigate, place point and aid_receipt within 13 s."}
     if q.topic == "patrol":
         return {"dusk": clock.patrolDusk, "ringSeconds": clock.ringingSeconds,
                 "briefingSeconds": clock.patrolBriefingSeconds, "releaseSeconds": clock.patrolReleaseSeconds,

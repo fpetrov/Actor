@@ -343,3 +343,18 @@ def test_declines_and_promises_are_subject_to_the_same_personal_checks(stock, fa
     f = update(social.Perspective(conduct="sharing", clock=lambda: 20.), v)
     assert not any(k.startswith("exchange_") for k in f.facts)
     assert not sharing.offer(v)
+
+@pytest.mark.parametrize("take", [False, True])
+async def test_installed_card_keeps_an_active_exchange_within_the_response_budget(guest, take):
+    scheduler = SkillScheduler(guest, SkillRegistry.discover())
+    v = agreed(take=take)
+    call = v.watch.earshot.recent
+    call[0].number, call[1].number = 2**31 - 2, 2**31 - 1
+    await show(guest, v)
+    result = await scheduler.run("vigil.consult", {"topic": "cooperation"})
+    assert result.status == "succeeded" and result.commands_sent == 0
+    assert len(result.model_dump_json().encode()) < 2048
+    assert result.public()["output"] == {"redacted": True}
+    card = result.output["card"]
+    assert card["exchange"] == sharing.offer(v).model_dump()
+    assert {"lay", "no_spare", "spare"} <= card["phrases"].keys()

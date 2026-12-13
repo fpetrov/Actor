@@ -1158,3 +1158,7 @@ Lock two more cases in the home exercise plan before launch. With the same four 
 Keep purchase, speech and a physical drop separate. In the private debrief, only accept a directed spare request and a reply no louder than the question within three seconds. Require the giver's valid offer, one fewer bandage and one new nearby pile of quantity one while the same agreement is current. This does not identify the recipient, and a missing sample may miss a real handover. The new practice cases require agreement between that personal counter and the separate four-bag outcome. No additional private identifiers are saved.
 
 182 debrief and practice tests passed. The offline debrief also passed headless Chrome at 320, 390, 840 and 1,280 pixels including a pre-counter document, observer view, incomplete records, 12 malformed inputs and the earlier scripted council. The renderer hides the new line in older reports.
+
+## 2026-12-13 · Keep the full cooperation card under the existing limit
+
+Adding a refusal made an ordinary installed `vigil.consult` response 2,070 bytes with a limit below 2,048. This was the single failure alongside 6,062 passes and 120 passing subtests. Shorten the instructions, keep all examples and add real scheduler checks for both give and take with receipt 2,147,483,647. In a separate measurement the complete envelopes were 1,818 bytes without an offer, 1,876 to give and 1,874 to take. Serialized durations can vary. All 174 match and sharing checks passed, including redaction. No budget was raised.
