@@ -85,8 +85,11 @@ def test_spawn_introductions_cannot_consume_the_only_remaining_turn(case, monkey
         return view
 
     monkeypatch.setattr(check.turns, "scene", early)
-    assert check.listen(4, "everyone", 10, 2, case) == [[12, 1]]
-    assert check.listen(4, "everyone", 27, 2, case) == [[28, 3]]
+    # Resume on the guard tick and again on the first eligible tick.
+    for gap in (9, 10):
+        assert check.listen(4, "everyone", gap, 2, case) == [[10, 3]]
+    for gap in (26, 27):
+        assert check.listen(4, "everyone", gap, 2, case) == [[27, 1]]
 
 
 @pytest.mark.parametrize("voice,target,called", [("talk", 0, 1), ("talk", 1, 0), ("whisper", 0, 0)])

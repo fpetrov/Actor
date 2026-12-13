@@ -12,7 +12,10 @@ from .play import distance
 
 OPEN = ("talk", "whisper")
 FIRST_REPLY = .38
-TURN_SECONDS = .63
+VOLUNTEER_STEP = .63
+# Give a controller a complete 400 ms observation period to respond,
+# then another to hear a reply. The small margin covers tick rounding.
+TURN_SECONDS = .81
 DELIVERY_GAP = .40
 STALE_AFTER = 6.
 OFFERS = {"stay": "along", "invite_kit": "accept_kit", "invite_bell": "accept_bell", "invite_meet": "accept_meet",
@@ -146,10 +149,11 @@ def _audience(book, view, row):
 
 
 def delay(book, view, row):
+    """Time for movement to yield to a conversation or a new errand offer."""
     if row.target or row.called:
         return .35
     order = _audience(book, view, row)
-    return FIRST_REPLY + TURN_SECONDS * order.index(book.me) if order else STALE_AFTER
+    return FIRST_REPLY + VOLUNTEER_STEP * order.index(book.me) if order else STALE_AFTER
 
 
 def reply_turn(book, view, row, now):
@@ -165,6 +169,9 @@ def reply_turn(book, view, row, now):
     # Use the original receipt time, including any pre-observation delay.
     # Leave the next speaker time to hear the reply. The final turn can
     # use the rest of the existing freshness window without extending it.
+    # The message age crosses the wire as a float32. Quantize before
+    # assigning a tick on a boundary such as 1.8 s plus 200 ms.
+    age = round(age, 6)
     slot = math.floor((age - FIRST_REPLY) / TURN_SECONDS)
     next_start = FIRST_REPLY + (slot + 1) * TURN_SECONDS
     return (order[slot % len(order)] == book.me
@@ -185,7 +192,7 @@ def may_decline(book, view, row, now):
     # Give even the last possible volunteer a delivery interval. A refusal
     # may expire unheard if everyone moves apart or is busy. No one stops
     # or postpones a task to wait for this extra window.
-    return now - row.when >= FIRST_REPLY + TURN_SECONDS * (len(order) + order.index(book.me))
+    return now - row.when >= FIRST_REPLY + VOLUNTEER_STEP * (len(order) + order.index(book.me))
 
 
 def engaged(book, peer, now, *, since=0., pair=None):
