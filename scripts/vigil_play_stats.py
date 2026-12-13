@@ -9,9 +9,10 @@ import math
 
 from actor_runtime.skills import SkillError
 from actor_vigil.clarification import DIRECT
-from actor_vigil.dialogue import interpret, vocabulary
+from actor_vigil import companion
+from actor_vigil.dialogue import PARTINGS, interpret, normalize, vocabulary
 from actor_vigil.discussion import INVITATIONS, REPLIES
-from actor_vigil.neighbours import ACTIVITY, OFFERS
+from actor_vigil.neighbours import ACTIVITY, OFFERS, destination
 from actor_vigil.play import BEAST, OBSERVATIONS, View, distance
 
 
@@ -138,9 +139,106 @@ class Street:
             return
         self.heard[row.target][outcome] += 1
         del self.pending[row.target]
+        if outcome == "accepted":
+            return original, reply
 
     def counts(self, player):
         return {key: self.heard.get(player, {}).get(key, 0) for key in self.KEYS}
+
+
+def xy(point):
+    return point.x, point.y
+
+
+def near_altar(view):
+    return any(site.kind == "rune" and distance(site.at, view.watch.position) <= 50 for site in view.nearby.sites)
+
+
+class AfterAcceptance:
+    """Count observations after an agreement. Never infer a route from the chat alone."""
+
+    KEYS = ("walked", "at_place", "bandage", "order", "altar", "bell")
+
+    def __init__(self):
+        self.totals = defaultdict(Counter)
+        self.peer = 0
+
+    def hear(self, row, agreed, view, lexicon):
+        me = view.watch.earshot.self
+        if self.peer and self.intent in ("along", "accept_meet") and normalize(row.words) in PARTINGS:
+            if ({row.person, row.target} == {me, self.peer}
+                    or self.public and row.person == self.peer and not row.target):
+                self.peer = 0
+        if row.person != me:
+            return
+        # Even an unmatched second promise invalidates attribution to this one.
+        if not agreed:
+            if self.peer and interpret(row.words, lexicon).intent in OFFERS.values():
+                self.peer = 0
+            return
+        original, reply = agreed
+        w = view.watch
+        self.peer = 0
+        if view.phase not in ("day", "night") or not 0 <= row.age <= .5 or row.day != w.stamp.day:
+            return
+        self.public = not original.target
+        self.intent, self.number = reply.intent, row.number
+        self.scope = w.stamp.round, row.day
+        self.point = xy(w.position)
+        if self.intent == "along":
+            peer = view.person(row.target)
+            if peer is None or view.nearby.partial:
+                return
+            self.leader = xy(peer.at)
+        elif self.intent == "accept_meet":
+            self.place = destination(view, reply.place)
+            if not self.place or math.dist(self.point, self.place) <= 40:
+                return
+        elif self.intent == "accept_kit":
+            if view.total("Bandage") or w.coins < 3:
+                return
+            self.coins = w.coins
+        elif self.intent == "accept_order":
+            self.orders = view.work.order.completed_today
+        elif self.intent == "accept_watch" and (view.nearby.partial or near_altar(view)):
+            return
+        self.peer = row.target
+
+    def check(self, view):
+        if not self.peer:
+            return
+        w, job = view.watch, self.intent
+        direct = next((r for r in w.earshot.recent if r.number == self.number), None)
+        if (not direct or w.out or self.scope != (w.stamp.round, w.stamp.day)
+                or job not in ("along", "accept_bell") and view.phase != "day"):
+            self.peer = 0
+            return
+        outcome = None
+        if job == "along":
+            echo = companion.acceptance(view, self.peer)
+            gap = companion.safe_distance(view, self.peer)
+            if not echo or echo.number != self.number or gap is None:
+                self.peer = 0
+                return
+            if (gap <= companion.CLOSE and math.dist(self.point, xy(w.position)) >= 24
+                    and math.dist(self.leader, xy(view.person(self.peer).at)) >= 48):
+                outcome = "walked"
+        elif job == "accept_meet" and 0 <= direct.age < 14 and math.dist(xy(w.position), self.place) <= 40:
+            outcome = "at_place"
+        elif job == "accept_kit" and view.total("Bandage") and w.coins <= self.coins - 3:
+            outcome = "bandage"
+        elif job == "accept_order" and view.work.order.completed_today > self.orders:
+            outcome = "order"
+        elif job == "accept_watch" and w.clock < .48 and near_altar(view):
+            outcome = "altar"
+        elif job == "accept_bell" and view.called_by_self:
+            outcome = "bell"
+        if outcome:
+            self.totals[self.peer][outcome] += 1
+            self.peer = 0
+
+    def counts(self, player):
+        return {key: self.totals.get(player, {}).get(key, 0) for key in self.KEYS}
 
 
 class Seat:
@@ -152,6 +250,7 @@ class Seat:
         self.councils = defaultdict(Counter)
         self.exchanges = defaultdict(Exchanges)
         self.street = Street()
+        self.after = AfterAcceptance()
         self.lexicon = None
         self.started, self.finished, self.gaps = set(), set(), set()
         self.witnessed = set()
@@ -172,6 +271,7 @@ class Seat:
         self.at_workshop.sample(now, w.position, mobile and view.work.HasField("workshop")
                                 and distance(w.position, view.work.workshop) <= 45)
         if not w.HasField("earshot"):
+            self.after.peer = 0
             return
         book = w.earshot
         if not self.me:
@@ -179,6 +279,7 @@ class Seat:
             self.roster = {p.ref for p in book.participants}
         if book.self != self.me or {p.ref for p in book.participants} != self.roster:
             self.gaps.add(day)
+            self.after.peer = 0
             return
         if view.phase == "discussion":
             self.started.add(day)
@@ -190,13 +291,15 @@ class Seat:
                 continue
             if row.number != self.last + 1:
                 self.gaps.update((day, row.day))
+                self.after.peer = 0
             self.last = row.number
             if row.kind == "sight_rune":
                 self.runes += 1
                 self.witnessed.add(row.person)
             note = None
             if row.kind in DIRECT and row.person in self.roster:
-                self.street.observe(row, book, self.words(book))
+                agreed = self.street.observe(row, book, self.words(book))
+                self.after.hear(row, agreed, view, self.words(book))
             if row.kind == "council":
                 self.councils[row.day][row.person] += 1
                 if row.person in self.roster:
@@ -208,6 +311,7 @@ class Seat:
                     note = note or interpret(row.words, self.words(book))
                     if note.intent == "report" and note.subject in self.witnessed:
                         self.told += 1
+        self.after.check(view)
         if view.phase == "discussion" and day in self.exchanges:
             self.exchanges[day].advance(book.recent)
 
@@ -234,6 +338,7 @@ class Seat:
     def counts(self, player=None):
         return dict(outside=self.outside, rune_sights=self.runes, rune_reports=self.told,
                     street=self.street.counts(player) if player is not None else None,
+                    after_accepting=self.after.counts(player) if player is not None else None,
                     incomplete=bool(self.gaps or not self.me), near_beast=self.close.counts(),
                     near_workshop=self.at_workshop.counts())
 
@@ -317,3 +422,17 @@ def save(directory, report):
                   f"заговорил в {row['next_within_9s']} из {row['invitations']} случаев. "
                   f"Вы продолжили сами {row['continued']} раз, неполных наблюдений {row['unknown']}.",
                   flush=True)
+    for i, agent in enumerate(report.get("agents", ()), 1):
+        counts = agent.get("street")
+        observed = agent.get("after_accepting")
+        if not counts or not counts["heard"] or not observed:
+            continue
+        actions = ", ".join(f"{label} ×{observed[key]}" for key, label in (
+            ("walked", "прошёл рядом"), ("at_place", "дошёл до места встречи"), ("bandage", "получил повязку"),
+            ("order", "выполнил заказ"), ("altar", "подошёл к алтарю"), ("bell", "созвал сход")) if observed[key])
+        note = " Наблюдения неполные." if agent["incomplete"] else ""
+        print(f"Агент {i} услышал в деревне {counts['heard']} ваших реплик. "
+              f"Ответов на вопросы и приветствия {counts['answers']}, согласий {counts['accepted']}, "
+              f"отказов {counts['declined']}, ответов о наличии повязки {counts['ready']}.{note}", flush=True)
+        if actions:
+            print(f"После согласия агент {i} {actions}.", flush=True)

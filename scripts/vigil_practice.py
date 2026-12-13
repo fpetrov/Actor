@@ -95,6 +95,10 @@ def street_result(case, seed, r, *, first):
           "Unconfirmed street dialogue")
     data = dict(delay_s=measure(r, "delay_s", 8), contact_px=count(r, "contact_px"),
                 answers=answers, accepted=accepted, first_replied=r["first_replied"])
+    action = {"walk": "walked", "named": "walked", "chat": "walked", "quick": "walked", "kit": "bandage",
+              "order": "order", "bell": "bell", "mill": "at_place", "detour": "at_place"}.get(case)
+    check(r["local_effects"] == ([action] if action else []), "The volunteer did not confirm the action")
+    data["local_effects"] = r["local_effects"]
     if first:
         check(count(counts, "declined") == int(case == "short") and count(counts, "ready") == int(case == "packed"),
               "Wrong decision on a named request")

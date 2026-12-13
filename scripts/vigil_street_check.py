@@ -154,7 +154,7 @@ async def follow_up(steps, leader, volunteer, reply, names, case):
 
 
 async def prepare(session, case):
-    """Make a real purchase before the question. All agents start play in the square."""
+    """Take the same trip with or without a purchase. Start the conversation back in the square."""
     w = local.state(session)
     require(w.coins == 3 and not w.inventory, "Expected the ordinary empty bag")
     steps = SkillScheduler(session, SkillRegistry.discover())
@@ -189,6 +189,15 @@ def check_counts(case, seats, *, first=False):
                 "Unexpected answer to the named request")
         return {k: totals[k] for k in ("accepted", "answers", "declined", "ready")}
     return dict(accepted=totals["accepted"], answers=totals["answers"])
+
+
+def action_count(case, rows):
+    """Cross-check the guest's observations against what the volunteer could confirm."""
+    keys = [key for s in rows for key, n in s["after_accepting"].items() for _ in range(n)]
+    expected = {"walk": "walked", "named": "walked", "quick": "walked", "chat": "walked",
+                "mill": "at_place", "detour": "at_place", "kit": "bandage", "bell": "bell", "order": "order"}
+    require(keys == ([expected[case]] if case in expected else []), "Wrong outcome in the local debrief")
+    return keys
 
 
 async def exercise(sessions, case, *, counts=False, first=False):
@@ -292,6 +301,7 @@ async def exercise(sessions, case, *, counts=False, first=False):
             outcome.update(answer=expected, other_answers=0)
     if counts:
         outcome["local_counts"] = check_counts(case, observers, first=first)
+        outcome["local_effects"] = action_count(case, stats.summary(observers, True)["agents"])
     return dict(case=case, recipients=len(agents), echoes=1, delay_s=delay, contact_px=gap,
                 first_replied=volunteer is agents[0], **outcome)
 

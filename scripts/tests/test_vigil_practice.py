@@ -16,7 +16,7 @@ def street(name="hello", **kwargs):
     answers = int(event in ("hello", "chat", "resume", "quick", "passing"))
     accepted = int(event not in ("packed", "short", "hello", "resume", "passing")) + int(event == "detour")
     counters = dict(answers=answers, accepted=accepted)
-    r = dict(case=event, seed=seed, recipients=3, echoes=1, first_addressed=group,
+    r = dict(case=event, seed=seed, recipients=3, echoes=1, first_addressed=group, local_effects=[],
              first_replied=group, delay_s=.65, contact_px=10, local_counts=counters, private="QuietSecret")
     if group:
         counters.update(declined=int(event == "short"), ready=int(event == "packed"))
@@ -26,15 +26,16 @@ def street(name="hello", **kwargs):
     if event in ("chat", "quick", "resume"):
         r.update(typing_px=0, resumed_px=57, waited_s=1.9 if event == "quick" else 3.1)
     if event in ("chat", "quick", "walk", "named"):
-        r.update(released=True, leader_px=91, volunteer_px=55, gap_px=39, same_speaker=True)
+        r.update(released=True, leader_px=91, volunteer_px=55, gap_px=39, same_speaker=True, local_effects=["walked"])
     if event in ("mill", "detour", "cancel"):
         r.update(arrived=True, start_px=280, caller_px=23, volunteer_px=34, same_speaker=True, released_px=83)
+        r.update(local_effects=[] if event == "cancel" else ["at_place"])
     if event == "kit":
-        r.update(remaining_coins=0, stocked=True, reported=True)
+        r.update(remaining_coins=0, stocked=True, reported=True, local_effects=["bandage"])
     if event == "bell":
-        r.update(caller=True, council=True)
+        r.update(caller=True, council=True, local_effects=["bell"])
     if event == "order":
-        r.update(delivered=True)
+        r.update(delivered=True, local_effects=["order"])
     return {**r, **kwargs}
 
 
@@ -80,6 +81,8 @@ def test_practice_draws_are_not_counted_as_paired_matches():
     ("kit-funded", {"first_addressed": False}), ("kit-funded", {"starting_coins": 1}),
     ("kit-short", {"carried_kit": True}), ("kit-short", {"answer": "ready"}),
     ("kit-packed", {"other_answers": 1}), ("kit-packed", {"answer": "decline"}),
+    ("kit", {"local_effects": []}), ("cancel", {"local_effects": ["walked"]}),
+    ("chat", {"local_effects": ["walked", "walked"]}), ("order", {"local_effects": ["Secret"]}),
     ("kit-short", {"local_counts": dict(answers=0, accepted=0, declined=0, ready=1)}),
     ("detour", {"same_speaker": False}), ("mill", {"start_px": 100}), ("mill", {"caller_px": 41}),
     ("cancel", {"released_px": 15}), ("order", {"delivered": False}), ("bell", {"caller": False}),

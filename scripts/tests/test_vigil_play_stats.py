@@ -301,3 +301,108 @@ def test_supplies_rehearsal_counts_the_actual_answer_and_rejects_another(case, i
         accepted=int(case == "kit"), answers=0, ready=int(case == "packed"), declined=int(case == "short"))
     with pytest.raises(RuntimeError):
         check.check_counts("short" if case != "short" else "packed", seats, first=True)
+
+
+def follow_view(i, intent, *, moved=0, leader=0, current=(), phase="day", day=1, age=0., has_kit=False,
+                coins=3, orders=0, altar=False, bell=False, at_mill=False, hidden=False):
+    from actor_vigil.dialogue import MILL
+    invite = {
+        "along": "Давайте вместе ходить", "accept_meet": "Пойдём вместе к мельнице?",
+        "accept_kit": "Сходите за повязкой", "accept_order": "Помогите с заказами",
+        "accept_bell": "Можете созвать сход?", "accept_watch": "Проверьте алтари",
+    }[intent]
+    rows = [street_line(1, 8, invite, age=age + .75),
+            utter(2, 2, intent, age=age, place="mill" if intent == "accept_meet" else "")]
+    v = observation(i, 2, phase, [*rows, *current], day)
+    if bell:
+        v.council.self = 2
+        v.council.called_by_self = True
+    if not hidden:
+        v.nearby.people.add(ref=8, at=pb.Point(x=v.watch.position.x + leader + 5, y=v.watch.position.y))
+    v.watch.position.x += moved
+    if at_mill:
+        v.watch.position.x, v.watch.position.y = MILL
+    if altar:
+        v.nearby.sites.add(kind="rune", at=v.watch.position)
+    v.work.order.completed_today = orders
+    v.watch.coins = coins
+    if has_kit:
+        v.watch.inventory.add(item="Bandage", count=1)
+    return v
+
+
+@pytest.mark.parametrize("intent,proof,field", [
+    ("along", dict(moved=57, leader=93), "walked"),
+    ("accept_meet", dict(at_mill=True), "at_place"),
+    ("accept_kit", dict(has_kit=True, coins=0), "bandage"),
+    ("accept_order", dict(orders=1), "order"),
+    ("accept_bell", dict(phase="discussion", bell=True), "bell"),
+    ("accept_watch", dict(altar=True), "altar"),
+])
+def test_one_observation_for_each_accepted_human_request(intent, proof, field):
+    seat = stats.Seat()
+    seat.see(follow_view(1, intent), 1.)
+    assert seat.counts(8)["street"]["accepted"] == 1
+    assert not any(seat.counts(8)["after_accepting"].values())
+    for i in range(2, 5):
+        seat.see(follow_view(i, intent, age=i/5, **proof), i)
+    row = seat.counts(8)["after_accepting"]
+    assert row[field] == sum(row.values()) == 1
+    assert not any(seat.counts(5)["after_accepting"].values())
+    assert seat.counts(None)["after_accepting"] is None
+
+
+@pytest.mark.parametrize("intent,initial,change", [
+    ("along", {}, dict(moved=60)),
+    ("along", {}, dict(leader=48)),
+    ("along", {}, dict(moved=40, leader=120)),
+    ("along", {}, dict(moved=40, leader=70, hidden=True)),
+    ("along", {}, dict(moved=40, leader=70, age=12.1)),
+    ("along", {}, dict(moved=40, leader=70, current=[street_line(3, 8, "Разойдёмся")])),
+    ("accept_meet", dict(at_mill=True), dict(at_mill=True)),
+    ("accept_meet", {}, dict(at_mill=True, age=14)),
+    ("accept_meet", {}, dict(at_mill=True, current=[street_line(3, 8, "Дальше я сам")])),
+    ("accept_kit", dict(has_kit=True), dict(has_kit=True, coins=0)),
+    ("accept_kit", {}, dict(has_kit=True, coins=1)),
+    ("accept_kit", {}, dict(coins=0)),
+    ("accept_kit", {}, dict(has_kit=True, coins=0, day=2)),
+    ("accept_kit", {}, dict(has_kit=True, coins=0, current=[utter(3, 2, "accept_bell", target=5)])),
+    ("accept_kit", {}, dict(has_kit=True, coins=0, current=[street_line(4, 8, "Привет")])),
+    ("accept_order", dict(orders=1), dict(orders=1)),
+    ("accept_order", dict(age=.9), dict(orders=1, age=3)),
+    ("accept_bell", {}, dict(phase="discussion")),
+    ("accept_bell", {}, dict(bell=True)),
+    ("accept_watch", dict(altar=True), dict(altar=True)),
+])
+def test_other_actions_existing_items_and_departures_do_not_verify_a_promise(intent, initial, change):
+    seat = stats.Seat()
+    seat.see(follow_view(1, intent, **initial), 1.)
+    seat.see(follow_view(2, intent, **change), 1.3)
+    assert not any(seat.counts(8)["after_accepting"].values())
+
+
+def test_human_gets_local_outcomes_without_names_and_no_human_means_no_inference(tmp_path, capsys):
+    me, other = stats.Seat(), stats.Seat()
+    me.see(follow_view(1, "along"), 1.)
+    me.see(follow_view(2, "along", age=.24, moved=30, leader=70), 1.24)
+    other.see(observation(1, 5, "day"), 1.)
+    assert stats.summary([me], True)["agents"][0]["after_accepting"] is None
+    report = stats.summary([me, other], True)
+    stats.save(tmp_path, report)
+    out = capsys.readouterr().out
+    assert "агент 1 прошёл рядом ×1" in out and "Агент 2" not in out
+    for label in ("Иней", "Лев", "Марта", "вместе ходить", "villager", "420", "311"):
+        assert label not in out + (tmp_path / "debrief.json").read_text()
+
+
+def test_rehearsal_requires_the_same_outcome_with_no_other_confirmed_actions():
+    import vigil_street_check as check
+    seat = stats.Seat()
+    seat.see(follow_view(1, "along"), 1.)
+    seat.see(follow_view(2, "along", moved=45, leader=60, age=.22), 1.22)
+    row = seat.counts(8)
+    assert check.action_count("walk", [row]) == ["walked"]
+    assert check.action_count("hello", [seat.counts(5)]) == []
+    for case, rows in (("walk", []), ("walk", [row, row]), ("kit", [row]), ("cancel", [row])):
+        with pytest.raises(RuntimeError):
+            check.action_count(case, rows)
