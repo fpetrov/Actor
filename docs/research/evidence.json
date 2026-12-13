@@ -223,6 +223,11 @@
       "entry": "scripts/vigil_claims.py",
       "status": "field"
     },
+    "vigil-claims-timing": {
+      "code": "c5cc0d386b3eee7f8577b619cc100f5385200d72",
+      "entry": "scripts/vigil_claims.py",
+      "status": "field"
+    },
     "vigil-clean": {
       "code": "6759b12c13e4036658cdee691d5ff22d7ffa4bb0",
       "entry": "scripts/vigil_compare.py",
@@ -275,6 +280,11 @@
     },
     "vigil-corroboration-coordination": {
       "code": "80563a4f98db2231cd6270171f7b751caab58376",
+      "entry": "scripts/vigil_corroboration.py",
+      "status": "field"
+    },
+    "vigil-corroboration-timing": {
+      "code": "c5cc0d386b3eee7f8577b619cc100f5385200d72",
       "entry": "scripts/vigil_corroboration.py",
       "status": "field"
     },
@@ -359,6 +369,11 @@
       "entry": "scripts/vigil_horizons.py",
       "status": "field"
     },
+    "vigil-horizons-timing": {
+      "code": "c5cc0d386b3eee7f8577b619cc100f5385200d72",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
     "vigil-inquiry": {
       "code": "ed83b05552256a8dc8dc2e6bb206e89b12ca5726",
       "entry": "scripts/vigil_matrix.py",
@@ -391,6 +406,11 @@
     },
     "vigil-intentions-professions": {
       "code": "dd484a5a96da137a76d39663cdc5e6789e056072",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
+    "vigil-intentions-timing": {
+      "code": "c5cc0d386b3eee7f8577b619cc100f5385200d72",
       "entry": "scripts/vigil_horizons.py",
       "status": "field"
     },
@@ -618,6 +638,26 @@
       "entry": "scripts/vigil_compare.py",
       "status": "withdrawn"
     },
+    "vigil-timing": {
+      "code": "6f3af358bc072bb5d9f2ff2e77af0df5423b4de5",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-timing-beliefs": {
+      "code": "c5cc0d386b3eee7f8577b619cc100f5385200d72",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-timing-logs": {
+      "code": "c5cc0d386b3eee7f8577b619cc100f5385200d72",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
+    "vigil-timing-openings": {
+      "code": "c5cc0d386b3eee7f8577b619cc100f5385200d72",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
     "vigil-training": {
       "code": "19c6e92711b6cb2cc8bcc510fde218c4f1e3d430",
       "entry": "scripts/vigil_study.py",
@@ -742,6 +782,11 @@
     "routes": {
       "beliefs": "vigil-routes-beliefs",
       "logs": "vigil-routes-logs"
+    },
+    "timing": {
+      "beliefs": "vigil-timing-beliefs",
+      "logs": "vigil-timing-logs",
+      "openings": "vigil-timing-openings"
     }
   }
 }

@@ -1,0 +1,173 @@
+{
+  "config_sha256": "98575ce9cf7bc3fb9885a430e5bdfe515e14aa0cd2311fbcae6f4334becc208e",
+  "different": 0,
+  "included": 108,
+  "methods": {
+    "additional": {
+      "abstained": 0,
+      "correct": 92,
+      "mistaken": 16
+    },
+    "automatic": {
+      "abstained": 4,
+      "correct": 88,
+      "mistaken": 16
+    },
+    "evidence": {
+      "abstained": 74,
+      "correct": 34,
+      "mistaken": 0
+    },
+    "guarded": {
+      "abstained": 58,
+      "correct": 50,
+      "mistaken": 0
+    },
+    "high": {
+      "abstained": 74,
+      "correct": 34,
+      "mistaken": 0
+    },
+    "unanimous": {
+      "abstained": 58,
+      "correct": 50,
+      "mistaken": 0
+    }
+  },
+  "paired": {
+    "additional": {
+      "abstained": {
+        "blocks": 12,
+        "ci95": [
+          -0.791667,
+          -0.5
+        ],
+        "delta": -0.659722
+      },
+      "correct": {
+        "blocks": 12,
+        "ci95": [
+          0.375,
+          0.708333
+        ],
+        "delta": 0.548611
+      },
+      "mistaken": {
+        "blocks": 12,
+        "ci95": [
+          0.027778,
+          0.194444
+        ],
+        "delta": 0.111111
+      }
+    },
+    "automatic": {
+      "abstained": {
+        "blocks": 12,
+        "ci95": [
+          -0.791667,
+          -0.25
+        ],
+        "delta": -0.576389
+      },
+      "correct": {
+        "blocks": 12,
+        "ci95": [
+          0.138889,
+          0.701389
+        ],
+        "delta": 0.465278
+      },
+      "mistaken": {
+        "blocks": 12,
+        "ci95": [
+          0.027778,
+          0.194444
+        ],
+        "delta": 0.111111
+      }
+    },
+    "guarded": {
+      "abstained": {
+        "blocks": 12,
+        "ci95": [
+          -0.194444,
+          -0.027778
+        ],
+        "delta": -0.111111
+      },
+      "correct": {
+        "blocks": 12,
+        "ci95": [
+          0.027778,
+          0.194444
+        ],
+        "delta": 0.111111
+      },
+      "mistaken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      }
+    },
+    "high": {
+      "abstained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "correct": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      }
+    },
+    "unanimous": {
+      "abstained": {
+        "blocks": 12,
+        "ci95": [
+          -0.194444,
+          -0.027778
+        ],
+        "delta": -0.111111
+      },
+      "correct": {
+        "blocks": 12,
+        "ci95": [
+          0.027778,
+          0.194444
+        ],
+        "delta": 0.111111
+      },
+      "mistaken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      }
+    }
+  },
+  "support": {
+    "conflicting": 58,
+    "supported": 16
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "plan": {
+    "arms": {
+      "early": {
+        "channels": "personal",
+        "conduct": "early",
+        "memory": "evidence",
+        "silent": false
+      },
+      "evidence": {
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "recent": {
+        "channels": "personal",
+        "memory": "recent",
+        "silent": false
+      },
+      "rush": {
+        "channels": "personal",
+        "conduct": "early",
+        "memory": "recent",
+        "silent": false
+      }
+    },
+    "order_seed": 81709,
+    "reference": "evidence",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      1260,
+      1261,
+      1262,
+      1263,
+      1264,
+      1265,
+      1266,
+      1267,
+      1268,
+      1269,
+      1270,
+      1271
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "scores": "520496cd214438f810fbb3bdb5b72579cd2fc56f39f52f4939e3bddd9ff8b09d",
+  "study": "vigil.openings.v1"
+}

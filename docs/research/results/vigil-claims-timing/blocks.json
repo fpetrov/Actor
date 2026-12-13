@@ -1,0 +1,6121 @@
+{
+  "all": {
+    "1260": {
+      "actual": {
+        "abstained": 6,
+        "correct": 2,
+        "mistaken": 4
+      },
+      "ballots": 12,
+      "excluded": 0,
+      "included": 12,
+      "models": {
+        "attributed": {
+          "brier": 4.236731,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "evidence": {
+          "abstained": 8,
+          "brier": 4.844368,
+          "correct": 4
+        },
+        "full": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "full_neutral": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "order": {
+          "brier": 4.214061,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "recent": {
+          "abstained": 8,
+          "brier": 12.897959,
+          "mistaken": 4
+        },
+        "story": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "story_neutral": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "support": {
+          "abstained": 2,
+          "brier": 7.467219,
+          "correct": 6,
+          "mistaken": 4
+        },
+        "uniform": {
+          "abstained": 12,
+          "brier": 8.0
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 10,
+        "denied_positive": 14,
+        "denied_true": 6,
+        "endorsed_informative": 8,
+        "endorsed_positive": 12,
+        "endorsed_true": 4,
+        "first_target_informative": 8,
+        "first_target_positive": 8,
+        "first_target_true": 0,
+        "identified_informative": 8,
+        "identified_positive": 8,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 4,
+        "named_me_positive": 4,
+        "named_me_true": 4,
+        "opened_informative": 12,
+        "opened_positive": 12,
+        "opened_true": 12,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 8,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 12,
+        "rune_witness_positive": 12,
+        "rune_witness_true": 12,
+        "symmetric": 0,
+        "testified_informative": 12,
+        "testified_positive": 12,
+        "testified_true": 12
+      }
+    },
+    "1261": {
+      "actual": {
+        "abstained": 6,
+        "correct": 2,
+        "mistaken": 4
+      },
+      "ballots": 12,
+      "excluded": 0,
+      "included": 12,
+      "models": {
+        "attributed": {
+          "brier": 4.236731,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "evidence": {
+          "abstained": 8,
+          "brier": 4.844368,
+          "correct": 4
+        },
+        "full": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "full_neutral": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "order": {
+          "brier": 4.214061,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "recent": {
+          "abstained": 8,
+          "brier": 12.897959,
+          "mistaken": 4
+        },
+        "story": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "story_neutral": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "support": {
+          "abstained": 2,
+          "brier": 7.467219,
+          "correct": 6,
+          "mistaken": 4
+        },
+        "uniform": {
+          "abstained": 12,
+          "brier": 8.0
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 10,
+        "denied_positive": 14,
+        "denied_true": 6,
+        "endorsed_informative": 8,
+        "endorsed_positive": 12,
+        "endorsed_true": 4,
+        "first_target_informative": 8,
+        "first_target_positive": 8,
+        "first_target_true": 0,
+        "identified_informative": 8,
+        "identified_positive": 8,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 4,
+        "named_me_positive": 4,
+        "named_me_true": 4,
+        "opened_informative": 12,
+        "opened_positive": 12,
+        "opened_true": 12,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 8,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 12,
+        "rune_witness_positive": 12,
+        "rune_witness_true": 12,
+        "symmetric": 0,
+        "testified_informative": 12,
+        "testified_positive": 12,
+        "testified_true": 12
+      }
+    },
+    "1262": {
+      "actual": {
+        "correct": 8
+      },
+      "ballots": 12,
+      "excluded": 4,
+      "included": 8,
+      "models": {
+        "attributed": {
+          "brier": 0.874747,
+          "correct": 8
+        },
+        "evidence": {
+          "abstained": 4,
+          "brier": 2.381011,
+          "correct": 4
+        },
+        "full": {
+          "brier": 0.877153,
+          "correct": 8
+        },
+        "full_neutral": {
+          "brier": 0.877153,
+          "correct": 8
+        },
+        "order": {
+          "brier": 0.883898,
+          "correct": 8
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 0.729319,
+          "correct": 7
+        },
+        "story": {
+          "brier": 0.869847,
+          "correct": 8
+        },
+        "story_neutral": {
+          "brier": 0.869847,
+          "correct": 8
+        },
+        "support": {
+          "abstained": 2,
+          "brier": 1.605973,
+          "correct": 6
+        },
+        "uniform": {
+          "abstained": 8,
+          "brier": 5.333333
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 8,
+        "denied_positive": 10,
+        "denied_true": 8,
+        "endorsed_informative": 8,
+        "endorsed_positive": 10,
+        "endorsed_true": 8,
+        "first_target_informative": 7,
+        "first_target_positive": 7,
+        "first_target_true": 6,
+        "identified_informative": 8,
+        "identified_positive": 10,
+        "identified_true": 8,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 2,
+        "named_me_positive": 2,
+        "named_me_true": 2,
+        "opened_informative": 8,
+        "opened_positive": 8,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 10,
+        "rune_claim_true": 8,
+        "rune_witness_informative": 8,
+        "rune_witness_positive": 12,
+        "rune_witness_true": 4,
+        "symmetric": 0,
+        "testified_informative": 8,
+        "testified_positive": 12,
+        "testified_true": 4
+      }
+    },
+    "1263": {
+      "actual": {
+        "abstained": 6,
+        "correct": 2,
+        "mistaken": 4
+      },
+      "ballots": 12,
+      "excluded": 0,
+      "included": 12,
+      "models": {
+        "attributed": {
+          "brier": 4.236731,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "evidence": {
+          "abstained": 8,
+          "brier": 4.844368,
+          "correct": 4
+        },
+        "full": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "full_neutral": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "order": {
+          "brier": 4.214061,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "recent": {
+          "abstained": 8,
+          "brier": 12.897959,
+          "mistaken": 4
+        },
+        "story": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "story_neutral": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "support": {
+          "abstained": 2,
+          "brier": 7.467219,
+          "correct": 6,
+          "mistaken": 4
+        },
+        "uniform": {
+          "abstained": 12,
+          "brier": 8.0
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 10,
+        "denied_positive": 14,
+        "denied_true": 6,
+        "endorsed_informative": 8,
+        "endorsed_positive": 12,
+        "endorsed_true": 4,
+        "first_target_informative": 8,
+        "first_target_positive": 8,
+        "first_target_true": 0,
+        "identified_informative": 8,
+        "identified_positive": 8,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 4,
+        "named_me_positive": 4,
+        "named_me_true": 4,
+        "opened_informative": 12,
+        "opened_positive": 12,
+        "opened_true": 12,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 8,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 12,
+        "rune_witness_positive": 12,
+        "rune_witness_true": 12,
+        "symmetric": 0,
+        "testified_informative": 12,
+        "testified_positive": 12,
+        "testified_true": 12
+      }
+    },
+    "1264": {
+      "actual": {
+        "abstained": 4,
+        "correct": 4
+      },
+      "ballots": 12,
+      "excluded": 4,
+      "included": 8,
+      "models": {
+        "attributed": {
+          "brier": 1.504035,
+          "correct": 8
+        },
+        "evidence": {
+          "abstained": 8,
+          "brier": 4.087599
+        },
+        "full": {
+          "brier": 1.619337,
+          "correct": 8
+        },
+        "full_neutral": {
+          "brier": 1.619337,
+          "correct": 8
+        },
+        "order": {
+          "brier": 1.518702,
+          "correct": 8
+        },
+        "recent": {
+          "brier": 0.098094,
+          "correct": 8
+        },
+        "story": {
+          "brier": 1.618616,
+          "correct": 8
+        },
+        "story_neutral": {
+          "brier": 1.618616,
+          "correct": 8
+        },
+        "support": {
+          "brier": 0.783003,
+          "correct": 8
+        },
+        "uniform": {
+          "abstained": 8,
+          "brier": 5.333333
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 8,
+        "denied_positive": 8,
+        "denied_true": 8,
+        "endorsed_informative": 8,
+        "endorsed_positive": 8,
+        "endorsed_true": 8,
+        "first_target_informative": 8,
+        "first_target_positive": 8,
+        "first_target_true": 8,
+        "identified_informative": 8,
+        "identified_positive": 8,
+        "identified_true": 8,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 8,
+        "opened_positive": 8,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 8,
+        "rune_claim_true": 8,
+        "rune_witness_informative": 8,
+        "rune_witness_positive": 8,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 8,
+        "testified_positive": 8,
+        "testified_true": 0
+      }
+    },
+    "1265": {
+      "actual": {
+        "correct": 8
+      },
+      "ballots": 12,
+      "excluded": 4,
+      "included": 8,
+      "models": {
+        "attributed": {
+          "brier": 0.874747,
+          "correct": 8
+        },
+        "evidence": {
+          "abstained": 4,
+          "brier": 2.381011,
+          "correct": 4
+        },
+        "full": {
+          "brier": 0.877153,
+          "correct": 8
+        },
+        "full_neutral": {
+          "brier": 0.877153,
+          "correct": 8
+        },
+        "order": {
+          "brier": 0.883898,
+          "correct": 8
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 0.734694,
+          "correct": 7
+        },
+        "story": {
+          "brier": 0.869847,
+          "correct": 8
+        },
+        "story_neutral": {
+          "brier": 0.869847,
+          "correct": 8
+        },
+        "support": {
+          "abstained": 2,
+          "brier": 1.605973,
+          "correct": 6
+        },
+        "uniform": {
+          "abstained": 8,
+          "brier": 5.333333
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 8,
+        "denied_positive": 10,
+        "denied_true": 8,
+        "endorsed_informative": 8,
+        "endorsed_positive": 10,
+        "endorsed_true": 8,
+        "first_target_informative": 7,
+        "first_target_positive": 7,
+        "first_target_true": 6,
+        "identified_informative": 8,
+        "identified_positive": 10,
+        "identified_true": 8,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 2,
+        "named_me_positive": 2,
+        "named_me_true": 2,
+        "opened_informative": 8,
+        "opened_positive": 8,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 10,
+        "rune_claim_true": 8,
+        "rune_witness_informative": 8,
+        "rune_witness_positive": 12,
+        "rune_witness_true": 4,
+        "symmetric": 0,
+        "testified_informative": 8,
+        "testified_positive": 12,
+        "testified_true": 4
+      }
+    },
+    "1266": {
+      "actual": {
+        "correct": 4
+      },
+      "ballots": 12,
+      "excluded": 8,
+      "included": 4,
+      "models": {
+        "attributed": {
+          "abstained": 4,
+          "brier": 1.043977
+        },
+        "evidence": {
+          "brier": 0.362135,
+          "correct": 4
+        },
+        "full": {
+          "abstained": 4,
+          "brier": 0.96807
+        },
+        "full_neutral": {
+          "abstained": 4,
+          "brier": 0.96807
+        },
+        "order": {
+          "abstained": 4,
+          "brier": 0.833386
+        },
+        "recent": {
+          "brier": 0.032922,
+          "correct": 4
+        },
+        "story": {
+          "abstained": 4,
+          "brier": 1.147758
+        },
+        "story_neutral": {
+          "abstained": 4,
+          "brier": 1.147758
+        },
+        "support": {
+          "brier": 0.391502,
+          "correct": 4
+        },
+        "uniform": {
+          "abstained": 4,
+          "brier": 2.666667
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 4,
+        "denied_positive": 4,
+        "denied_true": 4,
+        "endorsed_informative": 4,
+        "endorsed_positive": 4,
+        "endorsed_true": 4,
+        "first_target_informative": 4,
+        "first_target_positive": 4,
+        "first_target_true": 4,
+        "identified_informative": 4,
+        "identified_positive": 4,
+        "identified_true": 4,
+        "multiple_informative": 4,
+        "multiple_positive": 4,
+        "multiple_true": 4,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 4,
+        "opened_positive": 4,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 4,
+        "rune_claim_positive": 4,
+        "rune_claim_true": 4,
+        "rune_witness_informative": 4,
+        "rune_witness_positive": 8,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 4,
+        "testified_positive": 8,
+        "testified_true": 0
+      }
+    },
+    "1267": {
+      "actual": {
+        "abstained": 4,
+        "correct": 4
+      },
+      "ballots": 12,
+      "excluded": 4,
+      "included": 8,
+      "models": {
+        "attributed": {
+          "brier": 1.504035,
+          "correct": 8
+        },
+        "evidence": {
+          "abstained": 8,
+          "brier": 4.087599
+        },
+        "full": {
+          "brier": 1.619337,
+          "correct": 8
+        },
+        "full_neutral": {
+          "brier": 1.619337,
+          "correct": 8
+        },
+        "order": {
+          "brier": 1.518702,
+          "correct": 8
+        },
+        "recent": {
+          "brier": 0.098094,
+          "correct": 8
+        },
+        "story": {
+          "brier": 1.618616,
+          "correct": 8
+        },
+        "story_neutral": {
+          "brier": 1.618616,
+          "correct": 8
+        },
+        "support": {
+          "brier": 0.783003,
+          "correct": 8
+        },
+        "uniform": {
+          "abstained": 8,
+          "brier": 5.333333
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 8,
+        "denied_positive": 8,
+        "denied_true": 8,
+        "endorsed_informative": 8,
+        "endorsed_positive": 8,
+        "endorsed_true": 8,
+        "first_target_informative": 8,
+        "first_target_positive": 8,
+        "first_target_true": 8,
+        "identified_informative": 8,
+        "identified_positive": 8,
+        "identified_true": 8,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 8,
+        "opened_positive": 8,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 8,
+        "rune_claim_true": 8,
+        "rune_witness_informative": 8,
+        "rune_witness_positive": 8,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 8,
+        "testified_positive": 8,
+        "testified_true": 0
+      }
+    },
+    "1268": {
+      "actual": {
+        "correct": 8
+      },
+      "ballots": 12,
+      "excluded": 4,
+      "included": 8,
+      "models": {
+        "attributed": {
+          "brier": 0.874747,
+          "correct": 8
+        },
+        "evidence": {
+          "abstained": 4,
+          "brier": 2.381011,
+          "correct": 4
+        },
+        "full": {
+          "brier": 0.877153,
+          "correct": 8
+        },
+        "full_neutral": {
+          "brier": 0.877153,
+          "correct": 8
+        },
+        "order": {
+          "brier": 0.883898,
+          "correct": 8
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 0.729319,
+          "correct": 7
+        },
+        "story": {
+          "brier": 0.869847,
+          "correct": 8
+        },
+        "story_neutral": {
+          "brier": 0.869847,
+          "correct": 8
+        },
+        "support": {
+          "abstained": 2,
+          "brier": 1.605973,
+          "correct": 6
+        },
+        "uniform": {
+          "abstained": 8,
+          "brier": 5.333333
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 8,
+        "denied_positive": 10,
+        "denied_true": 8,
+        "endorsed_informative": 8,
+        "endorsed_positive": 10,
+        "endorsed_true": 8,
+        "first_target_informative": 7,
+        "first_target_positive": 7,
+        "first_target_true": 6,
+        "identified_informative": 8,
+        "identified_positive": 10,
+        "identified_true": 8,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 2,
+        "named_me_positive": 2,
+        "named_me_true": 2,
+        "opened_informative": 8,
+        "opened_positive": 8,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 10,
+        "rune_claim_true": 8,
+        "rune_witness_informative": 8,
+        "rune_witness_positive": 12,
+        "rune_witness_true": 4,
+        "symmetric": 0,
+        "testified_informative": 8,
+        "testified_positive": 12,
+        "testified_true": 4
+      }
+    },
+    "1269": {
+      "actual": {
+        "abstained": 2,
+        "correct": 6
+      },
+      "ballots": 12,
+      "excluded": 4,
+      "included": 8,
+      "models": {
+        "attributed": {
+          "brier": 1.189391,
+          "correct": 8
+        },
+        "evidence": {
+          "abstained": 6,
+          "brier": 3.234305,
+          "correct": 2
+        },
+        "full": {
+          "brier": 1.26067,
+          "correct": 8
+        },
+        "full_neutral": {
+          "brier": 1.26067,
+          "correct": 8
+        },
+        "order": {
+          "brier": 1.217884,
+          "correct": 8
+        },
+        "recent": {
+          "brier": 0.240867,
+          "correct": 8
+        },
+        "story": {
+          "brier": 1.244232,
+          "correct": 8
+        },
+        "story_neutral": {
+          "brier": 1.244232,
+          "correct": 8
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 1.194488,
+          "correct": 7
+        },
+        "uniform": {
+          "abstained": 8,
+          "brier": 5.333333
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 8,
+        "denied_positive": 9,
+        "denied_true": 8,
+        "endorsed_informative": 8,
+        "endorsed_positive": 9,
+        "endorsed_true": 8,
+        "first_target_informative": 7,
+        "first_target_positive": 7,
+        "first_target_true": 6,
+        "identified_informative": 8,
+        "identified_positive": 9,
+        "identified_true": 8,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 8,
+        "opened_positive": 8,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 9,
+        "rune_claim_true": 8,
+        "rune_witness_informative": 8,
+        "rune_witness_positive": 10,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 8,
+        "testified_positive": 10,
+        "testified_true": 2
+      }
+    },
+    "1270": {
+      "actual": {
+        "abstained": 4,
+        "correct": 4
+      },
+      "ballots": 12,
+      "excluded": 4,
+      "included": 8,
+      "models": {
+        "attributed": {
+          "brier": 1.504035,
+          "correct": 8
+        },
+        "evidence": {
+          "abstained": 8,
+          "brier": 4.087599
+        },
+        "full": {
+          "brier": 1.619337,
+          "correct": 8
+        },
+        "full_neutral": {
+          "brier": 1.619337,
+          "correct": 8
+        },
+        "order": {
+          "brier": 1.518702,
+          "correct": 8
+        },
+        "recent": {
+          "brier": 0.098094,
+          "correct": 8
+        },
+        "story": {
+          "brier": 1.618616,
+          "correct": 8
+        },
+        "story_neutral": {
+          "brier": 1.618616,
+          "correct": 8
+        },
+        "support": {
+          "brier": 0.783003,
+          "correct": 8
+        },
+        "uniform": {
+          "abstained": 8,
+          "brier": 5.333333
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 8,
+        "denied_positive": 8,
+        "denied_true": 8,
+        "endorsed_informative": 8,
+        "endorsed_positive": 8,
+        "endorsed_true": 8,
+        "first_target_informative": 8,
+        "first_target_positive": 8,
+        "first_target_true": 8,
+        "identified_informative": 8,
+        "identified_positive": 8,
+        "identified_true": 8,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 8,
+        "opened_positive": 8,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 8,
+        "rune_claim_true": 8,
+        "rune_witness_informative": 8,
+        "rune_witness_positive": 8,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 8,
+        "testified_positive": 8,
+        "testified_true": 0
+      }
+    },
+    "1271": {
+      "actual": {
+        "abstained": 6,
+        "correct": 2,
+        "mistaken": 4
+      },
+      "ballots": 12,
+      "excluded": 0,
+      "included": 12,
+      "models": {
+        "attributed": {
+          "brier": 4.236731,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "evidence": {
+          "abstained": 8,
+          "brier": 4.844368,
+          "correct": 4
+        },
+        "full": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "full_neutral": {
+          "brier": 4.057141,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "order": {
+          "brier": 4.214061,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "recent": {
+          "abstained": 8,
+          "brier": 12.897959,
+          "mistaken": 4
+        },
+        "story": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "story_neutral": {
+          "brier": 4.038531,
+          "correct": 8,
+          "mistaken": 4
+        },
+        "support": {
+          "abstained": 2,
+          "brier": 7.467219,
+          "correct": 6,
+          "mistaken": 4
+        },
+        "uniform": {
+          "abstained": 12,
+          "brier": 8.0
+        }
+      },
+      "rooms": 4,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 10,
+        "denied_positive": 14,
+        "denied_true": 6,
+        "endorsed_informative": 8,
+        "endorsed_positive": 12,
+        "endorsed_true": 4,
+        "first_target_informative": 8,
+        "first_target_positive": 8,
+        "first_target_true": 0,
+        "identified_informative": 8,
+        "identified_positive": 8,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 4,
+        "named_me_positive": 4,
+        "named_me_true": 4,
+        "opened_informative": 12,
+        "opened_positive": 12,
+        "opened_true": 12,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 8,
+        "rune_claim_positive": 8,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 12,
+        "rune_witness_positive": 12,
+        "rune_witness_true": 12,
+        "symmetric": 0,
+        "testified_informative": 12,
+        "testified_positive": 12,
+        "testified_true": 12
+      }
+    }
+  },
+  "early": {
+    "1260": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1261": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1262": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.061364,
+          "correct": 2
+        },
+        "evidence": {
+          "brier": 0.168606,
+          "correct": 2
+        },
+        "full": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.078858,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.169984,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 0.607236,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 3,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 3,
+        "endorsed_true": 2,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 3,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 3,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 4,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 4,
+        "testified_true": 2
+      }
+    },
+    "1263": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1264": {
+      "actual": {
+        "abstained": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1265": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.061364,
+          "correct": 2
+        },
+        "evidence": {
+          "brier": 0.168606,
+          "correct": 2
+        },
+        "full": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.078858,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.169984,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 0.607236,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 3,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 3,
+        "endorsed_true": 2,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 3,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 3,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 4,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 4,
+        "testified_true": 2
+      }
+    },
+    "1266": {
+      "actual": {
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 2,
+      "included": 1,
+      "models": {
+        "attributed": {
+          "abstained": 1,
+          "brier": 0.260994
+        },
+        "evidence": {
+          "brier": 0.090534,
+          "correct": 1
+        },
+        "full": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "full_neutral": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "order": {
+          "abstained": 1,
+          "brier": 0.208347
+        },
+        "recent": {
+          "brier": 0.00823,
+          "correct": 1
+        },
+        "story": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "story_neutral": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "support": {
+          "brier": 0.097875,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 1,
+          "brier": 0.666667
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 1,
+        "denied_positive": 1,
+        "denied_true": 1,
+        "endorsed_informative": 1,
+        "endorsed_positive": 1,
+        "endorsed_true": 1,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 1,
+        "identified_informative": 1,
+        "identified_positive": 1,
+        "identified_true": 1,
+        "multiple_informative": 1,
+        "multiple_positive": 1,
+        "multiple_true": 1,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 1,
+        "opened_positive": 1,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 1,
+        "rune_claim_positive": 1,
+        "rune_claim_true": 1,
+        "rune_witness_informative": 1,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 1,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1267": {
+      "actual": {
+        "abstained": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1268": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.061364,
+          "correct": 2
+        },
+        "evidence": {
+          "brier": 0.168606,
+          "correct": 2
+        },
+        "full": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.078858,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.169984,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 0.607236,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 3,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 3,
+        "endorsed_true": 2,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 3,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 3,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 4,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 4,
+        "testified_true": 2
+      }
+    },
+    "1269": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.061364,
+          "correct": 2
+        },
+        "evidence": {
+          "brier": 0.168606,
+          "correct": 2
+        },
+        "full": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.046167,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.078858,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.169984,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 0.607236,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 3,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 3,
+        "endorsed_true": 2,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 3,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 2,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 3,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 4,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 4,
+        "testified_true": 2
+      }
+    },
+    "1270": {
+      "actual": {
+        "abstained": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1271": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    }
+  },
+  "evidence": {
+    "1260": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1261": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1262": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.061364,
+          "correct": 2
+        },
+        "evidence": {
+          "brier": 0.168606,
+          "correct": 2
+        },
+        "full": {
+          "brier": 0.021317,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.021317,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.045689,
+          "correct": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 0.515663,
+          "correct": 1
+        },
+        "story": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 0.607236,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 3,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 3,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 3,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 3,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 4,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 4,
+        "testified_true": 2
+      }
+    },
+    "1263": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1264": {
+      "actual": {
+        "abstained": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1265": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.061364,
+          "correct": 2
+        },
+        "evidence": {
+          "brier": 0.168606,
+          "correct": 2
+        },
+        "full": {
+          "brier": 0.021317,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.021317,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.045689,
+          "correct": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 0.515663,
+          "correct": 1
+        },
+        "story": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 0.607236,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 3,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 3,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 3,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 3,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 4,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 4,
+        "testified_true": 2
+      }
+    },
+    "1266": {
+      "actual": {
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 2,
+      "included": 1,
+      "models": {
+        "attributed": {
+          "abstained": 1,
+          "brier": 0.260994
+        },
+        "evidence": {
+          "brier": 0.090534,
+          "correct": 1
+        },
+        "full": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "full_neutral": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "order": {
+          "abstained": 1,
+          "brier": 0.208347
+        },
+        "recent": {
+          "brier": 0.00823,
+          "correct": 1
+        },
+        "story": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "story_neutral": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "support": {
+          "brier": 0.097875,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 1,
+          "brier": 0.666667
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 1,
+        "denied_positive": 1,
+        "denied_true": 1,
+        "endorsed_informative": 1,
+        "endorsed_positive": 1,
+        "endorsed_true": 1,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 1,
+        "identified_informative": 1,
+        "identified_positive": 1,
+        "identified_true": 1,
+        "multiple_informative": 1,
+        "multiple_positive": 1,
+        "multiple_true": 1,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 1,
+        "opened_positive": 1,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 1,
+        "rune_claim_positive": 1,
+        "rune_claim_true": 1,
+        "rune_witness_informative": 1,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 1,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1267": {
+      "actual": {
+        "abstained": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1268": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.061364,
+          "correct": 2
+        },
+        "evidence": {
+          "brier": 0.168606,
+          "correct": 2
+        },
+        "full": {
+          "brier": 0.021317,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.021317,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.045689,
+          "correct": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 0.515663,
+          "correct": 1
+        },
+        "story": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.03027,
+          "correct": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 0.607236,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 3,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 3,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 3,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 3,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 4,
+        "rune_witness_true": 2,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 4,
+        "testified_true": 2
+      }
+    },
+    "1269": {
+      "actual": {
+        "abstained": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1270": {
+      "actual": {
+        "abstained": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1271": {
+      "actual": {
+        "abstained": 2,
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 0.139264,
+          "correct": 3
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.288496,
+          "correct": 1
+        },
+        "full": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "full_neutral": {
+          "brier": 0.148971,
+          "correct": 3
+        },
+        "order": {
+          "brier": 0.161741,
+          "correct": 3
+        },
+        "recent": {
+          "abstained": 3,
+          "brier": 2.326531
+        },
+        "story": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "story_neutral": {
+          "brier": 0.129152,
+          "correct": 3
+        },
+        "support": {
+          "brier": 0.40384,
+          "correct": 3
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 3,
+        "denied_positive": 5,
+        "denied_true": 3,
+        "endorsed_informative": 2,
+        "endorsed_positive": 4,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    }
+  },
+  "recent": {
+    "1260": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1261": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1262": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1263": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1264": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1265": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.027211,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1266": {
+      "actual": {
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 2,
+      "included": 1,
+      "models": {
+        "attributed": {
+          "abstained": 1,
+          "brier": 0.260994
+        },
+        "evidence": {
+          "brier": 0.090534,
+          "correct": 1
+        },
+        "full": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "full_neutral": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "order": {
+          "abstained": 1,
+          "brier": 0.208347
+        },
+        "recent": {
+          "brier": 0.00823,
+          "correct": 1
+        },
+        "story": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "story_neutral": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "support": {
+          "brier": 0.097875,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 1,
+          "brier": 0.666667
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 1,
+        "denied_positive": 1,
+        "denied_true": 1,
+        "endorsed_informative": 1,
+        "endorsed_positive": 1,
+        "endorsed_true": 1,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 1,
+        "identified_informative": 1,
+        "identified_positive": 1,
+        "identified_true": 1,
+        "multiple_informative": 1,
+        "multiple_positive": 1,
+        "multiple_true": 1,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 1,
+        "opened_positive": 1,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 1,
+        "rune_claim_positive": 1,
+        "rune_claim_true": 1,
+        "rune_witness_informative": 1,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 1,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1267": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1268": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1269": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1270": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1271": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    }
+  },
+  "rush": {
+    "1260": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1261": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1262": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1263": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    },
+    "1264": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1265": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1266": {
+      "actual": {
+        "correct": 1
+      },
+      "ballots": 3,
+      "excluded": 2,
+      "included": 1,
+      "models": {
+        "attributed": {
+          "abstained": 1,
+          "brier": 0.260994
+        },
+        "evidence": {
+          "brier": 0.090534,
+          "correct": 1
+        },
+        "full": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "full_neutral": {
+          "abstained": 1,
+          "brier": 0.242018
+        },
+        "order": {
+          "abstained": 1,
+          "brier": 0.208347
+        },
+        "recent": {
+          "brier": 0.00823,
+          "correct": 1
+        },
+        "story": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "story_neutral": {
+          "abstained": 1,
+          "brier": 0.286939
+        },
+        "support": {
+          "brier": 0.097875,
+          "correct": 1
+        },
+        "uniform": {
+          "abstained": 1,
+          "brier": 0.666667
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 1,
+        "denied_positive": 1,
+        "denied_true": 1,
+        "endorsed_informative": 1,
+        "endorsed_positive": 1,
+        "endorsed_true": 1,
+        "first_target_informative": 1,
+        "first_target_positive": 1,
+        "first_target_true": 1,
+        "identified_informative": 1,
+        "identified_positive": 1,
+        "identified_true": 1,
+        "multiple_informative": 1,
+        "multiple_positive": 1,
+        "multiple_true": 1,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 1,
+        "opened_positive": 1,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 1,
+        "rune_claim_positive": 1,
+        "rune_claim_true": 1,
+        "rune_witness_informative": 1,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 1,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1267": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1268": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1269": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1270": {
+      "actual": {
+        "correct": 2
+      },
+      "ballots": 3,
+      "excluded": 1,
+      "included": 2,
+      "models": {
+        "attributed": {
+          "brier": 0.376009,
+          "correct": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.0219
+        },
+        "full": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "full_neutral": {
+          "brier": 0.404834,
+          "correct": 2
+        },
+        "order": {
+          "brier": 0.379676,
+          "correct": 2
+        },
+        "recent": {
+          "brier": 0.021836,
+          "correct": 2
+        },
+        "story": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "story_neutral": {
+          "brier": 0.404654,
+          "correct": 2
+        },
+        "support": {
+          "brier": 0.195751,
+          "correct": 2
+        },
+        "uniform": {
+          "abstained": 2,
+          "brier": 1.333333
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 2,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 2,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 2,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 2,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 0,
+        "named_me_positive": 0,
+        "named_me_true": 0,
+        "opened_informative": 2,
+        "opened_positive": 2,
+        "opened_true": 0,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 2,
+        "rune_witness_informative": 2,
+        "rune_witness_positive": 2,
+        "rune_witness_true": 0,
+        "symmetric": 0,
+        "testified_informative": 2,
+        "testified_positive": 2,
+        "testified_true": 0
+      }
+    },
+    "1271": {
+      "actual": {
+        "abstained": 1,
+        "mistaken": 2
+      },
+      "ballots": 3,
+      "excluded": 0,
+      "included": 3,
+      "models": {
+        "attributed": {
+          "brier": 1.979102,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "evidence": {
+          "abstained": 2,
+          "brier": 1.133688,
+          "correct": 1
+        },
+        "full": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "full_neutral": {
+          "brier": 1.879599,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "order": {
+          "brier": 1.94529,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "recent": {
+          "abstained": 1,
+          "brier": 4.122449,
+          "mistaken": 2
+        },
+        "story": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "story_neutral": {
+          "brier": 1.890113,
+          "correct": 1,
+          "mistaken": 2
+        },
+        "support": {
+          "abstained": 1,
+          "brier": 3.329769,
+          "mistaken": 2
+        },
+        "uniform": {
+          "abstained": 3,
+          "brier": 2.0
+        }
+      },
+      "rooms": 1,
+      "support": {
+        "alibi_informative": 0,
+        "alibi_positive": 0,
+        "alibi_true": 0,
+        "conflict_informative": 0,
+        "conflict_positive": 0,
+        "conflict_true": 0,
+        "denied_informative": 2,
+        "denied_positive": 2,
+        "denied_true": 0,
+        "endorsed_informative": 2,
+        "endorsed_positive": 2,
+        "endorsed_true": 0,
+        "first_target_informative": 2,
+        "first_target_positive": 2,
+        "first_target_true": 0,
+        "identified_informative": 2,
+        "identified_positive": 2,
+        "identified_true": 0,
+        "multiple_informative": 0,
+        "multiple_positive": 0,
+        "multiple_true": 0,
+        "named_me_informative": 1,
+        "named_me_positive": 1,
+        "named_me_true": 1,
+        "opened_informative": 3,
+        "opened_positive": 3,
+        "opened_true": 3,
+        "other_claim_informative": 0,
+        "other_claim_positive": 0,
+        "other_claim_true": 0,
+        "other_witness_informative": 0,
+        "other_witness_positive": 0,
+        "other_witness_true": 0,
+        "resident_informative": 0,
+        "resident_positive": 0,
+        "resident_true": 0,
+        "rune_claim_informative": 2,
+        "rune_claim_positive": 2,
+        "rune_claim_true": 0,
+        "rune_witness_informative": 3,
+        "rune_witness_positive": 3,
+        "rune_witness_true": 3,
+        "symmetric": 0,
+        "testified_informative": 3,
+        "testified_positive": 3,
+        "testified_true": 3
+      }
+    }
+  }
+}
