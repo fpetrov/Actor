@@ -1,0 +1,269 @@
+{
+  "arms": {
+    "both": {
+      "changed_at_vote": 2,
+      "counts": {
+        "after": {
+          "none": 7,
+          "speaker": 1
+        },
+        "at_vote": {
+          "none": 6,
+          "speaker": 2
+        },
+        "ballot": {
+          "none": 6,
+          "speaker": 2
+        },
+        "before": {
+          "none": 8
+        },
+        "council_repeat": {
+          "no": 2,
+          "yes": 6
+        },
+        "omitted": {
+          "none": 8
+        },
+        "prior_report": {
+          "no": 7,
+          "yes": 1
+        },
+        "subject_risk": {
+          "higher": 8
+        },
+        "vote_error": {
+          "equal": 6,
+          "lower": 2
+        }
+      },
+      "new_speaker": 1,
+      "new_speaker_after_report": 1,
+      "received": 8,
+      "repeat_unchanged": 6,
+      "speaker_vote": 2,
+      "watches": 16
+    },
+    "linger": {
+      "changed_at_vote": 3,
+      "counts": {
+        "after": {
+          "none": 6,
+          "speaker": 1
+        },
+        "at_vote": {
+          "none": 4,
+          "speaker": 3
+        },
+        "ballot": {
+          "none": 4,
+          "speaker": 3
+        },
+        "before": {
+          "none": 7
+        },
+        "council_repeat": {
+          "no": 3,
+          "yes": 4
+        },
+        "omitted": {
+          "none": 7
+        },
+        "prior_report": {
+          "no": 6,
+          "yes": 1
+        },
+        "subject_risk": {
+          "higher": 7
+        },
+        "vote_error": {
+          "equal": 4,
+          "lower": 3
+        }
+      },
+      "new_speaker": 1,
+      "new_speaker_after_report": 1,
+      "received": 7,
+      "repeat_unchanged": 4,
+      "speaker_vote": 3,
+      "watches": 16
+    },
+    "repeat": {
+      "changed_at_vote": 3,
+      "counts": {
+        "after": {
+          "none": 6,
+          "speaker": 1
+        },
+        "at_vote": {
+          "none": 4,
+          "speaker": 3
+        },
+        "ballot": {
+          "none": 4,
+          "speaker": 3
+        },
+        "before": {
+          "none": 7
+        },
+        "council_repeat": {
+          "no": 3,
+          "yes": 4
+        },
+        "omitted": {
+          "none": 7
+        },
+        "prior_report": {
+          "no": 6,
+          "yes": 1
+        },
+        "subject_risk": {
+          "higher": 7
+        },
+        "vote_error": {
+          "equal": 4,
+          "lower": 3
+        }
+      },
+      "new_speaker": 1,
+      "new_speaker_after_report": 1,
+      "received": 7,
+      "repeat_unchanged": 4,
+      "speaker_vote": 3,
+      "watches": 16
+    },
+    "stay": {
+      "changed_at_vote": 1,
+      "counts": {
+        "after": {
+          "none": 6,
+          "speaker": 1
+        },
+        "at_vote": {
+          "none": 6,
+          "speaker": 1
+        },
+        "ballot": {
+          "none": 6,
+          "speaker": 1
+        },
+        "before": {
+          "none": 7
+        },
+        "council_repeat": {
+          "no": 1,
+          "yes": 6
+        },
+        "omitted": {
+          "none": 7
+        },
+        "prior_report": {
+          "no": 6,
+          "yes": 1
+        },
+        "subject_risk": {
+          "higher": 7
+        },
+        "vote_error": {
+          "equal": 6,
+          "lower": 1
+        }
+      },
+      "new_speaker": 1,
+      "new_speaker_after_report": 1,
+      "received": 7,
+      "repeat_unchanged": 6,
+      "speaker_vote": 1,
+      "watches": 16
+    },
+    "visit": {
+      "changed_at_vote": 3,
+      "counts": {
+        "after": {
+          "none": 8,
+          "speaker": 1
+        },
+        "at_vote": {
+          "none": 6,
+          "speaker": 3
+        },
+        "ballot": {
+          "none": 6,
+          "speaker": 3
+        },
+        "before": {
+          "none": 9
+        },
+        "council_repeat": {
+          "no": 3,
+          "yes": 6
+        },
+        "omitted": {
+          "none": 9
+        },
+        "prior_report": {
+          "no": 8,
+          "yes": 1
+        },
+        "subject_risk": {
+          "higher": 9
+        },
+        "vote_error": {
+          "equal": 6,
+          "lower": 3
+        }
+      },
+      "new_speaker": 1,
+      "new_speaker_after_report": 1,
+      "received": 9,
+      "repeat_unchanged": 6,
+      "speaker_vote": 3,
+      "watches": 16
+    }
+  },
+  "config_sha256": "0a988cd3dae6075f27fb57735e0ffff037b8a0f8bb40ed61c4a062cc94c8fd66",
+  "pooled": {
+    "changed_at_vote": 12,
+    "counts": {
+      "after": {
+        "none": 33,
+        "speaker": 5
+      },
+      "at_vote": {
+        "none": 26,
+        "speaker": 12
+      },
+      "ballot": {
+        "none": 26,
+        "speaker": 12
+      },
+      "before": {
+        "none": 38
+      },
+      "council_repeat": {
+        "no": 12,
+        "yes": 26
+      },
+      "omitted": {
+        "none": 38
+      },
+      "prior_report": {
+        "no": 33,
+        "yes": 5
+      },
+      "subject_risk": {
+        "higher": 38
+      },
+      "vote_error": {
+        "equal": 26,
+        "lower": 12
+      }
+    },
+    "new_speaker": 5,
+    "new_speaker_after_report": 5,
+    "received": 38,
+    "repeat_unchanged": 26,
+    "speaker_vote": 12,
+    "watches": 80
+  }
+}

@@ -350,3 +350,27 @@ Only three of the 14 trips shared a watch with a delivered report. All three tar
 Of 38 confirmed whispers, one was also heard by a bystander. All 38 intended listeners later voted. The person named in the rumour never became the listener's recorded suspect at receipt or received that listener's ballot. A [suspect](../../runtime/actor_vigil/social_memory.py) has to lead the listener's estimates and reach 0.64. This distinction matters because weaker belief changes are invisible in that count.
 
 The combined policy reduced wait time with three runes by 6.23 seconds per watch versus staying (paired 95% interval −11.46 to −1.69). Movement itself consumes some of this time. The village win difference was −12.5 points (−43.75 to +25), also −12.5 points on repeating the baseline. Keep the visit and the late window available for experiments. These trials give no reliable reason to make them the default.
+
+### Can a whisper make its author more suspicious?
+
+The zero ballots against the subject prompted an **exploratory** check after collection. The [replay](../../scripts/vigil_whispers.py) verifies the recipient's original sequence of observations through the first confirmed ballot. It then computes the same estimate with exactly one report omitted. It keeps every subsequent observation, including anything that may have been said in response. It never tells an agent which statement was false.
+
+| Observed sequence | Deliveries | Suspect at receipt | Suspect at vote | Suspect at vote without the whisper | Actual ballot |
+| --- | ---: | --- | --- | --- | --- |
+| The same speaker repeated the allegation at council | 26 | None | None | None | Abstention |
+| No repetition, no earlier report against the speaker | 7 | None | Speaker | None | Speaker |
+| A prior report already implicated the speaker | 5 | Speaker | Speaker | None | Speaker |
+
+[Aggregate counts](results/vigil-whispers-visits/report.json) · [categories by assigned watch](results/vigil-whispers-visits/blocks.json). The 42 other watches remain in the file as empty entries. A speaker and a subject can **both** gain probability at a third person's expense. In all 38 cases the named player's estimated risk went up. In five of those cases it was the storyteller who crossed the suspicion threshold immediately.
+
+At ballot time, removing the whisper changed the model's suspect in 12 histories and worsened its Brier score in those same 12. They represent only three distinct starts, 2806, 2811 and 2815. All five immediate shifts came from 2815. In the other 26 histories the listener had already heard the same claim again at the council. The model treats a repetition by one witness as a single source. The earlier observation could be removed without changing its score at the ballot.
+
+These are recorded ballots and two model estimates on a fixed history. A real participant might make different statements or votes in response to a different history. The removal test cannot estimate that effect.
+
+To repeat the public count, use the released blocks. For new watches replace `--replay …` with `--root build/visitpanel` and supply the fresh scores and log audit from that exact run. It checks the original trajectories and personal receipts before exporting categories only.
+
+```sh
+R=docs/research/results
+python scripts/vigil_whispers.py --scores "$R/vigil-visits" --logs "$R/vigil-visits-logs" \
+  --replay "$R/vigil-whispers-visits" --output build/whispers-replay
+```

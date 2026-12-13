@@ -1,0 +1,11 @@
+{
+  "audience": "intended_listener",
+  "day": 1,
+  "exploratory": true,
+  "freeze": "all_other_receipts_through_confirmed_vote",
+  "logs": "8fb731cdf849576d486501c53d21fea93339f91d26a0847d0de67e010e647750",
+  "panel": "visits",
+  "remove": "one_confirmed_report",
+  "scores": "3811054defaebc63a350fb346c54095c69b96b8c3f549475de4a378c57a4efa4",
+  "study": "vigil.whispers.v1"
+}

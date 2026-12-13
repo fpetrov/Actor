@@ -102,7 +102,7 @@ def test_history_reads_blobs_without_importing_versioned_modules(monkeypatch):
 @pytest.mark.parametrize(("method", "panel"), [
     ("horizons", "channels"), ("intentions", "coordination"), ("overlap", "agents"), ("waiting", "inquiry"),
     ("findings", "inquiry"), ("findings", "professions"), ("waiting", "professions"), ("intentions", "professions"),
-    ("later", "live"), ("availability", "sharing"), ("pauses", "verdict-minute"),
+    ("later", "live"), ("availability", "sharing"), ("pauses", "verdict-minute"), ("whispers", "visits"),
 ])
 def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
     registry = artifacts.read_json(lab.DOCS / "evidence.json")

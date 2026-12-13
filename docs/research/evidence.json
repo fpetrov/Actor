@@ -1288,6 +1288,11 @@
       "entry": "scripts/vigil_audit.py",
       "status": "companion"
     },
+    "vigil-whispers-visits": {
+      "code": "6d4d4bec3486b40b86e9b8230b07bde2bc2f9dde",
+      "entry": "scripts/vigil_whispers.py",
+      "status": "field"
+    },
     "vigil-withdrawal": {
       "code": "733b5c8a4c80eb6b149f09344d9d418a2b690242",
       "entry": "scripts/vigil_exchange.py",
