@@ -59,9 +59,14 @@
       <section id="street">
         <div class="heading">
           <h2>На улицах деревни</h2>
-          <label>Путник <select id="seat"></select></label>
+          <label id="topics">Сравнить <select id="topic"></select></label>
         </div>
         <p>За весь дозор. Номера идут по порядку входа. Одну реплику могут услышать несколько путников.</p>
+        <div id="comparison" aria-live="polite"></div>
+        <div class="heading" id="detail">
+          <h3>Подробности</h3>
+          <label>Путник <select id="seat"></select></label>
+        </div>
         <div id="listener" aria-live="polite"></div>
       </section>
     </div>

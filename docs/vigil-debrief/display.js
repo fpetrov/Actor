@@ -72,8 +72,80 @@ function meeting() {
   root.replaceChildren(left, right);
 }
 
+function stop(span) {
+  return span?.observed ? seconds.format(span.longest) + " с" : null;
+}
+
+const topics = {
+  talk: {
+    title: "Разговор рядом", available: s => s.street,
+    headers: ["Слышал", "Вопросы", "Ответы"],
+    values: s => [s.street?.heard, s.street?.openings, s.street?.answers],
+    note: "Путник мог слышать и реплики игрока, обращённые к другим. К вопросам относятся и приветствия."
+  },
+  requests: {
+    title: "Просьбы", available: s => s.street,
+    headers: ["Просьб", "Согласий", "Действий"],
+    values: s => [s.street?.requests, s.street?.accepted,
+                  s.actions && Object.values(s.actions).reduce((sum, n) => sum + n, 0)],
+    note: "Учитываем первое действие после согласия. Путник может прерваться из-за опасности или отмены просьбы."
+  },
+  runes: {
+    title: "Сбор руны", available: () => true,
+    headers: ["Видел сбор", "Упомянул игрока"],
+    values: s => [s.rune_sights, s.rune_reports],
+    note: "Свидетель может назвать замеченного игрока несколько раз. Упоминания считаются отдельно от наблюдений."
+  },
+  night: {
+    title: "Остановки ночью", available: s => s.beast || s.work,
+    headers: ["У зверя", "У мастерской"],
+    values: s => [stop(s.beast), stop(s.work)],
+    note: "Самая долгая остановка, пока путник мог двигаться. В подробностях видно, сколько времени он провёл рядом со зверем или у мастерской."
+  }
+};
+
+function compare() {
+  const root = byId("comparison");
+  if (root.hidden) return;
+  const topic = topics[byId("topic").value];
+  const table = element("table");
+  table.setAttribute("aria-label", topic.title);
+  const heading = table.createTHead().insertRow();
+  for (const title of ["Путник", ...topic.headers]) {
+    const head = element("th", title);
+    head.scope = "col";
+    heading.append(head);
+  }
+  const body = table.createTBody();
+  current.seats.forEach((seat, index) => {
+    const row = body.insertRow();
+    const head = element("th");
+    head.scope = "row";
+    const choose = element("button", agent(index) + (seat.partial ? " *" : ""));
+    choose.setAttribute("aria-controls", "listener");
+    choose.setAttribute("aria-pressed", String(index === byId("seat").selectedIndex));
+    choose.onclick = () => {
+      byId("seat").selectedIndex = index;
+      listener();
+      byId("seat").focus({preventScroll: true});
+      byId("detail").scrollIntoView({block: "start"});
+    };
+    head.append(choose);
+    row.append(head);
+    for (const value of topic.values(seat)) {
+      row.append(element("td", value ?? "—", value == null ? "missing" : ""));
+    }
+  });
+  const partial = current.seats.some(s => s.partial);
+  root.replaceChildren(table, element("p", topic.note + " Прочерк означает отсутствие данных." +
+    (partial ? " Звёздочкой отмечены неполные записи." : ""), "note"));
+}
+
 function listener() {
-  const seat = current.seats[Number(byId("seat").value)];
+  const index = byId("seat").selectedIndex;
+  const seat = current.seats[index];
+  byId("comparison").querySelectorAll("button").forEach((button, i) =>
+    button.setAttribute("aria-pressed", String(i === index)));
   const root = byId("listener");
   const {street: s, actions: a} = seat;
   const parts = [];
@@ -100,7 +172,7 @@ function listener() {
   for (const [label, time] of [["Рядом со зверем", seat.beast], ["У своей мастерской", seat.work]]) {
     if (!time) continue;
     motion.push([label, time.observed ? seconds.format(time.observed) + " с" : "—"],
-                ["Самая долгая остановка", time.observed ? seconds.format(time.longest) + " с" : "—"]);
+                ["Самая долгая остановка", stop(time)]);
   }
   if (motion.length) parts.push(group("Движение ночью", motion,
     "Измерены интервалы, когда путник мог двигаться. Прочерк означает отсутствие замера. Причину остановки по этим числам определить нельзя."));
@@ -112,7 +184,9 @@ function reset() {
   byId("file").value = "";
   byId("guide").hidden = byId("cover").hidden = false;
   byId("report").hidden = byId("clear").hidden = true;
-  for (const id of ["listener", "council", "day", "seat", "status", "error"]) byId(id).replaceChildren();
+  for (const id of ["listener", "council", "day", "seat", "topic", "comparison", "status", "error"]) {
+    byId(id).replaceChildren();
+  }
 }
 
 async function openFile(file) {
@@ -128,7 +202,12 @@ async function openFile(file) {
     byId("day").replaceChildren(...days.map(day => new Option("День " + day, day)));
     byId("seat").replaceChildren(...data.seats.map((_, i) => new Option(agent(i), i)));
     byId("seat").disabled = data.seats.length === 1;
+    const choices = Object.entries(topics).filter(([, topic]) => data.seats.some(topic.available));
+    byId("topic").replaceChildren(...choices.map(([id, topic]) => new Option(topic.title, id)));
+    byId("comparison").hidden = data.seats.length === 1;
+    byId("topics").hidden = data.seats.length === 1 || choices.length === 1;
     meeting();
+    compare();
     listener();
     byId("cover").hidden = byId("guide").hidden = true;
     byId("report").hidden = byId("clear").hidden = false;
@@ -148,4 +227,5 @@ byId("clear").onclick = () => {
   byId("open").focus();
 };
 byId("seat").onchange = listener;
+byId("topic").onchange = compare;
 byId("day").onchange = meeting;
