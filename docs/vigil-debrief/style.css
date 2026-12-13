@@ -1,0 +1,97 @@
+:root {
+  color-scheme: dark;
+  --text: #f7ecd9;
+  --faint: #c7bbae;
+  --gold: #f3c27e;
+  --jade: #a3d1b9;
+  --border: #4c4140;
+  --ink: #211d20;
+  --paper: #2b2528;
+  font: 16px/1.55 system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--ink);
+}
+* { box-sizing: border-box }
+[hidden], #error:empty { display: none !important }
+body, p, dl, dd { margin: 0 }
+.top, main, footer { width: min(calc(100% - 80px), 1060px); margin-inline: auto }
+header { border-bottom: 1px solid var(--border) }
+.top, footer, #loader, .heading, label { display: flex; align-items: center; gap: 18px }
+.top { min-height: 76px; color: var(--faint) }
+.wordmark { font: 700 26px/1 Georgia, serif; letter-spacing: .04em; color: var(--gold); border-right: 1px solid var(--border); padding-right: 18px }
+button, select {
+  font: inherit;
+  font-weight: 600;
+  font-size: .96rem;
+  color: var(--text);
+  border: 1px solid #807267;
+  background: transparent;
+  border-radius: 4px;
+  padding: .55rem .95rem;
+  cursor: pointer;
+}
+select { background: var(--paper); color: var(--text); min-height: 42px }
+select:disabled { color: var(--faint); cursor: default }
+button:hover, select:enabled:hover { border-color: var(--text); background: #3c3031 }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--jade); outline-offset: 4px }
+#clear { margin-left: auto }
+.primary { background: var(--gold); border-color: var(--gold); color: var(--ink); padding: .78rem 1.15rem; font-weight: 700 }
+.primary:hover { background: #fad9ac }
+#loader { flex-wrap: wrap; padding-block: 28px }
+#loader span, #status, label, .note, footer { color: var(--faint); font-size: .91rem }
+#status { color: var(--jade) }
+#error, .notice { color: var(--gold); padding: 12px 0; grid-column: 1 / -1 }
+#cover { display: grid; grid-template-columns: .95fr 1.05fr; gap: 5%; align-items: center; margin-top: 44px }
+#cover img { width: 100%; height: auto; border-radius: 4px; border: 1px solid #705850 }
+h1, h2, h3 { line-height: 1.14; margin: 0; text-wrap: balance }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500 }
+h1 { font-size: clamp(2.35rem, 4.5vw, 3.45rem); letter-spacing: -.032em }
+h2 { font-size: clamp(1.75rem, 3.8vw, 2.35rem) }
+h3 { font-size: 1.1rem; font-weight: 650; margin-bottom: 1rem }
+p { color: var(--faint) }
+#cover p { margin-top: 1rem; font-size: 1.12rem; max-width: 46ch }
+.ticket { margin: .45rem 0 2.6rem; background: var(--paper); border-inline-start: 3px solid var(--jade); padding: 1.3rem 1.6rem }
+.ticket h2 { font: 650 1.08rem/1.4 system-ui, sans-serif }
+.ticket p { margin-top: .5rem }
+code { font-size: .9em; color: var(--text); overflow-wrap: anywhere }
+kbd { font: .85em ui-monospace, monospace; color: var(--text); border: 1px solid #746863; border-bottom-width: 2px; padding: .05em .4em; border-radius: 3px }
+.examples { padding: 0; list-style: none; margin: 1.4rem 0 0 }
+.examples li { display: grid; grid-template-columns: 2fr 3fr; gap: 1.1rem; border-top: 1px solid var(--border); padding: 1rem 0; color: var(--faint) }
+.examples b { font-weight: 600; color: var(--gold) }
+.heading { justify-content: space-between; flex-wrap: wrap; margin: 1rem 0 }
+label { gap: .6rem }
+#street { margin-top: 2.5rem }
+#council, #listener { margin-top: 1.35rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
+.panel { background: var(--paper); padding: clamp(1.12rem, 2.1vw, 1.7rem); border: 1px solid var(--border); border-radius: 4px }
+.note { margin-top: 1.1rem }
+dl > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding: .5rem 0 }
+dd { color: var(--jade); font-size: 1.06rem; display: flex; gap: .8rem; align-items: center; font-weight: 700; white-space: nowrap }
+dd span { min-width: 1.45em; text-align: right }
+.own dd, .own dt { color: var(--gold) }
+.residents dd, .residents dt { color: var(--faint) }
+meter { appearance: none; width: clamp(64px, 17vw, 210px); height: 10px; background: #473b3e; border: 0; border-radius: 1px; --bar: var(--jade) }
+.own meter { --bar: var(--gold) }
+.residents meter { --bar: #ab99a4 }
+meter::-webkit-meter-bar { background: #473b3e; border: 0; border-radius: 1px; height: 10px }
+meter::-webkit-meter-optimum-value { background: var(--bar) }
+meter::-moz-meter-bar { background: var(--bar) }
+footer { justify-content: space-between; flex-wrap: wrap; padding: 2rem 0; margin-top: 3rem; border-top: 1px solid var(--border) }
+@media (max-width: 810px) {
+  .top, main, footer { width: min(calc(100% - 40px), 680px) }
+  #cover, .examples li, #listener, #council { grid-template-columns: 1fr }
+  #cover { gap: 1.5rem; margin-top: 1.75rem }
+  #cover p { max-width: none }
+  .examples li { gap: .5rem }
+  #loader, footer { gap: .75rem }
+  meter { width: clamp(64px, 29vw, 210px) }
+}
+@media (max-width: 520px) {
+  .top { gap: .65rem; min-height: 66px }
+  .wordmark { font-size: 22px; padding-right: .65rem }
+  .top > span:nth-child(2) { font-size: .875rem }
+  .top:has(#clear:not([hidden])) > span:nth-child(2) { display: none }
+  .primary { width: 100% }
+  .ticket { padding: 1.05rem }
+  footer { font-size: .82rem }
+}

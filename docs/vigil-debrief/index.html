@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Vigil · После дозора</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="read.js"></script>
+  <script defer src="display.js"></script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <span class="wordmark">Vigil</span>
+      <span>После дозора</span>
+      <button id="clear" hidden>Закрыть сводку</button>
+    </div>
+  </header>
+  <main>
+    <section id="cover">
+      <div>
+        <h1>Кто откликнулся?</h1>
+        <p>Вспомните, как прошёл сход. Сравните свои реплики с ответами агентов и посмотрите, что они сделали после разговора на улице.</p>
+      </div>
+      <img src="../research/figures/vigil-voices.png" width="1280" height="720" alt="Путники у мельницы говорят вслух, шепчутся и предупреждают соседей">
+    </section>
+    <div id="loader">
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button class="primary" id="open">Открыть debrief.json</button>
+      <span>Файл читается в этой вкладке. Данные остаются на вашем устройстве.</span>
+    </div>
+    <p id="status" role="status"></p>
+    <p id="error" role="alert"></p>
+    <div id="guide">
+      <div class="ticket">
+        <h2>Где найти сводку</h2>
+        <p>После успешной партии с агентами откройте <code>build/play</code>. В папке дозора выберите <code>room/debrief.json</code>. Если при запуске указали <code>--output</code>, ищите файл прямо там.</p>
+        <p>Для партий до появления сводки восстановить разговор по памяти агентов нельзя.</p>
+      </div>
+      <section>
+        <h2>Что попробовать в игре</h2>
+        <ul class="examples">
+          <li><b>«Привет!»</b><span>Рядом с путником нажмите <kbd>Shift</kbd> + <kbd>Enter</kbd>. Оставьте обычную речь без адресата. Отправьте реплику через <kbd>Enter</kbd>.</span></li>
+          <li><b>«Давайте вместе ходить»</b><span>Дождитесь согласия, пройдите немного и позовите спутника к мельнице. Сказать «Разойдёмся» можно по дороге.</span></li>
+          <li><b>«Кто купит бинт?»</b><span>Путник может согласиться, отказаться или сказать, что бинт уже есть. Поход в лавку и передача вещи — разные действия.</span></li>
+          <li><b>«Что думаете?»</b><span>У костра откройте ввод через <kbd>Enter</kbd>. Сход длится минуту. Перед голосованием дайте собеседникам время ответить.</span></li>
+        </ul>
+      </section>
+    </div>
+    <div id="report" hidden>
+      <section id="meeting">
+        <div class="heading">
+          <h1>Разговор у костра</h1>
+          <label id="days">Сход <select id="day"></select></label>
+        </div>
+        <div id="council" aria-live="polite"></div>
+      </section>
+      <section id="street">
+        <div class="heading">
+          <h2>На улицах деревни</h2>
+          <label>Путник <select id="seat"></select></label>
+        </div>
+        <p>За весь дозор. Номера идут по порядку входа. Одну реплику могут услышать несколько путников.</p>
+        <div id="listener" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <footer>Vigil &nbsp; / &nbsp; Actor<span>Личная сводка · Без текстов реплик</span></footer>
+</body>
+</html>
