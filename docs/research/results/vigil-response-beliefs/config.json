@@ -1,0 +1,53 @@
+{
+  "plan": {
+    "arms": {
+      "attentive": {
+        "aid_window": true,
+        "channels": "personal",
+        "conduct": "attentive",
+        "memory": "evidence",
+        "silent": false
+      },
+      "monitor": {
+        "aid_window": true,
+        "channels": "personal",
+        "conduct": "monitor",
+        "memory": "evidence",
+        "silent": false
+      },
+      "repeat": {
+        "aid_window": true,
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "standard": {
+        "aid_window": true,
+        "channels": "personal",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 38081,
+    "reference": "standard",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "scores": "ec7ce667f6684d5b63f3578071f44a448c5e19f0f457c753dc9515f04901694c",
+  "study": "vigil.perspectives.v1"
+}

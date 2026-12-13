@@ -416,12 +416,14 @@ Use the 1.3 client and `fe11b7c` for collection. The second command runs from th
 
 Starts 1900–1911, four assignments each. All 192 guest records and 48 hosts passed. An aborted connection before the third guest joined on 1905 was repeated with the same settings. The first attempt did not reach play.
 
-| Channels | Offer a spare | Confirmed treatments | For controlled players | For residents | Watches with treatment | Civilians surviving / 36 | Village wins / 12 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Local and council | No | 24 | 15 | 9 | 7 | 16 | 3 |
-| Local and council | Yes | 15 | 9 | 6 | 6 | 10 | 3 |
-| Also private | No | 21 | 10 | 11 | 8 | 25 | 6 |
-| Also private | Yes | 17 | 11 | 6 | 7 | 16 | 4 |
+| Channels | Offer a spare | Confirmed treatments | Named players | Named residents | Unidentified | Watches with treatment | Civilians surviving / 36 | Village wins / 12 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local and council | No | 24 | 15 | 8 | 1 | 7 | 16 | 3 |
+| Local and council | Yes | 15 | 9 | 6 | 0 | 6 | 10 | 3 |
+| Also private | No | 21 | 10 | 11 | 0 | 8 | 25 | 6 |
+| Also private | Yes | 17 | 11 | 4 | 2 | 7 | 16 | 4 |
+
+Correction after the response audit. The historical `resident_rescues` field included three treatments aimed at a temporary appearance. The table separates these three from the 29 identifiable residents' treatments. This changes no treatment totals or planned contrasts.
 
 Enabling the exchange routine changed confirmed treatments by **−0.542 per room**, paired 95% interval [−1.375, +0.208]. Without asides the difference was −0.750 [−2.250, +0.750], with asides −0.333 [−1.083, +0.417]. The difference between those effects was +0.417 [−1.250, +2.167]. Exact two-sided swaps of the paired differences gave Holm-adjusted probabilities 0.531 and 0.734 for the main effect and interaction respectively. The corresponding exploratory differences averaged over channels were −20.8 percentage points for civilian survival [−37.5, −8.3] and −8.3 points for a village win [−20.8, 0]. These two secondary intervals have no adjustment for multiple testing.
 
@@ -451,3 +453,22 @@ python scripts/vigil_availability.py --panel sharing --scores docs/research/resu
   --logs docs/research/results/vigil-sharing-logs --replay docs/research/results/vigil-availability-sharing \
   --output build/availability-check
 ```
+
+## Timing results on 12 unseen starts
+
+[Registered comparison](#changing-the-plan-when-the-patient-changes) · [Paired results](results/vigil-response/report.json) · [Audit of all 192 guest logs and 48 hosts](results/vigil-response-logs/report.json) · [Explore by start](explorer/index.html#response/aid_unconfirmed_s/monitor)
+
+| Variant | Attempts | Completed | Seconds in unconfirmed jobs | Timeouts | Spent without confirmation | Approach seconds | Civilian survivors / 36 | Village wins / 12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | 23 | 20 | 1.42 | 1 | 0 | 118.14 | 21 | 6 |
+| Same policy repeated | 24 | 18 | 4.37 | 2 | 1 | 141.52 | 20 | 5 |
+| Monitor treatment | 19 | 16 | 2.34 | 0 | 0 | 85.39 | 24 | 7 |
+| Also monitor approach | 14 | 13 | 0.20 | 0 | 0 | 106.15 | 17 | 5 |
+
+* Monitoring treatment changed unconfirmed time by **+0.077 s** per room [−0.039, +0.266] relative to standard. Two jobs saw an already recovered patient. There were four fewer attempts and four fewer completions, a difference of −0.333 completions per game [−1.500, +0.583]. The corresponding differences were +8.3 percentage points in civilian survival [−19.4, +36.1] and +8.3 in village wins [−16.7, +33.3]. No bandage spend lacked confirmation in either variant.
+* Adding the live approach condition to treatment monitoring changed approach time by **+1.730 s** per room [−2.853, +6.680] and completions by −0.250 [−1.167, +0.667]. Eight approaches ended with a different visible incident, compared with four under treatment monitoring alone. Those approaches lasted 15.87 and 4.95 seconds respectively. This is an endpoint comparison, without the instant when sight first changed.
+* Repeating the standard policy changed unconfirmed time by +0.246 s [−0.213, +0.767]. No estimate establishes a reliable time saving. Retain the standard strategy. A shorter list of attempts can account for a small total even when the helpers miss opportunities.
+
+### One successful action on a temporary appearance
+
+The historical monitor in `2000-monitor` saw the same injured appearance at revisions 1061 and 1095. A 3.839-second trip ended in cancellation. The separate rescue job lasted 0.106 seconds, saw the wound clear and recorded one bandage spent. That supports a completed operation but the helper could not identify a recipient. The first coverage audit stopped because it allowed only **approaches** to anonymous figures. Preserve the action, duration and result in the original report. Separate this observation from all identifiable patients and make no inference about a repeat treatment or about the hidden owner. This is an amendment after seeing the data. The [current player](#preventing-anonymous-aid-assignments) already rejects such assignments.

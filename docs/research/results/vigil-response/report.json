@@ -1,0 +1,4106 @@
+{
+  "aid": {
+    "attentive_minus_monitor": {
+      "abstentions_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "adjusted_ballots": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_confirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.176507,
+          0.117703
+        ],
+        "delta": -0.019372
+      },
+      "aid_recovered": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          0.0
+        ],
+        "delta": -0.166667
+      },
+      "aid_timeouts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_unconfirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.561113,
+          0.024894
+        ],
+        "delta": -0.17874
+      },
+      "aid_unconfirmed_spend": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_unseen": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "alternatives": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "approach_changed": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.916667
+        ],
+        "delta": 0.333333
+      },
+      "approach_changed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.438226,
+          2.801411
+        ],
+        "delta": 0.910537
+      },
+      "approach_s": {
+        "blocks": 12,
+        "ci95": [
+          -2.852888,
+          6.68025
+        ],
+        "delta": 1.729464
+      },
+      "audience_forecasts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "avoided": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "backup_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ballot_successes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.054548
+        ],
+        "delta": 0.018183
+      },
+      "belief_errors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "cancel_approach": {
+        "blocks": 12,
+        "ci95": [
+          -0.083333,
+          2.333333
+        ],
+        "delta": 1.083333
+      },
+      "civilian_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.486242,
+          0.235791
+        ],
+        "delta": -0.105308
+      },
+      "civilian_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          4.25
+        ],
+        "delta": 1.75
+      },
+      "civilian_finished": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.75
+        ],
+        "delta": 0.333333
+      },
+      "civilian_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          2.390325,
+          22.340715
+        ],
+        "delta": 11.428186
+      },
+      "civilian_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.37329,
+          0.225312
+        ],
+        "delta": -0.044824
+      },
+      "civilian_retried": {
+        "blocks": 12,
+        "ci95": [
+          0.166667,
+          2.25
+        ],
+        "delta": 1.083333
+      },
+      "civilian_survival": {
+        "blocks": 12,
+        "ci95": [
+          -0.444444,
+          0.0
+        ],
+        "delta": -0.194444
+      },
+      "civilian_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -5.631997,
+          4.520274
+        ],
+        "delta": -0.435462
+      },
+      "confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.457454,
+          0.473913
+        ],
+        "delta": 0.004294
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "covert_claims": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "direct_interventions": {
+        "blocks": 12,
+        "ci95": [
+          -1.666667,
+          0.666667
+        ],
+        "delta": -0.416667
+      },
+      "helper_heard_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_visible_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ineligible_share": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "initiated": {
+        "blocks": 12,
+        "ci95": [
+          -1.416667,
+          1.833333
+        ],
+        "delta": 0.25
+      },
+      "interruptions": {
+        "blocks": 12,
+        "ci95": [
+          -1.502083,
+          6.166667
+        ],
+        "delta": 2.0
+      },
+      "kits_shown": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.166667,
+          1.833333
+        ],
+        "delta": -0.166667
+      },
+      "live_tokens": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "local_lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.166667,
+          2.0
+        ],
+        "delta": -0.083333
+      },
+      "marked_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.494568,
+          1.261857
+        ],
+        "delta": 0.333079
+      },
+      "marked_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -1.166667,
+          1.916667
+        ],
+        "delta": 0.333333
+      },
+      "marked_finished": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          9.002291
+        ],
+        "delta": 3.000764
+      },
+      "marked_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -27.31187,
+          0.0
+        ],
+        "delta": -11.021242
+      },
+      "marked_retried": {
+        "blocks": 12,
+        "ci95": [
+          -0.916667,
+          1.666667
+        ],
+        "delta": 0.333333
+      },
+      "marked_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -7.085845,
+          8.715988
+        ],
+        "delta": 0.736017
+      },
+      "mean_longest_rest": {
+        "blocks": 12,
+        "ci95": [
+          -7.8544,
+          6.893236
+        ],
+        "delta": -0.299455
+      },
+      "mirror_alibi": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_before_vote": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_checks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_clear": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_marks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_trades": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unchanged": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_items": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unexplained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_witness": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirrors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_attempt": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          0.0
+        ],
+        "delta": -0.166667
+      },
+      "next_missing": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.666667
+        ],
+        "delta": 0.25
+      },
+      "next_other": {
+        "blocks": 12,
+        "ci95": [
+          0.166667,
+          1.083333
+        ],
+        "delta": 0.583333
+      },
+      "next_other_success": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "next_same_success": {
+        "blocks": 12,
+        "ci95": [
+          -1.0,
+          0.166667
+        ],
+        "delta": -0.333333
+      },
+      "next_shelter": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          1.916667
+        ],
+        "delta": 0.666667
+      },
+      "no_goal_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.015745,
+          0.040261
+        ],
+        "delta": 0.010947
+      },
+      "offers_spoken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "overlap_visits": {
+        "blocks": 12,
+        "ci95": [
+          -0.583333,
+          1.583333
+        ],
+        "delta": 0.416667
+      },
+      "patient_visits": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          2.583333
+        ],
+        "delta": 1.083333
+      },
+      "player_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.583333,
+          0.583333
+        ],
+        "delta": 0.0
+      },
+      "reclaimed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected_ok": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.166667,
+          0.666667
+        ],
+        "delta": -0.25
+      },
+      "resident_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.833333,
+          0.166667
+        ],
+        "delta": -0.25
+      },
+      "retired_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.039802,
+          0.000412
+        ],
+        "delta": -0.016146
+      },
+      "speech_changes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_attacks": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          3.25
+        ],
+        "delta": 0.916667
+      },
+      "successful_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.166667,
+          0.666667
+        ],
+        "delta": -0.25
+      },
+      "suspect_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "unsuccessful_aid": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.0
+        ],
+        "delta": -0.166667
+      },
+      "village_win": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          0.0
+        ],
+        "delta": -0.166667
+      },
+      "work_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.029504,
+          0.032035
+        ],
+        "delta": 0.001626
+      }
+    }
+  },
+  "config_sha256": "cb302116f98f822a650f12f85ad9387daa7f7f1d31b3c928bd1123b84921214e",
+  "paired": {
+    "attentive": {
+      "abstentions_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "adjusted_ballots": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_confirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.304869,
+          0.068599
+        ],
+        "delta": -0.099664
+      },
+      "aid_recovered": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_timeouts": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "aid_unconfirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.317684,
+          0.033145
+        ],
+        "delta": -0.10158
+      },
+      "aid_unconfirmed_spend": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_unseen": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "alternatives": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "approach_changed": {
+        "blocks": 12,
+        "ci95": [
+          -0.083333,
+          0.833333
+        ],
+        "delta": 0.333333
+      },
+      "approach_changed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.653865,
+          0.843474
+        ],
+        "delta": 0.127855
+      },
+      "approach_s": {
+        "blocks": 12,
+        "ci95": [
+          -7.922161,
+          5.701246
+        ],
+        "delta": -0.999743
+      },
+      "audience_forecasts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "avoided": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "backup_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ballot_successes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 12,
+        "ci95": [
+          -0.048027,
+          0.0
+        ],
+        "delta": -0.016009
+      },
+      "belief_errors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "cancel_approach": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          3.416667
+        ],
+        "delta": 1.416667
+      },
+      "civilian_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.801074,
+          0.202271
+        ],
+        "delta": -0.267159
+      },
+      "civilian_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -1.416667,
+          4.833333
+        ],
+        "delta": 1.333333
+      },
+      "civilian_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.333333
+        ],
+        "delta": 0.083333
+      },
+      "civilian_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -5.478922,
+          19.942906
+        ],
+        "delta": 6.936242
+      },
+      "civilian_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.715119,
+          0.173901
+        ],
+        "delta": -0.216954
+      },
+      "civilian_retried": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          2.166667
+        ],
+        "delta": 1.0
+      },
+      "civilian_survival": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          0.111111
+        ],
+        "delta": -0.111111
+      },
+      "civilian_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -6.107803,
+          6.58904
+        ],
+        "delta": 0.681834
+      },
+      "confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.666794,
+          0.206394
+        ],
+        "delta": -0.193025
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "covert_claims": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "direct_interventions": {
+        "blocks": 12,
+        "ci95": [
+          -2.0,
+          0.166667
+        ],
+        "delta": -0.75
+      },
+      "helper_heard_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_visible_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ineligible_share": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "initiated": {
+        "blocks": 12,
+        "ci95": [
+          -2.002083,
+          1.083333
+        ],
+        "delta": -0.416667
+      },
+      "interruptions": {
+        "blocks": 12,
+        "ci95": [
+          -2.752083,
+          5.333333
+        ],
+        "delta": 0.916667
+      },
+      "kits_shown": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.833333,
+          1.0
+        ],
+        "delta": -0.75
+      },
+      "live_tokens": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "local_lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.833333,
+          1.083333
+        ],
+        "delta": -0.666667
+      },
+      "marked_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.347032,
+          0.293477
+        ],
+        "delta": 0.029374
+      },
+      "marked_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -1.583333,
+          0.583333
+        ],
+        "delta": -0.416667
+      },
+      "marked_finished": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          10.53065
+        ],
+        "delta": 3.510217
+      },
+      "marked_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -11.584351,
+          0.0
+        ],
+        "delta": -4.316838
+      },
+      "marked_retried": {
+        "blocks": 12,
+        "ci95": [
+          -1.583333,
+          0.583333
+        ],
+        "delta": -0.416667
+      },
+      "marked_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -2.68626,
+          7.065708
+        ],
+        "delta": 2.172635
+      },
+      "mean_longest_rest": {
+        "blocks": 12,
+        "ci95": [
+          -6.939135,
+          11.077283
+        ],
+        "delta": 2.124961
+      },
+      "mirror_alibi": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_before_vote": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_checks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_clear": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_marks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_trades": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unchanged": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_items": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unexplained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_witness": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirrors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_attempt": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "next_missing": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          0.833333
+        ],
+        "delta": 0.25
+      },
+      "next_other": {
+        "blocks": 12,
+        "ci95": [
+          0.25,
+          1.166667
+        ],
+        "delta": 0.666667
+      },
+      "next_other_success": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "next_same_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.833333,
+          0.5
+        ],
+        "delta": -0.166667
+      },
+      "next_shelter": {
+        "blocks": 12,
+        "ci95": [
+          -0.583333,
+          2.166667
+        ],
+        "delta": 0.666667
+      },
+      "no_goal_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.037117,
+          0.056158
+        ],
+        "delta": 0.011102
+      },
+      "offers_spoken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "overlap_visits": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          1.916667
+        ],
+        "delta": 0.666667
+      },
+      "patient_visits": {
+        "blocks": 12,
+        "ci95": [
+          -0.916667,
+          3.0
+        ],
+        "delta": 0.916667
+      },
+      "player_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.333333,
+          0.416667
+        ],
+        "delta": -0.333333
+      },
+      "reclaimed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected_ok": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.833333,
+          0.416667
+        ],
+        "delta": -0.583333
+      },
+      "resident_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.166667
+        ],
+        "delta": -0.25
+      },
+      "retired_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.016982,
+          0.000222
+        ],
+        "delta": -0.00703
+      },
+      "speech_changes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_attacks": {
+        "blocks": 12,
+        "ci95": [
+          -1.416667,
+          1.16875
+        ],
+        "delta": 0.083333
+      },
+      "successful_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.833333,
+          0.416667
+        ],
+        "delta": -0.583333
+      },
+      "suspect_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "unsuccessful_aid": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.166667
+        ],
+        "delta": -0.166667
+      },
+      "village_win": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "work_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.036517,
+          0.030676
+        ],
+        "delta": -0.005197
+      }
+    },
+    "monitor": {
+      "abstentions_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "adjusted_ballots": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_confirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.257057,
+          0.036816
+        ],
+        "delta": -0.080292
+      },
+      "aid_recovered": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.416667
+        ],
+        "delta": 0.166667
+      },
+      "aid_timeouts": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "aid_unconfirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.038543,
+          0.266233
+        ],
+        "delta": 0.077159
+      },
+      "aid_unconfirmed_spend": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_unseen": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "alternatives": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "approach_changed": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.25
+        ],
+        "delta": 0.0
+      },
+      "approach_changed_s": {
+        "blocks": 12,
+        "ci95": [
+          -2.203888,
+          0.349883
+        ],
+        "delta": -0.782682
+      },
+      "approach_s": {
+        "blocks": 12,
+        "ci95": [
+          -9.038419,
+          2.337954
+        ],
+        "delta": -2.729206
+      },
+      "audience_forecasts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "avoided": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "backup_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ballot_successes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 12,
+        "ci95": [
+          -0.084392,
+          0.0
+        ],
+        "delta": -0.034191
+      },
+      "belief_errors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "cancel_approach": {
+        "blocks": 12,
+        "ci95": [
+          -0.833333,
+          1.416667
+        ],
+        "delta": 0.333333
+      },
+      "civilian_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.658478,
+          0.260618
+        ],
+        "delta": -0.161851
+      },
+      "civilian_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -2.5,
+          1.25
+        ],
+        "delta": -0.416667
+      },
+      "civilian_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.0
+        ],
+        "delta": -0.25
+      },
+      "civilian_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -20.264086,
+          9.127902
+        ],
+        "delta": -4.491944
+      },
+      "civilian_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.452297,
+          0.028114
+        ],
+        "delta": -0.172129
+      },
+      "civilian_retried": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.666667
+        ],
+        "delta": -0.083333
+      },
+      "civilian_survival": {
+        "blocks": 12,
+        "ci95": [
+          -0.194444,
+          0.361111
+        ],
+        "delta": 0.083333
+      },
+      "civilian_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -2.433921,
+          5.368553
+        ],
+        "delta": 1.117296
+      },
+      "confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.66697,
+          0.264411
+        ],
+        "delta": -0.19732
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "covert_claims": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "direct_interventions": {
+        "blocks": 12,
+        "ci95": [
+          -1.583333,
+          0.666667
+        ],
+        "delta": -0.333333
+      },
+      "helper_heard_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_visible_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ineligible_share": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "initiated": {
+        "blocks": 12,
+        "ci95": [
+          -2.083333,
+          0.666667
+        ],
+        "delta": -0.666667
+      },
+      "interruptions": {
+        "blocks": 12,
+        "ci95": [
+          -4.166667,
+          1.666667
+        ],
+        "delta": -1.083333
+      },
+      "kits_shown": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.585417,
+          1.333333
+        ],
+        "delta": -0.583333
+      },
+      "live_tokens": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "local_lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.585417,
+          1.333333
+        ],
+        "delta": -0.583333
+      },
+      "marked_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -1.161591,
+          0.54157
+        ],
+        "delta": -0.303705
+      },
+      "marked_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -2.0,
+          0.416667
+        ],
+        "delta": -0.75
+      },
+      "marked_finished": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          1.528359
+        ],
+        "delta": 0.509453
+      },
+      "marked_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -7.267513,
+          23.970001
+        ],
+        "delta": 6.704404
+      },
+      "marked_retried": {
+        "blocks": 12,
+        "ci95": [
+          -1.916667,
+          0.333333
+        ],
+        "delta": -0.75
+      },
+      "marked_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -4.585288,
+          8.21155
+        ],
+        "delta": 1.436618
+      },
+      "mean_longest_rest": {
+        "blocks": 12,
+        "ci95": [
+          -3.865398,
+          9.916169
+        ],
+        "delta": 2.424416
+      },
+      "mirror_alibi": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_before_vote": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_checks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_clear": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_marks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_trades": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unchanged": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_items": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unexplained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_witness": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirrors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_attempt": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.333333
+        ],
+        "delta": 0.083333
+      },
+      "next_missing": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.5
+        ],
+        "delta": 0.0
+      },
+      "next_other": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "next_other_success": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_same_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.583333,
+          0.75
+        ],
+        "delta": 0.166667
+      },
+      "next_shelter": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.5
+        ],
+        "delta": 0.0
+      },
+      "no_goal_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.028225,
+          0.030769
+        ],
+        "delta": 0.000155
+      },
+      "offers_spoken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overlap_visits": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          1.166667
+        ],
+        "delta": 0.25
+      },
+      "patient_visits": {
+        "blocks": 12,
+        "ci95": [
+          -1.333333,
+          0.916667
+        ],
+        "delta": -0.166667
+      },
+      "player_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.333333,
+          0.333333
+        ],
+        "delta": -0.333333
+      },
+      "reclaimed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected_ok": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.5,
+          0.583333
+        ],
+        "delta": -0.333333
+      },
+      "resident_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          0.333333
+        ],
+        "delta": 0.0
+      },
+      "retired_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.010635,
+          0.034246
+        ],
+        "delta": 0.009116
+      },
+      "speech_changes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_attacks": {
+        "blocks": 12,
+        "ci95": [
+          -2.835417,
+          1.166667
+        ],
+        "delta": -0.833333
+      },
+      "successful_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.5,
+          0.583333
+        ],
+        "delta": -0.333333
+      },
+      "suspect_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "unsuccessful_aid": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          0.333333
+        ],
+        "delta": 0.0
+      },
+      "village_win": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.333333
+        ],
+        "delta": 0.083333
+      },
+      "work_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.032308,
+          0.014084
+        ],
+        "delta": -0.006823
+      }
+    },
+    "repeat": {
+      "abstentions_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "adjusted_ballots": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_confirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.24372,
+          0.306145
+        ],
+        "delta": 0.015291
+      },
+      "aid_recovered": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "aid_timeouts": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.333333
+        ],
+        "delta": 0.083333
+      },
+      "aid_unconfirmed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.212631,
+          0.766817
+        ],
+        "delta": 0.245875
+      },
+      "aid_unconfirmed_spend": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "aid_unseen": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "alternatives": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "approach_changed": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.416667
+        ],
+        "delta": 0.083333
+      },
+      "approach_changed_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.676291,
+          0.97588
+        ],
+        "delta": 0.186514
+      },
+      "approach_s": {
+        "blocks": 12,
+        "ci95": [
+          -2.481304,
+          8.478652
+        ],
+        "delta": 1.947614
+      },
+      "audience_forecasts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "avoided": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "backup_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ballot_successes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 12,
+        "ci95": [
+          -0.078944,
+          0.0
+        ],
+        "delta": -0.032376
+      },
+      "belief_errors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "cancel_approach": {
+        "blocks": 12,
+        "ci95": [
+          -0.083333,
+          4.335417
+        ],
+        "delta": 1.833333
+      },
+      "civilian_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.670958,
+          0.523195
+        ],
+        "delta": -0.054466
+      },
+      "civilian_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          4.5
+        ],
+        "delta": 1.583333
+      },
+      "civilian_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.666667,
+          0.333333
+        ],
+        "delta": -0.166667
+      },
+      "civilian_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -10.660176,
+          14.794212
+        ],
+        "delta": 1.503005
+      },
+      "civilian_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.620808,
+          2.200644
+        ],
+        "delta": 0.500973
+      },
+      "civilian_retried": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          2.833333
+        ],
+        "delta": 1.166667
+      },
+      "civilian_survival": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.166667
+        ],
+        "delta": -0.027778
+      },
+      "civilian_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -8.399042,
+          3.520073
+        ],
+        "delta": -1.722701
+      },
+      "confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.553141,
+          0.47386
+        ],
+        "delta": -0.033345
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "covert_claims": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "direct_interventions": {
+        "blocks": 12,
+        "ci95": [
+          -1.166667,
+          1.5
+        ],
+        "delta": 0.083333
+      },
+      "helper_heard_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_visible_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ineligible_share": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "initiated": {
+        "blocks": 12,
+        "ci95": [
+          -2.083333,
+          1.916667
+        ],
+        "delta": 0.0
+      },
+      "interruptions": {
+        "blocks": 12,
+        "ci95": [
+          -1.5,
+          4.833333
+        ],
+        "delta": 1.166667
+      },
+      "kits_shown": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.75,
+          3.083333
+        ],
+        "delta": 0.166667
+      },
+      "live_tokens": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "local_lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.666667,
+          3.25
+        ],
+        "delta": 0.25
+      },
+      "marked_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.405719,
+          0.465338
+        ],
+        "delta": 0.030062
+      },
+      "marked_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          0.666667
+        ],
+        "delta": -0.166667
+      },
+      "marked_finished": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "marked_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          10.494438
+        ],
+        "delta": 3.498146
+      },
+      "marked_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -4.499353,
+          0.016555
+        ],
+        "delta": -1.758749
+      },
+      "marked_retried": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          0.666667
+        ],
+        "delta": -0.166667
+      },
+      "marked_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -2.083698,
+          3.062552
+        ],
+        "delta": 0.240978
+      },
+      "mean_longest_rest": {
+        "blocks": 12,
+        "ci95": [
+          -9.070587,
+          7.558513
+        ],
+        "delta": -0.513193
+      },
+      "mirror_alibi": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_before_vote": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_checks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_clear": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_marks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_trades": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unchanged": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_items": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unexplained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_witness": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirrors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_attempt": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.5
+        ],
+        "delta": 0.166667
+      },
+      "next_missing": {
+        "blocks": 12,
+        "ci95": [
+          0.083333,
+          0.75
+        ],
+        "delta": 0.333333
+      },
+      "next_other": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          1.666667
+        ],
+        "delta": 0.583333
+      },
+      "next_other_success": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.416667
+        ],
+        "delta": 0.166667
+      },
+      "next_same_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.5
+        ],
+        "delta": 0.0
+      },
+      "next_shelter": {
+        "blocks": 12,
+        "ci95": [
+          -0.335417,
+          1.75
+        ],
+        "delta": 0.583333
+      },
+      "no_goal_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.053755,
+          0.033013
+        ],
+        "delta": -0.008464
+      },
+      "offers_spoken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.25
+        ],
+        "delta": 0.0
+      },
+      "overlap_visits": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          3.833333
+        ],
+        "delta": 1.666667
+      },
+      "patient_visits": {
+        "blocks": 12,
+        "ci95": [
+          -0.833333,
+          5.333333
+        ],
+        "delta": 1.833333
+      },
+      "player_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.166667,
+          1.083333
+        ],
+        "delta": -0.083333
+      },
+      "reclaimed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected_ok": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.416667,
+          1.083333
+        ],
+        "delta": -0.166667
+      },
+      "resident_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.25
+        ],
+        "delta": -0.083333
+      },
+      "retired_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.008485,
+          0.009212
+        ],
+        "delta": -0.000196
+      },
+      "speech_changes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_attacks": {
+        "blocks": 12,
+        "ci95": [
+          -1.25,
+          1.25
+        ],
+        "delta": 0.083333
+      },
+      "successful_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.416667,
+          1.083333
+        ],
+        "delta": -0.166667
+      },
+      "suspect_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "unsuccessful_aid": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.75
+        ],
+        "delta": 0.25
+      },
+      "village_win": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "work_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.016815,
+          0.03856
+        ],
+        "delta": 0.008454
+      }
+    }
+  },
+  "totals": {
+    "attentive": {
+      "counts": {
+        "abstain": 14,
+        "accepted": 24,
+        "active_s": 2766.502488,
+        "addressed": 115,
+        "agreements": 24,
+        "aid_confirmed_s": 2.0952,
+        "aid_recovered": 0,
+        "aid_requests": 20,
+        "aid_timeouts": 0,
+        "aid_unconfirmed_s": 0.198868,
+        "aid_unconfirmed_spend": 0,
+        "aid_unseen": 0,
+        "approach_changed": 8,
+        "approach_changed_s": 15.874273,
+        "approach_s": 106.147756,
+        "audience_ambiguous": 8,
+        "audience_exact": 252,
+        "audience_forecasts": 0,
+        "audience_guessed": 646,
+        "audience_heard": 676,
+        "audience_lines": 284,
+        "audience_matched": 645,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 52,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 336,
+        "civilian_eligible": 82,
+        "civilian_finished": 5,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 1051.428246,
+        "civilian_retired_s": 24.086452,
+        "civilian_retried": 25,
+        "civilian_seconds": 5074.241208,
+        "civilian_survivors": 17,
+        "civilian_waiting_s": 2933.9943,
+        "claims": 109,
+        "confirmed": 475,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 22,
+        "correct_switch": 12,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 14,
+        "economy": 48,
+        "evicted": 0,
+        "extra_bystanders": 31,
+        "failed_lines": 1,
+        "false": 63,
+        "false_flag": 27,
+        "fulfilled": 18,
+        "games": 12,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 24,
+        "influential": 30,
+        "initiated": 116,
+        "interruptions": 162,
+        "kits_shown": 0,
+        "lines": 292,
+        "local_exact": 94,
+        "local_predictions": 126,
+        "longest_rest_sum": 1744.889647,
+        "marked_confirmed": 139,
+        "marked_eligible": 43,
+        "marked_finished": 0,
+        "marked_recovery_s": 42.122599,
+        "marked_retired_s": 0.0,
+        "marked_retried": 36,
+        "marked_seconds": 1691.518374,
+        "marked_survivors": 6,
+        "marked_waiting_s": 1060.282581,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 0,
+        "next_missing": 5,
+        "next_other": 15,
+        "next_other_success": 1,
+        "next_same_success": 5,
+        "next_shelter": 26,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 307,
+        "ops": 644,
+        "overheard": 79,
+        "overheard_used": 3,
+        "overlap_visits": 34,
+        "patient_visits": 58,
+        "pause_backoff": 89.73309,
+        "pause_cooldown": 37.943511,
+        "pause_no_goal": 3842.513826,
+        "pause_retired": 24.086452,
+        "people": 48,
+        "person_s": 6764.543698,
+        "persuaded_by_player": 12,
+        "player_brier_sum": 20.755103,
+        "player_claims": 109,
+        "player_rescues": 10,
+        "profiled": 48,
+        "projection_ns": 4561080036,
+        "protection": 12,
+        "reached": 115,
+        "received": 696,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 132,
+        "request_in_reach_s": 206.798332,
+        "rescues": 13,
+        "resident_rescues": 3,
+        "responded": 111,
+        "retired_approach": 0.066286,
+        "retired_assemble": 0.080506,
+        "retired_light": 13.593106,
+        "retired_search": 10.346554,
+        "retired_shelter": 0.066286,
+        "role_brier_sum": 7.609763,
+        "routed": 48,
+        "seconds": 6765.759582,
+        "self_defence": 22,
+        "silence": 14,
+        "snapshots": 64817,
+        "social_goals": 21,
+        "source_brier_sum": 20.755103,
+        "speech_s": 42.144829,
+        "stories": 8,
+        "successful_attacks": 56,
+        "successful_rescues": 13,
+        "switched": 12,
+        "timed_aid_games": 12,
+        "true_flag": 0,
+        "unsuccessful_aid": 1,
+        "village_orders": 38,
+        "village_wins": 5,
+        "villagers": 36,
+        "voted_switch": 12,
+        "wait_ceremony": 475.329582,
+        "wait_council": 1349.195692,
+        "wait_listen": 7.856311,
+        "wait_lookout": 303.886787,
+        "wait_nightfall": 256.634036,
+        "wait_no_kit": 51.368905,
+        "wait_recovery": 1093.550845,
+        "wait_watch": 456.45472
+      },
+      "goals": {
+        "accompany": 1,
+        "answer": 1,
+        "approach": 5,
+        "assemble": 26,
+        "attune": 12,
+        "change": 7,
+        "collect": 6,
+        "cover": 12,
+        "craft": 4,
+        "lamp": 25,
+        "light": 7,
+        "lunge": 56,
+        "meal": 5,
+        "observe": 9,
+        "order": 38,
+        "pledged_kit": 10,
+        "provision": 24,
+        "rescue": 13,
+        "reserve": 30,
+        "search": 32,
+        "seek": 8,
+        "shelter": 43,
+        "supplies": 1,
+        "survey": 2,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 30,
+        "alarm": 17,
+        "along": 1,
+        "ask": 35,
+        "challenge": 12,
+        "confirm": 12,
+        "danger": 20,
+        "defend": 12,
+        "deny": 22,
+        "follow_up": 1,
+        "healed": 3,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 14,
+        "object": 16,
+        "relay": 3,
+        "report": 28,
+        "request": 3,
+        "respond": 8,
+        "stay": 7
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.013263,
+        "belief_brier": 0.211382,
+        "civilian_survival": 0.472222,
+        "commitments_kept": 0.75,
+        "confirmed_per_op": 0.737578,
+        "consistency": 1.0,
+        "cooldown_share": 0.005608,
+        "correct_ballots": 0.611111,
+        "delivery_precision": 0.998452,
+        "delivery_recall": 0.954142,
+        "detected": 0.428571,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.275229,
+        "line_success": 0.95114,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 24.333333,
+        "mean_longest_rest": 36.351868,
+        "mean_projection_ns": 70368.576701,
+        "nearby_forecast": 0.746032,
+        "no_goal_share": 0.567935,
+        "player_reliability_brier": 0.190414,
+        "receipts_per_line": 2.383562,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.00356,
+        "source_brier": 0.190414,
+        "survival_seconds": 140.927994,
+        "tokens_per_used": null,
+        "use_overheard": 0.037975,
+        "village_win": 0.416667,
+        "voluntary_silence": 0.045603,
+        "voted_after_shift": 1.0,
+        "work_share": 0.408898
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 16,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 26,
+        "endorse": 22,
+        "inquire": 11,
+        "introduction": 24,
+        "no_kit": 3,
+        "protect": 12,
+        "recovered": 3,
+        "regroup": 7,
+        "reply": 49,
+        "share": 3,
+        "testimony": 10,
+        "unprompted": 10,
+        "warning": 20,
+        "witness": 10,
+        "wounded": 17
+      },
+      "voices": {
+        "aside": 24,
+        "call": 45,
+        "council": 134,
+        "talk": 64,
+        "whisper": 25
+      }
+    },
+    "monitor": {
+      "counts": {
+        "abstain": 14,
+        "accepted": 24,
+        "active_s": 2759.232744,
+        "addressed": 114,
+        "agreements": 24,
+        "aid_confirmed_s": 2.327668,
+        "aid_recovered": 2,
+        "aid_requests": 21,
+        "aid_timeouts": 0,
+        "aid_unconfirmed_s": 2.343744,
+        "aid_unconfirmed_spend": 0,
+        "aid_unseen": 0,
+        "approach_changed": 4,
+        "approach_changed_s": 4.947825,
+        "approach_s": 85.394191,
+        "audience_ambiguous": 5,
+        "audience_exact": 252,
+        "audience_forecasts": 0,
+        "audience_guessed": 655,
+        "audience_heard": 690,
+        "audience_lines": 289,
+        "audience_matched": 653,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 39,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 347,
+        "civilian_eligible": 61,
+        "civilian_finished": 1,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 640.013555,
+        "civilian_retired_s": 25.700128,
+        "civilian_retried": 12,
+        "civilian_seconds": 5074.069017,
+        "civilian_survivors": 24,
+        "civilian_waiting_s": 2949.670924,
+        "claims": 108,
+        "confirmed": 475,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 22,
+        "correct_switch": 12,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 19,
+        "economy": 48,
+        "evicted": 0,
+        "extra_bystanders": 37,
+        "failed_lines": 8,
+        "false": 62,
+        "false_flag": 26,
+        "fulfilled": 18,
+        "games": 12,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 25,
+        "influential": 31,
+        "initiated": 113,
+        "interruptions": 138,
+        "kits_shown": 0,
+        "lines": 294,
+        "local_exact": 93,
+        "local_predictions": 130,
+        "longest_rest_sum": 1759.263478,
+        "marked_confirmed": 128,
+        "marked_eligible": 39,
+        "marked_finished": 0,
+        "marked_recovery_s": 6.113435,
+        "marked_retired_s": 132.254904,
+        "marked_retried": 32,
+        "marked_seconds": 1691.51287,
+        "marked_survivors": 7,
+        "marked_waiting_s": 1051.450378,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 2,
+        "next_missing": 2,
+        "next_other": 8,
+        "next_other_success": 0,
+        "next_same_success": 9,
+        "next_shelter": 18,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 317,
+        "ops": 623,
+        "overheard": 84,
+        "overheard_used": 2,
+        "overlap_visits": 29,
+        "patient_visits": 45,
+        "pause_backoff": 55.77308,
+        "pause_cooldown": 38.24546,
+        "pause_no_goal": 3749.147728,
+        "pause_retired": 157.955032,
+        "people": 48,
+        "person_s": 6764.362886,
+        "persuaded_by_player": 12,
+        "player_brier_sum": 20.886932,
+        "player_claims": 108,
+        "player_rescues": 10,
+        "profiled": 48,
+        "projection_ns": 4809105957,
+        "protection": 13,
+        "reached": 114,
+        "received": 705,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 135,
+        "request_in_reach_s": 156.498257,
+        "rescues": 16,
+        "resident_rescues": 6,
+        "responded": 116,
+        "retired_light": 13.310767,
+        "retired_lunge": 69.022268,
+        "retired_pursue": 63.232636,
+        "retired_rescue": 4.726104,
+        "retired_search": 7.663257,
+        "role_brier_sum": 6.955191,
+        "routed": 48,
+        "seconds": 6765.581887,
+        "self_defence": 21,
+        "silence": 15,
+        "snapshots": 64473,
+        "social_goals": 22,
+        "source_brier_sum": 20.886932,
+        "speech_s": 56.708392,
+        "stories": 8,
+        "successful_attacks": 45,
+        "successful_rescues": 16,
+        "switched": 12,
+        "timed_aid_games": 12,
+        "true_flag": 0,
+        "unsuccessful_aid": 3,
+        "village_orders": 38,
+        "village_wins": 7,
+        "villagers": 36,
+        "voted_switch": 12,
+        "wait_ceremony": 479.19666,
+        "wait_council": 1345.820077,
+        "wait_listen": 7.642787,
+        "wait_lookout": 326.203527,
+        "wait_nightfall": 261.556156,
+        "wait_no_kit": 90.066761,
+        "wait_recovery": 646.12699,
+        "wait_watch": 844.508341
+      },
+      "goals": {
+        "accompany": 1,
+        "answer": 2,
+        "approach": 6,
+        "assemble": 26,
+        "attune": 12,
+        "change": 7,
+        "collect": 6,
+        "cover": 12,
+        "craft": 4,
+        "lamp": 25,
+        "light": 8,
+        "lunge": 45,
+        "meal": 5,
+        "observe": 9,
+        "order": 38,
+        "pledged_kit": 10,
+        "provision": 24,
+        "rescue": 16,
+        "reserve": 30,
+        "search": 33,
+        "seek": 10,
+        "shelter": 40,
+        "supplies": 1,
+        "survey": 2,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 30,
+        "alarm": 16,
+        "along": 1,
+        "ask": 32,
+        "challenge": 12,
+        "change": 1,
+        "confirm": 12,
+        "danger": 21,
+        "defend": 13,
+        "deny": 21,
+        "follow_up": 1,
+        "healed": 4,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 14,
+        "object": 16,
+        "recognize": 1,
+        "relay": 3,
+        "report": 26,
+        "request": 4,
+        "respond": 11,
+        "stay": 6,
+        "summon": 1
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.008244,
+        "belief_brier": 0.1932,
+        "civilian_survival": 0.666667,
+        "commitments_kept": 0.75,
+        "confirmed_per_op": 0.76244,
+        "consistency": 1.0,
+        "cooldown_share": 0.005653,
+        "correct_ballots": 0.611111,
+        "delivery_precision": 0.996947,
+        "delivery_recall": 0.946377,
+        "detected": 0.419355,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.287037,
+        "line_success": 0.927445,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 24.5,
+        "mean_longest_rest": 36.651322,
+        "mean_projection_ns": 74591.006421,
+        "nearby_forecast": 0.715385,
+        "no_goal_share": 0.55415,
+        "player_reliability_brier": 0.193398,
+        "receipts_per_line": 2.397959,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.023347,
+        "source_brier": 0.193398,
+        "survival_seconds": 140.924227,
+        "tokens_per_used": null,
+        "use_overheard": 0.02381,
+        "village_win": 0.583333,
+        "voluntary_silence": 0.047319,
+        "voted_after_shift": 1.0,
+        "work_share": 0.407834
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 16,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 26,
+        "endorse": 22,
+        "inquire": 11,
+        "introduction": 24,
+        "no_kit": 5,
+        "protect": 13,
+        "recovered": 4,
+        "regroup": 8,
+        "reply": 51,
+        "share": 3,
+        "testimony": 12,
+        "unprompted": 11,
+        "warning": 21,
+        "witness": 10,
+        "wounded": 16
+      },
+      "voices": {
+        "aside": 24,
+        "call": 48,
+        "council": 135,
+        "talk": 61,
+        "whisper": 26
+      }
+    },
+    "repeat": {
+      "counts": {
+        "abstain": 14,
+        "accepted": 24,
+        "active_s": 2876.174073,
+        "addressed": 119,
+        "agreements": 24,
+        "aid_confirmed_s": 3.474666,
+        "aid_recovered": 0,
+        "aid_requests": 26,
+        "aid_timeouts": 2,
+        "aid_unconfirmed_s": 4.368335,
+        "aid_unconfirmed_spend": 1,
+        "aid_unseen": 0,
+        "approach_changed": 5,
+        "approach_changed_s": 16.578182,
+        "approach_s": 141.516032,
+        "audience_ambiguous": 13,
+        "audience_exact": 256,
+        "audience_forecasts": 0,
+        "audience_guessed": 656,
+        "audience_heard": 688,
+        "audience_lines": 290,
+        "audience_matched": 655,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 57,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 358,
+        "civilian_eligible": 85,
+        "civilian_finished": 2,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 855.83173,
+        "civilian_retired_s": 49.931828,
+        "civilian_retried": 27,
+        "civilian_seconds": 5074.526352,
+        "civilian_survivors": 20,
+        "civilian_waiting_s": 2847.431026,
+        "claims": 109,
+        "confirmed": 497,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 22,
+        "correct_switch": 12,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 24,
+        "economy": 48,
+        "evicted": 0,
+        "extra_bystanders": 33,
+        "failed_lines": 3,
+        "false": 63,
+        "false_flag": 27,
+        "fulfilled": 17,
+        "games": 12,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 25,
+        "influential": 31,
+        "initiated": 121,
+        "interruptions": 165,
+        "kits_shown": 0,
+        "lines": 303,
+        "local_exact": 98,
+        "local_predictions": 132,
+        "longest_rest_sum": 1618.25822,
+        "marked_confirmed": 139,
+        "marked_eligible": 46,
+        "marked_finished": 1,
+        "marked_recovery_s": 41.977754,
+        "marked_retired_s": 30.697072,
+        "marked_retried": 39,
+        "marked_seconds": 1691.376839,
+        "marked_survivors": 6,
+        "marked_waiting_s": 1037.1027,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 3,
+        "next_missing": 6,
+        "next_other": 14,
+        "next_other_success": 2,
+        "next_same_success": 7,
+        "next_shelter": 25,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 320,
+        "ops": 676,
+        "overheard": 84,
+        "overheard_used": 2,
+        "overlap_visits": 46,
+        "patient_visits": 69,
+        "pause_backoff": 94.401553,
+        "pause_cooldown": 29.503436,
+        "pause_no_goal": 3679.99984,
+        "pause_retired": 80.6289,
+        "people": 48,
+        "person_s": 6764.728929,
+        "persuaded_by_player": 12,
+        "player_brier_sum": 20.647763,
+        "player_claims": 109,
+        "player_rescues": 13,
+        "profiled": 48,
+        "projection_ns": 4562090262,
+        "protection": 12,
+        "reached": 119,
+        "received": 718,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 135,
+        "request_in_reach_s": 224.689122,
+        "rescues": 18,
+        "resident_rescues": 5,
+        "responded": 114,
+        "retired_light": 37.373664,
+        "retired_lunge": 30.697072,
+        "retired_rescue": 8.990776,
+        "retired_search": 7.339478,
+        "role_brier_sum": 7.020563,
+        "routed": 48,
+        "seconds": 6765.903191,
+        "self_defence": 22,
+        "silence": 14,
+        "snapshots": 64750,
+        "social_goals": 20,
+        "source_brier_sum": 20.647763,
+        "speech_s": 47.91235,
+        "stories": 8,
+        "successful_attacks": 56,
+        "successful_rescues": 18,
+        "switched": 12,
+        "timed_aid_games": 12,
+        "true_flag": 0,
+        "unsuccessful_aid": 6,
+        "village_orders": 38,
+        "village_wins": 5,
+        "villagers": 36,
+        "voted_switch": 12,
+        "wait_ceremony": 475.279456,
+        "wait_council": 1348.505419,
+        "wait_listen": 7.563246,
+        "wait_lookout": 281.254492,
+        "wait_nightfall": 256.513007,
+        "wait_no_kit": 101.821858,
+        "wait_recovery": 897.809484,
+        "wait_watch": 515.786766
+      },
+      "goals": {
+        "accompany": 1,
+        "approach": 12,
+        "assemble": 25,
+        "attune": 12,
+        "change": 7,
+        "collect": 6,
+        "cover": 12,
+        "craft": 4,
+        "lamp": 25,
+        "light": 8,
+        "lunge": 56,
+        "meal": 5,
+        "observe": 9,
+        "order": 38,
+        "pledged_kit": 10,
+        "provision": 24,
+        "rescue": 18,
+        "reserve": 30,
+        "search": 32,
+        "seek": 8,
+        "shelter": 49,
+        "supplies": 1,
+        "survey": 4,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 30,
+        "alarm": 19,
+        "along": 2,
+        "ask": 35,
+        "challenge": 12,
+        "change": 1,
+        "confirm": 12,
+        "danger": 20,
+        "defend": 12,
+        "deny": 22,
+        "healed": 6,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 13,
+        "object": 16,
+        "relay": 3,
+        "report": 27,
+        "request": 5,
+        "respond": 10,
+        "stay": 8,
+        "summon": 2
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.013953,
+        "belief_brier": 0.195016,
+        "civilian_survival": 0.555556,
+        "commitments_kept": 0.708333,
+        "confirmed_per_op": 0.735207,
+        "consistency": 1.0,
+        "cooldown_share": 0.004361,
+        "correct_ballots": 0.611111,
+        "delivery_precision": 0.998476,
+        "delivery_recall": 0.952035,
+        "detected": 0.428571,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.284404,
+        "line_success": 0.946875,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 25.25,
+        "mean_longest_rest": 33.713713,
+        "mean_projection_ns": 70456.992463,
+        "nearby_forecast": 0.742424,
+        "no_goal_share": 0.543904,
+        "player_reliability_brier": 0.189429,
+        "receipts_per_line": 2.369637,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.011917,
+        "source_brier": 0.189429,
+        "survival_seconds": 140.931853,
+        "tokens_per_used": null,
+        "use_overheard": 0.02381,
+        "village_win": 0.416667,
+        "voluntary_silence": 0.04375,
+        "voted_after_shift": 1.0,
+        "work_share": 0.425098
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 16,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 26,
+        "endorse": 22,
+        "inquire": 11,
+        "introduction": 24,
+        "no_kit": 7,
+        "protect": 12,
+        "recovered": 6,
+        "regroup": 8,
+        "reply": 51,
+        "share": 3,
+        "testimony": 11,
+        "unprompted": 10,
+        "warning": 20,
+        "witness": 10,
+        "wounded": 19
+      },
+      "voices": {
+        "aside": 24,
+        "call": 48,
+        "council": 134,
+        "talk": 72,
+        "whisper": 25
+      }
+    },
+    "standard": {
+      "counts": {
+        "abstain": 14,
+        "accepted": 24,
+        "active_s": 2818.73988,
+        "addressed": 112,
+        "agreements": 24,
+        "aid_confirmed_s": 3.291172,
+        "aid_recovered": 0,
+        "aid_requests": 28,
+        "aid_timeouts": 1,
+        "aid_unconfirmed_s": 1.417832,
+        "aid_unconfirmed_spend": 0,
+        "aid_unseen": 0,
+        "approach_changed": 4,
+        "approach_changed_s": 14.340013,
+        "approach_s": 118.144668,
+        "audience_ambiguous": 11,
+        "audience_exact": 252,
+        "audience_forecasts": 0,
+        "audience_guessed": 659,
+        "audience_heard": 695,
+        "audience_lines": 290,
+        "audience_matched": 658,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 35,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 367,
+        "civilian_eligible": 66,
+        "civilian_finished": 4,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 801.723548,
+        "civilian_retired_s": 31.896784,
+        "civilian_retried": 13,
+        "civilian_seconds": 5075.692055,
+        "civilian_survivors": 21,
+        "civilian_waiting_s": 2909.44827,
+        "claims": 107,
+        "confirmed": 505,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 22,
+        "correct_switch": 12,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 23,
+        "economy": 48,
+        "evicted": 0,
+        "extra_bystanders": 37,
+        "failed_lines": 5,
+        "false": 62,
+        "false_flag": 26,
+        "fulfilled": 18,
+        "games": 12,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 23,
+        "influential": 30,
+        "initiated": 121,
+        "interruptions": 151,
+        "kits_shown": 0,
+        "lines": 301,
+        "local_exact": 93,
+        "local_predictions": 131,
+        "longest_rest_sum": 1642.891504,
+        "marked_confirmed": 138,
+        "marked_eligible": 48,
+        "marked_finished": 0,
+        "marked_recovery_s": 0.0,
+        "marked_retired_s": 51.802058,
+        "marked_retried": 41,
+        "marked_seconds": 1691.870542,
+        "marked_survivors": 7,
+        "marked_waiting_s": 1034.210959,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 1,
+        "next_missing": 2,
+        "next_other": 7,
+        "next_other_success": 0,
+        "next_same_success": 7,
+        "next_shelter": 18,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 321,
+        "ops": 668,
+        "overheard": 78,
+        "overheard_used": 2,
+        "overlap_visits": 26,
+        "patient_visits": 47,
+        "pause_backoff": 89.733735,
+        "pause_cooldown": 34.14549,
+        "pause_no_goal": 3736.081164,
+        "pause_retired": 83.698842,
+        "people": 48,
+        "person_s": 6766.352935,
+        "persuaded_by_player": 12,
+        "player_brier_sum": 20.833207,
+        "player_claims": 107,
+        "player_rescues": 14,
+        "profiled": 48,
+        "projection_ns": 4711379843,
+        "protection": 13,
+        "reached": 112,
+        "received": 726,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 132,
+        "request_in_reach_s": 192.028214,
+        "rescues": 20,
+        "resident_rescues": 6,
+        "responded": 113,
+        "retired_light": 24.242944,
+        "retired_lunge": 51.802058,
+        "retired_rescue": 0.064277,
+        "retired_search": 7.553396,
+        "retired_shelter": 0.100444,
+        "role_brier_sum": 8.186085,
+        "routed": 48,
+        "seconds": 6767.562597,
+        "self_defence": 21,
+        "silence": 15,
+        "snapshots": 64646,
+        "social_goals": 21,
+        "source_brier_sum": 20.833207,
+        "speech_s": 51.774109,
+        "stories": 8,
+        "successful_attacks": 55,
+        "successful_rescues": 20,
+        "switched": 12,
+        "timed_aid_games": 12,
+        "true_flag": 0,
+        "unsuccessful_aid": 3,
+        "village_orders": 38,
+        "village_wins": 6,
+        "villagers": 36,
+        "voted_switch": 12,
+        "wait_ceremony": 475.633772,
+        "wait_council": 1348.795523,
+        "wait_listen": 7.727373,
+        "wait_lookout": 319.778203,
+        "wait_nightfall": 256.865078,
+        "wait_no_kit": 186.587615,
+        "wait_recovery": 801.723548,
+        "wait_watch": 546.548127
+      },
+      "goals": {
+        "accompany": 1,
+        "answer": 1,
+        "approach": 12,
+        "assemble": 27,
+        "attune": 12,
+        "change": 7,
+        "collect": 6,
+        "cover": 12,
+        "craft": 4,
+        "lamp": 25,
+        "light": 10,
+        "lunge": 55,
+        "meal": 5,
+        "observe": 9,
+        "order": 38,
+        "pledged_kit": 10,
+        "provision": 24,
+        "rescue": 20,
+        "reserve": 30,
+        "search": 32,
+        "seek": 8,
+        "shelter": 40,
+        "supplies": 1,
+        "survey": 4,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 30,
+        "alarm": 21,
+        "along": 1,
+        "ask": 33,
+        "challenge": 12,
+        "confirm": 12,
+        "danger": 20,
+        "defend": 13,
+        "deny": 21,
+        "follow_up": 1,
+        "healed": 6,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 11,
+        "object": 16,
+        "recognize": 1,
+        "relay": 3,
+        "relieved": 1,
+        "report": 26,
+        "request": 7,
+        "respond": 11,
+        "stay": 7
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.013259,
+        "belief_brier": 0.227391,
+        "civilian_survival": 0.583333,
+        "commitments_kept": 0.75,
+        "confirmed_per_op": 0.755988,
+        "consistency": 1.0,
+        "cooldown_share": 0.005045,
+        "correct_ballots": 0.611111,
+        "delivery_precision": 0.998483,
+        "delivery_recall": 0.946763,
+        "detected": 0.419355,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.280374,
+        "line_success": 0.937695,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 25.083333,
+        "mean_longest_rest": 34.226906,
+        "mean_projection_ns": 72879.680769,
+        "nearby_forecast": 0.709924,
+        "no_goal_share": 0.552057,
+        "player_reliability_brier": 0.194703,
+        "receipts_per_line": 2.41196,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.012368,
+        "source_brier": 0.194703,
+        "survival_seconds": 140.965686,
+        "tokens_per_used": null,
+        "use_overheard": 0.025641,
+        "village_win": 0.5,
+        "voluntary_silence": 0.046729,
+        "voted_after_shift": 1.0,
+        "work_share": 0.416507
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 16,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 26,
+        "endorse": 22,
+        "inquire": 11,
+        "introduction": 24,
+        "no_kit": 7,
+        "protect": 13,
+        "recovered": 6,
+        "regroup": 7,
+        "relief": 1,
+        "reply": 48,
+        "share": 3,
+        "testimony": 11,
+        "unprompted": 11,
+        "warning": 20,
+        "witness": 10,
+        "wounded": 21
+      },
+      "voices": {
+        "aside": 24,
+        "call": 54,
+        "council": 135,
+        "talk": 63,
+        "whisper": 25
+      }
+    }
+  }
+}

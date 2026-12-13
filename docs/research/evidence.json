@@ -338,6 +338,11 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-cutoff-response": {
+      "code": "a876d11ed73457276e4f8edee4b6924e1ec9615a",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-cutoff-reword": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",
@@ -553,6 +558,11 @@
       "entry": "scripts/vigil_later.py",
       "status": "field"
     },
+    "vigil-later-response": {
+      "code": "a876d11ed73457276e4f8edee4b6924e1ec9615a",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
     "vigil-later-reword": {
       "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
       "entry": "scripts/vigil_later.py",
@@ -747,6 +757,21 @@
       "code": "38d5951109a5c2da94b449abe26aa24d019bfb99",
       "entry": "scripts/vigil_repairs.py",
       "status": "benchmark"
+    },
+    "vigil-response": {
+      "code": "fe11b7c07a178e6c70954f338174662b84a6b363",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-response-beliefs": {
+      "code": "a876d11ed73457276e4f8edee4b6924e1ec9615a",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-response-logs": {
+      "code": "a876d11ed73457276e4f8edee4b6924e1ec9615a",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     },
     "vigil-response-pilot": {
       "code": "fe11b7c07a178e6c70954f338174662b84a6b363",
@@ -1058,6 +1083,10 @@
     "professions": {
       "beliefs": "vigil-professions-beliefs",
       "logs": "vigil-professions-logs"
+    },
+    "response": {
+      "beliefs": "vigil-response-beliefs",
+      "logs": "vigil-response-logs"
     },
     "reword": {
       "beliefs": "vigil-reword-panel-beliefs",
