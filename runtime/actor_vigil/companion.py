@@ -6,13 +6,13 @@ from actor_runtime.skills import SkillError
 from .clarification import DIRECT
 from .dialogue import PARTINGS, SAYINGS, Lexicon, normalize, vocabulary
 from .handbook import VOICE_RANGE
-from .neighbours import OPEN
+from .neighbours import OPEN, WALK_SECONDS
 from .play import BEAST, distance
 from .requests import listen
 from .street import invitation
 
 
-WINDOW = 12.
+WINDOW = WALK_SECONDS
 CLOSE = VOICE_RANGE["whisper"]
 REACH = VOICE_RANGE["talk"]
 ARRIVE = 32.
@@ -52,7 +52,14 @@ def acceptance(view, peer):
         if row.person == peer and not row.target and row.kind in OPEN and part:
             withdrawn = True
         if echo is None:
-            if (row.person == b.self and row.target and listen(row.words, _WORDS).intent == "along"):
+            if row.person != b.self or not row.target:
+                continue
+            response = listen(row.words, _WORDS).intent
+            if response == "accept_meet" and row.target == peer:
+                # An acknowledged route to a landmark supersedes tracking
+                # a person. The earlier walk cannot be replayed later.
+                return None
+            if response == "along":
                 if row.target != peer or not 0 <= row.age < WINDOW:
                     return None
                 echo = row

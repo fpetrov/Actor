@@ -386,6 +386,8 @@ class Ledger:
                 if job == "stay":
                     self.companion = other
                     self.parted.discard(other)
+                elif job == "meet" and self.companion == other:
+                    self.companion = 0
                 if r.speaker == self.me:
                     self.finished = None
                     self.volunteered = r if offer or job in ("stay", "order", "kit") else None

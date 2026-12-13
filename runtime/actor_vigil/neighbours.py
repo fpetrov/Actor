@@ -63,14 +63,15 @@ def opportunity(book, nearby, now):
 
 
 CHAT_SECONDS = 5.
+WALK_SECONDS = 12.
 
 
-def _greeted(book, echo):
+def _exchange(book, echo, request):
     """Check both delivered turns. A private greeting cannot reserve the public floor."""
     for r in reversed(book.turns):
         if (r.number < echo.number and r.day == echo.day and r.mode == echo.mode
                 and r.speaker == echo.target):
-            return (r.intent == "greeting" and r.target in (0, echo.speaker) and r.called in (0, echo.speaker)
+            return (r.intent == request and r.target in (0, echo.speaker) and r.called in (0, echo.speaker)
                     and 0 <= echo.when - r.when <= 6)
     return False
 
@@ -83,7 +84,10 @@ def _continuation(book, row):
                 or row.speaker not in (r.speaker, r.target)):
             continue
         if (r.intent == "hello" and r.target == row.speaker
-                and 0 <= row.when - r.when <= CHAT_SECONDS and _greeted(book, r)):
+                and 0 <= row.when - r.when <= CHAT_SECONDS and _exchange(book, r, "greeting")):
+            return r.speaker
+        if (row.intent == "invite_meet" and r.intent == "along" and r.target == row.speaker
+                and 0 <= row.when - r.when < WALK_SECONDS and _exchange(book, r, "stay")):
             return r.speaker
         break
     return 0
@@ -206,7 +210,13 @@ def response(book, view, x, row, now):
         return None if book.direct or book.declared else "uncertain"
 
     # Whispered requests never produce an answer on a wider channel.
-    busy = book.assignment and not (book.assignment == "kit" and x["item.bandage"])
+    # A partner may suggest where to go during an accepted walk.
+    # A new route still requires a separate offer and an echoed answer.
+    walk = book.volunteered if book.assignment == "stay" else None
+    together = (kind == "invite_meet" and walk and walk.target == who and walk.mode == row.mode
+                and x.get("companion_receipt") == walk.number and book.companion == who
+                and (book.group_invitation or row.target == book.me))
+    busy = book.assignment and not together and not (book.assignment == "kit" and x["item.bandage"])
     if (book.cursed or busy or book.trust(who) < .45 or who in book.direct
             or x["bench"] or x["busy"] or x["bleeding"] or not x["can_move"]
             or view.nearby.partial or view.person(who).wounded):
@@ -269,7 +279,7 @@ class Conversation:
                 if self.echo and (row.speaker in (book.me, self.echo.target) or row.target == book.me):
                     self.echo = None
                 if (row.intent == "hello" and row.speaker == book.me and row.target in book.others
-                        and row.mode in (*OPEN, "aside") and _greeted(book, row)):
+                        and row.mode in (*OPEN, "aside") and _exchange(book, row, "greeting")):
                     self.echo, began = row, True
             self.last = book.last
         if not self.echo:

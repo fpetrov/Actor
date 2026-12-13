@@ -21,6 +21,7 @@ import vigil_room as local
 OFFERS = {
     "walk": ("Давайте вместе ходить", "along"),
     "named": ("Пойдём вместе?", "along"),
+    "detour": ("Народ, кто со мной?", "along"),
     "kit": ("Сходите за повязкой, пожалуйста", "accept_kit"),
     "order": ("Помогите с заказами", "accept_order"),
     "hello": ("Привет, ребята!", "hello"),
@@ -190,6 +191,21 @@ async def exercise(sessions, case):
             if case == "named":
                 require(reply.person == chosen, "A bystander took the named invitation")
             outcome = await stroll(steps, leader, volunteer)
+        elif case == "detour":
+            await local.wait_watch(leader, lambda w: "talk" in w.earshot.available and
+                                   any(r.number == reply.number and r.age > 2.5 for r in w.earshot.recent))
+            require(companion.acceptance(jobs.read_view(volunteer)[1], guest.self), "Missing first agreement")
+            await command(steps, "say", voice="talk", text="Пойдём вместе к мельнице?")
+            def accepted(w):
+                return [r for r in w.earshot.recent if r.person in group and r.target == guest.self
+                        and r.kind == "talk" and dialogue.interpret(r.words, names).intent == "accept_meet"]
+            w = await local.wait_watch(leader, accepted, timeout=6)
+            require([r.person for r in accepted(w)] == [reply.person], "Another neighbour took the invitation")
+            await local.wait_watch(volunteer, accepted, timeout=2)
+            require(not companion.acceptance(jobs.read_view(volunteer)[1], guest.self), "Old escort still live")
+            outcome = await meet(steps, leader, volunteer, names, False)
+            require(len(accepted(local.state(leader))) == 1, "Late duplicate meeting agreement")
+            outcome.update(same_speaker=True)
         elif case in ("chat", "resume"):
             outcome = await follow_up(steps, leader, volunteer, reply, names, case == "resume")
         elif case in ("mill", "cancel"):
