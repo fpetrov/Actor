@@ -180,6 +180,13 @@ async def test_speech_card_agrees_with_personal_permissions_and_public_examples(
     card = result.output["card"]
     assert card["available"] == expected and card["channels"] == channels
     assert card["seconds"]["council"] == handbook().speech.meetingSeconds
+    council = (await scheduler.run("vigil.consult", {"topic": "council"})).output["card"]
+    assert card["formalAccusation"] == council["formalAccusation"] == "Под подозрением — {name}"
+    assert "formalAccusation" in card["rules"] and "formalAccusation" in council["rules"]
+    form = card["formalAccusation"].format(name="Лев")
+    assert form != card["examples"]["accuse"].format(name="Лев")
+    assert dialogue.interpret(form, dialogue.vocabulary({2: "Лев"})) == dialogue.Statement("accuse", 2)
+    assert Utterance(voice="council", text=form).text == form
     contacts = (await scheduler.run("vigil.consult", {"topic": "contacts"})).output["card"]
     assert contacts["canSpeakAtCouncil"] == ("council" in expected)
     assert set(card["examples"]) == {"ask", "accuse", "challenge", "ask_opinion", "ask_basis"}

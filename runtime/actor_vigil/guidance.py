@@ -8,9 +8,12 @@ from pydantic import Field, JsonValue, model_validator
 
 from . import WATCH, pb
 from .actions import Operation, counter_open, indexed_choices
+from .dialogue import SAYINGS
 from .handbook import handbook
 from .play import BEAST, READ, Destination, View, boundary, identified
 from .supplies import Bag, diagnose
+
+FORMAL_ACCUSATION = SAYINGS["accuse"][0].format(who="{name}")
 
 EFFECTS = {
     "Oil": "Light an unlit nearby torch. A field Light step instead uses job.",
@@ -186,7 +189,10 @@ def rule_card(q: Question, v: View):
                 "When wounded you can call. Changed forms cannot speak. "
                 f"Council in discussion only, limit {speech.meetingLetters}. Omit target at council. "
                 "Replace {name} with an exact public name. Questions and opinions are not sightings. "
+                "Only the exact formalAccusation for another seat registers suspicion with residents. "
+                "An informal opinion can reach travellers. Vote separately. "
                 "No receipt reveals who listened. Only sight entries are direct observations.",
+                "formalAccusation": FORMAL_ACCUSATION,
                 "channels": list(v.watch.earshot.channels), "available": speaking_modes(v),
                 "examples": {"ask": "{name}, что ты видел?", "challenge": "{name}, откуда ты это знаешь?",
                              "ask_opinion": "{name}, кого подозреваешь?", "ask_basis": "{name}, почему?",
@@ -197,10 +203,13 @@ def rule_card(q: Question, v: View):
                            {"same_words": speech.repeatSeconds, "council": speech.meetingSeconds}}
     if q.topic == "council":
         return {"window": [book.bellStart, book.bellEnd], "discussionSeconds": v.discussion_seconds,
+                "formalAccusation": FORMAL_ACCUSATION,
                 "votingSeconds": book.votingSeconds, "cooldown": book.bellCooldown,
                 "bellReach": clock.bellReach, "ringingSeconds": clock.ringingSeconds,
                 "minimumVoteSeconds": clock.minimumVoteSeconds, "verdictSeconds": clock.verdictSeconds,
                 "rules": f"Bell once per day. Public speech every {speech.meetingSeconds:g} s. Only others' seats or 0. "
+                         "During discussion send formalAccusation with another seat's exact name to influence residents. "
+                         "Each speaker's latest formal accusation counts once. Cast your private vote separately. "
                          "Voting can finish early after everyone votes. "
                          "The top total must beat white stones including missed votes. "
                          "Tied leaders above white are decided by lot. A civilian exile with at most 3 "

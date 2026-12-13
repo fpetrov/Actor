@@ -1075,7 +1075,7 @@ async def exercise(sessions, scenario, channels=None, *, interview=False):
 
         async def check_voices(expected):
             card = (await run(0, "consult", topic="speech")).output["card"]
-            if card["available"] != expected:
+            if card["available"] != expected or card["formalAccusation"] != "Под подозрением — {name}":
                 raise RuntimeError("Speech guidance disagrees with this player's council permissions")
 
         await check_voices([] if channels == "local" else ["council"])
