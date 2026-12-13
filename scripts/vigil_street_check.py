@@ -27,6 +27,7 @@ OFFERS = {
     "order": ("Помогите с заказами", "accept_order"),
     "hello": ("Привет, ребята!", "hello"),
     "chat": ("Привет!", "hello"),
+    "quick": ("Привет!", "hello"),
     "resume": ("Привет!", "hello"),
     "passing": ("Привет! Как дела?", "about_watch"),
     "bell": ("Можете созвать сход?", "accept_bell"),
@@ -120,19 +121,23 @@ async def meet(steps, leader, volunteer, names, cancel):
     return dict(start_px=round(start), volunteer_px=round(gap(at)), caller_px=round(gap(heard_at)), arrived=True)
 
 
-async def follow_up(steps, leader, volunteer, reply, names, resume):
-    """Leave the player three seconds to type. The speaker receives no instruction to wait."""
+async def follow_up(steps, leader, volunteer, reply, names, case):
+    """Send the invitation as soon as allowed, after typing, or not at all."""
     here = local.state(volunteer).position
     def elapsed(w):
         return next((r.age for r in w.earshot.recent if r.number == reply.number), 0.)
-    w = await local.wait_watch(leader, lambda w: elapsed(w) >= 3 and "talk" in w.earshot.available)
+    w = await local.wait_watch(leader, lambda w: (case == "quick" or elapsed(w) >= 3)
+                               and "talk" in w.earshot.available)
     offset = round(distance(here, local.state(volunteer).position))
+    waited = round(elapsed(w), 2)
     print("After greeting", offset, "px", flush=True)
     require(offset < 32, "Speaker walked away during the typing interval")
-    if resume:
+    if case == "resume":
         again = await local.wait_watch(volunteer, lambda w: distance(here, w.position) >= 52, timeout=8)
         return dict(typing_px=offset, resumed_px=round(distance(again.position, here)))
     follow = "Пойдём вместе?"
+    if case == "quick":
+        require(local.state(volunteer).earshot.cooldown > 0, "Missed the volunteer's cooldown")
     await command(steps, "say", voice="talk", text=follow)
     def accepted(w):
         return [r for r in w.earshot.recent if r.number > reply.number and r.kind == reply.kind
@@ -142,24 +147,24 @@ async def follow_up(steps, leader, volunteer, reply, names, resume):
     await local.wait_watch(volunteer, lambda w: companion.acceptance(jobs.read_view(volunteer)[1], reply.target))
     walked = await stroll(steps, leader, volunteer)
     require(len(accepted(local.state(leader))) == 1, "More than one follow-up volunteer")
-    return dict(typing_px=offset, same_speaker=True, **walked)
+    return dict(typing_px=offset, waited_s=waited, same_speaker=True, **walked)
 
 
-def check_counts(case, seats):
+def check_counts(case, seats, *, first=False):
     rows = stats.summary(seats, True)["agents"]
     require(len(rows) == 3 and all(s["street"] and not s["incomplete"] for s in rows),
             "Missing listeners or incomplete local counts")
     totals = {key: sum(s["street"][key] for s in rows) for key in ("accepted", "answers", "requests")}
     expected = 0 if case in ("hello", "resume", "passing") else 2 if case == "detour" else 1
     require(totals["accepted"] == expected, "Local counts disagree with confirmed commitments")
-    require(totals["answers"] == int(case in ("hello", "chat", "resume", "passing")),
+    require(totals["answers"] == int(case in ("hello", "chat", "quick", "resume", "passing")),
             "Local counts disagree with the guest's greeting or question")
-    if case == "named":
+    if case == "named" or first:
         require(totals["requests"] == 1, "A named request was attributed to bystanders")
     return dict(accepted=totals["accepted"], answers=totals["answers"])
 
 
-async def exercise(sessions, case, *, counts=False):
+async def exercise(sessions, case, *, counts=False, first=False):
     agents, leader = sessions[:-1], sessions[-1]
     steps = SkillScheduler(leader, SkillRegistry.discover())
     await play_vigil.seats(agents)
@@ -168,10 +173,10 @@ async def exercise(sessions, case, *, counts=False):
     names = dialogue.vocabulary({p.ref: p.name for p in guest.participants})
     group = {local.state(s).earshot.self: s for s in agents}
     invite, expected = OFFERS[case]
-    if case == "named":
+    if case == "named" or first:
         # Use a public handle from the caller's own directory. The last
         # name would normally be the last person to answer a group request.
-        chosen = max(group)
+        chosen = local.state(agents[0]).earshot.self if first else max(group)
         handle = next(p.name for p in guest.participants if p.ref == chosen)
         invite = f"{handle}, {invite}"
 
@@ -201,6 +206,8 @@ async def exercise(sessions, case, *, counts=False):
         await local.wait_watch(volunteer, lambda w: any(r.person == w.earshot.self and r.words == reply.words
                                                        for r in replies(w)))
         print("Heard", case, dialogue.interpret(reply.words, names).intent, flush=True)
+        if first:
+            require(reply.person == chosen, "A bystander took the first seat's invitation")
         outcome = {}
         if case in ("walk", "named"):
             if case == "named":
@@ -221,8 +228,8 @@ async def exercise(sessions, case, *, counts=False):
             outcome = await meet(steps, leader, volunteer, names, False)
             require(len(accepted(local.state(leader))) == 1, "Late duplicate meeting agreement")
             outcome.update(same_speaker=True)
-        elif case in ("chat", "resume"):
-            outcome = await follow_up(steps, leader, volunteer, reply, names, case == "resume")
+        elif case in ("chat", "quick", "resume"):
+            outcome = await follow_up(steps, leader, volunteer, reply, names, case)
         elif case in ("mill", "cancel"):
             outcome = await meet(steps, leader, volunteer, names, case == "cancel")
         elif case == "kit":
@@ -244,13 +251,13 @@ async def exercise(sessions, case, *, counts=False):
             outcome = dict(council=True, caller=jobs.read_view(volunteer)[1].called_by_self)
             require(outcome["caller"], "Another player called the council")
         # Check the complete overlap window even if the action finished quickly.
-        if case in ("hello", "chat", "resume", "passing", "walk", "named", "kit", "mill", "cancel"):
+        if case in ("hello", "chat", "quick", "resume", "passing", "walk", "named", "kit", "mill", "cancel"):
             await local.wait_watch(leader, lambda w: any(r.words == invite and r.person == guest.self
                                                          and r.age >= 7 for r in w.earshot.recent), timeout=10)
         final = replies(local.state(leader))
         require(len(final) == 1 and final[0].number == reply.number, "Duplicate or missing volunteer")
     if counts:
-        outcome["local_counts"] = check_counts(case, observers)
+        outcome["local_counts"] = check_counts(case, observers, first=first)
     return dict(case=case, recipients=len(agents), echoes=1, delay_s=delay, contact_px=gap,
                 first_volunteered=volunteer is agents[0], **outcome)
 
@@ -260,12 +267,15 @@ async def exercise(sessions, case, *, counts=False):
 FIRST = {2632: "villager", 2607: "werewolf", 2609: "vampire"}
 
 
-async def check(player, output, case, seed=2632, *, counts=False):
+async def check(player, output, case, seed=2632, *, counts=False, first=False):
+    if first and case not in ("walk", "kit"):
+        raise ValueError("Use a walk or kit invitation when addressing the first seat")
     async with local.room(player, output, 4, seed=seed) as sessions:
-        result = await exercise(sessions, case, counts=counts)
+        result = await exercise(sessions, case, counts=counts, first=first)
         require(local.state(sessions[0]).role == FIRST[seed], "Unexpected practice draw")
-        if seed != 2632:
+        if first:
             require(result["first_volunteered"], "Another traveller accepted the invitation")
+        result["first_addressed"] = first
         result["seed"] = seed
     with (output / "street.json").open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
@@ -277,10 +287,11 @@ if __name__ == "__main__":
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--case", choices=OFFERS, required=True)
     parser.add_argument("--seed", type=int, choices=FIRST, default=2632,
-                        help="2632 places the hidden role last, 2607 or 2609 checks the first volunteer")
+                        help="2632 places the hidden role last, 2607 or 2609 places it first")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--counts", action="store_true", help="Compare the guest's echoes to the private counters")
+    parser.add_argument("--first", action="store_true", help="Call the first agent by name for a walk or kit")
     args = parser.parse_args()
-    if args.seed != 2632 and args.case == "named":
-        parser.error("The named check asks the last agent, not the first")
-    asyncio.run(check(args.player, args.output, args.case, args.seed, counts=args.counts))
+    if args.first and args.case not in ("walk", "kit"):
+        parser.error("Use --first with --case walk or kit")
+    asyncio.run(check(args.player, args.output, args.case, args.seed, counts=args.counts, first=args.first))

@@ -107,3 +107,86 @@ def test_only_the_next_question_belongs_to_the_greeting():
     update(p, v)
     assert not p.conversation.listening(20.)
     assert delay(p.book, v, p.book.turns[-1]) == pytest.approx(1.01)
+
+
+def cooldown_view(mode="talk", *, gap=20, seq=1, channels=True, extra=(), ready=False):
+    v = local(*greeting(mode, 1 if mode == "aside" else 0), *extra,
+              gap=gap, seq=seq, voices=(), route_remaining=110 if seq == 1 else 0)
+    # VigilNearby only adds addressable modes when OutsideReady.
+    v.watch.earshot.cooldown = 0 if ready else 2.25
+    v.nearby.people[0].ClearField("addressable")
+    if not channels:
+        v.watch.earshot.ClearField("channels")
+    return v
+
+
+@pytest.mark.parametrize("mode", ["talk", "whisper", "aside"])
+def test_native_cooldown_hides_all_addressees_but_the_speaker_is_still_there(mode):
+    p = participant_brain()
+    first = cooldown_view(mode)
+    f = update(p, first)
+    assert p.review == 1 and f.facts["awaiting_reply"]
+    assert social.Company()(f).wait_reason == "conversation"
+    assert not p.initiative.voice(f, first, p.clock())
+    p.clock = lambda: 23.
+    rows = greeting(mode, 1 if mode == "aside" else 0, age=3.2)
+    visible = local(*rows, gap=20, seq=2)
+    assert update(p, visible).facts["awaiting_reply"]
+    p.clock = lambda: 25.
+    assert not update(p, visible).facts["awaiting_reply"]
+
+
+@pytest.mark.parametrize("mode,options", [
+    ("talk", dict(gap=99)), ("whisper", dict(gap=49)), ("aside", dict(gap=27)),
+    ("talk", dict(channels=False)), ("talk", dict(ready=True))])
+def test_cooldown_alone_cannot_extend_a_channel_or_its_range(mode, options):
+    p = participant_brain()
+    update(p, cooldown_view(mode, **options))
+    assert not p.conversation.echo and not p.review
+
+
+def test_fast_follow_up_bridges_a_cooldown_without_speaking_or_promising_early():
+    p = participant_brain()
+    rows = greeting(age=1.9)
+    start = local(*rows, gap=23, voices=())
+    start.nearby.people[0].ClearField("addressable")
+    start.watch.earshot.cooldown = .6
+    assert update(p, start).facts["awaiting_reply"]
+    offer = ask(age=.02)
+    quick = local(*rows, offer, gap=23, seq=2, voices=())
+    quick.nearby.people[0].ClearField("addressable")
+    quick.watch.earshot.cooldown = .47
+    p.clock = lambda: 20.13
+    f = update(p, quick)
+    assert f.facts["awaiting_reply"] and not p.review
+    assert not p.initiative.voice(f, quick, p.clock()) and not p.book.assignment
+    p.clock = lambda: 20.7
+    free = local(*rows, offer, gap=23, seq=3)
+    f = update(p, free)
+    assert social.Company()(f).wait_reason == "conversation"
+    assert p.initiative.voice(f, free, p.clock())["target"] == 2
+    assert not p.book.assignment
+    p.clock = lambda: 21.3
+    assert not update(p, free).facts["awaiting_reply"]
+
+
+@pytest.mark.parametrize("follow", [ask("Разойдёмся"), ask("Купи бинт", target=3),
+                                    ask("Купи бинт", mode="whisper"), ask("Нет")])
+def test_an_unrelated_turn_ends_the_greeting_even_when_everyone_is_cooling_down(follow):
+    p = participant_brain()
+    update(p, cooldown_view())
+    assert p.conversation.echo
+    update(p, cooldown_view(extra=({**follow, "age": .01},), seq=2))
+    assert not p.conversation.echo
+
+
+def test_pending_greeting_is_a_bounded_wait_not_a_received_hello():
+    p = participant_brain()
+    v = local(ask("Привет!", age=.46))
+    first = update(p, v)
+    assert p.initiative.voice(first, v, p.clock())["target"] == 2
+    p.clock = lambda: 20.23
+    f = update(p, local(ask("Привет!", age=.69), seq=2))
+    assert f.facts["awaiting_reply"] and not p.review and not p.conversation.echo
+    p.clock = lambda: 21.6
+    assert not update(p, local(ask("Привет!", age=2.06), seq=3)).facts["awaiting_reply"]

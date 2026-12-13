@@ -177,7 +177,18 @@ def waiting(book, view, now):
         return False
     nearby = {p.ref: p for p in view.nearby.people if p.ref in book.others and p.addressable}
     row = opportunity(book, nearby, now)
-    return bool(row and willing_to_chat(view, row) and now - row.when < min(1.5, delay(book, view, row) + .2))
+    if not row:
+        # The speech lane submitted our greeting. Give its acknowledgement
+        # a delivery interval before dispatching unrelated work. This wait
+        # cannot reserve a partner or start a new trip.
+        latest = book.turns[-1]
+        if (latest.number in book.replied and latest.intent == "greeting"
+                and latest.speaker in nearby and latest.mode in nearby[latest.speaker].addressable):
+            row = latest
+    if not row or not willing_to_chat(view, row):
+        return False
+    grace = .55 if row.intent == "greeting" else .2
+    return 0 <= now - row.when < min(1.5, delay(book, view, row) + grace)
 
 
 def willing_to_chat(view, row):
@@ -299,30 +310,47 @@ class Conversation:
     def __init__(self):
         self.last = 0
         self.echo = None
+        self.until = 0.
 
     def listening(self, now):
-        return self.echo is not None and 0 <= now - self.echo.when < CHAT_SECONDS
+        return self.echo is not None and self.echo.when <= now < self.until
 
     def observe(self, book, view, now, free):
         began = False
+        ears = view.watch.earshot
+        cooling = ears.cooldown > 0 and not ears.available
         if book and book.last > self.last:
             for row in book.turns:
                 if row.number <= self.last:
                     continue
                 if self.echo and (row.speaker in (book.me, self.echo.target) or row.target == book.me):
-                    self.echo = None
+                    if (cooling and row.speaker == self.echo.target and row.mode == self.echo.mode
+                            and row.target in (0, book.me) and row.called in (0, book.me)
+                            and not row.subject and _continuation(book, row) == book.me):
+                        # A fast follow-up can arrive during the last part
+                        # of our cooldown. Keep the floor only long enough
+                        # to reconsider it with a fresh delivery mask.
+                        self.until = min(self.until, now + ears.cooldown + .4)
+                    else:
+                        self.echo = None
                 if (row.intent == "hello" and row.speaker == book.me and row.target in book.others
                         and row.mode in (*OPEN, "aside") and _exchange(book, row, "greeting")):
                     self.echo, began = row, True
+                    self.until = row.when + CHAT_SECONDS
             self.last = book.last
         if not self.echo:
             return False
         peer = view.person(self.echo.target)
+        # VigilNearby suppresses every addressable mode during our own
+        # cooldown. A still-visible neighbour can wait with us, but only
+        # an actual fresh addressable mode can authorise another reply.
+        radius = min(2 * VOICE_RANGE["whisper"], VOICE_RANGE[self.echo.mode])
         if (not free or not book or book.day != self.echo.day or not self.listening(now)
                 or view.phase != "day" or view.watch.clock >= .54 or view.nearby.partial
                 or book.assignment or book.direct or not willing(book, self.echo.target, view.phase)
-                or peer is None or peer.wounded or peer.flying or self.echo.mode not in peer.addressable
-                or distance(view.watch.position, peer.at) > 2 * VOICE_RANGE["whisper"]):
+                or peer is None or peer.wounded or peer.flying or self.echo.mode not in ears.channels
+                or (not cooling and self.echo.mode not in peer.addressable)
+                or distance(view.watch.position, peer.at) > radius):
             self.echo = None
             return False
         return began
