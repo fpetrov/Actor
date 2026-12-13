@@ -64,7 +64,7 @@ def questions():
 
 
 def test_practice_draws_are_not_counted_as_paired_matches():
-    assert len(practice.CASES) == 35
+    assert len(practice.CASES) == 37
     assert sum(spec[0] == "rehearsal" for spec in practice.CASES.values()) == 2
     assert {spec[1] for spec in practice.CASES.values() if spec[0] == "street"} == set(practice.street.OFFERS)
     for name, (group, _, _) in practice.CASES.items():
@@ -273,3 +273,41 @@ def test_scripted_caller_cannot_take_credit_for_the_volunteers_bell(witness, oth
         a.at_council = False
         with pytest.raises(RuntimeError):
             practice.sight.caller_receipt(a, b)
+
+@pytest.mark.parametrize("event", ["last", "spare"])
+def test_bandage_is_delivered_to_the_requester_or_kept_when_there_is_no_spare(event):
+    spare = int(event == "spare")
+    case = "share-" + event
+    row = dict(event=event, seed=2632, start=1 + spare, response="lay" if spare else "no_spare",
+               heard=2, replies=1, delay_s=.74, contact_px=8.9, kept=1, received=spare,
+               others=0, unclaimed=0, private="QuietSecret")
+    out = practice.assess(case, row)
+    assert out == dict(heard=2, replies=1, delay_s=.74, contact_px=8.9, start=1 + spare, kept=1, received=spare)
+    for key, value in dict(event="other", seed=2614, start=2 - spare, response="no_spare" if spare else "lay",
+                           heard=1, replies=2, delay_s=3.01, contact_px=11.1, kept=True, received=1 - spare,
+                           others=1, unclaimed=1).items():
+        with pytest.raises(ValueError):
+            practice.assess(case, {**row, key: value})
+
+
+def test_a_promise_requires_a_matching_recent_direct_question_in_each_listeners_own_tail():
+    from actor_vigil import dialogue, pb
+    from vigil_share_check import LINE, heard
+    w = pb.WatchObservation()
+    ask = w.earshot.recent.add(number=19, day=1, person=3, target=1, kind="whisper", words=LINE, age=2.)
+    answer = w.earshot.recent.add(number=20, day=1, person=1, target=3, kind="whisper", age=1.3,
+                                words=dialogue.SAYINGS["lay"][0])
+    names = dialogue.vocabulary({})
+    assert heard(w, names, 3, 1) == [("lay", .7)]
+    answer.kind = "talk"
+    with pytest.raises(RuntimeError):
+        heard(w, names, 3, 1)
+    answer.kind, answer.target = "whisper", 2
+    with pytest.raises(RuntimeError):
+        heard(w, names, 3, 1)
+    answer.target, ask.target = 3, 0
+    assert heard(w, names, 3, 1) == []
+    ask.target, answer.day = 1, 2
+    assert heard(w, names, 3, 1) == []
+    answer.day, answer.number = 1, 17
+    assert heard(w, names, 3, 1) == []

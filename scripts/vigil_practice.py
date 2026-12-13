@@ -24,6 +24,7 @@ import vigil_floor_check as floor
 import vigil_matrix
 import vigil_play_stats
 import vigil_room
+import vigil_share_check as share
 import vigil_sighting_check as sight
 import vigil_street_check as street
 import vigil_study
@@ -52,7 +53,8 @@ CASES.update({
 CASES.update({f"{topic}-{version}": ("floor", topic, 2632)
               for topic in ("basis", "opinion") for version in ("before", "after")})
 CASES.update({f"where-{event}": ("where", event, 2632) for event in ("spawn", "mill", "public")})
-SOURCES = [play_vigil, street, council, escape, sight, floor, where, vigil_play_stats, vigil_checks,
+CASES.update({f"share-{event}": ("share", event, 2632) for event in ("spare", "last")})
+SOURCES = [play_vigil, street, council, escape, sight, floor, where, share, vigil_play_stats, vigil_checks,
            vigil_room, vigil_audit, vigil_matrix, vigil_study, strategy, files]
 
 
@@ -210,6 +212,15 @@ def assess(name, row):
         return questions(seed, row)
     if group == "where":
         return whereabouts(event, seed, row)
+    if group == "share":
+        spare = int(event == "spare")
+        check(row["event"] == event and count(row, "seed") == seed and count(row, "start") == 1 + spare
+              and row["response"] == ("lay" if spare else "no_spare")
+              and count(row, "heard") == 2 and count(row, "replies") == 1, "Unexpected exchange")
+        check(count(row, "kept") == 1 and count(row, "received") == spare
+              and not count(row, "others") and not count(row, "unclaimed"), "Wrong final stock")
+        return dict(heard=2, replies=1, delay_s=measure(row, "delay_s", 3),
+                    contact_px=measure(row, "contact_px", 11), start=1 + spare, kept=1, received=spare)
     if group == "floor":
         check(count(row, "seed") == seed and row["topic"] == event
               and row["active"] is name.endswith("-after") and count(row, "listeners") == 4,
@@ -271,6 +282,8 @@ async def exercise(name, folder, player):
         await floor.check(player, folder, seed, event, name.endswith("-after"))
     elif kind == "where":
         await where.check(player, folder, seed, event)
+    elif kind == "share":
+        await share.check(player, folder, seed, event)
     else:
         args = SimpleNamespace(player=player, output=folder, seed=seed, baseline=False)
         if kind == "sighting":
