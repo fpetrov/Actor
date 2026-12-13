@@ -96,3 +96,43 @@ def test_published_motion_and_care_partitions():
         with pytest.raises(ValueError):
             verify_blocks(config, report)
         record[field] -= 1
+
+
+def test_successor_can_follow_one_replacement_in_each_stream():
+    from actor_research.verdict import WINNER
+    from vigil_motion import verify_blocks
+
+    t = dict(issued=3, sent=2, stop_accepted=1, cleanup_accepted=1,
+             steer_local=1, steer_local_then_cleanup=1,
+             steer_bridge=1, steer_bridge_then_cleanup=1)
+    scores = {"ending_" + e: int(e == "fallen") for e in WINNER}
+    scores["village_wins"] = 0
+    game = dict(seed=100, commands=t, scores=scores)
+    config = dict(study="vigil.motion.v1", seeds=[100])
+    report = dict(games=[game], commands=t.copy())
+    verify_blocks(config, report)
+    alternative = next(e for e in WINNER if e != "fallen" and WINNER[e] == WINNER["fallen"])
+    scores["ending_fallen"] = 2
+    scores["ending_" + alternative] = -1
+    with pytest.raises(ValueError, match="terminal"):
+        verify_blocks(config, report)
+
+
+@pytest.mark.parametrize("t", [
+    dict(issued=2, sent=2, steer_bridge=1, steer_bridge_then_cleanup=1, stop_accepted=1),
+    dict(issued=2, sent=2, steer_bridge=1, steer_bridge_then_stop=1, stop_accepted=1, cleanup_accepted=1),
+    dict(issued=3, sent=2, steer_bridge=1, steer_bridge_then_stop=1, stop_local=1,
+         stop_local_then_steer=1, steer_accepted=1),
+    dict(issued=3, sent=3, steer_bridge=2, steer_bridge_then_stop=2, stop_accepted=1),
+    dict(issued=2, sent=2, stop_bridge=2, stop_bridge_then_stop=2),
+    dict(issued=2, sent=2, steer_bridge=1, steer_bridge_then_stop=1, stop_accepted=1, unknown=1),
+])
+def test_replacement_with_no_possible_successor_is_rejected(t):
+    from actor_research.verdict import WINNER
+    from vigil_motion import verify_blocks
+
+    scores = {"ending_" + e: int(e == "fallen") for e in WINNER}
+    scores["village_wins"] = 0
+    game = dict(seed=100, commands=t, scores=scores)
+    with pytest.raises(ValueError, match="successor|Unknown"):
+        verify_blocks(dict(study="vigil.motion.v1", seeds=[100]), dict(games=[game], commands=t.copy()))

@@ -101,6 +101,31 @@ async def participant(owner, args):
         owner.trace_sink = None
 
 
+def verify_successors(t, statuses):
+    """Check both sides of each replacement without joining individual owner logs."""
+    moves, targets = ("steer", "stop"), ("steer", "stop", "cleanup")
+    stages = ("local", "bridge")
+    allowed = {"issued", "sent"} | {k + "_" + s for k in targets for s in statuses}
+    allowed.update(f"{k}_{s}_then_{n}" for k in moves for s in stages for n in targets)
+    if t.keys() - allowed or not t["issued"]:
+        raise ValueError("Unknown or empty navigation receipt")
+    for stage in stages:
+        for kind in moves:
+            if sum(t[f"{kind}_{stage}_then_{n}"] for n in targets) != t[f"{kind}_{stage}"]:
+                raise ValueError("Missing or duplicate replacement count")
+        # Each command has at most one immediate predecessor per stream.
+        # A cleanup is a subset of stops. A wire successor cannot be local.
+        # One command may succeed both a local discard and a wire replacement.
+        visible = {k: sum(t[k + "_" + s] for s in statuses if stage == "local" or s != "local")
+                   for k in targets}
+        visible["stop"] -= visible["cleanup"]
+        incoming = {n: sum(t[f"{k}_{stage}_then_{n}"] for k in moves) for n in targets}
+        # A non-empty stream has a first command with no predecessor.
+        size = sum(visible.values())
+        if any(incoming[n] > visible[n] for n in targets) or (size and sum(incoming.values()) >= size):
+            raise ValueError("Replacement needs a distinct successor in the same stream")
+
+
 def verify_blocks(config, report):
     enriched = config["study"] == "vigil.motion.v2"
     if (not enriched and config["study"] != "vigil.motion.v1"
@@ -116,14 +141,11 @@ def verify_blocks(config, report):
                 or sum(t[f"{kind}_{s}"] for s in statuses for kind in ("steer", "stop")) > t["issued"]
                 or any(t["cleanup_" + s] > t["stop_" + s] for s in statuses)):
             raise ValueError("Inconsistent issued or cleanup counts")
-        for kind in ("steer", "stop"):
-            for stage in ("local", "bridge"):
-                key = kind + "_" + stage
-                if sum(t[key + "_then_" + name] for name in ("steer", "stop", "cleanup")) != t[key]:
-                    raise ValueError("Missing or duplicate replacement count")
+        verify_successors(t, statuses)
         total.update(t)
         scores = g["scores"]
-        if (sum(scores["ending_" + e] for e in verdict.WINNER) != 1
+        if (any(type(n) is not int or n < 0 for n in scores.values())
+                or sum(scores["ending_" + e] for e in verdict.WINNER) != 1
                 or sum(scores["ending_" + e] for e, w in verdict.WINNER.items() if w == "village")
                 != scores["village_wins"]):
             raise ValueError("Expected a single compatible terminal reason")
