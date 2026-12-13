@@ -1133,6 +1133,11 @@
       "entry": "scripts/vigil_group_turns.py",
       "status": "benchmark"
     },
+    "vigil-turns-timing": {
+      "code": "8fee24cfe08482fbe43140581d3afa4c1dad46b6",
+      "entry": "scripts/vigil_group_turns.py",
+      "status": "benchmark"
+    },
     "vigil-verdict": {
       "code": "274357ec407abec2b3d70150e27238e82e0a9159",
       "entry": "scripts/vigil_matrix.py",

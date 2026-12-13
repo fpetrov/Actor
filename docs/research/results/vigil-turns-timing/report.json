@@ -1,0 +1,705 @@
+{
+  "cases": {
+    "4-discuss": {
+      "first_s": 1.2,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "compare": 1
+      }
+    },
+    "4-dusk": {
+      "first_s": 2.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "decline": 1
+      }
+    },
+    "4-greeting": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "hello": 1
+      }
+    },
+    "4-idle": {
+      "first_s": null,
+      "matched": 0,
+      "other_direct": {},
+      "other_heard": {
+        "ask": 1,
+        "nothing": 1
+      },
+      "responses": {}
+    },
+    "4-kit": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_kit": 1
+      }
+    },
+    "4-mill": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_meet": 1
+      }
+    },
+    "4-mixed": {
+      "first_s": 1.8,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_kit": 1
+      }
+    },
+    "4-named": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "along": 1
+      }
+    },
+    "4-negation": {
+      "first_s": null,
+      "matched": 0,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {}
+    },
+    "4-opinions": {
+      "first_s": 1.6,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "uncertain": 1
+      }
+    },
+    "4-other": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_meet": 1
+      }
+    },
+    "4-poor": {
+      "first_s": 2.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "decline": 1
+      }
+    },
+    "4-private": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_meet": 1
+      }
+    },
+    "4-quiet": {
+      "first_s": 1.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "listening": 1
+      }
+    },
+    "4-quotation": {
+      "first_s": null,
+      "matched": 0,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {}
+    },
+    "4-walk": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "along": 1
+      }
+    },
+    "8-discuss": {
+      "first_s": 1.2,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "compare": 1
+      }
+    },
+    "8-dusk": {
+      "first_s": 4.8,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "decline": 1
+      }
+    },
+    "8-greeting": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "hello": 1
+      }
+    },
+    "8-idle": {
+      "first_s": null,
+      "matched": 0,
+      "other_direct": {},
+      "other_heard": {
+        "ask": 1,
+        "nothing": 1
+      },
+      "responses": {}
+    },
+    "8-kit": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_kit": 1
+      }
+    },
+    "8-mill": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_meet": 1
+      }
+    },
+    "8-mixed": {
+      "first_s": 4.2,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_kit": 1
+      }
+    },
+    "8-named": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "along": 1
+      }
+    },
+    "8-negation": {
+      "first_s": null,
+      "matched": 0,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {}
+    },
+    "8-opinions": {
+      "first_s": 1.6,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "uncertain": 1
+      }
+    },
+    "8-other": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_meet": 1
+      }
+    },
+    "8-poor": {
+      "first_s": 4.8,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "decline": 1
+      }
+    },
+    "8-private": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "accept_meet": 1
+      }
+    },
+    "8-quiet": {
+      "first_s": 1.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "listening": 1
+      }
+    },
+    "8-quotation": {
+      "first_s": null,
+      "matched": 0,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {}
+    },
+    "8-walk": {
+      "first_s": 0.4,
+      "matched": 1,
+      "other_direct": {},
+      "other_heard": {},
+      "responses": {
+        "along": 1
+      }
+    }
+  },
+  "config_sha256": "dd341bde30ef9c587aedaa6d524c9e42d0efcba037b656e9a009a6e0ef7bdfdc",
+  "follow_ups": {
+    "4-chat_end-normal": {
+      "chat_wait_ticks": 24,
+      "during_cooldown": false,
+      "intents": [
+        "hello"
+      ],
+      "matched": true,
+      "response_ticks": null,
+      "same_speaker": null,
+      "still_waiting": false,
+      "typing_ticks": 24
+    },
+    "4-chat_kit-early": {
+      "chat_wait_ticks": 10,
+      "during_cooldown": true,
+      "intents": [
+        "hello",
+        "accept_kit"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "4-chat_kit-late": {
+      "chat_wait_ticks": 22,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "accept_kit"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "4-chat_kit-normal": {
+      "chat_wait_ticks": 14,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "accept_kit"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "4-chat_walk-early": {
+      "chat_wait_ticks": 10,
+      "during_cooldown": true,
+      "intents": [
+        "hello",
+        "along"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "4-chat_walk-late": {
+      "chat_wait_ticks": 22,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "along"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "4-chat_walk-normal": {
+      "chat_wait_ticks": 14,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "along"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "4-chat_work-early": {
+      "chat_wait_ticks": 10,
+      "during_cooldown": true,
+      "intents": [
+        "hello",
+        "about_watch"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "4-chat_work-late": {
+      "chat_wait_ticks": 22,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "about_watch"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "4-chat_work-normal": {
+      "chat_wait_ticks": 14,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "about_watch"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "4-walk_mill-early": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": true,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "4-walk_mill-late": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "4-walk_mill-normal": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "4-walk_shop-early": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": true,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "4-walk_shop-late": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "4-walk_shop-normal": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "8-chat_end-normal": {
+      "chat_wait_ticks": 24,
+      "during_cooldown": false,
+      "intents": [
+        "hello"
+      ],
+      "matched": true,
+      "response_ticks": null,
+      "same_speaker": null,
+      "still_waiting": false,
+      "typing_ticks": 24
+    },
+    "8-chat_kit-early": {
+      "chat_wait_ticks": 10,
+      "during_cooldown": true,
+      "intents": [
+        "hello",
+        "accept_kit"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "8-chat_kit-late": {
+      "chat_wait_ticks": 22,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "accept_kit"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "8-chat_kit-normal": {
+      "chat_wait_ticks": 14,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "accept_kit"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "8-chat_walk-early": {
+      "chat_wait_ticks": 10,
+      "during_cooldown": true,
+      "intents": [
+        "hello",
+        "along"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "8-chat_walk-late": {
+      "chat_wait_ticks": 22,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "along"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "8-chat_walk-normal": {
+      "chat_wait_ticks": 14,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "along"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "8-chat_work-early": {
+      "chat_wait_ticks": 10,
+      "during_cooldown": true,
+      "intents": [
+        "hello",
+        "about_watch"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "8-chat_work-late": {
+      "chat_wait_ticks": 22,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "about_watch"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "8-chat_work-normal": {
+      "chat_wait_ticks": 14,
+      "during_cooldown": false,
+      "intents": [
+        "hello",
+        "about_watch"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "8-walk_mill-early": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": true,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "8-walk_mill-late": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "8-walk_mill-normal": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    },
+    "8-walk_shop-early": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": true,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 10
+    },
+    "8-walk_shop-late": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 22
+    },
+    "8-walk_shop-normal": {
+      "chat_wait_ticks": 0,
+      "during_cooldown": false,
+      "intents": [
+        "along",
+        "accept_meet"
+      ],
+      "matched": true,
+      "response_ticks": 2,
+      "same_speaker": true,
+      "still_waiting": false,
+      "typing_ticks": 14
+    }
+  },
+  "follow_ups_matched": 32,
+  "replies": 26
+}

@@ -35,6 +35,10 @@ def test_select_only_offline_inputs_and_fixed_commands(tmp_path, monkeypatch):
             elif case.name == "vigil-turns":
                 assert case.command == (ROOT / "scripts/vigil_group_turns.py", "--study", "--repeats", "1")
                 assert not case.include
+            elif case.name == "vigil-turns-timing":
+                assert case.command == (ROOT / "scripts/vigil_group_turns.py", "--study",
+                                        "--client-timing", "--repeats", "1")
+                assert not case.include
             else:
                 assert case.name.startswith(("vigil-claims-", "vigil-expression-"))
                 source = "vigil_expression" if case.name.startswith("vigil-expression-") else "vigil_claims"
@@ -42,7 +46,7 @@ def test_select_only_offline_inputs_and_fixed_commands(tmp_path, monkeypatch):
     calls.clear()
     runner.main(["--output", str(tmp_path / "second")])
     assert {case.group for case in calls} == {"core", "language"}
-    assert "vigil-turns" in {case.name for case in calls}
+    assert {"vigil-turns", "vigil-turns-timing"} <= {case.name for case in calls}
 
 
 def test_regenerate_memory_capture_without_a_player_or_running_processes(tmp_path, monkeypatch):

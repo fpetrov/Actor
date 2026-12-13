@@ -1,0 +1,61 @@
+{
+  "delays": {
+    "aside": 2.5,
+    "call": 5.0,
+    "council": 1.6,
+    "talk": 2.5,
+    "whisper": 2.0
+  },
+  "first_legal_tick": 13,
+  "fixtures_sha256": "920b74bf8c7bc0eeabf62a10864dfce543009e88594df85ada537bfaf87d4ebf",
+  "follow_up_ticks": 52,
+  "follow_ups": [
+    "chat_walk-early",
+    "chat_walk-normal",
+    "chat_walk-late",
+    "chat_work-early",
+    "chat_work-normal",
+    "chat_work-late",
+    "chat_kit-early",
+    "chat_kit-normal",
+    "chat_kit-late",
+    "chat_end-normal",
+    "walk_mill-early",
+    "walk_mill-normal",
+    "walk_mill-late",
+    "walk_shop-early",
+    "walk_shop-normal",
+    "walk_shop-late"
+  ],
+  "silence_ticks": 25,
+  "single": [
+    "greeting",
+    "walk",
+    "mill",
+    "kit",
+    "poor",
+    "mixed",
+    "dusk",
+    "idle",
+    "quotation",
+    "negation",
+    "other",
+    "private",
+    "named",
+    "discuss",
+    "opinions",
+    "quiet"
+  ],
+  "single_ticks": 36,
+  "study": "vigil.turns.v2",
+  "tables": [
+    4,
+    8
+  ],
+  "tick_ms": 200,
+  "typing_ticks": {
+    "early": null,
+    "late": 23,
+    "normal": 15
+  }
+}
