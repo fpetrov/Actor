@@ -832,3 +832,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 * [48 paired watches](coordination.md#что-успели-сделать-до-первой-ночи) at `100c4fa`, starts 2070–2081. All 192 guests and 48 hosts passed. One guest exited before the first lobby completed. Preserved that incomplete attempt separately and resumed at the same cell. All scored watches have exactly one bell attempt. No missing ring coordinates.
 * The three planned differences per start were +1.50 players ready at night (adjusted p = .0117), +.417 nearby at ringing (.125), and −.25 early aid completions (.75). Preparation changed item selection. Moving in did not establish a rescue advantage. Keep both behaviours optional. Action boundaries only give a lower bound on wounded owners.
 * Reader and registry now cover 17 comparative studies, 1,028 games. [Late information check](results/vigil-later-standby/report.json) found two word-only and eight sight-only switches from abstention among 144 civilian records. Each is a retrospective counterfactual, never an extra vote.
+
+## 2026-12-13 · A complete watch with a lobby retry allowance
+
+[Seed 2989](reproduce.md#если-клиент-вышел-до-подключения) ran on `603602c` with four real local guest processes and a muted 0.14.0 player. One room, four guests, zero retries, 48 confirmed operations, 19 lines and one council. The audit accepted the empty retry journal. No deliberate interruption or automatic restart of a live game. This pilot is outside the paired studies.

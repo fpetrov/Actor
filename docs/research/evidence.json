@@ -818,6 +818,11 @@
       "entry": "scripts/vigil_retreat.py",
       "status": "field"
     },
+    "vigil-retry-real": {
+      "code": "603602ce01995e99660c402b5a9dfef636441dfe",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-reword": {
       "code": "0da9da39b1767e33b6f394548e15d51335f1e145",
       "entry": "scripts/vigil_reword.py",

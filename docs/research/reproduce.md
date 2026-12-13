@@ -142,6 +142,14 @@ python scripts/vigil_progress.py --config "$PLAN" --root build/new-panel
 
 В режиме с повторами файл `lobby-<старт>.json` содержит список предыдущих попыток и хеши их логов. Он входит в контрольную сумму матча. При оценке стенд повторно проверяет каждый такой журнал. В `vigil_progress.py` поле `lobby_restarts` показывает число дополнительных запусков только в проверенных комнатах. В итоговые игровые счётчики они не входят.
 
+[В отдельном дозоре](results/vigil-retry-real/report.json) на старте 2989 лимит позволял один повтор. Все четыре гостя вошли с первого раза. В [манифесте](results/vigil-retry-real/manifest.json) значение `omitted_sha256["lobby-2989.json"]` совпадает с SHA-256 трёх байтов `[]\n`. Это проверка штатного входа с включённой настройкой. Само восстановление после выхода клиента проверялось в тестах с имитацией сбоя.
+
+```sh
+python scripts/vigil_social.py --player "$PLAYER" --channels personal --seats 4 --seeds 2989 \
+    --seconds 360 --lobby-retries 1 --output build/retry-real
+python scripts/vigil_progress.py --batch --root build/retry-real
+```
+
 Для короткой серии, которую выполнил `vigil_social.py` перед большим сравнением, используйте другой режим той же проверки. Он требует завершения всей серии.
 
 ```sh
