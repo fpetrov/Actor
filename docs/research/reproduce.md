@@ -267,7 +267,7 @@ python scripts/vigil_checks.py score --player "$PLAYER" --group shared --root bu
 
 ## Установка из wheel
 
-Проверяйте локальную версию `0.8.0+vigil.5` отдельно от опубликованной `0.8.0`. Версии игры, расширения и пакета Python меняются независимо. Когда нужна точная повторяемость, фиксируйте ревизию исходников и SHA-256 проверенного файла.
+Проверяйте локальную версию `0.8.0+vigil.6` отдельно от опубликованной `0.8.0`. Версии игры, расширения и пакета Python меняются независимо. Когда нужна точная повторяемость, фиксируйте ревизию исходников и SHA-256 проверенного файла.
 
 В новом виртуальном окружении Python 3.12 установите инструменты сборки и запустите [проверку пакета](../../scripts/verify-runtime-package.py). Укажите новое место для архива. Скрипт сохраняет только успешно проверенный файл и не заменяет другую сборку с тем же именем.
 
@@ -283,7 +283,7 @@ python scripts/verify-runtime-package.py --output build/vigil-wheel-check.json \
 
 ```sh
 python scripts/verify-runtime-package.py --research \
-  --wheel 'build/vigil-wheel-01/actor_runtime-0.8.0+vigil.5-py3-none-any.whl' \
+  --wheel 'build/vigil-wheel-01/actor_runtime-0.8.0+vigil.6-py3-none-any.whl' \
   --output build/vigil-wheel-research.json
 ```
 
@@ -294,7 +294,7 @@ python scripts/verify-runtime-package.py --research \
 Для запуска самого Runtime в другом окружении достаточно того же wheel и его базовых зависимостей.
 
 ```sh
-python -m pip install 'build/vigil-wheel-01/actor_runtime-0.8.0+vigil.5-py3-none-any.whl'
+python -m pip install 'build/vigil-wheel-01/actor_runtime-0.8.0+vigil.6-py3-none-any.whl'
 actorctl doctor
 actor-research --help
 ```
