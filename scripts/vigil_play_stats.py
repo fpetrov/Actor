@@ -8,6 +8,7 @@ import math
 
 from actor_runtime.skills import SkillError
 from actor_vigil.dialogue import interpret, vocabulary
+from actor_vigil.discussion import INVITATIONS, REPLIES
 from actor_vigil.play import BEAST, OBSERVATIONS, View, distance
 
 
@@ -36,6 +37,48 @@ class Stillness:
         return dict(observed_s=round(self.total, 3), longest_still_s=round(self.longest, 3))
 
 
+class Exchanges:
+    """One listener, one discussion. Never compare receipt IDs or ages across ears."""
+
+    def __init__(self):
+        self.pending = None
+        self.outcomes = defaultdict(Counter)
+
+    def advance(self, recent, row=None, intent=None):
+        if self.pending is None:
+            return
+        number, speaker = self.pending
+        age = next((r.age for r in recent if r.number == number), None)
+        # Only two ages in a single snapshot share the same reference time.
+        # A truncated discussion or missing receipt is not evidence of silence.
+        lag = (age - (row.age if row else 0)) if age is not None else math.nan
+        if not math.isfinite(lag) or lag < 0:
+            outcome = "unknown"
+        elif lag > 9:
+            outcome = "quiet"
+        elif row is None:
+            return
+        elif row.person == speaker:
+            outcome = "continued"
+        else:
+            outcome = "reply" if intent in REPLIES else "other"
+        self.outcomes[speaker][outcome] += 1
+        self.pending = None
+
+    def turn(self, recent, row, note):
+        self.advance(recent, row, note.intent)
+        if not row.target and not note.subject and note.intent in INVITATIONS:
+            self.pending = row.number, row.person
+
+    def counts(self, speaker):
+        seen = self.outcomes.get(speaker, Counter()).copy()
+        if self.pending and self.pending[1] == speaker:
+            seen["unknown"] += 1
+        return dict(invitations=seen.total(), next_within_9s=seen["reply"] + seen["other"],
+                    reply_phrases=seen["reply"], continued=seen["continued"],
+                    quiet=seen["quiet"], unknown=seen["unknown"])
+
+
 class Seat:
     """Consume one traveller's personal receipt sequence, independent of the other seats."""
 
@@ -43,6 +86,8 @@ class Seat:
         self.me = self.last = self.sequence = 0
         self.roster = set()
         self.councils = defaultdict(Counter)
+        self.exchanges = defaultdict(Exchanges)
+        self.lexicon = None
         self.started, self.finished, self.gaps = set(), set(), set()
         self.witnessed = set()
         self.runes = self.told = self.outside = 0
@@ -84,15 +129,25 @@ class Seat:
             if row.kind == "sight_rune":
                 self.runes += 1
                 self.witnessed.add(row.person)
+            note = None
             if row.kind == "council":
                 self.councils[row.day][row.person] += 1
+                if row.person in self.roster:
+                    note = self.read(row, book)
+                    self.exchanges[row.day].turn(book.recent, row, note)
             if row.person == self.me and not row.kind.startswith("sight_"):
                 self.outside += int(row.kind != "council")
                 if self.witnessed:
-                    # Interpret only this agent's own accepted words.
-                    note = interpret(row.words, vocabulary({p.ref: p.name for p in book.participants}))
+                    note = note or self.read(row, book)
                     if note.intent == "report" and note.subject in self.witnessed:
                         self.told += 1
+        if view.phase == "discussion" and day in self.exchanges:
+            self.exchanges[day].advance(book.recent)
+
+    def read(self, row, book):
+        if self.lexicon is None:
+            self.lexicon = vocabulary({p.ref: p.name for p in book.participants})
+        return interpret(row.words, self.lexicon)
 
     async def listen(self, session):
         world = session.world
@@ -118,11 +173,11 @@ class Seat:
 def summary(seats, human):
     """Public speech reaches every seated listener. Never sum copies from separate ears."""
     owners = {s.me for s in seats}
-    known = (0 not in owners and len(owners) == len(seats)
+    known = (bool(seats) and 0 not in owners and len(owners) == len(seats)
              and all(s.roster == seats[0].roster for s in seats)
              and owners <= seats[0].roster and len(seats[0].roster - owners) == int(human))
     player = next(iter(seats[0].roster - owners)) if human and known else None
-    rows = []
+    rows, exchanges = [], []
     for day in sorted({d for s in seats for d in s.councils}):
         # Receipt numbers are local to each ear. Reconcile by speaker
         # multiplicity, even if the same words occurred twice.
@@ -132,12 +187,18 @@ def summary(seats, human):
             heard = s.councils.get(day, Counter())
             counts |= heard
             if day in s.finished and day not in s.gaps:
-                complete.append(heard)
-        rows.append(dict(day=day, confirmed=known and bool(complete) and all(c == counts for c in complete),
+                complete.append(s)
+        confirmed = known and bool(complete) and all(s.councils.get(day, Counter()) == counts for s in complete)
+        rows.append(dict(day=day, confirmed=confirmed,
                          human=counts[player] if player else None,
                          agents=[counts[s.me] if s.me else None for s in seats],
                          residents=sum(n for ref, n in counts.items() if ref not in seats[0].roster) if known else None))
-    return dict(schema="vigil.local-debrief.v1", councils=rows, agents=[s.counts() for s in seats])
+        if player is not None:
+            copies = [s.exchanges[day].counts(player) for s in complete]
+            agree = confirmed and all(c == copies[0] for c in copies)
+            exchanges.append(dict(day=day, confirmed=agree, **(copies[0] if agree else {})))
+    return dict(schema="vigil.local-debrief.v1", councils=rows, exchanges=exchanges,
+                agents=[s.counts() for s in seats])
 
 
 async def observe(sessions, human, play):
@@ -174,3 +235,9 @@ def save(directory, report):
         others = "?" if row["residents"] is None else row["residents"]
         print(f"{label} на сходе {row['day']}. {own}агенты по порядку входа [{group}], жители {others}.",
               flush=True)
+    for row in report.get("exchanges", ()):
+        if row["confirmed"] and row["invitations"]:
+            print(f"На сходе {row['day']} после ваших общих вопросов за 9 секунд другой игрок "
+                  f"заговорил в {row['next_within_9s']} из {row['invitations']} случаев. "
+                  f"Вы продолжили сами {row['continued']} раз, неполных наблюдений {row['unknown']}.",
+                  flush=True)

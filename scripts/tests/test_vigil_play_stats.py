@@ -124,3 +124,70 @@ def test_scripted_probe_uses_only_guest_echo_and_time_bounded_traveller_speech()
     assert check.after_prompt(w, text) == [dict(delay_s=2., intent="caution")]
     with pytest.raises(ValueError):
         check.after_prompt(w, "нет такого эха")
+
+
+def public_sample(seat, me, entries, *, extra=False, start=1):
+    rows = [turn(1, me, "aside")] if extra else []
+    for age, speaker, words, *rest in entries:
+        row = turn(len(rows) + start, speaker, rest[0] if rest else "council", words)
+        row.age = age
+        row.target = rest[1] if len(rest) > 1 else 0
+        rows.append(row)
+    seat.see(observation(1, me, rows=rows), 4.)
+    seat.see(observation(2, me, rows=rows), 4.1)
+    seat.see(observation(3, me, "voting", rows=rows), 5.)
+
+
+def test_only_the_next_public_traveller_turn_occupies_the_floor(tmp_path, capsys):
+    entries = [(55, 8, "Давайте обсуждать"), (54, 42, "Что думаете?"),
+               (53, 2, "секрет", "whisper"), (52, 5, "Давайте. Кто был у алтарей прямо перед звоном?"),
+               (50, 2, "Ещё одна реплика"), (44, 8, "Что думаете?"), (35, 5, "Привет"),
+               (31, 8, "Почему все молчат?"), (29, 8, "Что думаете?"),
+               (19, 2, "Слишком поздно"), (15, 8, "Что думаете?", "council", 5),
+               (12, 8, "Что думаете?", "talk"), (10, 8, "Лев, что думаешь?"),
+               (2, 8, "Почему все молчат?")]
+    seats = [stats.Seat(), stats.Seat()]
+    for seat, me in zip(seats, (2, 5)):
+        public_sample(seat, me, entries, extra=me == 5)
+    report = stats.summary(seats, True)
+    assert report["exchanges"] == [dict(day=1, confirmed=True, invitations=5, next_within_9s=2,
+                                       reply_phrases=1, continued=1, quiet=1, unknown=1)]
+    assert stats.summary(seats, True) == report
+    stats.save(tmp_path, report)
+    text = (tmp_path / "debrief.json").read_text()
+    assert all(entry[2] not in text for entry in entries)
+    assert "2 из 5" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("end, age, expected", [
+    ("discussion", 9., "unknown"), ("discussion", 9.1, "quiet"),
+    ("voting", 12., "unknown"), ("discussion", None, "unknown")])
+def test_only_uninterrupted_discussion_can_establish_silence(end, age, expected):
+    seats = [stats.Seat(), stats.Seat()]
+    for seat, me in zip(seats, (2, 5)):
+        row = turn(1, 8, words="Что думаете?")
+        seat.see(observation(1, me, rows=[row]), 0.)
+        row.age = age or 0
+        seat.see(observation(2, me, end, [row] if age is not None else []), 23.)
+        seat.see(observation(3, me, "voting"), 25.)
+    row, = stats.summary(seats, True)["exchanges"]
+    assert row["confirmed"] and row["invitations"] == row[expected] == 1
+    assert row["next_within_9s"] == 0
+
+
+def test_no_exchange_counts_from_spectators_missing_or_disagreeing_ears():
+    seats = [stats.Seat(), stats.Seat()]
+    for seat, me in zip(seats, (2, 5)):
+        public_sample(seat, me, [(12, 8, "Что думаете?"), (me, 5, "секрет")])
+    report = stats.summary(seats, True)
+    assert report["councils"][0]["confirmed"]
+    assert report["exchanges"] == [dict(day=1, confirmed=False)]
+    assert not stats.summary([], True)["exchanges"]
+    assert not stats.summary(seats[:1], True)["exchanges"]
+    third = stats.Seat()
+    public_sample(third, 8, [(12, 8, "Что думаете?"), (2, 5, "секрет")])
+    assert not stats.summary(seats + [third], False)["exchanges"]
+    gapped = [stats.Seat(), stats.Seat()]
+    for seat, me in zip(gapped, (2, 5)):
+        public_sample(seat, me, [(12, 8, "Что думаете?")], start=2)
+    assert stats.summary(gapped, True)["exchanges"] == [dict(day=1, confirmed=False)]

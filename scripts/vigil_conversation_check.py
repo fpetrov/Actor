@@ -13,6 +13,7 @@ from pathlib import Path
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import pb, strategy
 from actor_vigil.dialogue import interpret, vocabulary
+from actor_vigil.discussion import REPLIES
 
 import play_vigil
 import vigil_play_stats as stats
@@ -72,10 +73,16 @@ async def check(player, output, seed):
         first = report["councils"][0]
         if not first["confirmed"] or first["human"] != len(PROMPTS):
             raise RuntimeError("Public council count does not match the scripted guest")
+        flow = report["exchanges"][0]
+        turns = [window[0] for window in questions.result() if window]
+        if (not flow["confirmed"] or flow["invitations"] != len(PROMPTS)
+                or flow["next_within_9s"] != len(turns) or flow["continued"] or flow["unknown"]
+                or flow["reply_phrases"] != sum(turn["intent"] in REPLIES for turn in turns)):
+            raise RuntimeError("Public counts do not match the guest's own nine-second windows")
     report = dict(report, scripted=True, seed=seed, windows=questions.result())
     with (output / "rehearsal.json").open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
-    print("Verified", first, flush=True)
+    print("Verified", first, flow, flush=True)
 
 
 if __name__ == "__main__":
