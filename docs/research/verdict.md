@@ -41,3 +41,18 @@ This is a separate **offline** analysis on the planned verdict panel. The [48 tr
 4. Average across the four original wording conditions within each start. Compare the effect of changing civilians averaged over both marked choices, the reverse effect and their interaction. For those three contrasts on sole marked leads, use exact paired sign flips on 16 starts, with Holm adjustment. Show sensitivity to omitting each start. Exclude the second formal watch from these estimates and report it separately.
 
 A larger sole-lead count establishes only the change in the first tally under these fixed histories. It cannot establish the result of a replayed match or whether a different opponent would have adopted the same story. The [live transfer experiment](../../experiments/vigil-social/README.md#what-transfers-from-the-learned-social-policy) and the table audit answer different questions.
+
+
+### Reconstruction checks
+
+The decision [replay](../../runtime/actor_research/substitutions.py) uses the receipt order and the successful voting command's observation revision. It retains a late receipt already visible at that revision. Later testimony, the night, the traveller's final suspicion and other players' records cannot supply a candidate. Direct private sightings and known exclusions keep the original rule. An unsupported proposal leaves the ballot unchanged. After selection, the checker reconciles the full trajectory, the confirmed vote and the public result. No per-voter slips are released.
+
+Before opening any verdict rooms we checked this implementation against all 192 confirmed first votes of the 48 transfer matches. All matched the live policy, including the 22 civilian and 9 marked changes with table voting alone, and the 24 civilian and 10 marked changes with table speech as well. No resident testimony requiring an unrecorded seat occurred in that sample. Those rooms cannot support a recount. With the full private captures this check is repeatable from the repository root.
+
+```sh
+PYTHONPATH=scripts python -c 'from pathlib import Path; from vigil_substitutions import verify_transfer; print(verify_transfer(Path("build/autonomy/transferpanel")))'
+```
+
+An independent [enumeration](../../runtime/tests/test_vigil_substitutions.py) compares the four new tallies against the individual slips for all 1,296 legal original choices of four controlled voters on six seats, sampling two fixed resident votes per example. For example, a 2–1 lead with one abstention disappears when the lone opposing voter abstains. Two abstentions prevent exile even with no other named candidate.
+
+Use `python scripts/vigil_substitutions.py --scores SCORES --logs LOGS --root PRIVATE_VERDICT --output NEW_DIRECTORY` on the verified original runs. With a public archive, replace `--root PRIVATE_VERDICT` by `--replay PUBLIC_SUBSTITUTIONS`. The latter verifies the starting counts and repeats all contrasts from anonymous observations. It cannot authenticate the underlying speech or derive different decisions.

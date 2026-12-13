@@ -159,7 +159,7 @@ def check_panels(root, registry, manifests, configs, reports):
     return n
 
 
-ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage")
+ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage", "substitutions")
 ANALYSIS_PREFIXES = tuple(f"vigil-{name}-" for name in ANALYSES)
 ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES) | {"vigil.findings.v2"}
 
@@ -169,6 +169,7 @@ def check_analysis(root, registry, origin, configs, label):
     import vigil_coverage
     import vigil_findings
     import vigil_horizons
+    import vigil_substitutions
     import vigil_waiting
 
     if label == "vigil-findings":
@@ -182,7 +183,8 @@ def check_analysis(root, registry, origin, configs, label):
     scores = vigil_results.archive_name(panel)
     logs = registry["panels"][panel]["logs"]
     declared, overlap = method == "intentions", method == "overlap"
-    trial = {"findings": vigil_findings, "waiting": vigil_waiting, "coverage": vigil_coverage}.get(method)
+    trial = {"findings": vigil_findings, "waiting": vigil_waiting, "coverage": vigil_coverage,
+             "substitutions": vigil_substitutions}.get(method)
     cfg = trial.design(panel) if trial else vigil_horizons.design(panel, declared, overlap)
     cfg.update(scores=origin(scores), logs=origin(logs))
     if artifacts.digest(cfg) != artifacts.digest(configs[label]):

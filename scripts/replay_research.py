@@ -124,6 +124,7 @@ def studies():
         yield Case("vigil-partners", "witnesses", (ROOT / "scripts/vigil_partners.py",
                    "--replay", RESULTS / "vigil-partners"), ("blocks.json",))
     for method, groups in (("waiting", ("coordination", "routes", "inquiry", "professions")),
+                           ("substitutions", ("verdict",)),
                            ("coverage", ("care", "response"))):
         for panel in groups:
             name = f"vigil-{method}-{panel}"

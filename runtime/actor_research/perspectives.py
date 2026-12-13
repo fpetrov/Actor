@@ -33,7 +33,7 @@ class Estimate:
         return sum((value - int(k == culprit))**2 for k, value in self.risk.items())
 
 
-def inference(observer, roster, events, memory, *, audit=False, role="villager"):
+def replay_ledger(observer, roster, events, memory, *, audit=False, role="villager"):
     """Recompute beliefs from the recorded types. Score fields are used only in an audit."""
     watch = pb.WatchObservation(role=role, stamp={"round": 1, "day": 1},
         earshot={"self": observer, "participants": [{"ref": r, "name": str(r)} for r in sorted(roster)]})
@@ -52,6 +52,8 @@ def inference(observer, roster, events, memory, *, audit=False, role="villager")
             validate_access(observer, roster, r)
         # Use the recorded semantic choice. No name recovery, text generation
         # or reconstruction of a conversation is needed for the evidence model.
+        book.last = last
+        book.turns.append(r)
         book._record(r)
         if audit:
             expected = book.events[-1]
@@ -60,6 +62,11 @@ def inference(observer, roster, events, memory, *, audit=False, role="villager")
                           else value == e[key])
                 if not agrees:
                     raise ValueError(f"Private belief replay disagrees on {key}")
+    return book
+
+
+def inference(observer, roster, events, memory, *, audit=False, role="villager"):
+    book = replay_ledger(observer, roster, events, memory, audit=audit, role=role)
     return Estimate(dict(book.estimates), book.suspect())
 
 
