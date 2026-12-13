@@ -1,0 +1,44 @@
+{
+  "build": {
+    "assembly": "78d2ce6094ad53cfadddc35707b3a501f044450b91ac2c45bd2b3670e5333b4a",
+    "executable": "2d11eec7e036fc552a6a69bdb902387a402d3ced657188e9c87a35fe6bb245da"
+  },
+  "cases": {
+    "shared-eight": {
+      "brain": "vigil-local",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "watch",
+      "seats": 8,
+      "seed": 681
+    },
+    "shared-human": {
+      "brain": "vigil-local",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "human",
+      "seats": 4,
+      "seed": 680
+    },
+    "shared-watch": {
+      "brain": "vigil-local",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "watch",
+      "seats": 4,
+      "seed": 679
+    }
+  },
+  "group": "shared",
+  "profiles": {},
+  "recipe": null,
+  "runner": "2dec80a15b0850c0b5ec843ee0276a3c9ca32ebfece3f0ebe98c8655ed0a668c",
+  "seconds": 340,
+  "source": "b0a0c4e47ff3ce40bfad448d1d8b3cf904c0388735805edde9aa96724f060e8b",
+  "study": "vigil.checks.v1",
+  "table": "1d4580076685ea6017ba29ec6a464cf2a58aafa609b0adeac32b3a91dd2d982c",
+  "weights": "c1899de289a04d12100db370d81485cdf75e47ca"
+}

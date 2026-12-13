@@ -1,0 +1,76 @@
+{
+  "affected_rooms": 0,
+  "checks": {
+    "local-cli": {
+      "active_completions": 45,
+      "advice": {
+        "abandoned": 0,
+        "accepted": 1,
+        "cached_input_tokens": 0,
+        "computed": 1,
+        "failures": 0,
+        "inference_ms": 828,
+        "input_tokens": 152,
+        "output_tokens": 0,
+        "ready_ms": 8742,
+        "requested": 1
+      },
+      "decisions": 224,
+      "elapsed": 209.86,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 2.6168827468063682
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.9424469631630927,
+        "command": 210.41237050108612,
+        "decision": 0.398835988715291,
+        "episode_other": 1.5023381777573377,
+        "read_only": 563.5043394160457,
+        "restart": 5.065836584661156,
+        "suspended": 55.99887745222077,
+        "waiting": 0.38641345757059753
+      },
+      "winner": "monster"
+    },
+    "local-peer": {
+      "active_completions": 21,
+      "advice": {
+        "abandoned": 1,
+        "accepted": 2,
+        "cached_input_tokens": 0,
+        "computed": 3,
+        "failures": 0,
+        "inference_ms": 1496,
+        "input_tokens": 461,
+        "output_tokens": 0,
+        "ready_ms": 5428,
+        "requested": 3
+      },
+      "decisions": 89,
+      "elapsed": 133.376,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 2.3765611683484167
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.7941661288496107,
+        "command": 204.97280662576668,
+        "decision": 0.2843386228196323,
+        "episode_other": 0.6136632082052529,
+        "read_only": 287.0401027111802,
+        "restart": 0.35683525004424155,
+        "suspended": 36.70062237023376,
+        "waiting": 0.6166204169858247
+      },
+      "winner": "village"
+    }
+  },
+  "config_sha256": "f66139ed5315d09910f1cf7bb4fe7ed532161c2ae68fc4691b8da4fc454a3299",
+  "guests": 8,
+  "logs_sha256": "ec7cc5265ebbb69357f5f44136b26af0a847ba2a6c0753f705cf5d4a2ed6a1d1",
+  "rooms": 2
+}

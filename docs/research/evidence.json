@@ -218,7 +218,17 @@
       "entry": "scripts/vigil_checks.py",
       "status": "field"
     },
+    "vigil-checks-local": {
+      "code": "20eeb0f338cf707699d00d31ad99364759415270",
+      "entry": "scripts/vigil_checks.py",
+      "status": "field"
+    },
     "vigil-checks-play": {
+      "code": "20eeb0f338cf707699d00d31ad99364759415270",
+      "entry": "scripts/vigil_checks.py",
+      "status": "field"
+    },
+    "vigil-checks-shared": {
       "code": "20eeb0f338cf707699d00d31ad99364759415270",
       "entry": "scripts/vigil_checks.py",
       "status": "field"

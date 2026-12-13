@@ -1,0 +1,165 @@
+{
+  "affected_rooms": 0,
+  "checks": {
+    "shared-eight": {
+      "active_completions": 89,
+      "advice": {
+        "abandoned": 8,
+        "accepted": 11,
+        "cached_input_tokens": 0,
+        "computed": 14,
+        "failures": 0,
+        "inference_ms": 8828,
+        "input_tokens": 2179,
+        "output_tokens": 0,
+        "ready_ms": 54157,
+        "requested": 19
+      },
+      "agents": 8,
+      "decisions": 440,
+      "elapsed": 206.464,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 6.886967290891334
+      },
+      "reactions": {
+        "attempts": 45,
+        "commands": 45,
+        "completed": 42,
+        "during_work": 15
+      },
+      "shared_model": {
+        "closed": true,
+        "completed": 14,
+        "failed": false,
+        "most_requests": 3,
+        "ready": 8,
+        "sent": 14,
+        "served": 8,
+        "starts": 1,
+        "tokens": 2179,
+        "used": 8
+      },
+      "terminal": 8,
+      "wall_person_seconds": {
+        "between": 1.1415397122036666,
+        "command": 564.7273077119607,
+        "decision": 2.0698223712388426,
+        "episode_other": 4.774460707325488,
+        "read_only": 986.487523872871,
+        "restart": 3.5949764596298337,
+        "suspended": 85.91939103929326,
+        "waiting": 2.3400847914163023
+      },
+      "winner": "monster"
+    },
+    "shared-human": {
+      "active_completions": 26,
+      "advice": {
+        "abandoned": 1,
+        "accepted": 5,
+        "cached_input_tokens": 0,
+        "computed": 7,
+        "failures": 0,
+        "inference_ms": 3118,
+        "input_tokens": 1091,
+        "output_tokens": 0,
+        "ready_ms": 18729,
+        "requested": 7
+      },
+      "agents": 3,
+      "decisions": 131,
+      "elapsed": 223.708,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 0.7914004579652101
+      },
+      "reactions": {
+        "attempts": 6,
+        "commands": 6,
+        "completed": 6,
+        "during_work": 2
+      },
+      "shared_model": {
+        "closed": true,
+        "completed": 7,
+        "failed": false,
+        "most_requests": 3,
+        "ready": 3,
+        "sent": 7,
+        "served": 3,
+        "starts": 1,
+        "tokens": 1091,
+        "used": 3
+      },
+      "terminal": 3,
+      "wall_person_seconds": {
+        "between": 0.17153433663770556,
+        "command": 222.90347545780241,
+        "decision": 0.26195017131976783,
+        "episode_other": 1.013132867636159,
+        "read_only": 417.981532712467,
+        "restart": 0.9366787925828248,
+        "suspended": 27.275503871496767,
+        "waiting": 0.3771753322798759
+      },
+      "winner": "village"
+    },
+    "shared-watch": {
+      "active_completions": 58,
+      "advice": {
+        "abandoned": 5,
+        "accepted": 4,
+        "cached_input_tokens": 0,
+        "computed": 7,
+        "failures": 0,
+        "inference_ms": 4892,
+        "input_tokens": 1090,
+        "output_tokens": 0,
+        "ready_ms": 41293,
+        "requested": 9
+      },
+      "agents": 4,
+      "decisions": 222,
+      "elapsed": 220.617,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 2.9631623330060393
+      },
+      "reactions": {
+        "attempts": 20,
+        "commands": 20,
+        "completed": 17,
+        "during_work": 8
+      },
+      "shared_model": {
+        "closed": true,
+        "completed": 7,
+        "failed": false,
+        "most_requests": 3,
+        "ready": 4,
+        "sent": 7,
+        "served": 4,
+        "starts": 1,
+        "tokens": 1090,
+        "used": 4
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.4337837933562696,
+        "command": 272.64824253716506,
+        "decision": 0.591601625084877,
+        "episode_other": 1.6307291677221656,
+        "read_only": 501.6837652523536,
+        "restart": 1.8960176680702716,
+        "suspended": 102.7868561220821,
+        "waiting": 0.6461478762794286
+      },
+      "winner": "monster"
+    }
+  },
+  "config_sha256": "203bbafc8085cee4994f8b440f1bbac8d8715e93bf6ce226d6af2ca5f975f62d",
+  "guests": 16,
+  "logs_sha256": "63d2df9e80d5159635dcd7352ee1aacd3d6443383016e28167b68ad300ff0ac9",
+  "rooms": 3
+}
