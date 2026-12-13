@@ -55,7 +55,7 @@ raise SystemExit(main(['doctor']))
     result=subprocess.run([sys.executable,"-c",source],cwd=tmp_path,capture_output=True,text=True,timeout=15)
     assert result.returncode==0,result.stderr
     report=json.loads(result.stdout)
-    assert report["runtime_version"]=="0.8.0+vigil.3" and report["authentication"]=="not_checked"
+    assert report["runtime_version"]=="0.8.0+vigil.4" and report["authentication"]=="not_checked"
     from actor_runtime import __version__
     assert report["runtime_version"]==__version__
     assert report["game_profiles"]==["agents-arena", "vigil"]

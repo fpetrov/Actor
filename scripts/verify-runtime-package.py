@@ -383,7 +383,9 @@ def verify(args, report):
             required = {
                 "actor_autonomy/director.py", "actor_autonomy/jobs.py", "actor_research/cli.py",
                 "actor_pettingzoo/__init__.py", "actor_vigil/rules.json", "actor_vigil/social.py",
-                "actor_vigil/local_worker.py", "extensions/vigil/v1/vigil_pb2.py",
+                "actor_vigil/local_worker.py", "actor_vigil/neighbours.py",
+                "actor_vigil/discussion.py", "actor_vigil/retreat.py",
+                "extensions/vigil/v1/vigil_pb2.py",
                 "extensions/vigil/metadata/vigil.v1.pb", "extensions/vigil/metadata/vigil.v1.json",
                 "actor/communication/metadata/communication.v1.json",
                 "actor/communication/metadata/communication.v1.pb",
