@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from pathlib import Path
+import signal
 import sys
 import tempfile
 
@@ -155,11 +156,30 @@ async def follow(sessions, args):
 
 
 async def run(args):
-    directory = args.output
-    if directory is None:
-        root = local.ROOT / "build/play"
-        root.mkdir(parents=True, exist_ok=True)
+    if args.output is not None:
+        return await play_once(args, args.output)
+    root = local.ROOT / "build/play"
+    root.mkdir(parents=True, exist_ok=True)
+    for attempt in range(2):
         directory = Path(tempfile.mkdtemp(prefix="vigil-", dir=root)) / "room"
+        try:
+            return await play_once(args, directory)
+        except local.GuestExit as exc:
+            # The room context has already closed the broker and guests.
+            # Never reopen a human window or replay a started watch.
+            if (attempt or args.watch or args.window.process is not None
+                    or exc.stage != "bridge connection" or getattr(signal, "SIGPIPE", None) != 13
+                    or exc.status != -13 or not 1 <= exc.number < args.seats):
+                raise
+            try:
+                local.interrupted_lobby_logs(directory, exc.number)
+            except (OSError, ValueError):
+                raise exc from None
+            print("Один из агентов не запустился. Окно игры ещё не открывалось. Повторяю запуск один раз.",
+                  flush=True)
+
+
+async def play_once(args, directory):
     print(f"Локальная игра. Журналы останутся в {directory.resolve()}", flush=True)
     seed = PRACTICE_SEEDS.get(args.role)
     left = False

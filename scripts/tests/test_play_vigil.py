@@ -306,3 +306,70 @@ def test_override_wins_and_failed_manifest_never_falls_through(tmp_path, monkeyp
     (tmp_path / "client-manifest.json").write_text("{}", encoding="utf-8")
     with pytest.raises(SystemExit):
         play.options(["--mute"])
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("issue", ["recover", "first", "repeat", "later", "code", "timeout", "log",
+                                   "error", "unknown", "explicit", "watch", "window", "human", "cancel"])
+async def test_only_one_clean_pre_window_retry_keeps_the_original_logs(tmp_path, monkeypatch, issue):
+    monkeypatch.setattr(play.local, "ROOT", tmp_path)
+    monkeypatch.setattr(play.signal, "SIGPIPE", 13, raising=False)
+    args = play.options(["--player", __file__, "--mute", "--varied",
+                         *(["--watch"] if issue == "watch" else ["--role", "werewolf"]),
+                         *(["--output", str(tmp_path / "custom")] if issue == "explicit" else [])])
+    tried = []
+    closed = []
+    played = []
+
+    @asynccontextmanager
+    async def room(player, directory, seats, **options):
+        assert args.window.process is None and args.window.mute
+        assert len(tried) == len(closed)
+        assert options["seed"] == (None if issue == "watch" else 2632)
+        directory.mkdir()
+        tried.append(directory)
+        try:
+            (directory / "broker.log").touch()
+            if len(tried) == 2 and issue != "repeat":
+                args.window.process = object()
+                yield [object()] * (seats - 1)
+                return
+            if issue != "first":
+                (directory / "owner-0.log").write_text("connected")
+                (directory / "seat-1.log").write_text("Fatal error" if issue == "error" else "ok")
+            if issue == "log":
+                (directory / "seat-2.log").touch()
+            if issue == "unknown":
+                (directory / "receipt.json").touch()
+            if issue == "window":
+                args.window.process = object()
+            if issue == "timeout":
+                raise TimeoutError
+            if issue == "cancel":
+                raise asyncio.CancelledError
+            number = seats if issue == "human" else 1 if issue == "first" else 2
+            raise play.local.GuestExit(number, -9 if issue == "code" else -13,
+                                       "bridge readiness" if issue == "later" else "bridge connection")
+        finally:
+            closed.append(directory)
+
+    async def playing(sessions, settings):
+        played.append(len(sessions))
+        assert settings.lineup == play.strategy.varied(3)
+        return dict(passed=True)
+
+    async def observe(sessions, human, follow):
+        return await follow, None
+
+    monkeypatch.setattr(play.local, "room", room)
+    monkeypatch.setattr(play, "follow", playing)
+    monkeypatch.setattr(play.stats, "observe", observe)
+    if issue in ("first", "recover"):
+        assert (await play.run(args))["passed"]
+        assert played == [3]
+    else:
+        exc = {"timeout": TimeoutError, "cancel": asyncio.CancelledError}.get(issue, play.local.GuestExit)
+        with pytest.raises(exc):
+            await play.run(args)
+        assert not played
+    assert len(set(tried)) == len(tried) == (2 if issue in ("first", "recover", "repeat") else 1)
+    assert tried == closed and all((path / "broker.log").is_file() for path in tried)

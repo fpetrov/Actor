@@ -191,19 +191,7 @@ def retry_limit(n):
 
 def failed_logs(path, guest):
     """Retain a digest, never paths or log lines, in the private attempt record."""
-    if not path.is_dir() or path.is_symlink():
-        raise ValueError("Expected a local lobby log folder")
-    logs = sorted(path.iterdir())
-    if not logs or any(p.is_symlink() or not p.is_file() or p.suffix != ".log" for p in logs):
-        raise ValueError("Unexpected lobby files")
-    seats = {p.name for p in logs if p.name.startswith("seat-")}
-    hosts = [p for p in logs if p.name not in seats and p.name != "broker.log"]
-    if (not (path / "broker.log").is_file() or len(hosts) > 1
-            or guest > 1 and (not hosts or any(p.stat().st_size == 0 for p in logs if p.name != "broker.log"))
-            or len({(p.stat().st_dev, p.stat().st_ino) for p in logs}) != len(logs)):
-        raise ValueError("Unexpected lobby process logs")
-    if seats != {f"seat-{i}.log" for i in range(1, guest)} or any(vigil_room.first_native_error(p) for p in logs):
-        raise ValueError("Guest already logged or native errors found in lobby")
+    logs = vigil_room.interrupted_lobby_logs(path, guest)
     return artifacts.digest({p.name: artifacts.checksum(p) for p in logs})
 
 

@@ -68,6 +68,25 @@ def first_native_error(path: Path):
                 return line
 
 
+def interrupted_lobby_logs(path: Path, guest: int):
+    """Validate a clean, incomplete start after every native process has stopped."""
+    if (type(guest) is not int or not 1 <= guest <= 8
+            or not path.is_dir() or path.is_symlink()):
+        raise ValueError("Expected a local lobby log folder")
+    logs = sorted(path.iterdir())
+    if not logs or any(p.is_symlink() or not p.is_file() or p.suffix != ".log" for p in logs):
+        raise ValueError("Unexpected lobby files")
+    seats = {p.name for p in logs if p.name.startswith("seat-")}
+    hosts = [p for p in logs if p.name not in seats and p.name != "broker.log"]
+    if (not (path / "broker.log").is_file() or len(hosts) > 1
+            or guest > 1 and (not hosts or any(p.stat().st_size == 0 for p in logs if p.name != "broker.log"))
+            or len({(p.stat().st_dev, p.stat().st_ino) for p in logs}) != len(logs)):
+        raise ValueError("Unexpected lobby process logs")
+    if seats != {f"seat-{i}.log" for i in range(1, guest)} or any(first_native_error(p) for p in logs):
+        raise ValueError("Guest already logged or native errors found in lobby")
+    return logs
+
+
 def check_native_logs(output: Path, seats: int, launcher: bool):
     """Check every guest and the worker before issuing a valid study result."""
     paths = native_process_logs(output, seats, launcher)
