@@ -168,3 +168,43 @@ async def test_turns_may_request_headers_before_the_first_frame(server):
             assert not call.done() and not metadata and not server.available
         finally:
             call.cancel()
+
+
+@pytest.mark.parametrize("take_session", [False, True])
+async def test_peer_cancelling_during_reader_cleanup_cannot_retain_a_closed_session(server, manifest, take_session):
+    class Context:
+        def invocation_metadata(self):
+            return (("x-actor-bridge-token", TOKEN),)
+
+    draining, release = asyncio.Event(), asyncio.Event()
+
+    async def incoming():
+        yield message(1, hello=core.GameHello(game_id=manifest.game_id, game_version=manifest.game_version,
+                                              protocol_version=manifest.protocol_version,
+                                              self_actor_id=manifest.self_actor_id))
+        yield message(2, manifest=manifest)
+        try:
+            await asyncio.Event().wait()
+        finally:
+            draining.set()
+            await release.wait()
+
+    stream = server.Connect(incoming(), Context())
+    hello = await asyncio.wait_for(anext(stream), timeout=2)
+    assert hello.hello.accepted
+    session = (await server.next_session(timeout=2)) if take_session else next(iter(server.available))
+    session.disconnect("done")
+    assert (await asyncio.wait_for(anext(stream), timeout=2)).HasField("disconnect")
+    close = asyncio.create_task(anext(stream))
+    try:
+        await asyncio.wait_for(draining.wait(), timeout=2)
+        assert session.closed.is_set()
+        close.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(close, timeout=2)
+    finally:
+        release.set()
+        await asyncio.gather(close, return_exceptions=True)
+        await stream.aclose()
+    assert not server.sessions and not server.available
+    assert server.completed == [session.summary()] and server.report()["sessions"] == server.completed

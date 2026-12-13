@@ -633,3 +633,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-13 · Live follow-up at the fire
 
 - The [two-question test](listening.md#два-вопроса-за-минуту) ran at `0bb7214` using a muted 0.14.0 client, extension 1.5.0 and four ordinary guests on seed 665. The questioner received distinct answers with 38.60 s and 21.65 s remaining. The accused guest replied again with 4.72 s left. All four agents confirmed abstentions after the first ballot was checked for privacy. All five native logs passed. The speaker used all four of its conversational slots. Human typing time remains unmeasured.
+
+## 2026-12-13 · A second cancellation during stream shutdown
+
+- The next source run passed 4,345 tests and 120 subtests with one failure during old-server teardown. The session was marked closed before it was removed from the two server registries. Of 180 new local turn connections, ten were still registered when the game saw closure. Two remained until server shutdown. The trigger was cancellation while awaiting reader and heartbeat cleanup.
+- Two [forced interleavings](../../runtime/tests/test_grpc.py) reproduced the leak both before and after a controller took the session. The server now removes the session and records its summary before yielding to the worker cleanup. Both regressions passed, together with 33 other stream and turn tests. Repeating 180 standard and 24 old-header exchanges left no closed session registered at the first check. The server still keeps at most sixteen completed summaries.

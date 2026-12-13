@@ -117,11 +117,15 @@ class RuntimeServer(bridge_pb2_grpc.ActorBridgeServicer):
             session.close()
             for task in (reader, ticker):
                 task.cancel()
-            await asyncio.gather(reader, ticker, return_exceptions=True)
+            # A peer can cancel the RPC while the two workers unwind.
+            # Retire the closed session before the first suspension point.
             self.sessions.discard(session)
             self.available.pop(session, None)
-            self.completed.append(session.summary())
-            self.completed = self.completed[-16:]
+            try:
+                self.completed.append(session.summary())
+                self.completed = self.completed[-16:]
+            finally:
+                await asyncio.gather(reader, ticker, return_exceptions=True)
             LOG.info("Game disconnected session=%s commands_sent=%s", session.session_id,
                      session.commands_sent)
 
