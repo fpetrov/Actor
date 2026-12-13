@@ -120,9 +120,11 @@ def studies():
         if (RESULTS / name).is_dir():
             yield Case(name, "witnesses", (ROOT / "scripts/vigil_horizons.py", "--panel", panel,
                        "--overlap", "--replay", RESULTS / name), ("blocks.json",))
-    if (RESULTS / "vigil-partners").is_dir():
-        yield Case("vigil-partners", "witnesses", (ROOT / "scripts/vigil_partners.py",
-                   "--replay", RESULTS / "vigil-partners"), ("blocks.json",))
+    for method in ("partners", "retreat"):
+        name = "vigil-" + method
+        if (RESULTS / name).is_dir():
+            yield Case(name, "witnesses", (ROOT / f"scripts/vigil_{method}.py",
+                       "--replay", RESULTS / name), ("blocks.json",))
     import vigil_results
     for method in ("cutoff", "later"):
         for panel in vigil_results.EXTRA:

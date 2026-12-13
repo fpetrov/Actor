@@ -276,6 +276,14 @@ def check_derived(root, registry, manifests, configs):
         expected = dict(config_sha256=artifacts.digest(cfg), panels=vigil_aid_waits.report(root, blocks))
         if configs[label] != cfg or expected != artifacts.read_json(root / label / "report.json"):
             raise ValueError("Inconsistent aid timings across social panels")
+    label = "vigil-retreat"
+    if label in configs:
+        import vigil_retreat
+        cfg = vigil_retreat.inputs(root, registry["panels"])
+        blocks = artifacts.read_json(root / label / "blocks.json")
+        expected = dict(config_sha256=artifacts.digest(cfg), **vigil_retreat.report(root, blocks))
+        if configs[label] != cfg or expected != artifacts.read_json(root / label / "report.json"):
+            raise ValueError("Inconsistent approaches and retreats")
     label = "vigil-route-followthrough"
     if label in configs:
         import vigil_followthrough
