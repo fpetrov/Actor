@@ -91,7 +91,7 @@ PYTHONPATH="$SNAP/runtime:$SNAP/generated/python" python "$SNAP/scripts/vigil_ma
 | [Речь и решение](../../experiments/vigil-social/transfer.json) | 1500–1511 | 48 | `da48e5b` | `3abe2f1a00b9` | `transferpanel` | 2 |
 | [Формулировка обвинения](../../experiments/vigil-social/verdict.json) | 1800–1815 | 80 | `274357e` | `3abe2f1a00b9` | `verdictpanel` | 2 |
 | [Обучение началу дня](../../experiments/vigil-morning/plan.json) | 1650–1697 | 144 коротких | `700b7dd` | `3abe2f1a00b9` | `morning` | 2 |
-| [Проверка начала дня](../../experiments/vigil-morning/README.md) | 1730–1747 | 90 | `fe11b7c` | `3abe2f1a00b9` | `morningpanel` | 2 |
+| [Проверка начала дня](../../experiments/vigil-social/morning.json) | 1730–1747 | 72 | `fe11b7c` | `3abe2f1a00b9` | `morningpanel` | 2 |
 | [Передача запасов](../../experiments/vigil-social/sharing.json) | 1900–1911 | 48 | `0cdeed1` | `3abe2f1a00b9` | `sharingpanel` | 2 |
 | [Пересмотр помощи](../../experiments/vigil-social/response.json) | 2000–2011 | 48 | `fe11b7c` | `3abe2f1a00b9` | `responsepanel` | 2 |
 | [Подстраховка у колокола](../../experiments/vigil-social/standby.json) | 2070–2081 | 48 | `100c4fa` | `1da42330d7fb` | `standbypanel` | 1 |

@@ -588,6 +588,11 @@
       "entry": "scripts/vigil_margin.py",
       "status": "profile"
     },
+    "vigil-morning-fit": {
+      "code": "700b7dd88ff797fbbd766a55fefd07ac0afcefbc",
+      "entry": "scripts/vigil_morning.py",
+      "status": "field"
+    },
     "vigil-morning-pilot": {
       "code": "700b7dd88ff797fbbd766a55fefd07ac0afcefbc",
       "entry": "scripts/vigil_morning.py",

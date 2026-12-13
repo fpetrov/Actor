@@ -1,0 +1,26 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "270cb59fcf1303e5fe0d0764fdcd62e55f35bb116835beb1deb81603d28ac955",
+  "files_sha256": {
+    "blocks.json": "f4b85b83f5e20bc7aff3d681aad936634aa522f1877e86c83c075d3eec394647",
+    "config.json": "85630e80be79e4552b9c7c10975f839b933c65210f7c39db39aaa085f5f67ce1",
+    "report.json": "dd764dd7ccc2574e68141441c8d50b3ef13c27b41061caf2126c10c3fd417d75"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "fc1643ec8ae59f457f4d836f220a0509a4c8ae2dba220676b8b6b84d9bd7f95e",
+  "source_sha256": {
+    "__main__": "f10c2ee6392fa50ed2bb01394ee9ca51c9228b553b9543144b22ce91760b2398",
+    "actor_autonomy.trials": "962caf20315464533d1a79e5a5284c89bf2761b90af7448048c1e5fb94ee911f",
+    "actor_research.artifacts": "2c372f656c269fe73ed55d746e52be945a1c901e3fe6b151baceaac95de0f1f8",
+    "actor_research.morning": "77f1c09411544acc9f4e092a8b1ae30110f1ed02f36f4f9c4730895ec626fc73",
+    "actor_vigil.morning": "9de9a286e44ef593c785c46446155f6014fe0e29ac09713f2b48ddd2dbce46b0",
+    "actor_vigil.social": "154b49a5db16d32669fa4510eb3e328f8044d0d1881870c1443826c1989263b3",
+    "vigil_learning": "b00f0fe2345a0a3043518e99986f236cb7f04a7d6eb1382715e07f4c5fe281c4",
+    "vigil_matrix": "f9824070b6001ebe6078c107c44003da770cbcd9f247eb5f59199a93926aec6b",
+    "vigil_room": "f10a04f07d16b487d26961d3f66a21d8385d16ebe0790086e3aacac6785fe75b",
+    "vigil_study": "73d24a9226200126f5ff0c363dfcb63c5ebb7ab738a365fa626c348e9f59161b"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}
