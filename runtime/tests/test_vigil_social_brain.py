@@ -20,7 +20,7 @@ async def guest(registry):
         session.close()
 
 
-async def start(guest, knowledge=(), *, company_profile=None):
+async def start(guest, knowledge=(), *, company_profile=None, snapshot_age=None):
     policy = VigilMatchPolicy()
     registry = SkillRegistry.discover()
     registry.availability_filter = policy.skill_available
@@ -30,7 +30,10 @@ async def start(guest, knowledge=(), *, company_profile=None):
     brain = (brains.create("vigil-company", model=str(company_profile)) if company_profile is not None
              else brains.create("vigil-social"))
     await brain.start(obj, catalog)
-    ctx = build_decision_context(guest, obj, catalog, decision_index=1, event_cursor=0,
+    now = None
+    if snapshot_age is not None:
+        now = guest.world.latest_entry(pb.WatchObservation, capability_id=WATCH).received_at + snapshot_age
+    ctx = build_decision_context(guest, obj, catalog, decision_index=1, event_cursor=0, now=now,
                                  selection=policy.context_selection(guest), working_knowledge=knowledge)
     return brain, ctx
 
@@ -74,7 +77,8 @@ async def test_incomplete_or_mixed_snapshots_do_not_trigger_action(guest, change
     assert brain.perspective is None
 
 
-async def test_real_sighting_outlives_eviction_but_claim_and_other_scope_cannot_vote_for_you(guest):
+@pytest.mark.parametrize("age", [.2, .999, 1.])
+async def test_real_sighting_outlives_eviction_but_claim_and_other_scope_cannot_vote_for_you(guest, age):
     policy = VigilMatchPolicy()
     sight = dict(number=1, day=1, kind="sight_rune", person=3)
     await observe(guest, earshot=book(sight))
@@ -88,8 +92,14 @@ async def test_real_sighting_outlives_eviction_but_claim_and_other_scope_cannot_
     for change, expected in (({}, 4), (dict(kind="player_claim"), 0), (dict(kind="hypothesis"), 0),
                              (dict(source_actor_id="stranger"), 0), (dict(id="claim-1"), 0),
                              (dict(content={**record["content"], "round": 3}), 0)):
-        brain, ctx = await start(guest, [{**record, **change}])
+        # Compare the six records on the same vote frame. Plugin discovery
+        # time must not turn only the final records into stale snapshots.
+        brain, ctx = await start(guest, [{**record, **change}], snapshot_age=age)
         decision = await brain.decide(ctx)
+        if age >= 1:
+            assert decision.skill_id == "vigil.monitor" and brain.perspective is None
+            await brain.close()
+            continue
         assert decision.skill_id == "vigil.interact"
         assert decision.arguments == {"operation": "vote", "index": expected}
         assert len(brain.perspective.book.events) == 1
@@ -108,7 +118,7 @@ async def test_evicted_mirror_results_exclude_two_candidates_but_an_alibi_cannot
     await observe(guest, "voting", earshot=book(other), available=[pb.ACTION_KIND_VOTE],
                   council={"self": 2, "seats": seats})
     for change, expected in (({}, 5), (dict(kind="player_claim"), 0), (dict(kind="hypothesis"), 0)):
-        brain, ctx = await start(guest, [{**r, **change} for r in records])
+        brain, ctx = await start(guest, [{**r, **change} for r in records], snapshot_age=.2)
         decision = await brain.decide(ctx)
         assert decision.arguments == {"operation": "vote", "index": expected}
         assert brain.perspective.book.cleared == ({2, 3} if expected else set())
