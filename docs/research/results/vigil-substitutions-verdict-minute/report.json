@@ -1,0 +1,346 @@
+{
+  "arms": {
+    "formal": {
+      "ballots": {
+        "base_abstained": 22,
+        "base_correct": 26,
+        "base_marked_abstain": 8,
+        "base_mistaken": 0,
+        "changed_civilians": 20,
+        "changed_marked": 8,
+        "new_abstained": 2,
+        "new_correct": 32,
+        "new_marked_abstain": 16,
+        "new_mistaken": 14
+      },
+      "missing": 0,
+      "outcomes": {
+        "both": {
+          "no_exile": 5,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 11
+        },
+        "civilians": {
+          "no_exile": 4,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 12
+        },
+        "marked": {
+          "no_exile": 11,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 5
+        },
+        "original": {
+          "no_exile": 11,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 5
+        }
+      },
+      "recounted": 16,
+      "rooms": 16,
+      "unconfirmed_ballots": 0,
+      "unconfirmed_rooms": 0
+    },
+    "plain_both": {
+      "ballots": {
+        "base_abstained": 24,
+        "base_correct": 24,
+        "base_marked_abstain": 9,
+        "base_mistaken": 0,
+        "changed_civilians": 22,
+        "changed_marked": 7,
+        "new_abstained": 2,
+        "new_correct": 30,
+        "new_marked_abstain": 16,
+        "new_mistaken": 16
+      },
+      "missing": 0,
+      "outcomes": {
+        "both": {
+          "no_exile": 16,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 0
+        },
+        "civilians": {
+          "no_exile": 10,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 6
+        },
+        "marked": {
+          "no_exile": 16,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 0
+        },
+        "original": {
+          "no_exile": 13,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 3
+        }
+      },
+      "recounted": 16,
+      "rooms": 16,
+      "unconfirmed_ballots": 0,
+      "unconfirmed_rooms": 0
+    },
+    "plain_monster": {
+      "ballots": {
+        "base_abstained": 24,
+        "base_correct": 24,
+        "base_marked_abstain": 9,
+        "base_mistaken": 0,
+        "changed_civilians": 22,
+        "changed_marked": 7,
+        "new_abstained": 2,
+        "new_correct": 30,
+        "new_marked_abstain": 16,
+        "new_mistaken": 16
+      },
+      "missing": 0,
+      "outcomes": {
+        "both": {
+          "no_exile": 6,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 10
+        },
+        "civilians": {
+          "no_exile": 5,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 11
+        },
+        "marked": {
+          "no_exile": 12,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 4
+        },
+        "original": {
+          "no_exile": 12,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 4
+        }
+      },
+      "recounted": 16,
+      "rooms": 16,
+      "unconfirmed_ballots": 0,
+      "unconfirmed_rooms": 0
+    },
+    "plain_village": {
+      "ballots": {
+        "base_abstained": 26,
+        "base_correct": 22,
+        "base_marked_abstain": 9,
+        "base_mistaken": 0,
+        "changed_civilians": 22,
+        "changed_marked": 7,
+        "new_abstained": 4,
+        "new_correct": 28,
+        "new_marked_abstain": 16,
+        "new_mistaken": 16
+      },
+      "missing": 0,
+      "outcomes": {
+        "both": {
+          "no_exile": 12,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 4
+        },
+        "civilians": {
+          "no_exile": 11,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 5
+        },
+        "marked": {
+          "no_exile": 14,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 2
+        },
+        "original": {
+          "no_exile": 14,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 2
+        }
+      },
+      "recounted": 16,
+      "rooms": 16,
+      "unconfirmed_ballots": 0,
+      "unconfirmed_rooms": 0
+    },
+    "repeat": {
+      "ballots": {
+        "base_abstained": 26,
+        "base_correct": 22,
+        "base_marked_abstain": 10,
+        "base_mistaken": 0,
+        "changed_civilians": 24,
+        "changed_marked": 6,
+        "new_abstained": 2,
+        "new_correct": 28,
+        "new_marked_abstain": 16,
+        "new_mistaken": 18
+      },
+      "missing": 0,
+      "outcomes": {
+        "both": {
+          "no_exile": 7,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 9
+        },
+        "civilians": {
+          "no_exile": 6,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 10
+        },
+        "marked": {
+          "no_exile": 13,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 3
+        },
+        "original": {
+          "no_exile": 13,
+          "shared_innocent": 0,
+          "shared_marked": 0,
+          "sole_innocent": 0,
+          "sole_marked": 3
+        }
+      },
+      "recounted": 16,
+      "rooms": 16,
+      "unconfirmed_ballots": 0,
+      "unconfirmed_rooms": 0
+    }
+  },
+  "config_sha256": "27a27c41c7c492d4de4731442e8091ab5d7f392a26e4f0e2f823246756513ee3",
+  "main": {
+    "ballots": {
+      "base_abstained": 96,
+      "base_correct": 96,
+      "base_marked_abstain": 35,
+      "base_mistaken": 0,
+      "changed_civilians": 86,
+      "changed_marked": 29,
+      "new_abstained": 10,
+      "new_correct": 120,
+      "new_marked_abstain": 64,
+      "new_mistaken": 62
+    },
+    "missing": 0,
+    "outcomes": {
+      "both": {
+        "no_exile": 39,
+        "shared_innocent": 0,
+        "shared_marked": 0,
+        "sole_innocent": 0,
+        "sole_marked": 25
+      },
+      "civilians": {
+        "no_exile": 30,
+        "shared_innocent": 0,
+        "shared_marked": 0,
+        "sole_innocent": 0,
+        "sole_marked": 34
+      },
+      "marked": {
+        "no_exile": 53,
+        "shared_innocent": 0,
+        "shared_marked": 0,
+        "sole_innocent": 0,
+        "sole_marked": 11
+      },
+      "original": {
+        "no_exile": 50,
+        "shared_innocent": 0,
+        "shared_marked": 0,
+        "sole_innocent": 0,
+        "sole_marked": 14
+      }
+    },
+    "recounted": 64,
+    "rooms": 64,
+    "unconfirmed_ballots": 0,
+    "unconfirmed_rooms": 0
+  },
+  "primary": {
+    "civilians": {
+      "assignments": 65536,
+      "better": 7,
+      "blocks": 16,
+      "delta": 0.265625,
+      "extreme": 1024,
+      "holm": 0.046875,
+      "leave_one_out": [
+        0.225,
+        0.283333
+      ],
+      "p": 0.015625,
+      "tied": 9,
+      "worse": 0
+    },
+    "interaction": {
+      "assignments": 65536,
+      "better": 0,
+      "blocks": 16,
+      "delta": -0.09375,
+      "extreme": 16384,
+      "holm": 0.25,
+      "leave_one_out": [
+        -0.1,
+        -0.05
+      ],
+      "p": 0.25,
+      "tied": 13,
+      "worse": 3
+    },
+    "marked": {
+      "assignments": 65536,
+      "better": 0,
+      "blocks": 16,
+      "delta": -0.09375,
+      "extreme": 2048,
+      "holm": 0.0625,
+      "leave_one_out": [
+        -0.1,
+        -0.075
+      ],
+      "p": 0.03125,
+      "tied": 10,
+      "worse": 6
+    }
+  }
+}

@@ -418,6 +418,11 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-cutoff-verdict-minute": {
+      "code": "3e936a4d287d2769139f1b6bab3710ee04e65eb9",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-cutoff-warnings": {
       "code": "354adeec7167e4fd79c257f23d7a1790a80050f0",
       "entry": "scripts/vigil_cutoff.py",
@@ -685,6 +690,11 @@
     },
     "vigil-later-verdict": {
       "code": "72de0824f78ef886cb2316702c4ccc363a096763",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-verdict-minute": {
+      "code": "3e936a4d287d2769139f1b6bab3710ee04e65eb9",
       "entry": "scripts/vigil_later.py",
       "status": "field"
     },
@@ -1033,6 +1043,11 @@
       "entry": "scripts/vigil_substitutions.py",
       "status": "field"
     },
+    "vigil-substitutions-verdict-minute": {
+      "code": "3e936a4d287d2769139f1b6bab3710ee04e65eb9",
+      "entry": "scripts/vigil_substitutions.py",
+      "status": "field"
+    },
     "vigil-supply": {
       "code": "774e1af6deeb2831b16ee5b09871c9bb20170a3b",
       "entry": "scripts/vigil_costs.py",
@@ -1150,6 +1165,21 @@
     },
     "vigil-verdict-logs": {
       "code": "72de0824f78ef886cb2316702c4ccc363a096763",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
+    "vigil-verdict-minute": {
+      "code": "aa5dfad27cc428d643fda80195a9fe6911f4ab22",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-verdict-minute-beliefs": {
+      "code": "3e936a4d287d2769139f1b6bab3710ee04e65eb9",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-verdict-minute-logs": {
+      "code": "3e936a4d287d2769139f1b6bab3710ee04e65eb9",
       "entry": "scripts/vigil_audit.py",
       "status": "companion"
     },
@@ -1335,6 +1365,10 @@
     "verdict": {
       "beliefs": "vigil-verdict-beliefs",
       "logs": "vigil-verdict-logs"
+    },
+    "verdict-minute": {
+      "beliefs": "vigil-verdict-minute-beliefs",
+      "logs": "vigil-verdict-minute-logs"
     },
     "warnings": {
       "beliefs": "vigil-warnings-beliefs",

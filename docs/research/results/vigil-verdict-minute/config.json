@@ -1,0 +1,69 @@
+{
+  "build": {
+    "assembly": "78d2ce6094ad53cfadddc35707b3a501f044450b91ac2c45bd2b3670e5333b4a",
+    "executable": "2d11eec7e036fc552a6a69bdb902387a402d3ced657188e9c87a35fe6bb245da"
+  },
+  "panel": {
+    "arms": {
+      "formal": {
+        "channels": "personal",
+        "discussion_seconds": 60,
+        "endorsement": "formal",
+        "memory": "evidence",
+        "silent": false
+      },
+      "plain_both": {
+        "channels": "personal",
+        "discussion_seconds": 60,
+        "endorsement": "both",
+        "memory": "evidence",
+        "silent": false
+      },
+      "plain_monster": {
+        "channels": "personal",
+        "discussion_seconds": 60,
+        "endorsement": "monster",
+        "memory": "evidence",
+        "silent": false
+      },
+      "plain_village": {
+        "channels": "personal",
+        "discussion_seconds": 60,
+        "endorsement": "village",
+        "memory": "evidence",
+        "silent": false
+      },
+      "repeat": {
+        "channels": "personal",
+        "discussion_seconds": 60,
+        "endorsement": "formal",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 313795,
+    "reference": "formal",
+    "seats": 4,
+    "seconds": 360,
+    "seeds": [
+      2700,
+      2701,
+      2702,
+      2703,
+      2704,
+      2705,
+      2706,
+      2707,
+      2708,
+      2709,
+      2710,
+      2711,
+      2712,
+      2713,
+      2714,
+      2715
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "source": "fe62919825f5d509edf6a1e80210f933fc1be27c56ace73142fbdadf811e38f8"
+}

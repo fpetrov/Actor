@@ -1098,3 +1098,9 @@ The [offline debrief reader](../vigil-debrief/index.html) opens files the home l
 ## 2026-12-13 · Measure visits before the bell
 
 All [four unpaired pilots](tactics.md#four-checks-before-comparing-visits) at `67aa79e` passed the native checks. The two conditions that allow travel exercised a walk toward the bell and one toward a traveller. A single quiet report was confirmed by its addressee. No arrival was confirmed. Keep travel, receipt, immediate suspicion and the eventual vote separate. The pilot archive inventory passed with 251 archives, 711 files and the two historical development exceptions. The registered [16-start plan](../../experiments/vigil-social/visits.json) uses new draws and keeps the control repeat separate.
+
+## 2026-12-13 · Eighty one-minute councils
+
+[Clock, wording and recount](verdict.md#what-filled-the-extra-time). The `aa5dfad` schedule finished 80/80 watches. Two unsealed attempts were paused to free the machine for a human game. One guest disconnected in another lobby. We retained those attempts separately. Scored native logs had no guest or authority exceptions. Verified 1,260 scheduled games in 20 studies. The independent minute repeat found 42 correct resident votes out of 64 under official civilian wording and zero under plain wording. The adjusted p-value was .000366. In the main four arms 40/64 councils had no agent decision for a successful line in the middle 25 seconds. These observations predate the feedback from the human game.
+
+The separate frozen ballot recount gave the civilian change a +0.266 main effect on the sole marked lead (Holm p = .046875) and introduced 62 civilian ballot errors. It cannot establish a gain in games won. The archived vote-time audit and later belief rows use `3e936a4`. The substitution report replayed using only public blocks. The Git audit passed 257 archives with two historical development exceptions.

@@ -145,3 +145,68 @@ python scripts/vigil_social.py --player "$PLAYER" --seats 4 --seeds 2698 --secon
 python scripts/vigil_social.py --player "$PLAYER" --seats 4 --seeds 2699 --seconds 360 \
     --channels personal --endorsement both --discussion-seconds 60 --output build/clock-2699
 ```
+
+### What filled the extra time
+
+[Room counts](results/vigil-verdict-minute/report.json) · [First-day decisions](results/vigil-verdict-minute/cells.json) · [Compare starts](explorer/index.html#verdict-minute/middle_lines/plain_village) · [Native log audit](results/vigil-verdict-minute-logs/report.json)
+
+All 80 games on `aa5dfad` reached the first verdict, with a 60-second discussion confirmed by every controlled player. There were 320 guest ballots, 160 resident votes including abstentions, and no logged authority or guest errors in the scored rooms. Two unsealed attempts were interrupted to free the machine for a human playtest. Another lost a connection in the lobby. All three assignments ran again from the beginning. No observations from the interrupted rooms enter the results.
+
+**In 40 of the 64 main games no agent chose a public line between seconds 23 and 48.** The four agents made 564 of their 672 successful speaking decisions in the opening 23 seconds, only 24 in the next 25 seconds and 84 in the final twelve. The middle interval was empty in another 12 of the 16 control repeats. This helps explain how a minute with ten messages can still feel quiet. It cannot tell us what happened in a particular human game. Residents' lines are outside these timing counts. This revision predates the home agents' new answers to general questions.
+
+| Villager / marked wording | Before 23 s | 23 to under 48 s | Final 12 s | Games without a middle line | Speakers from 23 s | Linked replies from 23 s |
+|---|---:|---:|---:|---:|---:|---:|
+| Official / official | 144 | 7 | 21 | 9 | 25 | 7 |
+| Plain / official | 141 | 5 | 21 | 11 | 23 | 5 |
+| Official / plain | 139 | 6 | 21 | 10 | 24 | 6 |
+| Plain / plain | 140 | 6 | 21 | 10 | 24 | 6 |
+| Official repeat | 137 | 4 | 19 | 12 | 21 | 4 |
+
+A speaker counts once per game. Of 108 late decisions across the main rows, 84 expressed suspicion, 12 were other linked reactions, none expressed caution or readiness, and 12 fell outside those categories. Twelve of the suspicions were also linked replies. The repeat had 19 suspicions, two other reactions and two other lines. The same draw, 2705, had no late line in any condition. A line in the last seconds can use a slot the policy reserves for a final accusation. Simply extending the timer leaves the middle of the discussion largely unused.
+
+### What the residents did with the accusations
+
+An official accusation from a civilian speaker again mattered to the server's rule. The two residents cast **42 correct votes out of 64** under official civilian wording and **zero out of 64** with ordinary phrasing. The controlled villagers cast 96 correct ballots, 96 abstentions and no mistaken ballots across the four main rows. The counts below cover 16 watches per row.
+
+| Wording | Civilian / marked endorsements | Residents correct / mistaken / abstained | Civilians correct | Expelled / ready / fallen at dawn | Village wins |
+|---|---:|---:|---:|---:|---:|
+| Official / official | 21 / 8 | 21 / 3 / 8 | 26 | 5 / 1 / 10 | 6 |
+| Plain / official | 18 / 7 | 0 / 6 / 26 | 22 | 2 / 1 / 13 | 3 |
+| Official / plain | 20 / 7 | 21 / 0 / 11 | 24 | 4 / 2 / 10 | 6 |
+| Plain / plain | 20 / 7 | 0 / 0 / 32 | 24 | 3 / 3 / 10 | 6 |
+| Official repeat | 19 / 6 | 19 / 3 / 10 | 22 | 3 / 2 / 11 | 5 |
+
+Every expulsion here targeted the marked traveller. Holding all other votes fixed, the fewest civilian switches to secure a sole marked lead were as follows. There were no cases where a tie above abstentions was the best possible result. In two games with plain civilian wording all three voted correctly without securing expulsion.
+
+| Wording | Already sole leader | One switch | Several | Unable even to tie above abstentions |
+|---|---:|---:|---:|---:|
+| Official / official | 5 | 5 | 5 | 1 |
+| Plain / official | 2 | 0 | 5 | 9 |
+| Official / plain | 4 | 6 | 5 | 1 |
+| Plain / plain | 3 | 0 | 4 | 9 |
+| Official repeat | 3 | 5 | 7 | 1 |
+
+| Switch to plain wording | Correct resident votes per watch, change [paired 95% interval] | Fewer / same / more starts | Two-sided p | Holm p |
+|---|---:|---:|---:|---:|
+| Civilians | −1.3125 [−1.656, −0.938] | 14 / 2 / 0 | .000122 | .000366 |
+| Marked speaker | 0 [−0.125, +0.125] | 2 / 12 / 2 | 1 | 1 |
+| Interaction | 0 [−0.250, +0.250] | 2 / 12 / 2 | 1 | 1 |
+
+Use `python scripts/vigil_contrasts.py --panel verdict-minute`. Omitting one start at a time kept the civilian effect between −1.400 and −1.267. The control changed at starts 2707 and 2708 by one fewer correct resident vote each. Its average change was −0.125 [−0.313, 0]. Switching civilian wording increased resident abstentions by 1.219 per watch and mistakes by 0.094. The change in village wins was −0.094 [−0.313, +0.125]. The resident vote effect does not establish an advantage in final wins.
+
+[At first vote](results/vigil-cutoff-verdict-minute/report.json) the 240 civilian views across all five conditions had mean Brier error 0.2876. End-of-watch error was 0.2507. In [later evidence](results/vigil-later-verdict-minute/report.json), three newly decisive suspicions followed speech and twelve followed direct sightings. All identified the marked traveller. There was no subsequent confirmed ballot.
+
+### Recounting the minute with the frozen voting table
+
+[Recount and tests](results/vigil-substitutions-verdict-minute/report.json) · [Per-start values](results/vigil-substitutions-verdict-minute/blocks.json). All 64 main histories had complete receipts. Changing only the civilian rule raised correct choices from 96 to 120, introduced 62 mistakes and reduced abstentions from 96 to 10. Replacing the marked ballot increased abstentions from 35 to 64.
+
+| Changed private rule | Sole marked leader | No exile | Sole marked leader in 16 separate repeats |
+|---|---:|---:|---:|
+| Neither | 14 | 50 | 3 |
+| Civilians only | 34 | 30 | 10 |
+| Marked only | 11 | 53 | 3 |
+| Both | 25 | 39 | 9 |
+
+No recount produced a tied lead or an innocent leader. The main civilian contrast on a sole marked lead was +0.266 (7 positive, 9 unchanged, Holm p = .046875). The marked contrast was −0.094 (6 negative, 10 unchanged, Holm p = .0625). The interaction was −0.094 (3 negative, 13 unchanged, Holm p = .25). Leave-one-start-out ranges were [+0.225, +0.283], [−0.100, −0.075] and [−0.100, −0.050]. In the repeat the table raised correct civilian choices from 22 to 28 and mistakes from zero to 18. It left two civilian abstentions and made the marked traveller abstain 16 times instead of ten.
+
+**Decision.** Preserve the explicit official accusation for players who intend to influence the residents. Keep other wordings available. The recount favours a change to civilian voting for the first tally, but introduces many wrong choices and cannot predict the rest of a live game. Keep the learned rule optional. To improve the perceived silence, check a question followed by a response or by deliberate silence separately from raw line counts.

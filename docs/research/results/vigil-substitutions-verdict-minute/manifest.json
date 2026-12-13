@@ -1,0 +1,36 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "27a27c41c7c492d4de4731442e8091ab5d7f392a26e4f0e2f823246756513ee3",
+  "files_sha256": {
+    "blocks.json": "67c07ab893f9d293e6accb4dc54eddcdcb8ae6dac8bddcc9e8755c1f905b96ab",
+    "config.json": "2405288cd0e73187c595e247e0136651b3ae76a91486b6dcbffc44b99e1af8dd",
+    "report.json": "22392c63aa8a31b6171ce655ee15175b21f5449f5d5610215348ec156f91e8d9"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "5e9f6240a84cb1199a17e131b129f31c679ce1f8718e81e2dd396ea78a243690",
+  "source_sha256": {
+    "__main__": "866241e44d290156f5c3983b28db59a5f5fb4c75c1c2e3a538b8838e84359299",
+    "actor_autonomy.learning": "6928381001445c02fb58200101d974e86b0a20abdbcea687d9c17748bc157506",
+    "actor_research.artifacts": "8500a4abc489066147529fd033d9cfb6e4e3c499623b7b7ef843ced571f5cef3",
+    "actor_research.horizons": "0be6a66bb8d6ddd78d347b52cf15b6a37ca465f06c8ece3226ba22da852c41b9",
+    "actor_research.matched": "2cba677bfcc5bbc163bdf20d854f8ea0bd37c4df57460be3c08da0c210569218",
+    "actor_research.perspectives": "3f166c2eaa992c872ce92fc1ac7aa39979d9827f21fefe137bc98867b3d967c4",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_research.substitutions": "925c7f06ab129f108f14d6ce394d39fdc67c4fd15599be8353102984fb1ed902",
+    "actor_research.verdict": "3edba3ce9f415fce3f3f88ff63353753e52b4863865e7783704817f590521f35",
+    "actor_vigil.counsel": "cd5eea07f4075809af09a2a3990604d2c1ef69a723f7c91f1be07a878c9e5bb2",
+    "actor_vigil.dialogue": "86b3f901fa1e44860f2e8e31d487462bc3432a916df7f9f8fb13a3776dc37a57",
+    "actor_vigil.events": "2c9a9c893187fd6712f46b8040f37bd30dde1267aa7ade9a0169f43ca4bb24fc",
+    "actor_vigil.social_learning": "05a4d356d9c40546e64159cba98239dcffbe4edd8d52f4c75672775ff85f7a89",
+    "actor_vigil.social_memory": "6b8d576ae3f310a11a3f760c615fdfca82df7eef3171286bba2b4838f3e3f55a",
+    "verify_research": "f2f6d31b9bc8a8508a923078a40f2ffdabdcb64b8f707509d3374b4775525c2c",
+    "vigil_analysis": "93a0702d8848f94794c65333c05de852a34458c7c47cdd2bcdee5579260031b9",
+    "vigil_audit": "7a7dfefe717ad0d1c4eaf6b460e37cc36e1e0d59148b8978cd2c0c4ef0140bdc",
+    "vigil_debrief": "1b5b07f4b1cb82e5ab0361f0bfe43f0992b83c0ef2f24b83e88ae6752cde4d3e",
+    "vigil_guides": "5c9fb129e2297a29c732e556c6d11e792b305f3e9f726a98ee05140e1fdcda62",
+    "vigil_matrix": "66440bb98903873a76e934d2a6c41c34052d22eae77e09045dd796d1c7aaace5"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}
