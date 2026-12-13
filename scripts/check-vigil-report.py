@@ -46,6 +46,26 @@ PROBE = """
                 const suffix = "#" + [study, metric, row.value].join("/");
                 const a = data.metrics[metric][data.reference].points;
                 const b = data.metrics[metric][row.value].points;
+                const repeat = data.metrics[metric].repeat;
+                const shown = repeat && row.value !== "repeat";
+                if (document.querySelectorAll("#seeds .control").length !== (shown ? b.length : 0))
+                    throw new Error("Missing or stale control values " + suffix);
+                const band = [...document.querySelectorAll("#summary .across span")];
+                if (shown) {
+                    const above = b.filter((x,i) => x > Math.max(a[i], repeat.points[i])).length;
+                    const below = b.filter((x,i) => x < Math.min(a[i], repeat.points[i])).length;
+                    const counts = band.map(n => Number(n.textContent.split(" · ")[1]));
+                    if (counts.length !== 3 || counts[0] !== above || counts[1] !== below ||
+                        counts[2] !== b.length - above - below)
+                        throw new Error("Wrong comparison with both controls " + suffix);
+                } else if (band.length) {
+                    throw new Error("Unrelated control comparison " + suffix);
+                }
+                document.querySelectorAll("#seeds .pair b").forEach((node,i) => {
+                    const left = node.firstChild.textContent, right = node.lastChild.textContent;
+                    if ((left === right) !== (a[i] === b[i]))
+                        throw new Error("Distinct values shown as equal " + suffix);
+                });
                 if (row.getAttribute("aria-pressed") !== "true" || location.hash !== suffix ||
                     document.querySelectorAll('#forest [aria-pressed="true"]').length !== 1 ||
                     document.querySelectorAll("#seeds .pair").length !== data.seeds.length ||

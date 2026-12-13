@@ -771,3 +771,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - [Five diagnostic watches](care.md#five-diagnostic-watches) at `9197bec` passed the whole-room check with 20 guests. In six of six self-care attempts the owner lost one bandage and no longer had a wound or bleeding. All six jobs were cancelled with no acknowledgement. Four attempts were made by villagers and two by one werewolf. There was no vampire attempt. Fourteen independently confirmed rescues of others are a separate count.
 - The exact Runtime wheel also passed the source and isolated import checks for all six acceptance groups at `954a8ab`, including the first-job profile. This identifies the controllers for 37 scenarios. Each actual game still needs its own receipt.
+
+## 2026-12-13 · Does replaying the same conditions give the same winner?
+
+- Under the [repeat comparison](reproduce.md#повтор-с-теми-же-настройками) in `7c55ed6` the first 80 matched starts gave 37 and 35 village wins with the same controls. The winner changed on 18 starts, the number of correct civilian votes on six. Seven changes of winner came from the [first accusation series](explorer/index.html#verdict/village_win/repeat). This analysis uses previously published matches.
+- The reader verifies identical settings and distinct records before treating a condition as a repeat. Pick a different treatment to see how often its measurement lies outside both controls, including individual starts. The export stayed at 145,389 bytes. It contains no additional records. All 72 focused tests passed. Checked the selected condition, repeat, comparison counts and displayed precision across 1,066 choices at each of four widths in offline Chrome. The link check covered 1,137 local references.

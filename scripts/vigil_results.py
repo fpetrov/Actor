@@ -88,6 +88,12 @@ def check_blocks(plan, cells, report):
     for field in ("manifest_sha256", "starts"):
         for v in cells[field].values():
             digest(v)
+    if "repeat" in plan.arms:
+        if ref == "repeat" or plan.arms["repeat"] != plan.arms[ref]:
+            raise ValueError("Expected an identical repeat of the reference arm")
+        controls = [cells["manifest_sha256"][f"{s}-{a}"] for s in seeds for a in (ref, "repeat")]
+        if len(set(controls)) != len(controls):
+            raise ValueError("A repeated control needs its own room record")
     for arm in arms:
         if (report["totals"][arm]["counts"]["games"] != len(seeds)
                 or set(seeds) != cells["values"][arm].keys()):

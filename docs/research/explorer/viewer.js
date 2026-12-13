@@ -218,7 +218,7 @@
     const x = Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v;
     return x.toLocaleString("ru-RU", {maximumFractionDigits: digits}).replace("-", "−");
   };
-  let current, activeMetric, chosen, asMean, asDelta;
+  let current, activeMetric, chosen, asMean, asDelta, formatStart;
   const label = key => {
     if (key === "both" && current === "routes") return "Обе стороны";
     if (key === "both" && current === "visits") return "Поиск и дополнительное время";
@@ -234,21 +234,36 @@
       button.setAttribute("aria-pressed", String(button.value === chosen));
     }
     get("detailTitle").textContent = label(reference) + " → " + label(chosen);
-    let higher = 0, lower = 0;
+    const compareBoth = rows.repeat && chosen !== "repeat";
+    let higher = 0, lower = 0, above = 0, below = 0;
     const pairs = seeds.map((s, i) => {
       const a = rows[reference].points[i], b = rows[chosen].points[i];
       const sign = equal(a, b) ? 0 : b > a ? 1 : -1;
       higher += Number(sign > 0);
       lower += Number(sign < 0);
       const tile = elem("div", null, "pair " + (sign ? sign > 0 ? "more" : "less" : "same"));
-      const nums = elem("b");
-      nums.append(asMean(a), elem("strong", sign ? sign > 0 ? "↗" : "↘" : "="), asMean(b));
-      tile.append(elem("span", "Старт " + s), nums);
+      const nums = elem("b"), values = elem("div", null, "observed");
+      const r = compareBoth ? rows.repeat.points[i] : a;
+      const [left, right, second] = formatStart([a, b, r]);
+      nums.append(left, elem("strong", sign ? sign > 0 ? "↗" : "↘" : "="), right);
+      values.append(nums);
+      if (compareBoth) {
+        above += Number(sign > 0 && b > r && !equal(b, r));
+        below += Number(sign < 0 && b < r && !equal(b, r));
+        values.append(elem("span", "Повтор базы " + second, "control"));
+      }
+      tile.append(elem("span", "Старт " + s), values);
       return tile;
     });
     get("seeds").replaceChildren(...pairs);
     get("summary").replaceChildren(...["Выше · " + higher, "Ниже · " + lower,
       "Совпало · " + (seeds.length - higher - lower)].map(t => elem("span", t)));
+    if (compareBoth) {
+      const across = elem("div", null, "across");
+      across.append(...["Выше обоих запусков базы · " + above, "Ниже обоих · " + below,
+        "В пределах · " + (seeds.length - above - below)].map(t => elem("span", t)));
+      get("summary").append(across);
+    }
     const hash = [current, activeMetric, chosen].join("/");
     if (location.hash !== "#" + hash) {
       try { history.replaceState(null, "", "#" + hash); } catch { /* Read-only file previews. */ }
@@ -265,7 +280,17 @@
     const rows = data.metrics[activeMetric], ref = data.reference;
     const digits = unit === "%" ? 1 : unit === "Brier" ? 4 : 2;
     const num = x => rounded(unit === "%" ? x * 100 : x, digits);
-    asMean = x => num(x) + (unit === "%" ? "%" : unit === "с" ? " с" : "");
+    const suffixMean = unit === "%" ? "%" : unit === "с" ? " с" : "";
+    asMean = x => num(x) + suffixMean;
+    formatStart = values => {
+      // Distinct six-place source values must not display as "0.04 ↗ 0.04".
+      let places = digits, labels;
+      do {
+        labels = values.map(x => rounded(unit === "%" ? x * 100 : x, places) + suffixMean);
+        places++;
+      } while (places <= 6 && new Set(labels).size < new Set(values).size);
+      return labels;
+    };
     asDelta = x => (x > 0 && num(x) !== "0" ? "+" : "") + num(x);
     const suffix = unit === "%" ? ", п. п." : unit === "с" ? ", с" : "";
     get("measure").textContent = title;

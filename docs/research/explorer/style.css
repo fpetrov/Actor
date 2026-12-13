@@ -85,10 +85,13 @@ button[aria-pressed="true"] .point { height: 12px; width: 12px; top: 6px; backgr
 .delta small { color: var(--muted); font-size: .81rem }
 #ticks { display: flex; justify-content: space-between; padding-top: .3rem; font-family: var(--mono) }
 #summary { gap: .25rem .95rem; margin: .55rem 0 .95rem; color: var(--muted); font-size: .9rem }
+#summary .across { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: inherit; color: var(--text) }
 #seeds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: 6px }
 .pair { background: var(--faint); padding: .6rem .7rem; border-radius: .25rem }
 .pair span { display: block; font-size: .8rem; color: var(--muted) }
 .pair b { font-weight: 530; font-size: .94rem }
+.observed { min-width: 0; overflow-wrap: anywhere }
+.control { margin-top: .12rem }
 .pair strong { margin: 0 .42rem; color: var(--muted) }
 .pair.more strong { color: var(--accent) }
 .pair.less strong { color: var(--marker) }
@@ -122,6 +125,7 @@ details p { margin-top: .75rem; max-width: 80ch }
   .brand { font-size: 1rem }
   #seeds { grid-template-columns: 1fr }
   .pair { display: flex; align-items: center; justify-content: space-between; gap: .5rem }
+  .observed { text-align: right }
 }
 @media print {
   nav, footer, summary, details { display: none }
