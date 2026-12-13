@@ -589,3 +589,48 @@ if any proposed run increases foreground decisions or if the crowded
 schedules fail to reduce them. Report per-schedule counts and response
 latencies, phase restarts, and missed inputs. A snapshot gap of one
 second or more invalidates a timing result.
+
+## When an additional ballot changes a live verdict
+
+The rule in [corroboration.json](corroboration.json) passed both held-out
+checks on frozen conversations. Replacing a white stone may change the
+verdict and the rest of a watch. The earlier checks cannot measure either.
+Make an optional, local, four-guest trial on the 60-second client. Do not
+combine it with the historical 23-second results.
+
+- Eight new starts 2500 through 2507. Two full watches per start with the
+  same professions, channels `personal`, memory `evidence`, standard conduct
+  and formal endorsements. Shuffle the two treatments within each start
+  with `order_seed=86419`. Limit each watch to 360 seconds. Verify the same
+  starting fingerprint, personal receipts, authority and guest logs, votes
+  and official verdicts. Allow two unscored setup trials on 2498 and 2499
+  and an installed profile check on 2497. No paid language calls.
+- In both arms run the same frozen selector on the owner's own receipts,
+  with the model and frequencies from `vigil-claims-fit` only. No refitting.
+  Use three other eligible participants and the first day's council. Never
+  replace an existing nomination, a marked player's choice or a decision
+  made with a direct identification or clearance. Skip an incomplete
+  journal. A vote requires at least five training observations with one
+  unambiguous unanimous choice on these rows and the attributed model
+  identifying the same candidate at 0.64. Also count disagreements with the
+  table alone on the same inputs.
+- `shadow` only records the proposal. `guarded` also applies it to an
+  abstention. Keep speech, beliefs and other actions independent of this
+  advice. Score a change only on confirmation. Report every opportunity and
+  every change, including additions in favour of an innocent. Use all eight
+  starts, even if the decision was never reached. No additional starts for
+  low coverage.
+- The primary outcome is correct **first-council** ballots of the three
+  controlled civilians per start. Also compare mistaken first ballots,
+  first expulsion of the marked participant and village wins. Use exact
+  paired sign flips with Holm correction for the four comparisons, plus
+  whole-start bootstrap intervals. A missing council contributes zero to
+  both correct and mistaken counts. Report white stones and missing votes
+  separately. A single wrong new ballot or a changed established decision
+  precludes recommending this rule for general play. Even a clean small
+  trial leaves the feature opt-in.
+- For diagnosis, hold all other recorded votes fixed and count how many
+  final tallies in each arm would gain or lose the marked player among the
+  potential winners after toggling the additional votes. Account for ties
+  and white stones. Do not resolve a hypothetical tie or infer a new
+  game outcome from a fixed tally.
