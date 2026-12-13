@@ -1,5 +1,6 @@
 """Installed Vigil onboarding, information scope, evidence and episode lifecycle."""
 import asyncio
+from dataclasses import replace
 import json
 
 import pytest
@@ -103,13 +104,30 @@ async def test_owner_only_card_and_untrusted_claim_are_deduplicated(guest):
                                    "offer", "outlook", "companion", "street"])
 async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert set(EFFECTS) == {i.id for i in handbook().items}
-    await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})
+    # Install plugins before delivering the single live observation, as
+    # the client does. Discovery is independent of the observation lease.
     scheduler = SkillScheduler(guest, SkillRegistry.discover())
+    await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})
     item = {"item": "Bandage"} if topic in ("item", "offer") else {}
     result = await scheduler.run("vigil.consult", {"topic": topic, **item})
-    assert result.status == "succeeded" and result.commands_sent == 0
+    assert result.status == "succeeded" and result.commands_sent == 0, result.reason
     assert len(result.model_dump_json().encode()) < 2048
     assert result.public()["output"] == {"redacted": True}
+
+
+@pytest.mark.parametrize("which", [WATCH, WORK, COUNCIL, NEARBY])
+async def test_market_guidance_rejects_a_stale_snapshot_then_accepts_a_fresh_one(guest, which):
+    scheduler = SkillScheduler(guest, SkillRegistry.discover())
+    await observe(guest)
+    key = guest.world.self_actor_id, which
+    entry = guest.world.observations[key]
+    guest.world.observations[key] = replace(entry, received_at=entry.received_at - 1.01)
+    stale = await scheduler.run("vigil.consult", {"topic": "market"})
+    assert stale.status == "failed" and stale.reason == "stale_world_state"
+    assert not stale.commands_sent and not stale.output
+    await observe(guest)
+    fresh = await scheduler.run("vigil.consult", {"topic": "market"})
+    assert fresh.status == "succeeded" and not fresh.commands_sent, fresh.reason
 
 
 async def test_rule_cards_never_forward_player_instructions_or_predict_audience(guest):
