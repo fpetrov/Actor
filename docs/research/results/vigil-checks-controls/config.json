@@ -1,0 +1,151 @@
+{
+  "build": {
+    "assembly": "78d2ce6094ad53cfadddc35707b3a501f044450b91ac2c45bd2b3670e5333b4a",
+    "executable": "2d11eec7e036fc552a6a69bdb902387a402d3ced657188e9c87a35fe6bb245da"
+  },
+  "cases": {
+    "broadcast": {
+      "brain": "vigil-pilot",
+      "channels": "both",
+      "lineup": "",
+      "profile": "",
+      "scenario": "speech",
+      "seats": 4,
+      "seed": 663
+    },
+    "callers": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "callers",
+      "seats": 4,
+      "seed": 677
+    },
+    "council": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "council",
+      "seats": 4,
+      "seed": 665
+    },
+    "crossing": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "crossing",
+      "seats": 4,
+      "seed": 662
+    },
+    "discretion": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "discretion",
+      "seats": 4,
+      "seed": 683
+    },
+    "field": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "field_order",
+      "seats": 6,
+      "seed": 653
+    },
+    "full": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "speech",
+      "seats": 8,
+      "seed": 663
+    },
+    "jobs": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "macro",
+      "seats": 6,
+      "seed": 655
+    },
+    "meeting": {
+      "brain": "vigil-pilot",
+      "channels": "meeting",
+      "lineup": "",
+      "profile": "",
+      "scenario": "speech",
+      "seats": 4,
+      "seed": 663
+    },
+    "quiet": {
+      "brain": "vigil-pilot",
+      "channels": "local",
+      "lineup": "",
+      "profile": "",
+      "scenario": "council",
+      "seats": 4,
+      "seed": 665
+    },
+    "reasons": {
+      "brain": "vigil-pilot",
+      "channels": "meeting",
+      "lineup": "",
+      "profile": "",
+      "scenario": "reasons",
+      "seats": 4,
+      "seed": 685
+    },
+    "runes": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "runes",
+      "seats": 4,
+      "seed": 410
+    },
+    "shop": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "economy",
+      "seats": 3,
+      "seed": 657
+    },
+    "start": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "smoke",
+      "seats": 4,
+      "seed": 652
+    },
+    "workshops": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "craft",
+      "seats": 6,
+      "seed": 654
+    }
+  },
+  "group": "controls",
+  "profiles": {},
+  "recipe": "7613b61d716f7878731aa7a252743b21ad1f2618436f5af7614a2cedf4cb9f02",
+  "runner": "2dec80a15b0850c0b5ec843ee0276a3c9ca32ebfece3f0ebe98c8655ed0a668c",
+  "seconds": 340,
+  "source": "b0a0c4e47ff3ce40bfad448d1d8b3cf904c0388735805edde9aa96724f060e8b",
+  "study": "vigil.checks.v1",
+  "weights": null
+}

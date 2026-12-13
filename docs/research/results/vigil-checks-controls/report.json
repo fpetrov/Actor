@@ -1,0 +1,124 @@
+{
+  "affected_rooms": 0,
+  "checks": {
+    "broadcast": {
+      "away_pixels": 305,
+      "burst_deliveries": 16,
+      "burst_ms": 161.02,
+      "overheard": 2,
+      "personal": 0,
+      "warning_received": 3
+    },
+    "callers": {
+      "attempts": 3,
+      "confirmed_jobs": 0,
+      "credits": 1,
+      "observed": 4,
+      "owners": 1
+    },
+    "council": {
+      "agent_statements": 4,
+      "answer_left": 38.667335510253906,
+      "confirmed": {
+        "consult": 7,
+        "navigate": 1,
+        "ring": 1,
+        "speak": 4,
+        "vote": 4
+      },
+      "defence_left": 4.634349822998047,
+      "discussion": 60.0,
+      "opinion_left": 21.717273712158203,
+      "voting": 18.0
+    },
+    "crossing": {
+      "distance": 306,
+      "overlap": true,
+      "route_commands": 14,
+      "stale_target_rejected": true
+    },
+    "discretion": {
+      "journals": 4,
+      "named": 0,
+      "own_vote": true,
+      "private_copies": 2,
+      "public_answers": 1,
+      "public_statements": 2
+    },
+    "field": {
+      "commands": 445,
+      "completed": 6,
+      "slowest": 41.084
+    },
+    "full": {
+      "away_pixels": 305,
+      "burst_deliveries": 64,
+      "burst_ms": 221.67,
+      "overheard": 6,
+      "personal": 2,
+      "warning_received": 7
+    },
+    "jobs": {
+      "completed": 6,
+      "progress_reports": 788,
+      "progress_steps": 12,
+      "slowest": 21.7126,
+      "verified": 24
+    },
+    "meeting": {
+      "local_rejected": 4
+    },
+    "quiet": {
+      "confirmed": {
+        "consult": 5,
+        "navigate": 1,
+        "ring": 1,
+        "vote": 4
+      },
+      "discussion": 60.0,
+      "voting": 18.0
+    },
+    "reasons": {
+      "answer_left": 34.66758728027344,
+      "explanations": 1,
+      "journals": 4,
+      "own_vote": true,
+      "questions": 2,
+      "witnesses": 2
+    },
+    "runes": {
+      "commands": 79,
+      "completed": 1,
+      "slowest": 23.921
+    },
+    "shop": {
+      "confirmed": {
+        "consult": 5,
+        "drop": 1,
+        "make": 1,
+        "market": 2,
+        "navigate": 2,
+        "pickup": 1,
+        "select": 2,
+        "swap": 1,
+        "use": 1
+      }
+    },
+    "start": {
+      "empty_start": true,
+      "expected_rejections": 3,
+      "expiry_drift": 0.0,
+      "observed_motion": 59.8,
+      "private_roles": true
+    },
+    "workshops": {
+      "commands": 110,
+      "completed": 6,
+      "slowest": 9.043
+    }
+  },
+  "config_sha256": "34bacb23ecb8894b39be848dd4a57a064fe7f7164c262d684fff2cbaf68c069b",
+  "guests": 69,
+  "logs_sha256": "86e9ad382ed07d00d74dfaf3e5589d5b44e4f0959fb208d3559e9b1023269286",
+  "rooms": 15
+}
