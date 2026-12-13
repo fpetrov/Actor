@@ -50,6 +50,7 @@ class Perspective(keeper.Outlook):
         self._accepted = 0
         self._orders_before = 0
         self.meeting = neighbours.Rendezvous()
+        self.conversation = neighbours.Conversation()
         self.eliminated = None
         self.book = self.initiative = self.view = None
         self.frame = None
@@ -89,7 +90,7 @@ class Perspective(keeper.Outlook):
         first = (w.stamp.day == 1 and w.clock < .305 and now - self.started < .4
                  and self.initiative.index % 2 == 0 and not sum(self.book.sent.values())
                  and "talk" in w.earshot.channels and any(p.addressable for p in v.nearby.people))
-        return (neighbours.waiting(self.book, v, now)
+        return (self.conversation.listening(now) or neighbours.waiting(self.book, v, now)
                 or self.clarify == "pause" and (first or clarification.waiting(self.book, v, now)))
 
     def _expire(self, frame):
@@ -206,10 +207,14 @@ class Perspective(keeper.Outlook):
             if agreement := companion.commitment(v, self.book, extra, now):
                 receipt, ref, gap, self._follow_until = agreement
                 extra.update(escort=ref, companion_receipt=receipt, together=gap <= companion.CLOSE)
-        if (self.book and v.phase in ("day", "night") and not w.out and not w.wounded
+        free = (self.book and v.phase in ("day", "night") and not w.out and not w.wounded
                 and not x["patient"] and not x["danger"] and not extra["heard_request"]
                 and not extra["heard_danger"] and not w.bleeding and not x["bench"] and not x["busy"]
-                and not x["changing"] and x["can_move"] and w.HasField("earshot")):
+                and not x["changing"] and x["can_move"] and w.HasField("earshot"))
+        chat = free and not (extra["return_id"] or extra["escort"] or w.transformed or w.flight_remaining)
+        if self.conversation.observe(self.book, v, now, chat) and w.route_remaining:
+            self.review += 1
+        if free:
             extra["awaiting_reply"] = self._waiting(v, now)
         if self.inquiry:
             extra.update(self.inquiry.fields(v, self.book, x, extra))

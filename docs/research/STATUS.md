@@ -972,3 +972,27 @@ All 38 [installed scenarios](acceptance.md) at `20eeb0f` now have verified repor
 * `--case cancel` revoked a different walk to the mill. The route cleared with 186 px remaining after starting at 316 px. `--case kit` verified a purchase with three coins, a bandage and the subsequent report heard by the player at the shop.
 * `--case passing` gave one work-related answer at +1.50 s from 80 px. The active task was a field order. The policy never reads a model's internal task description aloud. These scripted exchanges use no remote inference.
 * 2,576 targeted tests passed, including 92 focused tests across neighbour decisions, progress reports and appointments. These examples cover short phrases. Spontaneous human phrasing and timing still need player feedback.
+
+## 2026-12-13 · Speaking in a crowd
+
+A first pass counted only direct replies. Measuring other audible speech exposed an independent burst of evening questions. [Thirty controlled scenes](listening.md#общая-просьба-на-площади) use 4 or 8 stationary, mutually audible participants. Run the same `scripts/vigil_group_turns.py --repeats 5` from `c436ea0` with each installed version. Each run exercised 750 first decisions and 26,250 subsequent ones. Runs shared this machine with other trials. Timing is diagnostic, without a speed improvement claim.
+
+| Local wheel | Situations with the expected reply, of 24 | Direct replies across all 30 situations | Heard on an idle eight-seat square | Warm median / p95 / p99 µs |
+|---|---:|---:|---|---:|
+| `+vigil.3` | 0 | 4 clarification requests | 7 questions and 6 answers | 246 / 603 / 883 |
+| `+vigil.4` | 24 | 48 | 7 questions and 6 answers | 269 / 646 / 952 |
+| `+vigil.5` | 24 | 24 | 1 question and 1 answer | 276 / 640 / 873 |
+
+The other six situations are silence, negation and quotation at each table size. In the eight-seat mixed case six neighbours declined before the seventh offered the only affordable errand. After `c436ea0` only the offer was heard at 4.2 s. When everyone lacked funds just one declined at 4.8 s. An earlier refusal cannot claim the task. Directed invitations, actual aid and reports from a witness retain their priority. Agents without mutual hearing can still speak at the same time. Simulation does not estimate the frequency of that overlap in play.
+
+## 2026-12-13 · Installed process ordering
+
+The first local `+vigil.4` package check passed 4,014 tests with 13 optional skips, then failed to join the second Rill course. The same checkout passed a clean retry. The retained wheel SHA-256 was `2c14bc6e1730a3bab8b06be5177539c1c3a6d3ee9f10ea6889c141d479648f05`. Running the [two courses](../../examples/rill/README.md) ten more times under concurrent load gave five false launcher failures out of 20 crossings. Each had docked and reported a completed Runtime match. The game returned from its process before the launcher saw the final Runtime exit.
+
+`b3c73ca` gives a clean client exit up to two seconds for the Runtime to finish. An interrupted, stalled or failed participant still cannot pass. The shutdown and actorctl tests passed 24 cases. A second isolated package run at `a3d9ede` passed 4,033 tests with 13 optional skips and both external courses. The `+vigil.5` wheel SHA-256 was `194799da1d049483fb0ac664daa7aaa809ccbbc68d1829bc56e0721f1b70b3fd`. Twenty additional pairs of course runs with that wheel verified **40/40** separate sessions, including the full path, match outcome and cleanup. Compare counts as replications of an intermittent fault. Do not infer a guaranteed failure rate.
+
+## 2026-12-13 · Leaving time to type
+
+In the first two-turn tests, greeting a group and waiting three seconds before asking about work, a walk or a bandage always switched respondents. The rule giving priority to the quietest neighbour also moved the greeting partner to the back of the queue. A visible traveller who returned a greeting can now keep the conversation open for up to five seconds. The next request in the same voice can go to that traveller first. No one is assigned a task by the greeting.
+
+At both table sizes all three scripted follow-ups received an answer from the original speaker. Both silent continuations released the speaker. The [interrupt tests](../../runtime/tests/test_vigil_chats.py) include wounds, a new patient, a visible threat, broken contact, a different voice, day ending, incomplete observations and a frozen frame. Native movement checks `scripts/vigil_street_check.py --case chat` and `--case resume` are separate from this evidence.

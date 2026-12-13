@@ -61,6 +61,33 @@ def opportunity(book, nearby, now):
     return None
 
 
+CHAT_SECONDS = 5.
+
+
+def _greeted(book, echo):
+    """Check both delivered turns. A private greeting cannot reserve the public floor."""
+    for r in reversed(book.turns):
+        if (r.number < echo.number and r.day == echo.day and r.mode == echo.mode
+                and r.speaker == echo.target):
+            return (r.intent == "greeting" and r.target in (0, echo.speaker)
+                    and 0 <= echo.when - r.when <= 6)
+    return False
+
+
+def _continuation(book, row):
+    if row.intent not in OFFERS and row.intent not in ("ask_work", "ask"):
+        return 0
+    for r in reversed(book.turns):
+        if (r.number >= row.number or r.day != row.day or r.mode != row.mode
+                or row.speaker not in (r.speaker, r.target)):
+            continue
+        if (r.intent == "hello" and r.target == row.speaker
+                and 0 <= row.when - r.when <= CHAT_SECONDS and _greeted(book, r)):
+            return r.speaker
+        break
+    return 0
+
+
 def _audience(book, view, row):
     """Estimate possible co-listeners locally, with no global list of actual recipients."""
     origin = view.person(row.speaker)
@@ -73,7 +100,8 @@ def _audience(book, view, row):
     # the comparison at the invitation. A private aside cannot bias it.
     turns = Counter(r.speaker for r in book.turns if r.day == row.day and r.mode == "talk"
                     and r.number < row.number and 0 <= row.when - r.when <= 18)
-    return sorted(peers | {book.me}, key=lambda ref: (turns[ref], ref))
+    first = _continuation(book, row)
+    return sorted(peers | {book.me}, key=lambda ref: (ref != first, turns[ref], ref))
 
 
 def delay(book, view, row):
@@ -219,6 +247,41 @@ def completion(book, view, x, nearby, now):
     if echo.intent == "accept_order" and x["orders"]:
         return "order_done", echo
     return None
+
+
+class Conversation:
+    """Give a neighbour time to type after our own question, at most once per day."""
+
+    def __init__(self):
+        self.last = 0
+        self.echo = None
+
+    def listening(self, now):
+        return self.echo is not None and 0 <= now - self.echo.when < CHAT_SECONDS
+
+    def observe(self, book, view, now, free):
+        began = False
+        if book and book.last > self.last:
+            for row in book.turns:
+                if row.number <= self.last:
+                    continue
+                if self.echo and (row.speaker in (book.me, self.echo.target) or row.target == book.me):
+                    self.echo = None
+                if (row.intent == "hello" and row.speaker == book.me and row.target in book.others
+                        and row.mode in (*OPEN, "aside") and _greeted(book, row)):
+                    self.echo, began = row, True
+            self.last = book.last
+        if not self.echo:
+            return False
+        peer = view.person(self.echo.target)
+        if (not free or not book or book.day != self.echo.day or not self.listening(now)
+                or view.phase != "day" or view.watch.clock >= .54 or view.nearby.partial
+                or book.assignment or book.direct or book.trust(self.echo.target) < .45
+                or peer is None or peer.wounded or peer.flying or self.echo.mode not in peer.addressable
+                or distance(view.watch.position, peer.at) > 2 * VOICE_RANGE["whisper"]):
+            self.echo = None
+            return False
+        return began
 
 
 class Rendezvous:

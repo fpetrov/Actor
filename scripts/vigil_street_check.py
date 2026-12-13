@@ -23,6 +23,8 @@ OFFERS = {
     "kit": ("Сходите за повязкой, пожалуйста", "accept_kit"),
     "order": ("Помогите с заказами", "accept_order"),
     "hello": ("Привет, ребята!", "hello"),
+    "chat": ("Привет!", "hello"),
+    "resume": ("Привет!", "hello"),
     "passing": ("Привет! Как дела?", "about_watch"),
     "bell": ("Можете созвать сход?", "accept_bell"),
     "mill": ("Пойдём вместе к мельнице?", "accept_meet"),
@@ -115,6 +117,31 @@ async def meet(steps, leader, volunteer, names, cancel):
     return dict(start_px=round(start), volunteer_px=round(gap(at)), caller_px=round(gap(heard_at)), arrived=True)
 
 
+async def follow_up(steps, leader, volunteer, reply, names, resume):
+    """Leave the player three seconds to type. The speaker receives no instruction to wait."""
+    here = local.state(volunteer).position
+    def elapsed(w):
+        return next((r.age for r in w.earshot.recent if r.number == reply.number), 0.)
+    w = await local.wait_watch(leader, lambda w: elapsed(w) >= 3 and "talk" in w.earshot.available)
+    offset = round(distance(here, local.state(volunteer).position))
+    print("After greeting", offset, "px", flush=True)
+    require(offset < 32, "Speaker walked away during the typing interval")
+    if resume:
+        again = await local.wait_watch(volunteer, lambda w: distance(here, w.position) >= 52, timeout=8)
+        return dict(typing_px=offset, resumed_px=round(distance(again.position, here)))
+    follow = "Пойдём вместе?"
+    await command(steps, "say", voice="talk", text=follow)
+    def accepted(w):
+        return [r for r in w.earshot.recent if r.number > reply.number and r.kind == reply.kind
+                and r.target == w.earshot.self and dialogue.interpret(r.words, names).intent == "along"]
+    w = await local.wait_watch(leader, accepted, timeout=7)
+    require([r.person for r in accepted(w)] == [reply.person], "A different neighbour answered the invitation")
+    await local.wait_watch(volunteer, lambda w: companion.acceptance(jobs.read_view(volunteer)[1], reply.target))
+    walked = await stroll(steps, leader, volunteer)
+    require(len(accepted(local.state(leader))) == 1, "More than one follow-up volunteer")
+    return dict(typing_px=offset, same_speaker=True, **walked)
+
+
 async def exercise(sessions, case):
     agents, leader = sessions[:-1], sessions[-1]
     steps = SkillScheduler(leader, SkillRegistry.discover())
@@ -154,6 +181,8 @@ async def exercise(sessions, case):
         outcome = {}
         if case == "walk":
             outcome = await stroll(steps, leader, volunteer)
+        elif case in ("chat", "resume"):
+            outcome = await follow_up(steps, leader, volunteer, reply, names, case == "resume")
         elif case in ("mill", "cancel"):
             outcome = await meet(steps, leader, volunteer, names, case == "cancel")
         elif case == "kit":
@@ -175,7 +204,7 @@ async def exercise(sessions, case):
             outcome = dict(council=True, caller=jobs.read_view(volunteer)[1].called_by_self)
             require(outcome["caller"], "Another player called the council")
         # Check the complete overlap window even if the action finished quickly.
-        if case in ("hello", "passing", "walk", "kit", "mill", "cancel"):
+        if case in ("hello", "chat", "resume", "passing", "walk", "kit", "mill", "cancel"):
             await local.wait_watch(leader, lambda w: any(r.words == invite and r.person == guest.self
                                                          and r.age >= 7 for r in w.earshot.recent), timeout=10)
         final = replies(local.state(leader))

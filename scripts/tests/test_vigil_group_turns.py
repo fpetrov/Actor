@@ -23,3 +23,40 @@ def test_a_complete_street_or_council_exchange(players, case):
         assert 0 < result["first_s"] < 6
     else:
         assert result["first_s"] is None
+
+
+@pytest.mark.parametrize("players", [4, 8])
+@pytest.mark.parametrize("follow,expected", [
+    ("Пойдём вместе?", "along"), ("Как дела?", "about_watch"),
+    ("Купите бинт", "accept_kit"), ("", ""),
+])
+def test_the_same_traveller_can_take_a_second_turn_after_a_typing_pause(players, follow, expected):
+    from actor_vigil import social
+    agents = [p.open() for p in turns.strategy.varied(players - 1)]
+    names = {i: turns.NAMES[i-1] for i in range(1, players+1)}
+    history = [(0, dict(person=players, words="Привет!", target=0, kind="talk"))]
+    speaker = first = 0
+    answers = []
+    for step in range(52):
+        if follow and first and step == first + 15:
+            history.append((step, dict(person=players, words=follow, target=0, kind="talk")))
+        pending = []
+        for me, p in enumerate(agents, 1):
+            v = turns.scene(players, "greeting", me, step, history, names)
+            p.clock = lambda: 20. + step/5
+            frame = p.observe(turns.jobs.from_view(v, str(me), "test"), v)
+            if me == speaker and first < step < first + 15:
+                assert social.Company()(frame).wait_reason == "conversation"
+            if me == speaker and step >= first + 26:
+                assert not frame.facts.get("awaiting_reply")
+            words = p.initiative.voice(frame, v, p.clock())
+            if words:
+                assert words["voice"] == "talk" and words["target"] == players
+                intent = turns.dialogue.interpret(words["text"], p.book.lexicon).intent
+                answers.append((me, intent))
+                if not speaker:
+                    first, speaker = step, me
+                pending.append((step, dict(person=me, words=words["text"], target=players, kind="talk")))
+        history.extend(pending)
+    assert speaker
+    assert answers == [(speaker, "hello")] + ([(speaker, expected)] if follow else [])
