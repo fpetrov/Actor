@@ -1142,3 +1142,9 @@ First full run before publishing this change had 5,939 passes plus 120 subtests 
 ## 2026-12-13 · One clean retry before the human window
 
 Two retained failed lobbies from the private practice run match the early SIGPIPE signature. Share the study's checks on the actual log set and allow at most one fresh room in normal home play, only after teardown. Require a signal exit before the invisible guest created its first log during bridge connection. Never retry for another status, a late failure, explicit output, spectator mode, cancellation, native diagnostics or any human window. Keep both folders. Ran 137 tests in the play, progress, frames, lobby and join modules including fault injection. This checks the decision to retry. The cause of the macOS client exit is still unknown.
+
+## 2026-12-13 · A spare is different from a purchase
+
+Use one finite set of complete sentences for the listener and the action guard. A short direct request like “Дай бинт” is about existing stock. It cannot trigger a purchase or a unilateral drop. After a short pause a nearby trusted giver may offer one of two, keep the last one and decline, or remain silent. The refusal does not disclose whether the speaker has zero or one. Keep the same or a quieter voice, suppress the immediate request back and wait for the real directed receipt before moving a single item. The older scripted handoff now waits for the opportunity instead of assuming a zero-time response.
+
+Ran 573 tests for social behaviour, inventory, guidance, policy and language including silence, cold starts, interrupted exchanges and unselected listeners. The two language readers agree with the previous release on the same 794 phrases. Two additional native scenarios with a scripted fourth player are still to be run.

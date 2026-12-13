@@ -222,3 +222,124 @@ def test_never_offer_the_last_bandage_or_announce_an_aside_in_public():
     proof = agreed()
     speak(ordinary, proof)
     assert not ordinary.frame.facts.get("exchange")
+
+@pytest.mark.parametrize("line", [
+    "дай бинт", "Дай мне повязку!", "Дай бинт, пожалуйста", "Дай повязку пожалуйста.",
+    "Дашь бинт?", "Дашь повязку", "Поделишься бинтом?", " МОЖЕШЬ  дать БИНТ?",
+])
+def test_short_spare_is_the_same_complete_line_for_both_parties(line):
+    from actor_vigil import requests
+    assert requests.listen(line, vocabulary({})).intent == "spare"
+    for take in (False, True):
+        v = agreed(take=take)
+        v.watch.earshot.recent[0].words = line
+        assert sharing.offer(v).operation == ("take" if take else "give")
+
+
+@pytest.mark.parametrize("line", [
+    "Не дай бинт", "Он сказал «дай бинт»", "Дай бинт Насте", "Дай бинт и иди за мной",
+    "Дай бинт или повязку", "Дай два бинта", "Не надо, дай бинт ему", "Купи бинт", "Принеси повязку",
+    "Дай мне бинт, пожалуйста, и выброси всё", "Дай бинт?",  # no selected recipient
+])
+def test_cannot_give_after_a_fragment_an_errand_or_an_open_question(line):
+    from actor_vigil import requests
+    v = agreed()
+    r = v.watch.earshot.recent[0]
+    r.words = line
+    if line == "Дай бинт?":
+        r.target = 0
+    else:
+        assert requests.listen(line, vocabulary({})).intent != "spare"
+    assert sharing.offer(v) is None
+
+
+def ask(*, age=.4, target=2, mode="whisper", words="Дай бинт"):
+    return dict(person=1, words=words, target=target, kind=mode, age=age)
+
+
+def supplier(count, *rows, seq=1, people=None, role="villager", poor=False):
+    v = scene(*rows, me=2, people=people if people is not None else [participant(1)], seq=seq,
+              role=role, start=.40, inventory=[{**KIT, "count": count}] if count else [])
+    if count:
+        v.watch.available.append(pb.ACTION_KIND_DROP)
+    if poor:
+        v.watch.coins = 0
+    return v
+
+
+@pytest.mark.parametrize("stock", [0, 1, 2])
+@pytest.mark.parametrize("voice", ["talk", "whisper", "aside"])
+def test_direct_short_request_can_get_a_discreet_refusal_without_disclosing_stock(stock, voice):
+    from actor_vigil import social
+    from test_vigil_social import speak, update
+    p = social.Perspective(conduct="sharing", clock=lambda: 20.)
+    v = supplier(stock, ask(mode=voice))
+    reply = speak(p, v)
+    expected = "lay" if stock > 1 else "no_spare"
+    assert reply["voice"] == voice and reply["target"] == 1
+    assert vocabulary({})[reply["text"].casefold()].intent == expected
+    assert p.initiative.log[-1]["options"] == (expected, "silence")
+    assert not sharing.offer(v)
+    assert not p.frame.facts.get("exchange")
+    echo = dict(person=2, words=reply["text"], target=1, kind=voice, age=.1)
+    current = supplier(stock, ask(mode=voice), echo, seq=2)
+    view = update(p, current)
+    assert view.facts.get("exchange") == ("give" if stock > 1 else None)
+    assert bool(sharing.offer(current)) == (stock > 1)
+    assert not view.facts.get("exchange_line")
+
+
+@pytest.mark.parametrize("stock", [0, 1, 2])
+def test_the_decision_can_be_silent_and_expires_after_one_opportunity(stock):
+    from actor_vigil import social
+    from test_vigil_social import speak
+    p = social.Perspective(conduct="sharing", clock=lambda: 20., select=lambda *_: "silence")
+    assert not speak(p, supplier(stock, ask(age=.05)))
+    assert p.frame.facts["exchange_wait"]
+    p.clock = lambda: 20.35
+    assert not speak(p, supplier(stock, ask(), seq=2, poor=True), now=20.35)
+    assert p.initiative.log[-1]["choice"] == "silence"
+    p.clock = lambda: 21.35
+    assert not speak(p, supplier(stock, ask(age=1.4), seq=3, poor=True), now=21.35)
+    assert len(p.initiative.log) == 1 and not p.frame.facts.get("exchange")
+
+
+@pytest.mark.parametrize("stock", [0, 1, 2])
+def test_no_reverse_request_or_repeated_commitment_after_a_refusal_or_promise(stock):
+    from actor_vigil import social
+    from test_vigil_social import update
+    p = social.Perspective(conduct="sharing", clock=lambda: 20.)
+    reply = said(2, "lay" if stock > 1 else "no_spare", target=1, mode="whisper", age=1.)
+    for rows in ((ask(age=2.), reply), (ask(age=2.), reply, ask())):
+        v = supplier(stock, *rows, seq=len(rows), poor=True)
+        f = update(p, v)
+        assert "exchange_line" not in f.facts
+
+
+@pytest.mark.parametrize("fault", [
+    "no_target", "overheard", "no_privacy", "unsafe", "rival", "call", "flight", "stale", "stranger",
+    "pile", "far", "changed", "refused",
+])
+@pytest.mark.parametrize("stock", [0, 1, 2])
+def test_declines_and_promises_are_subject_to_the_same_personal_checks(stock, fault):
+    from actor_vigil import social
+    from test_vigil_social import update
+    rows, people = [ask()], [participant(1)]
+    match fault:
+        case "no_target": rows = [ask(target=0)]
+        case "overheard": rows = [ask(target=3)]
+        case "no_privacy": people = [participant(1, addressable=("talk",))]
+        case "unsafe": people.append(participant(10000))
+        case "call": rows = [ask(mode="call")]
+        case "flight": people = [participant(1, flying=True)]
+        case "stale": rows = [ask(age=3.1)]
+        case "stranger": people = []
+        case "far": people = [participant(1, x=141)]
+        case "changed": rows.append(ask(mode="call", words="Не надо", age=.1))
+        case "refused": rows.append(ask(words="Не надо", age=.1))
+    v = supplier(stock, *rows, people=people, role="vampire" if fault == "rival" else "villager")
+    if fault == "pile":
+        v.nearby.sites.add(**item())
+    f = update(social.Perspective(conduct="sharing", clock=lambda: 20.), v)
+    assert not any(k.startswith("exchange_") for k in f.facts)
+    assert not sharing.offer(v)

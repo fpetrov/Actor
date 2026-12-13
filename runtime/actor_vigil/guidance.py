@@ -149,7 +149,7 @@ def rule_card(q: Question, v: View):
         from .dialogue import LANDMARKS, SAYINGS
         phrases = {key: SAYINGS[key][0] for key in (
             "invite_kit", "accept_kit", "invite_watch", "accept_watch", "invite_bell", "accept_bell", "repeat",
-            "respond", "relieved", "spare", "lay")}
+            "respond", "relieved", "spare", "lay", "no_spare")}
         from .sharing import offer
         exchange = offer(v)
         phrases.update(alarm="Я ранен у мельницы!", request="Помогите, раненый у лавки!")
@@ -158,7 +158,8 @@ def rule_card(q: Question, v: View):
             "places": LANDMARKS,
             "rules": "For an agreement address the other traveller with target. Wait for their "
                      "reply. A promise is a claim. For one spare bandage use spare then lay, directed "
-                     "at each other from nearby. If willing, pass exchange to vigil.share while valid. "
+                     "at each other from nearby. With fewer than two, decline with no_spare or stay silent. "
+                     "If willing, pass exchange to vigil.share while valid. "
                      "Others may take it. Deliver items by dropping one nearby and letting "
                      "the other player pick it up. Recheck before spending. In danger call for help "
                      "with a public landmark. A personal withdrawal only retracts that player's own cry. "

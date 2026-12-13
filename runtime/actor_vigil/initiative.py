@@ -249,7 +249,7 @@ class Initiative:
         if note := x.get("exchange_line"):
             peer = x["exchange_ref"]
             proposal = propose(note, x["exchange_voice"], target=peer, reply=x["exchange_reply"])
-            yield Choice("spare" if note == "spare" else "pass_kit", x["exchange_reply"], (proposal, None))
+            yield Choice("pass_kit" if note == "lay" else note, x["exchange_reply"], (proposal, None))
             return
         if not b.cursed:
             if x["danger"] and can_warn() and not b.sent["danger"]:

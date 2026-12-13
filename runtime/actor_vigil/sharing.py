@@ -166,7 +166,7 @@ class Exchange:
         stock = facts["item.bandage"]
         spoken = set()
         for r in reversed(book.turns):
-            if (r.day != book.day or r.mode not in DIRECT or r.number <= self.cancelled
+            if (r.day != book.day or r.mode not in (*DIRECT, "call", "council") or r.number <= self.cancelled
                     or book.me not in (r.speaker, r.target) or not 0 <= now - r.when <= 3):
                 continue
             ref = r.speaker if r.speaker != book.me else r.target
@@ -174,26 +174,30 @@ class Exchange:
                 continue
             spoken.add(ref)
             person = v.person(ref)
-            if (r.intent != "spare" or not person or not trusted(book, ref)
+            if (r.intent != "spare" or r.mode not in DIRECT or not person or person.flying or not trusted(book, ref)
                     or distance(w.position, person.at) > CONTACT or piles(v, person)):
                 continue
             if r.speaker == book.me:
                 if not stock and now - r.when < 1.15:
                     return dict(exchange_wait=True)
                 continue
-            if (stock >= 2 and v.available(pb.ACTION_KIND_DROP) and not book.sent["lay"]
-                    and r.number not in book.replied):
-                options = reversed(DIRECT[:DIRECT.index(r.mode) + 1])
-                voice = next((k for k in options if k in person.addressable), "")
-                if voice:
-                    return dict(exchange_voice=voice, exchange_ref=ref, exchange_line="lay", exchange_reply=r.number)
+            line = "lay" if stock >= 2 else "no_spare"
+            if (r.number in book.replied or book.sent[line]
+                    or line == "lay" and not v.available(pb.ACTION_KIND_DROP)):
+                continue
+            options = reversed(DIRECT[:DIRECT.index(r.mode) + 1])
+            voice = next((k for k in options if k in person.addressable), "")
+            if voice:
+                if now - r.when < .25:
+                    return dict(exchange_wait=True)
+                return dict(exchange_voice=voice, exchange_ref=ref, exchange_line=line, exchange_reply=r.number)
         if (stock or len(w.inventory) >= 5 or book.sent["spare"] or
                 (v.phase == "day" and (w.coins >= 3 or w.clock < .36))):
             return {}
         # Do not answer "could someone buy a bandage?" by immediately
         # asking for a bandage ourselves. Prior promises and a direct
         # request to share surplus stock still have priority above.
-        if any(r.intent == "invite_kit" and r.mode in DIRECT and r.day == book.day
+        if any(r.intent in ("invite_kit", "spare") and r.mode in DIRECT and r.day == book.day
                and r.target in (0, book.me) and r.called in (0, book.me)
                and r.speaker in book.others and 0 <= now - r.when <= 6
                for r in reversed(book.turns)):

@@ -57,6 +57,8 @@ async def exchange(players, personal, intercept):
 
     async def line(i, address, expected):
         p = minds[i]
+        await local.wait_until(lambda: frame(i).facts.get("exchange_line") == expected,
+                               2, "directed exchange opportunity")
         args = p.initiative.voice(frame(i), p.view, p.clock()) if p.initiative else None
         check(args and args.get("target") == refs[address] and p.initiative.log[-1]["choice"] == expected,
               f"Autonomous {expected} missing or directed elsewhere")
