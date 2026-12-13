@@ -10,6 +10,7 @@ import re
 
 from actor_research import artifacts, council_time, stats, visits
 from vigil_matrix import Panel
+import vigil_roles
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs" / "research"
@@ -176,6 +177,8 @@ def read_panel(root, name):
         raise ValueError("The archived treatments differ from the protocol")
     cells = artifacts.read_json(folder / "cells.json", 8_000_000)
     result = project(name, plan, cells, report)
+    result["roles"] = vigil_roles.read(root, archive_name(name), plan, manifest["source_manifest_sha256"],
+                                       cells["values"], report["totals"])
     include_cutoff(root, name, plan, manifest, cells, report, result)
     result.update(config=digest(manifest["config_sha256"]), assembly=digest(cfg["build"]["assembly"]),
                   archive=archive_name(name))

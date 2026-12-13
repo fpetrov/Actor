@@ -228,6 +228,37 @@
     if (key === "both" && current === "transfer") return "Q для обоих решений";
     return names[key] || key;
   };
+  function roleTables({reference, roles}, key) {
+    const titles = {villager: "Мирные жители", vampire: "Вампир", werewolf: "Оборотень"};
+    const fields = [
+      ["Победы", d => d.wins + " / " + d.starts],
+      ["Выжившие", d => d.alive + " / " + d.seats],
+      ["Время на игрока", d => rounded(d.seconds / d.seats, 1) + " с"],
+      ["Реплик на игрока", d => rounded(d.lines / d.seats, 2)],
+    ];
+    get("roleSource").href = "../results/" + roles.archive + "/report.json";
+    get("rolePair").replaceChildren(elem("span", "База · " + label(reference)),
+      elem("strong", "Выбор · " + label(key)));
+    get("roles").replaceChildren(...Object.entries(roles.groups).map(([id, arms]) => {
+      const table = elem("table");
+      table.dataset.role = id;
+      table.createCaption().textContent = titles[id];
+      const header = table.createTHead().insertRow();
+      for (const title of ["Показатель", "База", "Выбор"]) {
+        const th = elem("th", title);
+        th.scope = "col";
+        header.append(th);
+      }
+      const body = table.createTBody();
+      for (const [title, format] of fields) {
+        const row = body.insertRow(), th = elem("th", title);
+        th.scope = "row";
+        row.append(th);
+        for (const k of [reference, key]) row.insertCell().textContent = format(arms[k]);
+      }
+      return table;
+    }));
+  }
   function focusVariant(key) {
     const {reference, seeds, metrics: all} = studies[current];
     const rows = all[activeMetric];
@@ -267,6 +298,7 @@
         "В пределах · " + (seeds.length - above - below)].map(t => elem("span", t)));
       get("summary").append(across);
     }
+    roleTables(studies[current], chosen);
     const hash = [current, activeMetric, chosen].join("/");
     if (location.hash !== "#" + hash) {
       try { history.replaceState(null, "", "#" + hash); } catch { /* Read-only file previews. */ }

@@ -95,6 +95,15 @@ button[aria-pressed="true"] .point { height: 12px; width: 12px; top: 6px; backgr
 .pair strong { margin: 0 .42rem; color: var(--muted) }
 .pair.more strong { color: var(--accent) }
 .pair.less strong { color: var(--marker) }
+#rolePair { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; font-size: .92rem }
+#rolePair strong, #roles tr > :last-child { color: var(--accent); font-weight: 600 }
+#roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.35rem; margin: 1.25rem 0 }
+#roles table { width: 100%; font-size: .86rem; border-collapse: collapse; break-inside: avoid }
+#roles caption { text-align: left; font-weight: 650; font-size: 1.06rem }
+#roles :is(th,td) { border-bottom: 1px solid var(--rule); padding: .4rem .2rem; font-weight: 400; text-align: right }
+#roles th:first-child { text-align: left; padding-left: 0 }
+#roles thead { color: var(--muted); font-size: .82rem }
+#roles td { white-space: nowrap }
 details { margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--rule) }
 summary { color: var(--accent); width: fit-content }
 details p { margin-top: .75rem; max-width: 80ch }

@@ -20,7 +20,7 @@ PROBE = """
     const checkLayout = () => {
         if (document.documentElement.scrollWidth > innerWidth)
             throw new Error("Document overflow " + location.hash);
-        for (const node of document.querySelectorAll("#forest .row > span:not(.mark), .pair, #ticks")) {
+        for (const node of document.querySelectorAll("#forest .row > span:not(.mark), .pair, #ticks, #roles td, #roles th")) {
             if (node.scrollWidth > node.clientWidth + 1)
                 throw new Error("Column overflow " + location.hash + " " + node.textContent);
         }
@@ -44,6 +44,22 @@ PROBE = """
             for (const row of buttons) {
                 row.click();
                 const suffix = "#" + [study, metric, row.value].join("/");
+                const tables = document.querySelectorAll("#roles table");
+                if (tables.length !== Object.keys(data.roles.groups).length ||
+                    !document.querySelector("#roleSource").href.endsWith("/" + data.roles.archive + "/report.json"))
+                    throw new Error("Missing role results " + suffix);
+                for (const table of tables) {
+                    const roles = data.roles.groups[table.dataset.role];
+                    const body = table.tBodies[0].rows;
+                    [data.reference, row.value].forEach((id, i) => {
+                        const d = roles[id];
+                        const fmt = (n, digits) => n.toLocaleString("ru-RU", {maximumFractionDigits: digits});
+                        const expected = [d.wins + " / " + d.starts, d.alive + " / " + d.seats,
+                                          fmt(d.seconds / d.seats, 1) + " с", fmt(d.lines / d.seats, 2)];
+                        if (body.length !== expected.length || expected.some((v, j) => body[j].cells[i+1].textContent !== v))
+                            throw new Error("Incorrect role totals " + suffix);
+                    });
+                }
                 const a = data.metrics[metric][data.reference].points;
                 const b = data.metrics[metric][row.value].points;
                 const repeat = data.metrics[metric].repeat;
@@ -103,6 +119,7 @@ def verify(channel, pictures):
                 raise RuntimeError(problems or "Reader did not initialise")
             if pictures:
                 page.screenshot(path=pictures / f"viewer-{width}.png", full_page=True)
+                page.locator('section[aria-labelledby="rolesTitle"]').screenshot(path=pictures / f"roles-{width}.png")
             plan = page.evaluate("""Object.entries(window.VIGIL_STUDIES).map(
                 ([name, data]) => [name, Object.keys(data.metrics).length, data.arms.length-1])""")
             for name, n, arms in plan:
