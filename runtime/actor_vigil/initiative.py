@@ -395,7 +395,7 @@ class Initiative:
             if b.cursed:
                 candidate = next((r.subject for r in floor if r.speaker == b.me and r.note.first_hand), 0)
             else:
-                candidate = b.suspect()
+                candidate = b.council_suspect()
                 if candidate not in b.direct and not any(
                         r.subject == candidate and r.note.first_hand for r in floor):
                     candidate = 0
@@ -436,12 +436,13 @@ class Initiative:
                 if charges:
                     yield Choice("alibi", who, (line("alibi", who, charges[-1].number), None))
                     break
-        suspect = b.suspect()
+        suspect = b.council_suspect()
         if suspect in seated and suspect in b.names and "accuse" not in public:
             basis = next((r.number for r in reversed(b.turns)
-                          if r.subject == suspect and (r.note.first_hand or r.mode.startswith("sight_"))), 0)
+                          if r.mode != "aside" and r.subject == suspect
+                          and (r.note.first_hand or r.mode.startswith("sight_"))), 0)
             yield Choice("endorse", suspect, (line("accuse", suspect, basis), None))
-        for speaker in sorted(b.conflicts):
+        for speaker in sorted(b.council_conflicts()):
             if (speaker not in b.others or speaker not in seated
                     or b.sent["dispute"] or b.sent["object"]):
                 continue

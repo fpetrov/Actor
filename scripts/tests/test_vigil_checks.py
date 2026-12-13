@@ -67,6 +67,30 @@ def test_control_requires_full_burst_private_pair_and_missing_listener():
             gate.assess(c, {**good, **updated}, {})
 
 
+def test_private_opinion_stays_separate_from_the_official_vote():
+    c = gate.CONTROLS["discretion"]
+    row = dict(schema="vigil.discretion.v1", seed=c.seed, channels=c.channels, players=4, passed=True,
+               private_copies=2, public_answers=1, public_statements=2, journals=4, named=0, own_vote=True)
+    exported = gate.assess(c, dict(row, private_text="hidden"), {})
+    assert exported == dict(private_copies=2, public_answers=1, public_statements=2, journals=4,
+                            named=0, own_vote=True)
+    for change in (dict(channels="both"), dict(public_answers=True), dict(public_answers=0),
+                   dict(private_copies=3), dict(journals=3), dict(public_statements=5),
+                   dict(public_statements=0), dict(named=1), dict(own_vote=False), dict(own_vote=1)):
+        with pytest.raises(ValueError):
+            gate.assess(c, {**row, **change}, {})
+
+
+@pytest.mark.parametrize("options", [[], ["--seats", "4"], ["--channels", "personal"],
+                                    ["--seats", "4", "--channels", "both"]])
+def test_private_exercise_rejects_unsupported_channels_and_sizes_before_launch(tmp_path, options):
+    path = tmp_path / "unused"
+    with pytest.raises(SystemExit) as exc:
+        asyncio.run(gate.vigil_room.main(["--player", "unused", "--scenario", "discretion",
+                                         "--output", str(path), *options]))
+    assert exc.value.code == 2 and not path.exists()
+
+
 @pytest.mark.parametrize("name", ["council", "quiet"])
 def test_council_requires_readback_after_close_and_after_a_public_statement(name):
     c = gate.CONTROLS[name]

@@ -1007,3 +1007,114 @@ def test_asking_about_an_opinion_never_converts_a_vote_or_forces_an_answer():
     pressure = said(2, "accuse", 1, mode="council")
     words = speak(p, council_at(5, ask_opinion(), pressure), 30.)
     assert interpret(words["text"], p.book.lexicon) == Statement("deny")
+
+
+@pytest.mark.parametrize("memory,subject,suspect", [("recent", 3, 3), ("evidence", 1, 2)])
+def test_an_aside_can_change_a_private_vote_without_an_automatic_public_charge(memory, subject, suspect):
+    p = social.Perspective(clock=lambda: 30., memory=memory)
+    side = said(2, "report", subject, target=1, mode="aside")
+    out = speak(p, council_at(23, side), 30.)
+    assert p.book.suspect() == suspect
+    assert out is None or interpret(out["text"], p.book.lexicon).intent not in ("accuse", "object", "relay")
+    assert not any(c.topic == "endorse" for c in p.initiative.at_fire(council_at(20, side), 31.))
+    assert update(p, scene(side, phase="voting", seq=2)).facts["vote_ref"] == suspect
+
+
+def test_one_public_report_plus_one_private_vote_of_confidence_cannot_force_an_opinion():
+    p = social.Perspective(clock=lambda: 30.)
+    claim = said(4, "report", 3, mode="council")
+    side = said(2, "report", 3, mode="aside", target=1)
+    v = council_at(23, claim, side, ask_opinion())
+    out = speak(p, v, 30.)
+    assert p.book.suspect() == 3 and interpret(out["text"], p.book.lexicon).intent == "caution"
+    assert not any(c.topic == "endorse" for c in p.initiative.at_fire(v, 36.))
+
+
+def test_a_private_contradiction_must_not_be_described_as_a_public_dispute():
+    p = social.Perspective(clock=lambda: 30.)
+    side = said(2, "report", 3, target=1, mode="aside")
+    charge = said(2, "report", 4, mode="council")
+    v = council_at(23, side, charge)
+    update(p, v)
+    assert 2 in p.book.conflicts
+    assert not any(c.topic == "contradiction" for c in p.initiative.at_fire(v, 30.))
+    # A second *public* story can be challenged without quoting the aside.
+    v = council_at(14, side, charge, said(2, "report", 3, mode="council"), seq=2)
+    update(p, v)
+    dispute, = [c for c in p.initiative.at_fire(v, 39.) if c.topic == "contradiction"]
+    assert dispute.options[0].statement == Statement("dispute", 2)
+    assert dispute.options[0].reply == 3
+
+
+def test_agreeing_public_evidence_uses_a_non_private_reference_even_if_the_aside_is_newer():
+    p = social.Perspective(clock=lambda: 30., memory="recent")
+    claim = said(4, "report", 3, mode="council")
+    side = said(2, "report", 3, target=1, mode="aside")
+    reply = speak(p, council_at(24, claim, side), 30.)
+    assert interpret(reply["text"], p.book.lexicon) == Statement("accuse", 3)
+    assert p.initiative.log[-1]["reply"] == 1
+
+
+@pytest.mark.parametrize("memory", MEMORIES)
+def test_council_suspect_and_disputes_match_replaying_without_private_mail(memory):
+    from random import Random
+    from actor_vigil.social_memory import Receipt
+    random = Random(81)
+    for trial in range(8):
+        original = Ledger(scene().watch, "proof", memory=memory)
+        full = Ledger(scene().watch, "proof", memory=memory)
+        separate = Ledger(scene().watch, "proof", memory=memory)
+        for i in range(1, 81):
+            if i == 50:
+                for book in (original, full, separate):
+                    book._reset_day(2)
+            source = random.choice((2, 3, 4))
+            mode = random.choice(("council", "whisper", "aside", "talk"))
+            key = random.choice(("report", "accuse", "relay", "deny", "alibi", "change", "ask"))
+            subject = source if key == "deny" else 0 if key == "ask" else random.choice((1, 2, 3, 4))
+            if i == 75 and trial % 2:
+                key = mode = "sight_rune"
+                subject = source
+            event = Receipt(i, original.day, float(i), mode, source, int(mode == "aside"), Statement(key, subject))
+            original.turns.append(event)
+            original._record(event)
+            full._evidence(event)
+            full._estimate()
+            if mode != "aside":
+                separate._evidence(event)
+                separate._estimate()
+            expected = full.suspect() if full.suspect() == separate.suspect() else 0
+            assert original.estimates == full.estimates and original.conflicts == full.conflicts
+            assert original.council_suspect() == expected
+            assert original.council_conflicts() == full.conflicts & separate.conflicts
+            original.preview(Receipt(i + 1, original.day, i + .5, "aside", source, 1, Statement("report", 2)))
+            assert original.council_suspect() == expected
+
+
+def test_private_requests_do_not_fork_role_evidence_and_sight_can_end_a_private_deadlock():
+    p = social.Perspective(clock=lambda: 30., memory="recent")
+    work = said(2, "invite_kit", target=1, mode="aside")
+    update(p, scene(work))
+    b = p.book
+    assert b._without_asides is None
+    side = said(4, "report", 3, target=1, mode="aside")
+    update(p, scene(work, side, seq=2))
+    assert b.suspect() == 3 and not b.council_suspect()
+    # A second private sender is not independent public support.
+    lines = [work, side, said(2, "report", 3, target=1, mode="aside")]
+    update(p, scene(*lines, seq=3))
+    assert b.suspect() == 3 and not b.council_suspect()
+    update(p, scene(*lines, said(3, "", mode="sight_rune"), seq=4))
+    assert b.suspect() == b.council_suspect() == 3
+
+
+def test_an_older_private_subject_is_not_disclosed_after_dialogue_rollover():
+    from actor_vigil.social_memory import Receipt
+    b = Ledger(scene().watch, "long", memory="recent")
+    for i in range(1, 65):
+        r = (Receipt(i, 1, i, "aside", 2, 1, Statement("report", 3)) if i == 1 else
+             Receipt(i, 1, i, "talk", 2, 0, Statement("ask")))
+        b.turns.append(r)
+        b._record(r)
+    assert all(r.mode != "aside" for r in b.turns)
+    assert b.suspect() == 3 and not b.council_suspect()

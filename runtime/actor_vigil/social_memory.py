@@ -99,6 +99,7 @@ class Ledger:
         self._access = deque(maxlen=48)
         self._accused_by = set()
         self._defended = set()
+        self._without_asides = None
         self._reset_day(watch.stamp.day)
         self._estimate()
 
@@ -186,9 +187,10 @@ class Ledger:
             raise ValueError("Expected a different participant")
         return tuple(row for row, audience in self._access if listener in audience)
 
-    def preview(self, r):
-        """Evidence-only forecast. Never install a hypothetical turn or alliance."""
+    def _branch_evidence(self):
+        """Fork only the state mutated by _evidence and _estimate."""
         future = copy(self)
+        future._without_asides = None
         future.model = self.model.branch() if self.model else None
         future.direct = self.direct.copy()
         future.cleared = self.cleared.copy()
@@ -199,9 +201,24 @@ class Ledger:
         future._defended = self._defended.copy()
         future.conflicts = self.conflicts.copy()
         future.changed_claim = self.changed_claim.copy()
+        return future
+
+    def preview(self, r):
+        """Evidence-only forecast. Never install a hypothetical turn or alliance."""
+        future = self._branch_evidence()
         future._evidence(r)
         future._estimate()
         return future.risk(r.subject), future.suspect()
+
+    def council_suspect(self):
+        """An automatic public nomination needs the same conclusion without asides."""
+        who = self.suspect()
+        other = self._without_asides
+        return who if other is None or other.suspect() == who else 0
+
+    def council_conflicts(self):
+        other = self._without_asides
+        return self.conflicts if other is None else self.conflicts & other.conflicts
 
     def accusers(self, who):
         return frozenset(s for s, p in self._accused_by if p == who)
@@ -380,6 +397,17 @@ class Ledger:
             self.events[-1].update(revision=w.stamp.revision, phase=v.phase)
 
     def _record(self, r):
+        # Start the second calculation only when the first private claim
+        # could affect a public accusation. Preserve the owner's full model
+        # for voting, routing and trust. A truncated turn list is insufficient
+        # to decide whether an old private claim tipped the balance.
+        if r.mode == "aside":
+            if (self._without_asides is None and not self.cursed and r.speaker != self.me
+                    and (r.note.concern or r.intent in ("deny", "alibi"))):
+                self._without_asides = self._branch_evidence()
+        elif self._without_asides is not None:
+            self._without_asides._evidence(r)
+            self._without_asides._estimate()
         old, prior, trust = self.suspect(), self.risk(r.subject), self.trust(r.speaker)
         status = self._evidence(r)
         self._estimate()
