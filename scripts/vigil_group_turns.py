@@ -9,17 +9,25 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import math
 from pathlib import Path
 import sys
 from time import perf_counter_ns
 
 from actor_runtime import __version__
 from actor_vigil import dialogue, jobs, pb, strategy
+from actor_vigil.handbook import handbook
+from actor_vigil.neighbours import CHAT_SECONDS
 from actor_vigil.play import View
 
 
 NAMES = ("Лев", "Настя", "Ива", "Мирон", "Рада", "Фрол", "Ян", "Иней")
 VOICES = ("talk", "whisper", "aside", "call")
+SPEECH = handbook().speech
+DELAYS = {v.id: v.seconds for v in SPEECH.voices} | {"council": SPEECH.meetingSeconds}
+EARLIEST = math.ceil(DELAYS["talk"] * 5)
+END = math.ceil(CHAT_SECONDS * 5)
+TYPING = {"early": None, "normal": 15, "late": 23}
 CASES = {
     "greeting": ("Привет, ребята!", "hello"),
     "walk": ("Давайте вместе ходить", "along"),
@@ -48,12 +56,18 @@ FOLLOW_UPS = {
 }
 
 
-def scene(n, case, me, step, heard, names):
+def scene(n, case, me, step, heard, names, *, client_timing=False):
     council = case in ("discuss", "opinions", "quiet")
     phase = "discussion" if council else "day"
     stamp = pb.Stamp(round=1, day=1, phase=phase, revision=step+1)
-    cooldown = any(row["person"] == me and step - tick < 6 for tick, row in heard)
+    last = next(((tick, row["kind"]) for tick, row in reversed(heard) if row["person"] == me), None)
+    remaining = 0.
+    if client_timing and last:
+        remaining = max(0., DELAYS[last[1]] - (step - last[0])/5)
+    # Retain the original six-tick approximation for replay of the v1 archive.
+    cooldown = remaining > 0 if client_timing else bool(last and step - last[0] < 6)
     ear = dict(self=me, participants=[dict(ref=i, name=text) for i, text in names.items()],
+               cooldown=remaining,
                channels=(*VOICES, "council"), available=[] if council or cooldown else VOICES,
                recent=[dict(day=1, number=i+1, age=(step - tick)/5, **r)
                        for i, (tick, r) in enumerate(heard)])
@@ -64,14 +78,14 @@ def scene(n, case, me, step, heard, names):
         available=[] if cooldown else [action], earshot=ear,
         phase_duration_seconds=60 if council else 0, phase_seconds_left=36-step/5 if council else 0)
     work = pb.WorkObservation(stamp=stamp, shop=dict(x=1100, y=760), belfry=dict(x=980, y=750))
-    people = [dict(ref=i, at=dict(x=1000+i, y=740), addressable=VOICES)
+    people = [dict(ref=i, at=dict(x=1000+i, y=740), addressable=[] if remaining else VOICES)
               for i in names if i != me] if not council else []
     seats = [dict(number=i, name=name, person_ref=i) for i, name in names.items()] if council else []
     return View(step+1, w, work, pb.NearbyObservation(stamp=stamp, people=people),
                 pb.CouncilObservation(stamp=stamp, self=me if council else 0, seats=seats))
 
 
-def exercise(n, case, durations):
+def exercise(n, case, durations, *, client_timing=False):
     names = {i: NAMES[i-1] for i in range(1, n+1)}
     lexicon = dialogue.vocabulary(names)
     agents = [profile.open() for profile in strategy.varied(n-1)]
@@ -88,7 +102,7 @@ def exercise(n, case, durations):
         for me, p in enumerate(agents, 1):
             heard = [(tick, row) for tick, row in turns
                      if row["kind"] != "aside" or me in (row["person"], row["target"])]
-            v = scene(n, case, me, step, heard, names)
+            v = scene(n, case, me, step, heard, names, client_timing=client_timing)
             p.clock = lambda: 20. + step/5
             started = perf_counter_ns()
             f = p.observe(jobs.from_view(v, str(me), "exercise"), v)
@@ -119,55 +133,78 @@ def exercise(n, case, durations):
                 other_heard=dict(other_heard), other_direct=dict(other_direct))
 
 
-def follow_up(n, case):
-    """A second invitation 3 s after the first reply, even if another listener answers it."""
+def follow_up(n, case, *, timing=None):
+    """Use the original 3 s interval on v1 or a specified client-timing variant."""
     from actor_vigil import social
     start, reply, follow, expected = FOLLOW_UPS[case]
     agents = [p.open() for p in strategy.varied(n-1)]
     names = {i: NAMES[i-1] for i in range(1, n+1)}
     history = [(0, dict(person=n, words=start, target=0, kind="talk"))]
     speaker = first = holding = 0
+    at = responded = None
     answers = []
     late = False
     for step in range(52):
-        if follow and speaker and step == first + 15:
+        if follow and speaker and step == at:
             history.append((step, dict(person=n, words=follow, target=0, kind="talk")))
         pending = []
         for me, p in enumerate(agents, 1):
             heard = [(tick, row) for tick, row in history
                      if row["kind"] != "aside" or me in (row["person"], row["target"])]
-            v = scene(n, "greeting", me, step, heard, names)
+            v = scene(n, "greeting", me, step, heard, names, client_timing=timing is not None)
             p.clock = lambda: 20. + step/5
             frame = p.observe(jobs.from_view(v, str(me), "test"), v)
-            if me == speaker and first < step < first + 15:
+            if me == speaker and first < step < at:
                 holding += int(social.Company()(frame).wait_reason == "conversation")
-            if me == speaker and step >= first + 26:
+            if me == speaker and timing and step >= first + END:
+                # A second request at 4.6 s may itself be pending when the
+                # first hold ends. Measure the greeting separately, then
+                # check for a stale wait after the reply has been delivered.
+                late |= p.conversation.listening(p.clock())
+                if not follow or responded is not None and step > at + responded:
+                    late |= bool(frame.facts.get("awaiting_reply"))
+            elif me == speaker and not timing and step >= first + 26:
                 late |= bool(frame.facts.get("awaiting_reply"))
             words = p.initiative.voice(frame, v, p.clock())
             if not words:
                 continue
+            if timing and (v.watch.earshot.cooldown or words["voice"] not in v.watch.earshot.available):
+                raise RuntimeError("Reply attempted while speaking was unavailable")
             if words["voice"] != "talk" or words.get("target") != n:
                 raise RuntimeError("Unexpected addressee or channel during follow-up")
             intent = dialogue.interpret(words["text"], p.book.lexicon).intent
             if not speaker:
                 first, speaker = step, me
+                at = EARLIEST if timing == "early" else first + TYPING[timing or "normal"]
+                if timing and not follow:
+                    at = first + END
+            elif follow and step >= at and responded is None:
+                responded = step - at
             answers.append((me, intent))
             pending.append((step, dict(person=me, words=words["text"], target=n, kind="talk")))
         history.extend(pending)
     reference = [(speaker, reply)] + ([(speaker, expected)] if follow else [])
-    return dict(intents=[intent for _, intent in answers], matched=answers == reference,
+    data = dict(intents=[intent for _, intent in answers], matched=answers == reference,
                 same_speaker=len(answers) == 2 and answers[1][0] == speaker if follow else None,
                 chat_wait_ticks=holding, still_waiting=late)
+    if timing is not None:
+        data.update(typing_ticks=at-first-1 if at else None, response_ticks=responded,
+                    during_cooldown=bool(follow and at and (at-first)/5 < DELAYS["talk"]))
+    return data
 
 
-def run(repeats):
+def steps_for(case):
+    return TYPING if FOLLOW_UPS[case][2] else ("normal",)
+
+
+def run(repeats, *, client_timing=False):
     durations = dict(first=[], warm=[])
     cases = {}
     for _ in range(repeats):
         for n in (4, 8):
             for case in CASES:
                 key = f"{n}-{case}"
-                result = exercise(n, case, durations)
+                result = exercise(n, case, durations, client_timing=client_timing)
                 if result != cases.setdefault(key, result):
                     raise RuntimeError("Repeat changed a scripted decision")
     timings = {}
@@ -175,9 +212,16 @@ def run(repeats):
         values.sort()
         timings[stage] = dict(samples=len(values), **{f"p{i}_us": round(values[(len(values)*i-1)//100]/1e3, 2)
                                                        for i in (50, 95, 99)})
-    pairs = {f"{n}-{key}": follow_up(n, key) for n in (4, 8) for key in FOLLOW_UPS}
-    return dict(runtime=__version__, ticks=36, tick_ms=200, repeats=repeats, cases=cases,
-                follow_ups=pairs, timings=timings)
+    if client_timing:
+        pairs = {f"{n}-{key}-{t}": follow_up(n, key, timing=t)
+                 for n in (4, 8) for key in FOLLOW_UPS for t in steps_for(key)}
+    else:
+        pairs = {f"{n}-{key}": follow_up(n, key) for n in (4, 8) for key in FOLLOW_UPS}
+    result = dict(runtime=__version__, ticks=36, tick_ms=200, repeats=repeats, cases=cases,
+                  follow_ups=pairs, timings=timings)
+    if client_timing:
+        result["client_timing"] = True
+    return result
 
 
 def study(path, result):
@@ -187,18 +231,25 @@ def study(path, result):
                              requests, sharing, social, social_memory, street)
 
     cases, pairs = result["cases"], result["follow_ups"]
-    for outcomes, fixtures in ((cases, CASES), (pairs, FOLLOW_UPS)):
+    client = result.get("client_timing", False)
+    variants = [f"{key}-{t}" for key in FOLLOW_UPS for t in steps_for(key)] if client else list(FOLLOW_UPS)
+    for outcomes, fixtures in ((cases, CASES), (pairs, variants)):
         if set(outcomes) != {f"{n}-{key}" for n in (4, 8) for key in fixtures}:
             raise ValueError("Incomplete set of group scenarios")
-    run = files.Run(path, dict(study="vigil.turns.v1", tables=[4, 8], tick_ms=result["tick_ms"],
-                               single_ticks=result["ticks"], follow_up_ticks=52, typing_ticks=15,
-                               single=list(CASES), follow_ups=list(FOLLOW_UPS),
-                               fixtures_sha256=files.digest([NAMES, CASES, FOLLOW_UPS])))
+    config = dict(study="vigil.turns.v1", tables=[4, 8], tick_ms=result["tick_ms"],
+                  single_ticks=result["ticks"], follow_up_ticks=52, typing_ticks=15,
+                  single=list(CASES), follow_ups=variants, fixtures_sha256=files.digest([NAMES, CASES, FOLLOW_UPS]))
+    if client:
+        config.update(study="vigil.turns.v2", delays=DELAYS, first_legal_tick=EARLIEST, typing_ticks=TYPING,
+                      silence_ticks=END)
+    run = files.Run(path, config)
     report = dict(config_sha256=run.config, cases=cases, follow_ups=pairs,
                   replies=sum(sum(case["responses"].values()) for case in cases.values()),
                   follow_ups_matched=sum(pair["matched"] for pair in pairs.values()))
     modules = [sys.modules[__name__], files, dialogue, jobs, strategy, clarification, companion, discussion,
                initiative, neighbours, requests, sharing, social, social_memory, street]
+    if client:
+        modules.append(sys.modules[handbook.__module__])
     run.finish(report, modules, timing=dict(runtime=result["runtime"], repeats=result["repeats"],
                                             single_cases=result["timings"]))
     files.verify(path)
@@ -209,8 +260,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--repeats", type=int, choices=range(1, 51), default=3)
     parser.add_argument("--study", action="store_true", help="create a replayable research directory")
+    parser.add_argument("--client-timing", action="store_true",
+                        help="Use per-voice cooldowns, temporarily hidden address options and varied typing speed")
     args = parser.parse_args()
-    result = run(args.repeats)
+    result = run(args.repeats, client_timing=args.client_timing)
     if args.study:
         study(args.output, result)
     else:
