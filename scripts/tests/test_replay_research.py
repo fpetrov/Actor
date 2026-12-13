@@ -18,8 +18,14 @@ def test_select_only_offline_inputs_and_fixed_commands(tmp_path, monkeypatch):
         assert not {"--local", "--allow-remote", "--player", "--weights"} & set(case.command)
         manifest = runner.artifacts.verify(runner.RESULTS / case.name)
         assert set(case.include) <= manifest["files_sha256"].keys() | manifest["omitted_sha256"].keys()
-        if case.group == "render":
+        if case.name in {"vigil-footprint-morning", "vigil-footprint-council"}:
+            assert case.group == "render"
+            assert case.command == (ROOT / "scripts/vigil_footprint.py", "--replay", runner.RESULTS / case.name)
+            assert case.include == ("blocks.json",)
+        elif case.group == "render":
+            assert case.name in {"vigil-frames-before", "vigil-frames"}
             assert case.command == (ROOT / "scripts/vigil_frames.py", "replay", "--path", runner.RESULTS / case.name)
+            assert case.include == ("frames.json",)
         if case.group in ("language", "witnesses"):
             if "--replay" in case.command:
                 i = case.command.index("--replay")
@@ -33,6 +39,14 @@ def test_select_only_offline_inputs_and_fixed_commands(tmp_path, monkeypatch):
     calls.clear()
     runner.main(["--output", str(tmp_path / "second")])
     assert {case.group for case in calls} == {"core", "language"}
+
+
+def test_regenerate_memory_capture_without_a_player_or_running_processes(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(str(ROOT / x) for x in ("runtime", "generated/python")))
+    monkeypatch.chdir(tmp_path)
+    name = "vigil-footprint-morning"
+    runner.main(["--only", name, "--output", "match"])
+    runner.artifacts.match(runner.RESULTS / name, Path("match") / name, include=("blocks.json",))
 
 
 def test_regenerate_one_saved_language_measurement_from_another_directory(tmp_path, monkeypatch):
