@@ -92,7 +92,8 @@ class Initiative:
                 # In a longer discussion leave room for a late accusation
                 # or a question from a player still composing their point.
                 if v.discussion_seconds >= 45:
-                    response = (choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect", "answer")
+                    response = (choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect",
+                                                 "answer", "opinion")
                                 or choice.topic == "witness" and choice.options[0].reply)
                     if not response and (now - b.last_send < 5 or
                                          b.channels_used["council"] >= 3 and w.phase_seconds_left > 12):
@@ -131,9 +132,10 @@ class Initiative:
                 b.replied.add(plan.reply)
             try:
                 variation = self.index + b.day + b.sent[note.intent]
-                words = plan.speak(b.names, self.index, b.day, b.sent["alarm"], informal=self.informal)
+                informal = self.informal or choice.topic == "opinion"
+                words = plan.speak(b.names, self.index, b.day, b.sent["alarm"], informal=informal)
                 if note.intent == "accuse" and plan.voice == "council":
-                    record["informal"] = self.informal
+                    record["informal"] = informal
                 if choice.topic in ("restate", "request_repeat"):
                     turn = next(t for t in reversed(b.turns) if t.number == plan.reply)
                     if choice.topic == "restate":
@@ -381,6 +383,25 @@ class Initiative:
         if pressed and "deny" not in public:
             claim = against_me[-1].number
             yield Choice("defence", 0, (line("deny", reply=claim), line("challenge", reply=claim), None))
+        def addressed(intent):
+            return next((r.number for r in reversed(floor) if r.intent == intent and r.subject == b.me
+                         and r.speaker in seated and r.speaker != b.me and not r.target
+                         and r.number not in b.replied and 0 <= now - r.when <= 8), 0)
+
+        question = addressed("ask_opinion")
+        if question and not public.intersection({"accuse", "caution"}):
+            # Asking about suspicion cannot force disclosure of a private
+            # message. A bluff may only reuse this speaker's public story.
+            if b.cursed:
+                candidate = next((r.subject for r in floor if r.speaker == b.me and r.note.first_hand), 0)
+            else:
+                candidate = b.suspect()
+                if candidate not in b.direct and not any(
+                        r.subject == candidate and r.note.first_hand for r in floor):
+                    candidate = 0
+            nameable = candidate in seated and candidate in b.others and candidate not in b.cleared
+            opinion = line("accuse", candidate, question) if nameable else line("caution", reply=question)
+            yield Choice("opinion", 0, (opinion, None))
         if b.cursed:
             others = [i for i in b.others if i in seated]
             if not others:
@@ -402,9 +423,7 @@ class Initiative:
             if "report" in public and "accuse" not in public and left < (20 if extended else 11):
                 yield Choice("divert", 0, (line("accuse", self.cover), None))
             return
-        question = next((r.number for r in reversed(floor) if r.intent == "ask" and r.subject == b.me
-                         and r.speaker in seated and r.speaker != b.me and not r.target
-                         and r.number not in b.replied and now - r.when <= 8), 0)
+        question = addressed("ask")
         if b.direct:
             who, how = next(iter(b.direct.items()))
             if who in seated and who in b.names and not public.intersection(IDENTIFICATIONS):

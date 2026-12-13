@@ -306,10 +306,15 @@ _SHORT = (
     ("invite_bell", re.compile(r"созовешь сход|ударишь в колокол|can you ring the bell")),
 )
 _NAME = r"(?P<who>[\w-]+(?: [\w-]+){0,3}(?: · [0-9]{1,10})?)"
-_ASK_WITNESS = re.compile(_NAME + r", (?:что (?:ты )?(?:видел|заметил)а?|"
-                          r"ты что-нибудь (?:видел|заметил)а?|what did you see|did you see anything)\?")
-_CHECK_WITNESS = re.compile(_NAME + r", (?:откуда ты (?:это )?знаешь|ты сам(?:а)? (?:это )?видел(?:а)?|"
-                            r"how do you know|did you see it yourself)\?")
+_HANDLE = re.compile(_NAME)
+_QUESTIONS = (
+    ("ask", re.compile(r"что (?:ты )?(?:видел|заметил)а?|ты что(?:-нибудь)? (?:видел|заметил)а?|"
+                       r"what did you see|did you see anything")),
+    ("challenge", re.compile(r"откуда ты (?:это )?знаешь|ты сам(?:а)? (?:это )?видел(?:а)?|"
+                             r"how do you know|did you see it yourself")),
+    ("ask_opinion", re.compile(r"кого (?:ты )?подозреваешь|ты кого подозреваешь|есть (?:у тебя )?подозрения|"
+                               r"who do you suspect")),
+)
 _SAW = r"я видел[а]?,? как "
 _SUSPECT = re.compile(r"(?:я )?(?:подозреваю|обвиняю)[:,]? " + _NAME)
 _CLAIMS = (
@@ -340,6 +345,27 @@ def split_landmark(short):
     return short, ""
 
 
+def _addressed_question(key, lexicon):
+    # Test every visible name boundary. Without a comma, "Лев ты кого
+    # подозреваешь?" can address either Лев or a player named Лев Ты.
+    if not key.endswith("?"):
+        return None
+    match = None
+    for name, who in getattr(lexicon, "names", {}).items():
+        if not key.startswith(name) or not _HANDLE.fullmatch(name):
+            continue
+        tail = key[len(name):-1]
+        if not tail.startswith((", ", " ")):
+            continue
+        question = tail[2:] if tail.startswith(",") else tail[1:]
+        for intent, pattern in _QUESTIONS:
+            if pattern.fullmatch(question):
+                if not who or match is not None:
+                    return Statement("unknown")
+                match = Statement(intent, who)
+    return match
+
+
 def interpret(words, lexicon):
     if not 1 <= len(words) <= MEETING_LETTERS or not printable(words):
         return Statement("unknown")
@@ -349,10 +375,8 @@ def interpret(words, lexicon):
         return note
     # A vocative selects a respondent. It never changes the delivery channel
     # or turns the named player into a suspect.
-    for intent, pattern in (("ask", _ASK_WITNESS), ("challenge", _CHECK_WITNESS)):
-        if question := pattern.fullmatch(key):
-            who = getattr(lexicon, "names", {}).get(question["who"], 0)
-            return Statement(intent, who) if who else Statement("unknown")
+    if question := _addressed_question(key, lexicon):
+        return question
     short = key.rstrip("!?. ")
     for intent, pattern in _SHORT:
         if pattern.fullmatch(short):

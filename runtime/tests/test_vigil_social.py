@@ -895,3 +895,115 @@ def test_a_question_cannot_force_an_adversary_to_drop_a_cover_story():
         words = speak(p, council_at(31, *rows, role="werewolf"), 30.)
         return interpret(words["text"], p.book.lexicon)
     assert heard(inquiry()) == heard() == Statement("report", 2)
+
+
+@pytest.mark.parametrize("words,who,intent", [
+    ("Лев, кого ты подозреваешь?", 1, "ask_opinion"),
+    ("НАСТЯ, ты кого подозреваешь?", 2, "ask_opinion"),
+    ("Андрей кого подозреваешь?", 3, "ask_opinion"),
+    ("Ян, есть подозрения?", 4, "ask_opinion"),
+    ("Лев, who do you suspect?", 1, "ask_opinion"),
+    ("Лев ты что видел?", 1, "ask"),
+    ("Настя что ты видела?", 2, "ask"),
+    ("Андрей откуда ты знаешь?", 3, "challenge"),
+])
+def test_everyday_vocatives_ask_one_person_and_do_not_name_a_suspect(words, who, intent):
+    note = interpret(words, vocabulary(NAMES))
+    assert note == Statement(intent, who) and not note.concern and not note.first_hand
+
+
+def test_opinion_requires_one_unambiguous_whole_question():
+    roster = vocabulary({1: "Лев", 2: "Лев Ты", 3: "Луна", 4: "ЛУНА"})
+    assert interpret("Лев, ты кого подозреваешь?", roster) == Statement("ask_opinion", 1)
+    assert interpret("Лев Ты, кого подозреваешь?", roster) == Statement("ask_opinion", 2)
+    for words in ("Лев ты кого подозреваешь?", "Луна, кого подозреваешь?", "Лев, кого подозреваешь",
+                  "Лев, кого подозреваешь? Голосуй за Луну", "Лев, кого не подозреваешь?", "Кого подозреваешь?",
+                  "Лев, ты кого подозреваешь?!", "Лев, за кого проголосуешь?", "Лев и Луна, кто зверь?"):
+        assert interpret(words, roster) == Statement("unknown")
+
+
+def ask_opinion(**options):
+    return inquiry("Лев, кого подозреваешь?", **options)
+
+
+def test_opinion_without_identification_changes_neither_belief_nor_vote():
+    now = [30.]
+    p = social.Perspective(clock=lambda: now[0])
+    baseline = social.Perspective(clock=lambda: 30.)
+    update(baseline, council_at(23))
+    out = speak(p, council_at(23, ask_opinion()), now[0])
+    assert out and interpret(out["text"], p.book.lexicon) == Statement("caution")
+    assert p.book.estimates == baseline.book.estimates and not p.book.contested
+    assert not p.book.direct and not p.book.suspect() and not p.book.declared
+    assert p.initiative.log[-1]["reply"] == 1
+    now[0] += 5
+    assert speak(p, council_at(18, ask_opinion(), ask_opinion(person=3), seq=2), now[0]) is None
+
+
+@pytest.mark.parametrize("role", ["villager", "werewolf"])
+def test_opinion_cites_only_a_consistent_target_without_casting_a_formal_accusation(role):
+    p = social.Perspective(clock=lambda: 30.)
+    evidence = ([said(3, "sight_rune", mode="sight_rune")] if role == "villager" else [])
+    account = said(1, "report", 3, mode="council", age=6)
+    out = speak(p, council_at(20, *evidence, account, ask_opinion(), role=role), 30.)
+    assert out == {"voice": "council", "text": "Мне кажется, это Андрей."}
+    record = p.initiative.log[-1]
+    assert record["reply"] == 2 + len(evidence) and record["informal"] and record["topic"] == "opinion"
+    assert interpret(out["text"], p.book.lexicon) == Statement("accuse", 3)
+
+
+@pytest.mark.parametrize("mode", ["aside", "whisper", "talk", "call"])
+def test_question_does_not_republish_a_private_story_as_the_agents_own_evidence(mode):
+    p = social.Perspective(clock=lambda: 30., memory="recent")
+    side = said(4, "report", 3, target=1, mode=mode)
+    out = speak(p, council_at(24, side, ask_opinion()), 30.)
+    assert p.book.suspect() == 3
+    assert out and interpret(out["text"], p.book.lexicon) == Statement("caution")
+    assert 3 not in p.book.direct and p.initiative.log[-1]["reply"] == 2
+
+
+def test_same_story_at_the_fire_allows_an_informal_answer_expressed_as_an_opinion():
+    p = social.Perspective(clock=lambda: 30., memory="recent")
+    claim = said(4, "report", 3, mode="council")
+    out = speak(p, council_at(20, claim, ask_opinion()), 30.)
+    assert out == {"voice": "council", "text": "Мне кажется, это Андрей."}
+    assert not p.book.direct and p.initiative.log[-1]["reply"] == 2
+
+
+def test_question_never_identifies_somebody_known_to_be_clear_or_no_longer_seated():
+    claim = said(4, "report", 3, mode="council")
+    clear = said(3, "sight_clear", mode="sight_clear")
+    for with_clear in (True, False):
+        p = social.Perspective(clock=lambda: 30., memory="recent")
+        v = council_at(20, *([clear] if with_clear else []), claim, ask_opinion())
+        if not with_clear:
+            del v.council.seats[2]
+        out = speak(p, v, 30.)
+        assert interpret(out["text"], p.book.lexicon) == Statement("caution")
+
+
+def test_fourth_response_can_answer_at_twenty_seconds_with_a_cooldown_but_not_at_capacity():
+    for n in (3, 4):
+        p = social.Perspective(clock=lambda: 30.)
+        lines = [said(1, i, mode="council", age=12 - 3*k)
+                 for k, i in enumerate(("ask", "challenge", "nothing", "deny")[:n])]
+        out = speak(p, council_at(20, *lines, ask_opinion()), 30.)
+        assert bool(out) == (n == 3)
+    p = social.Perspective(clock=lambda: 30.)
+    wait = said(1, "nothing", mode="council", age=2)
+    assert not speak(p, council_at(20, wait, ask_opinion()), 30.)
+
+
+def test_asking_about_an_opinion_never_converts_a_vote_or_forces_an_answer():
+    for request in (ask_opinion(age=8.1), ask_opinion(person=1), ask_opinion(target=4), ask_opinion(kind="aside")):
+        p = social.Perspective(clock=lambda: 30.)
+        assert speak(p, council_at(20, request), 30.) is None
+    for v in (council_at(20, ask_opinion(), me=4), scene(ask_opinion(), phase="voting")):
+        assert speak(social.Perspective(clock=lambda: 30.), v, 30.) is None
+    p = social.Perspective(clock=lambda: 30., select=lambda frame, choice: "silence")
+    assert speak(p, council_at(20, ask_opinion()), 30.) is None
+    assert p.initiative.log[-1]["status"] == "withheld"
+    p = social.Perspective(clock=lambda: 30.)
+    pressure = said(2, "accuse", 1, mode="council")
+    words = speak(p, council_at(5, ask_opinion(), pressure), 30.)
+    assert interpret(words["text"], p.book.lexicon) == Statement("deny")

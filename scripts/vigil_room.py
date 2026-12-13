@@ -779,9 +779,8 @@ async def late_reply(speaker, listener, run, name, duration, *, interview=False)
     if interview and duration < 55:
         raise RuntimeError("The interview requires the extended discussion clock")
 
-    async def ask():
-        prompt = f"{name}, что ты видел?"
-        await wait_watch(speaker, lambda w: w.stamp.phase == "discussion" and 30 < w.phase_seconds_left <= 39,
+    async def ask(prompt, *, left, expected, field):
+        await wait_watch(speaker, lambda w: w.stamp.phase == "discussion" and left - 8 < w.phase_seconds_left <= left,
                          timeout=duration)
         await run(0, operation="speak", text=prompt)
         heard = await wait_watch(listener, lambda w: any(
@@ -793,10 +792,10 @@ async def late_reply(speaker, listener, run, name, duration, *, interview=False)
             start = next((r.number for r in w.earshot.recent if r.person == w.earshot.self
                           and r.kind == "council" and r.words == prompt), None)
             return start and any(r.kind == "council" and r.person == suspect and r.number > start
-                and interpret(r.words, lexicon).intent in ("nothing", "unidentified", "veiled")
+                and interpret(r.words, lexicon).intent in expected
                 for r in w.earshot.recent)
         answer = await wait_watch(speaker, reply)
-        timings["answer_left"] = answer.phase_seconds_left
+        timings[field] = answer.phase_seconds_left
         return number
 
     def late(w):
@@ -814,7 +813,11 @@ async def late_reply(speaker, listener, run, name, duration, *, interview=False)
             voice = group.create_task(social.speak_while_working(agent, mind, lanes["speech"]))
             try:
                 # No override or private instruction goes to the speaking agent.
-                question = await ask() if interview else None
+                if interview:
+                    question = await ask(f"{name}, что ты видел?", left=39,
+                                         expected=("nothing", "unidentified", "veiled"), field="answer_left")
+                    opinion = await ask(f"{name} кого подозреваешь?", left=22,
+                                        expected=("caution",), field="opinion_left")
                 await wait_watch(speaker, late, timeout=duration + 10)
                 await run(0, operation="speak", text=words)
                 heard = await wait_watch(listener, lambda w: any(
@@ -828,9 +831,10 @@ async def late_reply(speaker, listener, run, name, duration, *, interview=False)
     attempts = [a for a in mind.initiative.log if a["status"] != "withheld"]
     replies = [a for a in attempts if a["choice"] == "deny" and a["reply"] == turn]
     if interview:
-        answers = [a for a in attempts if a["topic"] == "answer"]
-        if len(answers) != 1 or answers[0]["reply"] != question or answers[0]["subject"]:
-            raise RuntimeError("Expected a single grounded response with no named suspect")
+        for topic, number in (("answer", question), ("opinion", opinion)):
+            answers = [a for a in attempts if a["topic"] == topic]
+            if len(answers) != 1 or answers[0]["reply"] != number or answers[0]["subject"]:
+                raise RuntimeError(f"Expected one {topic} response with no named suspect")
     if (len(replies) != 1 or not 1 <= len(attempts) <= 4 or
             any(a["status"] != "succeeded" or a["commands"] != 1 for a in attempts) or
             len({(a["choice"], a["subject"]) for a in attempts}) != len(attempts)):
@@ -1007,7 +1011,7 @@ async def main(argv=None):
                         help="Show one local guest and save its own council views to the private output")
     parser.add_argument("--seed", type=int, help="local authority draw streams, never delivered to clients")
     parser.add_argument("--interview", action="store_true",
-                        help="Check a named question and a late defence in the four-seat council fixture")
+                        help="Check testimony, suspicion and a late defence in the four-seat council fixture")
     args = parser.parse_args(argv)
     if args.interview and (args.scenario != "council" or args.channels == "local" or args.seats != 4):
         parser.error("--interview requires four participants and council speech")

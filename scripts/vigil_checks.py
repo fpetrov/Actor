@@ -255,13 +255,14 @@ def assess(c, row, profiles):
             times = numbers(row, "discussion", "voting")
             require(times == dict(discussion=60, voting=18))
             if c.channels != "local":
-                times.update(numbers(row, "defence_left", "agent_statements", "answer_left"))
-                require(0 < times["defence_left"] <= 5 and 20 < times["answer_left"] <= 39
-                        and type(times["agent_statements"]) is int and 2 <= times["agent_statements"] <= 4)
-                expected["speak"] = 3
+                times.update(numbers(row, "defence_left", "agent_statements", "answer_left", "opinion_left"))
+                require(0 < times["defence_left"] <= 5 and 23 < times["answer_left"] <= 39
+                        and 6 < times["opinion_left"] <= 22
+                        and type(times["agent_statements"]) is int and 3 <= times["agent_statements"] <= 4)
+                expected["speak"] = 4
                 expected["consult"] += 2
             else:
-                require(not {"defence_left", "agent_statements", "answer_left"}.intersection(row))
+                require(not {"defence_left", "agent_statements", "answer_left", "opinion_left"}.intersection(row))
         require(confirmed == expected)
         return dict(confirmed=numbers(confirmed, *expected), **times)
     attempts = row["attempts"]
