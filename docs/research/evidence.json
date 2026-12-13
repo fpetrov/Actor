@@ -363,6 +363,11 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-cutoff-standby": {
+      "code": "603602ce01995e99660c402b5a9dfef636441dfe",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-cutoff-timing": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",
@@ -595,6 +600,11 @@
     },
     "vigil-later-sharing": {
       "code": "da5aee5f4ae32763a0ff4de1cba5c234f293a911",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-standby": {
+      "code": "603602ce01995e99660c402b5a9dfef636441dfe",
       "entry": "scripts/vigil_later.py",
       "status": "field"
     },
@@ -893,10 +903,25 @@
       "entry": "scripts/vigil_spillover.py",
       "status": "field"
     },
+    "vigil-standby": {
+      "code": "100c4facb0b120ef95af0ee1ddfd1483e0064c08",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-standby-beliefs": {
+      "code": "603602ce01995e99660c402b5a9dfef636441dfe",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
     "vigil-standby-instrument": {
       "code": "100c4facb0b120ef95af0ee1ddfd1483e0064c08",
       "entry": "scripts/vigil_social.py",
       "status": "development"
+    },
+    "vigil-standby-logs": {
+      "code": "603602ce01995e99660c402b5a9dfef636441dfe",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     },
     "vigil-stops": {
       "code": "ee9295cd7a89c7b39c19a748e172e7ff9a417b4a",
@@ -1124,6 +1149,10 @@
     "sharing": {
       "beliefs": "vigil-sharing-beliefs",
       "logs": "vigil-sharing-logs"
+    },
+    "standby": {
+      "beliefs": "vigil-standby-beliefs",
+      "logs": "vigil-standby-logs"
     },
     "timing": {
       "beliefs": "vigil-timing-beliefs",
