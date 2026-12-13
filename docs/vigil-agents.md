@@ -8,8 +8,8 @@
 python3.12 -m venv build/vigil-env
 source build/vigil-env/bin/activate
 python -m pip install -e './runtime[dev]'
-PLAYER="$PWD/build/vigil/Vigil.app/Contents/MacOS/Vigil"
-actorctl doctor --game vigil --client "$PLAYER"
+PLAYER="$PWD/build/ford-flat/Vigil.app/Contents/MacOS/Vigil"
+actorctl doctor --game vigil
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario match --output build/watch-01
 ```
 
@@ -23,12 +23,16 @@ python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario match --out
 
 ## Сыграть с агентами на одном компьютере
 
-Из корня проекта с установленным Runtime запустите [один локальный дозор](../scripts/play_vigil.py). Используйте путь к игре из переменной `PLAYER` выше. На macOS также подойдёт сама папка `Vigil.app`. Первая команда оставляет вам управление, вторая показывает игру глазами одного из четырёх агентов.
+Для [локального дозора](../scripts/play_vigil.py) достаточно одной сборки. В Unity выберите **ACTOR → Vigil → Build universal macOS release**. Получившаяся `build/ford-flat/Vigil.app` подходит для второго окна Unity, `actorctl` и всех игроков за столом. На Windows ожидается `build/ford-windows/Vigil.exe`. Для уже собранной игры повторять сборку не нужно.
+
+Перейдите в корень проекта с установленным Runtime. Первая команда оставляет вам управление, вторая показывает игру глазами одного из четырёх агентов.
 
 ```sh
-python scripts/play_vigil.py --player "$PLAYER" --name Иней --seats 4 --mute
-python scripts/play_vigil.py --player "$PLAYER" --watch --seats 4 --mute
+python scripts/play_vigil.py --name Иней --seats 4 --mute
+python scripts/play_vigil.py --watch --seats 4 --mute
 ```
+
+Путь по умолчанию выбирается так же, как в `actorctl doctor --game vigil`. Проверьте `client-manifest.json` в текущей папке и переменную `ACTOR_GAME_CLIENT`, если запускается другая сборка. Сохраняется поддержка старого пути `build/vigil`. Чтобы выбрать файл вручную, добавьте `--player "$PLAYER"` или `--player /путь/Vigil.app`. Скрипт запускает процессы из одной сборки, копии приложения для отдельных мест не нужны.
 
 * Параметр `--seats` задаёт общее число мест от двух до восьми. При четырёх местах с вами играют три агента. Каждый участник запускает отдельный клиент. Для первого раза достаточно четырёх мест. Учётные данные моделей не нужны.
 * Хозяин комнаты — первый агент. Он начнёт дозор примерно через восемь секунд после вашего входа. Пока ждёте, сменить ремесло можно клавишей Tab. Для разговора во время дозора нажмите Shift + Enter. Теперь Tab меняет голос, стрелки влево и вправо выбирают собеседника, Enter отправляет реплику. Page Up показывает услышанное. См. [управление и пределы слышимости](research/vigil.md#разговор-в-деревне).

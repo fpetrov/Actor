@@ -8,14 +8,16 @@ import sys
 import tempfile
 
 from actor_runtime.errors import ActorError
+from actor_runtime.launching import resolve_client
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import strategy
+from actor_vigil.launcher import game_profile
 import vigil_room as local
 
 
 def options(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--player", type=Path, required=True, help="Vigil executable, or a macOS Vigil.app")
+    p.add_argument("--player", type=Path, help="Vigil executable or macOS Vigil.app. Defaults to actorctl discovery")
     p.add_argument("--seats", type=int, choices=range(2, 9), default=4, help="Includes the visible player")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--watch", action="store_true", help="See one agent's own view with normal visibility")
@@ -32,6 +34,11 @@ def options(argv=None):
     p.add_argument("--seconds", type=int, default=600, help="Time limit after joining, 60 to 1800 seconds")
     p.add_argument("--output", type=Path, help="New private log directory. Default creates one under build/play")
     args = p.parse_args(argv)
+    if args.player is None:
+        try:
+            args.player, _ = resolve_client(game_profile())
+        except (ActorError, OSError, ValueError):
+            p.error("Не удалось выбрать Vigil. Проверьте actorctl doctor --game vigil или укажите --player.")
     if args.player.suffix == ".app" and args.player.is_dir():
         args.player = args.player / "Contents/MacOS/Vigil"
     if not args.player.is_file():

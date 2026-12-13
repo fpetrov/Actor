@@ -233,3 +233,39 @@ async def test_watch_uses_one_scorer_for_all_controlled_seats(monkeypatch):
     monkeypatch.setattr(play.local, "match", match)
     monkeypatch.setattr(play.local, "state", lambda s: NS(players=4))
     assert (await play.game(sessions, settings))["passed"]
+
+
+@pytest.mark.parametrize("path", [
+    "build/ford-flat/Vigil.app/Contents/MacOS/Vigil", "build/ford-windows/Vigil.exe",
+    "build/vigil/Vigil.app/Contents/MacOS/Vigil", "build/vigil/Vigil.exe",
+])
+def test_local_table_and_doctor_find_the_same_single_build(tmp_path, monkeypatch, path):
+    from actor_runtime.launching import resolve_client
+    from actor_vigil.launcher import game_profile
+
+    monkeypatch.chdir(tmp_path)
+    host = "win32" if path.endswith(".exe") else "darwin"
+    monkeypatch.setattr("actor_vigil.launcher.sys", NS(platform=host))
+    monkeypatch.delenv("ACTOR_GAME_CLIENT", raising=False)
+    binary = tmp_path / path
+    binary.parent.mkdir(parents=True)
+    binary.touch(mode=0o755)
+    client, proof = resolve_client(game_profile())
+    assert proof["integrity"] == "unverified_local"
+    assert play.options(["--mute"]).player == client == binary
+    assert all(p.endswith(".exe") == (host == "win32") for p in game_profile().client_candidates)
+
+
+def test_override_wins_and_failed_manifest_never_falls_through(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    local = tmp_path / "build/ford-flat/Vigil.app/Contents/MacOS/Vigil"
+    local.parent.mkdir(parents=True)
+    local.touch(mode=0o755)
+    custom = tmp_path / "test version"
+    custom.touch(mode=0o755)
+    monkeypatch.setenv("ACTOR_GAME_CLIENT", str(custom))
+    assert play.options(["--mute"]).player == custom
+    assert play.options(["--player", str(local)]).player == local
+    (tmp_path / "client-manifest.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        play.options(["--mute"])
