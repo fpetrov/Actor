@@ -1,0 +1,227 @@
+"""Home policy checks use receipts from one installed draw and a closed set of public counters."""
+import asyncio
+import os
+from pathlib import Path
+import sys
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import vigil_practice as practice
+
+
+def street(name="hello", **kwargs):
+    _, event, seed = practice.CASES[name]
+    group = name.startswith(("kit-", "first-"))
+    answers = int(event in ("hello", "chat", "resume", "quick", "passing"))
+    accepted = int(event not in ("packed", "short", "hello", "resume", "passing")) + int(event == "detour")
+    counters = dict(answers=answers, accepted=accepted)
+    r = dict(case=event, seed=seed, recipients=3, echoes=1, first_addressed=group,
+             first_replied=group, delay_s=.65, contact_px=10, local_counts=counters, private="QuietSecret")
+    if group:
+        counters.update(declined=int(event == "short"), ready=int(event == "packed"))
+        if event != "walk":
+            r.update(starting_coins={"short": 1, "packed": 0, "kit": 3}[event], carried_kit=event == "packed",
+                     answer={"short": "decline", "packed": "ready"}.get(event), other_answers=0)
+    if event in ("chat", "quick", "resume"):
+        r.update(typing_px=0, resumed_px=57, waited_s=1.9 if event == "quick" else 3.1)
+    if event in ("chat", "quick", "walk", "named"):
+        r.update(released=True, leader_px=91, volunteer_px=55, gap_px=39, same_speaker=True)
+    if event in ("mill", "detour", "cancel"):
+        r.update(arrived=True, start_px=280, caller_px=23, volunteer_px=34, same_speaker=True, released_px=83)
+    if event == "kit":
+        r.update(remaining_coins=0, stocked=True, reported=True)
+    if event == "bell":
+        r.update(caller=True, council=True)
+    if event == "order":
+        r.update(delivered=True)
+    return {**r, **kwargs}
+
+
+def sighting(**kwargs):
+    return {**dict(seed=2632, baseline=False, near=False, council=True, private_sights=1, public_council=1,
+                   other_sights=0, day=["call"], public=True, heard_by_listener=True, heard_by_actor=True,
+                   distances_px=[12, 221, 311], delay_s=2.15), **kwargs}
+
+
+def pursuit(**kwargs):
+    return {**dict(seed=2614, baseline=False, place="workshop", follow=True, observations=74, initial_px=45,
+                   pursuit_px=340, visible_pursuit_px=148, first_motion_s=.25, max_motion_px=354,
+                   farthest_from_starting_beast_px=387, mobile=dict(observed_s=12, longest_still_s=.37),
+                   near_beast=dict(observed_s=2.6, longest_still_s=.13),
+                   near_workshop=dict(observed_s=.13, longest_still_s=0)), **kwargs}
+
+
+def questions():
+    return dict(schema="vigil.local-debrief.v1", scripted=True, seed=2602,
+                councils=[dict(confirmed=True, day=1, human=3, agents=[1, 1, 0], residents=2)],
+                exchanges=[dict(confirmed=True, day=1, invitations=3, continued=0, unknown=0,
+                                next_within_9s=2, reply_phrases=1, quiet=1)],
+                windows=[[dict(intent="compare", delay_s=1.53)], [], [dict(intent="ready", delay_s=8.9)]])
+
+
+def test_practice_draws_are_not_counted_as_paired_matches():
+    assert len(practice.CASES) == 26
+    assert sum(spec[0] == "rehearsal" for spec in practice.CASES.values()) == 2
+    assert {spec[1] for spec in practice.CASES.values() if spec[0] == "street"} == set(practice.street.OFFERS)
+    for name, (group, _, _) in practice.CASES.items():
+        if group == "street":
+            m = practice.assess(name, street(name))
+            assert "QuietSecret" not in str(m)
+
+
+@pytest.mark.parametrize("name,change", [
+    ("hello", {"first_replied": 0}), ("hello", {"recipients": 2}), ("hello", {"delay_s": float("nan")}),
+    ("chat", {"waited_s": 2.99}), ("quick", {"waited_s": 2.5}), ("quick", {"typing_px": 32}),
+    ("quick", {"same_speaker": False}), ("resume", {"resumed_px": 51}), ("walk", {"gap_px": 46}),
+    ("named", {"leader_px": 89}), ("walk", {"volunteer_px": 27}), ("walk", {"released": False}),
+    ("kit", {"stocked": False}), ("kit", {"reported": False}), ("kit", {"remaining_coins": False}),
+    ("first-wolf-kit", {"seed": 2609}), ("first-vampire-walk", {"first_replied": False}),
+    ("kit-funded", {"first_addressed": False}), ("kit-funded", {"starting_coins": 1}),
+    ("kit-short", {"carried_kit": True}), ("kit-short", {"answer": "ready"}),
+    ("kit-packed", {"other_answers": 1}), ("kit-packed", {"answer": "decline"}),
+    ("kit-short", {"local_counts": dict(answers=0, accepted=0, declined=0, ready=1)}),
+    ("detour", {"same_speaker": False}), ("mill", {"start_px": 100}), ("mill", {"caller_px": 41}),
+    ("cancel", {"released_px": 15}), ("order", {"delivered": False}), ("bell", {"caller": False}),
+])
+def test_require_delivery_and_action_for_each_street_case(name, change):
+    with pytest.raises(ValueError):
+        practice.assess(name, street(name, **change))
+
+
+@pytest.mark.parametrize("change", [dict(near=True), dict(council=False), dict(baseline=True),
+                                    dict(heard_by_actor=False), dict(heard_by_listener=1), dict(public=False),
+                                    dict(other_sights=1), dict(distances_px=[59, 62, 225]), dict(delay_s=6.1),
+                                    dict(day=["aside"]), dict(day=["call", "talk"]), dict(public_council=2)])
+def test_only_the_witness_reports_a_person_in_both_phases(change):
+    # A moving witness may reach normal voice range before speaking.
+    assert practice.assess("sight-far", sighting(day=["talk"]))["day"] == "talk"
+    with pytest.raises(ValueError):
+        practice.assess("sight-far", sighting(**change))
+
+
+@pytest.mark.parametrize("change", [dict(seed=2632), dict(follow=False), dict(place="shop"), dict(observations=1),
+                                    dict(visible_pursuit_px=60), dict(first_motion_s=2.5), dict(max_motion_px=100),
+                                    dict(near_workshop=dict(observed_s=0, longest_still_s=0)),
+                                    dict(near_beast=dict(observed_s=7, longest_still_s=3)),
+                                    dict(mobile=dict(observed_s=12, longest_still_s=13))])
+def test_the_workshop_probe_requires_an_observed_pursuit(change):
+    assert practice.assess("herbalist-workshop", pursuit())["initial_px"] == 45
+    with pytest.raises(ValueError):
+        practice.assess("herbalist-workshop", pursuit(**change))
+
+
+def test_silence_and_incidental_responses_do_not_become_replies():
+    r = questions()
+    assert practice.assess("questions-first", r) == dict(guest=3, agents=[1, 1, 0], residents=2, reply_phrases=1,
+                                                         next_s=[1.53, None, 8.9])
+    with pytest.raises(ValueError):
+        practice.assess("questions-second", r)
+    r["windows"][-1][0]["delay_s"] = 9.1
+    with pytest.raises(ValueError):
+        practice.assess("questions-first", r)
+
+
+@pytest.mark.parametrize("change", [dict(unknown=1), dict(quiet=True), dict(confirmed=False),
+                                    dict(continued=1), dict(reply_phrases=2), dict(next_within_9s=0)])
+def test_council_receipts_must_agree(change):
+    r = questions()
+    r["exchanges"][0].update(change)
+    with pytest.raises(ValueError):
+        practice.assess("questions-first", r)
+
+
+@pytest.fixture
+def experiment(tmp_path, monkeypatch):
+    monkeypatch.setattr(practice, "CASES", {name: practice.CASES[name] for name in ("hello", "walk")})
+    monkeypatch.setattr(practice.vigil_checks, "check_runtime", lambda *args, **kwargs: None)
+    monkeypatch.setattr(practice.vigil_study, "identify", lambda _: dict(assembly="a"*64, executable="b"*64))
+    monkeypatch.setattr(practice.vigil_matrix, "source", lambda: "c"*64)
+    root, public = tmp_path / "private", tmp_path / "public"
+    game = Path("LocalOnly")
+    ran = []
+
+    async def exercise(name, folder, player):
+        ran.append(name)
+        assert (root / "plan.json").is_file()
+        folder.mkdir()
+        (folder / "private-Secret.log").write_text("VIGIL_STUDY seeded-v1\nVIGIL_CHANNELS 7\nSecret\n")
+        for seat in range(1, 5):
+            (folder / f"seat-{seat}.log").write_text("Secret\n")
+        practice.files.save(folder / "street.json", street(name))
+
+    monkeypatch.setattr(practice, "exercise", exercise)
+
+    def run(*names):
+        asyncio.run(practice.run(root, game, names))
+
+    def score():
+        practice.score(root, game, public)
+
+    return root, public, ran, run, score
+
+
+def test_independent_shards_recheck_each_case_and_export_only_counters(experiment, monkeypatch):
+    root, public, ran, run, score = experiment
+    for names in ((), ("hello", "hello"), ("unknown",)):
+        with pytest.raises(ValueError):
+            run(*names)
+    assert not root.exists()
+    run("walk")
+    with pytest.raises(ValueError):
+        score()
+    assert not public.exists()
+    run("hello", "walk")
+    run("walk", "hello")
+    assert ran == ["walk", "hello"]
+    score()
+    practice.files.verify(public)
+    report = practice.files.read_json(public / "report.json")
+    assert report["totals"]["rooms"] == 2 and report["totals"]["guests"] == 8
+    for path in public.iterdir():
+        assert all(tag not in path.read_text() for tag in (str(root.parent), "Secret", "LocalOnly"))
+    monkeypatch.setattr(practice.vigil_matrix, "source", lambda: "d"*64)
+    with pytest.raises(ValueError):
+        run("walk")
+    assert ran == ["walk", "hello"]
+
+
+@pytest.mark.parametrize("file", ["seat-3.log", "street.json", "verified.json", "private-Secret.log"])
+@pytest.mark.parametrize("tamper", ["bytes", "symlink"])
+def test_receipts_commit_to_full_private_data_and_direct_files(experiment, file, tamper):
+    root, public, ran, run, score = experiment
+    run("walk", "hello")
+    target = root / "hello" / file
+    if tamper == "symlink":
+        original = target.rename(root / "old")
+        target.symlink_to(original)
+    elif file == "verified.json":
+        target.write_text("{}")
+    else:
+        target.write_bytes(target.read_bytes() + b"\n")
+    for attempt in (lambda: run("hello"), score):
+        with pytest.raises((RuntimeError, ValueError)):
+            attempt()
+    assert ran == ["walk", "hello"] and not public.exists()
+
+
+def test_reuse_of_one_process_log_cannot_inflate_the_cohort(experiment):
+    root, public, _, run, score = experiment
+    run("hello", "walk")
+    target = root / "hello" / "seat-1.log"
+    target.unlink()
+    os.link(root / "walk" / "seat-1.log", target)
+    with pytest.raises(ValueError, match="already used"):
+        score()
+    assert not public.exists()
+
+
+def test_interrupted_room_is_never_restarted_in_place(experiment):
+    root, public, ran, run, score = experiment
+    run("hello")
+    (root / "walk").mkdir()
+    with pytest.raises(ValueError):
+        run("walk")
+    with pytest.raises(ValueError):
+        score()
+    assert ran == ["hello"] and not public.exists()

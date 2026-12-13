@@ -285,3 +285,19 @@ def test_rehearsal_requires_consistent_ears_and_distinguishes_a_named_request():
     seats[-1].gaps.add(1)
     with pytest.raises(RuntimeError, match="incomplete"):
         check.check_counts("named", seats)
+
+
+@pytest.mark.parametrize("case,intent", [("short", "decline"), ("packed", "ready"), ("kit", "accept_kit")])
+def test_supplies_rehearsal_counts_the_actual_answer_and_rejects_another(case, intent):
+    import vigil_street_check as check
+    seats = [stats.Seat() for _ in range(3)]
+    line = "Марта, " + check.OFFERS["kit"][0]
+    rows = [street_line(1, 8, line, age=1), utter(2, 5, intent)]
+    for seat, me in zip(seats, (5, 2, 7)):
+        view = observation(1, me, "day", rows)
+        view.watch.earshot.participants.add(ref=7, name="Дан")
+        seat.see(view, 1.)
+    assert check.check_counts(case, seats, first=True) == dict(
+        accepted=int(case == "kit"), answers=0, ready=int(case == "packed"), declined=int(case == "short"))
+    with pytest.raises(RuntimeError):
+        check.check_counts("short" if case != "short" else "packed", seats, first=True)

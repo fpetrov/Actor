@@ -1,4 +1,4 @@
-"""Rehearse a spontaneous request from a nearby player without choosing a recipient."""
+"""Rehearse spontaneous requests from a nearby player, including invitations by name."""
 from __future__ import annotations
 
 import argparse
@@ -34,6 +34,9 @@ OFFERS = {
     "mill": ("Пойдём вместе к мельнице?", "accept_meet"),
     "cancel": ("Встретимся у мельницы?", "accept_meet"),
 }
+SUPPLIES = {"short": ("Resin", 2, "decline"), "packed": ("Bandage", 3, "ready")}
+for _case, (_, _, _answer) in SUPPLIES.items():
+    OFFERS[_case] = (OFFERS["kit"][0], _answer)
 
 
 def require(yes, msg):
@@ -150,17 +153,41 @@ async def follow_up(steps, leader, volunteer, reply, names, case):
     return dict(typing_px=offset, waited_s=waited, same_speaker=True, **walked)
 
 
+async def prepare(session, case):
+    """Make a real purchase before the question. All agents start play in the square."""
+    w = local.state(session)
+    require(w.coins == 3 and not w.inventory, "Expected the ordinary empty bag")
+    steps = SkillScheduler(session, SkillRegistry.discover())
+    if case == "kit":
+        # Same trip as the other two conditions without spending a coin.
+        await command(steps, "navigate", place="shop", within=18)
+    else:
+        item, cost, _ = SUPPLIES[case]
+        await command(steps, "market", item=item, max_spend=cost)
+    await command(steps, "navigate", place="point", x=w.position.x, y=w.position.y, within=5.)
+    w = local.state(session)
+    if case in SUPPLIES:
+        require(w.coins == 3 - cost and any(i.item == item and i.count for i in w.inventory),
+                "Failed to prepare the shopping case")
+    return dict(starting_coins=w.coins, carried_kit=any(i.item == "Bandage" and i.count for i in w.inventory))
+
+
 def check_counts(case, seats, *, first=False):
     rows = stats.summary(seats, True)["agents"]
     require(len(rows) == 3 and all(s["street"] and not s["incomplete"] for s in rows),
             "Missing listeners or incomplete local counts")
-    totals = {key: sum(s["street"][key] for s in rows) for key in ("accepted", "answers", "requests")}
-    expected = 0 if case in ("hello", "resume", "passing") else 2 if case == "detour" else 1
+    totals = {key: sum(s["street"][key] for s in rows)
+              for key in ("accepted", "answers", "requests", "declined", "ready")}
+    expected = 0 if case in ("hello", "resume", "passing", *SUPPLIES) else 2 if case == "detour" else 1
     require(totals["accepted"] == expected, "Local counts disagree with confirmed commitments")
     require(totals["answers"] == int(case in ("hello", "chat", "quick", "resume", "passing")),
             "Local counts disagree with the guest's greeting or question")
     if case == "named" or first:
         require(totals["requests"] == 1, "A named request was attributed to bystanders")
+    if first:
+        require(totals["declined"] == int(case == "short") and totals["ready"] == int(case == "packed"),
+                "Unexpected answer to the named request")
+        return {k: totals[k] for k in ("accepted", "answers", "declined", "ready")}
     return dict(accepted=totals["accepted"], answers=totals["answers"])
 
 
@@ -172,6 +199,7 @@ async def exercise(sessions, case, *, counts=False, first=False):
     guest = local.state(leader).earshot
     names = dialogue.vocabulary({p.ref: p.name for p in guest.participants})
     group = {local.state(s).earshot.self: s for s in agents}
+    initial = await prepare(agents[0], case) if first and case != "walk" else {}
     invite, expected = OFFERS[case]
     if case == "named" or first:
         # Use a public handle from the caller's own directory. The last
@@ -207,8 +235,8 @@ async def exercise(sessions, case, *, counts=False, first=False):
                                                        for r in replies(w)))
         print("Heard", case, dialogue.interpret(reply.words, names).intent, flush=True)
         if first:
-            require(reply.person == chosen, "A bystander took the first seat's invitation")
-        outcome = {}
+            require(reply.person == chosen, "A bystander answered the first seat's invitation")
+        outcome = dict(initial)
         if case in ("walk", "named"):
             if case == "named":
                 require(reply.person == chosen, "A bystander took the named invitation")
@@ -242,7 +270,7 @@ async def exercise(sessions, case, *, counts=False, first=False):
                 r.person == reply.person and r.target == guest.self and r.number > reply.number
                 and r.kind == "talk" and dialogue.interpret(r.words, names).intent == "kit_done"
                 for r in w.earshot.recent), timeout=5)
-            outcome = dict(remaining_coins=receipt.coins, stocked=True, reported=True)
+            outcome.update(remaining_coins=receipt.coins, stocked=True, reported=True)
         elif case == "order":
             await local.wait_watch(volunteer, lambda _: local.work(volunteer).order.completed_today > 0, timeout=65)
             outcome = dict(delivered=True)
@@ -251,15 +279,21 @@ async def exercise(sessions, case, *, counts=False, first=False):
             outcome = dict(council=True, caller=jobs.read_view(volunteer)[1].called_by_self)
             require(outcome["caller"], "Another player called the council")
         # Check the complete overlap window even if the action finished quickly.
-        if case in ("hello", "chat", "quick", "resume", "passing", "walk", "named", "kit", "mill", "cancel"):
+        if case in ("hello", "chat", "quick", "resume", "passing", "walk", "named", "kit", "mill", "cancel", *SUPPLIES):
             await local.wait_watch(leader, lambda w: any(r.words == invite and r.person == guest.self
                                                          and r.age >= 7 for r in w.earshot.recent), timeout=10)
         final = replies(local.state(leader))
         require(len(final) == 1 and final[0].number == reply.number, "Duplicate or missing volunteer")
+        if case in SUPPLIES:
+            turns = [r for r in local.state(leader).earshot.recent if r.person in group and r.target == guest.self
+                     and r.number > origin.number and dialogue.interpret(r.words, names).intent in
+                     ("decline", "accept_kit", "kit_done", "ready")]
+            require(len(turns) == 1 and turns[0].number == reply.number, "Unexpected second answer")
+            outcome.update(answer=expected, other_answers=0)
     if counts:
         outcome["local_counts"] = check_counts(case, observers, first=first)
     return dict(case=case, recipients=len(agents), echoes=1, delay_s=delay, contact_px=gap,
-                first_volunteered=volunteer is agents[0], **outcome)
+                first_replied=volunteer is agents[0], **outcome)
 
 
 # Seeded-v1 draws. The operator can check the first guest's allegiance after
@@ -268,13 +302,14 @@ FIRST = {2632: "villager", 2607: "werewolf", 2609: "vampire"}
 
 
 async def check(player, output, case, seed=2632, *, counts=False, first=False):
-    if first and case not in ("walk", "kit"):
+    first = first or case in SUPPLIES
+    if first and case not in ("walk", "kit", *SUPPLIES):
         raise ValueError("Use a walk or kit invitation when addressing the first seat")
     async with local.room(player, output, 4, seed=seed) as sessions:
         result = await exercise(sessions, case, counts=counts, first=first)
         require(local.state(sessions[0]).role == FIRST[seed], "Unexpected practice draw")
         if first:
-            require(result["first_volunteered"], "Another traveller accepted the invitation")
+            require(result["first_replied"], "Another traveller answered the invitation")
         result["first_addressed"] = first
         result["seed"] = seed
     with (output / "street.json").open("x", encoding="utf-8") as stream:
@@ -292,6 +327,6 @@ if __name__ == "__main__":
     parser.add_argument("--counts", action="store_true", help="Compare the guest's echoes to the private counters")
     parser.add_argument("--first", action="store_true", help="Call the first agent by name for a walk or kit")
     args = parser.parse_args()
-    if args.first and args.case not in ("walk", "kit"):
+    if args.first and args.case not in ("walk", "kit", *SUPPLIES):
         parser.error("Use --first with --case walk or kit")
     asyncio.run(check(args.player, args.output, args.case, args.seed, counts=args.counts, first=args.first))

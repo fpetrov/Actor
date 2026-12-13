@@ -144,6 +144,7 @@ async def exercise(sessions, args):
 async def check(args):
     async with local.room(args.player, args.output, 4, seed=args.seed) as sessions:
         result = await exercise(sessions, args)
+    result.update(seed=args.seed, baseline=args.baseline, place=args.place, follow=args.follow)
     with (args.output / "escape.json").open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
     print("Verified", result, flush=True)

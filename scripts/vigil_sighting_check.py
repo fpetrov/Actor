@@ -92,6 +92,7 @@ async def exercise(sessions, *, baseline=False, council=False, near=False):
 async def check(args):
     async with local.room(args.player, args.output, 4, seed=args.seed) as sessions:
         result = await exercise(sessions, baseline=args.baseline, council=args.council, near=args.near)
+    result.update(seed=args.seed, baseline=args.baseline, council=args.council, near=args.near)
     with (args.output / "sighting.json").open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
     print("Verified", result, flush=True)
