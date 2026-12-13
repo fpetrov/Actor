@@ -17,7 +17,7 @@ import sys
 
 from actor_research import artifacts as files, qwen
 from actor_runtime.reactions import AdviceUsage
-from actor_vigil import morning, strategy
+from actor_vigil import strategy
 
 import play_vigil
 import vigil_audit
@@ -78,6 +78,7 @@ BRAINS = {
     "listener": Case("actorctl", 4, 1116, brain="vigil-company", profile="listener"),
     "witness": Case("actorctl", 4, 2497, brain="vigil-company", profile="witness"),
     "visit": Case("actorctl", 4, 2795, brain="vigil-company", profile="visit"),
+    "morning": Case("actorctl", 4, 1750, brain="vigil-company", profile="morning"),
 }
 LOCAL = {
     "local-cli": Case("actorctl", 4, 660, brain="vigil-local"),
@@ -178,9 +179,10 @@ def participation(c, row, profiles):
             data["visit_plans"] = n
         if c.profile == "morning":
             chosen = row.get("opening_choices")
-            require(type(chosen) is dict and chosen.keys() <= set(morning.ACTIONS)
-                    and all(type(n) is int and n > 0 for n in chosen.values())
-                    and 1 <= sum(chosen.values()) < agents)
+            # The released profile chose provision for every trade. A legal
+            # but different first action would fail to test this installation.
+            require(type(chosen) is dict and chosen.keys() == {"provision"}
+                    and type(chosen["provision"]) is int and 1 <= chosen["provision"] < agents)
             data["opening_choices"] = dict(chosen)
         data["proposals"] = numbers(row["proposals"], *(k for k in ("ensemble", "q", "rules", "outside_scope")
                                                        if k in row["proposals"]))

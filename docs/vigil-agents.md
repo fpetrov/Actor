@@ -479,10 +479,12 @@ python scripts/vigil_handoff.py --player "$PLAYER" --output build/transfer-test
 
 ### Как подключить выученную первую цель
 
-[Протокол обучения](../experiments/vigil-morning/README.md) сохраняет по одному варианту для каждой из шести профессий. После обучения передайте проверенную папку со сводкой и временными рядами в сборщик профиля. Пилотные замеры для этого не подходят.
+[Готовый профиль](../examples/vigil/morning.json) выбирает покупку повязки в начале дня. Выбор появляется только у мирного жителя со свободным рюкзаком и тремя монетами, когда доступны все три первых дела. Срочная задача или уже данное обещание остаются в силе. Чтобы сыграть с такими агентами, укажите `--model examples/vigil/morning.json` в `scripts/play_vigil.py`. Обычная стратегия игры сохранилась.
+
+На [48 тренировочных стартах](../experiments/vigil-morning/README.md#what-the-48-starts-taught) у всех шести профессий получился один выбор. Повязка оказывалась у жителя раньше, деревня завершала работу позже. Здесь измеряли первые 45 игровых секунд. Преимущество в этом отрезке само по себе ничего не доказывает о победах. Чтобы заново собрать профиль, передайте проверенную папку с тренировочными рядами. Пилотные замеры для этого не подходят.
 
 ```sh
-python scripts/vigil_strategy.py --mode rules --opening build/opening-fit --output build/opening.json
+python scripts/vigil_strategy.py --mode rules --opening docs/research/results/vigil-morning-fit --output build/opening.json
 python scripts/vigil_room.py --player "$PLAYER" --seats 4 --scenario actorctl \
   --brain vigil-company --model build/opening.json --channels personal \
   --seed 1750 --seconds 340 --output build/watch-opening

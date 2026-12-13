@@ -84,3 +84,29 @@ python scripts/vigil_matrix.py score --config build/transfer-plan.json --opening
 | 1641 | 4 | Search | 0 | 21.5 | 0 |
 
 Early shopping overlapped more time with public readiness in these two examples. The village also completed its tasks later. The target is sensitive to both effects. Neither start contributes to training or testing. Recompute with `python scripts/vigil_morning.py verify --output docs/research/results/vigil-morning-pilot`.
+
+## What the 48 starts taught
+
+[Training measurements](../../docs/research/results/vigil-morning-fit/report.json) · [Public time series](../../docs/research/results/vigil-morning-fit/blocks.json) · [Frozen test settings](../vigil-social/morning.json) · [Installed profile](../../examples/vigil/morning.json)
+
+All 144 training rooms and 576 guest records passed the checks on `700b7dd`. The first attempt at 1676, index 0, lost a guest after the clients had joined, before the synchronized start. It lacked a completion receipt and was set aside. Repeating the same assignment completed the triple. The 48 starts gave 144 civilian seats, of which 73 never qualified. The remaining 71 qualified in all three assignments, giving 213 recorded choices. There were 25 starts with one eligible villager and 23 with two. For each column, average those villagers within a start before averaging starts.
+
+| First goal | Seconds with a bandage | Seconds with public work done | Seconds with both |
+| --- | ---: | ---: | ---: |
+| Order | 7.33 | 18.10 | 7.19 |
+| Buy a bandage | 37.02 | 14.28 | 14.11 |
+| Search | 6.64 | 17.39 | 6.45 |
+
+The table measures time already in each state during the 45-second window. Starting with a purchase gave 6.92 more seconds of joint readiness than the order while the village spent 3.83 fewer seconds with the work done. These trade-offs depend on the other travellers and may change if everyone follows the same rule.
+
+| Trade | Eligible starts | Order, s | Buy, s | Search, s | Buy minus order, s | Smallest gain after omitting one start, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lamplighter | 10 | 7.21 | 17.65 | 6.08 | 10.44 | 8.42 |
+| Baker | 11 | 6.75 | 12.44 | 6.02 | 5.69 | 4.25 |
+| Herbalist | 11 | 10.23 | 13.22 | 8.44 | 2.99 | 1.59 |
+| Miller | 12 | 8.59 | 16.38 | 7.54 | 7.78 | 7.15 |
+| Bell keeper | 15 | 4.71 | 14.39 | 5.14 | 9.69 | 8.56 |
+| Carpenter | 12 | 7.28 | 12.40 | 6.41 | 5.12 | 4.04 |
+| Pooled by start | 48 | 7.19 | 14.11 | 6.45 | 6.92 | 6.53 |
+
+The Herbalist barely cleared the 1.5-second stability margin. Every profession chose the same first action, so conditioning on profession added no choice beyond the pooled policy. The transfer plan at `09cc4db` has four arms including the repeat. There are 72 full watches on 18 new starts. Buying once covers both learned policies. Both the current code and `fe11b7c` generated identical test settings. The installed profile records the SHA-256 of the training report and carries no observations.

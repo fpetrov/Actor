@@ -178,3 +178,22 @@ def test_a_disjoint_shard_cannot_start_with_a_different_build(tmp_path, monkeypa
         lab.score(tmp_path, study, player, "train", tmp_path / "rejected")
     assert list(tmp_path.iterdir()) == [tmp_path / "plan.json"]
     lab.files.check_plan(tmp_path / "plan.json", config)
+
+
+def test_full_watches_and_installed_first_job_derive_from_identical_training_rows():
+    from pathlib import Path
+    import json
+    import vigil_morning
+    import vigil_strategy
+
+    root = Path(__file__).parents[2]
+    fit = root / "docs/research/results/vigil-morning-fit"
+    config = json.loads((fit / "config.json").read_text())
+    expected = vigil_morning.transfer(fit, config["build"])
+    assert expected == json.loads((root / "experiments/vigil-social/morning.json").read_text())
+    assert set(expected["arms"]) == {"order", "repeat", "provision", "search"}
+    assert len(expected["seeds"]) == 18 and not set(expected["seeds"]) & set(config["plan"]["train"])
+    profile = vigil_strategy.compile_profile("rules", opening=fit)
+    installed = (root / "examples/vigil/morning.json").read_bytes()
+    assert profile.encode() == installed
+    assert json.loads(installed)["settings"]["first_jobs"] == ["provision"] * 6
