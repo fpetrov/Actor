@@ -1,0 +1,29 @@
+{
+  "fit_sha256": "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a",
+  "guide": "transfer_ballot",
+  "logs": "2f99fa40d2d6453fd45f4a31614234c11dc40d1c92379464f25a805967e70625",
+  "panel": "verdict",
+  "scores": "4aed0ec74bbd2704f338a42258fd10b0e691d8c140a6d36e0c49efc4d57dfd50",
+  "seats": 4,
+  "seeds": [
+    1800,
+    1801,
+    1802,
+    1803,
+    1804,
+    1805,
+    1806,
+    1807,
+    1808,
+    1809,
+    1810,
+    1811,
+    1812,
+    1813,
+    1814,
+    1815
+  ],
+  "situations_sha256": "0ee7947a9bd48a2e5c373ba13553596e0cd622cba08d8d6401646bdf51a32ad1",
+  "study": "vigil.substitutions.v1",
+  "weights_sha256": "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a"
+}

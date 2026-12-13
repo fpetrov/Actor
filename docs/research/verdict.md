@@ -56,3 +56,66 @@ PYTHONPATH=scripts python -c 'from pathlib import Path; from vigil_substitutions
 An independent [enumeration](../../runtime/tests/test_vigil_substitutions.py) compares the four new tallies against the individual slips for all 1,296 legal original choices of four controlled voters on six seats, sampling two fixed resident votes per example. For example, a 2–1 lead with one abstention disappears when the lone opposing voter abstains. Two abstentions prevent exile even with no other named candidate.
 
 Use `python scripts/vigil_substitutions.py --scores SCORES --logs LOGS --root PRIVATE_VERDICT --output NEW_DIRECTORY` on the verified original runs. With a public archive, replace `--root PRIVATE_VERDICT` by `--replay PUBLIC_SUBSTITUTIONS`. The latter verifies the starting counts and repeats all contrasts from anonymous observations. It cannot authenticate the underlying speech or derive different decisions.
+
+## What the form of an accusation changed
+
+[Paired starts](explorer/index.html#verdict/resident_correct/plain_village) · [Counts and intervals](results/vigil-verdict/report.json) · [Room checks](results/vigil-verdict-logs/report.json) · [First-day ballots](results/vigil-verdict/cells.json)
+
+These runs use extension 1.3.0 with the earlier 23-second discussion. The current 60-second council has the same accusation rule. It allows more exchanges, so vote frequencies may change. All 80 games reached the verdict. Each council had four travellers and two ordinary residents. Each traveller returned a confirmed ballot, including abstentions. All 320 traveller ballots reconciled with the public totals. No authority or guest in a scored room logged an exception. Three initial attempts at two starts stopped before the second guest connected. We retained the diagnostics and restarted the same assignments. The first control and its repeat used independent runs.
+
+**Ordinary residents voted against the marked traveller 45 times in 64 opportunities when civilian speakers used the official accusation and zero times in 64 when they expressed suspicion conversationally.** Those 128 ballots come from 16 paired starts. The repeat is excluded from that comparison. A form of words here also activates a server action. The result measures that mechanic. It does not show that listeners found one sentence more persuasive.
+
+Each row below covers 16 watches. “Official” means the standard accusation. “Plain” means a sentence understood by the travelling agents. Endorsements count accepted speech acts by civilian travellers and the marked traveller respectively. The three numbers under resident votes count votes against the marked traveller, votes against an innocent person and abstentions. Controlled civilians never selected an innocent person in this experiment.
+
+| Civilian / marked language | Endorsements | Resident votes | Correct civilian ballots / 48 | Exiles marked / innocent / none | Village wins |
+|---|---:|---:|---:|---:|---:|
+| Official / official | 26 / 8 | 21 / 3 / 8 | 26 | 5 / 1 / 10 | 8 |
+| Plain / official | 28 / 9 | 0 / 12 / 20 | 28 | 2 / 5 / 9 | 5 |
+| Official / plain | 28 / 9 | 24 / 0 / 8 | 28 | 8 / 0 / 8 | 9 |
+| Plain / plain | 28 / 9 | 0 / 0 / 32 | 28 | 5 / 0 / 11 | 6 |
+| Official repeat | 28 / 8 | 22 / 3 / 7 | 28 | 6 / 1 / 9 | 9 |
+
+The paired main effect averages over both settings for the other side. The interaction is the difference of those differences. The unit is correct resident ballots per watch, ranging from zero to two. [Exact sign flips](../../scripts/vigil_contrasts.py) use all 65,536 assignments per contrast. The interval is a paired 95% bootstrap interval. Holm correction covers three tests.
+
+| Switch to plain wording | Mean difference | Interval | Starts with fewer / same / more | Two-sided p | Adjusted p |
+|---|---:|---:|---:|---:|---:|
+| Civilians | −1.406 | [−1.719, −1.031] | 14 / 2 / 0 | .000122 | .000366 |
+| Marked speaker | +0.094 | [0, +0.250] | 0 / 14 / 2 | .500 | 1 |
+| Interaction | −0.188 | [−0.500, 0] | 2 / 14 / 0 | .500 | 1 |
+
+Dropping any one start put the civilian effect between −1.500 and −1.367. The repeated control changed correct resident votes at two starts, one by −1 and one by +2, averaging +0.063 [−0.188, +0.375]. The main civilian change also increased resident abstentions by 1.125 and incorrect choices by 0.281 per game. The paired change in village wins was −0.188 [−0.375, 0]. Win comparisons are secondary.
+
+### How much influence did the travellers retain?
+
+Hold all other ballots fixed, even those of the two residents. The entries show the fewest civilian travellers who would have to switch their ballots to guarantee that the marked traveller alone leads above abstentions. The last two columns describe cases in which no subset could guarantee that outcome.
+
+| Civilian / marked language | Already sole leader | One switch | Several | At best tied | Unable even to tie above abstentions |
+|---|---:|---:|---:|---:|---:|
+| Official / official | 5 | 4 | 6 | 1 | 0 |
+| Plain / official | 2 | 0 | 2 | 5 | 7 |
+| Official / plain | 8 | 2 | 6 | 0 | 0 |
+| Plain / plain | 5 | 0 | 4 | 0 | 7 |
+| Official repeat | 6 | 3 | 6 | 1 | 0 |
+
+In four plain / official games and one plain / plain game all three civilians cast correct ballots yet the monster escaped the vote. With official speech on both sides or the repeat this never happened. The final server outcomes for the five rows were respectively 5, 2, 8, 5 and 6 expulsions of the marked traveller, 3, 3, 1, 1 and 3 watches completed with the village ready, and 8, 11, 7, 10 and 7 losses with wounds at dawn.
+
+[At first vote](results/vigil-cutoff-verdict/report.json) mean multiclass Brier error across the 240 civilian observations was 0.2522. It was 0.2052 at the end. [Twenty-one first threshold crossings](results/vigil-later-verdict/report.json) followed the vote, 19 after seeing the transformation and two after hearing speech. All identified the right person. Nobody cast a second confirmed ballot.
+
+### Frozen ballot substitutions
+
+[Recount](results/vigil-substitutions-verdict/report.json) · [Anonymous blocks](results/vigil-substitutions-verdict/blocks.json) · [Calculation](../../runtime/actor_research/substitutions.py)
+
+Every one of the 64 primary rooms could be recounted. We keep the personal histories, the residents' choices and the other side's votes fixed. We do not resolve a tie by drawing a new lot. There were no shared leads among exclusively innocent candidates.
+
+| Changed private rule | Marked alone leads | Tied with marked | Innocent alone leads | No exile |
+|---|---:|---:|---:|---:|
+| Neither | 20 | 3 | 3 | 38 |
+| Civilians only | 32 | 6 | 0 | 26 |
+| Marked only | 16 | 0 | 0 | 48 |
+| Both | 27 | 0 | 0 | 37 |
+
+The frozen table changed 74 of 192 civilian choices. Correct ballots rose from 110 to 134, errors rose from zero to 50 and abstentions fell from 82 to eight. The marked traveller changed 35 of 64 votes, bringing their abstentions from 29 to 64. This explains why a reduction in innocent leaders can coexist with fewer sole marked leads. An extra white stone raises the threshold even when it costs an innocent candidate a vote.
+
+The civilian main effect on a sole marked lead was +0.180 (6 positive starts, 10 unchanged, adjusted p = .09375). The marked main effect was −0.070 (5 negative, 11 unchanged, adjusted p = .125). Their interaction was −0.016 (one start each way, adjusted p = 1). Omitting each start in turn gave ranges [+0.150, +0.192], [−0.075, −0.058] and [−0.033, +0.017]. In the 16 control repeats the same four recounts produced 6, 10, 6 and 10 sole marked leads, respectively. Civilian ballots went from 28 correct, zero errors and 20 abstentions to 34 correct, 14 errors and no abstentions. Marked abstentions went from eight to 16.
+
+**Decision.** Keep a distinct public accusation for agents that intend to involve residents. Preserve the conversational wording for answers about uncertainty. Keep the learned ballot selector optional. In the fixed recount it frequently substituted an error for an abstention, and the primary effects did not pass the adjusted 5% threshold. None of these arithmetic substitutions is a played match.

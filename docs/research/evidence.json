@@ -348,6 +348,11 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-cutoff-verdict": {
+      "code": "72de0824f78ef886cb2316702c4ccc363a096763",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-cutoff-witness": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",
@@ -540,6 +545,11 @@
     },
     "vigil-later-transfer": {
       "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-verdict": {
+      "code": "72de0824f78ef886cb2316702c4ccc363a096763",
       "entry": "scripts/vigil_later.py",
       "status": "field"
     },
@@ -763,6 +773,11 @@
       "entry": "scripts/vigil_stops.py",
       "status": "profile"
     },
+    "vigil-substitutions-verdict": {
+      "code": "72de0824f78ef886cb2316702c4ccc363a096763",
+      "entry": "scripts/vigil_substitutions.py",
+      "status": "field"
+    },
     "vigil-supply": {
       "code": "774e1af6deeb2831b16ee5b09871c9bb20170a3b",
       "entry": "scripts/vigil_costs.py",
@@ -857,6 +872,21 @@
       "code": "fbb03c5846c92479a9f72212afced8c2289fe53c",
       "entry": "scripts/vigil_reading.py",
       "status": "benchmark"
+    },
+    "vigil-verdict": {
+      "code": "274357ec407abec2b3d70150e27238e82e0a9159",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-verdict-beliefs": {
+      "code": "72de0824f78ef886cb2316702c4ccc363a096763",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-verdict-logs": {
+      "code": "72de0824f78ef886cb2316702c4ccc363a096763",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
     },
     "vigil-waiting-coordination": {
       "code": "7baa879f13d91dccdb33932fa62c197f8e4f12c2",
@@ -961,6 +991,10 @@
     "transfer": {
       "beliefs": "vigil-transfer-beliefs",
       "logs": "vigil-transfer-logs"
+    },
+    "verdict": {
+      "beliefs": "vigil-verdict-beliefs",
+      "logs": "vigil-verdict-logs"
     },
     "witness": {
       "beliefs": "vigil-witness-beliefs",
