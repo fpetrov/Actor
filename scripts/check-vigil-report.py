@@ -33,6 +33,10 @@ PROBE = """
             throw new Error("Bad links " + study);
         for (const metric of Object.keys(data.metrics).slice(offset, offset + 5)) {
             select("metric", metric);
+            const source = data.cutoff?.metrics.includes(metric) ? data.cutoff : data;
+            if (!document.querySelector("#source").href.endsWith("/" + source.archive + "/report.json") ||
+                document.querySelector("#config").textContent !== source.config)
+                throw new Error("Mismatched report for " + metric);
             checkLayout();
             const buttons = document.querySelectorAll("#forest button");
             if (buttons.length !== data.arms.length - 1) throw new Error("Bad arm count");

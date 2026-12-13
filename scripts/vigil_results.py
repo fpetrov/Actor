@@ -122,6 +122,33 @@ def archive_name(name):
     return "vigil-" + name + ("-panel" if name == "reword" else "")
 
 
+def log_name(name):
+    return {"agents": "vigil-agent-logs", "channels": "vigil-channel-logs"}.get(name, archive_name(name) + "-logs")
+
+
+def include_cutoff(root, name, plan, manifest, cells, report, result):
+    """Attach only fully observed comparisons tied to this exact score and native log archive."""
+    import vigil_cutoff
+    archive = "vigil-cutoff-" + name
+    folder = root / archive
+    if not folder.exists():
+        return
+    meta = artifacts.verify(folder)
+    logs = artifacts.verify(root / log_name(name))
+    cfg = dict(**vigil_cutoff.design(name), scores=manifest["source_manifest_sha256"],
+               logs=logs["source_manifest_sha256"])
+    if ("blocks.json" not in meta["files_sha256"] or artifacts.digest(cfg) != meta["config_sha256"]):
+        raise ValueError("Stale belief comparison or incomplete observations")
+    raw = artifacts.read_json(folder / "blocks.json", 3_000_000)
+    computed = vigil_cutoff.calculate(name, plan, raw, cells["values"], report["totals"])
+    expected = dict(config_sha256=meta["config_sha256"], **computed)
+    if artifacts.digest(expected) != artifacts.digest(artifacts.read_json(folder / "report.json")):
+        raise ValueError("The decision-time comparison did not reproduce")
+    if computed["complete"]:
+        result["metrics"].update(computed["metrics"])
+        result["cutoff"] = dict(archive=archive, config=meta["config_sha256"], metrics=vigil_cutoff.METRICS)
+
+
 def read_panel(root, name):
     folder = root / archive_name(name)
     if folder.is_symlink():
@@ -135,7 +162,9 @@ def read_panel(root, name):
     if (report["config_sha256"] != manifest["config_sha256"]
             or Panel.model_validate(cfg["panel"]) != plan):
         raise ValueError("The archived treatments differ from the protocol")
-    result = project(name, plan, artifacts.read_json(folder / "cells.json", 8_000_000), report)
+    cells = artifacts.read_json(folder / "cells.json", 8_000_000)
+    result = project(name, plan, cells, report)
+    include_cutoff(root, name, plan, manifest, cells, report, result)
     result.update(config=digest(manifest["config_sha256"]), assembly=digest(cfg["build"]["assembly"]),
                   archive=archive_name(name))
     return result

@@ -84,7 +84,9 @@
     marked_overheard: ["Услышано монстром", "Сколько чужих реплик об обмене услышал монстр в качестве прохожего."],
     exchange_wait_s: ["Ожидание при обмене", "Сумма по участникам за партию.", "с"],
     village_win: ["Победы деревни", "Доля партий с победой мирных по решению сервера.", "%"],
-    belief_brier: ["Ошибка прогноза роли", "Средняя оценка Брайера у мирных в конце партии. Меньшее значение означает более точное распределение подозрений.", "Brier"],
+    belief_brier: ["Ошибка в конце партии", "Средняя ошибка Брайера у мирных к концу игры. При раннем изгнании у них было меньше времени на сбор улик.", "Brier"],
+    decision_brier: ["Ошибка к первому голосу", "Подозрения мирных в момент первого голосования. Ночные сведения ещё не учтены. Меньшая ошибка Брайера означает более точный прогноз роли.", "Brier"],
+    later_brier_change: ["Изменение после голоса", "Из ошибки в конце партии вычли ошибку при первом голосовании. Отрицательное число означает, что к концу игры мирные точнее распознали роль.", "Brier"],
     civilian_survival: ["Выживание мирных", "Доля выживших среди трёх управляемых мирных участников.", "%"],
     correct_ballots_per_civilian: ["Верные голоса мирных", "Число мирных, чей последний подтверждённый голос был против монстра, делённое на число мирных. В знаменатель входят и те, кто не голосовал.", "%"],
     initiated: ["Начатые разговоры", "Первые реплики без ссылки на предыдущую, включая предложения помощи, вопросы, предупреждения и показания. В одной беседе может быть несколько таких обращений."],
@@ -220,6 +222,9 @@
   function render(key) {
     const data = studies[current];
     activeMetric = metricPicker.value;
+    const source = data.cutoff?.metrics.includes(activeMetric) ? data.cutoff : data;
+    get("source").href = "../results/" + source.archive + "/report.json";
+    get("config").textContent = source.config;
     const [title, description, unit] = metrics[activeMetric];
     const rows = data.metrics[activeMetric], ref = data.reference;
     const digits = unit === "%" ? 1 : unit === "Brier" ? 4 : 2;
@@ -275,9 +280,7 @@
     const n = panel.seeds.length, m = panel.arms.length;
     get("count").textContent = n + " × " + m + " = " + n * m + " партий";
     get("context").textContent = context;
-    get("source").href = "../results/" + panel.archive + "/report.json";
     get("protocol").href = "../../../experiments/vigil-social/" + current + ".json";
-    get("config").textContent = panel.config;
     get("assembly").textContent = panel.assembly;
     select(metricPicker, Object.keys(panel.metrics), metrics,
       Object.hasOwn(panel.metrics, metric) ? metric : defaultMetric);
