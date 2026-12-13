@@ -206,10 +206,16 @@ def changed(action: Action, before: View, after: View) -> bool:
             consumed = "Bolt" if action.item == "Crossbow" else action.item
             return after.total(consumed) < before.total(consumed)
         case "rescue":
-            return (after.total("Bandage") < before.total("Bandage") and
-                    (old.bleeding and not now.bleeding or
-                     any(p.wounded and (target := after.person(p.ref)) is not None and not target.wounded
-                         for p in before.nearby.people)))
+            if (old.out or now.out or old.stamp.round != now.stamp.round or old.stamp.day != now.stamp.day
+                    or before.phase != after.phase or before.phase not in ("day", "night")
+                    or after.total("Bandage") != before.total("Bandage") - 1):
+                return False
+            # HurtVillagerNear always chooses a bleeding owner first.
+            # A neighbour recovering at the same moment is not evidence.
+            if old.bleeding:
+                return old.wounded and not now.bleeding and not now.wounded
+            return any(p.wounded and (target := after.person(p.ref)) is not None and not target.wounded
+                       for p in before.nearby.people)
         case "interact":
             return now.runes > old.runes or now.lunge_cooldown > old.lunge_cooldown
         case "transform":

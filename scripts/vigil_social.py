@@ -10,7 +10,7 @@ import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import alerts, field_choices, markets, rests, supplements
+from actor_research import alerts, field_choices, markets, recovery, rests, supplements
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, strategy, testimony, training, triage, warnings)
@@ -107,6 +107,8 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
                           stock_delta=d.after.facts["item.bandage"] - x["item.bandage"])
         if "warning_hold" in x:
             survey["warning_hold"] = x["warning_hold"]
+        if d.choice == "recover":
+            survey["self_care"] = recovery.receipt(d)
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
                         **survey,
                         "job": d.result.job, "generation": d.before.generation, "segment": d.segment,
@@ -147,6 +149,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
         "councils": [dict(day=day, revision=revision, own=own)
                      for day, (revision, own) in view.councils.items()],
         "convene_transitions": driver.activity.observed_transitions["convene"],
+        "self_transitions": driver.activity.observed_transitions["recover"],
         "assignment_day": book.day,
         "care": getattr(options, "conduct", "standard"),
         **({"market_sample": {"first": offers.first, "trade": initial.facts["trade"]}} if offers is not None else {}),
@@ -261,7 +264,7 @@ async def run(args, *, bundle=None):
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
                         audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
-                        markets, rests, field_choices, alerts, warnings,
+                        markets, rests, field_choices, alerts, warnings, recovery,
                         *([supplements, strategy, testimony] if witness else [])])
     artifacts.verify(run.path)
 

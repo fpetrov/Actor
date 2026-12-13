@@ -365,3 +365,21 @@ python scripts/play_vigil.py --model build/heed.json --seats 4 --name Иней -
 ```
 
 Use `notice` to observe without waiting, or `delayed` to start the check at six seconds. The ordinary `standard` policy is unchanged.
+
+## When stopping a job is part of getting well
+
+The night patrol can leave a traveller [wounded and bleeding](../../Agents%20Arena/Assets/FordFlat/FordVillagePatrolNight.cs). While bleeding, the owner can still move more slowly. With a bandage available, the [game helps that owner first](../../Agents%20Arena/Assets/FordFlat/FordFlatItems.cs), even if a second patient is nearby. Clearing the wound changes the [generation](../../runtime/actor_vigil/jobs.py) of the controlled seat. The running job loses its permission to act.
+
+In the same 732 watches as the [route audit](#where-an-interrupted-walk-leads), all 29 attempts to treat oneself ended as cancelled jobs. Twelve attempts came from villagers, 15 from werewolves and two from vampires. Eight subsequent jobs started with no wound. Two started wounded, eight lacked the generation field and 11 attempts had no next job. A companion might have helped, the traveller might have been injured twice or the next job might have started much later. We cannot assign a successful treatment to any of the 29 by looking at the next job.
+
+### A recovery observed across a cancellation
+
+The [controller](../../runtime/actor_vigil/duties.py) can now count a separate observation after revoking a single self-care command. The player had to be wounded and bleeding with a bandage. A later snapshot of that same seat, watch, day and phase must show both conditions cleared, the owner still active and exactly one fewer bandage. The Director checks sequence, revision, the generation change and a single cancelled invocation with zero confirmations. This observation gives no extra training reward, does not start a retry and cannot count as helping a neighbour. At the raw Skill level a recovery next door can no longer satisfy this owner's self-care check.
+
+The [reader](../../runtime/actor_research/recovery.py) checks the observations against the original jobs, including first and last revisions, inventory and count of transitions per player. `self_stopped` counts cancelled jobs. `self_cleared` and `self_spent_one` count each piece of evidence independently. `self_observed` requires both and the cancellation checks. An owner can receive two credits only after a fresh injury. Pilot checks revisit five starts chosen for past self-care opportunities. They test the measurement on today's client. These selections cannot estimate the frequency of bleeding or any effect on victory.
+
+```sh
+python scripts/vigil_social.py --player "$PLAYER" --seats 4 --channels personal \
+  --seeds 1214 844 2504 2505 1263 --seconds 360 --output build/self-care
+python scripts/vigil_progress.py --batch --root build/self-care
+```

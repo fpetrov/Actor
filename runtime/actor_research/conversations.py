@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from statistics import fmean
 import math
 
-from . import bells, rests
+from . import bells, recovery, rests
 from .stats import rounded
 
 SOCIAL_GOALS = frozenset(("pledged_kit", "observe", "answer", "accompany", "keep_promise", "avoid",
@@ -231,6 +231,7 @@ def grade(players, *, meter=None):
     counts = Counter(games=1, people=len(players), villagers=len(players)-1, village_wins=int(winner == "village"))
     ringing, credits = bells.reconcile(players)
     counts.update(ringing)
+    counts.update(recovery.reconcile(players))
     if any("bell_window" in p for p in players):
         from . import standby
         counts.update(standby.counts(players, monster))

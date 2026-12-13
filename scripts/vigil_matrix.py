@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import alerts, markets, positions, supplements
+from actor_research import alerts, markets, positions, recovery, supplements
 from actor_vigil import warnings
 import vigil_guides
 import vigil_room
@@ -524,7 +524,7 @@ def score(panel, root, output, *, opening=None):
                               **sharing_effects(panel, reports), **conduct_pair(panel, reports, "standby", "equipped"),
                               **conduct_pair(panel, reports, "heed", "delayed"),
                               "totals": {k: v[0] for k, v in reports.items()}}),
-               [sys.modules[__name__], bells, conversations, stats, files, standby, positions, alerts, warnings])
+               [sys.modules[__name__], bells, conversations, stats, files, standby, positions, alerts, warnings, recovery])
     files.verify(output)
 
 

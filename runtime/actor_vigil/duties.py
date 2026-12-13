@@ -127,7 +127,17 @@ class Duties:
         if x["phase"] not in ("day", "night"):
             return Agenda((), "ceremony", 5.)
         if x["bleeding"] and x["can.rescue"] and x["item.bandage"]:
-            return Agenda((objective("recover", 1, interact("rescue"), priority=100),), "recovery")
+            recover = objective("recover", 1, interact("rescue"), priority=100)
+            # Clearing the wound changes generation and revokes the old
+            # actuator. Count only a matched observation, never a retry.
+            if x["wounded"]:
+                recover = replace(recover, transition=(
+                    Check(fact="day", value=x["day"]), Check(fact="phase", value=x["phase"]),
+                    Check(fact="revision", test="gt", value=x["revision"]),
+                    Check(fact="out", value=False), Check(fact="wounded", value=False),
+                    Check(fact="bleeding", value=False),
+                    Check(fact="item.bandage", value=x["item.bandage"] - 1)))
+            return Agenda((recover,), "recovery")
         if x["bench"]:
             return Agenda((objective("finish", 1, action("craft"), priority=70),), "workbench")
         if not x["can_move"] or x["wounded"]:
