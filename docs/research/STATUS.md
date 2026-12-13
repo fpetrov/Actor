@@ -1170,3 +1170,17 @@ Adding a refusal made an ordinary installed `vigil.consult` response 2,070 bytes
 One bystander started a different errand with the caller during the answer. Leave a 2.6 second gap before an unsolicited introduction to a recent speaker or addressee. The first draft included private speech and failed both existing channel-isolation tests in a run of 6,101 passes plus 120 subtests. Base this delay only on ordinary talk and calls. The two failures and 659 other tests passed after the fix. No movement is reserved for this pause. An eight-person synthetic council gave a first open answer at 1.5 s. When the first player declined it came at 3.3 s from a different seat. A named question received no substitute.
 
 Independent size check with a packed five-slot inventory, seven visible neighbours, an eight-person directory and receipt 2,147,483,647 asking for a meeting by the engineer, using `SkillScheduler` over the test connection. Ran all 18 `vigil.consult` topics, repeating item and offer for each of the 16 item identifiers. Of 48 envelopes, the largest was 1,819 bytes. Active street advice measured 1,557 bytes. Active exchange sizes are checked separately above.
+
+## 2026-12-13 · Staggering new errands in a crowd
+
+Compare `226c9d7` with two intervals between pairs in [a stationary opening](../../runtime/tests/test_vigil_crowd.py). Six or eight seats, seven observation intervals from 100 to 400 ms, ordinary speech echoed after two ticks, five seconds of opportunity. In each condition 14 starts have no prompt, 14 ask one person by name and 14 ask the room. Only follow ordinary speech here, to isolate the timing of new offers from private accepts and movement. The first attempt used floor division on the number of samples and missed the four last opportunities at 4.8 s for the two coarsest clocks. Use every tick strictly before 5 s. Repeat for all three versions.
+
+| Delay between pairs | Gaps below 600 ms among the 105 adjacent proposals | Offers before 1.5 s without a prompt | Answers to the 28 prompts | Last proposal |
+| --- | ---: | ---: | ---: | ---: |
+| No stagger | 71 | 49 | 28 | 4.16 s |
+| 720 ms | 2 | 28 | 28 | 4.48 s |
+| 860 ms | 0 | 28 | 28 | 4.80 s |
+
+All three produced 147 proposals. Latest response 640 ms for each. Choose 860 ms when at least four other people are in speaking range. Keep existing timing in smaller groups. Recheck the peer, allow a new approach to lapse if they walk away, and never reserve movement for the spacing. Only ordinary speech and calls affect the brief additional delay. This can cost an introduction if the group disperses. To reproduce, import `openings`, `LINES` and `STRIDES` from the test with `runtime/tests` on the search path. Place `runtime/actor_vigil` from `226c9d7` ahead of this checkout for the first row. For the middle row change only the spacing term in `neighbours.engaged` in a private copy. The test verifies the final row. A separate [eight-client check](../../scripts/vigil_crowd_check.py) measures movement, delivery and hearing in actual play and is still pending.
+
+The offline suite matched 123 studies by SHA-256 before this timing change. These compare replayable data and do not start new matches.

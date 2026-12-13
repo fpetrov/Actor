@@ -97,6 +97,8 @@ class Initiative:
         self.cover = 0
         self.encounter_group = ()
         self.encounter_since = 0.
+        self.opening_day = None
+        self.opening_since = 0.
         self.early_cover, self.informal = early_cover, informal
         self.follow_up = follow_up
         self.visit_end = visits.end(late_visit)
@@ -145,6 +147,8 @@ class Initiative:
 
     def voice(self, frame, v, now):
         b, w = self.book, v.watch
+        if v.phase == "day" and self.opening_day != b.day:
+            self.opening_day, self.opening_since = b.day, now
         # Keep the contact clock running through a cooldown, but not
         # across a departure, change of neighbours or phase transition.
         group = ()
@@ -410,7 +414,8 @@ class Initiative:
             if self.index % 2 == 0 and self.index + 1 < len(ids):
                 peer = ids[self.index + 1]
                 if (peer in local and not (self.audience and peer in self.audience.near_collection)
-                        and not neighbours.engaged(b, peer, now)):
+                        and not neighbours.engaged(b, peer, now, since=self.opening_since,
+                                                   pair=self.index // 2 if len(local) >= 4 else None)):
                     preference = ("aside", "whisper", "talk") if self.index == 0 else ("whisper", "talk")
                     mode = voice_to(peer, preference)
                     # Use the same invitation order for both allegiances.

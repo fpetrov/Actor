@@ -165,10 +165,20 @@ def may_decline(book, view, row, now):
     return now - row.when >= .38 + .63 * (len(order) + order.index(book.me))
 
 
-def engaged(book, peer, now):
-    """Leave room for the neighbour's last exchange before proposing a new errand."""
-    return any(r.day == book.day and r.mode in ("talk", "call") and 0 <= now - r.when < 2.6
-               and peer in (r.speaker, r.target, r.called) for r in reversed(book.turns))
+def engaged(book, peer, now, *, since=0., pair=None):
+    """Stagger unsolicited introductions in a crowd. Never reserve movement."""
+    offset = .86 * pair if pair is not None else 0.
+    if now - since < offset:
+        return True
+    for row in reversed(book.turns):
+        # Even the timing of public introductions must not signal a private turn.
+        if row.day != book.day or row.mode not in ("talk", "call") or row.when > now:
+            continue
+        if peer in (row.speaker, row.target, row.called) and now - row.when < 2.6:
+            return True
+        if pair is not None and now - row.when < .8 + offset:
+            return True
+    return False
 
 
 def can_ask(book, group, since, now):
