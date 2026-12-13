@@ -140,3 +140,46 @@ async def test_answers_return_to_their_caller_and_requests_are_bounded():
     finally:
         await worker.close()
     assert worker.profile["total_tokens"] == 34
+
+
+async def test_request_that_expired_before_its_first_turn_never_enters_the_model():
+    calls, now = [], [12.]
+
+    async def select(cue):
+        calls.append(cue)
+        return cue.options[0]
+
+    a = Opportunity(select, budget=2, seconds=.25, clock=lambda: now[0])
+    assert a.poll(watch(), "missed", state()) is PENDING
+    now[0] += .25
+    await asyncio.sleep(0)
+    assert a.poll(watch(), "missed", state()) is None
+    assert not calls and a.metrics["expired"] == 1
+    await asyncio.sleep(0)
+    assert a.poll(watch(), "fresh", state()) is PENDING
+    await asyncio.sleep(0)
+    assert a.poll(watch(), "fresh", state()) == state().options[0]
+    assert calls == [state()] and a.metrics["accepted"] == 1
+    await a.close()
+
+
+async def test_provider_gets_only_the_remaining_time_even_if_it_absorbs_cancellation():
+    now = [0.]
+    cancelled = asyncio.Event()
+
+    async def select(cue):
+        try:
+            await asyncio.sleep(.4)
+        except asyncio.CancelledError:
+            cancelled.set()
+        return cue.options[0]
+
+    a = Opportunity(select, budget=1, seconds=3., clock=lambda: now[0])
+    assert a.poll(watch(), "deferred", state()) is PENDING
+    now[0] = 2.98
+    try:
+        await asyncio.wait_for(cancelled.wait(), .3)
+        assert a.poll(watch(), "deferred", state()) is None
+        assert not a.metrics["accepted"] and a.metrics["expired"] == 1
+    finally:
+        await a.close()

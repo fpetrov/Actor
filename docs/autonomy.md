@@ -295,9 +295,13 @@ Here `opportunities` is a game-supplied iterator over still-live requests
 on successive observations. It omits already consumed invitations. An
 immutable guard distinguishes a different addressee or new evidence even
 when the public question is identical. Call `gate.discard()` if the request
-ceases to be relevant. A failed, illegal or expired answer lets local
-rules proceed. A slow model never holds the Skill lease. An advisory
-deadline cannot stop a CPU kernel that has already started, so the
+ceases to be relevant. The time budget starts at the first accepted poll.
+An expired request still uses one admission, even if the selector never
+runs. Before entering the selector the gate checks the deadline and
+passes only the remaining time to the async timeout. A failed, illegal
+or expired answer lets local rules proceed. A slow model never holds the
+Skill lease. An advisory deadline cannot stop a CPU kernel that has
+already started, so the
 [local worker](../runtime/actor_research/live.py) charges late work and
 keeps pending requests bounded. See [the adapter](../runtime/actor_vigil/live.py)
 for the finite fields used in the game.

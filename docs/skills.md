@@ -79,17 +79,19 @@ Neither wait needs a heartbeat. Never replay a non-idempotent action just
 because confirmation is missing. Reconcile against an authoritative
 observation before deciding what to do next.
 
-Context has a monotonic `now()` and controlled `actor_id`. Installed Python Skills are trusted local code; the public context API is a capability/lifecycle boundary, rather than a Python sandbox.
+Context has a monotonic `now()` and controlled `actor_id`. Installed Python Skills run as trusted local code. The context controls access to capabilities and their lifetimes. It does not isolate Python code.
 
-MVP scheduling allows one foreground Skill per session, including across separate Scheduler instances. Its declared command set is reserved before execution and retained through cleanup. This prevents competing Skills from writing Locomotion2D. Later scheduling can allow nonconflicting background procedures without changing Skill definitions.
+By default, all schedulers for one session share a single foreground slot. For independent concurrent tasks, `async with skill_lanes(session, registry, travel=..., speech=...) as lanes` partitions the slot into two to eight named schedulers. Each value lists registered Skill IDs. A Skill belongs to at most one lane. Two lanes cannot own the same command capability. Exiting the block stops admissions and drains the outstanding work before anyone can reuse the slot.
 
-Termination revokes normal execution command rights before cleanup. A dedicated cleanup task briefly retains rights to the same owned commands; no stale/background task may refresh them afterward. A command-owning implementation must provide explicit cleanup or it cannot start. Cleanup does not transfer its rights to unrelated child tasks.
+A Skill's monotonic execution budget starts when the scheduler reserves the slot. Time waiting for the first turn on the event loop counts. Before entering `execute` the scheduler checks cancellation, connection, time and any execution guard. The context checks the deadline again on access, including command submission. A result returned at the deadline or later cannot succeed. A command already issued can still take effect.
+
+Termination revokes ordinary command rights. After admission the scheduler calls `cleanup` once, even if the Skill expired before entering `execute`. Give cleanup its own bounded budget and make it safe with no prior state. A dedicated cleanup task can still send a neutral intent using the reserved commands. Child tasks cannot inherit these rights. Command owners must implement cleanup to be eligible for execution.
 
 ## Lifecycle and failure
 
-Every execution path calls cleanup: success, structured failure, exception, cancellation, timeout and session disconnect. `cancel()` waits for termination/cleanup; directly cancelling the task awaiting `run()` also produces a controlled cancelled result after cleanup. A cancellation requested before execution starts cannot leak the foreground reservation.
+Success, structured failure, exceptions, cancellation, timeout and session disconnect all go through cleanup. `cancel()` waits for termination and cleanup. Directly cancelling the task awaiting `run()` also yields a controlled cancelled result after cleanup. A cancellation requested before execution starts cannot leak the foreground reservation.
 
-Execution and cleanup waits are bounded. Cooperative Skills finish promptly; command rights are revoked even when an erroneous implementation ignores cancellation. Such an implementation is reported through cleanup diagnostics and remains a plugin bug rather than being given continued command access.
+The scheduler bounds execution and cleanup waits. When an implementation ignores cancellation, the scheduler revokes its command rights and reports a cleanup diagnostic. Fix the plugin even if later Skills succeed.
 
 Reasons include `unknown_skill`, `invalid_arguments`, `required_capability_missing`, `required_observation_missing`, `stale_world_state`, `command_ownership_conflict`, `session_disconnected`, `route_failed`, `cancelled`, `timeout`, `skill_exception` and `cleanup_failed`. Callers use these fields and never infer a result from exception prose.
 

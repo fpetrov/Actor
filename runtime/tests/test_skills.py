@@ -343,3 +343,47 @@ async def test_cancelling_owner_waits_for_group_cleanup(session):
     assert skill.cleanups == 1 and pending_intent(session).desired_move_x == 0
     scheduler = SkillScheduler(session, registry)
     assert (await scheduler.run("test.increment-counter", {"amount": 2})).status == "succeeded"
+
+
+@pytest.mark.parametrize("when,expected,commands,entries", [
+    ("before", "timed_out", 1, 0), ("command", "timed_out", 1, 1),
+    ("return", "timed_out", 2, 1), ("cancel", "cancelled", 1, 0),
+    ("boundary", "failed", 1, 0), ("control", "succeeded", 2, 1),
+])
+async def test_skill_deadline_begins_at_admission_and_preserves_cleanup(session, when, expected, commands, entries):
+    clock = [2.]
+    allowed = [True]
+    entered = []
+
+    class Delayed(Drive):
+        async def execute(self, context, arguments):
+            entered.append(context.now())
+            if when == "command":
+                clock[0] += .25
+            context.command(LOCOMOTION, Locomotion2DCommand(desired_move_x=1))
+            if when == "return":
+                clock[0] += .25
+            return Done(done=True)
+
+    skill = Delayed()
+    scheduler = SkillScheduler(session, drive_registry(skill, timeout=.25), clock=lambda: clock[0])
+    scheduler.execution_guard = lambda: allowed[0]
+    job = asyncio.create_task(scheduler.run("test.drive", {}))
+    await asyncio.sleep(0)
+    assert scheduler.working_skill_metadata() and not entered
+    if when == "before":
+        clock[0] += .25
+    if when == "cancel":
+        await scheduler.cancel()
+    if when == "boundary":
+        allowed[0] = False
+    result = await job
+    assert result.status == expected
+    assert len(entered) == entries and result.commands_sent == commands
+    assert result.output == ({"done": True} if expected == "succeeded" else {})
+    assert skill.cleanups == 1 and pending_intent(session).desired_move_x == 0
+    assert not scheduler.working_skill_metadata()
+    if expected == "timed_out":
+        assert result.reason == "timeout" and result.duration_seconds == .25
+    if when == "boundary":
+        assert result.reason == "execution_boundary_changed"

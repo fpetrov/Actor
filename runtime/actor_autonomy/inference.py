@@ -68,9 +68,15 @@ class Opportunity:
         if not task.cancelled():
             task.exception()
 
-    async def _query(self, cue):
-        async with asyncio.timeout(self.seconds):
-            return await self.select(cue)
+    async def _query(self, cue, deadline):
+        remaining = deadline - self.clock()
+        if remaining <= 0:
+            raise TimeoutError
+        async with asyncio.timeout(remaining) as budget:
+            answer = await self.select(cue)
+        if budget.expired() or self.clock() >= deadline:
+            raise TimeoutError
+        return answer
 
     def discard(self, reason="stale"):
         current, self._active = self._active, None
@@ -130,10 +136,11 @@ class Opportunity:
             return None
         self._seen.add(token)
         self.metrics["requested"] += 1
-        task = asyncio.create_task(self._query(cue))
+        deadline = now + self.seconds
+        task = asyncio.create_task(self._query(cue, deadline))
         self._tasks.add(task)
         task.add_done_callback(self._done)
-        self._active = _Request(token, guard, cue, frame.boundary, task, now + self.seconds)
+        self._active = _Request(token, guard, cue, frame.boundary, task, deadline)
         return PENDING
 
     async def close(self):

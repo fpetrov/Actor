@@ -276,6 +276,7 @@ class _Lease:
     cancellation_details: dict = field(default_factory=dict)
     private_until_unix_ms: int = 0
     command_guard: Callable[[], bool] | None = None
+    deadline: float = math.inf
 
 
 _FOREGROUND: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
@@ -347,6 +348,8 @@ class SkillContext:
     def _live(self):
         if self._session.closed.is_set() or self._session.mailbox.closed:
             raise SkillError("session_disconnected", "Game session disconnected")
+        if self._lease.active and self.now() >= self._lease.deadline:
+            raise SkillTimeout("timeout", "Skill execution deadline expired")
 
     def _require(self, capability_id: str, message_type: type[Message], kind: str) -> CapabilityRequirement:
         requirement = self._requirements.get(capability_id)
@@ -590,12 +593,14 @@ class SkillScheduler:
                                 data_policy=known.result_policy if known else "public")
         except Exception as error:
             return self._result(skill_id, "failed", "skill_precondition_failed", details={"exception_type": type(error).__name__})
+        started = self._clock()
+        lease.deadline = started + definition.timeout_seconds
         lease.active = True
         if self._partition is None:
             _FOREGROUND[self.session] = lease
         self._lease, self._active_id = lease, skill_id
         self._active_arguments = {key: typed.model_dump(mode="json")[key] for key in definition.context_fields}
-        self._task = asyncio.create_task(self._perform(skill, definition, context, typed, lease))
+        self._task = asyncio.create_task(self._perform(skill, definition, context, typed, lease, started))
         try:
             return await asyncio.shield(self._task)
         except asyncio.CancelledError:
@@ -605,22 +610,35 @@ class SkillScheduler:
             return await asyncio.shield(self._task)
 
     async def _perform(self, skill: ActorSkill, definition: SkillDefinition, context: SkillContext,
-                       typed: BaseModel, lease: _Lease) -> SkillResult:
-        started = self._clock()
+                       typed: BaseModel, lease: _Lease, started: float) -> SkillResult:
         self._event("SkillStarted", definition.skill_id)
         status, reason, output, details = "succeeded", "", {}, {}
-        execute = asyncio.create_task(skill.execute(context, typed))
+
+        async def enter():
+            # The lease was acquired on a previous turn. A revoked lease
+            # still gets cleanup, but must never enter the plugin body.
+            if lease.cancellation.is_set():
+                raise asyncio.CancelledError
+            context._live()
+            if lease.command_guard is not None and lease.command_guard() is not True:
+                raise SkillError("execution_boundary_changed", "The execution boundary changed before entry")
+            value = await skill.execute(context, typed)
+            context._live()
+            return value
+
+        execute = asyncio.create_task(enter())
         disconnected = asyncio.create_task(self.session.closed.wait())
         cancelled = asyncio.create_task(lease.cancellation.wait())
-        timeout = asyncio.create_task(asyncio.sleep(definition.timeout_seconds))
+        waiters = (execute, disconnected, cancelled)
         try:
-            done, _ = await asyncio.wait((execute, disconnected, cancelled, timeout), return_when=asyncio.FIRST_COMPLETED)
+            done, _ = await asyncio.wait(waiters, timeout=max(0., lease.deadline - self._clock()),
+                                         return_when=asyncio.FIRST_COMPLETED)
             if self.session.closed.is_set():
                 raise SkillError("session_disconnected", "Game session disconnected during skill")
             if lease.cancellation.is_set():
                 status, reason = "cancelled", lease.cancellation_reason
                 details.update(lease.cancellation_details)
-            elif timeout in done and execute not in done:
+            elif execute not in done:
                 status, reason = "timed_out", "timeout"
             else:
                 value = await execute
@@ -642,9 +660,9 @@ class SkillScheduler:
         finally:
             lease.active = False
             lease.cancellation.set()
-            execute.cancel(); disconnected.cancel(); cancelled.cancel(); timeout.cancel()
-            ended, pending = await asyncio.wait((execute, disconnected, cancelled, timeout),
-                                               timeout=definition.cleanup_timeout_seconds)
+            for task in waiters:
+                task.cancel()
+            ended, pending = await asyncio.wait(waiters, timeout=definition.cleanup_timeout_seconds)
             for task in ended:
                 if not task.cancelled(): task.exception()
             for task in pending:
