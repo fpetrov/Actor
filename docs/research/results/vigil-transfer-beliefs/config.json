@@ -1,0 +1,51 @@
+{
+  "plan": {
+    "arms": {
+      "ballot": {
+        "channels": "personal",
+        "guide": "transfer_ballot",
+        "memory": "evidence",
+        "silent": false
+      },
+      "both": {
+        "channels": "personal",
+        "guide": "transfer_both",
+        "memory": "evidence",
+        "silent": false
+      },
+      "rules": {
+        "channels": "personal",
+        "guide": "rules",
+        "memory": "evidence",
+        "silent": false
+      },
+      "speech": {
+        "channels": "personal",
+        "guide": "transfer_speech",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 63925,
+    "reference": "rules",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      1500,
+      1501,
+      1502,
+      1503,
+      1504,
+      1505,
+      1506,
+      1507,
+      1508,
+      1509,
+      1510,
+      1511
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "scores": "f1eb6597d17fc3cd25a0c88b75d09f55cef4a90d42d152e84134929ea3165a50",
+  "study": "vigil.perspectives.v1"
+}

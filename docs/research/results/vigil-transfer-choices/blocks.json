@@ -1,0 +1,1178 @@
+{
+  "ballot": {
+    "1500": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 17,
+        "silence": 2
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1501": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 18,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1502": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 18,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1503": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 17,
+        "silence": 2
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1504": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 20,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1505": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 20,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1506": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 18,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1507": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 20,
+        "silence": 1
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 1,
+        "vote_receipts": 1,
+        "votes": 1
+      }
+    },
+    "1508": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 20,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1509": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 18,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1510": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 18,
+        "silence": 1
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1511": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 17,
+        "silence": 2
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    }
+  },
+  "both": {
+    "1500": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 5,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "decisions": 5,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 8,
+        "silence": 2
+      }
+    },
+    "1501": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 4,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1502": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 4,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1503": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 5,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 1
+      }
+    },
+    "1504": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 5,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 2,
+        "changed_sent": 2,
+        "changed_to_silence": 0,
+        "decisions": 5,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 2
+      }
+    },
+    "1505": {
+      "q_sensitive": {
+        "changed": 4,
+        "changed_sent": 1,
+        "changed_to_silence": 1,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 5,
+        "silence": 1,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1506": {
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 4,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1507": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 5,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 1
+      }
+    },
+    "1508": {
+      "q_sensitive": {
+        "changed": 4,
+        "changed_sent": 1,
+        "changed_to_silence": 1,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 5,
+        "silence": 1,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1509": {
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 4,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1510": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 4,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1511": {
+      "q_sensitive": {
+        "changed": 3,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 2,
+        "changed_votes": 2,
+        "decisions": 5,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_stable": {
+        "changed": 4,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 1,
+        "changed_votes": 1,
+        "decisions": 9,
+        "silence": 0,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 1
+      }
+    }
+  },
+  "rules": {
+    "1500": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 19,
+        "silence": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1501": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 23,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1502": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 23,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1503": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 19,
+        "silence": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      }
+    },
+    "1504": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 24,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1505": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 23,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1506": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 24,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1507": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 23,
+        "silence": 1,
+        "vote_receipts": 3,
+        "votes": 3
+      }
+    },
+    "1508": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 23,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1509": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 23,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1510": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 25,
+        "silence": 1,
+        "vote_receipts": 4,
+        "votes": 4
+      }
+    },
+    "1511": {
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 23,
+        "silence": 1,
+        "vote_receipts": 3,
+        "votes": 3
+      }
+    }
+  },
+  "speech": {
+    "1500": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 2,
+        "vote_receipts": 2,
+        "votes": 2
+      },
+      "q_sensitive": {
+        "changed": 1,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "decisions": 3,
+        "silence": 0
+      },
+      "q_stable": {
+        "changed": 1,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "decisions": 5,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 8,
+        "silence": 2
+      }
+    },
+    "1501": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 1,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "decisions": 2,
+        "silence": 0
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1502": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 1,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "decisions": 2,
+        "silence": 0
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1503": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 1,
+        "changed_to_silence": 1,
+        "decisions": 4,
+        "silence": 1
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 1
+      }
+    },
+    "1504": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 1,
+        "changed_to_silence": 1,
+        "decisions": 3,
+        "silence": 1
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1505": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 1,
+        "changed_to_silence": 1,
+        "decisions": 3,
+        "silence": 1
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1506": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 0,
+        "changed_to_silence": 2,
+        "decisions": 4,
+        "silence": 2
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1507": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 1,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "decisions": 3,
+        "silence": 0
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 1
+      }
+    },
+    "1508": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 1,
+        "changed_to_silence": 1,
+        "decisions": 3,
+        "silence": 1
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1509": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 1,
+        "changed_sent": 0,
+        "changed_to_silence": 1,
+        "decisions": 3,
+        "silence": 1
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 6,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1510": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 1,
+        "changed_sent": 1,
+        "changed_to_silence": 0,
+        "decisions": 2,
+        "silence": 0
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 9,
+        "silence": 1
+      }
+    },
+    "1511": {
+      "outside_scope": {
+        "changed": 0,
+        "changed_vote_receipts": 0,
+        "changed_votes": 0,
+        "decisions": 4,
+        "vote_receipts": 4,
+        "votes": 4
+      },
+      "q_sensitive": {
+        "changed": 2,
+        "changed_sent": 1,
+        "changed_to_silence": 1,
+        "decisions": 4,
+        "silence": 1
+      },
+      "q_stable": {
+        "changed": 3,
+        "changed_sent": 3,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 0
+      },
+      "rules": {
+        "changed": 0,
+        "changed_sent": 0,
+        "changed_to_silence": 0,
+        "decisions": 7,
+        "silence": 1
+      }
+    }
+  }
+}

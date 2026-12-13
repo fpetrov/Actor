@@ -414,6 +414,11 @@
       "entry": "scripts/vigil_horizons.py",
       "status": "field"
     },
+    "vigil-intentions-transfer": {
+      "code": "6caba764939043f4439199e0c3226e7e4ef436ff",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
     "vigil-intents": {
       "code": "4be45fa0cde10f2663e1f6a0adc4637e00ab2b8e",
       "status": "benchmark"
@@ -465,6 +470,11 @@
     },
     "vigil-overlap-agents": {
       "code": "e0e7305b6b99da13c462f2366a11dd0883977e64",
+      "entry": "scripts/vigil_horizons.py",
+      "status": "field"
+    },
+    "vigil-overlap-transfer": {
+      "code": "6caba764939043f4439199e0c3226e7e4ef436ff",
       "entry": "scripts/vigil_horizons.py",
       "status": "field"
     },
@@ -663,6 +673,26 @@
       "entry": "scripts/vigil_study.py",
       "status": "withdrawn"
     },
+    "vigil-transfer": {
+      "code": "da48e5ba66b0317e4889a8f94dc41de7ac8a2d13",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-transfer-beliefs": {
+      "code": "6caba764939043f4439199e0c3226e7e4ef436ff",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-transfer-choices": {
+      "code": "6caba764939043f4439199e0c3226e7e4ef436ff",
+      "entry": "scripts/vigil_choices.py",
+      "status": "field"
+    },
+    "vigil-transfer-logs": {
+      "code": "6caba764939043f4439199e0c3226e7e4ef436ff",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
     "vigil-transit": {
       "code": "0f2074eb1ce95dd0af085bff753b141a9edba8ed",
       "entry": "scripts/vigil_transit.py",
@@ -787,6 +817,10 @@
       "beliefs": "vigil-timing-beliefs",
       "logs": "vigil-timing-logs",
       "openings": "vigil-timing-openings"
+    },
+    "transfer": {
+      "beliefs": "vigil-transfer-beliefs",
+      "logs": "vigil-transfer-logs"
     }
   }
 }

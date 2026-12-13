@@ -1,0 +1,265 @@
+{
+  "ballot": {
+    "all": {
+      "eligible": 288,
+      "levels": {
+        "common": {
+          "different": 11,
+          "from_abstention": 8,
+          "matched": 25,
+          "other_name": 0,
+          "starts": 3,
+          "to_abstention": 3,
+          "unavoidable_fraction": 0.019097
+        },
+        "estimate": {
+          "different": 186,
+          "from_abstention": 129,
+          "matched": 270,
+          "other_name": 0,
+          "starts": 12,
+          "to_abstention": 57,
+          "unavoidable_fraction": 0.322917
+        },
+        "owner": {
+          "different": 3,
+          "from_abstention": 3,
+          "matched": 6,
+          "other_name": 0,
+          "starts": 1,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.005208
+        },
+        "peer": {
+          "different": 1,
+          "from_abstention": 1,
+          "matched": 2,
+          "other_name": 0,
+          "starts": 1,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.001736
+        }
+      },
+      "missing": 0,
+      "possible": 288
+    },
+    "civilian": {
+      "eligible": 216,
+      "levels": {
+        "common": {
+          "different": 8,
+          "from_abstention": 8,
+          "matched": 17,
+          "other_name": 0,
+          "starts": 2,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.018519
+        },
+        "estimate": {
+          "different": 129,
+          "from_abstention": 129,
+          "matched": 204,
+          "other_name": 0,
+          "starts": 12,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.298611
+        },
+        "owner": {
+          "different": 3,
+          "from_abstention": 3,
+          "matched": 4,
+          "other_name": 0,
+          "starts": 1,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.006944
+        },
+        "peer": {
+          "different": 1,
+          "from_abstention": 1,
+          "matched": 2,
+          "other_name": 0,
+          "starts": 1,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.002315
+        }
+      },
+      "missing": 0,
+      "possible": 216
+    },
+    "marked": {
+      "eligible": 72,
+      "levels": {
+        "common": {
+          "different": 3,
+          "from_abstention": 0,
+          "matched": 8,
+          "other_name": 0,
+          "starts": 1,
+          "to_abstention": 3,
+          "unavoidable_fraction": 0.020833
+        },
+        "estimate": {
+          "different": 57,
+          "from_abstention": 0,
+          "matched": 66,
+          "other_name": 0,
+          "starts": 11,
+          "to_abstention": 57,
+          "unavoidable_fraction": 0.395833
+        },
+        "owner": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 2,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "peer": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        }
+      },
+      "missing": 0,
+      "possible": 72
+    }
+  },
+  "config_sha256": "451d03cce9266e51ca00504e971203aba13a9b777396a18c47550ae826ee172d",
+  "speech": {
+    "all": {
+      "eligible": 288,
+      "levels": {
+        "common": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "estimate": {
+          "different": 9,
+          "from_abstention": 0,
+          "matched": 225,
+          "other_name": 9,
+          "starts": 3,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.015625
+        },
+        "owner": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "peer": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        }
+      },
+      "missing": 0,
+      "possible": 288
+    },
+    "civilian": {
+      "eligible": 216,
+      "levels": {
+        "common": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "estimate": {
+          "different": 9,
+          "from_abstention": 0,
+          "matched": 174,
+          "other_name": 9,
+          "starts": 3,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.020833
+        },
+        "owner": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "peer": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        }
+      },
+      "missing": 0,
+      "possible": 216
+    },
+    "marked": {
+      "eligible": 72,
+      "levels": {
+        "common": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "estimate": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 51,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "owner": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        },
+        "peer": {
+          "different": 0,
+          "from_abstention": 0,
+          "matched": 0,
+          "other_name": 0,
+          "starts": 0,
+          "to_abstention": 0,
+          "unavoidable_fraction": 0.0
+        }
+      },
+      "missing": 0,
+      "possible": 72
+    }
+  }
+}

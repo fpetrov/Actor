@@ -1,0 +1,92 @@
+{
+  "build": {
+    "assembly": "3abe2f1a00b9d7ef295f4d9368f99e201608c240e78fbc5b74031173dacae6c7",
+    "executable": "2c6cbb9a7698c6f7255221c2f130786776439971f0bc247941bc933772757b19"
+  },
+  "guides": {
+    "ballot": {
+      "fit_sha256": "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a",
+      "guide": "transfer_ballot",
+      "model_sha256": "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a",
+      "scope": "q_ballot",
+      "situations_sha256": "0ee7947a9bd48a2e5c373ba13553596e0cd622cba08d8d6401646bdf51a32ad1",
+      "training_build": {
+        "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+        "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+      }
+    },
+    "both": {
+      "fit_sha256": "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a",
+      "guide": "transfer_both",
+      "model_sha256": "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a",
+      "scope": "q",
+      "situations_sha256": "0ee7947a9bd48a2e5c373ba13553596e0cd622cba08d8d6401646bdf51a32ad1",
+      "training_build": {
+        "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+        "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+      }
+    },
+    "rules": {
+      "guide": "rules"
+    },
+    "speech": {
+      "fit_sha256": "638673b0b9a07e8e8fc6472054f608215b5e5a3e67713629b2f09dc084c3de0a",
+      "guide": "transfer_speech",
+      "model_sha256": "fb493d37ed32e7317b3fd76ca77a131e522009ab7e0d5077b093cd42701ea57a",
+      "scope": "q_speech",
+      "situations_sha256": "0ee7947a9bd48a2e5c373ba13553596e0cd622cba08d8d6401646bdf51a32ad1",
+      "training_build": {
+        "assembly": "91fdcaf2598869ce7d36b88c7271a8a0054542e91058ff944702c49600536e9a",
+        "executable": "ff5a2b45c1a15129aba7cb85a1a6efc81f6732f6f961a6c4d8a7c4873e601b17"
+      }
+    }
+  },
+  "panel": {
+    "arms": {
+      "ballot": {
+        "channels": "personal",
+        "guide": "transfer_ballot",
+        "memory": "evidence",
+        "silent": false
+      },
+      "both": {
+        "channels": "personal",
+        "guide": "transfer_both",
+        "memory": "evidence",
+        "silent": false
+      },
+      "rules": {
+        "channels": "personal",
+        "guide": "rules",
+        "memory": "evidence",
+        "silent": false
+      },
+      "speech": {
+        "channels": "personal",
+        "guide": "transfer_speech",
+        "memory": "evidence",
+        "silent": false
+      }
+    },
+    "order_seed": 63925,
+    "reference": "rules",
+    "seats": 4,
+    "seconds": 285,
+    "seeds": [
+      1500,
+      1501,
+      1502,
+      1503,
+      1504,
+      1505,
+      1506,
+      1507,
+      1508,
+      1509,
+      1510,
+      1511
+    ],
+    "study": "vigil.panel.v1"
+  },
+  "source": "a350c2ae661aae28ba7a69af6b010948b9027aca7cb3aee6e9c3ae49cf6f95ce"
+}

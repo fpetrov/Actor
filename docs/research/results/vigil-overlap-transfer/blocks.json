@@ -1,0 +1,245 @@
+{
+  "ballot-both": {
+    "1500": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1501": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1502": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1503": {
+      "civilian.different.other_name": 3,
+      "civilian.different.same": 3,
+      "civilian.estimate.other_name": 3,
+      "marked.different.same": 3
+    },
+    "1504": {
+      "civilian.different.other_name": 3,
+      "civilian.different.same": 3,
+      "civilian.estimate.other_name": 3,
+      "marked.different.same": 3
+    },
+    "1505": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1506": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1507": {
+      "civilian.different.same": 6,
+      "civilian.estimate.same": 3,
+      "marked.different.same": 3
+    },
+    "1508": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1509": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1510": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1511": {
+      "civilian.different.other_name": 3,
+      "civilian.different.same": 3,
+      "civilian.estimate.other_name": 3,
+      "marked.different.same": 3
+    }
+  },
+  "rules-ballot": {
+    "1500": {
+      "civilian.common.from_abstention": 2,
+      "civilian.common.same": 1,
+      "civilian.estimate.from_abstention": 4,
+      "civilian.estimate.same": 2,
+      "marked.common.same": 2,
+      "marked.estimate.same": 1
+    },
+    "1501": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1502": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1503": {
+      "civilian.common.from_abstention": 3,
+      "civilian.common.same": 2,
+      "civilian.owner.from_abstention": 2,
+      "civilian.peer.from_abstention": 1,
+      "civilian.peer.same": 1,
+      "marked.common.same": 1,
+      "marked.owner.same": 2
+    },
+    "1504": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1505": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1506": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1507": {
+      "civilian.common.same": 5,
+      "civilian.estimate.same": 4,
+      "marked.common.to_abstention": 3
+    },
+    "1508": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1509": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1510": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1511": {
+      "civilian.different.other_name": 6,
+      "civilian.estimate.same": 3,
+      "marked.different.to_abstention": 3
+    }
+  },
+  "rules-speech": {
+    "1500": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1501": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1502": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1503": {
+      "civilian.different.from_abstention": 3,
+      "civilian.different.to_abstention": 3,
+      "civilian.estimate.same": 3,
+      "marked.different.from_abstention": 3
+    },
+    "1504": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1505": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1506": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1507": {
+      "civilian.different.to_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.different.other_name": 3
+    },
+    "1508": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1509": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1510": {
+      "civilian.estimate.same": 9,
+      "marked.estimate.same": 3
+    },
+    "1511": {
+      "civilian.different.to_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.different.other_name": 3
+    }
+  },
+  "speech-both": {
+    "1500": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.same": 3
+    },
+    "1501": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1502": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1503": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1504": {
+      "civilian.different.from_abstention": 3,
+      "civilian.different.other_name": 3,
+      "civilian.estimate.from_abstention": 3,
+      "marked.different.to_abstention": 3
+    },
+    "1505": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1506": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1507": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1508": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1509": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1510": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    },
+    "1511": {
+      "civilian.estimate.from_abstention": 6,
+      "civilian.estimate.same": 3,
+      "marked.estimate.to_abstention": 3
+    }
+  }
+}
