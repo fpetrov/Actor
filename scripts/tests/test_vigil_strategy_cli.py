@@ -180,3 +180,13 @@ def test_first_assignment_counted_once_per_owner_not_per_room():
         brain = {"first_" + action: 1} if action else {}
         vigil_room.include_participant(report, dict(participation=life, episodes=[{}, dict(brain=brain), {}]))
     assert report["opening_choices"] == {"search": 2, "provision": 1}
+
+
+@pytest.mark.parametrize("claims", [True, 1., 4, -1])
+def test_unverified_trip_count_cannot_exceed_the_amount_of_work(claims):
+    from collections import Counter
+    report = dict(terminal=0, decisions=0, reasons=Counter())
+    life = dict(authoritative_terminal=True, decisions=4, reason="watch_ended")
+    brain = dict(visit_plans=claims, decisions=3, work=2)
+    with pytest.raises(ValueError, match="visit"):
+        vigil_room.include_participant(report, dict(participation=life, episodes=[dict(brain=brain)]))

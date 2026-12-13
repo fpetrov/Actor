@@ -77,6 +77,7 @@ BRAINS = {
     "hybrid": Case("actorctl", 4, 659, brain="vigil-company", profile="hybrid"),
     "listener": Case("actorctl", 4, 1116, brain="vigil-company", profile="listener"),
     "witness": Case("actorctl", 4, 2497, brain="vigil-company", profile="witness"),
+    "visit": Case("actorctl", 4, 2795, brain="vigil-company", profile="visit"),
 }
 LOCAL = {
     "local-cli": Case("actorctl", 4, 660, brain="vigil-local"),
@@ -170,6 +171,11 @@ def participation(c, row, profiles):
             n = row.get("conversation_waits")
             require(type(n) is int and 0 < n <= row["decisions"])
             data["conversation_waits"] = n
+        if c.profile == "visit":
+            # A conversation or a full agenda can legitimately pre-empt a trip.
+            n = row.get("visit_plans", 0)
+            require(type(n) is int and 0 <= n <= row["decisions"])
+            data["visit_plans"] = n
         if c.profile == "morning":
             chosen = row.get("opening_choices")
             require(type(chosen) is dict and chosen.keys() <= set(morning.ACTIONS)

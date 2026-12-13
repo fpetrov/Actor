@@ -185,6 +185,8 @@ class SocialBrain:
                 goal = tier[names.index(chosen)]
                 self.counts["first_" + chosen] += 1
         self.pending = goal.key, goal.cooldown
+        if goal.name == "visit":
+            self.counts["visit_plans"] += 1
         steps = []
         for step in goal.recipe.steps:
             action = step.action

@@ -553,6 +553,12 @@ def include_participant(report, participant, *, expected_strategy=None):
     opening = None
     for episode in participant.get("episodes", []):
         provider = episode.get("brain") or {}
+        if "visit_plans" in provider:
+            n = provider["visit_plans"]
+            work = provider.get("work")
+            if type(n) is not int or type(work) is not int or not 0 <= n <= work <= provider.get("decisions", 0):
+                raise ValueError("Invalid number of visit plans")
+            report["visit_plans"] = report.get("visit_plans", 0) + n
         if "conversation_waits" in provider:
             n = provider["conversation_waits"]
             if type(n) is not int or not 0 <= n <= provider.get("decisions", 0):

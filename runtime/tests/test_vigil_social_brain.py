@@ -357,3 +357,26 @@ async def test_only_a_bound_company_delegates_discussion_listening(guest, provid
     assert monitor.arguments == expected
     assert SkillRegistry.discover().validate_call(guest, monitor.skill_id, monitor.arguments)
     await brain.close()
+
+
+@pytest.mark.parametrize("mode,clock,expected", [
+    ("visit_late", .5, "person"), ("visit_late", .58, "belfry"), ("visit", .58, None), ("stay", .5, None)])
+async def test_installed_brain_can_visit_but_cannot_assume_a_conversation(guest, tmp_path, mode, clock, expected):
+    from actor_vigil import strategy
+    people = [] if expected == "belfry" else [dict(ref=2, addressable=("talk",), at=dict(x=230, y=100))]
+    await observe(guest, players=4, role="vampire", runes=3, clock=clock, coins=5,
+                  earshot=book(available=("talk", "whisper", "aside")), available=[pb.ACTION_KIND_SAY],
+                  work={"belfry": {"x": 400, "y": 170}}, nearby={"people": people})
+    file = tmp_path / "visit.json"
+    file.write_bytes(strategy.build(mode="rules", conduct=mode).encode())
+    brain, ctx = await start(guest, company_profile=file)
+    action = await brain.decide(ctx)
+    report = brain.report()
+    assert report.get("visit_plans", 0) == int(expected is not None)
+    if expected:
+        assert action.skill_id == "vigil.navigate" and action.arguments["place"] == expected
+        assert action.arguments["visit_after"] == 0 and action.arguments["visit_late"]
+        assert SkillRegistry.discover().validate_call(guest, action.skill_id, action.arguments)
+    else:
+        assert action.skill_id in ("actor.wait", "vigil.monitor")
+    await brain.close()
