@@ -1,0 +1,15 @@
+{
+  "cutoff": "confirmed_vote_revision",
+  "day": 1,
+  "jobs": "first_strictly_later_revision",
+  "logs": "f918d725680798818792f4f3dacaf5e76ce234fd7e67f1542312d5997ccbb73a",
+  "order": "first_threshold_change",
+  "panel": "routes",
+  "population": "all_controlled_villagers",
+  "scores": "4b17dfb993c9d2d66211de0f27a2b98144711f702bcdc237e611f51186c8fa62",
+  "sources": [
+    "words",
+    "sights"
+  ],
+  "study": "vigil.later.v1"
+}

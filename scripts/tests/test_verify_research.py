@@ -102,6 +102,7 @@ def test_history_reads_blobs_without_importing_versioned_modules(monkeypatch):
 @pytest.mark.parametrize(("method", "panel"), [
     ("horizons", "channels"), ("intentions", "coordination"), ("overlap", "agents"), ("waiting", "inquiry"),
     ("findings", "inquiry"), ("findings", "professions"), ("waiting", "professions"), ("intentions", "professions"),
+    ("later", "live"),
 ])
 def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
     registry = artifacts.read_json(lab.DOCS / "evidence.json")
@@ -115,6 +116,23 @@ def test_replay_uses_two_parents_and_named_method(method, panel, monkeypatch):
     def check():
         lab.check_analysis(ROOT, registry, origin, configs, label)
 
+    if method == "later":
+        with pytest.raises(ValueError, match="cutoff blocks"):
+            check()
+        parent = "vigil-cutoff-" + panel
+        configs[parent] = artifacts.read_json(ROOT / parent / "config.json")
+        unchanged = artifacts.read_json
+
+        def changed_cutoff(path, *args, **kwargs):
+            value = unchanged(path, *args, **kwargs)
+            if path == ROOT / parent / "blocks.json":
+                value.pop(next(iter(value)))
+            return value
+
+        with monkeypatch.context() as patch:
+            patch.setattr(artifacts, "read_json", changed_cutoff)
+            with pytest.raises(ValueError, match="cutoff blocks"):
+                check()
     check()
     for field, bad in [("study", "vigil.other.v1"), ("scores", "a" * 64), ("logs", "b" * 64),
                        ("panel", "missing"), ("prospective", not configs[label].get("prospective"))]:

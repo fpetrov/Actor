@@ -488,6 +488,66 @@
       "entry": "scripts/vigil_knowledge.py",
       "status": "benchmark"
     },
+    "vigil-later-agents": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-care": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-channels": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-coordination": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-inquiry": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-live": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-professions": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-reword": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-routes": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-timing": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-transfer": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-witness": {
+      "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
     "vigil-letter-calibration": {
       "code": "01c4cc8858786eb7dc37722e8b96c12706213b00",
       "entry": "scripts/vigil_calibration.py",
