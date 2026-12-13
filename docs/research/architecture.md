@@ -175,6 +175,30 @@ Across the two watches the eight players issued 2,206 commands of all kinds. All
 
 For the independent profiles use formal accusations, starts 1830–1833 with four guests, then 1834–1835 with eight. Check both command categories, the successor of each replacement, and whether lost steering appears outside cancellation.
 
+### Who replaced a navigation command in ordinary play?
+
+[Four-seat traces](results/vigil-motion-regular/report.json) · [Eight-seat traces](results/vigil-motion-eight/report.json) · [Time spent near patients](care.md#time-with-a-visible-patient-in-six-watches)
+
+For both profiles the bridge received all 6,675 commands. The table isolates 5,983 navigation commands. Cleanup is part of the stop count. No local displacement occurred. The independent reread of the native logs, including the two earlier pilots, found zero affected rooms among eight, with 40 guests and eight authorities.
+
+| Seats | Issued, all kinds | Steer accepted | Steer followed by cancellation stop after replacement | Other steer outcome | Stop accepted | Stop replaced by steer | Of all stops, sent during cleanup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 3,765 | 3,183 | 14 | 2 | 154 | 50 | 63 |
+| 8 | 2,910 | 2,449 | 4 | 0 | 111 | 16 | 13 |
+
+Every superseded steering command had a cancellation stop as the next navigation command on the wire. Of 76 stops due to cleanup, 30 were superseded. The following steering command gives a new direction. We cannot tell whether the character stopped in between. Two steering results at start 1832 were neither confirmed nor classified as replacements. The exported trace lacks a per-command error code for those two. Avoid attributing them to cancellation or a specific rejection seen elsewhere in the log.
+
+[Verification](../../scripts/vigil_motion.py) checks that each displaced command has a successor and that there are enough distinct successors of the recorded kind. A cleanup stop cannot fill the ordinary stop category. A locally displaced command cannot replace a command on the wire. A command can legitimately be the successor of two different displacements, one in each stream. [Tests](../../scripts/tests/test_vigil_motion.py) include that case and impossible totals with correct row sums.
+
+```sh
+python scripts/vigil_motion.py --player "$PLAYER" --seeds 1830 1831 1832 1833 --seats 4 \
+    --endorsement formal --output build/motion-regular
+python scripts/vigil_motion.py --player "$PLAYER" --seeds 1834 1835 --seats 8 \
+    --endorsement formal --output build/motion-eight
+```
+
+Use `94cad9b` with the historical player whose assembly starts with `3abe2f1a00b9` to match this profile. Running with the latest player changes the clock and potentially the command mix.
+
 ### When a rejection arrives before the next observation
 
 For each guest, count adjacent decisions where the first ended in `dispatch_rejected`. Compare their **starting** watch revisions and, when equal, count how often the second decision also ended in rejection. The five completed panels yielded the following diagnostic. The individual traces stay private.

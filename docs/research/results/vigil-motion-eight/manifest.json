@@ -1,0 +1,37 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "e2ba1935a9cf4e9e989317b1f49738e8b13f7388c0297ba209d286a9760a39dc",
+  "files_sha256": {
+    "config.json": "22d203ee8694264010e4752a92052d2508817432d6acdc49c7a229f9edf834fb",
+    "report.json": "864610b7646fbf18443a02829fb9b6e1d652ab6149327f8928216f186955122c"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "7bd9de087ac9878ddbbd593f8b632a4bc74fa45ae959f25f02fb1bb1e1e519fb",
+  "source_sha256": {
+    "__main__": "ba1d68bd1c70eb5e58123ac72ef2ed058718c13a4e3bf82d2c84be59a294d2d3",
+    "actor_autonomy.director": "e33265d2247496d1123c65d55fa56b4e3cf6e067c3038f28d4c0f72ff9b38867",
+    "actor_research.artifacts": "2c372f656c269fe73ed55d746e52be945a1c901e3fe6b151baceaac95de0f1f8",
+    "actor_research.conversations": "9dd4bed2432175a8c21426ebfa0eef5ae51ffb557738684d0b104238a5959040",
+    "actor_research.reach": "42df7ef39a95b461753a87494fc783befda9fdc9e212dd0b577923a4ca216c0e",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_research.verdict": "aaa9d5e0abdc1bab3d2f54cdce745ee9b0c5d40f6fc6f1fbc81b95f016a56b59",
+    "actor_runtime.mailbox": "c979c6979f87c8911969aa1d31f2ec747db998a94171b3a370a1d54fc5142e37",
+    "actor_runtime.session": "53a1b76dbad4b271a7a5d8e41b28eb936a978042fc6f89804841a93356af1450",
+    "actor_runtime.skills": "b6f683b80e7980f008700e891af8ada5990e682f32c6ff57a816accd1997e3a3",
+    "actor_vigil.duties": "92980a723abc929e250027c37bcab102a5bdca61d4d6d56af35ad442c38a0731",
+    "actor_vigil.initiative": "5a17087cc7cc22b0dec9d36f14e4c4cfa97912c53c46fc82a96c5e92a1ff64f9",
+    "actor_vigil.jobs": "504725ec84390542ecd648c247b2dd1a8cf2a76aff04110a3fc6f20befcd43c5",
+    "actor_vigil.keeper": "f279af9d1c4731ead4f802ee83aa497eebdbb036b5826fd4d54c39b8c0ab1b8b",
+    "actor_vigil.play": "42a1c872282d9a2f30dd1bb7dfeaf7644cfd1b97ebc8944282a552d887941a7a",
+    "actor_vigil.social": "b189414a9b18b8c02fb6ae42a3c28c88e6202d89c759e48aaecb39a978ad5be2",
+    "actor_vigil.social_memory": "4980cb4511906498317bbd5ad5200da9781312898de4d7614d49928fdce2b7b6",
+    "vigil_learning": "b00f0fe2345a0a3043518e99986f236cb7f04a7d6eb1382715e07f4c5fe281c4",
+    "vigil_room": "1dee3ea179522feb8f394a107c017ef9c5cd5bfb83ca47db5ec9682a3e0912c1",
+    "vigil_social": "b15fe503134fdd89493e1764d7e154448ddded9fc1e2031603034600cde4a0a7",
+    "vigil_stops": "6febd500cd165e9914add1fd5f2fea1a98573b7376651334e96a5be94b520589",
+    "vigil_study": "73d24a9226200126f5ff0c363dfcb63c5ebb7ab738a365fa626c348e9f59161b"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

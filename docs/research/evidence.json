@@ -713,7 +713,17 @@
       "entry": "scripts/vigil_morning.py",
       "status": "pilot"
     },
+    "vigil-motion-eight": {
+      "code": "94cad9b344390fbbb02f3009e4de2ab571c6e84e",
+      "entry": "scripts/vigil_motion.py",
+      "status": "profile"
+    },
     "vigil-motion-pilot": {
+      "code": "94cad9b344390fbbb02f3009e4de2ab571c6e84e",
+      "entry": "scripts/vigil_motion.py",
+      "status": "profile"
+    },
+    "vigil-motion-regular": {
       "code": "94cad9b344390fbbb02f3009e4de2ab571c6e84e",
       "entry": "scripts/vigil_motion.py",
       "status": "profile"

@@ -1,0 +1,19 @@
+{
+  "build": {
+    "assembly": "3abe2f1a00b9d7ef295f4d9368f99e201608c240e78fbc5b74031173dacae6c7",
+    "executable": "2c6cbb9a7698c6f7255221c2f130786776439971f0bc247941bc933772757b19"
+  },
+  "channels": "personal",
+  "endorsement": "formal",
+  "locked": false,
+  "memory": "evidence",
+  "no_bell": false,
+  "seats": 8,
+  "seconds": 285,
+  "seeds": [
+    1834,
+    1835
+  ],
+  "silent": false,
+  "study": "vigil.motion.v2"
+}

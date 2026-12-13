@@ -98,6 +98,29 @@ For cancelled approaches report the situation on return, in priority order. The 
 The pilots use starts 1797 and 1798 with informal accusations on both sides. Profile ordinary formal speech at four seats on 1830–1833 and at eight seats on 1834–1835. Room sizes have different starts. This is a check for bottlenecks and command accounting, with no treatment contrast or selection on the winner.
 
 
+### Time with a visible patient in six watches
+
+[Four guests, 1830–1833](results/vigil-motion-regular/report.json) · [Eight guests, 1834–1835](results/vigil-motion-eight/report.json) · [Commands and reproduction](architecture.md#who-replaced-a-navigation-command-in-ordinary-play)
+
+In the four-seat runs, helpers were often unable to act themselves. Of 535.65 civilian observer-seconds with a patient visible, 365.15 s (68.2%) were spent injured, immobilised or busy. Seeing someone in need rarely coincided with an immediate treatment action. In 401.08 s more than one patient was visible. The observer ignores flying characters and the anonymous form. Times overlap between observers. The 0.5 s cap excluded no recorded night time.
+
+| Seconds across observers | Four guests | Eight guests |
+|---|---:|---:|
+| At night, still in play | 696.31 | 541.55 |
+| At least one patient visible | 535.65 | 100.46 |
+| Unable to intervene | 365.15 | 28.16 |
+| Able, no bandage | 42.77 | 19.86 |
+| Immediate treatment offered | 2.79 | 5.09 |
+| Threat close by | 42.76 | 4.25 |
+| Remaining time with a kit | 82.17 | 43.10 |
+
+The last five rows partition time with a patient visible before rounding. Two councils ended their watches before any active night samples (1833 and 1834). **All the eight-seat night observations came from one game.** The room sizes also used different starts, so the difference between columns cannot establish a benefit from additional teammates.
+
+* Four guests. In 30 sightings of injured guests and 14 of ordinary residents, observers with supplies came within range in eight and two episodes respectively. There were 25 approaches and 18 cancellations. Upon return the helper had a refuge available ten times, the target or injury had changed four times, the helper was unable to act three times, and direct contact was possible once. Nine of the ten refuge observations came from 1831. All ten treatment attempts succeeded.
+* Eight guests. Of 78 observed episodes involving another guest, the observer had a kit and could act in 57, and came within range in 32. None concerned an ordinary resident. Five of nine approaches were cancelled. The patient or incident had changed four times and contact was possible once. Thirteen of 20 treatment attempts succeeded. None of these counts identifies a unique beneficiary across observers.
+
+These results support checking the helper’s own state and whether the patient still needs help before counting missed opportunities. They do not measure the reason a particular helper stopped.
+
 ## A private request or a public hint
 
 [Registered comparison](../../experiments/vigil-social/sharing.json) on 12 fresh starts, four watches per start, shuffled within setup. Cross autonomous exchange off and on with access to aside off and on. Whisper, ordinary speech, calls and the council stay available. The two variants without exchange retain normal purchase, use, drop and pickup capabilities. No purchase, meeting or supply shortage is staged. Every arm has the same stock observer.
