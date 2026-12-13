@@ -472,3 +472,24 @@ python scripts/vigil_availability.py --panel sharing --scores docs/research/resu
 ### One successful action on a temporary appearance
 
 The historical monitor in `2000-monitor` saw the same injured appearance at revisions 1061 and 1095. A 3.839-second trip ended in cancellation. The separate rescue job lasted 0.106 seconds, saw the wound clear and recorded one bandage spent. That supports a completed operation but the helper could not identify a recipient. The first coverage audit stopped because it allowed only **approaches** to anonymous figures. Preserve the action, duration and result in the original report. Separate this observation from all identifiable patients and make no inference about a repeat treatment or about the hidden owner. This is an amendment after seeing the data. The [current player](#preventing-anonymous-aid-assignments) already rejects such assignments.
+
+### Whom did the helpers reach?
+
+[Coverage report](results/vigil-coverage-response/report.json) · [Per-watch counts](results/vigil-coverage-response/blocks.json)
+
+| Variant | Player treatments | Resident treatments | Anonymous | Different named recipients | Further named treatments | Watches with treatment |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | 14 | 6 | 0 | 15 | 5 | 6 |
+| Repeat | 13 | 5 | 0 | 13 | 5 | 5 |
+| Monitor | 10 | 5 | 1 | 11 | 4 | 5 |
+| Attentive | 10 | 3 | 0 | 10 | 3 | 5 |
+
+A named recipient counts once in each watch. Across the 48 watches there were 49 such recipients and 17 further treatments for them. The remaining completion is anonymous. All 67 completions remain in treatment and timing counts. In the monitoring condition, helpers chose 16 named targets and confirmed treatments for 11. Five targets had no recorded successful action from any controlled civilian. Multiple helpers targeted ten of the 16 people. Attempts toward the same person can relate to different wounds.
+
+`vigil.coverage.v3` applies to `response`. In the blocks the `resident_rescues` field is the original count outside the controlled roster, kept for equality with the primary data. In the report `off_roster_rescues` retains that number, `anonymous_successes` separates appearance-only completions, and `resident_rescues` counts identified residents. Unknowns are excluded from counts of identifiable people, several helpers per person and repeated treatments. A local incident can include an approach and a direct intervention. It counts once for that observer. The `care` series retains `vigil.coverage.v2`, whose public replay still matches the original blocks and report byte for byte.
+
+```sh
+python scripts/vigil_coverage.py --panel response --scores docs/research/results/vigil-response \
+  --logs docs/research/results/vigil-response-logs --replay docs/research/results/vigil-coverage-response \
+  --output build/replay-response
+```

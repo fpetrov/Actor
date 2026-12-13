@@ -298,6 +298,11 @@
       "entry": "scripts/vigil_coverage.py",
       "status": "field"
     },
+    "vigil-coverage-response": {
+      "code": "cbfe246603cad7726886b54cf6c76f177fa377cd",
+      "entry": "scripts/vigil_coverage.py",
+      "status": "field"
+    },
     "vigil-cutoff-agents": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",
