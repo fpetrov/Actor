@@ -32,6 +32,8 @@ python scripts/vigil_support.py --panel agents --root build/agent-rooms
 
 The test targets the joint effect of deploying a policy in a group. It cannot identify how an individual would have fared with all other moves held fixed.
 
+**Directional check fixed before full watches.** Alongside the paired mean in seconds, count in how many of the 18 starts the average time prepared increased, tied or fell. Run a two-sided exact sign test across starts, retaining ties as zero. Adjust with Holm across both fixed alternatives to the order and the profession rule when distinct. Count a pooled or profession choice identical to a fixed opening only once. Keep the repeat outside the family. Its differences measure variation with no intended policy change. The sign test asks how consistently the direction repeats. It discards the magnitude, so report the mean gain separately. A comparison of seconds is about preparation, even if the corresponding votes and outcomes disagree.
+
 ## Sampling contract
 
 The [controller](../../runtime/actor_vigil/morning.py) seals its one opportunity on selection or completion of any first job, even a mandatory one. Constraints include the five empty inventory slots, three coins, no work completed, no role change, no calls requiring attention and no patient. Roles enter the analysis only after the four independent streams finish. Each policy sees its own role.
