@@ -1,0 +1,19 @@
+{
+  "logs": "b75a896cff68f7935a6704b87e707d6ef218c0228186f45f5164c343b8cff09d",
+  "panel": "verdict-minute",
+  "prospective": false,
+  "quiet_ms": 9500,
+  "scope": "successful first-day traveller decisions only",
+  "scores": "7068b382f965997f18eb25537e3839a1bdc54c173829028dfc9c7589153a7e70",
+  "seats": 4,
+  "second": 30,
+  "sensitivity": [
+    23,
+    26,
+    30,
+    34,
+    37
+  ],
+  "study": "vigil.pauses.v1",
+  "ties": "all equal-ms permutations"
+}

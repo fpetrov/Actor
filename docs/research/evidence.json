@@ -808,6 +808,11 @@
       "entry": "scripts/vigil_partners.py",
       "status": "field"
     },
+    "vigil-pauses-verdict-minute": {
+      "code": "6858eb81b0c4fd44b6bf991b6446bee7dfc08aa0",
+      "entry": "scripts/vigil_pauses.py",
+      "status": "field"
+    },
     "vigil-play-smoke": {
       "code": "13a4926afcb0bf4c04393aa7bca675f93ef3142c",
       "entry": "scripts/vigil_checks.py",
