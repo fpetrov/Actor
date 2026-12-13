@@ -233,6 +233,39 @@ def standby(panel):
                   ("early_aid", 1, "standby", "equipped")]})
 
 
+def morning(panel):
+    """Compare the direction of readiness changes across starts, separate from their size."""
+    arms = ["order", "repeat", "provision", "search"]
+    if "adaptive" in panel["arms"]:
+        arms.append("adaptive")
+    check_design(panel, arms, "order")
+    ready = {}
+    for arm in arms:
+        # The score is the mean of three 450-tick observation windows. An
+        # archived value is rounded to six decimals, so recover the total.
+        def ticks(measure):
+            values = panel["metrics"][f"morning_{measure}_s"][arm]["points"]
+            result = [round(x * 30) for x in values]
+            if len(values) != len(panel["seeds"]) or any(
+                    not 0 <= x <= 45 or round(n / 30, 6) != round(x, 6)
+                    for x, n in zip(values, result, strict=True)):
+                raise ValueError("Invalid morning observation window")
+            return result
+
+        ready[arm] = ticks("ready")
+        for both, kit, work in zip(ready[arm], ticks("kit"), ticks("work"), strict=True):
+            if not max(0, kit + work - 1350) <= both <= min(kit, work):
+                raise ValueError("Impossible joint readiness time")
+        if any(x > 3 for x in integers(panel, "opening_choices", 1, arm)):
+            raise ValueError("Impossible number of first actions")
+    differences = {a: [x - y for x, y in zip(ready[a], ready["order"], strict=True)] for a in arms[1:]}
+    signs = {a: [(d > 0) - (d < 0) for d in ds] for a, ds in differences.items()}
+    family = matched.family({a: (signs[a], 1) for a in arms[2:]})
+    return stats.rounded(dict(config=panel["config"], comparisons=len(family), starts=panel["seeds"],
+        seconds={a: sum(ds) / (30 * len(ds)) for a, ds in differences.items()},
+        families={"direction": family}, repeat=matched.contrast(signs["repeat"])), digits=10)
+
+
 def summarize(panel):
     pairs = [(a, panel["reference"]) for a in panel["arms"] if a != panel["reference"]] + list(DIRECT)
     if len(pairs) != len(set(pairs)):
@@ -253,7 +286,7 @@ if __name__ == "__main__":
                "witness": witness,
                "reword": reword, "care": care, "professions": professions, "timing": timing, "sharing": sharing,
                "coordination": coordination, "routes": routes, "families-live": families, "standby": standby,
-               "warnings": warnings, "visits": visits}
+               "warnings": warnings, "visits": visits, "morning": morning}
     p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")
     args = p.parse_args()

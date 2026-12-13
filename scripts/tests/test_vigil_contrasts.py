@@ -198,3 +198,42 @@ def test_movement_and_deadline_are_distinct_comparisons_across_fresh_starts():
     p["metrics"]["quiet_delivered"]["both"]["points"][0] = 2
     with pytest.raises(ValueError, match="one delivered"):
         table.visits(p)
+
+
+def readiness_panel(*, adaptive=False):
+    names = ["order", "repeat", "provision", "search"] + (["adaptive"] if adaptive else [])
+    metrics = {name: {a: dict(points=[n] * 4) for a in names} for name, n in (
+        ("opening_choices", 2), ("morning_ready_s", 10), ("morning_kit_s", 20), ("morning_work_s", 25))}
+    return dict(arms=names, seats=4, seeds=[0, 1, 2, 3], reference="order", config="a"*64, metrics=metrics)
+
+
+@pytest.mark.parametrize("adaptive", (True, False))
+def test_direction_counts_one_start_even_with_three_civilians_and_unequal_times(adaptive):
+    panel = readiness_panel(adaptive=adaptive)
+    times = panel["metrics"]["morning_ready_s"]
+    times["provision"]["points"] = [10.033333, 10.066667, 10, 0]
+    times["repeat"]["points"] = [0]*4
+    times["search"]["points"] = [18]*4
+    result = table.morning(panel)
+    assert result["comparisons"] == 2 + adaptive
+    assert result["seconds"]["provision"] == -2.475
+    assert result["repeat"]["worse"] == 4
+    family = result["families"]["direction"]
+    assert "repeat" not in family and "order" not in family
+    assert family["provision"]["delta"] == .25
+    assert family["provision"]["tied"] == 1
+    assert family["search"]["holm"] == (2 + adaptive) / 8
+    if adaptive:
+        assert family["adaptive"]["tied"] == 4
+
+
+@pytest.mark.parametrize("measure,value", [
+    ("opening_choices", 4), ("opening_choices", .5), ("morning_ready_s", 10.01),
+    ("morning_ready_s", -1), ("morning_ready_s", 21), ("morning_kit_s", 8),
+    ("morning_kit_s", 46), ("morning_work_s", 44),
+])
+def test_direction_rejects_off_grid_and_inconsistent_readiness_windows(measure, value):
+    panel = readiness_panel()
+    panel["metrics"][measure]["order"]["points"][0] = value
+    with pytest.raises(ValueError):
+        table.morning(panel)
