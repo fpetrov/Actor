@@ -29,7 +29,7 @@ def test_controls_and_travellers_are_separate(topic, turns, reply):
     data = practice.assess(topic + "-after", dict(base, active=True, rows=turns))
     assert data["reply"] == reply and data["questions"] == 1 and data["quiet_s"] >= 20
     ctrl = practice.assess(topic + "-before", dict(base, active=False, rows=turns[:2]))
-    assert ctrl == {"turns": 2, "questions": 0, "speakers": 2}
+    assert ctrl == {"turns": 2, "questions": 0, "speakers": 2, "shortest_s": 1.7}
     for change in (dict(topic="other"), dict(seed=2602), dict(listeners=3), dict(active=False),
                    dict(active=1), dict(rows=turns[:2])):
         with pytest.raises(ValueError):
@@ -46,6 +46,7 @@ def test_reject_unrelated_question_or_extra_data(edits):
 
 @pytest.mark.parametrize("topic,rows", [
     ("basis", [A, Q]), ("basis", [A, Q, G, G]), ("basis", [A, Q, Q, G]),
+    ("basis", [A, D, turn(2.05, 3, "ask"), Q, G]),
     ("basis", [A, Q, turn(26, 1, "basis_guess")]), ("basis", [A, Q, turn(34, 3, "basis_guess")]),
     ("basis", [A, turn(22, 2, "deny"), Q, G]), ("basis", [A, Q, turn(26, 3, "basis_public")]),
     ("basis", [A, O, C]), ("opinion", [R, O, C]), ("opinion", [A, D, O, C]),

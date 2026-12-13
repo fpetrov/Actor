@@ -1,5 +1,6 @@
 """Follow up a public statement without giving away a private conversation."""
 from collections import Counter
+from itertools import permutations
 import json
 from types import SimpleNamespace
 
@@ -175,3 +176,65 @@ def test_portable_setting_round_trips_and_legacy_rules_keep_their_old_clock():
             strategy.decode(json.dumps(raw).encode())
     with pytest.raises(ValueError):
         strategy.varied(3, follow_up=1)
+
+
+@pytest.mark.parametrize("opening,reply", [("accuse", "basis_guess"), ("report", "caution")])
+@pytest.mark.parametrize("tick,wire", [(.125, .12), (.15, .17), (.21, .2), (.315, .25)])
+def test_three_independent_readers_leave_room_for_a_response(opening, reply, tick, wire):
+    agents = [v.open() for v in strategy.varied(3)]
+    history = [(0., 3, spoken(3, opening, 2)["words"])]
+    for step in range(1, int(38 / tick)):
+        now = step * tick
+        rows = [dict(person=who, kind="council", words=words, age=now-at)
+                for at, who, words in history if now-at >= wire]
+        for me, actor in enumerate(agents, 1):
+            actor.clock = lambda: now
+            line = speak(actor, council_at(60-now, *rows, me=me, seq=step), now)
+            if line:
+                history.append((now, me, line["text"]))
+    public = [d.interpret(words, agents[0].book.lexicon).intent for _, _, words in history]
+    assert public[:2] == [opening, "deny"]
+    assert public[-2:] == (["ask_opinion", reply] if opening == "report" else ["ask_basis", reply])
+    assert min(b[0] - a[0] for a, b in zip(history, history[1:])) >= .9
+    assert sum(intent in d.QUESTIONS for intent in public) == 1
+
+
+def test_pause_ignores_whispers_and_does_not_lock_out_last_second_defence():
+    people = {1, 2, 3, 4}
+    for prior in ([R], [R, event(2, 4, "report", 1, when=11., mode="aside", target=2)]):
+        assert not discussion.ready(book(prior, me=2), people, 11., 49)
+        assert discussion.ready(book(prior, me=2), people, 11.4, 48.6)
+        assert not discussion.ready(book(prior, me=1), people, 11.4, 48.6)
+        assert discussion.ready(book(prior, me=2), people, 10.1, 1.5)
+    assert not discussion.ready(book([P], me=3), people, 10.2, 25)
+
+
+def early_turns(people, opening, tick, lag, enabled):
+    """Three observers wake at different offsets and hear only delivered lines."""
+    agents = {i: p.open() for i, p in zip(people, strategy.varied(3, follow_up=enabled), strict=True)}
+    author, subject = people[2], people[1]
+    sound = [(0., author, spoken(author, opening, subject)["words"])]
+    timeline = sorted((n*tick + .09*((i*3) % 4), n, i)
+                      for n in range(1, int(10/tick)) for i in agents)
+    for now, n, seat in timeline:
+        actor = agents[seat]
+        actor.clock = lambda: now
+        rows = [dict(person=who, kind="council", words=words, age=now-at)
+                for at, who, words in sound if now-at >= lag]
+        line = speak(actor, council_at(60-now, *rows, me=seat, seq=n), now)
+        if line:
+            sound.append((now, seat, line["text"]))
+    return [at for at, _, _ in sound]
+
+
+@pytest.mark.parametrize("tick,lag", [(.16, .17), (.2, .35), (.31, .52)])
+def test_reading_pause_avoids_collisions_without_removing_turns(tick, lag):
+    packed = Counter()
+    for people in permutations(range(1, 5), 3):
+        for opening in ("report", "accuse"):
+            for active in (False, True):
+                times = early_turns(people, opening, tick, lag, active)
+                assert len(times) == (5 if opening == "report" else 3)
+                if any(b-a < .65 for a, b in zip(times, times[1:])):
+                    packed[active] += 1
+    assert packed[True] == 0 < packed[False]

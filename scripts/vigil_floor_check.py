@@ -64,10 +64,14 @@ def summarize(topic, active, rows):
     if topic == "opinion" and not any(r["actor"] == 2 and r["intent"] == "deny"
                                       for r in rows[:questions[0] if questions else None]):
         raise ValueError("Missing prior denial")
-    data = dict(turns=len(rows), speakers=len(counts), questions=len(questions))
+    gaps = [round(b["at_s"] - a["at_s"], 2) for a, b in zip(rows, rows[1:])]
+    data = dict(turns=len(rows), speakers=len(counts), questions=len(questions),
+                shortest_s=min(gaps, default=None))
     if len(questions) != int(active):
         raise ValueError("Missing or repeated question")
     if active:
+        if min(gaps) < .65:
+            raise ValueError("Near-simultaneous public turns")
         i, = questions
         q = rows[i]
         gap = round(q["at_s"] - rows[i-1]["at_s"], 2)

@@ -110,8 +110,12 @@ class Initiative:
         if v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK):
             if b.channels_used["council"] >= 4 or now - b.last_send < 2.4:
                 return
+            paced = self.follow_up and v.discussion_seconds >= 55
+            if paced and not discussion.ready(b, {s.person_ref for s in v.council.seats}, now,
+                                              w.phase_seconds_left):
+                return
             for choice in self.at_fire(v, now):
-                if self.follow_up and v.discussion_seconds >= 55 and choice.topic in ("basis", "opinion"):
+                if paced and choice.topic in ("basis", "opinion"):
                     question = next((r for r in reversed(b.turns)
                                      if r.number == choice.options[0].reply), None)
                     if question and now - question.when < 1.1 + .15 * (self.index % 3):
@@ -458,7 +462,11 @@ class Initiative:
         length = v.discussion_seconds
         elapsed = length - left
         extended = length >= 45
-        if elapsed < .5 + (.85 if extended else .42) * self.index:
+        # Once a traveller has spoken, the public reply order replaces
+        # the opening stagger. Stacking the two clocks can bunch replies.
+        answered = self.follow_up and length >= 55 and any(
+            r.day == b.day and r.mode == "council" and r.speaker in b.names and not r.target for r in b.turns)
+        if not answered and elapsed < .5 + (.85 if extended else .42) * self.index:
             return
         opening = 15 if extended else 6
         def spoken_against(who):

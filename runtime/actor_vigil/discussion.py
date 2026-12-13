@@ -10,6 +10,33 @@ INVITATIONS = frozenset(("open_floor", "room_opinion", "break_silence"))
 REPLIES = frozenset(("compare", "uncertain", "listening", "check_account"))
 
 
+def ready(book, seated, now, left):
+    """Leave time to read a fresh public line. Never reserve another player's turn."""
+    if left < 2:
+        return True
+    people = set(book.names) & seated
+    floor = [r for r in book.turns if r.day == book.day and r.mode == "council"
+             and r.speaker in people and not r.target]
+    if not floor or book.me not in people:
+        return True
+    last = floor[-1]
+    # General invitations have a separate queue. Neither private conversations
+    # nor invisible attributes can affect the order in which we give way.
+    if last.intent in INVITATIONS:
+        return True
+    preferred = 0
+    if last.note.concern or last.intent in ("ask_basis", "ask_opinion", "ask", "challenge"):
+        preferred = last.subject
+    if last.intent == "challenge" and not preferred:
+        preferred = next((r.speaker for r in reversed(floor) if r.note.first_hand), 0)
+    spoken = Counter(r.speaker for r in floor)
+    order = sorted(people, key=lambda s: (s == last.speaker, s != preferred, spoken[s], s))
+    # A brief clarification can come quickly. A new point following
+    # a defence or a first-hand report needs a little more reading time.
+    base = 1.31 if last.note.first_hand else 1.5 if last.intent in ("deny", "defend", "object") else .95
+    return now - last.when >= base + .86 * order.index(book.me)
+
+
 def latest(book, floor, seated, now):
     """An NPC comment doesn't take the floor from a traveller. A later player turn does."""
     last = next((r for r in reversed(floor) if r.speaker in book.names), None)
