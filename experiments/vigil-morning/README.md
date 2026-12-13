@@ -142,3 +142,32 @@ Run `python scripts/vigil_contrasts.py --panel morning`. The `seconds` field rep
 | Search | 52 | 488 | 1,137 | 146 | 71.87 | 42.14% |
 
 The projection time is the sum of measured projection nanoseconds divided by all snapshots. Active share is averaged across starts. These controllers made no remote calls. All 288 guests and 72 authorities passed exception checks. Keep buying as an optional example. The evidence does not justify making it the default.
+
+### Whose readiness changed?
+
+A [secondary analysis](../../docs/research/results/vigil-spillover-morning/report.json) at `561d9d2` uses two groups inside each room. One contains the players who recorded a first choice. The other contains the remaining civilians. On all 18 starts the number making a choice matched across arms. Group averages weigh each start once. The last two columns divide both groups' summed seconds by three before averaging, so they add to the published room mean.
+
+| First goal | Ready per eligible villager, s | Ready per other villager, s | Eligible contribution, s | Other contribution, s |
+| --- | ---: | ---: | ---: | ---: |
+| Order | 7.62 | 15.17 | 3.817 | 7.204 |
+| Buy | 13.68 | 9.89 | 6.493 | 4.904 |
+| Order repeated | 7.51 | 14.76 | 3.781 | 6.924 |
+| Search | 6.45 | 13.32 | 3.176 | 6.320 |
+
+The eligible group contributed +2.676 s to the difference between buying and taking an order. The rest contributed −2.300 s. On starts with one recorded choice the public work time fell by 4.56 s, on those with two choices by 9.38 s. The number of choices was not randomly assigned. In particular these contrasts cannot establish that a queue at the market caused the delay. The villagers see the same public work advancing. Changing one agenda can affect everyone's time.
+
+```sh
+python scripts/vigil_spillover.py --panel morning --scores docs/research/results/vigil-morning \
+  --logs docs/research/results/vigil-morning-logs --replay docs/research/results/vigil-spillover-morning \
+  --output build/replayed-opening-groups
+```
+
+## Next test of a shared reward
+
+This hypothesis is a response to the 18 completed test starts. They stay outside the new training data and the next test. Keep the 48 original training starts and all original assignments, eligible units, three actions, minimum of eight starts and 1.5 s leave-one-start-out margin. Replace only the training label. For each eligible villager's assigned action take the mean of **all three** civilians' joint readiness times in that run. A trial still belongs to one profession and only that profession is available to the controller. The other two villagers need not be eligible. The same start can inform different trades. A gain cannot be interpreted as one person's isolated effect.
+
+The exploratory refit changed the purchase decision for five professions. Only the Lamplighter retained it, with 1.548 s in the least favourable omission, just 0.048 s above the threshold. Test this fragile result on the signed build with the minute of discussion. Never compare raw win totals across game versions as a treatment effect.
+
+**Protocol before collection.** Compare three assignments. All eligible villagers receive an order, all receive an early purchase as in the individual fit, or they receive the new profession policy. Four seats with the original trade rotation and personal channels. Use the 16 starts `2901 + 6k` and `2903 + 6k` for integers `k` from 0 through 7, for 48 new watches. The Lamplighter is in the fourth or second lobby position respectively. The roster is intentionally enriched for the job affected by the policy. Roles stay hidden. Keep every start, including those where the Lamplighter cannot choose or is marked. Use order seed 239989. Each run is limited to 360 seconds.
+
+**Primary.** Use the same 45-second overlap averaged across all three civilians. Compare selective buying with taking an order and with universal buying. Report the two paired means and 95% resampling intervals, direction on every start and exact two-sided sign tests adjusted together with Holm. Do not count more than one paired observation per start. Check the actual number of purchase choices. Treat work and bandage time, group contributions, voting, survival, rescues, runtime costs and village wins as secondary. This estimate applies to the tested rosters only. Retain the default agenda if the new strategy only beats one comparator or comes with lost work or survival.

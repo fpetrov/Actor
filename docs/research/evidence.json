@@ -803,6 +803,11 @@
       "entry": "scripts/vigil_social.py",
       "status": "pilot"
     },
+    "vigil-spillover-morning": {
+      "code": "561d9d2fa21d11b92a6e882d468dae6ae6a867fc",
+      "entry": "scripts/vigil_spillover.py",
+      "status": "field"
+    },
     "vigil-standby-instrument": {
       "code": "100c4facb0b120ef95af0ee1ddfd1483e0064c08",
       "entry": "scripts/vigil_social.py",
