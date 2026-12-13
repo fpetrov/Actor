@@ -202,6 +202,15 @@ def families(panel):
     return result
 
 
+def warnings(panel):
+    names = ("notice", "repeat", "heed", "delayed")
+    result = planned(panel, names, names[0], {"retreats": [
+        ("night_turns", 1, "heed", key) for key in ("notice", "delayed")]})
+    repeat, baseline = [integers(panel, "night_turns", 1, k) for k in ("repeat", "notice")]
+    result["repeat"] = matched.contrast([r - b for r, b in zip(repeat, baseline, strict=True)])
+    return result
+
+
 def standby(panel):
     return planned(panel, ("partners", "repeat", "equipped", "standby"), "partners", {
         "cover": [("night_ready", 1, "equipped", "partners"), ("near_at_ring", 1, "standby", "equipped"),
@@ -226,7 +235,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     reports = {"agents": summarize, "transfer": transfer, "verdict": verdict, "witness": witness,
                "reword": reword, "care": care, "professions": professions, "timing": timing, "sharing": sharing,
-               "coordination": coordination, "routes": routes, "families-live": families, "standby": standby}
+               "coordination": coordination, "routes": routes, "families-live": families, "standby": standby,
+               "warnings": warnings}
     p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")
     args = p.parse_args()

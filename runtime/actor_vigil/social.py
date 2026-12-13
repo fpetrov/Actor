@@ -10,7 +10,7 @@ from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper, pb, sharing, triage
+from . import WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper, pb, sharing, triage, warnings
 from .duties import action, approach, interact, objective
 from .handbook import handbook
 from .initiative import Initiative, destination
@@ -21,7 +21,7 @@ from .social_memory import Ledger
 
 WORK = tuple(name for name in jobs.MODELS if name != "vigil.say")
 CONDUCT = ("standard", "audience", "partners", "combined", "early", "sharing", "monitor", "attentive",
-           "equipped", "standby", "companion", *inquiry.MODES, *triage.MODES)
+           "equipped", "standby", "companion", *inquiry.MODES, *triage.MODES, *warnings.DELAYS)
 
 
 class Perspective(keeper.Outlook):
@@ -37,6 +37,7 @@ class Perspective(keeper.Outlook):
         if conduct not in CONDUCT:
             raise ValueError("Unknown social conduct")
         self.conduct = conduct
+        self.warning = warnings.Warning(conduct) if conduct in warnings.DELAYS else None
         self.partners = Partners(conduct) if conduct in ("partners", "combined", "equipped", "standby") else None
         self.inquiry = inquiry.Inquiry(conduct) if conduct in inquiry.MODES else None
         self.care = triage.Care(conduct) if conduct in triage.MODES else None
@@ -90,10 +91,12 @@ class Perspective(keeper.Outlook):
         # A monitor can time out before the next network observation. Release
         # the wait without replaying a receipt or sampling the same frame twice.
         x = frame.facts
-        if not x.get("awaiting_reply") and not x.get("companion_receipt"):
+        if not self.warning and not x.get("awaiting_reply") and not x.get("companion_receipt"):
             return frame
         now = self.clock()
         changes = {}
+        if self.warning and (hold := self.warning.blocked(now)) != x.get("warning_hold", False):
+            changes["warning_hold"] = hold
         if x.get("awaiting_reply") and not self._waiting(self.view, now):
             changes["awaiting_reply"] = False
         if x.get("companion_receipt") and now >= self._follow_until:
@@ -184,6 +187,8 @@ class Perspective(keeper.Outlook):
             extra.update(monitor_aid=True, review_approach=self.conduct == "attentive")
         if self.exchanges:
             extra.update(self.exchanges.fields(v, self.book, x, extra, now))
+        if self.warning:
+            extra["warning_hold"] = self.warning.observe(self.book, previous, x, extra, now)
         if self._last_social:
             last, conditions = self._last_social
             for key in conditions:
@@ -277,6 +282,9 @@ class Company(keeper.Keeper):
                 or x["busy"] or x["changing"] or x["bleeding"] or x["wounded"] or not x["can_move"]):
             return agenda
         goals = list(agenda.goals)
+        if x.get("warning_hold"):
+            goals = [g for g in goals if g.name != "approach"]
+            agenda = Agenda(tuple(goals), "warning", .25)
         if operation := x.get("exchange"):
             receipt = x["exchange_receipt"]
             step = action("share", operation=operation, target=x["exchange_ref"], receipt=receipt,
@@ -346,7 +354,8 @@ def wake(frame):
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
             x.get("prepare_backup"), x.get("position_backup"),
-            x.get("check_ref"), x.get("check_ready"), x.get("check_near"), x.get("assisting"))
+            x.get("check_ref"), x.get("check_ready"), x.get("check_near"), x.get("assisting"),
+            x.get("warning_hold"))
 
 
 def urgency(frame, *, convene=True):

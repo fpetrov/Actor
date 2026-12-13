@@ -149,6 +149,7 @@ def design(name, **values):
     ("reword", "pledges", [2, 0, 1, 1, 3], "promises", 4, "pause_minus_passing", 2),
     ("professions", "mirror_before_vote", [0, 1, 2], "findings", 3, "frugal_minus_express", -1),
     ("care", "successful_rescues", [0, 2, 1, 1, 3, 0], "rescues", 8, "pledges_minus_total", -3),
+    ("warnings", "night_turns", [3, 2, 1, 2], "retreats", 2, "heed_minus_notice", -2),
 ])
 def test_secondary_discrete_families_are_complete_and_exclude_repeat_controls(study, metric, scores,
                                                                              family, n, key, delta):
@@ -160,6 +161,10 @@ def test_secondary_discrete_families_are_complete_and_exclude_repeat_controls(st
     assert all("repeat" not in k for k in rows)
     if study == "care":
         assert report["repeat"]["delta"] == 2
+    if study == "warnings":
+        assert report["repeat"]["delta"] == -1
+        assert rows["night_turns/heed_minus_delayed"]["delta"] == -1
+        assert rows["night_turns/heed_minus_delayed"]["assignments"] == 2**24
     sample["seeds"][-1] = sample["seeds"][0]
     with pytest.raises(ValueError):
         getattr(table, study)(sample)

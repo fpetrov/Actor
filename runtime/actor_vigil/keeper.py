@@ -191,7 +191,9 @@ def urgency(frame):
         if x["refuge"] and not (x["can.use"] and x["in_reach"]):
             return 93
         if x["patient"] and x["item.bandage"]:
-            return 88
+            # Falling through to Duties would turn a postponed walk into
+            # an urgent treatment, interrupting the current job.
+            return 0 if x.get("warning_hold") else 88
     return duties.urgency(frame)
 
 

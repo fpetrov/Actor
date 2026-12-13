@@ -10,10 +10,10 @@ import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import field_choices, markets, rests, supplements
+from actor_research import alerts, field_choices, markets, rests, supplements
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
-                         sharing, social, social_learning, social_memory, strategy, testimony, training, triage)
+                         sharing, social, social_learning, social_memory, strategy, testimony, training, triage, warnings)
 import vigil_guides
 import vigil_learning
 import vigil_room
@@ -105,6 +105,8 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
             survey = dict(stock_before=x["item.bandage"], exchange_peer=x["exchange_ref"],
                           promise=x["exchange_receipt"], final_revision=d.after.facts["revision"],
                           stock_delta=d.after.facts["item.bandage"] - x["item.bandage"])
+        if "warning_hold" in x:
+            survey["warning_hold"] = x["warning_hold"]
         actions.append({"goal": d.choice, "phase": x["phase"], "revision": x["revision"],
                         **survey,
                         "job": d.result.job, "generation": d.before.generation, "segment": d.segment,
@@ -150,6 +152,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
         **({"market_sample": {"first": offers.first, "trade": initial.facts["trade"]}} if offers is not None else {}),
         **({"field_choices": pauses.export()} if pauses is not None else {}),
         **({"aid_window": True} if aid_window else {}),
+        **({"warning": view.warning.rows} if view.warning else {}),
         **({"bell_window": cover.rows} if cover is not None else {}),
         **({"stock": diary.rows} if diary else {}),
         **({"verdict": tally.export()} if tally else {}),
@@ -258,7 +261,8 @@ async def run(args, *, bundle=None):
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
                         audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
-                        markets, rests, field_choices, *([supplements, strategy, testimony] if witness else [])])
+                        markets, rests, field_choices, alerts, warnings,
+                        *([supplements, strategy, testimony] if witness else [])])
     artifacts.verify(run.path)
 
 

@@ -350,3 +350,18 @@ To repeat from private trajectories pass `--panel NAME PRIVATE_ROOT` once per so
 * Keep direct help, self-care, other activities, shelter and already running jobs available. A repeated warning never extends the interval. The caller can be mistaken or lying. Never query their private evidence. Both roles can speak and choose their own ballots. Only civilian routes to visible patients can change.
 
 The primary outcome is the per-room count of cancelled night approaches immediately followed by shelter. Include zero-exposure and zero-approach watches. Compare `heed` with `notice` and `delayed`, using paired starts, two-sided exact sign-flips of the mean differences and Holm correction across the two contrasts. Report 95% paired intervals and duplicate-control drift. Secondary checks include confirmed rescues, unsuccessful attempts, controlled civilian survival, village wins, actual wait seconds, start counts, cancelled walk time and repeated approaches to the same person. A lower reversal count alone cannot justify adopting a new default. A policy that simply avoids helping could also lower that count.
+
+### Checking the listener's timer
+
+The [timer](../../runtime/actor_vigil/warnings.py) stores the first incoming danger call from a different participant heard at night. A whisper, remark at the fire, nearby sight, self-echo or request for help cannot start it. The agent can choose a shelter, help directly or carry on with independent work. Only the start of a new approach beyond 23 pixels is withheld. A new observation can bring the patient into reach before the timer expires. A cached observation can also outlive the timer. The check runs on the agent's clock in both cases.
+
+[Runtime checks](../../runtime/tests/test_vigil_warnings.py) caught a priority inversion in the first implementation. A walk normally has priority 88. Simply skipping it exposed a lower-level treatment interrupt at 90. That could have stopped a walk already under way. The corrected scheduling signal suppresses this interrupt during the interval, while direct care and shelter keep their higher priorities.
+
+The [post-match reader](../../runtime/actor_research/alerts.py) checks the first receipt separately for each listener. `alert_heard` counts civilians receiving a call. `alert_exposed` counts those who had a visible patient, supplies and the ability to move during the assigned window outside immediate reach. A traveller can be busy with a different job then. `alert_wait_s` counts actual scheduler rest attributed to the warning. `night_turns` counts a cancelled approach immediately followed by a shelter job in the same night, regardless of whether that job completed. `turn_s` sums the durations of those cancelled approaches. `turned_back` counts the subset for which the next care decision after shelter was a new walk towards the same person.
+
+```sh
+python scripts/vigil_strategy.py --mode rules --conduct heed --output build/heed.json
+python scripts/play_vigil.py --model build/heed.json --seats 4 --name Иней --mute
+```
+
+Use `notice` to observe without waiting, or `delayed` to start the check at six seconds. The ordinary `standard` policy is unchanged.

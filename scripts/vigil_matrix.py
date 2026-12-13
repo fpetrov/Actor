@@ -12,7 +12,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import markets, positions, supplements
+from actor_research import alerts, markets, positions, supplements
+from actor_vigil import warnings
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -37,7 +38,7 @@ class Arm(BaseModel):
     witness: Literal["shadow", "guarded"] | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
                      "signal", "greedy", "total", "pledges", "sharing", "monitor", "attentive",
-                     "equipped", "standby"] = Field(
+                     "equipped", "standby", "notice", "heed", "delayed"] = Field(
         default="standard", exclude_if=lambda value: value == "standard")
     routes: Literal["both", "neither", "village", "monster"] = Field(
         default="both", exclude_if=lambda value: value == "both")
@@ -69,6 +70,10 @@ class Panel(BaseModel):
             raise ValueError("A wording comparison requires dialogue enabled in all arms")
         if len({a.stock for a in self.arms.values()}) > 1:
             raise ValueError("Record availability equally across treatments")
+        if (any(a.conduct in warnings.DELAYS for a in self.arms.values()) and
+                any(a.conduct not in warnings.DELAYS or a.channels == "meeting" or a.silent
+                    for a in self.arms.values())):
+            raise ValueError("Measure warnings in every arm with local speech enabled")
         if len({a.trade_cycle for a in self.arms.values()}) > 1:
             raise ValueError("Rotate professions equally across treatments")
         if len({a.aid_window for a in self.arms.values()}) > 1:
@@ -149,6 +154,8 @@ def checked_game(folder, meta, expected, seed):
         raise ValueError("Dialogue treatment mismatch")
     if any(("stock" in p) != expected.get("stock", False) for p in participants):
         raise ValueError("Stock instrumentation mismatch")
+    if any(("warning" in p) != (expected.get("conduct") in warnings.DELAYS) for p in participants):
+        raise ValueError("Missing or unexpected warning measurements")
     if any(("aid_window" in p) != expected.get("aid_window", False) for p in participants):
         raise ValueError("Missing or unexpected rescue timings")
     if any(("bell_window" in p) != expected.get("bell_window", False) for p in participants):
@@ -241,6 +248,8 @@ def cohort(rows):
                 "suspect_switches": c.get("switched", 0),
                 "belief_errors": c.get("deceived_into_switch", 0),
             })
+        if c.get("warning_games"):
+            metrics[seed].update({k: c[k] for k in alerts.METRICS})
         if c.get("standby_games"):
             metrics[seed].update({k: c[k] for k in standby.METRICS})
         if c.get("bell_games"):
@@ -513,8 +522,9 @@ def score(panel, root, output, *, opening=None):
                               **repair_effects(panel, reports), **transfer_effects(panel, reports),
                               **aid_effects(panel, reports), **timing_effects(panel, reports),
                               **sharing_effects(panel, reports), **conduct_pair(panel, reports, "standby", "equipped"),
+                              **conduct_pair(panel, reports, "heed", "delayed"),
                               "totals": {k: v[0] for k, v in reports.items()}}),
-               [sys.modules[__name__], bells, conversations, stats, files, standby, positions])
+               [sys.modules[__name__], bells, conversations, stats, files, standby, positions, alerts, warnings])
     files.verify(output)
 
 

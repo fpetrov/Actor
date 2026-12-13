@@ -12,7 +12,7 @@ WAKE = frozenset(("timer", "signal", "boundary", "terminal", "cancelled", "error
 FIELD = {"watch", "no_kit", "lookout", "nightfall"}
 COUNCIL = {"council", "ceremony"}
 SUPPORT = {"recovery", "workbench"}
-SOCIAL = {"conversation", "exchange", "listen", "guard", "backup", "delegate"}
+SOCIAL = {"conversation", "exchange", "listen", "guard", "backup", "delegate", "warning"}
 PURPOSES = FIELD | COUNCIL | SUPPORT | SOCIAL
 
 

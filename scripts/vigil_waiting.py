@@ -10,7 +10,8 @@ import vigil_analysis
 
 PANELS = ("coordination", "routes", "inquiry", "professions")
 SIDES = ("civilian", "marked")
-WAITS = tuple("wait_" + k for k in sorted(rests.PURPOSES))
+# These four frozen studies predate timed responses to danger calls.
+WAITS = tuple("wait_" + k for k in sorted(rests.PURPOSES - {"warning"}))
 CAUSES = tuple("pause_" + k for k in sorted(conversations.PAUSES))
 BUDGET = ("seconds", "active_s", "waiting_s", "overhead_s", "low_s", "high_s", *WAITS, *CAUSES)
 EVENTS = ("rest_periods", *("wake_" + k for k in sorted(rests.WAKE)))
@@ -25,7 +26,7 @@ def collect(_seed, _arm, players, _settings):
         raise ValueError("Incomplete pause observations")
     for p in players:
         s = p["summary"]
-        if (s["role"] not in ("villager", "vampire", "werewolf")
+        if ("warning" in s["waits"] or s["role"] not in ("villager", "vampire", "werewolf")
                 or not all(rests.seconds(s[k]) for k in ("active_s", "overhead_s"))
                 or s["active_s"] + s["overhead_s"] + s["waiting_s"] > s["seconds"] + EPS):
             raise ValueError("Inconsistent participant budget")
