@@ -36,7 +36,7 @@ EFFECTS = {
 
 Topic = Literal["order", "profession", "item", "market", "council", "night", "watch", "speech",
                 "controls", "contacts", "timeline", "cooperation", "patrol", "options", "offer", "outlook",
-                "companion"]
+                "companion", "street"]
 
 
 class Question(SkillModel):
@@ -74,6 +74,9 @@ def rule_card(q: Question, v: View):
     if q.topic == "companion":
         from .companion import card
         return card(v)
+    if q.topic == "street":
+        from .street import card
+        return card(v, speaking_modes(v))
     if q.topic == "offer":
         bag = Bag.read(v.watch)
         offers = {}
@@ -195,6 +198,8 @@ def rule_card(q: Question, v: View):
                 "No receipt reveals who listened. Only sight entries are direct observations.",
                 "formalAccusation": FORMAL_ACCUSATION,
                 "channels": list(v.watch.earshot.channels), "available": speaking_modes(v),
+                "openings": {"open_floor": "Давайте обсуждать", "room_opinion": "Что думаете?",
+                             "break_silence": "Почему все молчат?"},
                 "examples": {"ask": "{name}, что ты видел?", "challenge": "{name}, откуда ты это знаешь?",
                              "ask_opinion": "{name}, кого подозреваешь?", "ask_basis": "{name}, почему?",
                              "accuse": "Думаю, что {name} — волк."},
@@ -300,10 +305,11 @@ def guidance_skills():
         return View.read(ctx).phase != "ended"
 
     return (
-        SkillDefinition("vigil.consult", "1.7.0", "Read a short rule card for this traveller. Controls lists "
+        SkillDefinition("vigil.consult", "1.8.0", "Read a short rule card for this traveller. Controls lists "
                         "current operations, options lists valid buy, make, fly and vote indices, contacts lists "
                         "visible addressees. Use an exact item ID for item or offer. Offer checks shortages and space. "
-                        "Outlook estimates other votes. Companion checks your own acceptance of a walk.",
+                        "Outlook estimates other votes. Street shows a recent local invitation. "
+                        "Companion checks your own acceptance of a walk.",
                         Question, Answer, Consult, READ, timeout_seconds=2, result_policy="session_only",
                         availability=coherent),
         SkillDefinition("vigil.monitor", "1.1.0", "Wait with an explicit reason and deadline. Wake earlier "

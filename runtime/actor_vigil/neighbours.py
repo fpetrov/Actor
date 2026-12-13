@@ -33,7 +33,7 @@ def destination(v, place):
     return None
 
 
-def opportunity(book, nearby, now):
+def opportunity(book, nearby, now, *, include_direct=False):
     """Do not turn an overheard aside, a shout or a stale greeting into a personal request."""
     if not book:
         return None
@@ -53,7 +53,7 @@ def opportunity(book, nearby, now):
             continue
         if row.target:
             # Existing directed invitations have their own higher-priority path.
-            if row.intent not in DIRECT_REQUESTS:
+            if row.intent not in DIRECT_REQUESTS and not (include_direct and row.intent in OFFERS):
                 continue
         elif (row.intent not in OFFERS and row.intent not in SMALL_TALK) or (row.speaker, row.mode) in answered:
             continue

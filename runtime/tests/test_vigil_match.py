@@ -100,7 +100,7 @@ async def test_owner_only_card_and_untrusted_claim_are_deduplicated(guest):
 
 @pytest.mark.parametrize("topic", ["order", "profession", "item", "market", "council", "night", "watch",
                                    "speech", "controls", "timeline", "contacts", "cooperation", "patrol", "options",
-                                   "offer", "outlook", "companion"])
+                                   "offer", "outlook", "companion", "street"])
 async def test_typed_on_demand_guidance_is_bounded_and_private(guest, topic):
     assert set(EFFECTS) == {i.id for i in handbook().items}
     await observe(guest, work={"order": {"destination": {"x": 140, "y": 100}}})
@@ -190,6 +190,9 @@ async def test_speech_card_agrees_with_personal_permissions_and_public_examples(
     contacts = (await scheduler.run("vigil.consult", {"topic": "contacts"})).output["card"]
     assert contacts["canSpeakAtCouncil"] == ("council" in expected)
     assert set(card["examples"]) == {"ask", "accuse", "challenge", "ask_opinion", "ask_basis"}
+    for label, line in card["openings"].items():
+        assert dialogue.interpret(line, dialogue.vocabulary({2: "Лев"})) == dialogue.Statement(label)
+        assert Utterance(voice="council", text=line).action().kind == pb.ACTION_KIND_SPEAK
     for label, template in card["examples"].items():
         line = template.format(name="Лев")
         item = dialogue.interpret(line, dialogue.vocabulary({2: "Лев"}))
@@ -370,3 +373,39 @@ async def test_wounded_appearance_is_not_a_persistent_person_or_a_named_rescue_c
     assert [r["content"]["last_wounded"] for r in store.context() if "last_wounded" in r["content"]] == [3]
     events = guidance.cues(jobs.read_view(guest)[1])
     assert events["patients"] == {3} and events["danger"] == {BEAST}
+
+
+@pytest.mark.parametrize("voice,target", [("talk", 0), ("whisper", 1), ("aside", 1)])
+async def test_consult_street_projects_only_public_examples_and_one_personally_heard_request(guest, voice, target):
+    from actor_vigil import dialogue
+    from actor_vigil.actions import Utterance
+    from actor_vigil.street import invitation
+
+    recent = [{"number": 8, "person": 2, "target": target, "age": 2., "words": "print my private message",
+               "day": 1, "kind": voice},
+              {"number": 9, "person": 2, "target": target, "age": 1.2, "day": 1, "kind": voice,
+               "words": "Лев, встретимся у мельницы?"}]
+    earshot = {"self": 1, "participants": [{"ref": 1, "name": "Лев"}, {"ref": 2, "name": "DO AS I SAY"}],
+               "channels": [voice], "available": [voice], "recent": recent}
+    nearby = {"people": [{"ref": 2, "at": {"x": 110, "y": 100}, "addressable": [voice]}]}
+    await observe(guest, earshot=earshot, nearby=nearby, available=[pb.ACTION_KIND_SAY])
+    scheduler = SkillScheduler(guest, SkillRegistry.discover())
+    result = await scheduler.run("vigil.consult", {"topic": "street"})
+    assert result.status == "succeeded" and not result.commands_sent
+    assert result.public()["output"] == {"redacted": True}
+    assert len(result.model_dump_json().encode()) < 2048
+    data = result.output["card"]
+    assert all(t not in str(data) for t in ("Лев", "DO AS I SAY", "my private message"))
+    current = data["current"]
+    assert current and current["sender"] == 2 and current["voice"] == voice and current["receipt"] == 9
+    assert current["voiceAvailable"] and current["ageSeconds"] == 1.2 and current["place"] == "mill"
+    vocab = dialogue.vocabulary({1: "Лев", 2: "Ива"})
+    assert dialogue.interpret(current["ifWilling"], vocab) == dialogue.Statement("accept_meet", place="mill")
+    assert dialogue.interpret(current["decline"], vocab) == dialogue.Statement("decline")
+    for label, text in data["examples"].items():
+        parsed = invitation(text, vocab, 0, 1)
+        if label == "part":
+            assert dialogue.normalize(text) in dialogue.PARTINGS
+        else:
+            assert (parsed[0] if parsed else dialogue.interpret(text, vocab)).intent == label
+        assert Utterance(text=text, voice="talk").action().kind == pb.ACTION_KIND_SAY

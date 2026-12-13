@@ -111,3 +111,56 @@ def test_named_public_parting_releases_only_that_partners_open_walk():
 ])
 def test_discussion_variations_do_not_invent_a_suspect(text, kind):
     assert dialogue.interpret(text, dialogue.vocabulary(NAMES)) == dialogue.Statement(kind)
+
+
+@pytest.mark.parametrize("case", [
+    "distant", "absent", "stale", "overheard", "other_name", "call", "partial", "transformed", "ended",
+    "retracted", "volunteer", "own_reply", "negative", "other_voice", "anonymous", "invisible",
+])
+def test_no_old_private_or_third_party_task_is_exposed_as_an_invitation(case):
+    from actor_vigil.guidance import Question, rule_card
+
+    q = ask(age=3.)
+    tail = []
+    if case == "stale":
+        q["age"] = 6.1
+    elif case == "overheard":
+        q["target"] = 3
+    elif case == "other_name":
+        q["words"] = "Андрей, пойдём вместе?"
+    elif case == "call":
+        q["kind"] = "call"
+    elif case == "retracted":
+        tail.append(ask("Разойдёмся"))
+    elif case == "volunteer":
+        tail.append(said(3, "along", target=2))
+    elif case == "own_reply":
+        tail.append(said(1, "decline", target=2))
+    elif case == "negative":
+        q["words"] = "Не вздумай идти за мной!"
+    elif case == "anonymous":
+        q["person"] = 10000
+    v = local(q, *tail, phase="ended" if case == "ended" else "day")
+    if case == "distant":
+        v.nearby.people[0].addressable[:] = ["call"]
+    elif case == "absent":
+        v.watch.ClearField("earshot")
+    elif case == "partial":
+        v.nearby.partial = True
+    elif case == "transformed":
+        v.watch.transformed = True
+    elif case == "other_voice":
+        v.watch.earshot.channels[:] = ["whisper"]
+    elif case == "invisible":
+        del v.nearby.people[:]
+    assert rule_card(Question(topic="street"), v)["current"] is None
+
+
+def test_voice_cooldown_is_separate_from_what_was_heard_and_does_not_widen_a_whisper():
+    from actor_vigil.guidance import Question, rule_card
+
+    v = local(ask("Сходи за бинтом", target=1, mode="whisper"), gap=24)
+    v.watch.earshot.available[:] = ["talk"]
+    current = rule_card(Question(topic="street"), v)["current"]
+    assert current["request"] == "invite_kit" and current["voice"] == "whisper"
+    assert not current["voiceAvailable"]

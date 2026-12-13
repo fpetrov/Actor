@@ -9,6 +9,8 @@ Use the installed `actorctl` and the matching game client. Preserve the user's g
 
 ## Check what is installed
 
+For a source checkout prepared for local Vigil play, check `build/vigil-env/bin/actorctl` and use its sibling Python for the scripts. An older environment may support only Agents Arena.
+
 Find `actorctl` on PATH or in the chosen Python environment. In a source checkout also check `build/runtime-venv/bin/actorctl`. Run `actorctl --version` and `actorctl doctor` to identify available games, Brains and clients without signing in or calling a model. If a game or Brain is missing, report it. The published Agents Arena RC1 client cannot join Vigil.
 
 If unavailable, use the project's versioned release instructions and a verified Runtime wheel/client release from `https://github.com/fpetrov/Actor/releases`. Do not assume an unpublished release or PyPI package exists. Verify the downloaded release checksum against its trusted release manifest before installing. Do not pipe a remote installer into a shell. The Runtime wheel's `codex` extra is required only for CodexBrains.
@@ -34,9 +36,13 @@ When planning or explaining a watch, use that seat's current observations. Start
 
 The personal journal mixes direct observations and unverified claims. Never merge private journals or publish private reasoning. A whisper can be overheard. An aside is for one nearby recipient. Council speech reaches the meeting. Use the actual phase clock. Vote by seat number, which can differ from the person's map reference. Zero abstains. Confirm actions with personal receipts and report the winner only after the authority declares it.
 
+Use `vigil.consult` with `{"topic":"street"}` for a recent invitation on current versions. A traveller may ask the whole group, mention one full public name, or select a target. A name in text does not confer privacy. Check safety, available time, funds, current tasks and whether somebody else volunteered. You may pass. If you answer, use the original voice and address the speaker. Check the returned echo. Use `companion` for the validity of your voluntary walk and `cooperation` for sharing a spare. A later meeting at a landmark needs a separate agreement. Leave time for a person to type. Drop the conversation for urgent aid or danger.
+
 In a source checkout, consult `docs/vigil-agents.md` for Skill arguments and `docs/research/vigil.md` for roles, controls and rules. For a requested private game with local agents, run `python scripts/play_vigil.py --player "$PLAYER" --name Иней --seats 4` from the repository. This launches a human seat and three local agents. Replace `--name Иней` with `--watch` to follow one agent, add `--mute` for silent play or `--varied` to mix policies. This script manages its own processes. Stop it with Ctrl-C. Keep `actorctl status` and `stop` for launches made through `actorctl join`.
 
 For a human at the keyboard, Shift+Enter starts a local message. At the fire, Enter opens the draft and sends it. Page Up opens the personal journal. Closing it preserves an unfinished draft or tentative vote. On the current client discussion lasts 60 seconds, then voting allows up to 18 seconds. Select another seat or 0 and confirm with Enter.
+
+To rehearse a requested monster role in a human-led private test, add `--role werewolf` or `--role vampire`. This fixes the initial draw. Omit it for normal random roles and when watching. In local talk, try “Привет!” then “Пойдём вместе?” or “Кто может проверить алтари?”. A shared question such as “Что думаете?” can start discussion. After the game, check whether the anonymous speech counts were confirmed. Do not infer the missing words or paths from those counts.
 
 ### Agents Arena
 

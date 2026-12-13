@@ -66,3 +66,47 @@ def invitation(words, lexicon, target, speaker):
     if note and note.intent != "part":
         return note, 0
     return None
+
+
+def _current(view, voices):
+    """Read only the owner's bounded receipt tail. Never include raw player-controlled text."""
+    from .dialogue import SAYINGS, phrase
+    from .neighbours import opportunity
+    from .social_memory import Ledger
+
+    w = view.watch
+    if (view.phase not in ("day", "night") or w.out or w.wounded or w.changing or w.transformed
+            or w.flight_remaining or view.nearby.partial or not w.earshot.recent or not w.earshot.self):
+        return None
+    try:
+        book = Ledger(w, "street-card", memory="direct")
+    except ValueError:
+        return None
+    book.observe(view, 0.)
+    nearby = {p.ref: p for p in view.nearby.people if p.addressable and not p.wounded}
+    row = opportunity(book, nearby, 0., include_direct=True)
+    if (not row or row.mode not in w.earshot.channels or any(
+            r.number > row.number and r.speaker == book.me and r.target == row.speaker for r in book.turns)):
+        return None
+    current = {"receipt": row.number, "sender": row.speaker, "voice": row.mode,
+               "request": row.intent, "place": row.note.place, "voiceAvailable": row.mode in voices,
+               "ageSeconds": round(-row.when, 2)}
+    if row.intent in OFFERS:
+        response = Statement(OFFERS[row.intent], place=row.note.place if row.intent == "invite_meet" else "")
+        current.update(ifWilling=phrase(response, {}), decline=SAYINGS["decline"][0])
+    return current
+
+
+def card(view, voices):
+    return {
+        "current": _current(view, voices),
+        "examples": {"greeting": "Привет!", "ask_work": "Как дела?", "stay": "Пойдём вместе?",
+                     "invite_meet": "Встретимся у лавки?", "invite_order": "Помогите с заказами",
+                     "invite_kit": "Купите бинт", "invite_watch": "Проверьте алтари",
+                     "invite_bell": "Созовите сход", "part": "Разойдёмся"},
+        "rules": "Current uses up to six seconds of local hearing. A request is optional. Check safety, "
+                 "time, resources and prior promises. To answer use vigil.say with target=sender in the same "
+                 "voice. Only aside is private. Check the echo before acting. Use talk or whisper without "
+                 "a target to invite volunteers. Wait for a reply. A walk lasts up to 12 s. Check companion. "
+                 "A meeting names one public place. The order is your own and the bandage goes into your bag. "
+                 "Check cooperation to give a spare. Do not assume anyone heard or agreed."}
