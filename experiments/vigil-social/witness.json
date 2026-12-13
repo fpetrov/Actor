@@ -1,0 +1,13 @@
+{
+  "study": "vigil.panel.v1",
+  "seats": 4,
+  "seconds": 360,
+  "order_seed": 86419,
+  "seeds": [2500, 2501, 2502, 2503, 2504, 2505, 2506, 2507],
+  "witness_profile": "8bfe65d5b87b8e50efbeca8986f2803adf6e5a883a5db773104a0ebeb6f9fdb4",
+  "reference": "shadow",
+  "arms": {
+    "shadow": {"channels": "personal", "endorsement": "formal", "witness": "shadow"},
+    "guarded": {"channels": "personal", "endorsement": "formal", "witness": "guarded"}
+  }
+}

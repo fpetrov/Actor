@@ -3,16 +3,17 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from dataclasses import asdict
 from pathlib import Path
 import sys
 import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import field_choices, markets, rests
+from actor_research import field_choices, markets, rests, supplements
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
-                         sharing, social, social_learning, social_memory, training, triage)
+                         sharing, social, social_learning, social_memory, strategy, testimony, training, triage)
 import vigil_guides
 import vigil_learning
 import vigil_room
@@ -29,7 +30,11 @@ def route_mode(options):
     return "neither" if options.locked else mode
 
 
-async def play(session, options, *, policy=None, speaker=None, observer=None):
+def witness_profile():
+    return strategy.load(vigil_room.ROOT / "examples/vigil/witness.json")
+
+
+async def play(session, options, *, policy=None, speaker=None, observer=None, witness=None):
     start = time.monotonic()
     wording = getattr(options, "dialogue", None)
     treatment = repair.settings(wording) if wording else {}
@@ -39,6 +44,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
     pauses = field_choices.Observer() if offers is not None else None
     renew = route_mode(options) in ("both", tape.team)
     advisor, sources = policy or (None, None)
+    selector = None if witness is None else witness.witness_selector(apply=options.witness == "guarded")
     diary = stock.Diary() if getattr(options, "stock", False) else None
     cover = standby.Observer() if getattr(options, "bell_window", False) else None
     mode = getattr(options, "endorsement", None)
@@ -75,6 +81,10 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         tape(d)
         x = d.before.facts
         survey = {}
+        if selector is not None and d.choice == "vote" and x["day"] == 1:
+            advice = selector.recent.get(x["revision"])
+            if advice is not None:
+                survey["supplement"] = asdict(advice)
         if d.choice == "convene":
             after = d.after.facts
             survey = dict(transition=d.observed_transition, calls=d.result.calls, status=d.result.status,
@@ -113,7 +123,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         driver, view = await social.participate(session, seconds=options.seconds, memory=options.memory,
             conduct=getattr(options, "conduct", "standard"), record_pause=pauses,
             **treatment,
-            choice=advisor if speaker is None else speaker,
+            choice=selector if selector is not None else advisor if speaker is None else speaker,
             communicate=not options.silent, renew=renew, record=record, convene=not options.no_bell,
             observe=observe if any((diary, window, tally, cover, offers)) or observer is not None else None)
     finally:
@@ -143,6 +153,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None):
         **({"bell_window": cover.rows} if cover is not None else {}),
         **({"stock": diary.rows} if diary else {}),
         **({"verdict": tally.export()} if tally else {}),
+        **({"witness": {"mode": options.witness, "profile": witness.encode().decode()}} if witness else {}),
         **({"morning": window.export(), "first_jobs": first_jobs} if window is not None else {}),
         **({"dialogue": wording} if wording else {}),
         "routes": {"enabled": renew, "eligible": driver.activity.renewable_stops,
@@ -188,6 +199,15 @@ async def run(args, *, bundle=None):
         config["dialogue"] = args.dialogue
     if route_mode(args) in ("village", "monster"):
         config["routes"] = route_mode(args)
+    witness = None
+    if getattr(args, "witness", None) is not None:
+        if (args.witness not in supplements.MODES or bundle is not None or getattr(args, "guide", None)
+                or args.seats != 4 or args.memory != "evidence" or args.silent or args.channels != "personal"
+                or config.get("endorsement") != "formal" or getattr(args, "conduct", "standard") != "standard"
+                or first_jobs or args.no_bell or getattr(args, "dialogue", None)):
+            raise ValueError("Require four evidence players with formal endorsements and no other policy")
+        witness = witness_profile()
+        config.update(witness=args.witness, witness_profile=witness.sha256)
     if bundle is None and getattr(args, "guide", None):
         engine = vigil_guides.model([args.guide], args.local, args.device)
         bundle = vigil_guides.Bundle(args.guide, decisions=args.decisions, fitted=args.fitted, test=args.seeds,
@@ -210,7 +230,7 @@ async def run(args, *, bundle=None):
             try:
                 with_index = index + getattr(args, "offset", 0)
                 async with asyncio.TaskGroup() as group:
-                    playing = [group.create_task(play(s, args,
+                    playing = [group.create_task(play(s, args, witness=witness,
                         **(bundle.controls(with_index, i, worker) if bundle else {})))
                         for i, s in enumerate(sessions)]
             finally:
@@ -224,6 +244,7 @@ async def run(args, *, bundle=None):
         morning.check_assignment(participants, seed, first_jobs)
         markets.check_assignment(participants, seed, rotate)
         verdict.check_assignment(participants, config.get("endorsement"))
+        supplements.check_assignment(participants, config.get("witness"), config.get("witness_profile"))
         scores = conversations.grade(participants, meter=meter)
         match = {"seed": seed, "fingerprint": fingerprint, "winner": participants[0]["summary"]["result"],
                  **scores}
@@ -237,7 +258,7 @@ async def run(args, *, bundle=None):
                         conversations, skills, duties, jobs, keeper, social, social_memory, dialogue,
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
                         audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
-                        markets, rests, field_choices])
+                        markets, rests, field_choices, *([supplements, strategy, testimony] if witness else [])])
     artifacts.verify(run.path)
 
 
@@ -245,6 +266,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--witness", choices=supplements.MODES, help="Only with four seats and --endorsement formal")
     parser.add_argument("--seats", type=int, choices=range(2, 9), default=4)
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--channels", choices=vigil_room.CHANNELS, required=True)

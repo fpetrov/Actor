@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import markets, positions
+from actor_research import markets, positions, supplements
 import vigil_guides
 import vigil_room
 import vigil_social
@@ -34,6 +34,7 @@ class Arm(BaseModel):
     endorsement: Literal["formal", "village", "monster", "both"] | None = Field(
         default=None, exclude_if=lambda value: value is None)
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
+    witness: Literal["shadow", "guarded"] | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
                      "signal", "greedy", "total", "pledges", "sharing", "monitor", "attentive",
                      "equipped", "standby"] = Field(
@@ -56,6 +57,7 @@ class Panel(BaseModel):
     reference: Name
     arms: dict[Name, Arm] = Field(min_length=2, max_length=16)
     opening_fit: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
+    witness_profile: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def checked(self):
@@ -78,6 +80,11 @@ class Panel(BaseModel):
             raise ValueError("Endorsement testing requires council speech and verdicts in every arm")
         if any((a.first_jobs is None) != (self.opening_fit is None) for a in self.arms.values()):
             raise ValueError("Opening prescriptions and training archive must apply to the full panel")
+        if self.witness_profile or any(a.witness for a in self.arms.values()):
+            expected = {mode: Arm(channels="personal", endorsement="formal", witness=mode)
+                        for mode in supplements.MODES}
+            if self.seats != 4 or not self.witness_profile or self.reference != "shadow" or self.arms != expected:
+                raise ValueError("Compare observed and applied votes with the same four-person evidence policy")
         return self
 
     def order(self):
@@ -95,6 +102,8 @@ class Panel(BaseModel):
                         **self.arms[arm].model_dump(exclude={"guide", "routes"}))
         if routes in ("village", "monster"):
             expected["routes"] = routes
+        if self.witness_profile:
+            expected["witness_profile"] = self.witness_profile
         guide = self.arms[arm].guide
         if guide is not None:
             if not guides or guides.get(arm, {}).get("guide") != guide:
@@ -147,6 +156,7 @@ def checked_game(folder, meta, expected, seed):
     morning.check_assignment(participants, seed, expected.get("first_jobs"))
     markets.check_assignment(participants, seed, expected.get("trade_cycle", False))
     verdict.check_assignment(participants, expected.get("endorsement"))
+    supplements.check_assignment(participants, expected.get("witness"), expected.get("witness_profile"))
     if "routes" in expected or any("routes" in p for p in participants):
         # The scorer alone joins the owner's private allegiance and the
         # intervention. No agent learns who else has renewal enabled.
@@ -248,6 +258,8 @@ def cohort(rows):
             metrics[seed].update({k: c[k] for k in stock.COUNT})
         if c.get("verdict_games"):
             metrics[seed].update({k: c[k] for k in verdict.METRICS})
+        if c.get("witness_games"):
+            metrics[seed].update({k: c[k] for k in supplements.COUNTS})
         if c.get("profession_games"):
             metrics[seed].update({k: c[k] for k in (*markets.METRICS, *markets.TRADES)})
         if c.get("rest_profiles"):
@@ -299,6 +311,8 @@ async def run(panel, root, player, shard, shards, limit, *, decisions=None, fitt
         raise ValueError("Invalid seed shard or game limit")
     build = vigil_study.identify(player)
     check_opening(panel, build, opening)
+    if panel.witness_profile and panel.witness_profile != vigil_social.witness_profile().sha256:
+        raise ValueError("The live witness profile differs from the registered study")
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     config = {"panel": panel.model_dump(), "build": build, "source": source()}
     engine = vigil_guides.model([arm.guide for arm in panel.arms.values()], local, device)

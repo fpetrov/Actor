@@ -123,6 +123,17 @@ def planned(panel, names, reference, families):
                               starts=panel["seeds"], families=results), digits=10)
 
 
+def witness(panel):
+    names = ("shadow", "guarded")
+    for key, limit in (("controlled_correct", 3), ("controlled_mistakes", 3), ("correct_exile", 1)):
+        for name in names:
+            if any(x > limit for x in integers(panel, key, 1, name)):
+                raise ValueError("Impossible first-council score")
+    return planned(panel, names, names[0], {"ballots": [
+        (key, 1, "guarded", "shadow")
+        for key in ("controlled_correct", "controlled_mistakes", "correct_exile", "village_win")]})
+
+
 def reword(panel):
     names = ("original", "literal", "expanded", "passing", "pause")
     pairs = (("expanded", "literal"), ("passing", "expanded"), ("pause", "passing"), ("pause", "original"))
@@ -213,7 +224,7 @@ def summarize(panel):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    reports = {"agents": summarize, "transfer": transfer, "verdict": verdict,
+    reports = {"agents": summarize, "transfer": transfer, "verdict": verdict, "witness": witness,
                "reword": reword, "care": care, "professions": professions, "timing": timing, "sharing": sharing,
                "coordination": coordination, "routes": routes, "families-live": families, "standby": standby}
     p.add_argument("--panel", choices=reports, default="agents")

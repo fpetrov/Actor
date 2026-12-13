@@ -74,6 +74,7 @@ BRAINS = {
     "ensemble": Case("actorctl", 4, 658, brain="vigil-company", profile="ensemble"),
     "hybrid": Case("actorctl", 4, 659, brain="vigil-company", profile="hybrid"),
     "listener": Case("actorctl", 4, 1116, brain="vigil-company", profile="listener"),
+    "witness": Case("actorctl", 4, 2497, brain="vigil-company", profile="witness"),
 }
 LOCAL = {
     "local-cli": Case("actorctl", 4, 660, brain="vigil-local"),
@@ -169,6 +170,10 @@ def participation(c, row, profiles):
             data["conversation_waits"] = n
         data["proposals"] = numbers(row["proposals"], *(k for k in ("ensemble", "q", "rules", "outside_scope")
                                                        if k in row["proposals"]))
+        if c.profile == "witness":
+            seen, suggested = (row["proposals"].get("witness_" + k, 0) for k in ("considered", "suggested"))
+            require(type(seen) is int and type(suggested) is int and 0 <= suggested <= seen < agents)
+            data["proposals"].update(witness_considered=seen, witness_suggested=suggested)
     elif c.lineup:
         assigned = Counter(profiles[c.lineup])
         require(assigned.total() == agents and len(assigned) >= 2 and row["strategies"] == dict(assigned))

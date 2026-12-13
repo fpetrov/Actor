@@ -242,6 +242,10 @@ def grade(players, *, meter=None):
             raise ValueError("Partial verdict capture")
         counts.update(verdict.counts(players, monster))
         counts["verdict_games"] += 1
+    if any("witness" in p for p in players):
+        from . import supplements
+        counts.update(supplements.counts(players, monster))
+        counts["witness_games"] += 1
     if any("morning" in p or "first_jobs" in p for p in players):
         from . import morning
         profile = players[0].get("first_jobs")
