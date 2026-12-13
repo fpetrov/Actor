@@ -40,7 +40,7 @@ def street(name="hello", **kwargs):
 
 
 def sighting(**kwargs):
-    return {**dict(seed=2632, baseline=False, near=False, council=True, private_sights=1, public_council=1,
+    return {**dict(seed=2632, baseline=False, near=False, invited=False, council=True, private_sights=1, public_council=1,
                    other_sights=0, day=["call"], public=True, heard_by_listener=True, heard_by_actor=True,
                    distances_px=[12, 221, 311], delay_s=2.15), **kwargs}
 
@@ -62,7 +62,7 @@ def questions():
 
 
 def test_practice_draws_are_not_counted_as_paired_matches():
-    assert len(practice.CASES) == 26
+    assert len(practice.CASES) == 27
     assert sum(spec[0] == "rehearsal" for spec in practice.CASES.values()) == 2
     assert {spec[1] for spec in practice.CASES.values() if spec[0] == "street"} == set(practice.street.OFFERS)
     for name, (group, _, _) in practice.CASES.items():
@@ -101,6 +101,19 @@ def test_only_the_witness_reports_a_person_in_both_phases(change):
     assert practice.assess("sight-far", sighting(day=["talk"]))["day"] == "talk"
     with pytest.raises(ValueError):
         practice.assess("sight-far", sighting(**change))
+
+
+@pytest.mark.parametrize("change", [dict(start_px=77), dict(start_px=145), dict(moved_px=38), dict(accepted=True),
+                                    dict(accepted=0), dict(altar=0)])
+def test_invited_witness_has_to_travel_before_the_collection(change):
+    trip = dict(start_px=115, moved_px=78, accepted=1, altar=1)
+    row = sighting(seed=2614, near=True, invited=True, trip=dict(**trip, private="Secret"), distances_px=[38, 107, 380])
+    assert practice.assess("sight-invited", row)["trip"] == trip
+    with pytest.raises(ValueError):
+        practice.assess("sight-near", row)
+    row["trip"].update(change)
+    with pytest.raises(ValueError):
+        practice.assess("sight-invited", row)
 
 
 @pytest.mark.parametrize("change", [dict(seed=2632), dict(follow=False), dict(place="shop"), dict(observations=1),
