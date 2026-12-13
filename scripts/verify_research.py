@@ -163,13 +163,14 @@ def check_panels(root, registry, manifests, configs, reports):
 
 
 ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage", "substitutions", "cutoff", "later",
-            "spillover")
+            "spillover", "availability")
 ANALYSIS_PREFIXES = tuple(f"vigil-{name}-" for name in ANALYSES)
 ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES) | {"vigil.findings.v2"}
 
 
 def check_analysis(root, registry, origin, configs, label):
     """Bind both parent archives and replay the released blocks without private logs."""
+    import vigil_availability
     import vigil_coverage
     import vigil_cutoff
     import vigil_findings
@@ -192,7 +193,7 @@ def check_analysis(root, registry, origin, configs, label):
     declared, overlap = method == "intentions", method == "overlap"
     trial = {"findings": vigil_findings, "waiting": vigil_waiting, "coverage": vigil_coverage,
              "substitutions": vigil_substitutions, "cutoff": vigil_cutoff, "later": vigil_later,
-             "spillover": vigil_spillover}.get(method)
+             "spillover": vigil_spillover, "availability": vigil_availability}.get(method)
     cfg = trial.design(panel) if trial else vigil_horizons.design(panel, declared, overlap)
     cfg.update(scores=origin(scores), logs=origin(logs))
     if artifacts.digest(cfg) != artifacts.digest(configs[label]):

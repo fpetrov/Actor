@@ -137,6 +137,7 @@ def studies():
     for method, groups in (("waiting", ("coordination", "routes", "inquiry", "professions")),
                            ("substitutions", ("verdict", "verdict-minute")),
                            ("spillover", ("morning", "steward")),
+                           ("availability", ("sharing",)),
                            ("coverage", ("care", "response"))):
         for panel in groups:
             name = f"vigil-{method}-{panel}"
