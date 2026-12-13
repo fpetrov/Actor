@@ -15,6 +15,12 @@ from actor_vigil.launcher import game_profile
 import vigil_room as local
 
 
+# Vigil 0.14, seeded-v1, watch 1. NetStartWatch draws type, then index.
+# Both streams pick the last peer at every table size from 2 through 8.
+# Only the private broker gets the seed. Agent profiles stay unchanged.
+PRACTICE_SEEDS = {"werewolf": 2632, "vampire": 2614}
+
+
 def options(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--player", type=Path, help="Vigil executable or macOS Vigil.app. Defaults to actorctl discovery")
@@ -22,6 +28,8 @@ def options(argv=None):
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--watch", action="store_true", help="See one agent's own view with normal visibility")
     mode.add_argument("--name", help="Play as a human using this display name (default Иней)")
+    p.add_argument("--role", choices=PRACTICE_SEEDS,
+                   help="Practice as this monster in a fixed local opening. Default draws roles normally")
     team = p.add_mutually_exclusive_group()
     team.add_argument("--model", type=Path, help="Use the same offline Vigil strategy for each agent")
     team.add_argument("--local", type=Path, metavar="QWEN",
@@ -34,6 +42,8 @@ def options(argv=None):
     p.add_argument("--seconds", type=int, default=600, help="Time limit after joining, 60 to 1800 seconds")
     p.add_argument("--output", type=Path, help="New private log directory. Default creates one under build/play")
     args = p.parse_args(argv)
+    if args.watch and args.role:
+        p.error("--role выбирает роль человека и несовместим с --watch")
     if args.player is None:
         try:
             args.player, _ = resolve_client(game_profile())
@@ -150,10 +160,19 @@ async def run(args):
         root.mkdir(parents=True, exist_ok=True)
         directory = Path(tempfile.mkdtemp(prefix="vigil-", dir=root)) / "room"
     print(f"Локальная игра. Журналы останутся в {directory.resolve()}", flush=True)
-    async with local.room(args.player, directory, args.seats, window=args.window) as sessions:
-        if len(sessions) != args.seats - int(not args.watch) or args.window.process is None:
-            raise RuntimeError("Состав локальной комнаты изменился")
-        return await follow(sessions, args)
+    seed = PRACTICE_SEEDS.get(args.role)
+    left = False
+    try:
+        async with local.room(args.player, directory, args.seats, window=args.window, seed=seed) as sessions:
+            if len(sessions) != args.seats - int(not args.watch) or args.window.process is None:
+                raise RuntimeError("Состав локальной комнаты изменился")
+            result = await follow(sessions, args)
+            left = result is None
+            return result
+    except local.UnseededRoom:
+        # Closing the window during the lobby countdown never draws roles.
+        if not left or seed is None:
+            raise
 
 
 def main():

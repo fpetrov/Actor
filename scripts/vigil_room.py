@@ -143,6 +143,10 @@ async def wait_watch(session, predicate, *, timeout=10):
                 await session.world.changed.wait()
 
 
+class UnseededRoom(RuntimeError):
+    """The authority did not confirm a requested draw, e.g. if nobody started the watch."""
+
+
 class GuestExit(RuntimeError):
     """Native process exit while assembling a lobby, before returning the sessions."""
 
@@ -376,7 +380,7 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
     if seed is not None or channels is not None:
         log = worker.read_bytes().splitlines()
         if seed is not None and b"VIGIL_STUDY seeded-v1" not in log:
-            raise RuntimeError("This authority did not acknowledge the requested seeded study")
+            raise UnseededRoom("This authority did not acknowledge the requested seeded study")
         if channels is not None and f"VIGIL_CHANNELS {CHANNELS[channels]}".encode() not in log:
             raise RuntimeError("This authority did not acknowledge the requested channels")
 

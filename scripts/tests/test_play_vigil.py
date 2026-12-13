@@ -1,5 +1,6 @@
 """The visible human is outside the Runtime. A window closing revokes the other seats."""
 import asyncio
+from contextlib import asynccontextmanager
 from pathlib import Path
 import sys
 from types import SimpleNamespace as NS
@@ -43,10 +44,44 @@ def test_cli_defaults_to_player_and_requires_a_fresh_path(tmp_path):
     assert manual.player == exe and manual.seats == 4 and manual.window.human == "Иней"
     spectator = play.options([*args, "--watch", "--mute"])
     assert spectator.window.human is None and spectator.window.mute
-    for bad in (["--watch", "--name", "Мир"], ["--output", str(tmp_path)], ["--seconds", "12"],
+    for bad in (["--watch", "--name", "Мир"], ["--watch", "--role", "vampire"], ["--role", "host"],
+                ["--output", str(tmp_path)], ["--seconds", "12"],
                 ["--seats", "9"], ["--model", str(exe)]):
         with pytest.raises(SystemExit):
             play.options([*args, *bad])
+
+
+@pytest.mark.parametrize("role,seed", [(None, None), ("werewolf", 2632), ("vampire", 2614)])
+@pytest.mark.parametrize("outcome", ["complete", "left", "unconfirmed", "native_error"])
+async def test_practice_draw_is_local_and_does_not_change_the_agents(tmp_path, monkeypatch, role, seed, outcome):
+    args = play.options(["--player", __file__, "--output", str(tmp_path / "session"), "--varied",
+                         *(["--role", role] if role else [])])
+
+    @asynccontextmanager
+    async def room(player, directory, seats, **options):
+        assert options == {"seed": seed, "window": args.window}
+        assert args.window.names(seats)[-1] == "Иней"
+        args.window.process = object()
+        yield [object()] * (seats - 1)
+        if outcome == "native_error":
+            raise RuntimeError("native log failure")
+        if seed and outcome in ("left", "unconfirmed"):
+            raise play.local.UnseededRoom("draw missing")
+
+    async def follow(sessions, settings):
+        assert len(sessions) == 3 and settings.lineup == play.strategy.varied(3)
+        return None if outcome in ("left", "native_error") else {"passed": True}
+
+    monkeypatch.setattr(play.local, "room", room)
+    monkeypatch.setattr(play, "follow", follow)
+    if outcome == "native_error":
+        with pytest.raises(RuntimeError, match="native log failure"):
+            await play.run(args)
+    elif seed and outcome == "unconfirmed":
+        with pytest.raises(play.local.UnseededRoom):
+            await play.run(args)
+    else:
+        assert bool(await play.run(args)) == (outcome != "left")
 
 
 @pytest.mark.asyncio
@@ -112,6 +147,8 @@ async def test_audio_is_limited_to_the_interactive_window_and_human_gets_no_toke
             self.returncode = 0
             closed.append(self)
         async def wait(self):
+            if self.returncode is None:
+                await asyncio.Future()
             return self.returncode
 
     async def spawn(*args, **kwargs):
@@ -127,7 +164,7 @@ async def test_audio_is_limited_to_the_interactive_window_and_human_gets_no_toke
     async def listing(*args):
         return [{"code": "TEST22"}] if len(calls) > 1 else []
 
-    async def fresh(*args): return object()
+    async def fresh(*args): return NS(closed=asyncio.Event())
 
     monkeypatch.setattr(local, "rooms", listing)
     monkeypatch.setattr(local, "port", lambda _: 12346)
