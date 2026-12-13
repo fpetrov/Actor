@@ -438,6 +438,16 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-delayed": {
+      "code": "51f7a196cb30e3e35fe8e67074b237dca0473cce",
+      "entry": "scripts/vigil_delayed_greeting.py",
+      "status": "pilot"
+    },
+    "vigil-delayed-before": {
+      "code": "7c410bee40156eb1c3259ecfebcbf59ca4166058",
+      "entry": "scripts/vigil_delayed_greeting.py",
+      "status": "pilot"
+    },
     "vigil-deliberation": {
       "code": "dac30e6a1563519f2aecfdbd1f9531cd944af43d",
       "entry": "scripts/vigil_deliberation.py",

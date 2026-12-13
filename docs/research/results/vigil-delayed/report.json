@@ -1,0 +1,35 @@
+{
+  "config_sha256": "e154b124a7ea1d1523998614b9887b2c45b25d80a2d7697443b30ab42beb4b54",
+  "logs_sha256": "b8f7976704a8ab9beae2ab3e9ba6b9f022efab3a5ea5c0be20f4f1929004e9ae",
+  "results": {
+    "1200": {
+      "moved": 3,
+      "oldest_ms": 1255,
+      "own_ms": [
+        1497
+      ],
+      "visitor_ms": [
+        1482
+      ],
+      "youngest_ms": 1200
+    },
+    "1800": {
+      "moved": 2,
+      "oldest_ms": 1888,
+      "own_ms": [
+        2184
+      ],
+      "visitor_ms": [
+        2184
+      ],
+      "youngest_ms": 1800
+    }
+  },
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 8,
+    "rooms": 2
+  }
+}
