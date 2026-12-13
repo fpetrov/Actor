@@ -865,3 +865,8 @@ Four [pre-panel checks](care.md#warning-pilots-before-the-paired-watches) at `4e
 ## 2026-12-13 · Two concurrent full watches on the 60-second clock
 
 [Six-minute capture and replay](spatial.md#две-полные-партии-с-минутным-обсуждением) matched exactly. On 169 of 181 samples the two four-seat rooms had ten player and authority processes in total. Summed RSS was 0.92 GiB at the median and 1.60 GiB at the peak. CPU time observed across pairs of samples averaged 0.552 cores. These values cover only headless native processes. All ten were silent on an independent check of active audio outputs. Their lifetimes do not support a conclusion about memory growth over a long session.
+
+## 2026-12-13 · Separate counts for collected data and published checks
+
+* [Progress summary](reproduce.md#как-отличить-собранные-данные-от-проверенного-результата) has an optional `--with-checks` view. The original JSON contract is unchanged without it. The current index contains 1,084 archived watches on 210 starts, plus 8 installed-client cases and 32 guest seats across two groups. Seven more checked rooms on disk completed one more start at the time of the local inspection.
+* `--require-complete` correctly returned 1 for this partial inventory. It requires archived records and validates shared build and runner inputs. The 38 focused cases cover missing plans, incompatible sources, changed weights, repeated logs, a full inventory, return codes and privacy. The preceding broader Python run passed 5,031 tests and 120 subtests before the overview extension.

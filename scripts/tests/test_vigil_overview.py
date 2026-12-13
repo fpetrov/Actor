@@ -29,7 +29,7 @@ def test_published_active_and_planned_contribute_once(tmp_path, monkeypatch, cap
     b = audit.controls.plan(seeds=[10, 11, 12])
     c = audit.controls.plan(seeds=[101, 102])
     plans = dict(earlier=b, current=a, next=c)
-    monkeypatch.setattr(dashboard, "overview", lambda active: dashboard.count(plans, {"earlier": b}, active))
+    monkeypatch.setattr(dashboard, "overview", lambda active, **_: dashboard.count(plans, {"earlier": b}, active))
     args = ["--active", "current", str(tmp_path)]
     assert dashboard.main(args + ["--json"]) == 0
     text = capsys.readouterr().out
@@ -73,3 +73,92 @@ def test_registered_inventory_and_plan_agree(monkeypatch, tmp_path):
     monkeypatch.setattr(dashboard.verify_research, "verify", lambda docs: dict(games=0))
     with pytest.raises(ValueError, match="changed"):
         dashboard.overview({})
+
+
+def acceptance_files(root, groups):
+    from dataclasses import asdict
+    from vigil_checks import GROUPS
+
+    records = {}
+    for group in groups:
+        label = "vigil-checks-" + group
+        records[label] = {"status": "field"}
+        folder = root / label
+        folder.mkdir()
+        cases = {name: asdict(case) for name, case in GROUPS[group].items()}
+        cfg = dict(study="vigil.checks.v1", cases=cases, group=group, build={"assembly": "common"},
+                   runner="runner", source="source", seconds=340)
+        if group in ("play", "shared"):
+            cfg["table"] = "common_table"
+        if group in ("local", "shared"):
+            cfg["weights"] = "common_model"
+        dashboard.files.save(folder / "config.json", cfg)
+        dashboard.files.save(folder / "report.json", dict(
+            rooms=len(cases), guests=sum(x["seats"] for x in cases.values()), affected_rooms=0,
+            checks={name: {"note": "private-test-value"} for name in cases},
+            logs_sha256=dashboard.files.digest(group)))
+    return {"archives": records}
+
+
+def test_installed_coverage_keeps_rooms_and_seats_apart(tmp_path):
+    from vigil_checks import GROUPS
+
+    registry = acceptance_files(tmp_path, GROUPS)
+    full = dashboard.installed(tmp_path, registry)
+    assert full["totals"] == dict(rooms=38, archived=38, guests=164, guests_archived=164)
+    assert "private-test-value" not in json.dumps(full)
+    del registry["archives"]["vigil-checks-shared"]
+    partial = dashboard.installed(tmp_path, registry)
+    assert partial["totals"] == dict(rooms=38, archived=35, guests=164, guests_archived=148)
+    assert partial["groups"]["shared"]["archived"] == 0
+    registry["archives"]["vigil-checks-fake"] = {"status": "field"}
+    with pytest.raises(ValueError, match="Unknown"):
+        dashboard.installed(tmp_path, registry)
+
+
+@pytest.mark.parametrize("target,key,value", [
+    ("config", "cases", {}), ("config", "group", "travel"), ("config", "runner", "other"),
+    ("config", "build", {"assembly": "other"}), ("config", "source", "other"),
+    ("config", "seconds", 339), ("config", "table", "other"), ("config", "weights", "other"),
+    ("report", "guests", 15), ("report", "rooms", 2), ("report", "affected_rooms", 1),
+    ("report", "checks", {}), ("report", "logs_sha256", dashboard.files.digest("local")),
+])
+def test_never_pool_incompatible_checks(tmp_path, target, key, value):
+    registry = acceptance_files(tmp_path, ["shared", "local", "play"])
+    file = tmp_path / "vigil-checks-shared" / (target + ".json")
+    data = dashboard.files.read_json(file)
+    data[key] = value
+    file.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        dashboard.installed(tmp_path, registry)
+
+
+def test_require_complete_needs_archives_not_just_collected_rooms(monkeypatch, tmp_path, capsys):
+    from vigil_checks import GROUPS
+
+    registry = acceptance_files(tmp_path, GROUPS)
+    p = audit.controls.plan()
+    complete = dashboard.count({"one": p}, {"one": p}, {})
+
+    def overview(active, *, with_checks):
+        if with_checks:
+            return dict(complete, study="vigil.overview.v2", acceptance=dashboard.installed(tmp_path, registry))
+        return complete
+
+    monkeypatch.setattr(dashboard, "overview", overview)
+    assert dashboard.main(["--json"]) == 0
+    assert "acceptance" not in json.loads(capsys.readouterr().out)
+    assert dashboard.main(["--require-complete", "--json"]) == 0
+    output = capsys.readouterr().out
+    assert "private-test-value" not in output
+    assert json.loads(output)["acceptance"]["totals"]["archived"] == 38
+    complete["totals"]["archived"] -= 1
+    assert dashboard.main(["--require-complete"]) == 1
+    assert "Installed client" in capsys.readouterr().out
+    complete["totals"]["archived"] += 1
+    del registry["archives"]["vigil-checks-travel"]
+    assert dashboard.main(["--with-checks"]) == 0
+    assert dashboard.main(["--require-complete"]) == 1
+    registry["archives"]["vigil-checks-controls"]["status"] = "withdrawn"
+    assert dashboard.main(["--require-complete"]) == 2
+    assert "private-test-value" not in str(capsys.readouterr())
