@@ -45,12 +45,12 @@ def require(yes, msg):
 
 
 @asynccontextmanager
-async def autonomous(group):
+async def autonomous(group, *, follow_up=True):
     """Ordinary installed match flow. Stop the short exercise without claiming a game result."""
     controllers = [MatchEpisodeController(s, SkillRegistry.discover(),
                    lambda profile=p: CompanyBrain(profile), VigilMatchPolicy(),
                    limits=EpisodeLimits(duration_seconds=110, restart_cooldown_seconds=.15))
-                   for s, p in zip(group, strategy.varied(len(group)), strict=True)]
+                   for s, p in zip(group, strategy.varied(len(group), follow_up=follow_up), strict=True)]
     running = [asyncio.create_task(c.run()) for c in controllers]
     try:
         yield controllers

@@ -47,7 +47,8 @@ def sighting(**kwargs):
 
 
 def pursuit(**kwargs):
-    return {**dict(seed=2614, baseline=False, place="workshop", follow=True, observations=74, initial_px=45,
+    return {**dict(seed=2620, baseline=False, place="workshop", follow=True, observations=74, initial_px=45,
+                   start_to_door_px=16, briefing=False,
                    pursuit_px=340, visible_pursuit_px=148, first_motion_s=.25, max_motion_px=354,
                    farthest_from_starting_beast_px=387, mobile=dict(observed_s=12, longest_still_s=.37),
                    near_beast=dict(observed_s=2.6, longest_still_s=.13),
@@ -63,7 +64,7 @@ def questions():
 
 
 def test_practice_draws_are_not_counted_as_paired_matches():
-    assert len(practice.CASES) == 27
+    assert len(practice.CASES) == 32
     assert sum(spec[0] == "rehearsal" for spec in practice.CASES.values()) == 2
     assert {spec[1] for spec in practice.CASES.values() if spec[0] == "street"} == set(practice.street.OFFERS)
     for name, (group, _, _) in practice.CASES.items():
@@ -120,12 +121,28 @@ def test_invited_witness_has_to_travel_before_the_collection(change):
 @pytest.mark.parametrize("change", [dict(seed=2632), dict(follow=False), dict(place="shop"), dict(observations=1),
                                     dict(visible_pursuit_px=60), dict(first_motion_s=2.5), dict(max_motion_px=100),
                                     dict(near_workshop=dict(observed_s=0, longest_still_s=0)),
+                                    dict(briefing=True), dict(start_to_door_px=46),
+                                    dict(mobile=dict(observed_s=12, longest_still_s=2.5)),
                                     dict(near_beast=dict(observed_s=7, longest_still_s=3)),
                                     dict(mobile=dict(observed_s=12, longest_still_s=13))])
 def test_the_workshop_probe_requires_an_observed_pursuit(change):
     assert practice.assess("herbalist-workshop", pursuit())["initial_px"] == 45
     with pytest.raises(ValueError):
         practice.assess("herbalist-workshop", pursuit(**change))
+
+
+def test_pursuit_after_patrol_cannot_stand_in_for_a_doorway_or_return_from_shop():
+    displaced = pursuit(seed=2614, briefing=True, start_to_door_px=142,
+                        near_workshop=dict(observed_s=0, longest_still_s=0))
+    assert practice.assess("herbalist-patrol", displaced)["briefing"]
+    for field, value in {"briefing": False, "start_to_door_px": 18, "seed": 2620}.items():
+        with pytest.raises(ValueError):
+            practice.assess("herbalist-patrol", {**displaced, field: value})
+    shop = pursuit(seed=2632, place="shop", start_to_door_px=200, initial_post="workshop")
+    assert not practice.assess("herbalist-shop", shop)["briefing"]
+    for field, value in {"initial_post": "shop", "near_workshop": displaced["near_workshop"]}.items():
+        with pytest.raises(ValueError):
+            practice.assess("herbalist-shop", {**shop, field: value})
 
 
 def test_silence_and_incidental_responses_do_not_become_replies():

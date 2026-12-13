@@ -179,14 +179,15 @@ def test_contact_replication_requires_same_setup_and_distinct_room_logs(monkeypa
 
 
 @pytest.mark.parametrize("case", ["wrong_rooms", "guest_count", "guest_errors", "missing", "extra", "helper",
-                                  "seed", "log", "source", "clock", "profiles", "private", "authority"])
+                                  "seed", "log", "source", "clock", "profiles", "private", "authority",
+                                  "control", "short", "same"])
 def test_separate_home_game_rollup_binds_source_counters_and_case_ids(case):
     helpers = {m: "b"*64 for m in ("vigil_play_stats", "vigil_room", "vigil_escape_check",
                                    "vigil_conversation_check", "vigil_street_check", "vigil_sighting_check",
-                                   "actor_vigil.strategy")}
+                                   "actor_vigil.strategy", "vigil_floor_check")}
     config = dict(helpers=helpers, seats=4, channels="personal", runner="c"*64, timeout_seconds=420,
                   build=dict(assembly="d"*64, executable="e"*64), profiles=["3"*64, "4"*64, "5"*64],
-                  source="1"*64, cases=dict(mill=["street", "mill", 2632]))
+                  source="1"*64, cases=dict(mill=["street", "mill", 2632]), controls=["6"*64, "7"*64, "8"*64])
     report = dict(config_sha256=artifacts.digest(config), logs_sha256="2"*64, checks=dict(mill=dict(accepted=1)),
                   totals=dict(rooms=1, guests=4, guest_errors=0, affected_rooms=0, authority_errors=0))
     manifest = dict(source_sha256={"__main__": config["runner"], **helpers})
@@ -199,6 +200,8 @@ def test_separate_home_game_rollup_binds_source_counters_and_case_ids(case):
         "source": (config, "source", "path"), "clock": (config, "timeout_seconds", 421),
         "profiles": (config, "profiles", []), "private": (report, "private", "secret"),
         "authority": (report["totals"], "authority_errors", False),
+        "control": (config, "controls", ["6"*64, "7"*64, "mistake"]),
+        "short": (config, "controls", []), "same": (config, "controls", config["profiles"]),
     }
     doc, key, value = change[case]
     doc[key] = value

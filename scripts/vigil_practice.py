@@ -1,7 +1,7 @@
 """Check the installed home-game policy using muted, local, scripted encounters.
 
 This is a separate cohort from the original installed checks. The guest sends
-ordinary commands. Only the council probes require a terminal outcome.
+ordinary commands. Only the two full rehearsals require a terminal outcome.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import vigil_audit
 import vigil_checks
 import vigil_conversation_check as council
 import vigil_escape_check as escape
+import vigil_floor_check as floor
 import vigil_matrix
 import vigil_play_stats
 import vigil_room
@@ -43,11 +44,14 @@ CASES.update({
     "sight-near": ("sighting", "near", 2614),
     "sight-invited": ("sighting", "invited", 2614),
     "herbalist-shop": ("escape", "shop", 2632),
-    "herbalist-workshop": ("escape", "workshop", 2614),
+    "herbalist-workshop": ("escape", "workshop", 2620),
+    "herbalist-patrol": ("escape", "patrol", 2614),
     "questions-first": ("rehearsal", "questions", 2602),
     "questions-second": ("rehearsal", "questions", 2614),
 })
-SOURCES = [play_vigil, street, council, escape, sight, vigil_play_stats, vigil_checks,
+CASES.update({f"{topic}-{version}": ("floor", topic, 2632)
+              for topic in ("basis", "opinion") for version in ("before", "after")})
+SOURCES = [play_vigil, street, council, escape, sight, floor, vigil_play_stats, vigil_checks,
            vigil_room, vigil_audit, vigil_matrix, vigil_study, strategy, files]
 
 
@@ -58,6 +62,7 @@ def plan(player):
                 source=vigil_matrix.source(), runner=files.checksum(__file__),
                 helpers={m.__name__: files.checksum(m.__file__) for m in SOURCES},
                 profiles=[p.sha256 for p in strategy.varied(3)],
+                controls=[p.sha256 for p in strategy.varied(3, follow_up=False)],
                 cases={name: list(spec) for name, spec in CASES.items()},
                 seats=4, channels="personal", timeout_seconds=420)
 
@@ -179,6 +184,11 @@ def assess(name, row):
         return street_result(event, seed, row, first=addressed(name))
     if group == "rehearsal":
         return questions(seed, row)
+    if group == "floor":
+        check(count(row, "seed") == seed and row["topic"] == event
+              and row["active"] is name.endswith("-after") and count(row, "listeners") == 4,
+              "Wrong follow-up condition")
+        return floor.summarize(event, row["active"], row["rows"])
     check(count(row, "seed") == seed and row["baseline"] is False, "Unexpected draw or policy")
     if group == "sighting":
         check(row["near"] is (event != "far") and row["invited"] is (event == "invited") and row["council"] is True
@@ -202,20 +212,26 @@ def assess(name, row):
             data["trip"] = dict(start_px=trip["start_px"], moved_px=trip["moved_px"],
                                 accepted=1, altar=1, waited_s=trip["waited_s"])
         return data
-    check(group == "escape" and row["place"] == event and row["follow"] is True
+    check(group == "escape" and row["place"] == ("workshop" if event == "patrol" else event)
+          and row["briefing"] is (event == "patrol") and row["follow"] is True
           and count(row, "observations") >= 2 and measure(row, "first_motion_s") < 2.5
           and measure(row, "pursuit_px") > 60 and measure(row, "visible_pursuit_px") > 60
           and count(row, "max_motion_px") > 100
           and count(row, "farthest_from_starting_beast_px") > count(row, "initial_px") + 75,
           "Invalid pursuit")
     data = dict(initial_px=row["initial_px"], visible_pursuit_px=row["visible_pursuit_px"],
+                start_to_door_px=measure(row, "start_to_door_px"), briefing=row["briefing"],
                 first_motion_s=measure(row, "first_motion_s", 2.5), max_motion_px=row["max_motion_px"])
     for k in ("near_beast", "near_workshop", "mobile"):
         measured = measure(row[k], "observed_s", 20)
         data[k] = dict(observed_s=measured, longest_still_s=measure(row[k], "longest_still_s", measured))
     check(data["mobile"]["observed_s"] >= 10 and data["near_beast"]["observed_s"] > 0
-          and (event != "workshop" or data["near_workshop"]["observed_s"] > 0)
-          and data["near_beast"]["longest_still_s"] < 2.5, "Missing or stationary encounter")
+          and (event != "workshop" or data["start_to_door_px"] <= 45)
+          and (event != "patrol" or data["start_to_door_px"] > 45)
+          and (event == "patrol" or data["near_workshop"]["observed_s"] > 0)
+          and (event != "shop" or row["initial_post"] == "workshop")
+          and all(data[k]["longest_still_s"] < 2.5 for k in ("near_beast", "near_workshop", "mobile")),
+          "Missing or stationary encounter")
     return data
 
 
@@ -225,13 +241,15 @@ async def exercise(name, folder, player):
         await street.check(player, folder, event, seed, counts=True, first=addressed(name))
     elif kind == "rehearsal":
         await council.check(player, folder, seed)
+    elif kind == "floor":
+        await floor.check(player, folder, seed, event, name.endswith("-after"))
     else:
         args = SimpleNamespace(player=player, output=folder, seed=seed, baseline=False)
         if kind == "sighting":
             args.council, args.near, args.invited = True, event != "far", event == "invited"
             await sight.check(args)
         elif kind == "escape":
-            args.place, args.follow = event, True
+            args.place, args.follow = ("workshop" if event == "patrol" else event), True
             await escape.check(args)
         else:
             raise ValueError("Unknown exercise")

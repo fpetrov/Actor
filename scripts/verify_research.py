@@ -35,15 +35,20 @@ def check_practice(config, report, manifest):
             or report["config_sha256"] != artifacts.digest(config)
             or artifacts.digest(settings) != artifacts.digest({k: config[k] for k in settings})
             or not {"vigil_play_stats", "vigil_room", "vigil_escape_check", "vigil_conversation_check",
-                    "vigil_street_check", "vigil_sighting_check", "actor_vigil.strategy"} <= helpers.keys()
+                    "vigil_street_check", "vigil_floor_check", "vigil_sighting_check", "actor_vigil.strategy"} <= helpers.keys()
             or "__main__" in helpers or manifest["source_sha256"] != {"__main__": config["runner"], **helpers}
-            or len(config["profiles"]) != 3 or set(config["build"]) != {"assembly", "executable"}):
+            or type(config["profiles"]) is not list or type(config.get("controls")) is not list
+            or len(config["profiles"]) != 3 or len(config["controls"]) != 3
+            or set(config["build"]) != {"assembly", "executable"}):
         raise ValueError("Mismatch between the home game checks, runner and installed policy")
     totals = dict(rooms=len(cases), guests=4 * len(cases), affected_rooms=0, guest_errors=0, authority_errors=0)
     if artifacts.digest(report["totals"]) != artifacts.digest(totals):
         raise ValueError("Incomplete or erroneous home game checks")
-    for sha in (report["logs_sha256"], config["source"], *config["profiles"], *config["build"].values()):
+    profiles = config["profiles"] + config["controls"]
+    for sha in (report["logs_sha256"], config["source"], *profiles, *config["build"].values()):
         vigil_results.digest(sha)
+    if len(set(profiles)) != 6:
+        raise ValueError("Control and follow-up profiles must be distinct")
 
 
 def inventory(root, registry):
@@ -188,7 +193,7 @@ def check_panels(root, registry, manifests, configs, reports):
 
 
 ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage", "substitutions", "cutoff", "later",
-            "spillover", "availability")
+            "spillover", "availability", "pauses")
 ANALYSIS_PREFIXES = tuple(f"vigil-{name}-" for name in ANALYSES)
 ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES) | {
     "vigil.findings.v2", "vigil.coverage.v2", "vigil.coverage.v3"}
@@ -202,6 +207,7 @@ def check_analysis(root, registry, origin, configs, label):
     import vigil_findings
     import vigil_horizons
     import vigil_later
+    import vigil_pauses
     import vigil_spillover
     import vigil_substitutions
     import vigil_waiting
@@ -217,7 +223,7 @@ def check_analysis(root, registry, origin, configs, label):
     scores = vigil_results.archive_name(panel)
     logs = registry["panels"][panel]["logs"]
     declared, overlap = method == "intentions", method == "overlap"
-    trial = {"findings": vigil_findings, "waiting": vigil_waiting, "coverage": vigil_coverage,
+    trial = {"pauses": vigil_pauses, "findings": vigil_findings, "waiting": vigil_waiting, "coverage": vigil_coverage,
              "substitutions": vigil_substitutions, "cutoff": vigil_cutoff, "later": vigil_later,
              "spillover": vigil_spillover, "availability": vigil_availability}.get(method)
     cfg = trial.design(panel) if trial else vigil_horizons.design(panel, declared, overlap)

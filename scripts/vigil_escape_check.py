@@ -31,6 +31,9 @@ async def sample(session, duration):
     begin = jobs.read_view(session)[1]
     require(visible(begin), "No visible night encounter")
     pos = begin.watch.position
+    require(begin.work.HasField("workshop"), "Missing workshop on encounter")
+    door = begin.work.workshop
+    initial_door = distance(pos, door)
     threat = begin.person(BEAST).at
     post = keeper.refuge_from(begin, threat)
     print("Visible at", round(distance(pos, threat)), "px, initial post", post or "none", flush=True)
@@ -60,12 +63,15 @@ async def sample(session, duration):
         if visible(v):
             pursuit = max(pursuit, distance(v.person(BEAST).at, threat))
         still.sample(now, previous, bool(danger))
-        home.sample(now, previous, distance(v.work.workshop, previous) <= 45)
+        # The recommended workplace can change as the witness runs. Keep
+        # measuring the same door for the full twelve-second observation.
+        home.sample(now, previous, distance(door, previous) <= 45)
         mobile.sample(now, previous, True)
         if elapsed >= duration:
             break
         await local.wait_watch(session, lambda q: q.stamp.revision > w.stamp.revision, timeout=2)
     return dict(observations=count, initial_px=round(distance(pos, threat)), initial_post=post,
+                start_to_door_px=round(initial_door, 2),
                 first_motion_s=None if first is None else round(first, 3),
                 path_px=round(travel), max_motion_px=round(movement), farthest_from_starting_beast_px=round(peak),
                 visible_pursuit_px=round(pursuit), mobile=mobile.counts(),
@@ -117,7 +123,13 @@ async def exercise(sessions, args):
             await approach
         await local.wait_watch(actor, lambda w: not w.route_remaining)
     print("Waiting for dusk", round(distance(local.state(actor).position, origin)), flush=True)
-    await local.wait_watch(actor, lambda w: pb.ACTION_KIND_TRANSFORM in w.available, timeout=106)
+    phases = set()
+
+    def dark(w):
+        phases.add(w.stamp.phase)
+        return pb.ACTION_KIND_TRANSFORM in w.available
+
+    await local.wait_watch(actor, dark, timeout=106)
     await command(pursuer, "interact", operation="transform")
     await local.wait_watch(traveller, lambda _: visible(jobs.read_view(traveller)[1]), timeout=6)
     async with autonomous([traveller]):
@@ -130,6 +142,7 @@ async def exercise(sessions, args):
             require(moved > 60 and result["visible_pursuit_px"] > 60, "Did not observe pursuit")
         else:
             result = await sample(traveller, 12)
+    result["briefing"] = "patrol_briefing" in phases
     print("Encounter", result, flush=True)
     if not args.baseline:
         require(result["first_motion_s"] is not None and result["first_motion_s"] < 2.5,

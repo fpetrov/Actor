@@ -160,7 +160,7 @@ def test_require_complete_needs_archives_not_just_collected_rooms(monkeypatch, t
     output = capsys.readouterr().out
     assert "private-test-value" not in output
     assert json.loads(output)["acceptance"]["totals"]["archived"] == 38
-    assert json.loads(output)["practice"] == dict(rooms=27, guests=108, archived=27, guests_archived=108)
+    assert json.loads(output)["practice"] == dict(rooms=32, guests=128, archived=32, guests_archived=128)
     complete["totals"]["archived"] -= 1
     assert dashboard.main(["--require-complete"]) == 1
     assert "Installed client" in capsys.readouterr().out
