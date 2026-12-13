@@ -2,7 +2,7 @@
 
 All actors are within private speaking distance. A 200 ms tick is also
 the delivery delay. No simulation of pathfinding, network loss or votes.
-Only real public or directed word receipts enter the next personal view.
+Each listener sees only simulated receipts for words they could hear.
 """
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import sys
 from time import perf_counter_ns
 
 from actor_runtime import __version__
@@ -32,9 +33,18 @@ CASES = {
     "negation": ("Не идите за мной", ""),
     "other": ("Пойдём к мельнице?", "accept_meet"),
     "private": ("Пойдём к мельнице?", "accept_meet"),
+    "named": ("{name}, пойдём вместе?", "along"),
     "discuss": ("Давайте обсуждать", "compare"),
     "opinions": ("Что думаете?", "uncertain"),
     "quiet": ("Почему все молчат?", "listening"),
+}
+FOLLOW_UPS = {
+    "chat_walk": ("Привет!", "hello", "Пойдём вместе?", "along"),
+    "chat_work": ("Привет!", "hello", "Как дела?", "about_watch"),
+    "chat_kit": ("Привет!", "hello", "Купите бинт", "accept_kit"),
+    "chat_end": ("Привет!", "hello", "", ""),
+    "walk_mill": ("Давайте ходить вместе", "along", "Пойдём вместе к мельнице?", "accept_meet"),
+    "walk_shop": ("Народ, кто со мной?", "along", "Встретимся у лавки?", "accept_meet"),
 }
 
 
@@ -66,6 +76,7 @@ def exercise(n, case, durations):
     lexicon = dialogue.vocabulary(names)
     agents = [profile.open() for profile in strategy.varied(n-1)]
     text, expected = CASES[case]
+    text = text.format(name=names[n-1])
     prompt = dict(person=n, target=1 if case in ("private", "other") else 0, words=text,
                   kind="council" if case in ("discuss", "opinions", "quiet") else
                        "aside" if case == "private" else "talk")
@@ -96,6 +107,8 @@ def exercise(n, case, durations):
                 continue
             if row["kind"] != prompt["kind"] or prompt["target"] and me != prompt["target"]:
                 raise RuntimeError("Reply widened the channel or ignored the addressee")
+            if case == "named" and me != n-1:
+                raise RuntimeError("A bystander took a named invitation")
             if row["kind"] != "council" and row["target"] != n:
                 raise RuntimeError("Street reply addressed to the wrong player")
             if note.intent == expected and first is None:
@@ -104,6 +117,47 @@ def exercise(n, case, durations):
         turns.extend(pending)
     return dict(responses=dict(replies), matched=replies[expected], first_s=first,
                 other_heard=dict(other_heard), other_direct=dict(other_direct))
+
+
+def follow_up(n, case):
+    """A second invitation 3 s after the first reply, even if another listener answers it."""
+    from actor_vigil import social
+    start, reply, follow, expected = FOLLOW_UPS[case]
+    agents = [p.open() for p in strategy.varied(n-1)]
+    names = {i: NAMES[i-1] for i in range(1, n+1)}
+    history = [(0, dict(person=n, words=start, target=0, kind="talk"))]
+    speaker = first = holding = 0
+    answers = []
+    late = False
+    for step in range(52):
+        if follow and speaker and step == first + 15:
+            history.append((step, dict(person=n, words=follow, target=0, kind="talk")))
+        pending = []
+        for me, p in enumerate(agents, 1):
+            heard = [(tick, row) for tick, row in history
+                     if row["kind"] != "aside" or me in (row["person"], row["target"])]
+            v = scene(n, "greeting", me, step, heard, names)
+            p.clock = lambda: 20. + step/5
+            frame = p.observe(jobs.from_view(v, str(me), "test"), v)
+            if me == speaker and first < step < first + 15:
+                holding += int(social.Company()(frame).wait_reason == "conversation")
+            if me == speaker and step >= first + 26:
+                late |= bool(frame.facts.get("awaiting_reply"))
+            words = p.initiative.voice(frame, v, p.clock())
+            if not words:
+                continue
+            if words["voice"] != "talk" or words.get("target") != n:
+                raise RuntimeError("Unexpected addressee or channel during follow-up")
+            intent = dialogue.interpret(words["text"], p.book.lexicon).intent
+            if not speaker:
+                first, speaker = step, me
+            answers.append((me, intent))
+            pending.append((step, dict(person=me, words=words["text"], target=n, kind="talk")))
+        history.extend(pending)
+    reference = [(speaker, reply)] + ([(speaker, expected)] if follow else [])
+    return dict(intents=[intent for _, intent in answers], matched=answers == reference,
+                same_speaker=len(answers) == 2 and answers[1][0] == speaker if follow else None,
+                chat_wait_ticks=holding, still_waiting=late)
 
 
 def run(repeats):
@@ -121,15 +175,45 @@ def run(repeats):
         values.sort()
         timings[stage] = dict(samples=len(values), **{f"p{i}_us": round(values[(len(values)*i-1)//100]/1e3, 2)
                                                        for i in (50, 95, 99)})
-    return dict(runtime=__version__, ticks=36, tick_ms=200, repeats=repeats, cases=cases, timings=timings)
+    pairs = {f"{n}-{key}": follow_up(n, key) for n in (4, 8) for key in FOLLOW_UPS}
+    return dict(runtime=__version__, ticks=36, tick_ms=200, repeats=repeats, cases=cases,
+                follow_ups=pairs, timings=timings)
+
+
+def study(path, result):
+    """Keep timing samples out of deterministic comparisons."""
+    from actor_research import artifacts as files
+    from actor_vigil import (clarification, companion, discussion, initiative, neighbours,
+                             requests, sharing, social, social_memory, street)
+
+    cases, pairs = result["cases"], result["follow_ups"]
+    for outcomes, fixtures in ((cases, CASES), (pairs, FOLLOW_UPS)):
+        if set(outcomes) != {f"{n}-{key}" for n in (4, 8) for key in fixtures}:
+            raise ValueError("Incomplete set of group scenarios")
+    run = files.Run(path, dict(study="vigil.turns.v1", tables=[4, 8], tick_ms=result["tick_ms"],
+                               single_ticks=result["ticks"], follow_up_ticks=52, typing_ticks=15,
+                               single=list(CASES), follow_ups=list(FOLLOW_UPS),
+                               fixtures_sha256=files.digest([NAMES, CASES, FOLLOW_UPS])))
+    report = dict(config_sha256=run.config, cases=cases, follow_ups=pairs,
+                  replies=sum(sum(case["responses"].values()) for case in cases.values()),
+                  follow_ups_matched=sum(pair["matched"] for pair in pairs.values()))
+    modules = [sys.modules[__name__], files, dialogue, jobs, strategy, clarification, companion, discussion,
+               initiative, neighbours, requests, sharing, social, social_memory, street]
+    run.finish(report, modules, timing=dict(runtime=result["runtime"], repeats=result["repeats"],
+                                            single_cases=result["timings"]))
+    files.verify(path)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--repeats", type=int, choices=range(1, 51), default=3)
+    parser.add_argument("--study", action="store_true", help="create a replayable research directory")
     args = parser.parse_args()
     result = run(args.repeats)
-    with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(result, stream, indent=2, allow_nan=False)
+    if args.study:
+        study(args.output, result)
+    else:
+        with args.output.open("x", encoding="utf-8") as stream:
+            json.dump(result, stream, indent=2, allow_nan=False)
     print(result["runtime"], result["timings"])

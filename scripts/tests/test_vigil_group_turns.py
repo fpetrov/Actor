@@ -26,39 +26,27 @@ def test_a_complete_street_or_council_exchange(players, case):
 
 
 @pytest.mark.parametrize("players", [4, 8])
-@pytest.mark.parametrize("start,reply,follow,expected", [
-    ("Привет!", "hello", "Пойдём вместе?", "along"), ("Привет!", "hello", "Как дела?", "about_watch"),
-    ("Привет!", "hello", "Купите бинт", "accept_kit"), ("Привет!", "hello", "", ""),
-    ("Давайте ходить вместе", "along", "Пойдём вместе к мельнице?", "accept_meet"),
-    ("Народ, кто со мной?", "along", "Встретимся у лавки?", "accept_meet"),
-])
-def test_the_same_traveller_can_take_a_second_turn_after_a_typing_pause(players, start, reply, follow, expected):
-    from actor_vigil import social
-    agents = [p.open() for p in turns.strategy.varied(players - 1)]
-    names = {i: turns.NAMES[i-1] for i in range(1, players+1)}
-    history = [(0, dict(person=players, words=start, target=0, kind="talk"))]
-    speaker = first = 0
-    answers = []
-    for step in range(52):
-        if follow and first and step == first + 15:
-            history.append((step, dict(person=players, words=follow, target=0, kind="talk")))
-        pending = []
-        for me, p in enumerate(agents, 1):
-            v = turns.scene(players, "greeting", me, step, history, names)
-            p.clock = lambda: 20. + step/5
-            frame = p.observe(turns.jobs.from_view(v, str(me), "test"), v)
-            if reply == "hello" and me == speaker and first < step < first + 15:
-                assert social.Company()(frame).wait_reason == "conversation"
-            if me == speaker and step >= first + 26:
-                assert not frame.facts.get("awaiting_reply")
-            words = p.initiative.voice(frame, v, p.clock())
-            if words:
-                assert words["voice"] == "talk" and words["target"] == players
-                intent = turns.dialogue.interpret(words["text"], p.book.lexicon).intent
-                answers.append((me, intent))
-                if not speaker:
-                    first, speaker = step, me
-                pending.append((step, dict(person=me, words=words["text"], target=players, kind="talk")))
-        history.extend(pending)
-    assert speaker
-    assert answers == [(speaker, reply)] + ([(speaker, expected)] if follow else [])
+@pytest.mark.parametrize("case", turns.FOLLOW_UPS)
+def test_the_same_traveller_can_take_a_second_turn_after_a_typing_pause(players, case):
+    _, reply, _, expected = turns.FOLLOW_UPS[case]
+    result = turns.follow_up(players, case)
+    assert result["matched"] and not result["still_waiting"]
+    assert result["intents"] == [reply] + ([expected] if expected else [])
+    if reply == "hello":
+        assert result["chat_wait_ticks"] == 14
+    if expected:
+        assert result["same_speaker"]
+
+
+def test_study_ignores_machine_timings_when_replaying(tmp_path):
+    from actor_research import artifacts
+
+    result = turns.run(1)
+    for i in range(2):
+        turns.study(tmp_path / str(i), dict(result, timings={"warm": i}, repeats=i+1))
+    assert artifacts.match(tmp_path / "0", tmp_path / "1")
+    assert (tmp_path / "0/profile.json").read_bytes() != (tmp_path / "1/profile.json").read_bytes()
+    for key in ("cases", "follow_ups"):
+        with pytest.raises(ValueError, match="Incomplete"):
+            turns.study(tmp_path / "empty", {**result, key: {}})
+    assert not (tmp_path / "empty").exists()
