@@ -6,7 +6,7 @@ import math
 
 from actor_autonomy.inference import PENDING
 
-from . import appeals, clarification, pb, visits
+from . import appeals, clarification, discussion, pb, visits
 from .actions import Utterance
 from .audience import Audience
 from .counsel import INVITES
@@ -120,7 +120,7 @@ class Initiative:
                 # or a question from a player still composing their point.
                 if v.discussion_seconds >= 45:
                     response = (choice.topic in ("clarify", "defence", "alibi", "contradiction", "protect",
-                                                 "answer", "opinion", "basis")
+                                                 "answer", "opinion", "basis", "open_reply")
                                 or choice.topic == "witness" and choice.options[0].reply)
                     if not response and (now - b.last_send < 5 or
                                          b.channels_used["council"] >= 3 and w.phase_seconds_left > 12):
@@ -404,6 +404,7 @@ class Initiative:
         def line(intent, ref=0, reply=0):
             return propose(intent, subject=ref, reply=reply)
         floor = [r for r in b.turns if r.day == b.day and r.mode == "council"]
+        invitation = discussion.latest(b, floor, seated, now)
         latest = next((r for r in reversed(floor) if r.note.first_hand), None)
         check = next((r for r in reversed(floor) if r.intent == "challenge" and r.subject in (0, b.me)
                       and (not r.subject or now - r.when <= 8 and r.speaker in seated and not r.target)), None)
@@ -440,6 +441,13 @@ class Initiative:
             nameable = candidate in seated and candidate in b.others and candidate not in b.cleared
             opinion = line("accuse", candidate, question) if nameable else line("caution", reply=question)
             yield Choice("opinion", 0, (opinion, None))
+        if invitation and not b.direct:
+            # Reserve a pause for the next speaker, even before our own turn.
+            # A simultaneous defence or a personal question takes precedence.
+            answer = discussion.answer(b, floor, seated, invitation, now)
+            if answer:
+                yield Choice("open_reply", invitation.number, (line(answer.intent, reply=invitation.number), None))
+            return
         if b.cursed:
             others = [i for i in b.others if i in seated]
             if not others:
@@ -510,7 +518,9 @@ class Initiative:
         if elapsed < opening and not any(r.day == b.day and r.mode == "council"
                                    and r.intent in ("ask", "report", "change") for r in b.turns):
             yield Choice("inquire", 0, (line("ask"), None))
-        if 9 < left < 14 and v.total("Bandage") and not any(
+        # Stagger offers by the public seat order. Other speakers cancel
+        # their own offer once the first accepted announcement is audible.
+        if 9 < left < 14 - .56 * self.index and v.total("Bandage") and not any(
                 r.mode == "council" and r.day == b.day and r.intent == "ready" for r in b.turns):
             yield Choice("available", 0, (line("ready"), None))
         if 1 < left < 5 and b.contested and self.index % 2 == 1:

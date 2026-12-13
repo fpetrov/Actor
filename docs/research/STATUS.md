@@ -907,4 +907,12 @@ Reproduction at the checkpoint introducing [the scripted guest](../../scripts/vi
 
 ## 2026-12-13 · Installed controls
 
-The frozen install now has 23/38 [verified cases](acceptance.md), 99 guest processes over play, travel and controls. Controls contributed 15 cases with 69 guests. One pre-bridge exit in `reasons` was set aside before resuming. Only the subsequent complete attempt entered the scores. Rechecking the inventory found 242 archives and 691 payloads. The previous two unresolved development hashes remain documented.
+The frozen install now has 23/38 [verified cases](acceptance.md), 101 guest processes over play, travel and controls (including the two unbridged seats). Controls contributed 15 cases with 69 guests. One pre-bridge exit in `reasons` was set aside before resuming. Only the subsequent complete attempt entered the scores. Rechecking the inventory found 242 archives and 691 payloads. The previous two unresolved development hashes remain documented.
+
+## 2026-12-13 · Making room for replies
+
+[General invitations at the council](../vigil-agents.md#как-начать-обсуждение-без-имени) allow volunteers to speak in order of public participation. A fresh answer, change of subject or expiration closes the opportunity. The words don't assert a sighting, force a vote or give access to previously private remarks. A direct witness and a defence retain priority. Offers of bandages are staggered. 313 targeted tests passed across dialogue, varied phrasing, requests, turn taking and the installed Brain interface.
+
+The first revision on the same 2602 scenario as `fbee532` returned a distinct relevant answer to each prompt at +1.43, +1.37 and +1.41 s. The three agents made 1, 2 and 1 statements overall. Compare with the baseline of 1, 1 and 1, with zero matching replies. We adjusted the nearly identical waiting times using question type and past public participation.
+
+The second rehearsal used `--seed 2614`, a distinct initial draw with the same questions. One topical answer followed each at +1.27, +1.77 and +1.67 s. It had the same per-agent counts and two resident turns. Both watches reached a confirmed result. The scenario checks a small set of public exchanges. It does not rate conversational naturalness or prove a survival advantage.
