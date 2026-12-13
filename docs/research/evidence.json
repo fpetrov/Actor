@@ -208,6 +208,11 @@
       "entry": "scripts/vigil_matrix.py",
       "status": "panel"
     },
+    "vigil-checks-brains": {
+      "code": "20eeb0f338cf707699d00d31ad99364759415270",
+      "entry": "scripts/vigil_checks.py",
+      "status": "field"
+    },
     "vigil-checks-controls": {
       "code": "20eeb0f338cf707699d00d31ad99364759415270",
       "entry": "scripts/vigil_checks.py",

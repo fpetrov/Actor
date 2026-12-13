@@ -1,0 +1,251 @@
+{
+  "affected_rooms": 0,
+  "checks": {
+    "company": {
+      "active_completions": 23,
+      "decisions": 111,
+      "elapsed": 132.079,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 3.3121431216131896
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.16529991733841598,
+        "command": 168.484396914253,
+        "decision": 0.1707072462886572,
+        "episode_other": 0.6937588367145509,
+        "read_only": 319.2974580437876,
+        "restart": 2.515069247689098,
+        "suspended": 36.11343995993957,
+        "waiting": 0.4067590001504868
+      },
+      "winner": "village"
+    },
+    "ensemble": {
+      "active_completions": 23,
+      "decisions": 95,
+      "elapsed": 132.166,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 3.993342961417511
+      },
+      "proposals": {
+        "ensemble": 15
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.1968221243005246,
+        "command": 176.48279083147645,
+        "decision": 0.14220783091150224,
+        "episode_other": 0.5585407165344805,
+        "read_only": 311.28348091291264,
+        "restart": 2.421261622570455,
+        "suspended": 36.70216812985018,
+        "waiting": 0.30704904021695256
+      },
+      "winner": "village"
+    },
+    "hybrid": {
+      "active_completions": 69,
+      "decisions": 214,
+      "elapsed": 209.45,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 3.6667773735243827
+      },
+      "proposals": {
+        "ensemble": 8,
+        "q": 12
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.3237689530942589,
+        "command": 340.82020078762434,
+        "decision": 0.4127395860850811,
+        "episode_other": 1.4983671663794667,
+        "read_only": 421.77766979462467,
+        "restart": 5.4244360874872655,
+        "suspended": 66.60747587494552,
+        "waiting": 0.40573266660794616
+      },
+      "winner": "monster"
+    },
+    "join": {
+      "active_completions": 13,
+      "decisions": 109,
+      "elapsed": 171.096,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 0.0
+      },
+      "terminal": 3,
+      "wall_person_seconds": {
+        "between": 0.05238874559290707,
+        "command": 149.5902007073164,
+        "decision": 0.06322378804907203,
+        "episode_other": 0.6895342543721199,
+        "read_only": 353.5505227507092,
+        "restart": 8.673594378633425,
+        "suspended": 0.1694133747369051,
+        "waiting": 0.13338362472131848
+      },
+      "winner": "monster"
+    },
+    "listener": {
+      "active_completions": 40,
+      "conversation_waits": 7,
+      "decisions": 219,
+      "elapsed": 209.563,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 5.716924371896312
+      },
+      "proposals": {},
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.32411549775861204,
+        "command": 224.82592391828075,
+        "decision": 0.44283611536957324,
+        "episode_other": 1.5832344174850732,
+        "read_only": 556.1138613417279,
+        "restart": 6.8162374591920525,
+        "suspended": 47.09521712549031,
+        "waiting": 0.5168225408997387
+      },
+      "winner": "monster"
+    },
+    "morning": {
+      "active_completions": 46,
+      "decisions": 237,
+      "elapsed": 209.841,
+      "launcher_cleanup": true,
+      "opening_choices": {
+        "provision": 2
+      },
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 4.456873082788661
+      },
+      "proposals": {},
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.34695356292650104,
+        "command": 234.3754460455384,
+        "decision": 0.49460307764820755,
+        "episode_other": 1.9685452613048255,
+        "read_only": 530.3900712826289,
+        "restart": 8.7308044959791,
+        "suspended": 62.05956285749562,
+        "waiting": 0.5146550002973527
+      },
+      "winner": "monster"
+    },
+    "pilot": {
+      "active_completions": 14,
+      "decisions": 90,
+      "elapsed": 171.164,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 0.0
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.05438479455187917,
+        "command": 195.94594387547113,
+        "decision": 0.093582131434232,
+        "episode_other": 0.6803794975858182,
+        "read_only": 486.19903482776135,
+        "restart": 0.8036174976732582,
+        "suspended": 0.20755479368381202,
+        "waiting": 0.41361641488038003
+      },
+      "winner": "monster"
+    },
+    "steward": {
+      "active_completions": 63,
+      "decisions": 270,
+      "elapsed": 220.517,
+      "launcher_cleanup": true,
+      "opening_choices": {
+        "order": 2
+      },
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 5.200898626819253
+      },
+      "proposals": {},
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.3906539229210466,
+        "command": 242.79528187657706,
+        "decision": 0.5145674264058471,
+        "episode_other": 2.0276717003434896,
+        "read_only": 518.7590564144775,
+        "restart": 3.426531749079004,
+        "suspended": 113.42854111967608,
+        "waiting": 0.3897495816927403
+      },
+      "winner": "monster"
+    },
+    "visit": {
+      "active_completions": 72,
+      "decisions": 249,
+      "elapsed": 209.586,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 5.124780789017677
+      },
+      "proposals": {},
+      "terminal": 4,
+      "visit_plans": 1,
+      "wall_person_seconds": {
+        "between": 0.29618875263258815,
+        "command": 357.21729045920074,
+        "decision": 0.46384708140976727,
+        "episode_other": 1.731493494939059,
+        "read_only": 414.9821256704163,
+        "restart": 5.950901621719822,
+        "suspended": 56.71078471047804,
+        "waiting": 0.4718241677619517
+      },
+      "winner": "monster"
+    },
+    "witness": {
+      "active_completions": 29,
+      "decisions": 117,
+      "elapsed": 132.178,
+      "launcher_cleanup": true,
+      "overlap_seconds": {
+        "continuation": 0.0,
+        "reaction": 2.9694896661676466
+      },
+      "proposals": {
+        "witness_considered": 0,
+        "witness_suggested": 0
+      },
+      "terminal": 4,
+      "wall_person_seconds": {
+        "between": 0.22099599125795066,
+        "command": 165.40458699990995,
+        "decision": 0.2142150409054011,
+        "episode_other": 0.7324450062587857,
+        "read_only": 322.24551678914577,
+        "restart": 2.594247877364978,
+        "suspended": 36.477696921210736,
+        "waiting": 0.42188783292658627
+      },
+      "winner": "village"
+    }
+  },
+  "config_sha256": "f0715e0946092623807794afd31e87ae0532fe3f0a789cd095506dde7e45e576",
+  "guests": 39,
+  "logs_sha256": "39cb71cbbb8f250a6eb640e178d2750d9d9f9a39a7b2be8f27d35770f82a3ee1",
+  "rooms": 10
+}

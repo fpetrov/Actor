@@ -1,0 +1,114 @@
+{
+  "build": {
+    "assembly": "78d2ce6094ad53cfadddc35707b3a501f044450b91ac2c45bd2b3670e5333b4a",
+    "executable": "2d11eec7e036fc552a6a69bdb902387a402d3ced657188e9c87a35fe6bb245da"
+  },
+  "cases": {
+    "company": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 656
+    },
+    "ensemble": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "ensemble",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 658
+    },
+    "hybrid": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "hybrid",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 659
+    },
+    "join": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "actorctl",
+      "seats": 3,
+      "seed": 668
+    },
+    "listener": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "listener",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 1116
+    },
+    "morning": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "morning",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 1750
+    },
+    "pilot": {
+      "brain": "vigil-pilot",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "",
+      "scenario": "match",
+      "seats": 4,
+      "seed": 667
+    },
+    "steward": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "steward",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 2951
+    },
+    "visit": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "visit",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 2795
+    },
+    "witness": {
+      "brain": "vigil-company",
+      "channels": "personal",
+      "lineup": "",
+      "profile": "witness",
+      "scenario": "actorctl",
+      "seats": 4,
+      "seed": 2497
+    }
+  },
+  "group": "brains",
+  "profiles": {
+    "ensemble": "561bfa49246ce1f833c70a8c1ae88dd191bb485e86537a203b35f3b3729f8bad",
+    "hybrid": "b029440b26bbb713a5af8e31abb4c878432ffccdd27a50c867fe4d37da16e567",
+    "listener": "7ecf12d96d722f2dfcd0b5f5fd9c4942a3e8ecfe98a0b2473833dc548994a5b7",
+    "morning": "e844ca59fffc2d287e73717699d053639a9bf891bd52a0b06f01065d7761029f",
+    "steward": "3beb1b85d87208b8d008bb8dccecb0218e0fab36c61bcc6b53f35c1d75db0060",
+    "visit": "95699dcd645e61d90072e817b23c2448b09a9d2837a1df6c1b7897165d47ee30",
+    "witness": "8bfe65d5b87b8e50efbeca8986f2803adf6e5a883a5db773104a0ebeb6f9fdb4"
+  },
+  "recipe": null,
+  "runner": "2dec80a15b0850c0b5ec843ee0276a3c9ca32ebfece3f0ebe98c8655ed0a668c",
+  "seconds": 340,
+  "source": "b0a0c4e47ff3ce40bfad448d1d8b3cf904c0388735805edde9aa96724f060e8b",
+  "study": "vigil.checks.v1",
+  "weights": null
+}

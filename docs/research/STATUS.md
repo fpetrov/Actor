@@ -935,3 +935,7 @@ Run `python scripts/vigil_sighting_check.py --player "$PLAYER" --output build/ru
 * The first fix produced a public call after 0.18 s with the listener at 195 px. The listener and collector both heard it. The far guest received matching council testimony. We then added a short stagger, deference to another audible eyewitness and kept the choice to stay silent, the private question path and the dedicated audience policy.
 * On draw 2614 the witness walked closer. An intermediate probe required a shout for a listener starting 190 px from the collector even though both heard ordinary speech at +1.47 s. We corrected the assertion to check real delivery of a public statement with the right speaker and subject. At 13 / 216 / 375 px the same draw again yielded one public statement at +1.47 s, two confirmed recipients and subsequent council testimony. In both draws only the witness got the sight. These are new fixtures, not a reconstruction of the human encounter.
 * 2,499 targeted runtime, script and launcher checks passed, including 15 tests for direct evidence, discretion, reach and restraint.
+
+## 2026-12-13 · Installed participants
+
+The [frozen controller checks](acceptance.md#участие-разных-стратегий) finished all ten cases with 39/39 terminal results. This brings the installed suite to 33/38 cases and 140/164 clients. The inventory now checks 243 archives and 693 payloads. As before, two development hashes lack a source mapping. Tests of changes after the playtest stay separate from the frozen install.

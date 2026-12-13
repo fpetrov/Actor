@@ -1,0 +1,22 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "f0715e0946092623807794afd31e87ae0532fe3f0a789cd095506dde7e45e576",
+  "files_sha256": {
+    "config.json": "1560e39ddf655cf72fec5056349860aa3673197f5ee3c02f10eb4fa1e0c4bd97",
+    "report.json": "1b9a12922ec849c0d0b5391c5915c4081b55513b3a0bd8a9f276fef8df23a191"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "c09248e12663a325437d3a83671815163f0f8483434032200813de37e523280a",
+  "source_sha256": {
+    "__main__": "2dec80a15b0850c0b5ec843ee0276a3c9ca32ebfece3f0ebe98c8655ed0a668c",
+    "actor_research.artifacts": "8500a4abc489066147529fd033d9cfb6e4e3c499623b7b7ef843ced571f5cef3",
+    "actor_vigil.strategy": "6745c2849dbd22e072797db00054f15f479dd4803e055189aafdd6126840e373",
+    "vigil_audit": "7f741b1ad631bf30bae60de6fa030282437ae35139dbeae9e7f2898ab2ac8157",
+    "vigil_matrix": "d1de97f6b27544f9210832f2eecc3148b86ff9710746c122719610cafba43212",
+    "vigil_room": "00e93448f9470832c2b5a2b8b3cfd661e653946ea5257e6212db7e9b3c6d8239",
+    "vigil_study": "c080d0946eaff9e6fc9c68d05b09f59b24993612a377e9aed425775a3cc46ab8"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}
