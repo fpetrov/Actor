@@ -419,6 +419,69 @@ python scripts/vigil_social.py --player "$PLAYER" --seeds 2596 --seats 4 --secon
 
 To repeat the other cases, change the output directory, seed and conduct according to the table. Use `notice`, `heed` and `delayed` for observation, immediate response and the six-second delay respectively.
 
+### Should a listener stop at the first warning?
+
+**Keep the normal response as the default.** Immediately restricting approaches reduced the observed number of reversals by 12 across 24 starts. The two unmodified control runs differed by 14. Both the immediate and the delayed response had fewer confirmed treatments than the first control. There is no reliable evidence of a benefit from the specific time window.
+
+[Measured starts](results/vigil-warnings/cells.json) · [Totals](results/vigil-warnings/report.json) · [Primary comparisons](results/vigil-cutoff-warnings/report.json) · [Log audit](results/vigil-warnings-logs/report.json)
+
+| Per 24 watches | Civilian listeners / eligible / waited | Wait, s | Approaches / cancelled | Next job shelter / completed shelter | Time on those cancelled walks, s | Returned to same patient |
+|---|---:|---:|---:|---:|---:|---:|
+| Notice | 54 / 0 / 0 | 0 | 129 / 102 | 63 / 60 | 113.51 | 35 |
+| Notice again | 55 / 0 / 0 | 0 | 144 / 114 | 77 / 69 | 160.42 | 43 |
+| Immediately | 52 / 33 / 14 | 23.78 | 127 / 88 | 51 / 46 | 91.32 | 27 |
+| After six seconds | 51 / 35 / 12 | 10.79 | 111 / 86 | 48 / 45 | 126.60 | 20 |
+
+A reversal means that the next recorded job after cancelling a night approach was to seek shelter. We retained watches with no such jobs. The time column includes only the cancelled approach preceding shelter. A later walk back to the same person may address another injury. The number of listeners who actually waited comes from their private rest accounts.
+
+* Immediate minus notice was **−0.50 reversals per watch**. The paired 95% bootstrap interval was [−1.58, +0.38]. Eight starts had fewer, ten tied and six had more reversals. The two-sided sign-flip test gave `p` = .414 and Holm-adjusted `p` = .828.
+* Immediate minus delayed was **+0.125**, interval [−0.79, +1.04], eight starts in each of the three directions, adjusted `p` = .864.
+* Repeating the control gave +0.583, interval [−0.08, +1.29]. Both controls heard calls in 20 of 24 watches. Actual warning rest occurred in nine immediate and eleven delayed watches. Eligibility in the two controls is zero by design.
+
+| Per 24 watches | Confirmed aid / unsuccessful attempts | Surviving controlled civilians / 72 | Village wins / 24 |
+|---|---:|---:|---:|
+| Notice | 46 / 10 | 30 | 8 |
+| Notice again | 36 / 11 | 36 | 8 |
+| Immediately | 39 / 13 | 36 | 8 |
+| After six seconds | 38 / 6 | 28 | 7 |
+
+An immediate hold differed from notice by −0.29 confirmed treatments per watch [−0.92, +0.33] and +8.3 percentage points of civilian survival [−11.1, +27.8]. These secondary outcomes cannot distinguish the policies. A treatment is an action, and one patient could be treated repeatedly.
+
+**Whose warnings were these?** All 212 first calls received by civilian listeners came from other civilians. The [speaker policy](../../runtime/actor_vigil/initiative.py) restricts this danger call to villagers. An agent cannot infer that rule about a human or a different speaker policy. The study does not test deceptive warnings. This check used the roster after the watch and supplied no information to the listener.
+
+<details>
+<summary>Recount listeners with rest and the source roles on the private run</summary>
+
+```python
+import json
+from collections import Counter
+from pathlib import Path
+
+for arm in ("notice", "repeat", "heed", "delayed"):
+    counts = Counter()
+    for seed in range(2600, 2624):
+        folder = Path("build/autonomy/warningpanel") / f"{seed}-{arm}"
+        players = json.loads((folder / f"private-{seed}.json").read_text())
+        roles = {p["ref"]: p["summary"]["role"] for p in players}
+        for p in players:
+            rows = p["warning"]
+            if not rows:
+                continue
+            assert len(rows) == 1 and roles[p["ref"]] == "villager"
+            by_number = {e["number"]: e for e in p["events"]}
+            event = by_number[rows[0]["number"]]
+            assert event["voice"] == "call" and event["intent"] == "danger"
+            counts["heard"] += 1
+            counts["marked_source"] += roles[event["source"]] != "villager"
+            counts["eligible"] += rows[0]["first_ms"] is not None
+            counts["waited"] += p["summary"]["waits"].get("warning", 0) > 0
+    print(arm, counts)
+```
+
+</details>
+
+All 96 complete watches passed on `4e3a608`, with 384 guest logs and 96 authorities. Two failed lobby setups on starts 2611 and 2616 were kept apart from completed watches. Each was repeated in its original condition before the remainder of its shard. No completed result was replaced.
+
 ## When stopping a job is part of getting well
 
 The night patrol can leave a traveller [wounded and bleeding](../../Agents%20Arena/Assets/FordFlat/FordVillagePatrolNight.cs). While bleeding, the owner can still move more slowly. With a bandage available, the [game helps that owner first](../../Agents%20Arena/Assets/FordFlat/FordFlatItems.cs), even if a second patient is nearby. Clearing the wound changes the [generation](../../runtime/actor_vigil/jobs.py) of the controlled seat. The running job loses its permission to act.

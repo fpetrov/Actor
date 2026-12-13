@@ -1,0 +1,10 @@
+{
+  "cutoff": "confirmed_vote_revision",
+  "day": 1,
+  "logs": "88f6059ca7f4d61222e24b737307a453661b0e92f06404782bad4e74fe3bdadc",
+  "panel": "warnings",
+  "population": "controlled_villagers",
+  "scores": "2d8aadf43b3a918222e9868fe173a64b0fb992c61b2eb813d172985dfb4dde9d",
+  "study": "vigil.cutoff.v1",
+  "tolerance": 1e-06
+}

@@ -882,3 +882,9 @@ Four [pre-panel checks](care.md#warning-pilots-before-the-paired-watches) at `4e
 
 * The three [targeted reruns](acceptance.md#передача-управления-после-подключения) on `d5c9fd7` passed for the all-agent lobby, an externally launched agent and a reserved human seat. Re-read the three private receipts and checked 11 guests with three authorities. Keep these apart from the six acceptance groups pinned to `20eeb0f`.
 * At `2616-delayed` a second warning setup ended early. Guest 2 exited with status −13 before its first bridge connection. No log existed for that process. The failed setup was kept separately, the same shard resumed with its original frozen code and the same cell passed. Neither incident produced an agent decision.
+
+## 2026-12-13 · Warnings before an attempted rescue
+
+* [96 complete watches](care.md#should-a-listener-stop-at-the-first-warning) and 384 guests at `4e3a608`. The immediate three-second restriction changed cancelled approaches followed by shelter by −0.50 per game against notice and +0.125 against the delayed check. Holm-adjusted p = .828 and .864. Control drift was +.583. No default change.
+* Of 33 immediately eligible civilians, 14 registered rest. Twelve of 35 delayed listeners waited. All 212 first warnings had civilian sources, as expected from the speaker policy. These results say nothing about deceptive callers. [After the ballot](results/vigil-later-warnings/report.json) twelve word-only and 34 sight-only changes appeared in replay among 288 controlled civilian records.
+* The public registry covers 19 comparable studies and 1,180 watches. Two earlier setup failures in this series are documented separately above.
