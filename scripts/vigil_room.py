@@ -180,6 +180,53 @@ async def join_guest(server, client, number):
         await asyncio.gather(joined, stopped, return_exceptions=True)
 
 
+async def confirm_roster(sessions, clients, seats, *, timeout=10):
+    """Require a full roster in every live owner's latest view before handing out control."""
+    if len(clients) != seats or len(sessions) not in (seats, seats - 1) or not sessions:
+        raise ValueError("Missing local lobby participant")
+
+    def missing():
+        return [n for n, session in enumerate(sessions, 1)
+                if (view := state(session)) is None or view.players != seats]
+
+    async def ready():
+        # An earlier observation can go stale as other clients connect.
+        # Recheck all seats together whenever the first lagging one catches up.
+        while waiting := missing():
+            await wait_watch(sessions[waiting[0] - 1], lambda view: view.players == seats, timeout=timeout)
+
+    # A closed session need not publish another world update. Also monitor
+    # the final human / CLI process, which has no session in this interpreter.
+    roster = asyncio.create_task(ready())
+    monitors = [asyncio.create_task(s.closed.wait()) for s in sessions]
+    monitors.extend(asyncio.create_task(p.wait()) for p in clients)
+    tasks = [roster, *monitors]
+    try:
+        done, _ = await asyncio.wait(tasks, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    # Do not suspend between this last check and the room's yield.
+    for number, client in enumerate(clients, 1):
+        if client.returncode is not None:
+            raise GuestExit(number, client.returncode, "roster confirmation")
+    for number, session in enumerate(sessions, 1):
+        if session.closed.is_set():
+            raise RuntimeError(f"Vigil guest {number} disconnected during roster confirmation")
+    for monitor in done - {roster}:
+        monitor.result()
+    try:
+        if roster not in done:
+            raise TimeoutError()
+        roster.result()
+    except TimeoutError:
+        raise TimeoutError(f"Roster confirmation timed out at seats {missing()}") from None
+    if waiting := missing():
+        raise RuntimeError(f"Lobby changed before handoff at seats {waiting}")
+
+
 @dataclass
 class Window:
     """One visible client. A human receives neither an Actor lease nor a token."""
@@ -313,7 +360,7 @@ async def room(player: Path, output: Path, seats=2, *, launcher_seconds=None, se
                     raise RuntimeError("Expected one isolated room")
                 code = listing[0]["code"]
             print(f"Vigil guest {number}/{seats} ready", flush=True)
-        await asyncio.gather(*(wait_watch(s, lambda v: v.players == seats) for s in sessions))
+        await confirm_roster(sessions, clients, seats)
         yield sessions
         if launcher_seconds is not None:
             await asyncio.wait_for(launcher.wait(), 30)

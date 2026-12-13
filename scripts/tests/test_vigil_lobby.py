@@ -82,7 +82,7 @@ async def test_budget_exhaustion_does_not_discard_or_seal_last_failure(tmp_path,
 @pytest.mark.parametrize("failure", [
     TimeoutError(), asyncio.CancelledError(), RuntimeError("exit -13 during bridge connection"),
     vigil_room.GuestExit(2, -9, "bridge connection"), vigil_room.GuestExit(2, -13, "bridge readiness"),
-    vigil_room.GuestExit(2, -13, "lobby observation"),
+    vigil_room.GuestExit(2, -13, "lobby observation"), vigil_room.GuestExit(2, -13, "roster confirmation"),
 ])
 async def test_other_crashes_timeouts_and_cancellation_propagate(tmp_path, monkeypatch, failure):
     calls = install(monkeypatch, [failure])

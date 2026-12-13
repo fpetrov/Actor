@@ -844,7 +844,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 ## 2026-12-13 · Installed room launcher
 
-[Four play cases](acceptance.md#место-для-человека-и-наблюдение-за-агентом) on `20eeb0f` completed with 16 guest processes and no detected native errors. The command-line path reserved the first seat in two cases, assigned every seat in two and confirmed terminal results for all 14 agents. They completed 150 tasks with commands and 74 of 79 reactions. The harness supplied no keyboard or camera input. These cases exercise the seating and lifecycle paths. They do not measure the experience of human participants.
+[Four play cases](acceptance.md#место-для-человека-и-наблюдение-за-агентом) on `20eeb0f` completed with 16 guest processes and no detected native errors. The command-line path reserved the last seat in two cases, assigned every seat in two and confirmed terminal results for all 14 agents. They completed 150 tasks with commands and 74 of 79 reactions. The harness supplied no keyboard or camera input. These cases exercise the seating and lifecycle paths. They do not measure the experience of human participants.
 
 ## 2026-12-13 · Two local model families against a first-option control
 
@@ -870,3 +870,10 @@ Four [pre-panel checks](care.md#warning-pilots-before-the-paired-watches) at `4e
 
 * [Progress summary](reproduce.md#как-отличить-собранные-данные-от-проверенного-результата) has an optional `--with-checks` view. The original JSON contract is unchanged without it. The current index contains 1,084 archived watches on 210 starts, plus 8 installed-client cases and 32 guest seats across two groups. Seven more checked rooms on disk completed one more start at the time of the local inspection.
 * `--require-complete` correctly returned 1 for this partial inventory. It requires archived records and validates shared build and runner inputs. The 38 focused cases cover missing plans, incompatible sources, changed weights, repeated logs, a full inventory, return codes and privacy. The preceding broader Python run passed 5,031 tests and 120 subtests before the overview extension.
+
+## 2026-12-13 · A disconnection after every seat entered the lobby
+
+* In `2611-delayed` all four guests entered, but an owner disconnected while the runner was still waiting for everyone to observe the full roster. The context had yet to yield control to an agent. The five native logs contained no recognised crash, so the cause remains unknown. Kept the failed setup separately and restarted the interrupted shard on the same frozen code and plan. The replacement room completed. Earlier rooms were verified and skipped.
+* The current [room helper](../../scripts/vigil_room.py) now watches session closure and subprocess exits while waiting for the full roster. It rereads all views together before handing out control. A guest can disconnect without another world update. The caller receives a seat number and stage instead of inferring the failing seat from the last line printed. No extension of automatic retry eligibility. Corrected the launcher notes to put the human entrant in the last seat.
+* Sixty-five focused tests passed. They include a stale earlier view, an already counted guest closing silently, the external participant exiting, expiry, cancellation, and a change during monitor cleanup. The 18 published studies and ongoing scheduled runs use their original versions.
+* The preceding independent replay matched all 115 available studies by SHA-256. Regrading the private recordings reproduced 1,084 complete watches with 4,336 controlled seats across 210 starts.
