@@ -501,7 +501,13 @@ python -m pytest -q scripts/tests/test_vigil_split_hearing.py
 
 Проверка касается общего разговора в режиме обычной речи. Агент учитывает только тех, кого видит вблизи, и услышанные ответы. Для обращения по имени, шёпота, личной реплики и согласия на поручение прежний порядок сохранён. Нехватка денег, опасность и потеря контакта всё ещё могут изменить решение. Группа в движении, частичная слышимость и более длинные паузы требуют отдельной проверки.
 
-В обоих вариантах совпадают конфигурация, сценарий и все учтённые модули кроме `actor_vigil.neighbours`. Начальная версия `7c410be` воспроизвела отчёт `6fe3431` байт в байт. Вторая версия — `0f6e272`. Для проверки из корня проекта с установленными исследовательскими зависимостями используйте новые каталоги.
+### Почему понадобилась ещё одна проверка
+
+В [первом варианте очереди](results/vigil-greetings-narrow/report.json) на ответ отводилось 230 мс. При шаге 200 мс ответ пришёл ровно один раз во всех 372 случаях. Но на [начальной площади](../../runtime/tests/test_vigil_crowd.py) одновременно возможны новые поручения. При шаге 320 мс первое обновление приходило за 60 мс до начала очереди, а второе уже после её окончания. В группах из шести и восьми человек ответ на «Есть идеи?» запоздал до 4,8 секунды.
+
+Теперь у каждого есть 410 мс для ответа и ещё 400 мс для доставки. При проверке с шагом от 100 до 400 мс через каждые 10 мс во всех 62 вариантах один агент предложил ответ через 0,39–0,76 секунды. Неподвижная группа в этой проверке получает предложение другого участника через два такта. Это модель интервалов между решениями. Фактическую задержку сети по ней определить нельзя.
+
+У трёх вариантов совпадают конфигурация, сценарий и все учтённые модули кроме `actor_vigil.neighbours`. Начальная версия `7c410be` воспроизвела отчёт `6fe3431` байт в байт. Вариант с короткой очередью хранится в `0f6e272`, исправленный в `51f7a19`. Для проверки из корня проекта с установленными исследовательскими зависимостями используйте новые каталоги.
 
 ```sh
 python scripts/replay_research.py --only vigil-greetings --output build/recheck-greetings
@@ -510,5 +516,16 @@ git archive 7c410be runtime/actor_vigil | tar -xf - -C build/greeting-baseline
 PYTHONPATH="$PWD/build/greeting-baseline/runtime:$PWD/runtime" \
   python scripts/vigil_greeting_check.py --output build/recheck-earlier
 cmp build/recheck-earlier/report.json docs/research/results/vigil-greetings-before/report.json
-python -m pytest -q scripts/tests/test_vigil_greetings.py
+python -m pytest -q scripts/tests/test_vigil_greetings.py runtime/tests/test_vigil_crowd.py
+PYTHONPATH="$PWD/runtime:$PWD/runtime/tests" python - <<'PY'
+from test_vigil_crowd import openings
+delays = []
+for seats in (6, 8):
+    for step in range(10, 41):
+        rows = openings(seats, "Есть идеи?", step / 100)
+        answer, = [r for r in rows if r[-1]]
+        assert answer[1:4] == (1, "street_reply", seats)
+        delays.append(answer[0])
+print(len(delays), min(delays), max(delays))
+PY
 ```

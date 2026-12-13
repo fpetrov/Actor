@@ -535,12 +535,17 @@
       "status": "profile"
     },
     "vigil-greetings": {
-      "code": "0f6e27264f99ab23a0a2e467e3677ba04ea533c6",
+      "code": "51f7a196cb30e3e35fe8e67074b237dca0473cce",
       "entry": "scripts/vigil_greeting_check.py",
       "status": "benchmark"
     },
     "vigil-greetings-before": {
       "code": "7c410bee40156eb1c3259ecfebcbf59ca4166058",
+      "entry": "scripts/vigil_greeting_check.py",
+      "status": "benchmark"
+    },
+    "vigil-greetings-narrow": {
+      "code": "0f6e27264f99ab23a0a2e467e3677ba04ea533c6",
       "entry": "scripts/vigil_greeting_check.py",
       "status": "benchmark"
     },

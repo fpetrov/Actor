@@ -61,27 +61,28 @@ def check_practice(config, report, manifest):
 
 def check_greetings(entries, manifests, configs, reports):
     """Require identical fixtures and an isolated change to local turn selection."""
-    pair = ("vigil-greetings-before", "vigil-greetings")
-    names = {n for n, c in configs.items() if n in pair or c.get("study") == "vigil.greetings.v1"}
+    versions = ("vigil-greetings-before", "vigil-greetings-narrow", "vigil-greetings")
+    names = {n for n, c in configs.items() if n in versions or c.get("study") == "vigil.greetings.v1"}
     if not names:
         return
-    if names != set(pair):
+    if names != set(versions):
         raise ValueError("Missing greeting comparison")
     import vigil_greeting_check as check
     expected = artifacts.digest(check.plan("hello"))
-    for name in pair:
+    for name in versions:
         cfg, report = configs[name], reports[name]
         if (entries[name]["status"] != "benchmark" or artifacts.digest(cfg) != expected
                 or set(manifests[name]["files_sha256"]) != {"config.json", "report.json"}
                 or set(report) != {"config_sha256", "totals", "answers"} or report["config_sha256"] != expected
                 or artifacts.digest(report["totals"]) != artifacts.digest(check.totals(cfg, report["answers"]))):
             raise ValueError("Inconsistent greeting schedules or totals")
-    before, after = (manifests[n]["source_sha256"] for n in pair)
+    ordered = [manifests[n]["source_sha256"] for n in versions]
     sources = {"__main__", "actor_research.artifacts", "actor_vigil.dialogue", "actor_vigil.initiative",
                "actor_vigil.jobs", "actor_vigil.neighbours", "actor_vigil.social", "actor_vigil.social_memory",
                "actor_vigil.strategy", "vigil_group_turns"}
-    if (set(before) != sources or set(after) != sources or
-            {key for key in sources if before[key] != after[key]} != {"actor_vigil.neighbours"}):
+    if (any(set(source) != sources for source in ordered)
+            or any(len({source[k] for source in ordered}) != (3 if k == "actor_vigil.neighbours" else 1)
+                   for k in sources)):
         raise ValueError("Expected the same setup with only local response timing changed")
 
 

@@ -114,7 +114,7 @@ def test_a_named_or_quiet_turn_keeps_the_original_delay(voice, target, called):
 def test_paired_schedules_change_only_the_local_speech_rule(fault):
     import verify_research as lab
 
-    names = ["vigil-greetings-before", "vigil-greetings"]
+    names = ["vigil-greetings-before", "vigil-greetings", "vigil-greetings-narrow"]
     folders = {n: lab.DOCS / "results" / n for n in names}
 
     def read(file):
