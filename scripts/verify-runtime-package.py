@@ -3,10 +3,13 @@
 
 Builds from an isolated source copy, installs the wheel plus pinned test extras
 in a fresh venv, then runs the copied Runtime suite outside the repository.
-The default safe summary is build/milestone5-package.json. No model is invoked,
-and neither provider SDK nor authentication is needed. First run needs network
-access for ordinary package dependencies.
+The default safe summary is build/milestone5-package.json. No remote model is
+invoked and neither provider SDK nor authentication is needed. First run needs
+network access for ordinary package dependencies.
 Use --export-wheel-dir to retain exactly the verified wheel for packaging.
+Use --wheel to recheck retained bytes against the checkout. With --research,
+also install the local MiniLM classifier, offline model tools and PettingZoo
+after proving that the basic installation works without those dependencies.
 """
 
 from __future__ import annotations
@@ -30,7 +33,8 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_ENV_KEYS = {"ACTOR_BRIDGE_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY", "TYPESAFE_API_KEY"}
+MODEL_ENV_KEYS = {"ACTOR_BRIDGE_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY", "TYPESAFE_API_KEY",
+                  "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"}
 
 
 class VerificationError(Exception):
@@ -281,6 +285,66 @@ def verify_external_game(python, staged, outside, environment):
             "game_wheel_sha256": hashlib.sha256(wheel.read_bytes()).hexdigest()}
 
 
+def stage_wheel(source, target):
+    """Only the local copy is installed, and only after full source and RECORD verification."""
+    if (source.is_symlink() or not source.is_file() or source.stat().st_size > 32 * 1024 * 1024
+            or not source.name.startswith("actor_runtime-") or source.suffix != ".whl"):
+        raise VerificationError("stage Runtime wheel", "invalid_file")
+    shutil.copyfile(source, target / source.name)
+
+
+def research_pins(specification):
+    optional = specification["project"]["optional-dependencies"]
+    return list(dict.fromkeys(pin for group in ("pettingzoo", "neural", "local-model") for pin in optional[group]))
+
+
+RESEARCH_PROBE = r'''
+import importlib
+import importlib.metadata as metadata
+import importlib.util
+import json
+from pathlib import Path
+import sys
+
+prefix = Path(sys.prefix).resolve()
+versions = {}
+for pin in sys.argv[1:]:
+    package, expected = pin.split("==")
+    versions[package] = metadata.version(package)
+    assert versions[package] == expected
+for name in ("actor_runtime", "actor_research", "actor_pettingzoo", "actor_minilm", "torch", "transformers",
+             "pettingzoo.classic.rps_v2", "pettingzoo.classic.tictactoe_v3"):
+    assert Path(importlib.import_module(name).__file__).resolve().is_relative_to(prefix)
+for name in ("openai_codex", "typesafe_sdk", "mlx_audio"):
+    assert importlib.util.find_spec(name) is None
+print(json.dumps(versions, sort_keys=True))
+'''
+
+
+def install_research(python, staged, outside, environment, specification, ignored):
+    source = staged / "classifiers/minilm"
+    shutil.copytree(ROOT / "classifiers/minilm", source, ignore=ignored)
+    classifier = tomllib.loads((source / "pyproject.toml").read_text())["project"]
+    dist = staged / "build/minilm-dist"
+    command("build MiniLM classifier from the checkout", [sys.executable, "-I", "-m", "pip", "wheel",
+            "--no-index", "--no-deps", "--no-build-isolation", "--wheel-dir", str(dist), str(source)],
+            cwd=outside, env=environment)
+    wheels = list(dist.glob("actor_minilm_classifier-*.whl"))
+    if len(wheels) != 1:
+        raise VerificationError("inspect MiniLM classifier", "expected_one_wheel")
+    pins = research_pins(specification)
+    environment.update(HF_HUB_OFFLINE="1", TOKENIZERS_PARALLELISM="false", OMP_NUM_THREADS="2",
+                       PYGAME_HIDE_SUPPORT_PROMPT="1", SDL_AUDIODRIVER="dummy")
+    command("install research dependencies", [str(python), "-I", "-m", "pip", "install", "--no-input",
+            "--disable-pip-version-check", "--only-binary=:all:", str(wheels[0]), *pins],
+            cwd=outside, env=environment, timeout=900)
+    command("check research dependencies", [str(python), "-I", "-m", "pip", "check"], cwd=outside, env=environment)
+    output = command("isolated research import and version probe", [str(python), "-I", "-c", RESEARCH_PROBE, *pins,
+                     classifier["name"] + "==" + classifier["version"]], cwd=outside, env=environment)
+    return {"versions": json.loads(output.strip().splitlines()[-1]), "offline_models": True,
+            "minilm_wheel_sha256": hashlib.sha256(wheels[0].read_bytes()).hexdigest()}
+
+
 def verify(args, report):
     ignored = shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info", ".pytest_cache", "dist", "build")
     with tempfile.TemporaryDirectory(prefix="actor-runtime-wheel-check-") as temporary:
@@ -292,13 +356,16 @@ def verify(args, report):
         shutil.copytree(ROOT / "generated/python", staged / "generated/python", ignore=ignored)
         specification = tomllib.loads((staged / "runtime/pyproject.toml").read_text())
         environment = {key: value for key, value in os.environ.items()
-                       if key not in MODEL_ENV_KEYS | {"PYTHONPATH", "PYTHONHOME"}}
+                       if key not in MODEL_ENV_KEYS | {"PYTHONPATH", "PYTHONHOME", "PYTEST_ADDOPTS", "VIRTUAL_ENV"}}
         environment["PYTHONNOUSERSITE"] = "1"
         wheelhouse = staged / "build/runtime-dist"
         wheelhouse.mkdir(parents=True)
-        command("build isolated wheel", [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
-            "--disable-pip-version-check", "--no-input", "--wheel-dir", str(wheelhouse), str(staged / "runtime")],
-            cwd=outside, env=environment)
+        if args.wheel is None:
+            command("build isolated wheel", [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
+                "--disable-pip-version-check", "--no-input", "--wheel-dir", str(wheelhouse), str(staged / "runtime")],
+                cwd=outside, env=environment)
+        else:
+            stage_wheel(args.wheel, wheelhouse)
         wheels = list(wheelhouse.glob("actor_runtime-*.whl"))
         if len(wheels) != 1:
             raise VerificationError("inspect wheel", "expected_one_wheel")
@@ -355,6 +422,8 @@ def verify(args, report):
         report["isolated_probe"] = json.loads(output.strip())
         if report["isolated_probe"]["runtime_version"] != specification["project"]["version"]:
             raise VerificationError("installed wheel identity", "runtime_version_mismatch")
+        if args.research:
+            report["research"] = install_research(python, staged, outside, environment, specification, ignored)
         # Copy fixtures only. No runtime source package, generated Python tree,
         # editable installation or checkout path is available to test imports.
         copy_fixtures(staged, outside)
@@ -388,6 +457,8 @@ def verify(args, report):
             raise failure
         if not report.get("tests", {}).get("passed"):
             raise VerificationError("test evidence", "missing_test_result")
+        if args.research and os.name == "posix" and report["tests"]["skipped"]:
+            raise VerificationError("research tests", "unexpected_skipped_tests")
         report["external_game"] = verify_external_game(python, staged, outside, environment)
         if args.export_wheel_dir is not None:
             retained = export_wheel(wheel, args.export_wheel_dir, report["wheel"]["sha256"])
@@ -401,8 +472,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build/milestone5-package.json")
     parser.add_argument("--test-timeout", type=float, default=480)
+    parser.add_argument("--wheel", type=Path, help="Verify an existing Runtime wheel against the matching checkout")
+    parser.add_argument("--research", action="store_true", help="Include MiniLM, PettingZoo and local neural tests")
     parser.add_argument("--export-wheel-dir", type=Path, help="Retain the exact wheel only after verification passes; refuses different existing bytes")
     args = parser.parse_args()
+    if args.wheel is not None and (args.output.resolve() == args.wheel.resolve()
+            or args.output.exists() and args.wheel.exists() and args.output.samefile(args.wheel)):
+        parser.error("the report cannot replace the input wheel")
     if not 30 <= args.test_timeout <= 1800:
         parser.error("--test-timeout must be between 30 and 1800 seconds")
     report = {"scope": "Isolated real-wheel packaging and deterministic Runtime tests; no live multiplayer/model claim",

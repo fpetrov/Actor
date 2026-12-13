@@ -80,3 +80,76 @@ def test_crossing_needs_matching_game_path_authority_and_cleanup(tmp_path):
     (tmp_path / "client.json").write_text("incomplete")
     with pytest.raises(VERIFY.VerificationError):
         VERIFY.check_crossing(tmp_path, "Bend-7b")
+
+
+def test_recheck_retained_bytes_uses_private_copy(tmp_path):
+    wheel = tmp_path / "actor_runtime-0.8.0-py3-none-any.whl"
+    wheel.write_bytes(b"wheel")
+    dist = tmp_path / "staged"
+    dist.mkdir()
+    VERIFY.stage_wheel(wheel, dist)
+    wheel.write_bytes(b"changed")
+    assert (dist / wheel.name).read_bytes() == b"wheel"
+
+
+def test_recheck_refuses_non_wheel_or_link_and_limits_size(tmp_path):
+    import pytest
+
+    target = tmp_path / "staged"
+    target.mkdir()
+    original = tmp_path / "different.whl"
+    original.write_bytes(b"wheel")
+    link = tmp_path / "actor_runtime-test.whl"
+    link.symlink_to(original)
+    large = tmp_path / "actor_runtime-oversized.whl"
+    with large.open("wb") as handle:
+        handle.truncate(32 * 1024 * 1024 + 1)
+    for invalid in (link, original, large, tmp_path / "actor_runtime-missing.whl", target):
+        with pytest.raises(VERIFY.VerificationError) as error:
+            VERIFY.stage_wheel(invalid, target)
+        assert error.value.kind == "invalid_file"
+    assert not list(target.iterdir())
+
+
+def test_research_versions_match_optional_groups_with_no_provider_sdks():
+    import tomllib
+
+    manifest = tomllib.loads((VERIFY.ROOT / "runtime/pyproject.toml").read_text())
+    groups = manifest["project"]["optional-dependencies"]
+    selected = VERIFY.research_pins(manifest)
+    assert len(selected) == len(set(selected))
+    assert set(selected) == set(groups["pettingzoo"] + groups["neural"] + groups["local-model"])
+    assert not set(selected) & set(groups["codex"] + groups["jev"])
+    assert all(pin.count("==") == 1 for pin in selected)
+
+
+def test_invalid_wheel_stops_before_venv_creation_or_dependency_install(tmp_path, monkeypatch):
+    import pytest
+    import runpy
+    from types import SimpleNamespace
+
+    version = runpy.run_path(str(VERIFY.ROOT / "scripts/package-release.py"))["RUNTIME_VERSION"]
+    wheel = tmp_path / f"actor_runtime-{version}-py3-none-any.whl"
+    wheel.write_bytes(b"not a zip file")
+    monkeypatch.setattr(VERIFY, "command", lambda *a, **kw: pytest.fail("invoked a subprocess"))
+    with pytest.raises(VERIFY.VerificationError) as error:
+        VERIFY.verify(SimpleNamespace(wheel=wheel), {})
+    assert error.value.stage == "compare wheel with source"
+    assert error.value.kind == "BadZipFile"
+    assert wheel.read_bytes() == b"not a zip file"
+
+
+def test_retained_artifact_cannot_be_used_as_summary_path(tmp_path, monkeypatch):
+    import os
+    import pytest
+
+    wheel = tmp_path / "actor_runtime-verified.whl"
+    wheel.write_bytes(b"untouched")
+    alternate = tmp_path / "alias.json"
+    os.link(wheel, alternate)
+    for output in (wheel, alternate):
+        monkeypatch.setattr(VERIFY.sys, "argv", ["verify", "--output", str(output), "--wheel", str(wheel)])
+        with pytest.raises(SystemExit) as exit_info:
+            VERIFY.main()
+        assert exit_info.value.code == 2
+        assert wheel.read_bytes() == b"untouched"
