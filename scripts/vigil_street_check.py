@@ -20,6 +20,7 @@ import vigil_room as local
 
 OFFERS = {
     "walk": ("Давайте вместе ходить", "along"),
+    "named": ("Пойдём вместе?", "along"),
     "kit": ("Сходите за повязкой, пожалуйста", "accept_kit"),
     "order": ("Помогите с заказами", "accept_order"),
     "hello": ("Привет, ребята!", "hello"),
@@ -151,6 +152,12 @@ async def exercise(sessions, case):
     names = dialogue.vocabulary({p.ref: p.name for p in guest.participants})
     group = {local.state(s).earshot.self: s for s in agents}
     invite, expected = OFFERS[case]
+    if case == "named":
+        # Use a public handle from the caller's own directory. The last
+        # name would normally be the last person to answer a group request.
+        chosen = max(group)
+        handle = next(p.name for p in guest.participants if p.ref == chosen)
+        invite = f"{handle}, {invite}"
 
     async def greet():
         await command(steps, "say", voice="talk", text=invite)
@@ -179,7 +186,9 @@ async def exercise(sessions, case):
                                                        for r in replies(w)))
         print("Heard", case, dialogue.interpret(reply.words, names).intent, flush=True)
         outcome = {}
-        if case == "walk":
+        if case in ("walk", "named"):
+            if case == "named":
+                require(reply.person == chosen, "A bystander took the named invitation")
             outcome = await stroll(steps, leader, volunteer)
         elif case in ("chat", "resume"):
             outcome = await follow_up(steps, leader, volunteer, reply, names, case == "resume")
@@ -204,7 +213,7 @@ async def exercise(sessions, case):
             outcome = dict(council=True, caller=jobs.read_view(volunteer)[1].called_by_self)
             require(outcome["caller"], "Another player called the council")
         # Check the complete overlap window even if the action finished quickly.
-        if case in ("hello", "chat", "resume", "passing", "walk", "kit", "mill", "cancel"):
+        if case in ("hello", "chat", "resume", "passing", "walk", "named", "kit", "mill", "cancel"):
             await local.wait_watch(leader, lambda w: any(r.words == invite and r.person == guest.self
                                                          and r.age >= 7 for r in w.earshot.recent), timeout=10)
         final = replies(local.state(leader))

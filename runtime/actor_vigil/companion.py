@@ -4,11 +4,12 @@ from __future__ import annotations
 from actor_runtime.skills import SkillError
 
 from .clarification import DIRECT
-from .dialogue import PARTINGS, SAYINGS, normalize, vocabulary
+from .dialogue import PARTINGS, SAYINGS, Lexicon, normalize, vocabulary
 from .handbook import VOICE_RANGE
 from .neighbours import OPEN
 from .play import BEAST, distance
 from .requests import listen
+from .street import invitation
 
 
 WINDOW = 12.
@@ -31,12 +32,24 @@ def acceptance(view, peer):
         return None
     echo = None
     withdrawn = False
+    roster = None
     for row in reversed(b.recent):
         if row.day != w.stamp.day or row.kind not in DIRECT:
             continue
-        if {row.person, row.target} == {b.self, peer} and normalize(row.words) in PARTINGS:
+        intent = ""
+        if row.person == peer and row.target in (0, b.self):
+            if roster is None:
+                roster = Lexicon({p.ref: p.name for p in b.participants})
+            spoken = invitation(row.words, roster, row.target, peer)
+            if spoken:
+                note, called = spoken
+                intent = note.intent if called in (0, b.self) else "unknown"
+            else:
+                intent = listen(row.words, _WORDS).intent
+        part = intent == "part" or normalize(row.words) in PARTINGS
+        if {row.person, row.target} == {b.self, peer} and part:
             return None
-        if row.person == peer and not row.target and row.kind in OPEN and normalize(row.words) in PARTINGS:
+        if row.person == peer and not row.target and row.kind in OPEN and part:
             withdrawn = True
         if echo is None:
             if (row.person == b.self and row.target and listen(row.words, _WORDS).intent == "along"):
@@ -44,11 +57,10 @@ def acceptance(view, peer):
                     return None
                 echo = row
         elif row.person == peer and (row.target == b.self or (
-                not row.target and row.kind in OPEN and listen(row.words, _WORDS).intent == "stay")):
+                not row.target and row.kind in OPEN and intent == "stay")):
             if not row.target and (withdrawn or row.kind != echo.kind):
                 return None
-            if (row.number < echo.number and 0 <= row.age - echo.age <= WINDOW
-                    and listen(row.words, _WORDS).intent == "stay"):
+            if row.number < echo.number and 0 <= row.age - echo.age <= WINDOW and intent == "stay":
                 return echo
             return None
         elif row.person == b.self and row.target == peer:

@@ -48,7 +48,8 @@ def opportunity(book, nearby, now):
         if row.mode not in (*OPEN, "aside") or row.target not in (0, book.me):
             continue
         busy.add(row.speaker)
-        if row.number in book.replied or row.subject or (not row.target and row.mode not in OPEN):
+        if (row.number in book.replied or row.subject or row.called not in (0, book.me)
+                or not row.target and row.mode not in OPEN):
             continue
         if row.target:
             # Existing directed invitations have their own higher-priority path.
@@ -69,7 +70,7 @@ def _greeted(book, echo):
     for r in reversed(book.turns):
         if (r.number < echo.number and r.day == echo.day and r.mode == echo.mode
                 and r.speaker == echo.target):
-            return (r.intent == "greeting" and r.target in (0, echo.speaker)
+            return (r.intent == "greeting" and r.target in (0, echo.speaker) and r.called in (0, echo.speaker)
                     and 0 <= echo.when - r.when <= 6)
     return False
 
@@ -105,7 +106,7 @@ def _audience(book, view, row):
 
 
 def delay(book, view, row):
-    if row.target:
+    if row.target or row.called:
         return .35
     order = _audience(book, view, row)
     return .38 + .63 * order.index(book.me) if order else 6.
@@ -113,7 +114,7 @@ def delay(book, view, row):
 
 def may_decline(book, view, row, now):
     """Let willing neighbours volunteer first. Never treat a refusal as a promise."""
-    if row.target:
+    if row.target or row.called:
         return True
     if any(r.day == row.day and r.number > row.number and r.mode == row.mode
            and r.target == row.speaker and r.speaker in book.others and r.intent == "decline"
@@ -153,7 +154,7 @@ def waiting(book, view, now):
 def willing_to_chat(view, row):
     # Walkers on opposite sides may both hear a greeting but no longer
     # hear one another. Prefer closer contact for a passing pleasantry.
-    if (row.intent not in ("greeting", "ask_work") or row.mode != "talk" or row.target
+    if (row.intent not in ("greeting", "ask_work") or row.mode != "talk" or row.target or row.called
             or not view.watch.route_remaining):
         return True
     speaker = view.person(row.speaker)

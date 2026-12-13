@@ -13,6 +13,7 @@ from .dialogue import PARTINGS, Statement, interpret, normalize, vocabulary
 from .events import IDENTIFIED, SIGHTS
 from .neighbours import OFFERS, OPEN
 from .requests import READINGS, listen
+from .street import invitation
 
 
 def person(ref):
@@ -32,6 +33,7 @@ class Receipt:
     english: bool = False
     issued: bool = False
     restated: bool = False
+    called: int = 0
 
     @property
     def intent(self):
@@ -317,6 +319,8 @@ class Ledger:
             if not self.declared and r.note.first_hand and r.subject in self.others:
                 self.declared = r.subject
         if not r.target and r.mode in OPEN and r.speaker in self.others:
+            if r.called and r.called != self.me:
+                return
             # One open request does not bind anybody. Only a named echo
             # from this owner can turn it into this owner's commitment.
             if r.intent in OFFERS:
@@ -414,6 +418,7 @@ class Ledger:
                 self.counts["missed"] += row.number - self.last - 1
             self.last = row.number
             issued = restated = False
+            called = 0
             if row.kind in SIGHTS:
                 note = Statement(row.kind, row.person)
             elif row.kind in DIRECT and normalize(row.words) in PARTINGS:
@@ -422,13 +427,16 @@ class Ledger:
                 note = self.draft.note
                 issued, restated = True, self.draft.again
                 self.draft = None
+            elif (row.kind in DIRECT and self.read is listen
+                  and (turn := invitation(row.words, self.lexicon, row.target, row.person))):
+                note, called = turn
             else:
                 note = self.read(row.words, self.lexicon)
                 if note.intent == "deny":
                     note = Statement("deny", row.person)
             r = Receipt(row.number, row.day, now - row.age, row.kind, row.person, row.target, note,
                         note.intent == "unknown" and row.target == self.me and question(row.words),
-                        row.words.isascii(), issued, restated)
+                        row.words.isascii(), issued, restated, called)
             self.turns.append(r)
             self._social(r, attendees)
             self._record(r)
