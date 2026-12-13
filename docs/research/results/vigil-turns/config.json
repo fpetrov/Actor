@@ -1,0 +1,38 @@
+{
+  "fixtures_sha256": "920b74bf8c7bc0eeabf62a10864dfce543009e88594df85ada537bfaf87d4ebf",
+  "follow_up_ticks": 52,
+  "follow_ups": [
+    "chat_walk",
+    "chat_work",
+    "chat_kit",
+    "chat_end",
+    "walk_mill",
+    "walk_shop"
+  ],
+  "single": [
+    "greeting",
+    "walk",
+    "mill",
+    "kit",
+    "poor",
+    "mixed",
+    "dusk",
+    "idle",
+    "quotation",
+    "negation",
+    "other",
+    "private",
+    "named",
+    "discuss",
+    "opinions",
+    "quiet"
+  ],
+  "single_ticks": 36,
+  "study": "vigil.turns.v1",
+  "tables": [
+    4,
+    8
+  ],
+  "tick_ms": 200,
+  "typing_ticks": 15
+}

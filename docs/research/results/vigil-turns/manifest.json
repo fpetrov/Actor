@@ -1,0 +1,31 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "9cfd20ff2f81b2af935ae5437b54dd2553eb0c5fa79d05b0d541cc6741da05c0",
+  "files_sha256": {
+    "config.json": "e1c622329a4ae184143dfa2b7856b7195fc2ecbf1f89d195ac403a4e0a28327e",
+    "profile.json": "cd629a3c13f30b2f09c8b199c78928699bebc50363fe6cf431baaf26888944a7",
+    "report.json": "635a0e472a5e31a32c087cb3c788ab4fcc199ef17a1d3e4067596f53add942b6"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "3e02bdff13210834d1f81ed43020ddfa5b4843edc1a89f0deeb9f0d0cde5db58",
+  "source_sha256": {
+    "__main__": "7680a2ad966f80893c74e463e683ef177edb3d77ad60a97d004efaf28cf557c4",
+    "actor_research.artifacts": "8500a4abc489066147529fd033d9cfb6e4e3c499623b7b7ef843ced571f5cef3",
+    "actor_vigil.clarification": "78bc61418d0b742b5ca95b0a03f1b52889c15f121537533f1722bb4b45e1138b",
+    "actor_vigil.companion": "79d1e5ec055b5168918bdcbff628b544d66062b49b9fb8be9d290257f9b1ebda",
+    "actor_vigil.dialogue": "86b3f901fa1e44860f2e8e31d487462bc3432a916df7f9f8fb13a3776dc37a57",
+    "actor_vigil.discussion": "64295b525e4a4e91f2c76abe13064e480e3e6ef2e8989a02103566c0e9b194f5",
+    "actor_vigil.initiative": "da20e0cf3c2eb836d8afd35f4758bfccf2cd2e47c78c9d6a6f47820be2e219c5",
+    "actor_vigil.jobs": "c1a7aef19a99a7d690c53a5c5c56e9fed4bb50f8982f3a5484690ac86d69b422",
+    "actor_vigil.neighbours": "33f0a861485ba6597426b8939dbaedc3a1810baab4770eff175c66d6a78fa559",
+    "actor_vigil.requests": "5539ba4690902c2d6e2968b166af0d893d34b174e5a3c49abc9c04a561478050",
+    "actor_vigil.sharing": "1282a99a811cb41a30adac9b85317aa99082dd7f62b5b2f64b3067156f8a42a0",
+    "actor_vigil.social": "29f521267c9145a5cb7a83e6592f53b12b36394ce35e0ce6437bfcb3e1db0133",
+    "actor_vigil.social_memory": "0c7b040daf381c30b9e2851587390f1f2045e5381282faa2ce46c50706518f04",
+    "actor_vigil.strategy": "6745c2849dbd22e072797db00054f15f479dd4803e055189aafdd6126840e373",
+    "actor_vigil.street": "bc1c937964740c6288af50df375e377987340381bc311ff017fcc9f938ab7d6a"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

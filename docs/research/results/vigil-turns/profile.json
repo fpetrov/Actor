@@ -1,0 +1,18 @@
+{
+  "repeats": 5,
+  "runtime": "0.8.0+vigil.7",
+  "single_cases": {
+    "first": {
+      "p50_us": 1286.92,
+      "p95_us": 2223.0,
+      "p99_us": 5110.42,
+      "samples": 800
+    },
+    "warm": {
+      "p50_us": 266.0,
+      "p95_us": 655.75,
+      "p99_us": 1019.0,
+      "samples": 28000
+    }
+  }
+}
