@@ -409,7 +409,8 @@ class Initiative:
             ids = sorted(b.names)
             if self.index % 2 == 0 and self.index + 1 < len(ids):
                 peer = ids[self.index + 1]
-                if peer in local and not (self.audience and peer in self.audience.near_collection):
+                if (peer in local and not (self.audience and peer in self.audience.near_collection)
+                        and not neighbours.engaged(b, peer, now)):
                     preference = ("aside", "whisper", "talk") if self.index == 0 else ("whisper", "talk")
                     mode = voice_to(peer, preference)
                     # Use the same invitation order for both allegiances.

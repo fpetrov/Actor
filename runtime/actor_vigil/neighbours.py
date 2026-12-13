@@ -165,6 +165,12 @@ def may_decline(book, view, row, now):
     return now - row.when >= .38 + .63 * (len(order) + order.index(book.me))
 
 
+def engaged(book, peer, now):
+    """Leave room for the neighbour's last exchange before proposing a new errand."""
+    return any(r.day == book.day and r.mode in ("talk", "call") and 0 <= now - r.when < 2.6
+               and peer in (r.speaker, r.target, r.called) for r in reversed(book.turns))
+
+
 def can_ask(book, group, since, now):
     """Stagger unsolicited questions. A silent neighbour cannot hold the floor forever."""
     delay = .65 * sum(ref < book.me for ref in group)

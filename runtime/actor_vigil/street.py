@@ -44,7 +44,8 @@ def _request(text):
     if match := _THIRD.fullmatch(short):
         text = _VERBS[match[1]] + " " + match[2]
     note = listen(text, _WORDS)
-    if not note.subject and (note.intent in OFFERS or note.intent in ("greeting", "ask_work", "ask_where")):
+    if not note.subject and (note.intent in OFFERS or note.intent in (
+            "greeting", "ask_work", "ask_where", "room_opinion")):
         return note
     return None
 

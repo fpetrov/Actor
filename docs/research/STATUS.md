@@ -1162,3 +1162,11 @@ Keep purchase, speech and a physical drop separate. In the private debrief, only
 ## 2026-12-13 · Keep the full cooperation card under the existing limit
 
 Adding a refusal made an ordinary installed `vigil.consult` response 2,070 bytes with a limit below 2,048. This was the single failure alongside 6,062 passes and 120 passing subtests. Shorten the instructions, keep all examples and add real scheduler checks for both give and take with receipt 2,147,483,647. In a separate measurement the complete envelopes were 1,818 bytes without an offer, 1,876 to give and 1,874 to take. Serialized durations can vary. All 174 match and sharing checks passed, including redaction. No budget was raised.
+
+## 2026-12-13 · Informal questions and speaking to one person
+
+28 informal formulations found in a manual probe now route to the intended greeting, activity, room question or named opinion. These are regression cases chosen after finding misses. The separate 794 archived rows still have identical literal and request readings. In the square a named opinion can invite a discreet answer without an accusation. At council it asks for the addressee's view. A conflicting game target can request clarification but cannot answer on the named player's behalf.
+
+One bystander started a different errand with the caller during the answer. Leave a 2.6 second gap before an unsolicited introduction to a recent speaker or addressee. The first draft included private speech and failed both existing channel-isolation tests in a run of 6,101 passes plus 120 subtests. Base this delay only on ordinary talk and calls. The two failures and 659 other tests passed after the fix. No movement is reserved for this pause. An eight-person synthetic council gave a first open answer at 1.5 s. When the first player declined it came at 3.3 s from a different seat. A named question received no substitute.
+
+Independent size check with a packed five-slot inventory, seven visible neighbours, an eight-person directory and receipt 2,147,483,647 asking for a meeting by the engineer, using `SkillScheduler` over the test connection. Ran all 18 `vigil.consult` topics, repeating item and offer for each of the 16 item identifiers. Of 48 envelopes, the largest was 1,819 bytes. Active street advice measured 1,557 bytes. Active exchange sizes are checked separately above.
