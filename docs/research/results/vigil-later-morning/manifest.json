@@ -1,0 +1,31 @@
+{
+  "architecture": "arm64",
+  "config_sha256": "b49f8ee176c6a0fbe9efcfd1dfce0e68f835b5184b8da48d772348321ea75ae8",
+  "files_sha256": {
+    "blocks.json": "d33d8f87326447edc8ae0f530c1559139dd234519432957636220fc52a85b7df",
+    "config.json": "24d08324b7fbb108e4ffa868a444e134e43c1653df887ec04aabcadfaaebf06c",
+    "report.json": "533dc926fb407d2cfe6d1f4d1e575d4f499f5187630febc27df3f9bb68e4166b"
+  },
+  "omitted_sha256": {},
+  "python": "3.12.3",
+  "source_manifest_sha256": "551d290549b327477ce963eefee79b4d98bd0bde96d8e5d7684c362a027a12ff",
+  "source_sha256": {
+    "__main__": "da7f6153d746594ca0cb1676df4c6adeaa46d2c418c5fa2c73e6bb064ec4f97f",
+    "actor_research.artifacts": "8500a4abc489066147529fd033d9cfb6e4e3c499623b7b7ef843ced571f5cef3",
+    "actor_research.horizons": "0be6a66bb8d6ddd78d347b52cf15b6a37ca465f06c8ece3226ba22da852c41b9",
+    "actor_research.perspectives": "3f166c2eaa992c872ce92fc1ac7aa39979d9827f21fefe137bc98867b3d967c4",
+    "actor_research.stats": "2c733f254e24fa69399845de64c4861da622e5aebbe10accfe4e57312c12f155",
+    "actor_vigil.dialogue": "52c826114355400a81d09390e12e7fab8ea44e2405c08dddaf8cb3cd528c3a3e",
+    "actor_vigil.events": "2c9a9c893187fd6712f46b8040f37bd30dde1267aa7ade9a0169f43ca4bb24fc",
+    "actor_vigil.social_memory": "b55b4bcb665b56f5ea4673c0f09e1a5b37fba44a8762fefc806bb0db2d2006d3",
+    "verify_research": "8a96dccfb4a3da327e6d70d5f2febadeba6a82be738053d2d155e464b4002a5c",
+    "vigil_analysis": "93a0702d8848f94794c65333c05de852a34458c7c47cdd2bcdee5579260031b9",
+    "vigil_audit": "7f741b1ad631bf30bae60de6fa030282437ae35139dbeae9e7f2898ab2ac8157",
+    "vigil_cutoff": "509b6e29fadf9459d13a79526e52d6f308073efddf848835072f83caa283398c",
+    "vigil_debrief": "1b5b07f4b1cb82e5ab0361f0bfe43f0992b83c0ef2f24b83e88ae6752cde4d3e",
+    "vigil_matrix": "b2a0d707b4cf90a0b86fccab981f12464048c884278cd97a314635df3b317cf5",
+    "vigil_results": "7b9153521e037609ac5f191682e371de016f5af1319cc32fa05d9d011729fa7a"
+  },
+  "spec": "actor.study.v1",
+  "system": "Darwin"
+}

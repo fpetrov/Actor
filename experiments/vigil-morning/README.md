@@ -110,3 +110,35 @@ The table measures time already in each state during the 45-second window. Start
 | Pooled by start | 48 | 7.19 | 14.11 | 6.45 | 6.92 | 6.53 |
 
 The Herbalist barely cleared the 1.5-second stability margin. Every profession chose the same first action, so conditioning on profession added no choice beyond the pooled policy. The transfer plan at `09cc4db` has four arms including the repeat. There are 72 full watches on 18 new starts. Buying once covers both learned policies. Both the current code and `fe11b7c` generated identical test settings. The installed profile records the SHA-256 of the training report and carries no observations.
+
+## Transfer to 72 complete watches
+
+[Scores](../../docs/research/results/vigil-morning/report.json) · [Control comparison by start](../../docs/research/explorer/index.html#morning/morning_ready_s/provision) · [Native logs](../../docs/research/results/vigil-morning-logs/report.json) · [Evidence at voting time](../../docs/research/results/vigil-cutoff-morning/report.json)
+
+The gain in joint readiness largely disappeared when everyone eligible used the same opening and all three civilians counted. Buying gave **0.38 more seconds** than taking the order, with a paired 95% resampling interval of −2.18 to +2.63. The gain in time with a bandage was 13.61 s [10.68, 16.32]. Time with public work finished fell by 6.70 s [−9.50, −4.20]. These are different conditions for the same 45-second window. Their separate changes do not add up to the change in their overlap.
+
+| First goal | Bandage, s | Public work, s | Both, s | Wins / 18 | Civilians alive / 54 | Correct votes / 54 | Confirmed rescues of others |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Order | 16.74 | 20.38 | 11.02 | 6 | 28 | 22 | 34 |
+| Order repeated | 16.21 | 20.38 | 10.71 | 5 | 25 | 22 | 27 |
+| Buy | 30.35 | 13.68 | 11.40 | 7 | 24 | 24 | 25 |
+| Search | 16.36 | 18.05 | 9.50 | 3 | 15 | 20 | 30 |
+
+Every controlled civilian cast a ballot. All votes outside the correct column were abstentions. The extra village win for buying is compatible with considerable variation [−16.7, +27.8 percentage points]. Every arm produced 26 actual opening decisions across 18 watches. Ten starts had one eligible villager and eight had two. The remaining participants continued their own agendas. No head-to-head test here holds a teammate's behaviour fixed.
+
+| Paired with order | Higher readiness | Tied | Lower | Mean change, s | Two-sided sign p | Holm p |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Buy | 10 | 2 | 6 | +0.38 | .45450 | .45450 |
+| Search | 1 | 2 | 15 | −1.52 | .00052 | .00104 |
+| Order repeated | 6 | 3 | 9 | −0.31 | .60724 | Outside family |
+
+Run `python scripts/vigil_contrasts.py --panel morning`. The `seconds` field reports magnitude. The `delta` inside `direction` counts the excess of increases over decreases divided by 18. Only the first two rows belong to the family frozen at `84f2cc4`. The repeated order is a timing check.
+
+| First goal | Orders completed | Utterances | Receipts | Overheard | Projection, µs per snapshot | Active job share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Order | 52 | 477 | 1,113 | 152 | 74.15 | 42.12% |
+| Order repeated | 54 | 467 | 1,078 | 137 | 71.27 | 43.22% |
+| Buy | 50 | 456 | 1,071 | 117 | 73.27 | 41.88% |
+| Search | 52 | 488 | 1,137 | 146 | 71.87 | 42.14% |
+
+The projection time is the sum of measured projection nanoseconds divided by all snapshots. Active share is averaged across starts. These controllers made no remote calls. All 288 guests and 72 authorities passed exception checks. Keep buying as an optional example. The evidence does not justify making it the default.

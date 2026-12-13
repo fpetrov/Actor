@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "order": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 72,
+      "rooms": 18
+    },
+    "provision": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 72,
+      "rooms": 18
+    },
+    "repeat": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 72,
+      "rooms": 18
+    },
+    "search": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 72,
+      "rooms": 18
+    }
+  },
+  "logs_sha256": "81731fb971f61dc8979c39c5e57079ad2484e75307a4e82da885ed4e873da128",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 288,
+    "rooms": 72
+  }
+}
