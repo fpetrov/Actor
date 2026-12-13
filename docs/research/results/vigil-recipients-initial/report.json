@@ -1,0 +1,1337 @@
+{
+  "config_sha256": "237bfbb36f7926b23d8d27dc0638647eb888059333cde4f842e51ee1eadf3e72",
+  "overall": {
+    "anonymous_approaches": 33,
+    "anonymous_interventions": 41,
+    "anonymous_near_completion": 7,
+    "anonymous_overlaps": 15,
+    "approaches": 5011,
+    "guest": 761,
+    "interventions": 1739,
+    "resident": 602,
+    "rooms": 980,
+    "unidentified": 28
+  },
+  "panels": {
+    "agents": {
+      "arms": {
+        "astra_high": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 53,
+          "guest": 20,
+          "interventions": 28,
+          "resident": 3,
+          "rooms": 8,
+          "unidentified": 1
+        },
+        "astra_low": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 2,
+          "anonymous_near_completion": 1,
+          "anonymous_overlaps": 1,
+          "approaches": 44,
+          "guest": 6,
+          "interventions": 13,
+          "resident": 3,
+          "rooms": 8,
+          "unidentified": 1
+        },
+        "ensemble": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 29,
+          "guest": 2,
+          "interventions": 7,
+          "resident": 3,
+          "rooms": 8,
+          "unidentified": 1
+        },
+        "hybrid": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 43,
+          "guest": 8,
+          "interventions": 15,
+          "resident": 6,
+          "rooms": 8,
+          "unidentified": 0
+        },
+        "q": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 2,
+          "anonymous_near_completion": 1,
+          "anonymous_overlaps": 0,
+          "approaches": 22,
+          "guest": 4,
+          "interventions": 9,
+          "resident": 2,
+          "rooms": 8,
+          "unidentified": 1
+        },
+        "qwen": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 61,
+          "guest": 8,
+          "interventions": 20,
+          "resident": 8,
+          "rooms": 8,
+          "unidentified": 0
+        },
+        "qwen_brief": {
+          "anonymous_approaches": 2,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 2,
+          "approaches": 72,
+          "guest": 10,
+          "interventions": 24,
+          "resident": 11,
+          "rooms": 8,
+          "unidentified": 1
+        },
+        "qwen_cycle": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 28,
+          "guest": 2,
+          "interventions": 5,
+          "resident": 1,
+          "rooms": 8,
+          "unidentified": 0
+        },
+        "qwen_rotate": {
+          "anonymous_approaches": 2,
+          "anonymous_interventions": 2,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 2,
+          "approaches": 67,
+          "guest": 8,
+          "interventions": 24,
+          "resident": 7,
+          "rooms": 8,
+          "unidentified": 1
+        },
+        "random": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 76,
+          "guest": 13,
+          "interventions": 28,
+          "resident": 9,
+          "rooms": 8,
+          "unidentified": 0
+        },
+        "rules": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 42,
+          "guest": 10,
+          "interventions": 22,
+          "resident": 5,
+          "rooms": 8,
+          "unidentified": 0
+        },
+        "sol_high": {
+          "anonymous_approaches": 6,
+          "anonymous_interventions": 3,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 3,
+          "approaches": 45,
+          "guest": 10,
+          "interventions": 23,
+          "resident": 6,
+          "rooms": 8,
+          "unidentified": 1
+        },
+        "sol_low": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 34,
+          "guest": 4,
+          "interventions": 12,
+          "resident": 6,
+          "rooms": 8,
+          "unidentified": 0
+        },
+        "terra_brief": {
+          "anonymous_approaches": 2,
+          "anonymous_interventions": 3,
+          "anonymous_near_completion": 1,
+          "anonymous_overlaps": 1,
+          "approaches": 57,
+          "guest": 9,
+          "interventions": 23,
+          "resident": 6,
+          "rooms": 8,
+          "unidentified": 2
+        },
+        "terra_high": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 3,
+          "anonymous_near_completion": 1,
+          "anonymous_overlaps": 1,
+          "approaches": 52,
+          "guest": 6,
+          "interventions": 19,
+          "resident": 6,
+          "rooms": 8,
+          "unidentified": 2
+        },
+        "terra_low": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 40,
+          "guest": 4,
+          "interventions": 10,
+          "resident": 3,
+          "rooms": 8,
+          "unidentified": 0
+        }
+      },
+      "named_timing": {
+        "confirmed": 209,
+        "confirmed_us": 37275837,
+        "confirmed_within_12": 4,
+        "confirmed_within_24": 6,
+        "other": 20,
+        "other_us": 10581866,
+        "other_within_0": 6,
+        "other_within_12": 7,
+        "other_within_2": 7,
+        "other_within_24": 8,
+        "other_within_4": 7,
+        "other_within_8": 7,
+        "timeout": 34,
+        "timeout_us": 63887388,
+        "timeout_within_0": 3,
+        "timeout_within_12": 14,
+        "timeout_within_2": 10,
+        "timeout_within_24": 17,
+        "timeout_within_4": 11,
+        "timeout_within_8": 13
+      },
+      "total": {
+        "anonymous_approaches": 15,
+        "anonymous_interventions": 19,
+        "anonymous_near_completion": 4,
+        "anonymous_overlaps": 10,
+        "approaches": 765,
+        "guest": 124,
+        "interventions": 282,
+        "resident": 85,
+        "rooms": 128,
+        "unidentified": 11
+      }
+    },
+    "care": {
+      "arms": {
+        "greedy": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 27,
+          "guest": 0,
+          "interventions": 6,
+          "resident": 4,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "pledges": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 38,
+          "guest": 12,
+          "interventions": 17,
+          "resident": 3,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "repeat": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 39,
+          "guest": 11,
+          "interventions": 17,
+          "resident": 4,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "signal": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 36,
+          "guest": 8,
+          "interventions": 15,
+          "resident": 3,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "standard": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 43,
+          "guest": 7,
+          "interventions": 18,
+          "resident": 8,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "total": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 36,
+          "guest": 4,
+          "interventions": 13,
+          "resident": 5,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 1,
+        "anonymous_interventions": 0,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 219,
+        "guest": 42,
+        "interventions": 86,
+        "resident": 27,
+        "rooms": 72,
+        "unidentified": 0
+      }
+    },
+    "channels": {
+      "arms": {
+        "both": {
+          "anonymous_approaches": 2,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 84,
+          "guest": 16,
+          "interventions": 33,
+          "resident": 9,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "direct": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 85,
+          "guest": 13,
+          "interventions": 33,
+          "resident": 12,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "local": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 91,
+          "guest": 15,
+          "interventions": 36,
+          "resident": 13,
+          "rooms": 12,
+          "unidentified": 1
+        },
+        "meeting": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 94,
+          "guest": 9,
+          "interventions": 28,
+          "resident": 10,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "mixture": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 85,
+          "guest": 12,
+          "interventions": 32,
+          "resident": 13,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "personal": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 77,
+          "guest": 8,
+          "interventions": 20,
+          "resident": 5,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "recent": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 14,
+          "guest": 3,
+          "interventions": 5,
+          "resident": 2,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "repeat": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 74,
+          "guest": 6,
+          "interventions": 20,
+          "resident": 12,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "silent": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 112,
+          "guest": 11,
+          "interventions": 29,
+          "resident": 15,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "named_timing": {
+        "confirmed": 184,
+        "confirmed_us": 30225115,
+        "confirmed_within_12": 2,
+        "confirmed_within_24": 8,
+        "other": 9,
+        "other_us": 1611907,
+        "other_within_0": 1,
+        "other_within_12": 3,
+        "other_within_2": 2,
+        "other_within_24": 3,
+        "other_within_4": 3,
+        "other_within_8": 3,
+        "timeout": 41,
+        "timeout_us": 69607080,
+        "timeout_within_0": 5,
+        "timeout_within_12": 10,
+        "timeout_within_2": 7,
+        "timeout_within_24": 10,
+        "timeout_within_4": 8,
+        "timeout_within_8": 9
+      },
+      "total": {
+        "anonymous_approaches": 3,
+        "anonymous_interventions": 2,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 716,
+        "guest": 93,
+        "interventions": 236,
+        "resident": 91,
+        "rooms": 108,
+        "unidentified": 1
+      }
+    },
+    "coordination": {
+      "arms": {
+        "audience": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 79,
+          "guest": 18,
+          "interventions": 33,
+          "resident": 11,
+          "rooms": 16,
+          "unidentified": 0
+        },
+        "combined": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 67,
+          "guest": 15,
+          "interventions": 27,
+          "resident": 11,
+          "rooms": 16,
+          "unidentified": 0
+        },
+        "partners": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 57,
+          "guest": 14,
+          "interventions": 25,
+          "resident": 8,
+          "rooms": 16,
+          "unidentified": 0
+        },
+        "repeat": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 85,
+          "guest": 10,
+          "interventions": 25,
+          "resident": 7,
+          "rooms": 16,
+          "unidentified": 0
+        },
+        "standard": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 62,
+          "guest": 11,
+          "interventions": 24,
+          "resident": 6,
+          "rooms": 16,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 0,
+        "anonymous_interventions": 0,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 350,
+        "guest": 68,
+        "interventions": 134,
+        "resident": 43,
+        "rooms": 80,
+        "unidentified": 0
+      }
+    },
+    "inquiry": {
+      "arms": {
+        "express": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 53,
+          "guest": 4,
+          "interventions": 13,
+          "resident": 8,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "frugal": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 41,
+          "guest": 0,
+          "interventions": 9,
+          "resident": 8,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "purchase": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 53,
+          "guest": 5,
+          "interventions": 20,
+          "resident": 7,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "repeat": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 94,
+          "guest": 13,
+          "interventions": 30,
+          "resident": 15,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "standard": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 72,
+          "guest": 8,
+          "interventions": 19,
+          "resident": 8,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 0,
+        "anonymous_interventions": 0,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 313,
+        "guest": 30,
+        "interventions": 91,
+        "resident": 46,
+        "rooms": 60,
+        "unidentified": 0
+      }
+    },
+    "live": {
+      "arms": {
+        "cached": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 26,
+          "guest": 0,
+          "interventions": 4,
+          "resident": 4,
+          "rooms": 4,
+          "unidentified": 0
+        },
+        "cycle": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 19,
+          "guest": 2,
+          "interventions": 8,
+          "resident": 2,
+          "rooms": 4,
+          "unidentified": 0
+        },
+        "live": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 22,
+          "guest": 9,
+          "interventions": 17,
+          "resident": 5,
+          "rooms": 4,
+          "unidentified": 0
+        },
+        "rules": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 25,
+          "guest": 3,
+          "interventions": 8,
+          "resident": 4,
+          "rooms": 4,
+          "unidentified": 1
+        }
+      },
+      "total": {
+        "anonymous_approaches": 0,
+        "anonymous_interventions": 1,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 92,
+        "guest": 14,
+        "interventions": 37,
+        "resident": 15,
+        "rooms": 16,
+        "unidentified": 1
+      }
+    },
+    "morning": {
+      "arms": {
+        "order": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 79,
+          "guest": 21,
+          "interventions": 38,
+          "resident": 12,
+          "rooms": 18,
+          "unidentified": 1
+        },
+        "provision": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 75,
+          "guest": 16,
+          "interventions": 35,
+          "resident": 9,
+          "rooms": 18,
+          "unidentified": 0
+        },
+        "repeat": {
+          "anonymous_approaches": 2,
+          "anonymous_interventions": 2,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 1,
+          "approaches": 98,
+          "guest": 12,
+          "interventions": 36,
+          "resident": 14,
+          "rooms": 18,
+          "unidentified": 1
+        },
+        "search": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 2,
+          "anonymous_near_completion": 1,
+          "anonymous_overlaps": 0,
+          "approaches": 97,
+          "guest": 17,
+          "interventions": 41,
+          "resident": 12,
+          "rooms": 18,
+          "unidentified": 1
+        }
+      },
+      "total": {
+        "anonymous_approaches": 3,
+        "anonymous_interventions": 5,
+        "anonymous_near_completion": 1,
+        "anonymous_overlaps": 1,
+        "approaches": 349,
+        "guest": 66,
+        "interventions": 150,
+        "resident": 47,
+        "rooms": 72,
+        "unidentified": 3
+      }
+    },
+    "professions": {
+      "arms": {
+        "express": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 34,
+          "guest": 1,
+          "interventions": 4,
+          "resident": 2,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "frugal": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 66,
+          "guest": 7,
+          "interventions": 20,
+          "resident": 11,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "purchase": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 42,
+          "guest": 7,
+          "interventions": 15,
+          "resident": 5,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 0,
+        "anonymous_interventions": 0,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 142,
+        "guest": 15,
+        "interventions": 39,
+        "resident": 18,
+        "rooms": 36,
+        "unidentified": 0
+      }
+    },
+    "response": {
+      "arms": {
+        "attentive": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 58,
+          "guest": 10,
+          "interventions": 14,
+          "resident": 3,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "monitor": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 45,
+          "guest": 10,
+          "interventions": 19,
+          "resident": 5,
+          "rooms": 12,
+          "unidentified": 1
+        },
+        "repeat": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 69,
+          "guest": 13,
+          "interventions": 24,
+          "resident": 5,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "standard": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 47,
+          "guest": 14,
+          "interventions": 23,
+          "resident": 6,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 1,
+        "anonymous_interventions": 1,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 219,
+        "guest": 47,
+        "interventions": 80,
+        "resident": 19,
+        "rooms": 48,
+        "unidentified": 1
+      }
+    },
+    "reword": {
+      "arms": {
+        "expanded": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 84,
+          "guest": 12,
+          "interventions": 29,
+          "resident": 12,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "literal": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 76,
+          "guest": 14,
+          "interventions": 32,
+          "resident": 12,
+          "rooms": 12,
+          "unidentified": 1
+        },
+        "original": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 1,
+          "approaches": 70,
+          "guest": 13,
+          "interventions": 28,
+          "resident": 6,
+          "rooms": 12,
+          "unidentified": 1
+        },
+        "passing": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 60,
+          "guest": 11,
+          "interventions": 21,
+          "resident": 6,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "pause": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 103,
+          "guest": 14,
+          "interventions": 32,
+          "resident": 11,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 2,
+        "anonymous_interventions": 2,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 1,
+        "approaches": 393,
+        "guest": 64,
+        "interventions": 142,
+        "resident": 47,
+        "rooms": 60,
+        "unidentified": 2
+      }
+    },
+    "routes": {
+      "arms": {
+        "both": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 67,
+          "guest": 14,
+          "interventions": 28,
+          "resident": 8,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "fixed": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 17,
+          "guest": 0,
+          "interventions": 2,
+          "resident": 2,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "monster": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 26,
+          "guest": 16,
+          "interventions": 18,
+          "resident": 1,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "repeat": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 21,
+          "guest": 0,
+          "interventions": 0,
+          "resident": 0,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "village": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 78,
+          "guest": 2,
+          "interventions": 12,
+          "resident": 5,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 0,
+        "anonymous_interventions": 0,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 209,
+        "guest": 32,
+        "interventions": 60,
+        "resident": 16,
+        "rooms": 60,
+        "unidentified": 0
+      }
+    },
+    "sharing": {
+      "arms": {
+        "open": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 1,
+          "approaches": 78,
+          "guest": 15,
+          "interventions": 33,
+          "resident": 8,
+          "rooms": 12,
+          "unidentified": 1
+        },
+        "open_share": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 64,
+          "guest": 9,
+          "interventions": 19,
+          "resident": 6,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "personal": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 60,
+          "guest": 10,
+          "interventions": 27,
+          "resident": 11,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "personal_share": {
+          "anonymous_approaches": 2,
+          "anonymous_interventions": 4,
+          "anonymous_near_completion": 2,
+          "anonymous_overlaps": 2,
+          "approaches": 58,
+          "guest": 11,
+          "interventions": 23,
+          "resident": 4,
+          "rooms": 12,
+          "unidentified": 2
+        }
+      },
+      "total": {
+        "anonymous_approaches": 3,
+        "anonymous_interventions": 5,
+        "anonymous_near_completion": 2,
+        "anonymous_overlaps": 3,
+        "approaches": 260,
+        "guest": 45,
+        "interventions": 102,
+        "resident": 29,
+        "rooms": 48,
+        "unidentified": 3
+      }
+    },
+    "timing": {
+      "arms": {
+        "early": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 56,
+          "guest": 7,
+          "interventions": 15,
+          "resident": 3,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "evidence": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 72,
+          "guest": 11,
+          "interventions": 23,
+          "resident": 8,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "recent": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 11,
+          "guest": 0,
+          "interventions": 2,
+          "resident": 1,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "rush": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 16,
+          "guest": 2,
+          "interventions": 5,
+          "resident": 2,
+          "rooms": 12,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 0,
+        "anonymous_interventions": 0,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 155,
+        "guest": 20,
+        "interventions": 45,
+        "resident": 14,
+        "rooms": 48,
+        "unidentified": 0
+      }
+    },
+    "transfer": {
+      "arms": {
+        "ballot": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 54,
+          "guest": 12,
+          "interventions": 20,
+          "resident": 4,
+          "rooms": 12,
+          "unidentified": 1
+        },
+        "both": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 21,
+          "guest": 2,
+          "interventions": 7,
+          "resident": 3,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "rules": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 70,
+          "guest": 17,
+          "interventions": 28,
+          "resident": 9,
+          "rooms": 12,
+          "unidentified": 0
+        },
+        "speech": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 95,
+          "guest": 12,
+          "interventions": 30,
+          "resident": 12,
+          "rooms": 12,
+          "unidentified": 1
+        }
+      },
+      "total": {
+        "anonymous_approaches": 1,
+        "anonymous_interventions": 2,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 240,
+        "guest": 43,
+        "interventions": 85,
+        "resident": 28,
+        "rooms": 48,
+        "unidentified": 2
+      }
+    },
+    "verdict": {
+      "arms": {
+        "formal": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 102,
+          "guest": 8,
+          "interventions": 26,
+          "resident": 11,
+          "rooms": 16,
+          "unidentified": 1
+        },
+        "plain_both": {
+          "anonymous_approaches": 1,
+          "anonymous_interventions": 1,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 123,
+          "guest": 12,
+          "interventions": 35,
+          "resident": 16,
+          "rooms": 16,
+          "unidentified": 1
+        },
+        "plain_monster": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 79,
+          "guest": 9,
+          "interventions": 26,
+          "resident": 10,
+          "rooms": 16,
+          "unidentified": 0
+        },
+        "plain_village": {
+          "anonymous_approaches": 2,
+          "anonymous_interventions": 2,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 97,
+          "guest": 7,
+          "interventions": 28,
+          "resident": 15,
+          "rooms": 16,
+          "unidentified": 2
+        },
+        "repeat": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 84,
+          "guest": 7,
+          "interventions": 21,
+          "resident": 12,
+          "rooms": 16,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 4,
+        "anonymous_interventions": 4,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 485,
+        "guest": 43,
+        "interventions": 136,
+        "resident": 64,
+        "rooms": 80,
+        "unidentified": 4
+      }
+    },
+    "witness": {
+      "arms": {
+        "guarded": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 43,
+          "guest": 6,
+          "interventions": 13,
+          "resident": 4,
+          "rooms": 8,
+          "unidentified": 0
+        },
+        "shadow": {
+          "anonymous_approaches": 0,
+          "anonymous_interventions": 0,
+          "anonymous_near_completion": 0,
+          "anonymous_overlaps": 0,
+          "approaches": 61,
+          "guest": 9,
+          "interventions": 21,
+          "resident": 9,
+          "rooms": 8,
+          "unidentified": 0
+        }
+      },
+      "total": {
+        "anonymous_approaches": 0,
+        "anonymous_interventions": 0,
+        "anonymous_near_completion": 0,
+        "anonymous_overlaps": 0,
+        "approaches": 104,
+        "guest": 15,
+        "interventions": 34,
+        "resident": 13,
+        "rooms": 16,
+        "unidentified": 0
+      }
+    }
+  }
+}

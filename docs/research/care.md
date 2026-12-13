@@ -137,14 +137,24 @@ steps and the confirmation wait. Different helpers can act at the same time.
 | Observation timeout | 81 | 142.86 | 8 / 17 / 19 / 22 / 24 / 28 |
 | Other unsuccessful | 32 | 14.36 | 10 / 12 / 13 / 13 / 13 / 14 |
 
-These windows compare **start** revisions in either direction. The other
-job must belong to another controlled villager and name the same visible
-patient in the same watch, day and phase. The order of execution on the
-authority can differ. The same patient can be hurt again. A timeout can
-also occur while selecting a bandage, following a moving target or waiting
-for a state change. In 53 of 81 timeouts even the widest window found no
-other confirmed rescue by an observed helper. A coordination policy alone
-may leave many of these waits unchanged.
+These windows compare **start** revisions in either direction. The original
+calculation required another controlled villager, the same visible handle
+and the same watch, day and phase. A temporary handle can represent an
+unidentified appearance. The [target audit](#treatment-targets-in-the-first-980-watches)
+therefore repeated the calculation after removing 21 such jobs from these
+two series. Use this second table to reason about identifiable patients.
+
+| Identified target | Jobs | Total seconds | Another confirmation within 0 / 2 / 4 / 8 / 12 / 24 revisions |
+| --- | ---: | ---: | --- |
+| Confirmed | 393 | 67.50 | 0 / 0 / 0 / 0 / 6 / 14 |
+| Observation timeout | 75 | 133.49 | 8 / 17 / 19 / 22 / 24 / 27 |
+| Other unsuccessful | 29 | 12.19 | 7 / 9 / 10 / 10 / 10 / 11 |
+
+In 48 of 75 timeouts even the widest window found no other confirmed
+treatment by an observed helper. The order of execution on the authority
+can differ. The same patient can be hurt again. A timeout can also occur
+while selecting a bandage, following a moving target or waiting for a
+state change. Coordination alone may leave many of these waits unchanged.
 
 Movement statistics can be equally misleading. The 565 jobs named
 `return` went back towards the **last known** location of someone who
@@ -493,3 +503,32 @@ python scripts/vigil_coverage.py --panel response --scores docs/research/results
   --logs docs/research/results/vigil-response-logs --replay docs/research/results/vigil-coverage-response \
   --output build/replay-response
 ```
+
+## Treatment targets in the first 980 watches
+
+[Independent audit](results/vigil-recipients-initial/report.json) · [Public counts per room](results/vigil-recipients-initial/blocks.json) · [Verification](../../scripts/vigil_recipients.py)
+
+Rechecked all 16 completed comparisons, including every game where nobody received help. Across 5,011 approaches and 1,739 direct rescue attempts by controlled villagers, **1,391** attempts completed. The last observed target was an identifiable controlled player in 761 completions, a named ordinary resident in 602, and an unidentified appearance in 28. The units are operations, not unique people. The observer never gets a lookup from the appearance to the owner. An observed recovery and spend still cannot prove the order of simultaneous treatment on the server.
+
+| Where the distinction matters | Guest | Resident | Unidentified |
+| --- | ---: | ---: | ---: |
+| Channels | 93 | 91 | 1 |
+| Agents | 124 | 85 | 11 |
+| Live language advice | 14 | 15 | 1 |
+| Rewording | 64 | 47 | 2 |
+| Transfer | 43 | 28 | 2 |
+| Verdict | 43 | 64 | 4 |
+| First duty | 66 | 47 | 3 |
+| Sharing | 45 | 29 | 3 |
+| Response | 47 | 19 | 1 |
+
+The remaining seven comparisons had zero unidentified completions. Some early scores store only `rescues`. Where `resident_rescues` exists it means every target outside the controlled roster. For an identified breakdown use `panels.<name>.arms.<variant>` in the audit. The split reproduces completed operations in every original cell. No winner, duration or confirmation changed.
+
+The old numerical handle also appeared in 33 approaches and 41 direct attempts. It accounted for 15 possible approach overlaps and seven proximity flags near another completion within 24 revisions. Those flags cannot establish that two helpers identified the same person. Four of the seven affect the [early timing comparison](#how-long-did-helpers-wait-for-a-rescue-outcome). Its corrected table excludes these cases along with every other job targeting an anonymous appearance. All six windows, the outcome counts and elapsed time are checked against the original records.
+
+```sh
+python scripts/vigil_recipients.py --group initial \
+  --replay docs/research/results/vigil-recipients-initial --output build/recheck-recipients
+```
+
+For collection from the matching private records, replace `--replay …` with one `--panel NAME FOLDER` per series in `GROUPS["initial"]`. Both paths bind to every original score and host audit. The second group covers the six other scheduled comparisons separately.

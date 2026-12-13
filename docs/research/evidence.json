@@ -758,6 +758,11 @@
       "entry": "scripts/vigil_receipts.py",
       "status": "pilot"
     },
+    "vigil-recipients-initial": {
+      "code": "4082dc8ab937a6d0f3ca574671e37896d7197a2b",
+      "entry": "scripts/vigil_recipients.py",
+      "status": "field"
+    },
     "vigil-repairs": {
       "code": "38d5951109a5c2da94b449abe26aa24d019bfb99",
       "entry": "scripts/vigil_repairs.py",
