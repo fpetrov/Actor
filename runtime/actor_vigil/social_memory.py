@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter, deque
 from copy import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 
 from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
@@ -11,6 +11,7 @@ from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
 from .clarification import DIRECT, SIMPLE, Draft, question
 from .dialogue import PARTINGS, Statement, interpret, normalize, vocabulary
 from .events import IDENTIFIED, SIGHTS
+from .neighbours import OFFERS, OPEN
 from .requests import READINGS, listen
 
 
@@ -111,6 +112,9 @@ class Ledger:
 
     def _reset_day(self, day):
         self.day = day
+        self.public_offers = {}
+        self.volunteered = None
+        self.open_walk = False
         self.draft = None
         self.offers.clear()
         self.volunteers = {}
@@ -310,6 +314,17 @@ class Ledger:
             self.last_send, self.last_words = r.when, r.note
             if not self.declared and r.note.first_hand and r.subject in self.others:
                 self.declared = r.subject
+        if not r.target and r.mode in OPEN and r.speaker in self.others:
+            # One open request does not bind anybody. Only a named echo
+            # from this owner can turn it into this owner's commitment.
+            if r.intent in OFFERS:
+                self.offers.pop((r.speaker, self.me), None)
+                self.public_offers[r.speaker] = r
+            elif r.intent == "part":
+                self.public_offers.pop(r.speaker, None)
+                if (self.open_walk and self.volunteered and self.volunteered.target == r.speaker
+                        and self.assignment == "stay"):
+                    r = replace(r, target=self.me)
         if r.target not in self.names or r.speaker not in self.names or r.target == r.speaker:
             return
         if r.intent == "part" and r.mode in DIRECT:
@@ -322,7 +337,11 @@ class Ledger:
                     del self.volunteers[a], self.sponsors[a]
                     if a == self.me and self.assignment == "stay":
                         self.assignment = ""
+                        self.volunteered = None
                 if a == self.me:
+                    pending = self.public_offers.get(b)
+                    if pending and pending.intent == "stay":
+                        del self.public_offers[b]
                     self.parted.add(b)
                     if self.companion == b:
                         self.companion = 0
@@ -332,9 +351,18 @@ class Ledger:
         if r.intent.startswith("invite_") or r.intent == "stay":
             job = r.intent.removeprefix("invite_")
             self.offers[r.speaker, r.target] = (job, r.when)
+            if r.target == self.me:
+                self.public_offers.pop(r.speaker, None)
         elif r.intent.startswith("accept_") or r.intent == "along":
             job = "stay" if r.intent == "along" else r.intent.removeprefix("accept_")
             promise = self.offers.get((r.target, r.speaker))
+            offer = self.public_offers.get(r.target) if r.speaker == self.me else None
+            if offer and offer.number < r.number:
+                if (r.mode != offer.mode or OFFERS[offer.intent] != r.intent
+                        or not 0 <= r.when - offer.when <= 6):
+                    return
+                promise = (job, offer.when)
+                self.public_offers.pop(r.target)
             if promise and promise[0] == job and 0 <= r.when - promise[1] <= 12:
                 self.volunteers[r.speaker] = job
                 self.sponsors[r.speaker] = r.target
@@ -348,6 +376,8 @@ class Ledger:
                     self.companion = other
                     self.parted.discard(other)
                 if r.speaker == self.me:
+                    self.volunteered = r if offer or job in ("stay", "order") else None
+                    self.open_walk = bool(offer and job == "stay")
                     self.assignment = job
 
     def remember(self, plan, text, now, again):
@@ -378,7 +408,7 @@ class Ledger:
             issued = restated = False
             if row.kind in SIGHTS:
                 note = Statement(row.kind, row.person)
-            elif row.target and row.kind in DIRECT and normalize(row.words) in PARTINGS:
+            elif row.kind in DIRECT and normalize(row.words) in PARTINGS:
                 note = Statement("part")
             elif row.person == self.me and self.draft and self.draft.accepts(row, now):
                 note = self.draft.note

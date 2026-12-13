@@ -6,6 +6,7 @@ from actor_runtime.skills import SkillError
 from .clarification import DIRECT
 from .dialogue import PARTINGS, SAYINGS, normalize, vocabulary
 from .handbook import VOICE_RANGE
+from .neighbours import OPEN
 from .play import BEAST, distance
 from .requests import listen
 
@@ -29,17 +30,23 @@ def acceptance(view, peer):
             or w.role != "villager" or view.phase not in ("day", "night")):
         return None
     echo = None
+    withdrawn = False
     for row in reversed(b.recent):
         if row.day != w.stamp.day or row.kind not in DIRECT:
             continue
         if {row.person, row.target} == {b.self, peer} and normalize(row.words) in PARTINGS:
             return None
+        if row.person == peer and not row.target and row.kind in OPEN and normalize(row.words) in PARTINGS:
+            withdrawn = True
         if echo is None:
             if (row.person == b.self and row.target and listen(row.words, _WORDS).intent == "along"):
                 if row.target != peer or not 0 <= row.age < WINDOW:
                     return None
                 echo = row
-        elif row.person == peer and row.target == b.self:
+        elif row.person == peer and (row.target == b.self or (
+                not row.target and row.kind in OPEN and listen(row.words, _WORDS).intent == "stay")):
+            if not row.target and (withdrawn or row.kind != echo.kind):
+                return None
             if (row.number < echo.number and 0 <= row.age - echo.age <= WINDOW
                     and listen(row.words, _WORDS).intent == "stay"):
                 return echo
@@ -82,7 +89,8 @@ def card(view):
     return dict(accepted=accepted, voices=list(DIRECT), windowSeconds=WINDOW,
                 nearPixels=CLOSE, reachPixels=REACH, arrivalPixels=ARRIVE,
                 invite=SAYINGS["stay"][0], accept=SAYINGS["along"][0], part="Разойдёмся.",
-                rules="Speak to one target. Either person can end the walk with part. "
+                rules="Invite a single target or ask nearby in talk or whisper. Accept to one target. "
+                      "Either person can end the walk with part. "
                       "Accepted needs your own recent reply to their invitation. "
                       "Check danger, injuries and trust separately. If safe and apart, use vigil.navigate "
                       "with place person, target, companion_receipt and within set to arrivalPixels. "

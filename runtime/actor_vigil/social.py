@@ -10,7 +10,8 @@ from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper, pb, sharing, triage, visits, warnings
+from . import (WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper,
+               neighbours, pb, sharing, triage, visits, warnings)
 from .duties import action, approach, interact, objective
 from .handbook import handbook
 from .initiative import Initiative, destination
@@ -46,6 +47,9 @@ class Perspective(keeper.Outlook):
         self.sightings = tuple(sightings)
         self.started = None
         self._follow_until = 0.
+        self.review = 0
+        self._accepted = 0
+        self._orders_before = 0
         self.eliminated = None
         self.book = self.initiative = self.view = None
         self.frame = None
@@ -85,7 +89,8 @@ class Perspective(keeper.Outlook):
         first = (w.stamp.day == 1 and w.clock < .305 and now - self.started < .4
                  and self.initiative.index % 2 == 0 and not sum(self.book.sent.values())
                  and "talk" in w.earshot.channels and any(p.addressable for p in v.nearby.people))
-        return first or clarification.waiting(self.book, v, now)
+        return (neighbours.waiting(self.book, v, now)
+                or self.clarify == "pause" and (first or clarification.waiting(self.book, v, now)))
 
     def _expire(self, frame):
         # A monitor can time out before the next network observation. Release
@@ -162,14 +167,39 @@ class Perspective(keeper.Outlook):
                      up_after=self._hurt_after if up and not w.bleeding else -1,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
-        if self.conduct == "companion":
+        volunteered = self.book and self.book.volunteered
+        if volunteered:
+            if volunteered.number > self._accepted:
+                self._accepted = volunteered.number
+                self._orders_before = x["orders"]
+                # Only our accepted reply can interrupt an older journey.
+                # A request, a provider suggestion or a failed delivery cannot.
+                if (v.phase in ("day", "night") and w.route_remaining and not x["bench"]
+                        and not x["danger"] and not x["patient"] and not extra["heard_request"]
+                        and self.book.assignment in ("stay", "kit", "order", "watch")):
+                    self.review += 1
+            job = self.book.assignment
+            done = ((job == "kit" and x["item.bandage"]) or (job == "order" and x["orders"] > self._orders_before)
+                    or (job == "watch" and (x["clock"] >= .48 or self.book.direct))
+                    or (job == "stay" and now - volunteered.when >= companion.WINDOW)
+                    or (job != "stay" and v.phase != "day"))
+            if done:
+                if job == "stay":
+                    self.book.parted.add(volunteered.target)
+                    self.book.companion = 0
+                self.book.assignment = extra["assignment"] = ""
+                self.book.volunteered = None
+                self.book.volunteers.pop(self.book.me, None)
+                self.book.sponsors.pop(self.book.me, None)
+                extra["escort"] = 0
+        if self.conduct == "companion" or self.book and self.book.assignment == "stay":
             # The volunteer follows just one agreed partner, never an
             # arbitrary ally from an earlier conversation.
             extra.update(escort=0, companion_receipt=0, together=False)
             if agreement := companion.commitment(v, self.book, extra, now):
                 receipt, ref, gap, self._follow_until = agreement
                 extra.update(escort=ref, companion_receipt=receipt, together=gap <= companion.CLOSE)
-        if (self.clarify == "pause" and self.book and v.phase == "day" and not w.out and not w.wounded
+        if (self.book and v.phase in ("day", "night") and not w.out and not w.wounded
                 and not x["patient"] and not x["danger"] and not extra["heard_request"]
                 and not extra["heard_danger"] and not w.bleeding and not x["bench"] and not x["busy"]
                 and not x["changing"] and x["can_move"] and w.HasField("earshot")):
@@ -311,6 +341,9 @@ class Company(keeper.Keeper):
             if x.get("contract"):
                 goals = [g for g in goals if g.name != "order"]
             goals.extend(inquiry.goals(x))
+            if x["assignment"] == "order" and x["clock"] < .68 and "vigil.field_order" in frame.legal:
+                goals = [g for g in goals if g.name != "order"]
+                goals.append(objective("pledged_order", 9, action("field_order"), priority=35))
             if x["assignment"] == "kit" and not x["item.bandage"] and x["coins"] >= 3:
                 goals = [g for g in goals if g.name != "provision"]
                 goals.append(objective("pledged_kit", 9, action("market", item="Bandage", max_spend=3),
@@ -344,7 +377,7 @@ class Company(keeper.Keeper):
         receipt = x.get("companion_receipt")
         if receipt and not any(g.priority >= 35 for g in goals):
             if x["together"]:
-                return Agenda((), "lookout", .25)
+                return Agenda((), "lookout", .45)
             step = approach("person", companion.ARRIVE, target=x["escort"], companion_receipt=receipt)
             goal = objective("accompany", 4, step, priority=34, cooldown=.4,
                              prerequisite=(Check(fact="companion_receipt", value=receipt),))
@@ -371,6 +404,11 @@ def urgency(frame, *, convene=True):
     priority = keeper.urgency(frame)
     if x.get("exchange") or x.get("exchange_wait"):
         priority = max(priority, 56)
+    if x.get("companion_receipt"):
+        priority = max(priority, 34)
+    if x.get("assignment") in ("kit", "order") and x.get("phase") == "day":
+        if x["assignment"] == "order" or x["assignment"] == "kit" and not x["item.bandage"] and x["coins"] >= 3:
+            priority = max(priority, 35)
     if x.get("assisting"):
         return 0
     if x.get("check_ready") and x["can.use"]:

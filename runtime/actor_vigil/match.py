@@ -101,6 +101,10 @@ class VigilMatchPolicy:
         w, stamp = entry.payload, entry.payload.stamp
         identity = scope(session, stamp)
         key = f"{stamp.day}:{stamp.phase}"
+        # A volunteer may have accepted new work while walking. Keep the
+        # same private watch memory, but release the earlier objective.
+        if stamp.phase in FIELD and self._perspective is not None and self._perspective.review:
+            key += f":review-{self._perspective.review}"
         if stamp.phase == "ended" and w.result in ("village", "monster"):
             return EpisodeDirective(scope_id=identity, episode_key=key, state="terminal", reason="watch_result",
                 outcome={"winner": w.result, "team_won": (w.role == "villager") == (w.result == "village"),

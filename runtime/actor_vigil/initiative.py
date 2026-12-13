@@ -6,7 +6,7 @@ import math
 
 from actor_autonomy.inference import PENDING
 
-from . import appeals, clarification, discussion, pb, visits
+from . import appeals, clarification, discussion, neighbours, pb, visits
 from .actions import Utterance
 from .audience import Audience
 from .counsel import INVITES
@@ -270,6 +270,18 @@ class Initiative:
                     options = (report, propose("ask", mode, target=recipient), None) if (
                         intent == "report" and not question) else (report, None)
                     yield Choice("testimony", ref, options)
+        offer = neighbours.opportunity(b, nearby, now)
+        if offer:
+            response = neighbours.response(b, v, x, offer, now)
+            if response and neighbours.may_repeat(b, response, offer):
+                line = propose(response, offer.mode, target=offer.speaker, reply=offer.number)
+                options = [line, None]
+                if response.startswith("accept_") or response == "along":
+                    options.insert(1, propose("decline", offer.mode, target=offer.speaker, reply=offer.number))
+                yield Choice("street_reply", offer.number, tuple(options))
+                return
+            if neighbours.willing_to_chat(v, offer) and now - offer.when < neighbours.delay(b, v, offer):
+                return
         # Never widen an aside or whisper in order to answer it.
         for r in reversed(b.turns):
             if (r.day != b.day or r.speaker not in nearby or r.mode == "council"
@@ -279,7 +291,7 @@ class Initiative:
             if (r.note.request and x["item.bandage"] and not b.cursed and x["heard_id"] == r.number
                     and (x["patient"] or x["call_x"] or x["call_y"])):
                 response = "respond"
-            elif r.intent.startswith("invite_") and r.target == b.me:
+            elif r.intent in ("invite_kit", "invite_watch", "invite_bell") and r.target == b.me:
                 job = r.intent.removeprefix("invite_")
                 willing = (not b.assignment and b.trust(r.speaker) >= .45 and v.phase == "day"
                            and w.clock < (.48 if job == "watch" else .70)
@@ -301,7 +313,7 @@ class Initiative:
                   and not b.direct and r.target != b.me):
                 # A bystander can challenge an overheard account.
                 response = "challenge"
-            if not response or b.sent[response]:
+            if not response or not neighbours.may_repeat(b, response, r):
                 continue
             mode = reply_mode(r)
             if not mode:
