@@ -182,6 +182,7 @@ def assess(name, row):
     check(count(row, "seed") == seed and row["baseline"] is False, "Unexpected draw or policy")
     if group == "sighting":
         check(row["near"] is (event != "far") and row["invited"] is (event == "invited") and row["council"] is True
+              and type(row["witness_called"]) is bool
               and count(row, "private_sights") == count(row, "public_council") == 1
               and not count(row, "other_sights") and row["day"] in (["call"], ["talk"])
               and all(row[k] is True for k in ("public", "heard_by_listener", "heard_by_actor")),
@@ -190,14 +191,16 @@ def assess(name, row):
         check(type(ranges) is list and len(ranges) == 3 and all(type(x) is int and 0 <= x < 10_000 for x in ranges)
               and ranges[0] < 76 < min(ranges[1:]), "Invalid sight ranges")
         data = dict(distances_px=ranges, private_sights=1, other_sights=0, day=row["day"][0],
-                    public_council=1, delay_s=measure(row, "delay_s", 6))
+                    public_council=1, witness_called=row["witness_called"], delay_s=measure(row, "delay_s", 6))
         check(("trip" in row) == row["invited"], "Unexpected trip")
         if row["invited"]:
             trip = row["trip"]
             check(90 <= count(trip, "start_px") <= 144 and count(trip, "moved_px") >= 40
-                  and count(trip, "accepted") == count(trip, "altar") == 1 and ranges[0] <= 50,
+                  and count(trip, "accepted") == count(trip, "altar") == 1 and ranges[0] <= 50
+                  and 2 <= measure(trip, "waited_s", 4),
                   "Missing invitation, travel or arrival before the sighting")
-            data["trip"] = dict(start_px=trip["start_px"], moved_px=trip["moved_px"], accepted=1, altar=1)
+            data["trip"] = dict(start_px=trip["start_px"], moved_px=trip["moved_px"],
+                                accepted=1, altar=1, waited_s=trip["waited_s"])
         return data
     check(group == "escape" and row["place"] == event and row["follow"] is True
           and count(row, "observations") >= 2 and measure(row, "first_motion_s") < 2.5

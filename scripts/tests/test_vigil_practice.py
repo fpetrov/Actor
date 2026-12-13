@@ -42,6 +42,7 @@ def street(name="hello", **kwargs):
 def sighting(**kwargs):
     return {**dict(seed=2632, baseline=False, near=False, invited=False, council=True, private_sights=1, public_council=1,
                    other_sights=0, day=["call"], public=True, heard_by_listener=True, heard_by_actor=True,
+                   witness_called=False,
                    distances_px=[12, 221, 311], delay_s=2.15), **kwargs}
 
 
@@ -104,9 +105,9 @@ def test_only_the_witness_reports_a_person_in_both_phases(change):
 
 
 @pytest.mark.parametrize("change", [dict(start_px=77), dict(start_px=145), dict(moved_px=38), dict(accepted=True),
-                                    dict(accepted=0), dict(altar=0)])
+                                    dict(accepted=0), dict(altar=0), dict(waited_s=1.99), dict(waited_s=4.1)])
 def test_invited_witness_has_to_travel_before_the_collection(change):
-    trip = dict(start_px=115, moved_px=78, accepted=1, altar=1)
+    trip = dict(start_px=115, moved_px=78, accepted=1, altar=1, waited_s=2.1)
     row = sighting(seed=2614, near=True, invited=True, trip=dict(**trip, private="Secret"), distances_px=[38, 107, 380])
     assert practice.assess("sight-invited", row)["trip"] == trip
     with pytest.raises(ValueError):
@@ -241,3 +242,17 @@ def test_interrupted_room_is_never_restarted_in_place(experiment):
     with pytest.raises(ValueError):
         score()
     assert ran == ["hello"] and not public.exists()
+
+
+@pytest.mark.parametrize("witness,other", [(True, False), (False, True), (False, False), (True, True)])
+def test_scripted_caller_cannot_take_credit_for_the_volunteers_bell(witness, other):
+    from types import SimpleNamespace
+    a, b = [SimpleNamespace(at_council=True, called_by_self=flag) for flag in (witness, other)]
+    if witness == other:
+        with pytest.raises(RuntimeError):
+            practice.sight.caller_receipt(a, b)
+    else:
+        assert practice.sight.caller_receipt(a, b) is witness
+        a.at_council = False
+        with pytest.raises(RuntimeError):
+            practice.sight.caller_receipt(a, b)

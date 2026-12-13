@@ -16,10 +16,11 @@ BELL_WORK = frozenset(("convene", "assemble", "keep_promise"))
 
 
 class Partners:
+    LOOKOUT_SECONDS = 3.
+
     def __init__(self, mode="partners"):
         self.mode = mode
-        self.council = self.guard_day = 0
-        self.guard_until = 0.
+        self.council = 0
 
     def fields(self, v, book, x, y, now):
         """x is the ordinary field view and y the owner's latest social observations."""
@@ -49,14 +50,6 @@ class Partners:
                     and distance(v.watch.position, v.work.belfry) > 64)
         # Do not start a second trip after reconvening at the square.
         done = self.council == day
-        # Wait just long enough to see what happens when a volunteer reaches
-        # a charged altar. A sight, a missing stone or an emergency ends it.
-        at_post = (book.assignment == "watch" and v.phase == "day" and x["clock"] < .48
-                   and 0 <= x["near.rune"] <= 50 and not book.direct and not x["patient"]
-                   and not x["wounded"] and not x["danger"] and not y["heard_request"])
-        if at_post and self.guard_day != day:
-            self.guard_day, self.guard_until = day, now + 3.
-        remaining = max(0., self.guard_until - now) if at_post else 0.
 
         # A street warning can change a route, but only personal evidence
         # or corroborated testimony identifies a person to avoid.
@@ -77,7 +70,7 @@ class Partners:
         elif escort and book.me < escort:
             escort = 0
 
-        return dict(partners=True, delegated=delegated, met_today=done, guard_s=remaining,
+        return dict(partners=True, delegated=delegated, met_today=done,
                     sponsor=sponsor, prepare_backup=prepare, position_backup=position, cover_bell=cover,
                     avoid_post=avoid, avoid_id=suspect if avoid else 0, escort=escort,
                     bell_backup=bool(volunteer and x["bell"] and not done and x["clock"] >= deadline))

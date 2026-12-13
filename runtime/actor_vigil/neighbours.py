@@ -37,18 +37,24 @@ def opportunity(book, nearby, now, *, include_direct=False):
     """Do not turn an overheard aside, a shout or a stale greeting into a personal request."""
     if not book:
         return None
-    busy, answered = set(), set()
+    busy, answered, ours = set(), set(), set()
     for row in reversed(book.turns):
         if row.day != book.day or not 0 <= now - row.when <= 6:
             continue
-        if row.target and row.speaker in book.others and row.intent in RESPONSES:
-            answered.add((row.target, row.mode))
+        if row.target and (row.intent in RESPONSES or row.intent == "decline"):
+            # A delivered reply can be in the first frame after a reconnect.
+            # Do not wait for its receipt again, even without a local draft.
+            if row.speaker == book.me:
+                ours.add((row.target, row.mode))
+            elif row.speaker in book.others and row.intent != "decline":
+                answered.add((row.target, row.mode))
         if row.speaker in busy or row.speaker not in nearby or row.speaker not in book.others:
             continue
         if row.mode not in (*OPEN, "aside") or row.target not in (0, book.me):
             continue
         busy.add(row.speaker)
-        if (row.number in book.replied or row.subject or row.called not in (0, book.me)
+        if ((row.speaker, row.mode) in ours or row.number in book.replied
+                or row.subject or row.called not in (0, book.me)
                 or not row.target and row.mode not in OPEN):
             continue
         if row.target:
@@ -65,6 +71,7 @@ def opportunity(book, nearby, now, *, include_direct=False):
 CHAT_SECONDS = 5.
 WALK_SECONDS = 12.
 ERRAND_SECONDS = 12.
+LOOKOUT_SECONDS = 3.5
 
 
 def in_company(view):
@@ -176,18 +183,19 @@ def waiting(book, view, now):
     if not book or not book.turns or now - book.turns[-1].when > 1.5:
         return False
     nearby = {p.ref: p for p in view.nearby.people if p.ref in book.others and p.addressable}
-    row = opportunity(book, nearby, now)
+    row = opportunity(book, nearby, now, include_direct=True)
     if not row:
-        # The speech lane submitted our greeting. Give its acknowledgement
+        # The speech lane submitted our answer. Give its acknowledgement
         # a delivery interval before dispatching unrelated work. This wait
         # cannot reserve a partner or start a new trip.
         latest = book.turns[-1]
-        if (latest.number in book.replied and latest.intent == "greeting"
+        if (latest.number in book.replied and (latest.intent == "greeting" or latest.intent in OFFERS)
+                and latest.target in (0, book.me) and latest.called in (0, book.me)
                 and latest.speaker in nearby and latest.mode in nearby[latest.speaker].addressable):
             row = latest
     if not row or not willing_to_chat(view, row):
         return False
-    grace = .55 if row.intent == "greeting" else .2
+    grace = .55 if row.intent == "greeting" or row.intent in OFFERS else .2
     return 0 <= now - row.when < min(1.5, delay(book, view, row) + grace)
 
 

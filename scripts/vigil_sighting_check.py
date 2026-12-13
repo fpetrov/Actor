@@ -6,6 +6,7 @@ import asyncio
 from contextlib import AsyncExitStack
 import json
 from pathlib import Path
+import time
 
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 from actor_vigil import dialogue, jobs, pb
@@ -52,7 +53,18 @@ async def request_watch(sessions, invite, site, stack):
     progress = round(distance(origin, close.position))
     require(progress >= 40, "The volunteer was already at the altar")
     print("Accepted the watch", initial, progress, flush=True)
-    return seats, dict(start_px=initial, moved_px=progress)
+    # Give the guest time to make a decision. A volunteer who brushes
+    # past the altar on the way to another task cannot pass this check.
+    began = time.monotonic()
+    await local.wait_watch(actor, lambda _: time.monotonic() - began >= 2, timeout=4)
+    return seats, dict(start_px=initial, moved_px=progress, waited_s=round(time.monotonic() - began, 2))
+
+
+def caller_receipt(witness, caller):
+    """The autonomous witness can reach the bell before the scripted fallback."""
+    require(witness.at_council and caller.at_council and witness.called_by_self != caller.called_by_self,
+            "Expected exactly one personal bell receipt")
+    return bool(witness.called_by_self)
 
 
 async def exercise(sessions, *, baseline=False, council=False, near=False, invited=False):
@@ -129,11 +141,23 @@ async def collection(sessions, steps, site, near, baseline, council, invited, st
                 and all(receivers), "No single public warning")
     if council:
         await command(steps[2], "navigate", place="belfry", within=14)
-        ready = await local.wait_watch(caller, lambda w: pb.ACTION_KIND_RING in w.available
+        # Give the witness the first chance to convene. A second caller
+        # must never receive credit for a council started by someone else.
+        ready = await local.wait_watch(caller, lambda w: (w.clock >= .65 and pb.ACTION_KIND_RING in w.available)
                                        or w.stamp.phase in ("ringing", "discussion"), timeout=80)
-        if pb.ACTION_KIND_RING in ready.available:
-            await command(steps[2], "interact", operation="ring")
+        attempted = None
+        if ready.stamp.phase == "day" and pb.ACTION_KIND_RING in ready.available:
+            attempted = await steps[2].run("vigil.interact", dict(operation="ring"))
         await local.wait_watch(caller, lambda w: w.stamp.phase == "discussion", timeout=10)
+        await local.wait_watch(witness, lambda w: w.stamp.phase == "discussion", timeout=3)
+        own = caller_receipt(jobs.read_view(witness)[1], jobs.read_view(caller)[1])
+        if attempted is None:
+            require(own, "No one confirmed the call")
+        elif own:
+            require(attempted.status != "succeeded", "Two participants claimed a single call")
+        else:
+            require(attempted.status == "succeeded", "Missing fallback acknowledgement")
+        result["witness_called"] = own
         fire = await local.wait_watch(caller, lambda w: reports(w, "council"), timeout=20)
         result["public_council"] = len(reports(fire, "council"))
         require(result["public_council"] == 1, "No identifiable public testimony")

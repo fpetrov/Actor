@@ -221,3 +221,123 @@ def test_keep_a_bell_promise_after_finishing_the_private_task(role):
     current(5, phase="discussion", clock=.63)
     after = current(6, clock=.64)
     assert after.facts["met_today"] and not plan(after).goals
+
+
+@pytest.mark.parametrize("target,voice", [(0, "talk"), (0, "whisper"), (1, "talk"), (1, "whisper"), (1, "aside")])
+def test_an_accepted_altar_watch_reconsiders_the_old_route_once_and_releases_on_expiry(target, voice):
+    p = participant_brain()
+    def view(*rows, seq):
+        return busy_square(*rows, role="villager", seq=seq, gap=20, route_remaining=180)
+    request = ask("Проверьте алтари", target=target, mode=voice)
+    answer = speak(p, view(request, seq=1))
+    assert answer and answer["voice"] == voice and answer["target"] == 2
+    assert interpret(answer["text"], p.book.lexicon).intent == "accept_watch"
+    assert not p.book.assignment and not p.review
+    echo = dict(person=1, words=answer["text"], kind=voice, target=2, age=.01)
+    for seq in (2, 3):
+        frame = update(p, view(request, echo, seq=seq))
+        assert p.review == 1 and p.book.volunteered.number == 2
+        assert max(social.Company()(frame).goals, key=lambda g: g.priority).name == "observe"
+    expired = view(request, echo, seq=4)
+    expired.watch.clock = .49
+    frame = update(p, expired)
+    assert not p.book.assignment and not p.book.volunteered and p.review == 1
+    assert all(g.name != "observe" for g in social.Company()(frame).goals)
+
+
+@pytest.mark.parametrize("text", ["Проверьте алтари", "Пойдём вместе?", "Купи бинт", "Созови сход"])
+def test_addressed_offer_allows_an_ack_before_starting_other_work(text):
+    p = participant_brain()
+    old = ask(text, age=.02, target=1)
+    f = update(p, busy_square(old, role="villager"))
+    assert f.facts["awaiting_reply"] and not social.Company()(f).goals
+    assert not p.review and not p.book.assignment
+    p.book.replied.add(1)
+    p.clock = lambda: 20.24
+    f = update(p, busy_square(old, role="villager", seq=2))
+    assert f.facts["awaiting_reply"] and not p.review
+    p.clock = lambda: 21.
+    assert not p._expire(f).facts["awaiting_reply"]
+
+
+def altar_visit(*, target=1, role="villager", number=1, by=38, **options):
+    v = busy_square(ask("Проверьте алтари", target=target), said(1, "accept_watch", target=2),
+                    role=role, seq=number, **options)
+    site = v.nearby.sites[0].at
+    site.x, site.y = 100+by, 100
+    return v
+
+
+@pytest.mark.parametrize("target", [1, 0])
+def test_volunteer_looks_for_collectors_then_returns_to_their_own_task(target):
+    p = participant_brain()
+    def visit(seq, by=38):
+        return update(p, altar_visit(target=target, number=seq, by=by))
+    first = visit(1, 110)
+    assert social.urgency(first) >= 32 and not first.facts.get("at_altar")
+    p.clock = lambda: 21.
+    near = visit(2)
+    assert near.facts["at_altar"] and social.wake(near) != social.wake(first)
+    assert not social.Company()(near).goals and social.Company()(near).wait_reason == "lookout"
+    p.clock = lambda: 24.49
+    near = visit(3)
+    assert near.facts["at_altar"] and not social.Company()(near).goals
+    p.clock = lambda: 24.5
+    released = p._expire(near)
+    assert not released.facts["at_altar"] and social.Company()(released).goals
+    assert not visit(4).facts.get("at_altar") and not p.book.assignment and not p.book.volunteered
+
+
+@pytest.mark.parametrize("cause", ["sighting", "left", "partial", "injury", "urgent", "stone_gone", "night"])
+def test_altar_breaks_on_evidence_or_unsafe_contact(cause):
+    p = participant_brain()
+    assert update(p, altar_visit()).facts["at_altar"]
+    v = altar_visit(number=2)
+    if cause == "sighting":
+        v.watch.earshot.recent.add(day=1, number=3, person=2, kind="sight_rune")
+    elif cause == "left":
+        v.nearby.sites[0].at.x += 36
+    elif cause == "urgent":
+        v.nearby.people[0].wounded = True
+        v.watch.inventory.add(**KIT)
+    elif cause == "partial":
+        v.nearby.partial = True
+    elif cause == "injury":
+        v.watch.wounded = True
+    elif cause == "stone_gone":
+        del v.nearby.sites[:]
+    else:
+        for obs in (v.watch, v.work, v.nearby, v.council):
+            obs.stamp.phase = "night"
+    f = update(p, v)
+    assert not f.facts.get("at_altar") and not p.book.assignment
+    if cause == "sighting":
+        assert p.book.direct
+    if cause == "urgent":
+        assert max(social.Company()(f).goals, key=lambda goal: goal.priority).name == "approach"
+
+
+@pytest.mark.parametrize("intent", ["accept_kit", "decline"])
+@pytest.mark.parametrize("target", [0, 1])
+def test_delivered_answer_during_reconnect_only_releases_the_same_invitation(intent, target):
+    # No local pending draft or replied set in this first observation.
+    def observing(*rows):
+        return update(participant_brain(), busy_square(*rows, role="villager")).facts
+    request = ask("Купи бинт", age=.12, target=target)
+    answer = said(1, intent, age=.04, target=2)
+    assert not observing(request, answer)["awaiting_reply"]
+    assert observing(request, {**answer, "kind": "whisper"})["awaiting_reply"]
+    assert observing(request, {**answer, "target": 3})["awaiting_reply"]
+    assert observing(request, answer, ask("Пойдём вместе?", age=.01, target=1))["awaiting_reply"]
+
+
+@pytest.mark.parametrize("mode", ["partners", "combined", "equipped", "standby"])
+def test_a_partner_uses_a_single_three_second_guard_even_on_the_last_frame(mode):
+    p = social.Perspective(clock=lambda: 20., conduct=mode)
+    f = update(p, altar_visit())
+    assert f.facts["guard_s"] == 3 and social.Company()(f).wait_reason == "guard"
+    p.clock = lambda: 23.
+    expired = p._expire(f)
+    assert not expired.facts["guard_s"] and not expired.facts["assignment"]
+    assert social.Company()(expired).goals
+    assert not update(p, altar_visit(number=2)).facts["assignment"]

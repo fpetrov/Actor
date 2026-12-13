@@ -48,6 +48,7 @@ class Perspective(keeper.Outlook):
         self.started = None
         self._follow_until = 0.
         self._cover_until = 0.
+        self._altar_until = 0.
         self._accepted = 0
         self._orders_before = 0
         self.meeting = neighbours.Rendezvous()
@@ -99,7 +100,7 @@ class Perspective(keeper.Outlook):
         # the wait without replaying a receipt or sampling the same frame twice.
         x = frame.facts
         if not self.warning and not any(x.get(k) for k in (
-                "awaiting_reply", "companion_receipt", "meeting", "cover_receipt")):
+                "awaiting_reply", "companion_receipt", "meeting", "cover_receipt", "at_altar")):
             return frame
         now = self.clock()
         changes = {}
@@ -113,6 +114,8 @@ class Perspective(keeper.Outlook):
             changes.update(meeting=0, at_meeting=False)
         if x.get("cover_receipt") and now >= self._cover_until:
             changes.update(cover_receipt=0, assignment="")
+        if x.get("at_altar") and now >= self._altar_until:
+            changes.update(at_altar=False, guard_s=0., assignment="")
         if changes:
             self._features.update(changes)
             return replace(frame, facts={**x, **changes})
@@ -181,6 +184,7 @@ class Perspective(keeper.Outlook):
             if volunteered.number > self._accepted:
                 self._accepted = volunteered.number
                 self._orders_before = x["orders"]
+                self._altar_until = 0.
                 # Only our accepted reply can interrupt an older journey.
                 # A request, a provider suggestion or a failed delivery cannot.
                 if (v.phase in ("day", "night") and w.route_remaining and not x["bench"]
@@ -193,8 +197,23 @@ class Perspective(keeper.Outlook):
             cover = self.book.cursed and job in ("kit", "order")
             if cover:
                 self._cover_until = volunteered.when + neighbours.ERRAND_SECONDS
+            # A volunteer needs time to notice a collection after arrival.
+            # Start once per acceptance. Do not renew on another frame.
+            release_watch = False
+            if job == "watch" and not self.book.cursed:
+                release_watch = (v.phase != "day" or x["clock"] >= .48 or self.book.direct
+                                 or x["wounded"] or x["out"] or x["danger"] or x["bleeding"]
+                                 or x["patient"] or extra["heard_danger"] or extra["heard_request"]
+                                 or v.nearby.partial or not 0 <= x["near.rune"] <= 460)
+                if not release_watch and not self._altar_until and x["near.rune"] <= 50:
+                    self._altar_until = now + (Partners if self.partners else neighbours).LOOKOUT_SECONDS
+                if self._altar_until:
+                    release_watch = release_watch or x["near.rune"] > 50 or now >= self._altar_until
+                    if not release_watch:
+                        extra["at_altar"] = True
+                        extra["guard_s"] = self._altar_until - now
             done = ((job == "meet" and not extra.get("meeting"))
-                    or completed or (cover and (now >= self._cover_until or not neighbours.in_company(v)))
+                    or release_watch or completed or (cover and (now >= self._cover_until or not neighbours.in_company(v)))
                     or (job == "watch" and (x["clock"] >= .48 or self.book.direct))
                     or (job == "stay" and (now - volunteered.when >= companion.WINDOW
                                           or not neighbours.in_company(v)))
@@ -276,7 +295,7 @@ class Perspective(keeper.Outlook):
         fields = dict(heard_request=False, heard_danger=False, heard_id=0, call_x=0., call_y=0.,
                       receipt=0, assignment="", allies=0, escort=0, suspected=0, risk_top=0.,
                       distrust=0, vote_index=0, vote_ref=0, opening=False, alert_post="",
-                      private_sighting=False, discussion=False, confirmed_report=False)
+                      private_sighting=False, discussion=False, confirmed_report=False, guard_s=0.)
         if b is None or not w.HasField("earshot"):
             return fields
         by_seat = {s.person_ref: s.number for s in v.council.seats if s.number != v.council.self}
@@ -472,6 +491,8 @@ class Company(keeper.Keeper):
             return self.walk(x)
         if x.get("partners"):
             return Partners.plan(x, goals, agenda, self.convene)
+        if x.get("at_altar") and not any(g.priority > 32 for g in goals):
+            return Agenda((), "lookout", .45)
         return Agenda(tuple(goals), agenda.wait_reason, agenda.reconsider)
 
 
@@ -479,7 +500,7 @@ def wake(frame):
     x = frame.facts
     return (keeper.wake(frame), x["receipt"], x["assignment"], x["escort"], x["return_id"], x["heard_id"],
             x.get("exchange_receipt"), x.get("exchange_wait"), x.get("companion_receipt"), x.get("together"),
-            x.get("meeting"), x.get("at_meeting"),
+            x.get("meeting"), x.get("at_meeting"), x.get("at_altar"),
             x["opening"], x.get("awaiting_reply", False), x["heard_danger"], x["heard_request"], x["vote_index"],
             x.get("avoid_post"), x.get("delegated"), x.get("bell_backup"), bool(x.get("guard_s")),
             x.get("prepare_backup"), x.get("position_backup"),
@@ -494,6 +515,8 @@ def urgency(frame, *, convene=True):
         priority = max(priority, 56)
     if x.get("companion_receipt"):
         priority = max(priority, 34)
+    if x.get("assignment") == "watch" and x["role"] == "villager" and x["phase"] == "day":
+        priority = max(priority, 32)
     if x.get("assignment") in ("kit", "order") and x.get("phase") == "day":
         if x["assignment"] == "order" or x["assignment"] == "kit" and not x["item.bandage"] and x["coins"] >= 3:
             priority = max(priority, 35)

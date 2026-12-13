@@ -390,7 +390,10 @@ class Ledger:
                     self.companion = 0
                 if r.speaker == self.me:
                     self.finished = None
-                    self.volunteered = r if offer or job in ("stay", "order", "kit") else None
+                    # A directed invitation can live only in offers. Its own
+                    # accepted echo is still needed to review an active route
+                    # and release the duty when the observation window ends.
+                    self.volunteered = r if offer or job in ("stay", "order", "kit", "watch") else None
                     self.group_invitation = bool(offer and not offer.target)
                     self.assignment = job
 
