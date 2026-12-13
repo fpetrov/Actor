@@ -308,6 +308,8 @@ _SHORT = (
 _NAME = r"(?P<who>[\w-]+(?: [\w-]+){0,3}(?: · [0-9]{1,10})?)"
 _ASK_WITNESS = re.compile(_NAME + r", (?:что (?:ты )?(?:видел|заметил)а?|"
                           r"ты что-нибудь (?:видел|заметил)а?|what did you see|did you see anything)\?")
+_CHECK_WITNESS = re.compile(_NAME + r", (?:откуда ты (?:это )?знаешь|ты сам(?:а)? (?:это )?видел(?:а)?|"
+                            r"how do you know|did you see it yourself)\?")
 _SAW = r"я видел[а]?,? как "
 _SUSPECT = re.compile(r"(?:я )?(?:подозреваю|обвиняю)[:,]? " + _NAME)
 _CLAIMS = (
@@ -347,9 +349,10 @@ def interpret(words, lexicon):
         return note
     # A vocative selects a respondent. It never changes the delivery channel
     # or turns the named player into a suspect.
-    if question := _ASK_WITNESS.fullmatch(key):
-        who = getattr(lexicon, "names", {}).get(question["who"], 0)
-        return Statement("ask", who) if who else Statement("unknown")
+    for intent, pattern in (("ask", _ASK_WITNESS), ("challenge", _CHECK_WITNESS)):
+        if question := pattern.fullmatch(key):
+            who = getattr(lexicon, "names", {}).get(question["who"], 0)
+            return Statement(intent, who) if who else Statement("unknown")
     short = key.rstrip("!?. ")
     for intent, pattern in _SHORT:
         if pattern.fullmatch(short):

@@ -182,7 +182,7 @@ async def test_speech_card_agrees_with_personal_permissions_and_public_examples(
     assert card["seconds"]["council"] == handbook().speech.meetingSeconds
     contacts = (await scheduler.run("vigil.consult", {"topic": "contacts"})).output["card"]
     assert contacts["canSpeakAtCouncil"] == ("council" in expected)
-    assert set(card["examples"]) == {"ask", "accuse"}
+    assert set(card["examples"]) == {"ask", "accuse", "challenge"}
     for label, template in card["examples"].items():
         line = template.format(name="Лев")
         item = dialogue.interpret(line, dialogue.vocabulary({2: "Лев"}))

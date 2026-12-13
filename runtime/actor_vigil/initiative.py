@@ -369,8 +369,13 @@ class Initiative:
             return propose(intent, subject=ref, reply=reply)
         floor = [r for r in b.turns if r.day == b.day and r.mode == "council"]
         latest = next((r for r in reversed(floor) if r.note.first_hand), None)
-        check = next((r for r in reversed(floor) if r.intent == "challenge"), None)
-        if (check and latest and latest.speaker == b.me and latest.number < check.number
+        check = next((r for r in reversed(floor) if r.intent == "challenge" and r.subject in (0, b.me)
+                      and (not r.subject or now - r.when <= 8 and r.speaker in seated and not r.target)), None)
+        if check and check.subject:
+            # A vocative can return the floor to an earlier witness. Only
+            # stand by a public first-hand claim, never a subsequent rumour.
+            latest = next((r for r in reversed(floor) if r.speaker == b.me and r.note.concern), None)
+        if (check and latest and latest.note.first_hand and latest.speaker == b.me and latest.number < check.number
                 and check.speaker != b.me and "confirm" not in public):
             yield Choice("clarify", 0, (line("confirm", reply=check.number), None))
         if pressed and "deny" not in public:

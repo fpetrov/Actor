@@ -188,7 +188,8 @@ def rule_card(q: Question, v: View):
                 "Replace {name} with an exact public name. Questions and opinions are not sightings. "
                 "No receipt reveals who listened. Only sight entries are direct observations.",
                 "channels": list(v.watch.earshot.channels), "available": speaking_modes(v),
-                "examples": {"ask": "{name}, что ты видел?", "accuse": "Думаю, что {name} — волк."},
+                "examples": {"ask": "{name}, что ты видел?", "challenge": "{name}, откуда ты это знаешь?",
+                             "accuse": "Думаю, что {name} — волк."},
                 "canTurnCorners": [mode.id for mode in speech.voices if mode.canTurn],
                 "pixels": {mode.id: mode.pixels for mode in speech.voices},
                 "seconds": {mode.id: mode.seconds for mode in speech.voices} |

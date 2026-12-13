@@ -768,6 +768,48 @@ def test_named_question_requires_a_unique_public_name_and_a_complete_question():
         assert interpret(text, roster).intent == "unknown"
 
 
+@pytest.mark.parametrize("words", [
+    "Лев, откуда ты знаешь?", "Лев, откуда ты это знаешь?",
+    "Лев, ты сам это видел?", "Лев, how do you know?", "Лев, did you see it yourself?",
+])
+def test_named_challenge_can_return_to_an_earlier_public_witness(words):
+    note = interpret(words, vocabulary(NAMES))
+    assert note == Statement("challenge", 1) and not note.concern
+    claims = [said(1, "report", 3, mode="council", age=13.), said(2, "report", 3, mode="council", age=5.)]
+    question = inquiry(words, person=4)
+    for who in (1, 2):
+        p = social.Perspective(clock=lambda: 50.)
+        rows = [said(3, "", mode="sight_rune", age=40.), *claims, question]
+        answer = speak(p, council_at(24, *rows, me=who), 50)
+        if who == 1:
+            assert interpret(answer["text"], p.book.lexicon) == Statement("confirm")
+            assert p.initiative.log[-1]["reply"] == 4
+        else:
+            assert not answer or interpret(answer["text"], p.book.lexicon).intent != "confirm"
+    listener = social.Perspective(clock=lambda: 50.)
+    update(listener, council_at(24, *claims, me=3))
+    original = listener.book.estimates.copy()
+    update(listener, council_at(20, *claims, question, said(1, "confirm", mode="council"), me=3, seq=2))
+    assert listener.book.estimates == original and listener.book.witnesses(3) == {1, 2}
+
+
+def test_named_challenge_does_not_promote_a_rumour_or_divulge_a_private_conversation():
+    lexicon = vocabulary(NAMES)
+    assert interpret("Настя, ты сама это видела?", lexicon) == Statement("challenge", 2)
+    for line in ("Настя, ты сама это видела", "Настя, ты не видела?", "Лев, откуда ты знаешь? Это Ян",
+                 "Никто, откуда ты знаешь?", "Настя, откуда ты это знаешь?!"):
+        assert interpret(line, lexicon).intent == "unknown"
+    public = said(1, "report", 3, mode="council", age=11.)
+    current = inquiry("Лев, откуда ты это знаешь?", person=4)
+    rumor = said(1, "relay", 2, mode="council", age=6.)
+    for rows in ([current], [rumor, current], [public, rumor, current],
+                 [dict(public, kind="aside", target=4), current], [public, dict(current, age=9.)],
+                 [current, dict(public, age=0.)], [public, current, said(1, "confirm", mode="council")]):
+        p = social.Perspective(clock=lambda: 50.)
+        reply = speak(p, council_at(24, *rows), 50.)
+        assert not reply or interpret(reply["text"], lexicon).intent != "confirm"
+
+
 @pytest.mark.parametrize("kind,answer", [
     ("", "nothing"), ("sight_beast", "unidentified"), ("sight_veiled", "veiled"),
     ("sight_rune", "report"), ("sight_change", "change"),
