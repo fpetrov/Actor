@@ -1,0 +1,41 @@
+{
+  "affected_rooms": 0,
+  "checks": {
+    "flight-411": {
+      "commands": 4,
+      "cooldown": 40.19,
+      "elapsed": 2.397,
+      "final_gap": 0.0,
+      "initial_gap": 1094.98,
+      "private_views": true
+    },
+    "flight-413": {
+      "commands": 4,
+      "cooldown": 40.17,
+      "elapsed": 2.383,
+      "final_gap": 0.0,
+      "initial_gap": 1094.42,
+      "private_views": true
+    },
+    "flight_walk-411": {
+      "commands": 44,
+      "cooldown": 0.0,
+      "elapsed": 13.319,
+      "final_gap": 12.63,
+      "initial_gap": 1094.99,
+      "private_views": true
+    },
+    "flight_walk-413": {
+      "commands": 46,
+      "cooldown": 0.0,
+      "elapsed": 14.009,
+      "final_gap": 12.49,
+      "initial_gap": 1094.42,
+      "private_views": true
+    }
+  },
+  "config_sha256": "932f6fd24b27770280a88d40361460cc155d90ac9760df81a4c38b4c5b4dad8d",
+  "guests": 16,
+  "logs_sha256": "67b2a8cb55c3cc1a1019ef204341c93e527bcc8fb0a21393d727285188bd2558",
+  "rooms": 4
+}

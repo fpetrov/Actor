@@ -836,3 +836,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-13 · A complete watch with a lobby retry allowance
 
 [Seed 2989](reproduce.md#если-клиент-вышел-до-подключения) ran on `603602c` with four real local guest processes and a muted 0.14.0 player. One room, four guests, zero retries, 48 confirmed operations, 19 lines and one council. The audit accepted the empty retry journal. No deliberate interruption or automatic restart of a live game. This pilot is outside the paired studies.
+
+## 2026-12-13 · Installed client and movement checks
+
+* The `20eeb0f` isolated installation matched runtime, autonomy, research, Vigil and generated extension trees. Checked the six group plans, totalling 38 cases and 164 guest seats. Each group requires independent native logs and a fresh verification of its results. These are functional checks outside the paired panels.
+* [Travel](transit.md#полёт-и-ходьба-в-игре) passed four rooms and 16 guests with no flagged logs. The two trips took 2.397 and 2.383 s vs 13.319 and 14.009 s for walking. Both options reached their destination. Only the flyer incurred a cooldown. The three other guests saw no private pads or timers in the checked views.

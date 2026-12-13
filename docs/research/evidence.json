@@ -208,6 +208,11 @@
       "entry": "scripts/vigil_matrix.py",
       "status": "panel"
     },
+    "vigil-checks-travel": {
+      "code": "20eeb0f338cf707699d00d31ad99364759415270",
+      "entry": "scripts/vigil_checks.py",
+      "status": "field"
+    },
     "vigil-choices": {
       "code": "c638de790ce2873719510cd15d52fa0978fd9571",
       "entry": "scripts/vigil_choices.py",
