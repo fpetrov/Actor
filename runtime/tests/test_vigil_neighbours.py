@@ -281,3 +281,55 @@ def test_someone_who_replied_publicly_leaves_room_for_a_quieter_neighbour():
                   people=[participant(2, 115), participant(3, 140)])
         update(p, v)
         assert delay(p.book, v, p.book.turns[-1]) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("money,reply", [(3, "accept_kit"), (0, "")])
+def test_an_audible_no_does_not_close_a_request_or_start_a_refusal_chorus(money, reply):
+    p = participant_brain()
+    v = scene(ask("Купите бинт", who=4, age=4), said(3, "decline", target=4, age=2),
+              people=[participant(3), participant(4)], start=.38)
+    v.watch.coins = money
+    answer = speak(p, v)
+    assert (interpret(answer["text"], p.book.lexicon).intent if answer else "") == reply
+    assert not p.book.assignment and not p.book.allies
+
+
+@pytest.mark.parametrize("other", [said(3, "decline", target=2), said(3, "decline", target=4, mode="whisper"),
+                                   said(3, "accept_kit", target=4, mode="whisper")])
+def test_an_unrelated_reply_does_not_silence_a_street_request(other):
+    p = participant_brain()
+    v = scene(ask("Купите бинт", who=4, age=4), other, people=[participant(3), participant(4)], start=.38)
+    v.watch.coins = 0
+    answer = speak(p, v)
+    assert answer["target"] == 4 and interpret(answer["text"], p.book.lexicon).intent == "decline"
+
+
+def test_direct_refusal_is_personal_and_a_new_request_is_independent_of_an_old_refusal():
+    for rows in ((ask("Купите бинт", who=4, target=1), said(3, "decline", target=4)),
+                 (said(3, "decline", target=4, age=5), ask("Купите бинт", who=4, age=3))):
+        p = participant_brain()
+        v = scene(*rows, people=[participant(3), participant(4)], start=.38)
+        v.watch.coins = 0
+        answer = speak(p, v)
+        assert answer["target"] == 4 and interpret(answer["text"], p.book.lexicon).intent == "decline"
+
+
+@pytest.mark.parametrize("mode,age,allowed", [
+    ("talk", 14.4, False), ("talk", 14.8, True), ("whisper", 1., True), ("aside", 1., True),
+])
+def test_questions_are_staggered_again_after_a_pause_in_the_public_exchange(mode, age, allowed):
+    from actor_vigil import neighbours
+    p = participant_brain()
+    v = scene(said(1, "ask", target=2, mode=mode, age=age), me=2, people=[participant(1), participant(3)])
+    update(p, v)
+    assert neighbours.can_ask(p.book, (1, 3), 0., 20.) == allowed
+
+
+def test_a_silent_first_neighbour_yields_the_floor_after_a_brief_delay():
+    p = participant_brain()
+    v = scene(me=2, start=.60, people=[participant(1), participant(3)])
+    assert not speak(p, v)
+    p.clock = lambda: 21.
+    v = scene(me=2, start=.60, people=[participant(1), participant(3)], seq=2)
+    reply = speak(p, v, now=21.)
+    assert interpret(reply["text"], p.book.lexicon).intent == "ask"

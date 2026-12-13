@@ -190,6 +190,13 @@ class Exchange:
         if (stock or len(w.inventory) >= 5 or book.sent["spare"] or
                 (v.phase == "day" and (w.coins >= 3 or w.clock < .36))):
             return {}
+        # Do not answer "could someone buy a bandage?" by immediately
+        # asking for a bandage ourselves. Prior promises and a direct
+        # request to share surplus stock still have priority above.
+        if any(r.intent == "invite_kit" and r.mode in DIRECT and r.day == book.day
+               and r.target in (0, book.me) and r.speaker in book.others and 0 <= now - r.when <= 6
+               for r in reversed(book.turns)):
+            return {}
         # Prioritise visible evidence of a kit, then a prior volunteer. An
         # offer is a claim and never a fact about how many items they have.
         nearby = []

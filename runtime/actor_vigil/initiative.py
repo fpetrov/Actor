@@ -94,6 +94,8 @@ class Initiative:
         self.last_try = -math.inf
         self.index = sorted(ledger.names).index(ledger.me)
         self.cover = 0
+        self.encounter_group = ()
+        self.encounter_since = 0.
         self.early_cover, self.informal = early_cover, informal
         self.visit_end = visits.end(late_visit)
 
@@ -124,6 +126,14 @@ class Initiative:
 
     def voice(self, frame, v, now):
         b, w = self.book, v.watch
+        # Keep the contact clock running through a cooldown, but not
+        # across a departure, change of neighbours or phase transition.
+        group = ()
+        if v.phase == "day" and w.clock >= .53:
+            group = tuple(sorted(p.ref for p in v.nearby.people
+                                 if p.ref in b.others and "talk" in p.addressable and not p.wounded))
+        if group != self.encounter_group:
+            self.encounter_group, self.encounter_since = group, now
         for choice in self._opportunities(frame, v, now):
             key = (b.day, choice.topic, choice.trigger)
             if key in self.handled:
@@ -294,11 +304,14 @@ class Initiative:
         offer = neighbours.opportunity(b, nearby, now)
         if offer:
             response = neighbours.response(b, v, x, offer, now)
+            if response == "decline" and not neighbours.may_decline(b, v, offer, now):
+                response = None
             if response and neighbours.may_repeat(b, response, offer):
                 place = offer.note.place if response == "accept_meet" else ""
                 line = propose(response, offer.mode, target=offer.speaker, reply=offer.number, place=place)
                 options = [line, None]
-                if response.startswith("accept_") or response == "along":
+                if ((response.startswith("accept_") or response == "along")
+                        and neighbours.may_decline(b, v, offer, now)):
                     options.insert(1, propose("decline", offer.mode, target=offer.speaker, reply=offer.number))
                 yield Choice("street_reply", offer.number, tuple(options))
                 return
@@ -414,10 +427,13 @@ class Initiative:
             if ally:
                 yield Choice("regroup", ally, (propose("stay", "talk", target=ally), None))
         if (v.phase == "day" and w.clock >= .53 and not b.sent["ask"] and not b.sent["follow_up"]
-                and not b.direct and not b.cursed):
+                and not b.direct and not b.cursed and not x["danger"] and not x["patient"]
+                and not x["heard_request"] and not x["heard_danger"] and not w.wounded
+                and self.encounter_group and not v.nearby.partial
+                and neighbours.can_ask(b, self.encounter_group, self.encounter_since, now)):
             scout = promised("talk", "accept_watch")
-            ask = propose("ask", "talk", target=local[0])
-            if scout and (mode := reply_mode(scout)):
+            ask = propose("ask", "talk", target=next(i for i in local if i in self.encounter_group))
+            if scout and scout.speaker in self.encounter_group and (mode := reply_mode(scout)):
                 follow = propose("follow_up", mode, target=scout.speaker, reply=scout.number)
                 yield Choice("encounter", 0, (follow, ask, None))
             else:

@@ -41,8 +41,8 @@ def opportunity(book, nearby, now):
     for row in reversed(book.turns):
         if row.day != book.day or not 0 <= now - row.when <= 6:
             continue
-        if row.target and row.intent in RESPONSES:
-            answered.add(row.target)
+        if row.target and row.speaker in book.others and row.intent in RESPONSES:
+            answered.add((row.target, row.mode))
         if row.speaker in busy or row.speaker not in nearby or row.speaker not in book.others:
             continue
         if row.mode not in (*OPEN, "aside") or row.target not in (0, book.me):
@@ -54,20 +54,18 @@ def opportunity(book, nearby, now):
             # Existing directed invitations have their own higher-priority path.
             if row.intent not in DIRECT_REQUESTS:
                 continue
-        elif (row.intent not in OFFERS and row.intent not in SMALL_TALK) or row.speaker in answered:
+        elif (row.intent not in OFFERS and row.intent not in SMALL_TALK) or (row.speaker, row.mode) in answered:
             continue
         if row.mode in nearby[row.speaker].addressable:
             return row
     return None
 
 
-def delay(book, view, row):
+def _audience(book, view, row):
     """Estimate possible co-listeners locally, with no global list of actual recipients."""
-    if row.target:
-        return .35
     origin = view.person(row.speaker)
     if origin is None:
-        return 6.
+        return []
     # Use a stable tie break even as two neighbours cross paths.
     peers = {p.ref for p in view.nearby.people if p.ref in book.others and not p.wounded
              and p.ref != row.speaker and distance(p.at, origin.at) <= VOICE_RANGE[row.mode]}
@@ -75,8 +73,44 @@ def delay(book, view, row):
     # the comparison at the invitation. A private aside cannot bias it.
     turns = Counter(r.speaker for r in book.turns if r.day == row.day and r.mode == "talk"
                     and r.number < row.number and 0 <= row.when - r.when <= 18)
-    order = sorted(peers | {book.me}, key=lambda ref: (turns[ref], ref))
-    return .38 + .63 * order.index(book.me)
+    return sorted(peers | {book.me}, key=lambda ref: (turns[ref], ref))
+
+
+def delay(book, view, row):
+    if row.target:
+        return .35
+    order = _audience(book, view, row)
+    return .38 + .63 * order.index(book.me) if order else 6.
+
+
+def may_decline(book, view, row, now):
+    """Let willing neighbours volunteer first. Never treat a refusal as a promise."""
+    if row.target:
+        return True
+    if any(r.day == row.day and r.number > row.number and r.mode == row.mode
+           and r.target == row.speaker and r.speaker in book.others and r.intent == "decline"
+           for r in reversed(book.turns)):
+        return False
+    order = _audience(book, view, row)
+    if len(order) < 2:
+        return True
+    # Give even the last possible volunteer a delivery interval. A refusal
+    # may expire unheard if everyone moves apart or is busy. No one stops
+    # or postpones a task to wait for this extra window.
+    return now - row.when >= .38 + .63 * (len(order) + order.index(book.me))
+
+
+def can_ask(book, group, since, now):
+    """Stagger unsolicited questions. A silent neighbour cannot hold the floor forever."""
+    delay = .65 * sum(ref < book.me for ref in group)
+    if now - since < delay:
+        return False
+    for r in reversed(book.turns):
+        if r.day != book.day or r.mode not in ("talk", "call") or r.speaker not in group:
+            continue
+        if 0 <= now - r.when <= delay + (14 if r.intent in ("ask", "follow_up") else 7):
+            return False
+    return True
 
 
 def waiting(book, view, now):
