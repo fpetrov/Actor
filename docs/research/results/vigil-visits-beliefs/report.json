@@ -1,0 +1,1484 @@
+{
+  "arms": {
+    "both": {
+      "counts": {
+        "alive_vampire": 4,
+        "alive_villager": 26,
+        "alive_werewolf": 5,
+        "assignment_at_end": 32,
+        "ballots": 48,
+        "brier": 13.42356,
+        "changed_asides": 1,
+        "changed_council": 9,
+        "changed_denials": 0,
+        "changed_marked_words": 9,
+        "changed_npc_words": 0,
+        "changed_overheard": 0,
+        "changed_player_words": 10,
+        "changed_sight": 9,
+        "changed_street": 3,
+        "confirmed_vampire": 115,
+        "confirmed_villager": 476,
+        "confirmed_werewolf": 118,
+        "effect_asides": 0.420416,
+        "effect_council": 5.753977,
+        "effect_denials": -0.628048,
+        "effect_marked_words": 4.633337,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 7.909773,
+        "effect_sight": 6.52071,
+        "effect_street": 1.195345,
+        "endorsed": 18,
+        "exposed_asides": 29,
+        "exposed_council": 48,
+        "exposed_denials": 48,
+        "exposed_marked_words": 48,
+        "exposed_npc_words": 48,
+        "exposed_overheard": 37,
+        "exposed_player_words": 48,
+        "exposed_sight": 35,
+        "exposed_street": 48,
+        "forecast_error_all_words": 10.523197,
+        "forecast_error_prior": 21.84429,
+        "forecast_error_self_projection": 16.333441,
+        "forecast_error_shared": 10.241174,
+        "forecast_pairs": 96,
+        "forecast_vote_all_words": 78,
+        "forecast_vote_prior": 60,
+        "forecast_vote_self_projection": 62,
+        "forecast_vote_shared": 80,
+        "fulfilled": 21,
+        "fulfilled_kit": 11,
+        "fulfilled_marked": 0,
+        "fulfilled_watch": 10,
+        "misled_council": 0,
+        "misled_marked_words": 0,
+        "misled_player_words": 0,
+        "misled_sight": 0,
+        "misled_street": 0,
+        "operations_vampire": 147,
+        "operations_villager": 662,
+        "operations_werewolf": 169,
+        "pledges": 33,
+        "pledges_kit": 16,
+        "pledges_marked": 9,
+        "pledges_stay": 1,
+        "pledges_to_marked": 7,
+        "pledges_watch": 16,
+        "reached_call": 2,
+        "reached_overheard": 0,
+        "replay_direct": 21.333333,
+        "replay_evidence": 13.42356,
+        "replay_mixture": 17.165801,
+        "replay_recent": 20.168304,
+        "rescued_caller": 3,
+        "rescues": 28,
+        "seats_vampire": 8,
+        "seats_villager": 48,
+        "seats_werewolf": 8,
+        "seconds_vampire": 1544.558715,
+        "seconds_villager": 9422.10188,
+        "seconds_werewolf": 1625.45553,
+        "sensitive_council": 8,
+        "sensitive_marked_words": 9,
+        "sensitive_player_words": 9,
+        "sensitive_sight": 6,
+        "sensitive_street": 2,
+        "speeches_vampire": 37,
+        "speeches_villager": 350,
+        "speeches_werewolf": 36,
+        "viewers": 48,
+        "watches": 16,
+        "won_vampire": 5,
+        "won_villager": 18,
+        "won_werewolf": 5
+      },
+      "paired": {
+        "effect_asides": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.026276
+          ],
+          "delta": 0.008759,
+          "first": 0.008759,
+          "second": 0.0
+        },
+        "effect_council": {
+          "blocks": 16,
+          "ci95": [
+            0.074791,
+            0.164461
+          ],
+          "delta": 0.119875,
+          "first": 0.119875,
+          "second": 0.0
+        },
+        "effect_denials": {
+          "blocks": 16,
+          "ci95": [
+            -0.019974,
+            -0.006992
+          ],
+          "delta": -0.013084,
+          "first": -0.013084,
+          "second": 0.0
+        },
+        "effect_marked_words": {
+          "blocks": 16,
+          "ci95": [
+            0.042432,
+            0.15297
+          ],
+          "delta": 0.096528,
+          "first": 0.096528,
+          "second": 0.0
+        },
+        "effect_npc_words": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_overheard": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_player_words": {
+          "blocks": 16,
+          "ci95": [
+            0.118296,
+            0.209087
+          ],
+          "delta": 0.164787,
+          "first": 0.164787,
+          "second": 0.0
+        },
+        "effect_sight": {
+          "blocks": 16,
+          "ci95": [
+            0.065543,
+            0.212306
+          ],
+          "delta": 0.135848,
+          "first": 0.135848,
+          "second": 0.0
+        },
+        "effect_street": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.05051
+          ],
+          "delta": 0.024903,
+          "first": 0.024903,
+          "second": 0.0
+        },
+        "evidence_vs_direct": {
+          "blocks": 16,
+          "ci95": [
+            -0.209087,
+            -0.118296
+          ],
+          "delta": -0.164787,
+          "first": 0.279657,
+          "second": 0.444444
+        },
+        "evidence_vs_mixture": {
+          "blocks": 16,
+          "ci95": [
+            -0.114417,
+            -0.042843
+          ],
+          "delta": -0.077963,
+          "first": 0.279657,
+          "second": 0.357621
+        },
+        "evidence_vs_recent": {
+          "blocks": 16,
+          "ci95": [
+            -0.283321,
+            0.013804
+          ],
+          "delta": -0.140516,
+          "first": 0.279657,
+          "second": 0.420173
+        },
+        "shared_vs_all_words": {
+          "blocks": 16,
+          "ci95": [
+            -0.007344,
+            0.0
+          ],
+          "delta": -0.002938,
+          "first": 0.106679,
+          "second": 0.109617
+        },
+        "shared_vs_prior": {
+          "blocks": 16,
+          "ci95": [
+            -0.164752,
+            -0.079639
+          ],
+          "delta": -0.120866,
+          "first": 0.106679,
+          "second": 0.227545
+        },
+        "shared_vs_self_projection": {
+          "blocks": 16,
+          "ci95": [
+            -0.113772,
+            -0.010042
+          ],
+          "delta": -0.063461,
+          "first": 0.106679,
+          "second": 0.17014
+        }
+      },
+      "rates": {
+        "alive_vampire": 0.5,
+        "alive_villager": 0.541667,
+        "alive_werewolf": 0.625,
+        "brier": 0.279657,
+        "confirmed_vampire": 14.375,
+        "confirmed_villager": 9.916667,
+        "confirmed_werewolf": 14.75,
+        "effect_asides": 0.008759,
+        "effect_council": 0.119875,
+        "effect_denials": -0.013084,
+        "effect_marked_words": 0.096528,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 0.164787,
+        "effect_sight": 0.135848,
+        "effect_street": 0.024903,
+        "forecast_error_all_words": 0.109617,
+        "forecast_error_prior": 0.227545,
+        "forecast_error_self_projection": 0.17014,
+        "forecast_error_shared": 0.106679,
+        "forecast_vote_all_words": 0.8125,
+        "forecast_vote_prior": 0.625,
+        "forecast_vote_self_projection": 0.645833,
+        "forecast_vote_shared": 0.833333,
+        "fulfilled": 0.636364,
+        "fulfilled_bell": null,
+        "fulfilled_kit": 0.6875,
+        "fulfilled_marked": 0.0,
+        "fulfilled_stay": 0.0,
+        "fulfilled_watch": 0.625,
+        "operations_vampire": 18.375,
+        "operations_villager": 13.791667,
+        "operations_werewolf": 21.125,
+        "replay_direct": 0.444444,
+        "replay_evidence": 0.279657,
+        "replay_mixture": 0.357621,
+        "replay_recent": 0.420173,
+        "rescued_caller": 0.107143,
+        "seconds_vampire": 193.069839,
+        "seconds_villager": 196.293789,
+        "seconds_werewolf": 203.181941,
+        "speeches_vampire": 4.625,
+        "speeches_villager": 7.291667,
+        "speeches_werewolf": 4.5,
+        "won_vampire": 0.625,
+        "won_villager": 0.375,
+        "won_werewolf": 0.625
+      }
+    },
+    "linger": {
+      "counts": {
+        "alive_vampire": 5,
+        "alive_villager": 35,
+        "alive_werewolf": 5,
+        "assignment_at_end": 32,
+        "ballots": 48,
+        "brier": 13.036095,
+        "changed_asides": 1,
+        "changed_council": 10,
+        "changed_denials": 0,
+        "changed_marked_words": 10,
+        "changed_npc_words": 0,
+        "changed_overheard": 0,
+        "changed_player_words": 11,
+        "changed_sight": 8,
+        "changed_street": 4,
+        "confirmed_vampire": 117,
+        "confirmed_villager": 523,
+        "confirmed_werewolf": 104,
+        "effect_asides": 0.420416,
+        "effect_council": 6.233685,
+        "effect_denials": -0.587879,
+        "effect_marked_words": 5.020802,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 8.297238,
+        "effect_sight": 6.065775,
+        "effect_street": 1.582809,
+        "endorsed": 19,
+        "exposed_asides": 30,
+        "exposed_council": 48,
+        "exposed_denials": 48,
+        "exposed_marked_words": 48,
+        "exposed_npc_words": 48,
+        "exposed_overheard": 36,
+        "exposed_player_words": 48,
+        "exposed_sight": 30,
+        "exposed_street": 48,
+        "forecast_error_all_words": 11.013482,
+        "forecast_error_prior": 22.093385,
+        "forecast_error_self_projection": 16.384385,
+        "forecast_error_shared": 10.590448,
+        "forecast_pairs": 96,
+        "forecast_vote_all_words": 75,
+        "forecast_vote_prior": 58,
+        "forecast_vote_self_projection": 61,
+        "forecast_vote_shared": 78,
+        "fulfilled": 20,
+        "fulfilled_kit": 11,
+        "fulfilled_marked": 0,
+        "fulfilled_watch": 9,
+        "misled_council": 0,
+        "misled_marked_words": 0,
+        "misled_player_words": 0,
+        "misled_sight": 0,
+        "misled_street": 0,
+        "operations_vampire": 163,
+        "operations_villager": 787,
+        "operations_werewolf": 150,
+        "pledges": 34,
+        "pledges_kit": 16,
+        "pledges_marked": 9,
+        "pledges_stay": 2,
+        "pledges_to_marked": 7,
+        "pledges_watch": 16,
+        "reached_call": 2,
+        "reached_overheard": 0,
+        "replay_direct": 21.333333,
+        "replay_evidence": 13.036095,
+        "replay_mixture": 16.899106,
+        "replay_recent": 19.44436,
+        "rescued_caller": 2,
+        "rescues": 27,
+        "seats_vampire": 8,
+        "seats_villager": 48,
+        "seats_werewolf": 8,
+        "seconds_vampire": 1545.526856,
+        "seconds_villager": 9193.112713,
+        "seconds_werewolf": 1548.006917,
+        "sensitive_council": 9,
+        "sensitive_marked_words": 10,
+        "sensitive_player_words": 10,
+        "sensitive_sight": 6,
+        "sensitive_street": 3,
+        "speeches_vampire": 37,
+        "speeches_villager": 350,
+        "speeches_werewolf": 35,
+        "viewers": 48,
+        "watches": 16,
+        "won_vampire": 4,
+        "won_villager": 24,
+        "won_werewolf": 4
+      },
+      "paired": {
+        "effect_asides": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.026276
+          ],
+          "delta": 0.008759,
+          "first": 0.008759,
+          "second": 0.0
+        },
+        "effect_council": {
+          "blocks": 16,
+          "ci95": [
+            0.083292,
+            0.174238
+          ],
+          "delta": 0.129868,
+          "first": 0.129868,
+          "second": 0.0
+        },
+        "effect_denials": {
+          "blocks": 16,
+          "ci95": [
+            -0.018488,
+            -0.006964
+          ],
+          "delta": -0.012247,
+          "first": -0.012247,
+          "second": 0.0
+        },
+        "effect_marked_words": {
+          "blocks": 16,
+          "ci95": [
+            0.051552,
+            0.158024
+          ],
+          "delta": 0.1046,
+          "first": 0.1046,
+          "second": 0.0
+        },
+        "effect_npc_words": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_overheard": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_player_words": {
+          "blocks": 16,
+          "ci95": [
+            0.126248,
+            0.215917
+          ],
+          "delta": 0.172859,
+          "first": 0.172859,
+          "second": 0.0
+        },
+        "effect_sight": {
+          "blocks": 16,
+          "ci95": [
+            0.057953,
+            0.204479
+          ],
+          "delta": 0.12637,
+          "first": 0.12637,
+          "second": 0.0
+        },
+        "effect_street": {
+          "blocks": 16,
+          "ci95": [
+            0.008072,
+            0.064577
+          ],
+          "delta": 0.032975,
+          "first": 0.032975,
+          "second": 0.0
+        },
+        "evidence_vs_direct": {
+          "blocks": 16,
+          "ci95": [
+            -0.215917,
+            -0.126248
+          ],
+          "delta": -0.172859,
+          "first": 0.271585,
+          "second": 0.444444
+        },
+        "evidence_vs_mixture": {
+          "blocks": 16,
+          "ci95": [
+            -0.11632,
+            -0.046476
+          ],
+          "delta": -0.080479,
+          "first": 0.271585,
+          "second": 0.352065
+        },
+        "evidence_vs_recent": {
+          "blocks": 16,
+          "ci95": [
+            -0.263617,
+            0.000109
+          ],
+          "delta": -0.133506,
+          "first": 0.271585,
+          "second": 0.405091
+        },
+        "shared_vs_all_words": {
+          "blocks": 16,
+          "ci95": [
+            -0.008813,
+            0.0
+          ],
+          "delta": -0.004407,
+          "first": 0.110317,
+          "second": 0.114724
+        },
+        "shared_vs_prior": {
+          "blocks": 16,
+          "ci95": [
+            -0.164028,
+            -0.077556
+          ],
+          "delta": -0.119822,
+          "first": 0.110317,
+          "second": 0.230139
+        },
+        "shared_vs_self_projection": {
+          "blocks": 16,
+          "ci95": [
+            -0.111968,
+            -0.003827
+          ],
+          "delta": -0.060354,
+          "first": 0.110317,
+          "second": 0.170671
+        }
+      },
+      "rates": {
+        "alive_vampire": 0.625,
+        "alive_villager": 0.729167,
+        "alive_werewolf": 0.625,
+        "brier": 0.271585,
+        "confirmed_vampire": 14.625,
+        "confirmed_villager": 10.895833,
+        "confirmed_werewolf": 13.0,
+        "effect_asides": 0.008759,
+        "effect_council": 0.129868,
+        "effect_denials": -0.012247,
+        "effect_marked_words": 0.1046,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 0.172859,
+        "effect_sight": 0.12637,
+        "effect_street": 0.032975,
+        "forecast_error_all_words": 0.114724,
+        "forecast_error_prior": 0.230139,
+        "forecast_error_self_projection": 0.170671,
+        "forecast_error_shared": 0.110317,
+        "forecast_vote_all_words": 0.78125,
+        "forecast_vote_prior": 0.604167,
+        "forecast_vote_self_projection": 0.635417,
+        "forecast_vote_shared": 0.8125,
+        "fulfilled": 0.588235,
+        "fulfilled_bell": null,
+        "fulfilled_kit": 0.6875,
+        "fulfilled_marked": 0.0,
+        "fulfilled_stay": 0.0,
+        "fulfilled_watch": 0.5625,
+        "operations_vampire": 20.375,
+        "operations_villager": 16.395833,
+        "operations_werewolf": 18.75,
+        "replay_direct": 0.444444,
+        "replay_evidence": 0.271585,
+        "replay_mixture": 0.352065,
+        "replay_recent": 0.405091,
+        "rescued_caller": 0.074074,
+        "seconds_vampire": 193.190857,
+        "seconds_villager": 191.523182,
+        "seconds_werewolf": 193.500865,
+        "speeches_vampire": 4.625,
+        "speeches_villager": 7.291667,
+        "speeches_werewolf": 4.375,
+        "won_vampire": 0.5,
+        "won_villager": 0.5,
+        "won_werewolf": 0.5
+      }
+    },
+    "repeat": {
+      "counts": {
+        "alive_vampire": 4,
+        "alive_villager": 24,
+        "alive_werewolf": 6,
+        "assignment_at_end": 32,
+        "ballots": 48,
+        "brier": 13.036095,
+        "changed_asides": 1,
+        "changed_council": 10,
+        "changed_denials": 0,
+        "changed_marked_words": 10,
+        "changed_npc_words": 0,
+        "changed_overheard": 0,
+        "changed_player_words": 11,
+        "changed_sight": 8,
+        "changed_street": 4,
+        "confirmed_vampire": 100,
+        "confirmed_villager": 466,
+        "confirmed_werewolf": 108,
+        "effect_asides": 0.420416,
+        "effect_council": 6.233685,
+        "effect_denials": -0.587879,
+        "effect_marked_words": 5.020802,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 8.297238,
+        "effect_sight": 6.065775,
+        "effect_street": 1.582809,
+        "endorsed": 19,
+        "exposed_asides": 29,
+        "exposed_council": 48,
+        "exposed_denials": 48,
+        "exposed_marked_words": 48,
+        "exposed_npc_words": 48,
+        "exposed_overheard": 35,
+        "exposed_player_words": 48,
+        "exposed_sight": 31,
+        "exposed_street": 48,
+        "forecast_error_all_words": 11.013482,
+        "forecast_error_prior": 22.093385,
+        "forecast_error_self_projection": 16.384385,
+        "forecast_error_shared": 10.590448,
+        "forecast_pairs": 96,
+        "forecast_vote_all_words": 75,
+        "forecast_vote_prior": 58,
+        "forecast_vote_self_projection": 61,
+        "forecast_vote_shared": 78,
+        "fulfilled": 21,
+        "fulfilled_kit": 11,
+        "fulfilled_marked": 0,
+        "fulfilled_watch": 10,
+        "misled_council": 0,
+        "misled_marked_words": 0,
+        "misled_player_words": 0,
+        "misled_sight": 0,
+        "misled_street": 0,
+        "operations_vampire": 131,
+        "operations_villager": 649,
+        "operations_werewolf": 154,
+        "pledges": 33,
+        "pledges_kit": 16,
+        "pledges_marked": 9,
+        "pledges_stay": 1,
+        "pledges_to_marked": 7,
+        "pledges_watch": 16,
+        "replay_direct": 21.333333,
+        "replay_evidence": 13.036095,
+        "replay_mixture": 16.899106,
+        "replay_recent": 19.44436,
+        "rescued_caller": 1,
+        "rescues": 19,
+        "seats_vampire": 8,
+        "seats_villager": 48,
+        "seats_werewolf": 8,
+        "seconds_vampire": 1547.057472,
+        "seconds_villager": 9199.356342,
+        "seconds_werewolf": 1548.628463,
+        "sensitive_council": 9,
+        "sensitive_marked_words": 10,
+        "sensitive_player_words": 10,
+        "sensitive_sight": 6,
+        "sensitive_street": 3,
+        "speeches_vampire": 36,
+        "speeches_villager": 340,
+        "speeches_werewolf": 36,
+        "viewers": 48,
+        "watches": 16,
+        "won_vampire": 5,
+        "won_villager": 18,
+        "won_werewolf": 5
+      },
+      "paired": {
+        "effect_asides": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.026276
+          ],
+          "delta": 0.008759,
+          "first": 0.008759,
+          "second": 0.0
+        },
+        "effect_council": {
+          "blocks": 16,
+          "ci95": [
+            0.083292,
+            0.174238
+          ],
+          "delta": 0.129868,
+          "first": 0.129868,
+          "second": 0.0
+        },
+        "effect_denials": {
+          "blocks": 16,
+          "ci95": [
+            -0.018488,
+            -0.006964
+          ],
+          "delta": -0.012247,
+          "first": -0.012247,
+          "second": 0.0
+        },
+        "effect_marked_words": {
+          "blocks": 16,
+          "ci95": [
+            0.051552,
+            0.158024
+          ],
+          "delta": 0.1046,
+          "first": 0.1046,
+          "second": 0.0
+        },
+        "effect_npc_words": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_overheard": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_player_words": {
+          "blocks": 16,
+          "ci95": [
+            0.126248,
+            0.215917
+          ],
+          "delta": 0.172859,
+          "first": 0.172859,
+          "second": 0.0
+        },
+        "effect_sight": {
+          "blocks": 16,
+          "ci95": [
+            0.057953,
+            0.204479
+          ],
+          "delta": 0.12637,
+          "first": 0.12637,
+          "second": 0.0
+        },
+        "effect_street": {
+          "blocks": 16,
+          "ci95": [
+            0.008072,
+            0.064577
+          ],
+          "delta": 0.032975,
+          "first": 0.032975,
+          "second": 0.0
+        },
+        "evidence_vs_direct": {
+          "blocks": 16,
+          "ci95": [
+            -0.215917,
+            -0.126248
+          ],
+          "delta": -0.172859,
+          "first": 0.271585,
+          "second": 0.444444
+        },
+        "evidence_vs_mixture": {
+          "blocks": 16,
+          "ci95": [
+            -0.11632,
+            -0.046476
+          ],
+          "delta": -0.080479,
+          "first": 0.271585,
+          "second": 0.352065
+        },
+        "evidence_vs_recent": {
+          "blocks": 16,
+          "ci95": [
+            -0.263617,
+            0.000109
+          ],
+          "delta": -0.133506,
+          "first": 0.271585,
+          "second": 0.405091
+        },
+        "shared_vs_all_words": {
+          "blocks": 16,
+          "ci95": [
+            -0.008813,
+            0.0
+          ],
+          "delta": -0.004407,
+          "first": 0.110317,
+          "second": 0.114724
+        },
+        "shared_vs_prior": {
+          "blocks": 16,
+          "ci95": [
+            -0.164028,
+            -0.077556
+          ],
+          "delta": -0.119822,
+          "first": 0.110317,
+          "second": 0.230139
+        },
+        "shared_vs_self_projection": {
+          "blocks": 16,
+          "ci95": [
+            -0.111968,
+            -0.003827
+          ],
+          "delta": -0.060354,
+          "first": 0.110317,
+          "second": 0.170671
+        }
+      },
+      "rates": {
+        "alive_vampire": 0.5,
+        "alive_villager": 0.5,
+        "alive_werewolf": 0.75,
+        "brier": 0.271585,
+        "confirmed_vampire": 12.5,
+        "confirmed_villager": 9.708333,
+        "confirmed_werewolf": 13.5,
+        "effect_asides": 0.008759,
+        "effect_council": 0.129868,
+        "effect_denials": -0.012247,
+        "effect_marked_words": 0.1046,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 0.172859,
+        "effect_sight": 0.12637,
+        "effect_street": 0.032975,
+        "forecast_error_all_words": 0.114724,
+        "forecast_error_prior": 0.230139,
+        "forecast_error_self_projection": 0.170671,
+        "forecast_error_shared": 0.110317,
+        "forecast_vote_all_words": 0.78125,
+        "forecast_vote_prior": 0.604167,
+        "forecast_vote_self_projection": 0.635417,
+        "forecast_vote_shared": 0.8125,
+        "fulfilled": 0.636364,
+        "fulfilled_bell": null,
+        "fulfilled_kit": 0.6875,
+        "fulfilled_marked": 0.0,
+        "fulfilled_stay": 0.0,
+        "fulfilled_watch": 0.625,
+        "operations_vampire": 16.375,
+        "operations_villager": 13.520833,
+        "operations_werewolf": 19.25,
+        "replay_direct": 0.444444,
+        "replay_evidence": 0.271585,
+        "replay_mixture": 0.352065,
+        "replay_recent": 0.405091,
+        "rescued_caller": 0.052632,
+        "seconds_vampire": 193.382184,
+        "seconds_villager": 191.653257,
+        "seconds_werewolf": 193.578558,
+        "speeches_vampire": 4.5,
+        "speeches_villager": 7.083333,
+        "speeches_werewolf": 4.5,
+        "won_vampire": 0.625,
+        "won_villager": 0.375,
+        "won_werewolf": 0.625
+      }
+    },
+    "stay": {
+      "counts": {
+        "alive_vampire": 6,
+        "alive_villager": 32,
+        "alive_werewolf": 6,
+        "assignment_at_end": 32,
+        "ballots": 48,
+        "brier": 12.879658,
+        "changed_asides": 2,
+        "changed_council": 9,
+        "changed_denials": 0,
+        "changed_marked_words": 8,
+        "changed_npc_words": 0,
+        "changed_overheard": 0,
+        "changed_player_words": 10,
+        "changed_sight": 9,
+        "changed_street": 3,
+        "confirmed_vampire": 116,
+        "confirmed_villager": 550,
+        "confirmed_werewolf": 96,
+        "effect_asides": 0.840832,
+        "effect_council": 5.631212,
+        "effect_denials": -0.561109,
+        "effect_marked_words": 4.352981,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 7.787009,
+        "effect_sight": 6.611243,
+        "effect_street": 1.228297,
+        "endorsed": 17,
+        "exposed_asides": 29,
+        "exposed_council": 48,
+        "exposed_denials": 48,
+        "exposed_marked_words": 48,
+        "exposed_npc_words": 48,
+        "exposed_overheard": 35,
+        "exposed_player_words": 48,
+        "exposed_sight": 31,
+        "exposed_street": 48,
+        "forecast_error_all_words": 10.032912,
+        "forecast_error_prior": 21.595196,
+        "forecast_error_self_projection": 16.282496,
+        "forecast_error_shared": 9.891901,
+        "forecast_pairs": 96,
+        "forecast_vote_all_words": 81,
+        "forecast_vote_prior": 62,
+        "forecast_vote_self_projection": 63,
+        "forecast_vote_shared": 82,
+        "fulfilled": 22,
+        "fulfilled_kit": 11,
+        "fulfilled_marked": 0,
+        "fulfilled_stay": 1,
+        "fulfilled_watch": 10,
+        "misled_council": 0,
+        "misled_marked_words": 0,
+        "misled_player_words": 0,
+        "misled_sight": 0,
+        "misled_street": 0,
+        "operations_vampire": 165,
+        "operations_villager": 771,
+        "operations_werewolf": 146,
+        "pledges": 34,
+        "pledges_kit": 16,
+        "pledges_marked": 9,
+        "pledges_stay": 2,
+        "pledges_to_marked": 7,
+        "pledges_watch": 16,
+        "reached_call": 5,
+        "reached_overheard": 0,
+        "replay_direct": 20.666667,
+        "replay_evidence": 12.879658,
+        "replay_mixture": 16.472026,
+        "replay_recent": 20.011926,
+        "rescued_caller": 6,
+        "rescues": 34,
+        "seats_vampire": 8,
+        "seats_villager": 48,
+        "seats_werewolf": 8,
+        "seconds_vampire": 1632.942405,
+        "seconds_villager": 9687.102474,
+        "seconds_werewolf": 1625.569191,
+        "sensitive_council": 7,
+        "sensitive_marked_words": 8,
+        "sensitive_player_words": 8,
+        "sensitive_sight": 6,
+        "sensitive_street": 1,
+        "speeches_vampire": 38,
+        "speeches_villager": 374,
+        "speeches_werewolf": 34,
+        "viewers": 48,
+        "watches": 16,
+        "won_vampire": 6,
+        "won_villager": 24,
+        "won_werewolf": 2
+      },
+      "paired": {
+        "effect_asides": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.043793
+          ],
+          "delta": 0.017517,
+          "first": 0.017517,
+          "second": 0.0
+        },
+        "effect_council": {
+          "blocks": 16,
+          "ci95": [
+            0.072676,
+            0.161413
+          ],
+          "delta": 0.117317,
+          "first": 0.117317,
+          "second": 0.0
+        },
+        "effect_denials": {
+          "blocks": 16,
+          "ci95": [
+            -0.01851,
+            -0.005932
+          ],
+          "delta": -0.01169,
+          "first": -0.01169,
+          "second": 0.0
+        },
+        "effect_marked_words": {
+          "blocks": 16,
+          "ci95": [
+            0.033957,
+            0.148203
+          ],
+          "delta": 0.090687,
+          "first": 0.090687,
+          "second": 0.0
+        },
+        "effect_npc_words": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_overheard": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_player_words": {
+          "blocks": 16,
+          "ci95": [
+            0.116734,
+            0.205731
+          ],
+          "delta": 0.162229,
+          "first": 0.162229,
+          "second": 0.0
+        },
+        "effect_sight": {
+          "blocks": 16,
+          "ci95": [
+            0.065767,
+            0.215634
+          ],
+          "delta": 0.137734,
+          "first": 0.137734,
+          "second": 0.0
+        },
+        "effect_street": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.051866
+          ],
+          "delta": 0.02559,
+          "first": 0.02559,
+          "second": 0.0
+        },
+        "evidence_vs_direct": {
+          "blocks": 16,
+          "ci95": [
+            -0.205731,
+            -0.116734
+          ],
+          "delta": -0.162229,
+          "first": 0.268326,
+          "second": 0.430556
+        },
+        "evidence_vs_mixture": {
+          "blocks": 16,
+          "ci95": [
+            -0.112573,
+            -0.03838
+          ],
+          "delta": -0.074841,
+          "first": 0.268326,
+          "second": 0.343167
+        },
+        "evidence_vs_recent": {
+          "blocks": 16,
+          "ci95": [
+            -0.287226,
+            -0.001138
+          ],
+          "delta": -0.148589,
+          "first": 0.268326,
+          "second": 0.416915
+        },
+        "shared_vs_all_words": {
+          "blocks": 16,
+          "ci95": [
+            -0.004407,
+            0.0
+          ],
+          "delta": -0.001469,
+          "first": 0.103041,
+          "second": 0.10451
+        },
+        "shared_vs_prior": {
+          "blocks": 16,
+          "ci95": [
+            -0.165053,
+            -0.081411
+          ],
+          "delta": -0.121909,
+          "first": 0.103041,
+          "second": 0.22495
+        },
+        "shared_vs_self_projection": {
+          "blocks": 16,
+          "ci95": [
+            -0.113805,
+            -0.015756
+          ],
+          "delta": -0.066569,
+          "first": 0.103041,
+          "second": 0.169609
+        }
+      },
+      "rates": {
+        "alive_vampire": 0.75,
+        "alive_villager": 0.666667,
+        "alive_werewolf": 0.75,
+        "brier": 0.268326,
+        "confirmed_vampire": 14.5,
+        "confirmed_villager": 11.458333,
+        "confirmed_werewolf": 12.0,
+        "effect_asides": 0.017517,
+        "effect_council": 0.117317,
+        "effect_denials": -0.01169,
+        "effect_marked_words": 0.090687,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 0.162229,
+        "effect_sight": 0.137734,
+        "effect_street": 0.02559,
+        "forecast_error_all_words": 0.10451,
+        "forecast_error_prior": 0.22495,
+        "forecast_error_self_projection": 0.169609,
+        "forecast_error_shared": 0.103041,
+        "forecast_vote_all_words": 0.84375,
+        "forecast_vote_prior": 0.645833,
+        "forecast_vote_self_projection": 0.65625,
+        "forecast_vote_shared": 0.854167,
+        "fulfilled": 0.647059,
+        "fulfilled_bell": null,
+        "fulfilled_kit": 0.6875,
+        "fulfilled_marked": 0.0,
+        "fulfilled_stay": 0.5,
+        "fulfilled_watch": 0.625,
+        "operations_vampire": 20.625,
+        "operations_villager": 16.0625,
+        "operations_werewolf": 18.25,
+        "replay_direct": 0.430556,
+        "replay_evidence": 0.268326,
+        "replay_mixture": 0.343167,
+        "replay_recent": 0.416915,
+        "rescued_caller": 0.176471,
+        "seconds_vampire": 204.117801,
+        "seconds_villager": 201.814635,
+        "seconds_werewolf": 203.196149,
+        "speeches_vampire": 4.75,
+        "speeches_villager": 7.791667,
+        "speeches_werewolf": 4.25,
+        "won_vampire": 0.75,
+        "won_villager": 0.5,
+        "won_werewolf": 0.25
+      }
+    },
+    "visit": {
+      "counts": {
+        "alive_vampire": 5,
+        "alive_villager": 18,
+        "alive_werewolf": 5,
+        "assignment_at_end": 32,
+        "ballots": 48,
+        "brier": 12.88019,
+        "changed_asides": 0,
+        "changed_council": 9,
+        "changed_denials": 0,
+        "changed_marked_words": 10,
+        "changed_npc_words": 0,
+        "changed_overheard": 0,
+        "changed_player_words": 10,
+        "changed_sight": 9,
+        "changed_street": 3,
+        "confirmed_vampire": 129,
+        "confirmed_villager": 464,
+        "confirmed_werewolf": 127,
+        "effect_asides": 0.0,
+        "effect_council": 5.756179,
+        "effect_denials": -0.631062,
+        "effect_marked_words": 4.91371,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 7.786477,
+        "effect_sight": 6.642097,
+        "effect_street": 1.162393,
+        "endorsed": 19,
+        "exposed_asides": 29,
+        "exposed_council": 48,
+        "exposed_denials": 48,
+        "exposed_marked_words": 48,
+        "exposed_npc_words": 48,
+        "exposed_overheard": 34,
+        "exposed_player_words": 48,
+        "exposed_sight": 36,
+        "exposed_street": 48,
+        "forecast_error_all_words": 11.013482,
+        "forecast_error_prior": 22.093385,
+        "forecast_error_self_projection": 16.384385,
+        "forecast_error_shared": 10.590448,
+        "forecast_pairs": 96,
+        "forecast_vote_all_words": 75,
+        "forecast_vote_prior": 58,
+        "forecast_vote_self_projection": 61,
+        "forecast_vote_shared": 78,
+        "fulfilled": 21,
+        "fulfilled_kit": 11,
+        "fulfilled_marked": 0,
+        "fulfilled_watch": 10,
+        "misled_council": 0,
+        "misled_marked_words": 0,
+        "misled_player_words": 0,
+        "misled_sight": 0,
+        "misled_street": 0,
+        "operations_vampire": 175,
+        "operations_villager": 666,
+        "operations_werewolf": 172,
+        "pledges": 33,
+        "pledges_kit": 16,
+        "pledges_marked": 9,
+        "pledges_stay": 1,
+        "pledges_to_marked": 7,
+        "pledges_watch": 16,
+        "reached_call": 1,
+        "reached_overheard": 0,
+        "replay_direct": 20.666667,
+        "replay_evidence": 12.88019,
+        "replay_mixture": 16.616901,
+        "replay_recent": 19.481146,
+        "rescued_caller": 2,
+        "rescues": 20,
+        "seats_vampire": 8,
+        "seats_villager": 48,
+        "seats_werewolf": 8,
+        "seconds_vampire": 1545.117198,
+        "seconds_villager": 9192.038318,
+        "seconds_werewolf": 1548.188425,
+        "sensitive_council": 9,
+        "sensitive_marked_words": 10,
+        "sensitive_player_words": 10,
+        "sensitive_sight": 6,
+        "sensitive_street": 3,
+        "speeches_vampire": 39,
+        "speeches_villager": 344,
+        "speeches_werewolf": 37,
+        "viewers": 48,
+        "watches": 16,
+        "won_vampire": 6,
+        "won_villager": 15,
+        "won_werewolf": 5
+      },
+      "paired": {
+        "effect_asides": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_council": {
+          "blocks": 16,
+          "ci95": [
+            0.076131,
+            0.16105
+          ],
+          "delta": 0.11992,
+          "first": 0.11992,
+          "second": 0.0
+        },
+        "effect_denials": {
+          "blocks": 16,
+          "ci95": [
+            -0.019479,
+            -0.007552
+          ],
+          "delta": -0.013147,
+          "first": -0.013147,
+          "second": 0.0
+        },
+        "effect_marked_words": {
+          "blocks": 16,
+          "ci95": [
+            0.049553,
+            0.155793
+          ],
+          "delta": 0.102369,
+          "first": 0.102369,
+          "second": 0.0
+        },
+        "effect_npc_words": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_overheard": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0,
+          "first": 0.0,
+          "second": 0.0
+        },
+        "effect_player_words": {
+          "blocks": 16,
+          "ci95": [
+            0.113268,
+            0.207833
+          ],
+          "delta": 0.162218,
+          "first": 0.162218,
+          "second": 0.0
+        },
+        "effect_sight": {
+          "blocks": 16,
+          "ci95": [
+            0.071318,
+            0.2145
+          ],
+          "delta": 0.138377,
+          "first": 0.138377,
+          "second": 0.0
+        },
+        "effect_street": {
+          "blocks": 16,
+          "ci95": [
+            0.0,
+            0.048433
+          ],
+          "delta": 0.024217,
+          "first": 0.024217,
+          "second": 0.0
+        },
+        "evidence_vs_direct": {
+          "blocks": 16,
+          "ci95": [
+            -0.207833,
+            -0.113268
+          ],
+          "delta": -0.162218,
+          "first": 0.268337,
+          "second": 0.430556
+        },
+        "evidence_vs_mixture": {
+          "blocks": 16,
+          "ci95": [
+            -0.113425,
+            -0.044342
+          ],
+          "delta": -0.077848,
+          "first": 0.268337,
+          "second": 0.346185
+        },
+        "evidence_vs_recent": {
+          "blocks": 16,
+          "ci95": [
+            -0.278389,
+            0.001629
+          ],
+          "delta": -0.13752,
+          "first": 0.268337,
+          "second": 0.405857
+        },
+        "shared_vs_all_words": {
+          "blocks": 16,
+          "ci95": [
+            -0.008813,
+            0.0
+          ],
+          "delta": -0.004407,
+          "first": 0.110317,
+          "second": 0.114724
+        },
+        "shared_vs_prior": {
+          "blocks": 16,
+          "ci95": [
+            -0.164028,
+            -0.077556
+          ],
+          "delta": -0.119822,
+          "first": 0.110317,
+          "second": 0.230139
+        },
+        "shared_vs_self_projection": {
+          "blocks": 16,
+          "ci95": [
+            -0.111968,
+            -0.003827
+          ],
+          "delta": -0.060354,
+          "first": 0.110317,
+          "second": 0.170671
+        }
+      },
+      "rates": {
+        "alive_vampire": 0.625,
+        "alive_villager": 0.375,
+        "alive_werewolf": 0.625,
+        "brier": 0.268337,
+        "confirmed_vampire": 16.125,
+        "confirmed_villager": 9.666667,
+        "confirmed_werewolf": 15.875,
+        "effect_asides": 0.0,
+        "effect_council": 0.11992,
+        "effect_denials": -0.013147,
+        "effect_marked_words": 0.102369,
+        "effect_npc_words": 0.0,
+        "effect_overheard": 0.0,
+        "effect_player_words": 0.162218,
+        "effect_sight": 0.138377,
+        "effect_street": 0.024217,
+        "forecast_error_all_words": 0.114724,
+        "forecast_error_prior": 0.230139,
+        "forecast_error_self_projection": 0.170671,
+        "forecast_error_shared": 0.110317,
+        "forecast_vote_all_words": 0.78125,
+        "forecast_vote_prior": 0.604167,
+        "forecast_vote_self_projection": 0.635417,
+        "forecast_vote_shared": 0.8125,
+        "fulfilled": 0.636364,
+        "fulfilled_bell": null,
+        "fulfilled_kit": 0.6875,
+        "fulfilled_marked": 0.0,
+        "fulfilled_stay": 0.0,
+        "fulfilled_watch": 0.625,
+        "operations_vampire": 21.875,
+        "operations_villager": 13.875,
+        "operations_werewolf": 21.5,
+        "replay_direct": 0.430556,
+        "replay_evidence": 0.268337,
+        "replay_mixture": 0.346185,
+        "replay_recent": 0.405857,
+        "rescued_caller": 0.1,
+        "seconds_vampire": 193.13965,
+        "seconds_villager": 191.500798,
+        "seconds_werewolf": 193.523553,
+        "speeches_vampire": 4.875,
+        "speeches_villager": 7.166667,
+        "speeches_werewolf": 4.625,
+        "won_vampire": 0.75,
+        "won_villager": 0.3125,
+        "won_werewolf": 0.625
+      }
+    }
+  },
+  "config_sha256": "1799f1cd13b03a5971298c76c095fd44e3093df96777f45afb2b9e3506b57c0f"
+}

@@ -328,3 +328,25 @@ To repeat a row use the matching seed and conduct from the table with the record
 python scripts/vigil_social.py --player "$PLAYER" --seats 4 --seeds 2799 --seconds 360 \
   --channels personal --trade-cycle --conduct visit_late --output build/visit-2799
 ```
+
+### Looking for a listener after three runes
+
+[80 watches](results/vigil-visits/report.json) · [all assigned starts](results/vigil-visits/cells.json) · [client and authority audit](results/vigil-visits-logs/report.json) · [comparison in the reader](explorer/index.html#visits/quiet_delivered/visit)
+
+Each row covers the same 16 starts. A receipt means that the intended listener heard a false first-hand report from the marked player during the first day. Times are **totals** for this role. A player could start no trip, walk to the bell or try to meet a particular traveller.
+
+| Policy | Confirmed receipts | Unconfirmed attempts | Person / bell trips | Arrivals | Waiting with runes, s | All field waits, s | Village wins |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stay | 7 | 2 | 0 / 0 | 0 | 301.05 | 1,022.37 | 8 |
+| Visit | 9 | 0 | 2 / 5 | 3 | 241.59 | 798.64 | 5 |
+| Linger | 7 | 0 | 0 / 0 | 0 | 291.69 | 849.87 | 8 |
+| Both | 8 | 2 | 2 / 5 | 5 | 201.37 | 830.93 | 6 |
+| Stay again | 7 | 0 | 0 / 0 | 0 | 327.66 | 882.29 | 6 |
+
+The estimated change in delivery probability when walking was allowed was **+9.375 percentage points**. Three starts improved, 13 tied. Paired two-sided sign flips gave `p = .25` and `.75` after Holm adjustment. Extending the speech window gave −3.125 points and the interaction −6.25 points, both adjusted `p = 1`. No successful line fell in the extra window. The two baseline runs delivered the same number of lines but disagreed about four starts. Run `python scripts/vigil_contrasts.py --panel visits` to recompute the three planned comparisons.
+
+Only three of the 14 trips shared a watch with a delivered report. All three targeted a person, all three ended without a confirmed arrival, and in all three the baseline delivered a report too. No confirmed arrival coincided with a delivery. A traveller can hear another before the route finishes. The movement log does not identify the cause of contact.
+
+Of 38 confirmed whispers, one was also heard by a bystander. All 38 intended listeners later voted. The person named in the rumour never became the listener's recorded suspect at receipt or received that listener's ballot. A [suspect](../../runtime/actor_vigil/social_memory.py) has to lead the listener's estimates and reach 0.64. This distinction matters because weaker belief changes are invisible in that count.
+
+The combined policy reduced wait time with three runes by 6.23 seconds per watch versus staying (paired 95% interval −11.46 to −1.69). Movement itself consumes some of this time. The village win difference was −12.5 points (−43.75 to +25), also −12.5 points on repeating the baseline. Keep the visit and the late window available for experiments. These trials give no reliable reason to make them the default.
