@@ -159,7 +159,7 @@ def check_panels(root, registry, manifests, configs, reports):
     return n
 
 
-ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage", "substitutions", "cutoff")
+ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage", "substitutions", "cutoff", "later")
 ANALYSIS_PREFIXES = tuple(f"vigil-{name}-" for name in ANALYSES)
 ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES) | {"vigil.findings.v2"}
 
@@ -170,6 +170,7 @@ def check_analysis(root, registry, origin, configs, label):
     import vigil_cutoff
     import vigil_findings
     import vigil_horizons
+    import vigil_later
     import vigil_substitutions
     import vigil_waiting
 
@@ -185,13 +186,19 @@ def check_analysis(root, registry, origin, configs, label):
     logs = registry["panels"][panel]["logs"]
     declared, overlap = method == "intentions", method == "overlap"
     trial = {"findings": vigil_findings, "waiting": vigil_waiting, "coverage": vigil_coverage,
-             "substitutions": vigil_substitutions, "cutoff": vigil_cutoff}.get(method)
+             "substitutions": vigil_substitutions, "cutoff": vigil_cutoff, "later": vigil_later}.get(method)
     cfg = trial.design(panel) if trial else vigil_horizons.design(panel, declared, overlap)
     cfg.update(scores=origin(scores), logs=origin(logs))
     if artifacts.digest(cfg) != artifacts.digest(configs[label]):
         raise ValueError(f"Different design or parents for {label}")
     plan = vigil_results.Panel.model_validate(configs[scores]["panel"])
     blocks = artifacts.read_json(root / label / "blocks.json", 3_000_000)
+    if method == "later":
+        parent = "vigil-cutoff-" + panel
+        cutoffs = {a: {s: row["cutoff"] for s, row in rows.items()} for a, rows in blocks.items()}
+        if parent not in configs or artifacts.digest(cutoffs) != artifacts.digest(
+                artifacts.read_json(root / parent / "blocks.json", 3_000_000)):
+            raise ValueError("Late histories disagree with the released cutoff blocks")
     if trial:
         cells = artifacts.read_json(root / scores / "cells.json", 8_000_000)["values"]
         totals = artifacts.read_json(root / scores / "report.json", 8_000_000)["totals"]

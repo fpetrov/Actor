@@ -124,13 +124,14 @@ def studies():
         yield Case("vigil-partners", "witnesses", (ROOT / "scripts/vigil_partners.py",
                    "--replay", RESULTS / "vigil-partners"), ("blocks.json",))
     import vigil_results
-    for panel in vigil_results.EXTRA:
-        name = "vigil-cutoff-" + panel
-        if (RESULTS / name).is_dir():
-            yield Case(name, "witnesses", (ROOT / "scripts/vigil_cutoff.py", "--panel", panel,
-                       "--scores", RESULTS / vigil_results.archive_name(panel),
-                       "--logs", RESULTS / vigil_results.log_name(panel),
-                       "--replay", RESULTS / name), ("blocks.json",))
+    for method in ("cutoff", "later"):
+        for panel in vigil_results.EXTRA:
+            name = f"vigil-{method}-" + panel
+            if (RESULTS / name).is_dir():
+                yield Case(name, "witnesses", (ROOT / f"scripts/vigil_{method}.py", "--panel", panel,
+                           "--scores", RESULTS / vigil_results.archive_name(panel),
+                           "--logs", RESULTS / vigil_results.log_name(panel),
+                           "--replay", RESULTS / name), ("blocks.json",))
     for method, groups in (("waiting", ("coordination", "routes", "inquiry", "professions")),
                            ("substitutions", ("verdict",)),
                            ("coverage", ("care", "response"))):
