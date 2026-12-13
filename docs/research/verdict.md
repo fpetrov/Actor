@@ -127,3 +127,21 @@ The civilian main effect on a sole marked lead was +0.180 (6 positive starts, 10
 How do agents use the time? For each successful first-day council line record the elapsed game time at the decision, rounded to the nearest millisecond. Count [0, 23) seconds, [23, 48) and [48, 60]. The first boundary was the old time limit. The last twelve seconds are when the agenda releases the fourth slot for ordinary statements. Retain silent players and watches without a council. Count how many travellers spoke from 23 seconds onwards, how often a line was linked to a previous council turn by someone else, and how often the line was a suspicion, a reaction other than a suspicion, a statement of caution or readiness, or something else. These last four bins are exclusive in that order. A link uses the same listener's own turn number and the observation revision. It can point to a resident. A reference to one's own earlier claim or a private conversation does not qualify.
 
 Report the timing descriptively, with control repeats separate. Scheduled diversions by a marked traveller can land late without any exchange of evidence. An accepted command does not establish that a person read it. Different game versions, policies and starts prevent isolating the effect of changing the clock. Do not pool the two experiments or infer a human typing speed.
+
+### Clock and reply checks
+
+Both pilots on `aa5dfad` reported a 60-second first-day discussion, one council and one verdict. All eight guests and both authorities passed the log checks. The rows measure when the speaker made a decision for a successful line. They do not time a reader or a human reply.
+
+| Seed | Wording | Before 23 s | 23 to under 48 s | Final 12 s | Speakers from 23 s | Replies from 23 s |
+|---|---|---:|---:|---:|---:|---:|
+| [2698](results/vigil-minute-pilot-0/report.json) | Formal | 7 | 0 | 1 | 1 | 0 |
+| [2699](results/vigil-minute-pilot-1/report.json) | Informal on both sides | 7 | 1 | 3 | 3 | 1 |
+
+The two starts exercise the intervals, a late reply and a late statement with no reply link. Their different assignments preclude a paired comparison. These pilots are outside the main study.
+
+```sh
+python scripts/vigil_social.py --player "$PLAYER" --seats 4 --seeds 2698 --seconds 360 \
+    --channels personal --endorsement formal --discussion-seconds 60 --output build/clock-2698
+python scripts/vigil_social.py --player "$PLAYER" --seats 4 --seeds 2699 --seconds 360 \
+    --channels personal --endorsement both --discussion-seconds 60 --output build/clock-2699
+```

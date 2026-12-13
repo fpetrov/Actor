@@ -888,3 +888,7 @@ Four [pre-panel checks](care.md#warning-pilots-before-the-paired-watches) at `4e
 * [96 complete watches](care.md#should-a-listener-stop-at-the-first-warning) and 384 guests at `4e3a608`. The immediate three-second restriction changed cancelled approaches followed by shelter by −0.50 per game against notice and +0.125 against the delayed check. Holm-adjusted p = .828 and .864. Control drift was +.583. No default change.
 * Of 33 immediately eligible civilians, 14 registered rest. Twelve of 35 delayed listeners waited. All 212 first warnings had civilian sources, as expected from the speaker policy. These results say nothing about deceptive callers. [After the ballot](results/vigil-later-warnings/report.json) twelve word-only and 34 sight-only changes appeared in replay among 288 controlled civilian records.
 * The public registry covers 19 comparable studies and 1,180 watches. Two earlier setup failures in this series are documented separately above.
+
+## 2026-12-13 · Clock checks before the full-minute comparison
+
+[Two pilot watches](verdict.md#clock-and-reply-checks) verified the 60-second clock at `aa5dfad` using ordinary public speech. Of 19 confirmed council decisions, 14 preceded the previous 23-second limit. One of five later decisions replied to an earlier line. Both pilots are outside the comparison. Started the fixed arms on 2700–2715. The public reader passed all 19 prior panels at four widths in light and dark configurations.

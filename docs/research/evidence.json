@@ -703,6 +703,16 @@
       "entry": "scripts/vigil_margin.py",
       "status": "profile"
     },
+    "vigil-minute-pilot-0": {
+      "code": "aa5dfad27cc428d643fda80195a9fe6911f4ab22",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-minute-pilot-1": {
+      "code": "aa5dfad27cc428d643fda80195a9fe6911f4ab22",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-morning": {
       "code": "fe11b7c07a178e6c70954f338174662b84a6b363",
       "entry": "scripts/vigil_matrix.py",
