@@ -165,7 +165,8 @@ def check_panels(root, registry, manifests, configs, reports):
 ANALYSES = ("horizons", "intentions", "overlap", "waiting", "findings", "coverage", "substitutions", "cutoff", "later",
             "spillover", "availability")
 ANALYSIS_PREFIXES = tuple(f"vigil-{name}-" for name in ANALYSES)
-ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES) | {"vigil.findings.v2"}
+ANALYSIS_STUDIES = frozenset(f"vigil.{name}.v1" for name in ANALYSES) | {
+    "vigil.findings.v2", "vigil.coverage.v2", "vigil.coverage.v3"}
 
 
 def check_analysis(root, registry, origin, configs, label):

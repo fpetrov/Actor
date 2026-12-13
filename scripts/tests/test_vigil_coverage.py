@@ -122,7 +122,7 @@ def test_count_each_watch_and_require_matching_denominators_and_measurements():
 
 
 def test_a_distinct_player_on_each_watch_and_no_extra_marker():
-    active = block(room())
+    active = study.collect(20, "standard", room(), {"aid_window": True})
     plan = SimpleNamespace(seeds=[20, 21], seats=4, arms={"standard": None})
     cells = {str(s): {k: active[k] for k in study.CHECKS} for s in plan.seeds}
     source = dict({k: 2*n for k, n in cells["20"].items()}, care_games=2, villagers=6, civilian_seconds=540.)
@@ -131,3 +131,52 @@ def test_a_distinct_player_on_each_watch_and_no_extra_marker():
     assert report["arms"]["standard"]["players_treated"] == 2
     with pytest.raises(ValueError, match="protocol"):
         study.design("channels")
+
+
+def timed(*members):
+    return study.collect(20, "monitor", list(members), {"aid_window": True})
+
+
+def test_historical_treatment_of_visible_form_is_not_an_identified_patient_or_a_repeat():
+    beast = study.play.BEAST
+    row = timed(guest(1, action(beast, goal="approach", ok=False), action(beast), action(9), seen=2),
+                guest(2, action(beast), action(9), seen=2), guest(3), guest(4))
+    cell = {k: row[k] for k in study.CHECKS}
+    assert row["anonymous_started"] == row["anonymous_attempted"] == row["anonymous_confirmed"] == 2
+    assert row["anonymous_successes"] == 2 and row["anonymous_approaches"] == 1
+    assert row["patients_targeted"] == row["several_helpers"] == 1
+    # Preserve the old off-roster count until the original receipt is checked.
+    assert row["resident_rescues"] == row["successful_rescues"] == 4
+    plan = SimpleNamespace(seeds=[20], seats=4, arms={"monitor": None})
+    totals = dict(counts=dict(cell, care_games=1, villagers=3, civilian_seconds=270.))
+    result = study.calculate("response", plan, {"monitor": {"20": row}},
+                             {"monitor": {"20": cell}}, {"monitor": totals})["arms"]["monitor"]
+    assert result["distinct_treated"] == result["residents_treated"] == result["repeats"] == 1
+    assert result["off_roster_rescues"] == 4 and result["resident_rescues"] == 2
+    assert result["anonymous_successes"] == 2 and result["rooms_with_treatment"] == 1
+
+
+def test_direct_success_without_any_approach_is_a_room_with_treatment():
+    beast = study.play.BEAST
+    row = timed(guest(1, action(beast, ok=False), action(beast), seen=1), guest(2), guest(3), guest(4))
+    assert row["anonymous_started"] == row["anonymous_attempted"] == row["anonymous_confirmed"] == 1
+    assert not row["residents_treated"] and not row["players_treated"] and row["anonymous_interventions"] == 2
+    assert row["anonymous_approaches"] == 0 and row["confirmed"] == 1
+    cell = {k: row[k] for k in study.CHECKS}
+    study.validate(row, cell, 4, timed=True)
+    for changed in (dict(anonymous_confirmed=0), dict(anonymous_started=0), dict(anonymous_successes=2),
+                    dict(anonymous_approaches=1), dict(anonymous_attempted=0), dict(anonymous_interventions=3),
+                    dict(anonymous_successes=True), dict(anonymous_interventions=0), dict(residents_treated=1)):
+        with pytest.raises(ValueError):
+            study.validate(dict(row, **changed), cell, 4, timed=True)
+    with pytest.raises(ValueError):
+        study.validate(row, cell, 4)
+
+
+def test_timed_design_cannot_use_an_earlier_row_without_direct_appearance_counts():
+    row = block(room())
+    cell = {k: row[k] for k in study.CHECKS}
+    assert study.design("care")["study"] == "vigil.coverage.v2"
+    assert study.design("response")["study"] == "vigil.coverage.v3"
+    with pytest.raises(ValueError, match="coverage"):
+        study.validate(row, cell, 4, timed=True)
