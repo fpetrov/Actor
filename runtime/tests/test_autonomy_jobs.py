@@ -451,3 +451,139 @@ async def test_quarantine_adapter_that_does_not_drain():
         finally:
             released.set()
             await asyncio.sleep(0)
+
+
+@pytest.mark.parametrize("mode,reason", [
+    ("cancel", "cancelled"), ("preempt", "preempted"), ("close", "queue_closed"),
+])
+async def test_stop_between_worker_start_and_adapter_entry_does_not_issue_a_command(mode, reason):
+    cart = Cart()
+    async with JobQueue(cart) as q:
+        ticket = q.submit(script("pack"))
+        arrived = []
+
+        async def revoke():
+            # The queue worker has scheduled its operation task. This task
+            # was already runnable, so dispatch has not yet begun.
+            assert q.active_id == ticket.id and not cart.commands
+            if mode == "close":
+                await q.close()
+            elif mode == "preempt":
+                arrived.append(q.submit(script("rest"), priority=99, interrupt=True))
+            else:
+                assert ticket.cancel()
+
+        await asyncio.create_task(revoke())
+        result = await ticket.wait()
+        assert result.status == "cancelled" and result.reason == reason
+        assert result.calls == result.confirmed == 0
+        assert not any(x.event == "dispatch" and x.job == ticket.id for x in q.updates())
+        for next_job in arrived:
+            assert (await next_job.wait()).confirmed == 1
+        assert cart.commands == (["rest"] if mode == "preempt" else [])
+
+
+@pytest.mark.parametrize("kind,reason", [
+    ("lifetime", "lifetime"), ("timeout", "step_deadline"), ("stall", "no_progress"),
+])
+async def test_command_cannot_start_after_its_own_deadline(monkeypatch, kind, reason):
+    from types import SimpleNamespace
+    from actor_autonomy import jobs
+
+    now = 1.
+    monkeypatch.setattr(jobs, "time", SimpleNamespace(monotonic=lambda: now))
+
+    def overdue():
+        nonlocal now
+        now += .5
+
+    cart = Cart()
+    step = call("pack", **({kind: .5} if kind != "lifetime" else {}))
+    async with JobQueue(cart) as q:
+        ticket = q.submit(script(step, lifetime=.5 if kind == "lifetime" else 10.))
+        asyncio.get_running_loop().call_soon(overdue)
+        result = await ticket.wait()
+        assert result.reason == reason and not cart.commands and not result.calls
+        assert not any(x.event == "dispatch" for x in q.updates())
+
+
+@pytest.mark.parametrize("condition,reason", [
+    ("mask", "unavailable"), ("when", "precondition_changed"), ("owner", "generation_changed"),
+    ("goal", "goal_confirmed"), ("episode", "generation_changed"), ("truncated", "truncated"),
+    ("fresh", "goal_confirmed"),
+])
+async def test_observation_can_change_before_adapter_entry(condition, reason):
+    cart = Cart()
+    updates = dict(mask={"legal": ("rest",)}, when={"facts": {"stock": 2}},
+                   owner={"owner": "new"}, goal={"facts": {"stock": 1}}, episode={"episode": "other"},
+                   truncated={"legal": (), "status": "truncated"}, fresh={"facts": {"stock": 0, "turn": 1}})
+    async with JobQueue(cart) as q:
+        step = call("pack", when=(Check(fact="stock", value=0),))
+        ticket = q.submit(script(step, goal=(Check(fact="stock", value=1),)))
+        asyncio.get_running_loop().call_soon(lambda: cart.update(**updates[condition]))
+        result = await ticket.wait()
+        assert result.reason == reason
+        assert result.calls == result.confirmed == int(condition == "fresh")
+        assert cart.commands == (["pack"] if condition == "fresh" else [])
+
+
+async def test_retry_cannot_repeat_a_goal_reached_during_backoff():
+    cart = Cart()
+
+    async def occupied(progress):
+        asyncio.get_running_loop().call_soon(lambda: cart.update(facts={"stock": 1}))
+        return Effect(False, "occupied", cart.state.sequence, retryable=True)
+
+    cart.handlers["pack"] = occupied
+    async with JobQueue(cart) as q:
+        step = call("pack", attempts=2, retry_delay=.01, fallback=Invoke(name="carry"))
+        answer = await q.submit(script(step, goal=(Check(fact="stock", value=1),))).wait()
+        assert answer.status == "succeeded" and answer.reason == "goal_confirmed"
+        assert answer.calls == 1 and answer.retries == answer.fallbacks == answer.confirmed == 0
+        assert cart.commands == ["pack"]
+
+
+async def test_script_prerequisite_must_still_hold_at_entry_but_may_change_as_a_result():
+    cart = Cart()
+    async with JobQueue(cart) as q:
+        plan = script("pack", "carry", prerequisite=(Check(fact="stock", value=0),))
+        ticket = q.submit(plan)
+        asyncio.get_running_loop().call_soon(lambda: cart.update(facts={"stock": 1}))
+        result = await ticket.wait()
+        assert result.reason == "prerequisite" and not cart.commands
+        cart.update(facts={"stock": 0})
+        assert (await q.submit(plan).wait()).confirmed == 2
+        assert cart.commands == ["pack", "carry"]
+
+
+async def test_cancel_rejects_boolean_and_float_aliases_of_an_integer_id():
+    cart = Cart()
+    async with JobQueue(cart) as q:
+        ticket = q.submit(script("pack"))
+        assert not q.cancel(True) and not q.cancel(float(ticket.id))
+        assert (await ticket.wait()).confirmed == 1
+
+
+@pytest.mark.parametrize("during_wait", [False, True])
+async def test_goal_fulfilled_by_another_agent_ends_an_unrelated_wait(during_wait):
+    cart = Cart()
+    entered = asyncio.Event()
+    wait = cart.wait_newer
+
+    async def listening(frame):
+        entered.set()
+        return await wait(frame)
+
+    cart.wait_newer = listening
+    async with JobQueue(cart) as queue:
+        step = Wait(reason="shop_open", until=(Check(fact="shop", value=True),), timeout=.25)
+        job = queue.submit(script(step, "pack", goal=(Check(fact="stock", value=1),)))
+        if during_wait:
+            await asyncio.wait_for(entered.wait(), 1)
+            cart.update(facts={"stock": 1})
+        else:
+            asyncio.get_running_loop().call_soon(lambda: cart.update(facts={"stock": 1}))
+        result = await job.wait()
+        assert result.status == "succeeded" and result.reason == "goal_confirmed"
+        assert not cart.commands and not result.calls and not result.confirmed
+        assert entered.is_set() == during_wait

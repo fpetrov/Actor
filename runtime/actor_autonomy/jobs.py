@@ -225,6 +225,8 @@ class JobQueue:
         return Ticket(job, self.cancel)
 
     def cancel(self, job_id: int) -> bool:
+        if type(job_id) is not int or job_id < 1:
+            return False
         if self._active and self._active.id == job_id:
             return self._request_stop(self._active, "cancelled")
         job = next((w for w in self._pending if w.id == job_id), None)
@@ -341,15 +343,28 @@ class JobQueue:
                 job.skipped += 1
                 self._publish(job, "skipped", "condition")
             frame = self._frame(job, terminal=True)
-            if script.goal and meets(frame, script.goal):
-                raise _Exit("succeeded", "goal_confirmed")
+            self._check_goal(job, frame)
         if script.goal:
             raise _Exit("blocked", "goal_unmet")
         if job.skipped == len(script.steps):
             raise _Exit("blocked", "no_applicable_step")
 
-    async def _condition(self, job, step):
+    @staticmethod
+    def _check_goal(job, frame):
+        if job.recipe.goal and meets(frame, job.recipe.goal):
+            raise _Exit("succeeded", "goal_confirmed")
+
+    def _entry_frame(self, job):
+        # The first operation starts on a later event-loop turn. Its
+        # admission gate need not survive the script's own subsequent work.
         frame = self._frame(job)
+        if not job.index and not job.calls and not meets(frame, job.recipe.prerequisite):
+            raise _Exit("blocked", "prerequisite")
+        self._check_goal(job, frame)
+        return frame
+
+    async def _condition(self, job, step):
+        frame = self._entry_frame(job)
         while not meets(frame, step.until):
             newer = await self.environment.wait_newer(frame)
             prior = frame
@@ -357,6 +372,7 @@ class JobQueue:
             if (newer.sequence > frame.sequence
                     or frame.boundary == prior.boundary and frame.sequence <= prior.sequence):
                 raise _Exit("failed", "non_advancing_observation")
+            self._check_goal(job, frame)
             if frame.status == "terminated" and not meets(frame, step.until):
                 raise _Exit("cancelled", "episode_ended")
 
@@ -365,23 +381,28 @@ class JobQueue:
         for index in range(step.attempts + int(step.fallback is not None)):
             fallback = index == step.attempts
             action = (step.fallback if fallback else step.action).operation()
-            frame = self._frame(job)
-            if not meets(frame, step.when):
-                raise _Exit("blocked", "precondition_changed")
-            if fallback:
-                job.fallbacks += 1
-                self._publish(job, "fallback", action.name)
-            elif index:
-                job.retries += 1
-                self._publish(job, "retry", action.name)
-            if action.name not in frame.legal:
-                effect = Effect(False, "unavailable", frame.sequence, retryable=True)
-            else:
+
+            async def dispatch(progress):
+                # Re-read *inside* the operation task. Its first turn can be
+                # later than another owner's update or a successful fallback
+                # elsewhere. Use this same frame to validate the receipt.
+                frame = self._entry_frame(job)
+                if not meets(frame, step.when):
+                    raise _Exit("blocked", "precondition_changed")
+                if fallback:
+                    job.fallbacks += 1
+                    self._publish(job, "fallback", action.name)
+                elif index:
+                    job.retries += 1
+                    self._publish(job, "retry", action.name)
+                if action.name not in frame.legal:
+                    return frame, Effect(False, "unavailable", frame.sequence, retryable=True)
                 self.environment.validate(action)
                 self._publish(job, "dispatch", action.name)
                 job.calls += 1
-                effect = await self._guarded(job, lambda progress: self.environment.dispatch(action, frame, progress),
-                                             limit - time.monotonic(), stall=step.stall)
+                return frame, await self.environment.dispatch(action, frame, progress)
+
+            frame, effect = await self._guarded(job, dispatch, limit - time.monotonic(), stall=step.stall)
             if not isinstance(effect, Effect):
                 raise _Exit("failed", "invalid_receipt")
             after = self._frame(job, terminal=True)
@@ -424,16 +445,26 @@ class JobQueue:
                     high, last = float(value), now
                     self._publish(job, "progress", progress=high)
 
-        operation = asyncio.create_task(run(progress))
+        def check():
+            self._live(job)
+            now = time.monotonic()
+            if now >= deadline:
+                raise _Exit("expired", "step_deadline")
+            if now >= last + stall:
+                raise _Exit("blocked", "no_progress")
+            return now
+
+        async def enter():
+            # Cancellation or expiry can win between create_task and the
+            # first turn of this coroutine, before any adapter code runs.
+            check()
+            return await run(progress)
+
+        operation = asyncio.create_task(enter())
         stopped = asyncio.create_task(job.stop.wait())
         try:
             while True:
-                self._live(job)
-                now = time.monotonic()
-                if now >= deadline:
-                    raise _Exit("expired", "step_deadline")
-                if now >= last + stall:
-                    raise _Exit("blocked", "no_progress")
+                now = check()
                 if operation.done():
                     if operation.cancelled():
                         raise _Exit("cancelled", "operation_cancelled")

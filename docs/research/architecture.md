@@ -318,3 +318,55 @@ Every pair retained the same ballot. Each delegated listener confirmed exactly o
 The timings are sums across runs. The largest interval between scripted frames was 637 ms in the first recording and 122 ms in the repeat. These measurements support the change in scheduling work. They do not measure persuasion, win rate or human response time.
 
 To collect new observations run `python scripts/vigil_deliberation.py --output build/meeting-fresh`. To check the archived measurements use `python scripts/replay_research.py --group core --output build/replay-meeting`. The first capture (`10871a9`) opted in to the separate listener experimentally. The second (`7ee9a93`) used the shipped behaviour with an opt-out comparison. Each original score omitted its configuration digest. The scorer at `dac30e6` checked the old scores and added the digest while retaining byte-identical rows and the original manifests in `measurement.json`. `scripts/verify_research.py --history` checks both source sets against Git.
+
+## Cancelling a macro before its first command
+
+A worker can pick a queued recipe, schedule its actuator and yield. A task
+already on the event loop then gets a turn **before** the actuator. In
+`f24fbee` the worker noticed cancellation in its watchdog, but the scheduled
+operation could enter the adapter first. A caller saw a cancelled ticket
+with zero confirmations even when the environment changed.
+
+The [benchmark](../../runtime/benchmarks/macro_entry.py) places one task
+between scheduling and adapter entry, checking that this order was
+actually reached. A basket accepts a command only with the exact current
+frame. All six cases have the same delivery goal. Each row below covers
+1,000 repetitions per implementation. The second pair of runs reversed
+the order and produced identical counts.
+
+| Intervening event | Old entries / effects | Revised entries / effects | Revised result for original task |
+| --- | ---: | ---: | --- |
+| None | 1000 / 1000 | 1000 / 1000 | Goal confirmed |
+| Ticket cancelled | 1000 / 1000 | 0 / 0 | Cancelled |
+| Higher priority rescue | 1000 / 1000 | 0 / 0 | Preempted, all rescues confirmed |
+| Another agent fulfilled the goal | 1000 / 0 | 0 / 0 | Goal confirmed without a dispatch |
+| Weather changed | 1000 / 0 | 1000 / 1000 | Current observation accepted |
+| Packing became unavailable | 1000 / 0 | 0 / 0 | Unavailable |
+
+The old adapter correctly rejected stale frames. An independent weather
+update still prevented delivery. [JobQueue](../../runtime/actor_autonomy/jobs.py)
+now checks cancellation, lifetime, per-step deadline and progress timeout
+on the actuator's first turn. It validates the current frame, generation,
+action mask and conditions before counting a dispatch. A newly observed
+goal can also end a wait, even when the local condition for waking up is
+still false. This matters when a second player delivers the requested item.
+
+Control median ticket times in microseconds were 134.37 and 135.58 before,
+139.75 and 137.37 after. The corresponding p95 times were 166.54 and
+172.17 before, 192.21 and 169.17 after. The two real-time game workers
+continued to run during this short local benchmark. It measures a forced
+interleaving without network delay. It does not measure how frequently a
+user hits this race in a game. Commands already sent remain subject to the
+adapter's cancellation and receipt semantics.
+
+To reproduce from the project root use the same Python and dependencies
+for both runs. Only the library on the import path changes. The temporary
+checkout below contains no game logs.
+
+```sh
+baseline="$(mktemp -d)"
+git archive f24fbee runtime | tar -xf - -C "$baseline"
+PYTHONPATH="$baseline/runtime" python runtime/benchmarks/macro_entry.py --repeats 1000
+PYTHONPATH=runtime python runtime/benchmarks/macro_entry.py --repeats 1000
+python -m pytest runtime/tests/test_autonomy_jobs.py -q -o asyncio_mode=auto
+```
