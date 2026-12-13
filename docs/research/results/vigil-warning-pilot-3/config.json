@@ -1,0 +1,19 @@
+{
+  "aid_window": true,
+  "build": {
+    "assembly": "78d2ce6094ad53cfadddc35707b3a501f044450b91ac2c45bd2b3670e5333b4a",
+    "executable": "2d11eec7e036fc552a6a69bdb902387a402d3ced657188e9c87a35fe6bb245da"
+  },
+  "channels": "personal",
+  "conduct": "delayed",
+  "convene": true,
+  "memory": "evidence",
+  "renew": true,
+  "seats": 4,
+  "seconds": 360,
+  "seeds": [
+    2599
+  ],
+  "silent": false,
+  "study": "vigil.social.v2"
+}

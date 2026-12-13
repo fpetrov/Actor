@@ -1118,6 +1118,26 @@
       "entry": "scripts/vigil_waiting.py",
       "status": "field"
     },
+    "vigil-warning-pilot-0": {
+      "code": "4e3a6086f2fdbb477a01ac30d90dc71c4c98ae9e",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-warning-pilot-1": {
+      "code": "4e3a6086f2fdbb477a01ac30d90dc71c4c98ae9e",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-warning-pilot-2": {
+      "code": "4e3a6086f2fdbb477a01ac30d90dc71c4c98ae9e",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-warning-pilot-3": {
+      "code": "4e3a6086f2fdbb477a01ac30d90dc71c4c98ae9e",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-withdrawal": {
       "code": "733b5c8a4c80eb6b149f09344d9d418a2b690242",
       "entry": "scripts/vigil_exchange.py",

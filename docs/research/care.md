@@ -399,6 +399,26 @@ python scripts/play_vigil.py --model build/heed.json --seats 4 --name Иней -
 
 Use `notice` to observe without waiting, or `delayed` to start the check at six seconds. The ordinary `standard` policy is unchanged.
 
+### Warning pilots before the paired watches
+
+These four complete watches on `4e3a608` checked registration, exposure and actual rest separately. Each had four participants, personal channels and one council. All four authorities and 16 guest logs passed. The starts differ, so differences between rows do not estimate the effect of a pause.
+
+| Start | Policy | Heard / within the restriction | Warning rest, s | Approaches / cancelled / next job shelter | Later went back to the same person | Treatments |
+|---|---|---:|---:|---:|---:|---:|
+| [2596](results/vigil-warning-pilot-0/report.json) | Observe | 3 / 0 | 0 | 19 / 14 / 11 | 2 | 3 |
+| [2597](results/vigil-warning-pilot-1/report.json) | Observe | 3 / 0 | 0 | 7 / 4 / 0 | 0 | 4 |
+| [2598](results/vigil-warning-pilot-2/report.json) | Immediate | 2 / 2 | 1.413 | 7 / 6 / 4 | 4 | 1 |
+| [2599](results/vigil-warning-pilot-3/report.json) | At six seconds | 3 / 2 | 0 | 3 / 3 / 1 | 1 | 0 |
+
+An eligible observation need not cause idleness. In 2598 two listeners met the conditions 1.682 and 1.718 seconds after the call. Only the first registered a warning wait. The other was already surveying. In both records the next approach ended with a turn to shelter. In 2599 two listeners met the conditions with a delay and neither registered warning rest. The first two controls had zero eligible observations by construction, since they impose no restriction.
+
+```sh
+python scripts/vigil_social.py --player "$PLAYER" --seeds 2596 --seats 4 --seconds 360 \
+    --channels personal --aid-window --conduct notice --output build/warning-2596
+```
+
+To repeat the other cases, change the output directory, seed and conduct according to the table. Use `notice`, `heed` and `delayed` for observation, immediate response and the six-second delay respectively.
+
 ## When stopping a job is part of getting well
 
 The night patrol can leave a traveller [wounded and bleeding](../../Agents%20Arena/Assets/FordFlat/FordVillagePatrolNight.cs). While bleeding, the owner can still move more slowly. With a bandage available, the [game helps that owner first](../../Agents%20Arena/Assets/FordFlat/FordFlatItems.cs), even if a second patient is nearby. Clearing the wound changes the [generation](../../runtime/actor_vigil/jobs.py) of the controlled seat. The running job loses its permission to act.
