@@ -58,3 +58,65 @@ def answer(book, floor, seated, prompt, now):
     if intent == "uncertain" and (book.direct or mine & {"accuse", "report", "change", "recognize", "mirror"}):
         return None
     return Statement(intent)
+
+
+def unfinished(floor, players):
+    """One question anchored to an unresolved statement in this public exchange."""
+    if not floor or any(r.intent in ("ask_basis", "ask_opinion") for r in floor):
+        return None
+    last = next((r for r in reversed(floor) if r.speaker in players), None)
+    if last is None or last.intent == "unknown" or last.intent in INVITATIONS:
+        return None
+    public = [r for r in floor if r.speaker in players and not r.target]
+    charges = [r for r in public if r.note.concern and r.subject in players and r.subject != r.speaker]
+    if not charges:
+        return None
+    # Ask about a bare accusation first. A witness who has already explained
+    # a sighting should not have to repeat it every time the room falls quiet.
+    for claim in reversed(charges):
+        if claim.intent != "accuse":
+            continue
+        own = [r for r in public if r.speaker == claim.speaker]
+        if (own[-1] is claim and len(own) <= 2
+                and not any(r.note.first_hand and r.subject == claim.subject for r in own)
+                and not any(r.number > claim.number and r.intent == "challenge" for r in public)):
+            return "ask_basis", claim
+    # Give a person who denied or challenged an accusation a chance to
+    # suggest an alternative. Never nominate someone simply for being quiet.
+    for reply in reversed(public):
+        accused = {r.subject for r in charges if r.number < reply.number}
+        if not (reply.intent == "deny" and reply.speaker in accused
+                or reply.intent == "defend" and reply.subject in accused):
+            continue
+        own = [r for r in public if r.speaker == reply.speaker]
+        if len(own) <= 2 and not any(r.note.concern or r.intent == "caution" for r in own):
+            return "ask_opinion", reply
+    return None
+
+
+def follow_up(book, seated, now, elapsed, duration):
+    """Give the floor back to a speaker, using only public timing and turns."""
+    if duration < 55 or not 23 <= elapsed <= 37 or book.counts["missed"]:
+        return None
+    floor = [r for r in book.turns if r.day == book.day and r.mode == "council"]
+    players = set(book.names) & seated
+    if book.me not in players or not floor or now - floor[-1].when < 9.5:
+        return None
+    issue = unfinished(floor, players)
+    if not issue:
+        return None
+    intent, point = issue
+    spoken = Counter(r.speaker for r in floor)
+    eligible = sorted((s for s in players if s != point.speaker and spoken[s] <= 2),
+                      key=lambda s: (spoken[s], s))
+    if book.me not in eligible:
+        return None
+    # Different listeners learn about a new line only on their next receipt.
+    # No private event, personal sequence number or seat's role affects priority.
+    gap = 1.6 * eligible.index(book.me)
+    early = 23.5 + .83 * (sorted(players).index(point.speaker) % 4)
+    # Give each person a short, separate opportunity. On a late wake
+    # never catch up all the missed questions on the same tick.
+    if not 0 <= min(elapsed - early, now - floor[-1].when - 9.5) - gap < 1.1:
+        return None
+    return Statement(intent, point.speaker), point.number

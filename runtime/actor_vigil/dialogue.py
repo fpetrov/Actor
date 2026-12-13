@@ -219,6 +219,12 @@ class Statement:
 
 
 def phrase(statement: Statement, names, variation=0):
+    if statement.intent in QUESTIONS:
+        forms = QUESTIONS[statement.intent]
+        words = _fill(forms[variation % len(forms)], statement, names)
+        if _addressed_question(normalize(words), Lexicon(names)) != statement:
+            raise ValueError("Cannot address this speaker unambiguously")
+        return words
     variants = SAYINGS[statement.intent]
     return _fill(variants[variation % len(variants)], statement, names)
 
@@ -391,6 +397,11 @@ _SHORT = (
     ("invite_bell", re.compile(r"созовешь сход|ударишь в колокол|can you ring the bell")),
 )
 _NAME = r"(?P<who>[\w-]+(?: [\w-]+){0,3}(?: · [0-9]{1,10})?)"
+QUESTIONS = {
+    "ask_basis": ("{who}, почему ты так думаешь?", "{who}, а почему?", "{who}, почему?"),
+    "ask_opinion": ("{who}, кого ты подозреваешь?", "{who}, ты кого подозреваешь?",
+                    "{who}, есть у тебя подозрения?"),
+}
 _HANDLE = re.compile(_NAME)
 _QUESTIONS = (
     ("ask", re.compile(r"что (?:ты )?(?:видел|заметил)а?|ты что(?:-нибудь)? (?:видел|заметил)а?|"
@@ -507,11 +518,15 @@ class Proposal:
     reply: int = 0
 
     def render(self, names, variation=0):
+        if self.statement.intent in QUESTIONS and (self.voice != "council" or self.target):
+            raise ValueError("A public follow-up needs the council floor")
         text = phrase(self.statement, names, variation)
         return Utterance(voice=self.voice, target=self.target or None, text=text).model_dump(exclude_none=True)
 
     def speak(self, names, seat, day, calls=0, *, informal=False):
         note = self.statement
+        if note.intent in QUESTIONS:
+            return self.render(names, seat + day)
         slot = public_form(note.intent, seat, day, self.voice == "council", calls)
         form = (OPINION if self.voice == "council" and note.intent == "accuse" and informal
                 else SPOKEN[note.intent][slot])

@@ -82,7 +82,8 @@ def expected_audience(v, plan, others):
 class Initiative:
     """Choose at most once per opportunity. No provider waits in this loop."""
     def __init__(self, ledger, *, select=None, max_choices=48, audience=False,
-                 clarify="passing", wording=None, early_cover=False, informal=False, late_visit=False):
+                 clarify="passing", wording=None, early_cover=False, informal=False, late_visit=False,
+                 follow_up=False):
         if clarify not in clarification.MODES:
             raise ValueError("Unknown clarification strategy")
         self.clarify, self.wording = clarify, wording
@@ -97,6 +98,7 @@ class Initiative:
         self.encounter_group = ()
         self.encounter_since = 0.
         self.early_cover, self.informal = early_cover, informal
+        self.follow_up = follow_up
         self.visit_end = visits.end(late_visit)
 
     def _opportunities(self, frame, v, now):
@@ -109,6 +111,11 @@ class Initiative:
             if b.channels_used["council"] >= 4 or now - b.last_send < 2.4:
                 return
             for choice in self.at_fire(v, now):
+                if self.follow_up and v.discussion_seconds >= 55 and choice.topic in ("basis", "opinion"):
+                    question = next((r for r in reversed(b.turns)
+                                     if r.number == choice.options[0].reply), None)
+                    if question and now - question.when < 1.1 + .15 * (self.index % 3):
+                        return
                 # In a longer discussion leave room for a late accusation
                 # or a question from a player still composing their point.
                 if v.discussion_seconds >= 45:
@@ -119,6 +126,14 @@ class Initiative:
                                          b.channels_used["council"] >= 3 and w.phase_seconds_left > 12):
                         continue
                 yield choice
+            if (self.follow_up and b.channels_used["council"] <= 2 and now - b.last_send >= 5
+                    and (b.day, "follow_up", 0) not in self.handled):
+                length = v.discussion_seconds
+                proposal = discussion.follow_up(b, {s.person_ref for s in v.council.seats}, now,
+                                                length - w.phase_seconds_left, length)
+                if proposal:
+                    question, link = proposal
+                    yield Choice("follow_up", 0, (Proposal(question, "council", reply=link), None))
         elif v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
             if sum(b.channels_used.values()) - b.channels_used["council"] >= 9:
                 return

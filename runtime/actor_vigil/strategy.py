@@ -17,6 +17,7 @@ SPEC = "vigil.strategy.v1"
 OPENING_SPEC = "vigil.strategy.v2"
 DIALOGUE_SPEC = "vigil.strategy.v3"
 WITNESS_SPEC = "vigil.strategy.v4"
+DISCUSSION_SPEC = "vigil.strategy.v5"
 MODES = ("rules", "ensemble", *learn.Q_MODES)
 MAX_BYTES = 65_536
 
@@ -54,20 +55,27 @@ def _model(data):
 def _validate(body):
     fields = {"spec", "mode", "memory", "conduct", "teachers", "values", "sources"}
     wanted = set()
-    if type(body) is not dict or body.get("spec") not in (SPEC, OPENING_SPEC, DIALOGUE_SPEC, WITNESS_SPEC):
+    if type(body) is not dict or body.get("spec") not in (SPEC, OPENING_SPEC, DIALOGUE_SPEC, WITNESS_SPEC,
+                                                          DISCUSSION_SPEC):
         raise ValueError("Unknown Vigil strategy settings")
-    supplement = body["spec"] == WITNESS_SPEC
+    follow_up = body["spec"] == DISCUSSION_SPEC
+    if follow_up:
+        fields.add("follow_up")
+        if body.get("follow_up") is not True:
+            raise ValueError("Expected the council follow-up setting")
+    supplement = body["spec"] == WITNESS_SPEC or follow_up and "witness" in body
     if supplement:
         if body.get("mode") != "rules" or body.get("memory") != "evidence":
             raise ValueError("Witness advice only supplements the evidence rule")
         fields.add("witness")
         wanted.add("witness")
         testimony.restore(body.get("witness"))
-    if body["spec"] == DIALOGUE_SPEC or supplement and "clarify" in body:
+    if body["spec"] == DIALOGUE_SPEC or (supplement or follow_up) and "clarify" in body:
         fields.add("clarify")
         if body.get("clarify") not in clarification.MODES:
             raise ValueError("Unknown clarification mode")
-    if body["spec"] == OPENING_SPEC or body["spec"] in (DIALOGUE_SPEC, WITNESS_SPEC) and "first_jobs" in body:
+    if (body["spec"] == OPENING_SPEC or
+            body["spec"] in (DIALOGUE_SPEC, WITNESS_SPEC, DISCUSSION_SPEC) and "first_jobs" in body):
         fields.add("first_jobs")
         wanted.add("opening")
         if type(body.get("first_jobs")) is not list:
@@ -112,7 +120,7 @@ class Profile:
 
     def witness_selector(self, *, apply=True):
         data = json.loads(self._settings)
-        if data["spec"] != WITNESS_SPEC:
+        if "witness" not in data:
             raise ValueError("No testimony table in this profile")
         return testimony.Selector(testimony.restore(data["witness"]), apply=apply)
 
@@ -125,7 +133,7 @@ class Profile:
             choice = self.witness_selector()
             sources = choice.sources
         view = Perspective(memory=data["memory"], select=choice, conduct=data["conduct"], sightings=sightings,
-                           clarify=data.get("clarify", "passing"))
+                           clarify=data.get("clarify", "passing"), follow_up=data.get("follow_up", False))
         if "first_jobs" in data:
             view.first_job = FirstJob(Opening(tuple(data["first_jobs"])))
         view.strategy_sources = sources
@@ -136,7 +144,9 @@ class Profile:
 
 
 def build(*, mode, memory="evidence", conduct="standard", teachers=None, values=None, sources=None,
-          first_jobs=None, clarify=None, witness=None):
+          first_jobs=None, clarify=None, witness=None, follow_up=False):
+    if type(follow_up) is not bool:
+        raise ValueError("Expected a boolean council follow-up setting")
     body = dict(spec=SPEC, mode=mode, memory=memory, conduct=conduct,
                 teachers={} if teachers is None else teachers, values=values,
                 sources={} if sources is None else sources)
@@ -146,6 +156,8 @@ def build(*, mode, memory="evidence", conduct="standard", teachers=None, values=
         body.update(spec=DIALOGUE_SPEC, clarify=clarify)
     if witness is not None:
         body.update(spec=WITNESS_SPEC, witness=witness)
+    if follow_up:
+        body.update(spec=DISCUSSION_SPEC, follow_up=True)
     data = Profile(fingerprint(body), canonical(body))
     if len(data.encode()) > MAX_BYTES:
         raise ValueError("Oversized Vigil strategy")
@@ -177,7 +189,7 @@ def load(path):
         raise ValueError("Expected a valid local Vigil strategy file") from None
 
 
-def varied(agents: int) -> tuple[Profile, ...]:
+def varied(agents: int, *, follow_up=True) -> tuple[Profile, ...]:
     """A local demonstration. Assign before a watch, independently of hidden roles."""
     if type(agents) is not int or not 1 <= agents <= 8:
         raise ValueError("Choose one to eight controlled seats")
@@ -185,4 +197,4 @@ def varied(agents: int) -> tuple[Profile, ...]:
     seats = (("sharing", "evidence"), ("sharing", "recent"), ("frugal", "evidence"),
              ("combined", "evidence"), ("pledges", "direct"), ("audience", "mixture"),
              ("standby", "recent"), ("attentive", "evidence"))
-    return tuple(build(mode="rules", conduct=c, memory=m) for c, m in seats[:agents])
+    return tuple(build(mode="rules", conduct=c, memory=m, follow_up=follow_up) for c, m in seats[:agents])
