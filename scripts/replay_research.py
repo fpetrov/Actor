@@ -148,6 +148,10 @@ def studies():
         yield Case(name, "transit", (ROOT / "scripts/vigil_transit.py", "--config", DATA / "transit/v1.json",
                                      "--rules-version", "1", "--matrix", RESULTS / name / "matrix.json"),
                    ("matrix.json",))
+    for name in ("vigil-footprint-morning", "vigil-footprint-council"):
+        if (RESULTS / name).is_dir():
+            yield Case(name, "render", (ROOT / "scripts/vigil_footprint.py", "--replay",
+                                       RESULTS / name), ("blocks.json",))
     for name in ("vigil-frames-before", "vigil-frames"):
         if (RESULTS / name).is_dir():
             yield Case(name, "render", (ROOT / "scripts/vigil_frames.py", "replay", "--path",
