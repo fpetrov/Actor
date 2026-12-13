@@ -1,0 +1,68 @@
+{
+  "arms": {
+    "order": {
+      "channels": "personal",
+      "first_jobs": [
+        "order",
+        "order",
+        "order",
+        "order",
+        "order",
+        "order"
+      ],
+      "memory": "evidence",
+      "silent": false
+    },
+    "provision": {
+      "channels": "personal",
+      "first_jobs": [
+        "provision",
+        "provision",
+        "provision",
+        "provision",
+        "provision",
+        "provision"
+      ],
+      "memory": "evidence",
+      "silent": false
+    },
+    "selective": {
+      "channels": "personal",
+      "first_jobs": [
+        "provision",
+        "order",
+        "order",
+        "order",
+        "order",
+        "order"
+      ],
+      "memory": "evidence",
+      "silent": false
+    }
+  },
+  "opening_fit": "dd764dd7ccc2574e68141441c8d50b3ef13c27b41061caf2126c10c3fd417d75",
+  "order_seed": 239989,
+  "reference": "order",
+  "seats": 4,
+  "seconds": 360,
+  "seeds": [
+    2901,
+    2903,
+    2907,
+    2909,
+    2913,
+    2915,
+    2919,
+    2921,
+    2925,
+    2927,
+    2931,
+    2933,
+    2937,
+    2939,
+    2943,
+    2945
+  ],
+  "study": "vigil.panel.v1",
+  "team_fit": "98b22b2d7aaa7af962cec369079b8c3dcbf0771fe9a8a2019bdd9ad9ceb9b1c1"
+}

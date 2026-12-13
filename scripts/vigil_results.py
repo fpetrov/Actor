@@ -63,6 +63,7 @@ EXTRA = {
 }
 EXTRA["verdict-minute"] = (*EXTRA["verdict"], *council_time.METRICS)
 EXTRA["visits"] = ("covert_claims", *visits.METRICS)
+EXTRA["steward"] = (*EXTRA["morning"], "opening_purchases")
 
 
 def measured(value):

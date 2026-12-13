@@ -60,6 +60,7 @@ class Panel(BaseModel):
     reference: Name
     arms: dict[Name, Arm] = Field(min_length=2, max_length=16)
     opening_fit: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
+    team_fit: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
     witness_profile: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
@@ -94,6 +95,8 @@ class Panel(BaseModel):
             raise ValueError("Require the same discussion clock and verdicts in every arm")
         if any((a.first_jobs is None) != (self.opening_fit is None) for a in self.arms.values()):
             raise ValueError("Opening prescriptions and training archive must apply to the full panel")
+        if self.team_fit is not None and self.opening_fit is None:
+            raise ValueError("Group rewards require an opening archive")
         if self.witness_profile or any(a.witness for a in self.arms.values()):
             expected = {mode: Arm(channels="personal", endorsement="formal", witness=mode)
                         for mode in supplements.MODES}
@@ -210,7 +213,7 @@ def nonfirst(participants, guide):
     return sum(row["used"] - row["first"] for row in decisions)
 
 
-def cell(folder, expected, *, order_control=False):
+def cell(folder, expected, *, order_control=False, group_opening=False):
     """Reject incomplete manifests, configuration drift and nonreproducible scores."""
     match, participants, meta = trajectories(folder, expected)
     report = files.read_json(folder / "report.json")
@@ -219,6 +222,8 @@ def cell(folder, expected, *, order_control=False):
         raise ValueError("Cell report differs from trajectories")
     if order_control:
         match = dict(match, nonfirst=nonfirst(participants, expected.get("strategy", {}).get("guide")))
+    if group_opening:
+        match = dict(match, opening_purchases=sum(p["morning"]["chosen"] == "provision" for p in participants))
     return match, files.digest(meta["source_sha256"]), files.checksum(folder / "manifest.json")
 
 
@@ -296,6 +301,8 @@ def cohort(rows):
             if c["morning_seats"] != c["villagers"]:
                 raise ValueError("Each civilian belongs in the preparation denominator")
             metrics[seed]["opening_choices"] = c["morning_eligible"]
+            if "opening_purchases" in row:
+                metrics[seed]["opening_purchases"] = row["opening_purchases"]
             for measure in ("work", "kit", "ready"):
                 metrics[seed]["morning_" + measure + "_s"] = c["morning_" + measure] / (10 * c["villagers"])
         if c.get("reword_games"):
@@ -322,7 +329,10 @@ def cohort(rows):
 
 def check_opening(panel, build, folder):
     if panel.opening_fit is not None:
-        from vigil_morning import transfer
+        if panel.team_fit is not None:
+            from vigil_steward import transfer
+        else:
+            from vigil_morning import transfer
         if folder is None or transfer(folder, build) != panel.model_dump():
             raise ValueError("Use the complete frozen opening plan with the matching training archive")
     elif folder is not None:
@@ -513,7 +523,7 @@ def score(panel, root, output, *, opening=None):
     for seed, name in panel.order():
         path = root / f"{seed}-{name}"
         row, sha, origin = cell(path, panel.settings(seed, name, config["build"], config.get("guides")),
-                                order_control=order_control)
+                                order_control=order_control, group_opening=panel.team_fit is not None)
         if (signature and signature != sha) or setups.setdefault(seed, row["fingerprint"]) != row["fingerprint"]:
             raise ValueError("Cannot compare different code or different initial conditions")
         signature = sha
@@ -541,6 +551,8 @@ def score(panel, root, output, *, opening=None):
                               **conduct_pair(panel, reports, "heed", "delayed"),
                               "totals": {k: v[0] for k, v in reports.items()}}),
                [sys.modules[__name__], bells, conversations, stats, files, standby, positions, alerts, warnings, recovery,
+                *([sys.modules["vigil_steward"], sys.modules["vigil_morning"], morning]
+                  if panel.team_fit is not None else []),
                 *([council_time] if panel.arms[panel.reference].discussion_seconds else []),
                 *([visits, meetings] if panel.arms[panel.reference].conduct in meetings.MODES else [])])
     files.verify(output)

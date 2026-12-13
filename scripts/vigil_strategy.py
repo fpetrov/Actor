@@ -23,11 +23,11 @@ def witness_packet(path):
 
 
 def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=None, fitted=None, teachers=None,
-                    opening=None, clarify=None, witness=None):
+                    opening=None, team_opening=None, clarify=None, witness=None):
     language = mode in ("ensemble", "hybrid")
     learned = mode in Q_MODES
     if (language != (decisions is not None) or learned != (fitted is not None)
-            or not language and teachers is not None):
+            or not language and teachers is not None or opening is not None and team_opening is not None):
         raise ValueError("Provide only the inputs for the requested policy")
     labels, values, sources = {}, None, {}
     if language:
@@ -53,6 +53,11 @@ def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=No
             raise ValueError("A pilot cannot set first-job choices")
         first_jobs = report["choices"]
         sources["opening"] = artifacts.checksum(opening / "report.json")
+    if team_opening is not None:
+        import vigil_steward
+        report = vigil_steward.fit(team_opening)
+        first_jobs = report["choices"]
+        sources["opening"] = artifacts.digest(report)
     supplement = None
     if witness is not None:
         supplement = witness_packet(witness)
@@ -71,13 +76,16 @@ def main(argv=None):
     parser.add_argument("--decisions", type=Path, help="verified counsel study with finite labels")
     parser.add_argument("--teachers", nargs="+", help="optional subset of the recorded advisors")
     parser.add_argument("--fitted", type=Path, help="verified output of vigil_guides.py")
-    parser.add_argument("--opening", type=Path, help="verified training output of vigil_morning.py")
+    opening = parser.add_mutually_exclusive_group()
+    opening.add_argument("--opening", type=Path, help="verified training output of vigil_morning.py")
+    opening.add_argument("--team-opening", type=Path, help="refit the same opening triplets on all three civilians")
     parser.add_argument("--witness", type=Path, help="verified anonymous vigil_claims training archive")
     parser.add_argument("--output", type=Path, required=True, help="new JSON strategy file")
     args = parser.parse_args(argv)
     profile = compile_profile(args.mode, memory=args.memory, conduct=args.conduct,
                               decisions=args.decisions, fitted=args.fitted, teachers=args.teachers,
-                              opening=args.opening, clarify=args.clarify, witness=args.witness)
+                              opening=args.opening, team_opening=args.team_opening,
+                              clarify=args.clarify, witness=args.witness)
     with args.output.open("xb") as sink:
         sink.write(profile.encode())
     if settings.load(args.output) != profile:

@@ -217,6 +217,13 @@ def test_keep_proposal_sources_and_timing_but_drop_extra_text_or_key():
                 dict(attack=1), dict(order=1), dict(search=1, provision=2), dict(provision=4), dict(provision=0)):
         with pytest.raises(ValueError):
             gate.assess(opening, dict(sample, opening_choices=bad), {"morning": "4"*64})
+    steward = gate.BRAINS["steward"]
+    for decisions in (dict(order=1), dict(order=2, provision=1), dict(provision=1)):
+        row = dict(sample, seed=steward.seed, opening_choices=decisions)
+        assert gate.assess(steward, row, {"steward": "4"*64})["opening_choices"] == decisions
+    for invalid in (None, {}, dict(order=1, provision=2), dict(order=False), dict(order=4), dict(search=1)):
+        with pytest.raises(ValueError):
+            gate.assess(steward, dict(sample, seed=steward.seed, opening_choices=invalid), {"steward": "4"*64})
 
 
 def test_group_invariants_and_controller_invitations():

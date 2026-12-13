@@ -118,7 +118,10 @@ def check_policies(root, label, cfg):
     vigil_budget.audit(root / label, decisions=root / "counsel-v1")
     plan = cfg["panel"]
     if "opening_fit" in plan:
-        from vigil_morning import transfer
+        if "team_fit" in plan:
+            from vigil_steward import transfer
+        else:
+            from vigil_morning import transfer
         if transfer(root / "vigil-morning-fit", cfg["build"]) != plan:
             raise ValueError("First-job policy, training set or reserved test changed")
     for arm, spec in plan["arms"].items():

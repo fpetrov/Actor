@@ -171,3 +171,23 @@ The exploratory refit changed the purchase decision for five professions. Only t
 **Protocol before collection.** Compare three assignments. All eligible villagers receive an order, all receive an early purchase as in the individual fit, or they receive the new profession policy. Four seats with the original trade rotation and personal channels. Use the 16 starts `2901 + 6k` and `2903 + 6k` for integers `k` from 0 through 7, for 48 new watches. The Lamplighter is in the fourth or second lobby position respectively. The roster is intentionally enriched for the job affected by the policy. Roles stay hidden. Keep every start, including those where the Lamplighter cannot choose or is marked. Use order seed 239989. Each run is limited to 360 seconds.
 
 **Primary.** Use the same 45-second overlap averaged across all three civilians. Compare selective buying with taking an order and with universal buying. Report the two paired means and 95% resampling intervals, direction on every start and exact two-sided sign tests adjusted together with Holm. Do not count more than one paired observation per start. Check the actual number of purchase choices. Treat work and bandage time, group contributions, voting, survival, rescues, runtime costs and village wins as secondary. This estimate applies to the tested rosters only. Retain the default agenda if the new strategy only beats one comparator or comes with lost work or survival.
+
+### Reproduce the village policy
+
+Use the [original training archive](../../docs/research/results/vigil-morning-fit) and the [minute client](../../docs/research/reproduce.md). The [shared estimates](steward-fit.json), [agenda](../../examples/vigil/steward.json) and [assignment](../vigil-social/steward.json) can be regenerated before starting any match. Use fresh output names.
+
+```sh
+TRAIN=docs/research/results/vigil-morning-fit
+python scripts/vigil_steward.py --training "$TRAIN" --output build/shared-fit.json
+cmp build/shared-fit.json experiments/vigil-morning/steward-fit.json
+python scripts/vigil_strategy.py --mode rules --team-opening "$TRAIN" --output build/steward.json
+cmp build/steward.json examples/vigil/steward.json
+python scripts/vigil_steward.py --training "$TRAIN" --player "$PLAYER" --output build/shared-plan.json
+cmp build/shared-plan.json experiments/vigil-social/steward.json
+python scripts/vigil_matrix.py run --config build/shared-plan.json --opening "$TRAIN" \
+  --player "$PLAYER" --root build/shared-rooms
+python scripts/vigil_matrix.py score --config build/shared-plan.json --opening "$TRAIN" \
+  --root build/shared-rooms --output build/shared-scores
+```
+
+`--team-opening` selects the reward when compiling an agent. `--opening` on the matrix commands supplies the evidence for either design. The runner and scorer derive the required reward from the signed-off plan, recompute both checksums and reject modified starts, assignments and builds. The only data sent to the decision code are the first actions. `opening_purchases` counts initial purchase **decisions**. A failed trip can still count as a decision. The kit and readiness metrics require observations of an actual bandage.

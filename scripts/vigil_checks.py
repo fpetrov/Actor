@@ -79,6 +79,7 @@ BRAINS = {
     "witness": Case("actorctl", 4, 2497, brain="vigil-company", profile="witness"),
     "visit": Case("actorctl", 4, 2795, brain="vigil-company", profile="visit"),
     "morning": Case("actorctl", 4, 1750, brain="vigil-company", profile="morning"),
+    "steward": Case("actorctl", 4, 2951, brain="vigil-company", profile="steward"),
 }
 LOCAL = {
     "local-cli": Case("actorctl", 4, 660, brain="vigil-local"),
@@ -183,6 +184,13 @@ def participation(c, row, profiles):
             # but different first action would fail to test this installation.
             require(type(chosen) is dict and chosen.keys() == {"provision"}
                     and type(chosen["provision"]) is int and 1 <= chosen["provision"] < agents)
+            data["opening_choices"] = dict(chosen)
+        if c.profile == "steward":
+            chosen = row.get("opening_choices")
+            # The room has at most one Lamplighter and it may be the marked seat.
+            require(type(chosen) is dict and chosen.keys() <= {"order", "provision"}
+                    and all(type(n) is int and n > 0 for n in chosen.values())
+                    and chosen.get("provision", 0) <= 1 and 1 <= sum(chosen.values()) < agents)
             data["opening_choices"] = dict(chosen)
         data["proposals"] = numbers(row["proposals"], *(k for k in ("ensemble", "q", "rules", "outside_scope")
                                                        if k in row["proposals"]))

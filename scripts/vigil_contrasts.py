@@ -233,11 +233,7 @@ def standby(panel):
                   ("early_aid", 1, "standby", "equipped")]})
 
 
-def morning(panel):
-    """Compare the direction of readiness changes across starts, separate from their size."""
-    arms = ["order", "repeat", "provision", "search"]
-    if "adaptive" in panel["arms"]:
-        arms.append("adaptive")
+def readiness(panel, arms):
     check_design(panel, arms, "order")
     ready = {}
     for arm in arms:
@@ -258,12 +254,41 @@ def morning(panel):
                 raise ValueError("Impossible joint readiness time")
         if any(x > 3 for x in integers(panel, "opening_choices", 1, arm)):
             raise ValueError("Impossible number of first actions")
+    return ready
+
+
+def morning(panel):
+    """Compare the direction of readiness changes across starts, separate from their size."""
+    arms = ["order", "repeat", "provision", "search"]
+    if "adaptive" in panel["arms"]:
+        arms.append("adaptive")
+    ready = readiness(panel, arms)
     differences = {a: [x - y for x, y in zip(ready[a], ready["order"], strict=True)] for a in arms[1:]}
     signs = {a: [(d > 0) - (d < 0) for d in ds] for a, ds in differences.items()}
     family = matched.family({a: (signs[a], 1) for a in arms[2:]})
     return stats.rounded(dict(config=panel["config"], comparisons=len(family), starts=panel["seeds"],
         seconds={a: sum(ds) / (30 * len(ds)) for a, ds in differences.items()},
         families={"direction": family}, repeat=matched.contrast(signs["repeat"])), digits=10)
+
+
+def steward(panel):
+    arms = ("order", "provision", "selective")
+    ready = readiness(panel, arms)
+    for arm in arms:
+        buyers = integers(panel, "opening_purchases", 1, arm)
+        choices = integers(panel, "opening_choices", 1, arm)
+        for b, n in zip(buyers, choices, strict=True):
+            if b > n or (arm == "order" and b) or (arm == "provision" and b != n) or (arm == "selective" and b > 1):
+                raise ValueError("Purchases disagree with assigned first jobs")
+    changes, signs = {}, {}
+    for other in arms[:2]:
+        key = "selective_minus_" + other
+        ds = [x - y for x, y in zip(ready["selective"], ready[other], strict=True)]
+        signs[key] = ([(d > 0) - (d < 0) for d in ds], 1)
+        changes[key] = stats.paired({s: x/30 for s, x in zip(panel["seeds"], ready["selective"], strict=True)},
+                                    {s: y/30 for s, y in zip(panel["seeds"], ready[other], strict=True)})
+    return stats.rounded(dict(config=panel["config"], comparisons=2, starts=panel["seeds"],
+                              seconds=changes, families={"direction": matched.family(signs)}), digits=10)
 
 
 def summarize(panel):
@@ -286,7 +311,7 @@ if __name__ == "__main__":
                "witness": witness,
                "reword": reword, "care": care, "professions": professions, "timing": timing, "sharing": sharing,
                "coordination": coordination, "routes": routes, "families-live": families, "standby": standby,
-               "warnings": warnings, "visits": visits, "morning": morning}
+               "warnings": warnings, "visits": visits, "morning": morning, "steward": steward}
     p.add_argument("--panel", choices=reports, default="agents")
     p.add_argument("--results", type=Path, default=scores.DOCS / "results")
     args = p.parse_args()
