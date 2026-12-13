@@ -148,6 +148,10 @@ def delay(book, view, row):
     return .38 + .63 * order.index(book.me) if order else 6.
 
 
+def reply_turn(book, view, row, now):
+    return now - row.when >= delay(book, view, row)
+
+
 def may_decline(book, view, row, now):
     """Let willing neighbours volunteer first. Never treat a refusal as a promise."""
     if row.target or row.called:
@@ -237,7 +241,7 @@ def may_repeat(book, response, row):
 
 def response(book, view, x, row, now):
     """A true offer to help requires capacity. A refusal needs no explanation of hidden goals."""
-    if now - row.when < delay(book, view, row):
+    if not reply_turn(book, view, row, now):
         return None
     if x["danger"] or x["patient"] or x["heard_request"] or x["heard_danger"] or x["wounded"]:
         return None

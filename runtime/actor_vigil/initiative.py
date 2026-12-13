@@ -339,7 +339,7 @@ class Initiative:
                     options.insert(1, propose("decline", offer.mode, target=offer.speaker, reply=offer.number))
                 yield Choice("street_reply", offer.number, tuple(options))
                 return
-            if neighbours.willing_to_chat(v, offer) and now - offer.when < neighbours.delay(b, v, offer):
+            if neighbours.willing_to_chat(v, offer) and not neighbours.reply_turn(b, v, offer, now):
                 return
         # Never widen an aside or whisper in order to answer it.
         for r in reversed(b.turns):
