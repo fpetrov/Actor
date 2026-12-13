@@ -11,6 +11,10 @@ from .play import distance
 
 
 OPEN = ("talk", "whisper")
+FIRST_REPLY = .38
+TURN_SECONDS = .63
+DELIVERY_GAP = .40
+STALE_AFTER = 6.
 OFFERS = {"stay": "along", "invite_kit": "accept_kit", "invite_bell": "accept_bell", "invite_meet": "accept_meet",
           "invite_watch": "accept_watch", "invite_order": "accept_order"}
 SMALL_TALK = discussion.INVITATIONS | {"greeting", "ask_work", "ask"}
@@ -39,7 +43,7 @@ def opportunity(book, nearby, now, *, include_direct=False):
         return None
     busy, answered, ours = set(), set(), set()
     for row in reversed(book.turns):
-        if row.day != book.day or not 0 <= now - row.when <= 6:
+        if row.day != book.day or not 0 <= now - row.when <= STALE_AFTER:
             continue
         if row.target and (row.intent in RESPONSES or row.intent == "decline"):
             # A delivered reply can be in the first frame after a reconnect.
@@ -145,11 +149,26 @@ def delay(book, view, row):
     if row.target or row.called:
         return .35
     order = _audience(book, view, row)
-    return .38 + .63 * order.index(book.me) if order else 6.
+    return FIRST_REPLY + TURN_SECONDS * order.index(book.me) if order else STALE_AFTER
 
 
 def reply_turn(book, view, row, now):
-    return now - row.when >= delay(book, view, row)
+    """Let missed turns expire when several listeners wake up together."""
+    age = now - row.when
+    if row.mode != "talk" or row.target or row.called or row.intent not in SMALL_TALK:
+        return age >= delay(book, view, row)
+    order = _audience(book, view, row)
+    if not order or not FIRST_REPLY <= age <= STALE_AFTER:
+        return False
+    if len(order) == 1:
+        return True
+    # Use the original receipt time, including any pre-observation delay.
+    # Leave the next speaker time to hear the reply. The final turn can
+    # use the rest of the existing freshness window without extending it.
+    slot = math.floor((age - FIRST_REPLY) / TURN_SECONDS)
+    next_start = FIRST_REPLY + (slot + 1) * TURN_SECONDS
+    return (order[slot % len(order)] == book.me
+            and (next_start > STALE_AFTER or age < next_start - DELIVERY_GAP))
 
 
 def may_decline(book, view, row, now):
@@ -166,7 +185,7 @@ def may_decline(book, view, row, now):
     # Give even the last possible volunteer a delivery interval. A refusal
     # may expire unheard if everyone moves apart or is busy. No one stops
     # or postpones a task to wait for this extra window.
-    return now - row.when >= .38 + .63 * (len(order) + order.index(book.me))
+    return now - row.when >= FIRST_REPLY + TURN_SECONDS * (len(order) + order.index(book.me))
 
 
 def engaged(book, peer, now, *, since=0., pair=None):

@@ -57,3 +57,51 @@ def test_cannot_drop_a_case_or_a_whole_schedule():
     del rows["4-2-everyone"]
     with pytest.raises(ValueError):
         check.totals(plan, rows)
+
+
+@pytest.mark.parametrize("seats", [4, 8])
+@pytest.mark.parametrize("case", check.PROMPTS)
+@pytest.mark.parametrize("delivery", [1, 2])
+def test_the_entire_group_wakes_together_and_can_wait_to_hear_the_next_person(seats, case, delivery):
+    for gap in (5, 6, 9, 18, 27, 29, 30):
+        replies = check.listen(seats, "everyone", gap, delivery, case)
+        assert len(replies) == 1
+        assert gap <= replies[0][0] <= min(30, gap + 3)
+
+
+@pytest.mark.parametrize("gap", [6, 7, 8, 9, 31])
+@pytest.mark.parametrize("pause", ["first", "resume"])
+def test_tardy_first_neighbour_cannot_cut_in_when_the_second_is_already_due(gap, pause):
+    assert check.listen(4, pause, gap, 2) == [[6, 2]]
+
+
+@pytest.mark.parametrize("case", check.PROMPTS)
+def test_spawn_introductions_cannot_consume_the_only_remaining_turn(case, monkeypatch):
+    normal = check.turns.scene
+
+    def early(*args, **kwargs):
+        view = normal(*args, **kwargs)
+        view.watch.clock = .24
+        return view
+
+    monkeypatch.setattr(check.turns, "scene", early)
+    assert check.listen(4, "everyone", 10, 2, case) == [[12, 1]]
+    assert check.listen(4, "everyone", 27, 2, case) == [[28, 3]]
+
+
+@pytest.mark.parametrize("voice,target,called", [("talk", 0, 1), ("talk", 1, 0), ("whisper", 0, 0)])
+def test_a_named_or_quiet_turn_keeps_the_original_delay(voice, target, called):
+    from types import SimpleNamespace
+
+    request = SimpleNamespace(number=1, speaker=4, target=target, called=called, intent="greeting",
+                              day=1, mode=voice, when=2.)
+    book = SimpleNamespace(day=1, me=1, others={2, 3, 4}, turns=[request])
+    here = SimpleNamespace(x=42, y=52)
+    peers = [SimpleNamespace(ref=v, at=here, wounded=False) for v in (2, 3, 4)]
+    view = SimpleNamespace(person=lambda _: peers[-1], nearby=SimpleNamespace(people=peers))
+    assert check.neighbours.reply_turn(book, view, request, 3.2)
+    if voice == "whisper":
+        request.mode = "talk"
+        assert not check.neighbours.reply_turn(book, view, request, 3.2)
+        request.intent = "invite_kit"
+        assert check.neighbours.reply_turn(book, view, request, 3.2)
