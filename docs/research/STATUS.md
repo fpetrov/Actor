@@ -629,3 +629,7 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - Both the Unity build menu and its second-player command use `build/ford-flat/Vigil.app`. The original local profile missed it. `actorctl doctor --game vigil` reported `client_unavailable` even with a valid signed 0.14.0 client there. Moved the current app to that directory without duplication. Rechecked the signature, executable and assembly. The assembly starts with `78d2ce6094ad`.
 - The profile now finds the Unity defaults on macOS and Windows and keeps the earlier `build/vigil` layout as a fallback. The [private table](../vigil-agents.md#сыграть-с-агентами-на-одном-компьютере) uses the same resolver when `--player` is omitted. All five new cases failed before the change. All 31 table launcher tests passed afterwards. The actual doctor and both launcher modes selected the same executable on macOS. The Windows paths were tested with fixtures. A local path without a release manifest still reports `unverified_local`.
+
+## 2026-12-13 · Live follow-up at the fire
+
+- The [two-question test](listening.md#два-вопроса-за-минуту) ran at `0bb7214` using a muted 0.14.0 client, extension 1.5.0 and four ordinary guests on seed 665. The questioner received distinct answers with 38.60 s and 21.65 s remaining. The accused guest replied again with 4.72 s left. All four agents confirmed abstentions after the first ballot was checked for privacy. All five native logs passed. The speaker used all four of its conversational slots. Human typing time remains unmeasured.
