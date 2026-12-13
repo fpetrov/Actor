@@ -345,6 +345,21 @@ def install_research(python, staged, outside, environment, specification, ignore
             "minilm_wheel_sha256": hashlib.sha256(wheels[0].read_bytes()).hexdigest()}
 
 
+def failed_cases(document):
+    """Identify a failure by order within its test, without retaining parameter values."""
+    occurrences, failures = {}, []
+    for case in document.iter("testcase"):
+        module = case.get("classname", "").partition("[")[0]
+        test = case.get("name", "").partition("[")[0]
+        key = module, test
+        occurrences[key] = occurrences.get(key, 0) + 1
+        if case.find("failure") is not None or case.find("error") is not None:
+            failures.append(dict(module=module, test=test, occurrence=occurrences[key]))
+            if len(failures) == 20:
+                break
+    return failures
+
+
 def verify(args, report):
     ignored = shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info", ".pytest_cache", "dist", "build")
     with tempfile.TemporaryDirectory(prefix="actor-runtime-wheel-check-") as temporary:
@@ -449,12 +464,8 @@ def verify(args, report):
                 "source": "copied fixtures, installed wheel imports only", "model_authentication_used": False}
             # Names aid local diagnosis without recording assertions, fixture
             # values, captured output, or parameter IDs that might contain data.
-            failures = [case for case in document.iter("testcase")
-                        if case.find("failure") is not None or case.find("error") is not None]
-            if failures:
-                report["tests"]["failed_cases"] = [
-                    {"module": case.get("classname", "").split("[")[0],
-                     "test": case.get("name", "").split("[")[0]} for case in failures[:20]]
+            if failures := failed_cases(document):
+                report["tests"]["failed_cases"] = failures
         if failure:
             raise failure
         if not report.get("tests", {}).get("passed"):

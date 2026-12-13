@@ -169,7 +169,11 @@ async def test_wait_monotonic_duration_and_generic_success(session):
     ("hang", "timed_out", "timeout")])
 async def test_all_execution_paths_cleanup_zero_and_revoke_rights(session, mode, status, reason):
     skill = Drive(mode)
-    scheduler = SkillScheduler(session, drive_registry(skill, timeout=0.03))
+    # Only the hanging drive should race a short real timer. A healthy
+    # drive yields for 10 ms and can resume later on a busy test host.
+    # Admission, completion and exact equality use the clock test below.
+    registry = drive_registry(skill, timeout=.03) if mode == "hang" else drive_registry(skill)
+    scheduler = SkillScheduler(session, registry)
     result = await scheduler.run("test.drive", {})
     assert (result.status, result.reason) == (status, reason)
     assert skill.cleanups == 1

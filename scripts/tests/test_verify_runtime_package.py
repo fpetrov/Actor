@@ -9,6 +9,26 @@ SPEC=importlib.util.spec_from_file_location("verify_runtime_package",Path(__file
 VERIFY=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(VERIFY)
 
 
+class FailureProjectionTests(unittest.TestCase):
+    def test_count_passed_variants_without_disclosing_payloads(self):
+        result = VERIFY.ET.fromstring("""<testsuites><testsuite>
+            <testcase classname="test_demo" name="test_task[private]"/>
+            <testcase classname="test_other" name="test_task[private]"/>
+            <testcase classname="test_demo[private]" name="test_task[other]">
+              <failure message="hidden">private trace</failure></testcase>
+            <testcase classname="test_demo" name="test_run"><error/></testcase>
+        </testsuite></testsuites>""")
+        self.assertEqual(VERIFY.failed_cases(result), [
+            dict(module="test_demo", test="test_task", occurrence=2),
+            dict(module="test_demo", test="test_run", occurrence=1),
+        ])
+
+    def test_bounded_even_on_a_broken_install(self):
+        result = VERIFY.ET.fromstring("<testsuite>" + '<testcase name="test_a"><error/></testcase>' * 51
+                                      + "</testsuite>")
+        self.assertEqual([failure["occurrence"] for failure in VERIFY.failed_cases(result)], list(range(1, 21)))
+
+
 class RetainedWheelTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
