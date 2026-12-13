@@ -35,3 +35,8 @@ Check `runtime.json` for `match.result.authoritative_terminal`, reason `docked` 
 * [Package](pyproject.toml) registers the four entry points. Other Runtime users do not need this example installed. See [the adapter contract](../../docs/autonomy.md#connect-a-python-turn-game-over-the-bridge) for limits.
 
 This example measures integration. The five-step feedback controller has fixed rules. For learned policies and multiple participants see [PettingZoo](../../docs/pettingzoo.md).
+
+
+## End of a crossing
+
+It is normal for the game to finish before the Runtime has flushed its final report. When the game exits cleanly first, `actorctl join` waits up to two seconds for the Runtime exit code. The Runtime must succeed. A nonzero early client exit or an unfinished Runtime still fails. Check both `launch.json` and `runtime.json` when diagnosing a crossing. A docked client alone is insufficient evidence.

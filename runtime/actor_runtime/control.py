@@ -105,6 +105,26 @@ def stop(args):
     print(json.dumps({"stop_requested":bool(live),"scope":"exact_owned_children","already_stopped":not live}));return 0
 
 
+def _wait_participation(server, game):
+    """Allow a cleanly disconnected client to finish before the Runtime flushes its report."""
+    while (code := server.poll()) is None:
+        client_code = game.poll()
+        if client_code is None:
+            time.sleep(.2)
+            continue
+        if client_code:
+            raise ActorError("client_exited", "Game client exited before Runtime completion")
+        # Match completion is decided only by the supervised Runtime. An
+        # early clean exit (including one with no handshake) is not proof.
+        try:
+            code = server.wait(timeout=2.)
+        except subprocess.TimeoutExpired:
+            raise ActorError("client_exited", "Game client exited before Runtime completion") from None
+        break
+    if code:
+        raise ActorError("participation_failed", "Runtime stopped safely. Inspect runtime.json for its bounded result")
+
+
 def join(args):
     games=profiles()
     name=select_profile(games, args.game)
@@ -176,10 +196,7 @@ def join(args):
         state["state"]="running";write_state(output,state)
         print(f"Joining {room} with {brain}. Diagnostics: {output}",flush=True)
         print("Ctrl-C stops this owned Runtime and client. actorctl status --run PATH checks them.",flush=True)
-        while server.poll() is None:
-            if game.poll() is not None:raise ActorError("client_exited","Game client exited before Runtime completion")
-            time.sleep(.2)
-        if server.returncode:raise ActorError("participation_failed","Runtime stopped safely; inspect runtime.json for its bounded result")
+        _wait_participation(server, game)
         result=0;state["state"]="completed"
         if args.keep_client_open and not args.headless:
             write_state(output,state)
