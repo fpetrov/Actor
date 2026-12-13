@@ -61,9 +61,14 @@ class RuntimeServer(bridge_pb2_grpc.ActorBridgeServicer):
         LOG.info("Bridge listening 127.0.0.1:%s", self.port)
 
     async def Connect(self, request_iterator, context):
-        supplied = dict(context.invocation_metadata()).get("x-actor-bridge-token", "")
+        metadata = dict(context.invocation_metadata())
+        supplied = metadata.get("x-actor-bridge-token", "")
         if not hmac.compare_digest(supplied.encode(), self.token.encode()):
             await context.abort(grpc.StatusCode.UNAUTHENTICATED, "Invalid bridge session token")
+        # Turn peers can wait for an early refusal before writing their
+        # manifest. A session still needs both messages to become available.
+        if metadata.get("x-actor-early-headers") == "1":
+            await context.send_initial_metadata(())
         session = RuntimeSession(self.registry, command_timeout_ms=self.command_timeout_ms)
         self.sessions.add(session)
         published = False

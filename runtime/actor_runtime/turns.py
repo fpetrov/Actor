@@ -185,8 +185,21 @@ async def play_turns(manifest: core.CapabilityManifest, registry: ExtensionRegis
     options = (("grpc.enable_http_proxy", 0), ("grpc.max_send_message_length", 1 << 20),
                ("grpc.max_receive_message_length", 1 << 20))
     async with asyncio.timeout(seconds), grpc.aio.insecure_channel(f"127.0.0.1:{match[1]}", options=options) as channel:
-        call = rpc.ActorBridgeStub(channel).Connect(metadata=(("x-actor-bridge-token", token),))
+        call = rpc.ActorBridgeStub(channel).Connect(metadata=(
+            ("x-actor-bridge-token", token), ("x-actor-early-headers", "1")))
         try:
+            # A write racing trailers-only rejection can obscure the actual
+            # status in grpc.aio. Older servers wait for the manifest before
+            # sending headers, so bound this optional wait inside the budget.
+            await call.wait_for_connection()
+            try:
+                async with asyncio.timeout(min(.2, seconds / 4)):
+                    await call.initial_metadata()
+            except TimeoutError:
+                pass
+            if call.done():
+                await receive()
+                raise ActorError("UnexpectedClose", "Runtime closed before GameHello")
             await send(hello=core.GameHello(game_id=m.game_id, game_version=m.game_version,
                                             self_actor_id=m.self_actor_id, protocol_version=m.protocol_version))
             await send(manifest=m)

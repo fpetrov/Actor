@@ -158,3 +158,13 @@ async def test_shutdown_full_control_queue_still_terminates_server(server, regis
     assert not server.sessions and not server.available
     with pytest.raises(ActorError, match="RuntimeUnavailable"):
         await waiting
+
+async def test_turns_may_request_headers_before_the_first_frame(server):
+    async with grpc.aio.insecure_channel(f"127.0.0.1:{server.port}") as channel:
+        call = bridge_pb2_grpc.ActorBridgeStub(channel).Connect(
+            metadata=(("x-actor-bridge-token", TOKEN), ("x-actor-early-headers", "1")))
+        try:
+            metadata = await asyncio.wait_for(call.initial_metadata(), timeout=1.)
+            assert not call.done() and not metadata and not server.available
+        finally:
+            call.cancel()

@@ -38,6 +38,8 @@ Two engines can both support Standard movement while interpreting a tick differe
 
 Install the [Rill example](../examples/rill/README.md) for two full matches with a separate Python game package. See the [live server tests](../runtime/tests/test_turns.py) for denied commands, deadline expiry, heartbeat, cancellation and fresh sessions.
 
+For turn adapters, `play_turns` asks the loopback server for early response headers with `x-actor-early-headers: 1`. This lets the adapter read a rejection before writing its hello and manifest. On an older server the extra wait is at most 200 ms or a quarter of the session limit, whichever is smaller. This time counts against the original session budget. Headers convey no game permissions. No simulator callback runs until the server has accepted the manifest. Clients that omit the optional metadata use the original exchange.
+
 ### Check your adapter before training
 
 Run [check_environment](../runtime/actor_autonomy/conformance.py) against a **disposable,

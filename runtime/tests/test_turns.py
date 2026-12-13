@@ -205,3 +205,37 @@ async def test_real_heartbeat_and_cancellation_release_session(server):
     with pytest.raises(asyncio.CancelledError):
         await task
     await asyncio.wait_for(session.closed.wait(), timeout=2)
+
+async def test_refusal_before_sending_handshake_never_calls_game(server):
+    for _ in range(8):
+        with pytest.raises(grpc.aio.AioRpcError) as denied:
+            await play_turns(manifest(), server.registry, endpoint=f"http://127.0.0.1:{server.port}",
+                             token=TOKEN + "-wrong", observe=pytest.fail, step=pytest.fail, seconds=3)
+        assert denied.value.code() == grpc.StatusCode.UNAUTHENTICATED
+        assert not server.sessions and not server.completed and not server.available
+
+
+async def test_old_runtime_waiting_for_the_manifest_still_gets_exactly_one_handshake(standard):
+    class Legacy(RuntimeServer):
+        async def Connect(self, request_iterator, context):
+            class WithoutEarlyHeaders:
+                def invocation_metadata(self):
+                    return tuple(k for k in context.invocation_metadata() if k[0] != "x-actor-early-headers")
+
+                def __getattr__(self, name):
+                    return getattr(context, name)
+
+            async for response in super().Connect(request_iterator, WithoutEarlyHeaders()):
+                yield response
+
+    server = Legacy(standard, TOKEN, port=0)
+    await server.start()
+    try:
+        task, session = await connect(server, Simulator(), seconds=3.)
+        assert session.last_received_sequence == 3
+        session.disconnect("legacy complete")
+        assert await task == TurnReport(0, 0, 0, 1)
+        await asyncio.wait_for(session.closed.wait(), timeout=2)
+        assert len(server.completed) == 1
+    finally:
+        await server.stop()
