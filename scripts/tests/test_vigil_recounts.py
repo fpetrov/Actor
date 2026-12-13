@@ -11,9 +11,10 @@ import vigil_matrix
 from actor_research import artifacts as files, verdict
 
 
-def test_replay_all_starts_including_lost_receipts():
+@pytest.mark.parametrize("slug", study.PANELS)
+def test_replay_all_starts_including_lost_receipts(slug):
     plan = vigil_matrix.Panel.model_validate(files.read_json(study.vigil_analysis.BASE /
-                                                           "experiments/vigil-social/verdict.json"))
+                                                           f"experiments/vigil-social/{slug}.json"))
     raw, cells, totals = {}, {}, {}
     for arm in plan.arms:
         raw[arm], cells[arm] = {}, {}
@@ -34,14 +35,17 @@ def test_replay_all_starts_including_lost_receipts():
                 row.update(base_abstained=3, new_abstained=3, base_marked_abstain=1, new_marked_abstain=1)
                 raw[arm][str(seed)] = row
         totals[arm] = dict(counts=dict(total, verdict_games=len(plan.seeds)))
-    result = study.calculate("verdict", plan, raw, cells, totals)
+    other, = set(study.PANELS) - {slug}
+    with pytest.raises(ValueError, match="all 80"):
+        study.calculate(other, plan, raw, cells, totals)
+    result = study.calculate(slug, plan, raw, cells, totals)
     assert {r["assignments"] for r in result["primary"].values()} == {65536}
     assert result["main"]["rooms"] == 64 and result["main"]["recounted"] == 20
     assert result["main"]["unconfirmed_ballots"] == 20 and result["main"]["missing"] == 24
     assert result["arms"]["repeat"]["rooms"] == 16
     totals["formal"]["counts"]["resident_correct"] += 1
     with pytest.raises(ValueError, match="totals"):
-        study.calculate("verdict", plan, raw, cells, totals)
+        study.calculate(slug, plan, raw, cells, totals)
     with pytest.raises(ValueError, match="wording"):
         study.design("transfer")
 

@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from actor_research import artifacts as files, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import alerts, markets, positions, recovery, supplements
+from actor_research import alerts, council_time, markets, positions, recovery, supplements
 from actor_vigil import warnings
 import vigil_guides
 import vigil_room
@@ -34,6 +34,8 @@ class Arm(BaseModel):
     trade_cycle: bool = Field(default=False, exclude_if=lambda value: not value)
     endorsement: Literal["formal", "village", "monster", "both"] | None = Field(
         default=None, exclude_if=lambda value: value is None)
+    discussion_seconds: int | None = Field(
+        default=None, ge=council_time.SECONDS, le=council_time.SECONDS, exclude_if=lambda value: value is None)
     guide: Name | None = Field(default=None, exclude_if=lambda value: value is None)
     witness: Literal["shadow", "guarded"] | None = Field(default=None, exclude_if=lambda value: value is None)
     conduct: Literal["standard", "audience", "partners", "combined", "early", "purchase", "frugal", "express",
@@ -83,6 +85,9 @@ class Panel(BaseModel):
         if (any(a.endorsement for a in self.arms.values())
                 and any(not a.endorsement or a.silent or a.channels == "local" for a in self.arms.values())):
             raise ValueError("Endorsement testing requires council speech and verdicts in every arm")
+        if (len({a.discussion_seconds for a in self.arms.values()}) > 1
+                or any(a.discussion_seconds and not a.endorsement for a in self.arms.values())):
+            raise ValueError("Require the same discussion clock and verdicts in every arm")
         if any((a.first_jobs is None) != (self.opening_fit is None) for a in self.arms.values()):
             raise ValueError("Opening prescriptions and training archive must apply to the full panel")
         if self.witness_profile or any(a.witness for a in self.arms.values()):
@@ -163,6 +168,7 @@ def checked_game(folder, meta, expected, seed):
     morning.check_assignment(participants, seed, expected.get("first_jobs"))
     markets.check_assignment(participants, seed, expected.get("trade_cycle", False))
     verdict.check_assignment(participants, expected.get("endorsement"))
+    council_time.check_assignment(participants, expected.get("discussion_seconds"))
     supplements.check_assignment(participants, expected.get("witness"), expected.get("witness_profile"))
     if "routes" in expected or any("routes" in p for p in participants):
         # The scorer alone joins the owner's private allegiance and the
@@ -267,6 +273,8 @@ def cohort(rows):
             metrics[seed].update({k: c[k] for k in stock.COUNT})
         if c.get("verdict_games"):
             metrics[seed].update({k: c[k] for k in verdict.METRICS})
+        if c.get("clock_games"):
+            metrics[seed].update({k: c[k] for k in council_time.METRICS})
         if c.get("witness_games"):
             metrics[seed].update({k: c[k] for k in supplements.COUNTS})
         if c.get("profession_games"):
@@ -524,7 +532,8 @@ def score(panel, root, output, *, opening=None):
                               **sharing_effects(panel, reports), **conduct_pair(panel, reports, "standby", "equipped"),
                               **conduct_pair(panel, reports, "heed", "delayed"),
                               "totals": {k: v[0] for k, v in reports.items()}}),
-               [sys.modules[__name__], bells, conversations, stats, files, standby, positions, alerts, warnings, recovery])
+               [sys.modules[__name__], bells, conversations, stats, files, standby, positions, alerts, warnings, recovery,
+                *([council_time] if panel.arms[panel.reference].discussion_seconds else [])])
     files.verify(output)
 
 

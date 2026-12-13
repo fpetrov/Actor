@@ -148,6 +148,11 @@ class Initiative:
             record = {"day": b.day, "phase": v.phase, "topic": choice.topic, "trigger": choice.trigger,
                       "options": offers, "choice": offers[i], "source": source, "revision": w.stamp.revision,
                       "status": "withheld", "subject": 0, "target": 0, "reply": 0, "voice": ""}
+            if v.phase == "discussion":
+                # Log the decision snapshot, before any wait for a receipt.
+                duration = v.discussion_seconds
+                record.update(duration_ms=round(1000 * duration),
+                              discussion_ms=round(1000 * (duration - w.phase_seconds_left)))
             self.log.append(record)
             if plan is None:
                 return

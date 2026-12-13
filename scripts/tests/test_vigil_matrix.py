@@ -455,3 +455,31 @@ def test_resume_rechecks_types_against_the_manifest_before_looking_at_trajectori
     vm.files.Run(folder, dict(config, seeds=[True])).finish({}, [])
     with pytest.raises(ValueError, match="Unexpected treatment"):
         vm.trajectories(folder, config)
+
+
+def test_one_minute_clock_is_measured_for_the_entire_panel_including_silent_watches():
+    path = Path(__file__).parents[2] / "experiments/vigil-social/verdict-minute.json"
+    p = vm.Panel.model_validate_json(path.read_bytes())
+    assert len(list(p.order())) == 80
+    assert all(p.settings(2700, k, {})["discussion_seconds"] == 60 for k in p.arms)
+    assert "discussion_seconds" not in plan().settings(1, "open", {})
+    for duration in (23, None, 60., "60", True):
+        raw = p.model_dump()
+        raw["arms"]["repeat"]["discussion_seconds"] = duration
+        with pytest.raises(ValueError):
+            vm.Panel.model_validate(raw)
+    raw = p.model_dump()
+    for arm in raw["arms"].values():
+        del arm["endorsement"]
+    with pytest.raises(ValueError, match="verdicts"):
+        vm.Panel.model_validate(raw)
+    players = list(samples())
+    for guest in players:
+        guest.update(council_clock=None, verdict=dict(informal=False, day=1, ending="ready", works=2, ballot=None))
+    score = vm.conversations.grade(players)
+    _, numbers = vm.cohort({8: score})
+    assert score["counts"]["clock_games"] == 1
+    assert all(numbers[8][m] == 0 for m in vm.council_time.METRICS)
+    players[1].pop("council_clock")
+    with pytest.raises(ValueError, match="clock"):
+        vm.conversations.grade(players)

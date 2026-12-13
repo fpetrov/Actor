@@ -243,6 +243,10 @@ def grade(players, *, meter=None):
             raise ValueError("Partial verdict capture")
         counts.update(verdict.counts(players, monster))
         counts["verdict_games"] += 1
+    if any("council_clock" in p for p in players):
+        from . import council_time
+        counts.update(council_time.counts(players))
+        counts["clock_games"] += 1
     if any("witness" in p for p in players):
         from . import supplements
         counts.update(supplements.counts(players, monster))

@@ -733,3 +733,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 ## 2026-12-13 · Let a Brain distinguish speech, endorsement and voting
 
 - A read-only `vigil.consult` request for speech or council rules now supplies the same `formalAccusation` template as the travelling agent's own dialogue code. It is separate from the opinion and from the secret choice. No live handles, speaker history or vote are embedded in the template. Both variants parse as a suspicion. 294 focused tests passed, including the 2 KiB bound on the speech response and council permissions. The native council acceptance check will also read back the template.
+
+## 2026-12-13 · Measuring the one-minute discussion
+
+- Registered the [replication](verdict.md#independent-repeat-with-a-full-minute) at `11b7124`. Its observer requires an explicit 60-second duration from every participant at the first council. Read the clock at the choice, before waiting for a command result. Keep failed or withheld speech out of the totals. Preserve complete watches with no council.
+- The 366 focused checks include the exact 23- and 48-second boundaries and a direct question through a real Perspective. A fixture that placed the agent's own last sentence at the current instant correctly triggered its delay. The corrected exercise leaves six seconds before the question. The original 80-watch ballot substitution replay still matches. The new series has no results yet.

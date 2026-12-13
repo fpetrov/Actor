@@ -13,8 +13,8 @@ import vigil_debrief
 import vigil_guides
 import vigil_matrix
 
-PANELS = ("verdict",)
-SEEDS = tuple(range(1800, 1816))
+SEEDS = {"verdict": tuple(range(1800, 1816)), "verdict-minute": tuple(range(2700, 2716))}
+PANELS = tuple(SEEDS)
 FIT = vigil_analysis.BASE / "docs/research/results/vigil-social-fit"
 
 
@@ -56,27 +56,29 @@ def design(panel):
         raise ValueError("Not the registered wording experiment")
     return dict(study="vigil.substitutions.v1", panel=panel, fit_sha256=vigil_guides.ORIGIN,
                 weights_sha256=vigil_guides.WEIGHTS, situations_sha256=vigil_guides.SITUATIONS,
-                guide="transfer_ballot", seats=4, seeds=list(SEEDS))
+                guide="transfer_ballot", seats=4, seeds=list(SEEDS[panel]))
 
 
 def collect(seed, name, players, cfg):
-    if seed not in SEEDS or cfg["seeds"] != [seed] or cfg["memory"] != "evidence":
+    seeds = next((group for group in SEEDS.values() if seed in group), None)
+    if not seeds or cfg["seeds"] != [seed] or cfg["memory"] != "evidence":
         raise ValueError("Wrong room or memory model")
-    bundle = vigil_guides.Bundle("transfer_ballot", fitted=FIT, build=cfg["build"], seats=4, test=SEEDS)
+    bundle = vigil_guides.Bundle("transfer_ballot", fitted=FIT, build=cfg["build"], seats=4, test=seeds)
     return substitutions.evaluate(players, cfg["memory"], bundle.model)
 
 
 def calculate(panel, plan, blocks, cells, totals):
     design(panel)
-    if (plan.seats != 4 or tuple(plan.seeds) != SEEDS or plan.reference != "formal"
+    seeds = SEEDS[panel]
+    if (plan.seats != 4 or tuple(plan.seeds) != seeds or plan.reference != "formal"
             or set(plan.arms) != set(blocks) or totals.keys() != blocks.keys()):
         raise ValueError("Require all 80 four-traveller trials")
     for arm in plan.arms:
         counts = totals[arm]["counts"]
-        if (counts["verdict_games"] != len(SEEDS) or any(
+        if (counts["verdict_games"] != len(seeds) or any(
                 counts[k] != sum(c[k] for c in cells[arm].values()) for k in verdict.METRICS)):
             raise ValueError("Vote totals differ from scored panel")
-    return substitutions.aggregate(SEEDS, blocks, cells)
+    return substitutions.aggregate(seeds, blocks, cells)
 
 
 def run(panel, scores, logs, output, root=None, replay=None):

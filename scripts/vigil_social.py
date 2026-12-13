@@ -10,7 +10,7 @@ import time
 
 from actor_autonomy import beliefs, director
 from actor_research import artifacts, bells, care, conversations, morning, repair, standby, stats, stock, verdict
-from actor_research import alerts, field_choices, markets, recovery, rests, supplements
+from actor_research import alerts, council_time, field_choices, markets, recovery, rests, supplements
 from actor_runtime import skills
 from actor_vigil import (aid, audience, counsel, dialogue, duties, initiative, jobs, keeper, partners,
                          sharing, social, social_learning, social_memory, strategy, testimony, training, triage, warnings)
@@ -48,6 +48,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
     diary = stock.Diary() if getattr(options, "stock", False) else None
     cover = standby.Observer() if getattr(options, "bell_window", False) else None
     mode = getattr(options, "endorsement", None)
+    clock = council_time.Clock() if getattr(options, "discussion_seconds", None) is not None else None
     tally = None
     if mode is not None:
         plain = verdict.informal(mode, tape.team)
@@ -58,6 +59,8 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
     if window is not None:
         treatment.update(select=window.controller.select)
     def observe(frame, view):
+        if clock is not None:
+            clock.observe(view)
         if offers is not None:
             offers(frame, view)
         if cover is not None:
@@ -159,6 +162,7 @@ async def play(session, options, *, policy=None, speaker=None, observer=None, wi
         **({"bell_window": cover.rows} if cover is not None else {}),
         **({"stock": diary.rows} if diary else {}),
         **({"verdict": tally.export()} if tally else {}),
+        **({"council_clock": clock.seen} if clock else {}),
         **({"witness": {"mode": options.witness, "profile": witness.encode().decode()}} if witness else {}),
         **({"morning": window.export(), "first_jobs": first_jobs} if window is not None else {}),
         **({"dialogue": wording} if wording else {}),
@@ -196,6 +200,10 @@ async def run(args, *, bundle=None):
         if args.endorsement not in verdict.MODES or args.silent or args.channels == "local":
             raise ValueError("Endorsement comparison requires a speaking council")
         config["endorsement"] = args.endorsement
+    if getattr(args, "discussion_seconds", None) is not None:
+        if "endorsement" not in config:
+            raise ValueError("Record verdicts when measuring discussion")
+        config["discussion_seconds"] = council_time.duration(args.discussion_seconds)
     first_jobs = getattr(args, "first_jobs", None)
     if first_jobs is not None:
         config["first_jobs"] = list(morning.Opening(tuple(first_jobs)).choices)
@@ -250,6 +258,7 @@ async def run(args, *, bundle=None):
         morning.check_assignment(participants, seed, first_jobs)
         markets.check_assignment(participants, seed, rotate)
         verdict.check_assignment(participants, config.get("endorsement"))
+        council_time.check_assignment(participants, config.get("discussion_seconds"))
         supplements.check_assignment(participants, config.get("witness"), config.get("witness_profile"))
         scores = conversations.grade(participants, meter=meter)
         match = {"seed": seed, "fingerprint": fingerprint, "winner": participants[0]["summary"]["result"],
@@ -265,6 +274,7 @@ async def run(args, *, bundle=None):
                         initiative, training, director, beliefs, vigil_guides, social_learning, counsel,
                         audience, partners, repair, aid, bells, care, triage, sharing, stock, morning, verdict, standby,
                         markets, rests, field_choices, alerts, warnings, recovery,
+                        *([council_time] if "discussion_seconds" in config else []),
                         *([supplements, strategy, testimony] if witness else [])])
     artifacts.verify(run.path)
 
@@ -289,6 +299,8 @@ if __name__ == "__main__":
     parser.add_argument("--bell-window", action="store_true", help="Audit first-day cover and readiness")
     parser.add_argument("--endorsement", choices=verdict.MODES,
                         help="Record verdicts and use informal council wording for the selected team(s)")
+    parser.add_argument("--discussion-seconds", type=int, choices=(council_time.SECONDS,),
+                        help="Verify the first-day authority clock and record when agents speak")
     routes = parser.add_mutually_exclusive_group()
     routes.add_argument("--locked", action="store_true", help="alias for --routes neither")
     routes.add_argument("--routes", choices=ROUTES, default="both")

@@ -233,7 +233,8 @@ def summarize(panel):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    reports = {"agents": summarize, "transfer": transfer, "verdict": verdict, "witness": witness,
+    reports = {"agents": summarize, "transfer": transfer, "verdict": verdict, "verdict-minute": verdict,
+               "witness": witness,
                "reword": reword, "care": care, "professions": professions, "timing": timing, "sharing": sharing,
                "coordination": coordination, "routes": routes, "families-live": families, "standby": standby,
                "warnings": warnings}
