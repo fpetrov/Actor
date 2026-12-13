@@ -176,3 +176,33 @@ def test_contact_replication_requires_same_setup_and_distinct_room_logs(monkeypa
     monkeypatch.setattr(artifacts, "read_json", lambda path: report)
     with pytest.raises(ValueError, match="Reused native logs"):
         lab.check_contacts(ROOT, configs)
+
+
+@pytest.mark.parametrize("case", ["wrong_rooms", "guest_count", "guest_errors", "missing", "extra", "helper",
+                                  "seed", "log", "source", "clock", "profiles", "private", "authority"])
+def test_separate_home_game_rollup_binds_source_counters_and_case_ids(case):
+    helpers = {m: "b"*64 for m in ("vigil_play_stats", "vigil_room", "vigil_escape_check",
+                                   "vigil_conversation_check", "vigil_street_check", "vigil_sighting_check",
+                                   "actor_vigil.strategy")}
+    config = dict(helpers=helpers, seats=4, channels="personal", runner="c"*64, timeout_seconds=420,
+                  build=dict(assembly="d"*64, executable="e"*64), profiles=["3"*64, "4"*64, "5"*64],
+                  source="1"*64, cases=dict(mill=["street", "mill", 2632]))
+    report = dict(config_sha256=artifacts.digest(config), logs_sha256="2"*64, checks=dict(mill=dict(accepted=1)),
+                  totals=dict(rooms=1, guests=4, guest_errors=0, affected_rooms=0, authority_errors=0))
+    manifest = dict(source_sha256={"__main__": config["runner"], **helpers})
+    lab.check_practice(config, report, manifest)
+    change = {
+        "wrong_rooms": (report["totals"], "rooms", True), "guest_count": (report["totals"], "guests", 3),
+        "guest_errors": (report["totals"], "guest_errors", 1), "missing": (report, "checks", {}),
+        "extra": (report["checks"], "secret", {}), "helper": (helpers, "vigil_play_stats", "d"*64),
+        "seed": (config["cases"], "mill", ["street", "mill", 2602]), "log": (report, "logs_sha256", "hidden"),
+        "source": (config, "source", "path"), "clock": (config, "timeout_seconds", 421),
+        "profiles": (config, "profiles", []), "private": (report, "private", "secret"),
+        "authority": (report["totals"], "authority_errors", False),
+    }
+    doc, key, value = change[case]
+    doc[key] = value
+    if case != "seed":
+        report["config_sha256"] = artifacts.digest(config)
+    with pytest.raises(ValueError):
+        lab.check_practice(config, report, manifest)

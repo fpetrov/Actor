@@ -135,23 +135,32 @@ def test_never_pool_incompatible_checks(tmp_path, target, key, value):
 
 def test_require_complete_needs_archives_not_just_collected_rooms(monkeypatch, tmp_path, capsys):
     from vigil_checks import GROUPS
+    from vigil_practice import CASES
 
     registry = acceptance_files(tmp_path, GROUPS)
+    home = tmp_path / "vigil-practice"
+    home.mkdir()
+    dashboard.files.save(home / "config.json", dict(study="vigil.practice.v1", seats=4, cases=CASES))
     p = audit.controls.plan()
     complete = dashboard.count({"one": p}, {"one": p}, {})
 
     def overview(active, *, with_checks):
         if with_checks:
-            return dict(complete, study="vigil.overview.v2", acceptance=dashboard.installed(tmp_path, registry))
+            return dict(complete, study="vigil.overview.v3", acceptance=dashboard.installed(tmp_path, registry),
+                        practice=dashboard.practice(tmp_path, registry))
         return complete
 
     monkeypatch.setattr(dashboard, "overview", overview)
     assert dashboard.main(["--json"]) == 0
     assert "acceptance" not in json.loads(capsys.readouterr().out)
+    assert dashboard.main(["--require-complete", "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["practice"]["archived"] == 0
+    registry["archives"]["vigil-practice"] = {"status": "field"}
     assert dashboard.main(["--require-complete", "--json"]) == 0
     output = capsys.readouterr().out
     assert "private-test-value" not in output
     assert json.loads(output)["acceptance"]["totals"]["archived"] == 38
+    assert json.loads(output)["practice"] == dict(rooms=27, guests=108, archived=27, guests_archived=108)
     complete["totals"]["archived"] -= 1
     assert dashboard.main(["--require-complete"]) == 1
     assert "Installed client" in capsys.readouterr().out
@@ -162,3 +171,14 @@ def test_require_complete_needs_archives_not_just_collected_rooms(monkeypatch, t
     registry["archives"]["vigil-checks-controls"]["status"] = "withdrawn"
     assert dashboard.main(["--require-complete"]) == 2
     assert "private-test-value" not in str(capsys.readouterr())
+
+
+def test_reject_home_game_on_another_schedule_even_with_matching_totals(tmp_path):
+    from vigil_practice import CASES
+    folder = tmp_path / "vigil-practice"
+    folder.mkdir()
+    files = dict(CASES)
+    files["sight-invited"] = files["sight-near"]
+    dashboard.files.save(folder / "config.json", dict(study="vigil.practice.v1", cases=files, seats=4))
+    with pytest.raises(ValueError):
+        dashboard.practice(tmp_path, {"archives": {"vigil-practice": {"status": "field"}}})

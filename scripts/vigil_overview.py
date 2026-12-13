@@ -99,6 +99,22 @@ def installed(root, registry):
     return dict(groups=rows, totals=dict(totals))
 
 
+def practice(root, registry):
+    """The home-game policy was revised after the installed-client study. Never pool the two."""
+    from vigil_practice import CASES
+
+    key = "vigil-practice"
+    present = key in registry["archives"]
+    rooms = len(CASES)
+    if present:
+        config = files.read_json(root / key / "config.json")
+        if (registry["archives"][key]["status"] != "field" or config["study"] != "vigil.practice.v1"
+                or files.digest(config["cases"]) != files.digest(CASES) or config["seats"] != 4):
+            raise ValueError("Different home game plan")
+    return dict(rooms=rooms, guests=rooms * 4, archived=rooms if present else 0,
+                guests_archived=rooms * 4 if present else 0)
+
+
 def overview(active, *, with_checks=False):
     plans = schedules(vigil_results.PLANS)
     docs = vigil_results.DOCS
@@ -112,7 +128,8 @@ def overview(active, *, with_checks=False):
     if summary["totals"]["archived"] != audited["games"]:
         raise ValueError("The research index changed during verification")
     if with_checks:
-        summary.update(study="vigil.overview.v2", acceptance=installed(docs / "results", registry))
+        summary.update(study="vigil.overview.v3", acceptance=installed(docs / "results", registry),
+                       practice=practice(docs / "results", registry))
     return summary
 
 
@@ -122,7 +139,7 @@ def main(argv=None):
                         help="Also regrade an unpublished capture. Repeat for distinct panels.")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--with-checks", action="store_true",
-                        help="Separately count archived installed-client acceptance groups.")
+                        help="Separately count installed-client checks and home game encounters.")
     parser.add_argument("--require-complete", action="store_true",
                         help="Require archival of all comparisons and installed-client checks. Implies --with-checks.")
     args = parser.parse_args(argv)
@@ -150,8 +167,11 @@ def main(argv=None):
             for name, d in [*checks["groups"].items(), ("Total", checks["totals"])]:
                 print(f"{name:<20} {d['archived']:14} / {d['rooms']:<8}"
                       f" {d['guests_archived']:25} / {d['guests']}")
+            home = data["practice"]
+            print(f"\nHome game checks     {home['archived']:14} / {home['rooms']:<8}"
+                  f" {home['guests_archived']:25} / {home['guests']}")
     if args.require_complete:
-        for counts in (data["totals"], data["acceptance"]["totals"]):
+        for counts in (data["totals"], data["acceptance"]["totals"], data["practice"]):
             if counts["archived"] != counts["rooms"]:
                 return 1
     return int(data["totals"]["errors"] > 0)

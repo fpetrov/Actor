@@ -25,6 +25,27 @@ def exact(folder, expected):
         raise ValueError(f"Unexpected or missing files under {folder.name} {sorted(actual ^ set(expected))}")
 
 
+def check_practice(config, report, manifest):
+    """Check the binding to the installed home policy, independently of the earlier cohorts."""
+    cases = config["cases"]
+    helpers = config["helpers"]
+    settings = dict(seats=4, channels="personal", timeout_seconds=420)
+    if (not cases or report["checks"].keys() != cases.keys()
+            or set(report) != {"config_sha256", "checks", "logs_sha256", "totals"}
+            or report["config_sha256"] != artifacts.digest(config)
+            or artifacts.digest(settings) != artifacts.digest({k: config[k] for k in settings})
+            or not {"vigil_play_stats", "vigil_room", "vigil_escape_check", "vigil_conversation_check",
+                    "vigil_street_check", "vigil_sighting_check", "actor_vigil.strategy"} <= helpers.keys()
+            or "__main__" in helpers or manifest["source_sha256"] != {"__main__": config["runner"], **helpers}
+            or len(config["profiles"]) != 3 or set(config["build"]) != {"assembly", "executable"}):
+        raise ValueError("Mismatch between the home game checks, runner and installed policy")
+    totals = dict(rooms=len(cases), guests=4 * len(cases), affected_rooms=0, guest_errors=0, authority_errors=0)
+    if artifacts.digest(report["totals"]) != artifacts.digest(totals):
+        raise ValueError("Incomplete or erroneous home game checks")
+    for sha in (report["logs_sha256"], config["source"], *config["profiles"], *config["build"].values()):
+        vigil_results.digest(sha)
+
+
 def inventory(root, registry):
     if registry.get("format") != "actor.evidence.v1":
         raise ValueError("Unknown research inventory")
@@ -72,6 +93,10 @@ def inventory(root, registry):
             _, capture = checked(folder)
             if capture is None or not re.fullmatch(r"[0-9a-f]{40}", meta.get("measured_at", "")):
                 raise ValueError("Missing original discussion recording or its Git revision")
+        if config.get("study") == "vigil.practice.v1" or name == "vigil-practice":
+            if config.get("study") != "vigil.practice.v1" or name != "vigil-practice" or meta["status"] != "field":
+                raise ValueError("Unexpected home game cohort")
+            check_practice(config, report, manifest)
         if config.get("study") == "vigil.checks.v1":
             cases = config["cases"]
             if (not cases or report["checks"].keys() != cases.keys() or report["rooms"] != len(cases)

@@ -98,7 +98,8 @@ def check(entries, manifests, configs):
                 raise ValueError(f"{name} missing {key}")
             modules[name][mod] = paths[key]
             oids.add(paths[key])
-        if meta["status"] == "panel" or configs.get(name, {}).get("study") in ("vigil.checks.v1", "vigil.morning.v1"):
+        if meta["status"] == "panel" or configs.get(name, {}).get("study") in (
+                "vigil.checks.v1", "vigil.morning.v1", "vigil.practice.v1"):
             panels[name] = {key: paths[key] for key in panel_source(paths)}
             oids.update(panels[name].values())
     hashes = digests(oids)
