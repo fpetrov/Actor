@@ -129,3 +129,30 @@ def test_conversation_waits_are_local_to_each_episode_and_bounded_by_decisions()
         episodes[-1]["brain"]["conversation_waits"] = bad
         with pytest.raises(ValueError, match="conversation waits"):
             vigil_room.include_participant(report, {"participation": life, "episodes": episodes})
+
+
+def test_small_witness_profile_matches_all_anonymous_patterns_on_three_previous_panels(tmp_path):
+    from itertools import permutations
+    import vigil_corroboration as prior
+    fit = ROOT / "docs/research/results/vigil-claims-fit"
+    target = tmp_path / "witness.json"
+    vigil_strategy.main(["--mode", "rules", "--witness", str(fit), "--output", str(target)])
+    assert target.read_bytes() == (ROOT / "examples/vigil/witness.json").read_bytes()
+    installed = strategy.load(target).witness_selector().policies
+    original = prior.trained(fit, prior.design())
+    total = 0
+    for panel in ("agents", "coordination", "timing"):
+        path = fit.parent / ("vigil-corroboration-" + panel)
+        for block in json.loads((path / "patterns.json").read_text()).values():
+            for bits, count in block:
+                rows, decision, _ = prior.decode(bits)
+                total += count
+                for order in permutations(range(3)):
+                    view = tuple(rows[i] for i in order)
+                    existing = None if decision is None else order.index(decision)
+                    assert installed.compare(view, existing) == original.compare(view, existing)
+    assert total == 614
+    with pytest.raises(ValueError):
+        vigil_strategy.compile_profile("rules", witness=fit, memory="recent")
+    with pytest.raises(ValueError):
+        vigil_strategy.compile_profile("rules", witness=fit.parent / "vigil-claims-coordination")

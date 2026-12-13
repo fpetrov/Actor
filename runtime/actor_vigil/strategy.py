@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from . import clarification, social_learning as learn
+from . import clarification, social_learning as learn, testimony
 from .morning import FirstJob, Opening
 from .social import CONDUCT, Perspective
 from .social_memory import MEMORIES
@@ -16,6 +16,7 @@ from .social_memory import MEMORIES
 SPEC = "vigil.strategy.v1"
 OPENING_SPEC = "vigil.strategy.v2"
 DIALOGUE_SPEC = "vigil.strategy.v3"
+WITNESS_SPEC = "vigil.strategy.v4"
 MODES = ("rules", "ensemble", *learn.Q_MODES)
 MAX_BYTES = 65_536
 
@@ -53,14 +54,20 @@ def _model(data):
 def _validate(body):
     fields = {"spec", "mode", "memory", "conduct", "teachers", "values", "sources"}
     wanted = set()
-    if type(body) is not dict or body.get("spec") not in (SPEC, OPENING_SPEC, DIALOGUE_SPEC):
+    if type(body) is not dict or body.get("spec") not in (SPEC, OPENING_SPEC, DIALOGUE_SPEC, WITNESS_SPEC):
         raise ValueError("Unknown Vigil strategy settings")
-    dialogue = body["spec"] == DIALOGUE_SPEC
-    if dialogue:
+    supplement = body["spec"] == WITNESS_SPEC
+    if supplement:
+        if body.get("mode") != "rules" or body.get("memory") != "evidence":
+            raise ValueError("Witness advice only supplements the evidence rule")
+        fields.add("witness")
+        wanted.add("witness")
+        testimony.restore(body.get("witness"))
+    if body["spec"] == DIALOGUE_SPEC or supplement and "clarify" in body:
         fields.add("clarify")
         if body.get("clarify") not in clarification.MODES:
             raise ValueError("Unknown clarification mode")
-    if body["spec"] == OPENING_SPEC or dialogue and "first_jobs" in body:
+    if body["spec"] == OPENING_SPEC or body["spec"] in (DIALOGUE_SPEC, WITNESS_SPEC) and "first_jobs" in body:
         fields.add("first_jobs")
         wanted.add("opening")
         if type(body.get("first_jobs")) is not list:
@@ -103,11 +110,20 @@ class Profile:
             raise ValueError("Vigil strategy checksum mismatch")
         _validate(body)
 
+    def witness_selector(self, *, apply=True):
+        data = json.loads(self._settings)
+        if data["spec"] != WITNESS_SPEC:
+            raise ValueError("No testimony table in this profile")
+        return testimony.Selector(testimony.restore(data["witness"]), apply=apply)
+
     def open(self, sightings=()):
         data = json.loads(self._settings)
         model = _model(data["values"]) if data["values"] is not None else None
         choice, sources = (None, {}) if data["mode"] == "rules" else learn.policy(
             data["mode"], teachers=data["teachers"], model=model)
+        if "witness" in data:
+            choice = self.witness_selector()
+            sources = choice.sources
         view = Perspective(memory=data["memory"], select=choice, conduct=data["conduct"], sightings=sightings,
                            clarify=data.get("clarify", "passing"))
         if "first_jobs" in data:
@@ -120,7 +136,7 @@ class Profile:
 
 
 def build(*, mode, memory="evidence", conduct="standard", teachers=None, values=None, sources=None,
-          first_jobs=None, clarify=None):
+          first_jobs=None, clarify=None, witness=None):
     body = dict(spec=SPEC, mode=mode, memory=memory, conduct=conduct,
                 teachers={} if teachers is None else teachers, values=values,
                 sources={} if sources is None else sources)
@@ -128,10 +144,25 @@ def build(*, mode, memory="evidence", conduct="standard", teachers=None, values=
         body.update(spec=OPENING_SPEC, first_jobs=first_jobs)
     if clarify is not None:
         body.update(spec=DIALOGUE_SPEC, clarify=clarify)
+    if witness is not None:
+        body.update(spec=WITNESS_SPEC, witness=witness)
     data = Profile(fingerprint(body), canonical(body))
     if len(data.encode()) > MAX_BYTES:
         raise ValueError("Oversized Vigil strategy")
     return data
+
+
+def decode(raw):
+    """Load the same bounded profile from an archived, in-memory byte string."""
+    try:
+        if type(raw) is not bytes or len(raw) > MAX_BYTES:
+            raise ValueError
+        wire = json.loads(raw.decode("utf8"), object_pairs_hook=_unique)
+        if type(wire) is not dict or set(wire) != {"sha256", "settings"}:
+            raise ValueError
+        return Profile(wire["sha256"], canonical(wire["settings"]))
+    except (RecursionError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        raise ValueError("Expected a valid local Vigil strategy file") from None
 
 
 def load(path):
@@ -141,14 +172,8 @@ def load(path):
         if not file.is_file():
             raise ValueError
         with file.open("rb") as source:
-            raw = source.read(MAX_BYTES + 1)
-        if len(raw) > MAX_BYTES:
-            raise ValueError
-        wire = json.loads(raw.decode("utf8"), object_pairs_hook=_unique)
-        if type(wire) is not dict or set(wire) != {"sha256", "settings"}:
-            raise ValueError
-        return Profile(wire["sha256"], canonical(wire["settings"]))
-    except (OSError, RecursionError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            return decode(source.read(MAX_BYTES + 1))
+    except (OSError, ValueError, TypeError, OverflowError):
         raise ValueError("Expected a valid local Vigil strategy file") from None
 
 

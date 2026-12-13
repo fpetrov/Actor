@@ -6,14 +6,24 @@ from pathlib import Path
 
 from actor_research import artifacts, strategy
 from actor_vigil.social_learning import Q_MODES
-from actor_vigil import clarification, strategy as settings
+from actor_vigil import clarification, strategy as settings, testimony
 from actor_vigil.social import CONDUCT
 from actor_vigil.social_memory import MEMORIES
 from vigil_guides import TEACHERS
 
 
+def witness_packet(path):
+    import vigil_claims
+    from actor_autonomy.conditional import Observation
+    from actor_research.witnesses import decode
+    from actor_vigil.claims import subset
+    model = vigil_claims.load(path)["attributed"]
+    rows = decode(artifacts.read_json(path / "patterns.json"))
+    return testimony.packet(model, (Observation(subset(r.rows, model.columns), r.label, r.count) for r in rows))
+
+
 def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=None, fitted=None, teachers=None,
-                    opening=None, clarify=None):
+                    opening=None, clarify=None, witness=None):
     language = mode in ("ensemble", "hybrid")
     learned = mode in Q_MODES
     if (language != (decisions is not None) or learned != (fitted is not None)
@@ -43,7 +53,11 @@ def compile_profile(mode, *, memory="evidence", conduct="standard", decisions=No
             raise ValueError("A pilot cannot set first-job choices")
         first_jobs = report["choices"]
         sources["opening"] = artifacts.checksum(opening / "report.json")
-    return settings.build(mode=mode, memory=memory, conduct=conduct, teachers=labels,
+    supplement = None
+    if witness is not None:
+        supplement = witness_packet(witness)
+        sources["witness"] = artifacts.checksum(witness / "manifest.json")
+    return settings.build(mode=mode, memory=memory, conduct=conduct, teachers=labels, witness=supplement,
                           values=values, sources=sources, first_jobs=first_jobs, clarify=clarify)
 
 
@@ -58,11 +72,12 @@ def main(argv=None):
     parser.add_argument("--teachers", nargs="+", help="optional subset of the recorded advisors")
     parser.add_argument("--fitted", type=Path, help="verified output of vigil_guides.py")
     parser.add_argument("--opening", type=Path, help="verified training output of vigil_morning.py")
+    parser.add_argument("--witness", type=Path, help="verified anonymous vigil_claims training archive")
     parser.add_argument("--output", type=Path, required=True, help="new JSON strategy file")
     args = parser.parse_args(argv)
     profile = compile_profile(args.mode, memory=args.memory, conduct=args.conduct,
                               decisions=args.decisions, fitted=args.fitted, teachers=args.teachers,
-                              opening=args.opening, clarify=args.clarify)
+                              opening=args.opening, clarify=args.clarify, witness=args.witness)
     with args.output.open("xb") as sink:
         sink.write(profile.encode())
     if settings.load(args.output) != profile:
