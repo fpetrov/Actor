@@ -28,7 +28,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME_VERSION = "0.10.0"
-RUNTIME_VERSION = "0.8.0+vigil.11"
+RUNTIME_VERSION = "0.8.0+vigil.12"
 SHA = re.compile(r"[a-f0-9]{64}\Z")
 COMMIT = re.compile(r"[a-f0-9]{40}\Z")
 PRIVATE_NAMES = {".env", "auth.json", "credentials.json", "codex_home", ".ssh", "auth", "sessions", "logs"}
