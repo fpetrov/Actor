@@ -4,6 +4,7 @@ These checks cover what a reader can actually verify from the released counts.
 The runner separately checks deliveries, commands and raw Unity logs.
 """
 from __future__ import annotations
+import re
 
 
 def integer(low=0, high=9999):
@@ -134,3 +135,55 @@ def verify(checks, cases):
         group, event, _ = CASES[name]
         if not matches(projection(name, group, event), row) or not consistent(group, event, row):
             raise ValueError(f"Invalid public home measurements for {name}")
+
+
+CROWD = ("vigil-crowd-early", "vigil-crowd-slots")
+CROWD_POLICY = {"actor_vigil.neighbours", "actor_vigil.initiative"}
+CROWD_SOURCES = CROWD_POLICY | {
+    "__main__", "actor_vigil.dialogue", "actor_vigil.social", "actor_vigil.social_memory",
+    "actor_vigil.strategy", "actor_vigil.street", "play_vigil", "vigil_room", "vigil_street_check",
+    "vigil_study", "actor_research.artifacts"}
+
+
+def crowd_opening(row):
+    """The visitor hears a subset of the traffic and may hear no response."""
+    schema = dict(offers=integer(), offers_before_1_5s=integer(), close_offers=integer(),
+                  replies=integer(), first_reply_s=lambda t: t is None or measure(5)(t) and t < 5,
+                  from_first=integer(), visitor_heard=integer(), visitor_close=integer(),
+                  listeners_with_close=integer(0, 8), moved_48px=integer(0, 7))
+    return (matches(schema, row)
+            and row["offers_before_1_5s"] <= row["offers"]
+            and row["close_offers"] <= max(0, row["offers"] - 1)
+            and row["from_first"] <= row["replies"] <= row["visitor_heard"]
+            and (row["first_reply_s"] is None) == (row["replies"] == 0)
+            and row["visitor_close"] <= max(0, row["visitor_heard"] - 1)
+            and (not row["visitor_close"] or row["listeners_with_close"] > 0))
+
+
+def sha(value):
+    return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) is not None
+
+
+def verify_crowd(entries, manifests, configs, reports):
+    from actor_research import artifacts
+
+    names = {name for name, conf in configs.items() if name in CROWD or conf.get("study") == "vigil.crowd.v1"}
+    if not names:
+        return
+    first, second = CROWD
+    if names != set(CROWD) or artifacts.digest(configs[first]) != artifacts.digest(configs[second]):
+        raise ValueError("Missing or mismatched eight-seat comparison")
+    for name in names:
+        config, report, manifest = configs[name], reports[name], manifests[name]
+        if (entries[name]["status"] != "pilot" or set(manifest["files_sha256"]) != {"config.json", "report.json"}
+                or manifest["source_sha256"].keys() != CROWD_SOURCES
+                or not matches(dict(study="vigil.crowd.v1", build=dict(assembly=sha, executable=sha),
+                                    profiles=[sha]*7, seed=2632, guests=8, channels="personal",
+                                    prompts=["open", "named"], seconds=5, close_s=.6), config)
+                or len(set(config["profiles"])) != 7
+                or not matches(dict(config_sha256=artifacts.digest(config),
+                                    results=dict(open=crowd_opening, named=crowd_opening)), report)):
+            raise ValueError("Invalid public eight-seat measurements")
+    source, comparison = (manifests[name]["source_sha256"] for name in CROWD)
+    if {k for k in source if source[k] != comparison[k]} != CROWD_POLICY:
+        raise ValueError("The eight-seat study must change only the timing policy")

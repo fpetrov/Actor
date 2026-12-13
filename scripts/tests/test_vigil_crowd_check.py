@@ -73,3 +73,52 @@ def test_an_unheard_answer_does_not_count_even_when_its_author_spoke():
     result = crowd.summary(group, 8, 1, "Есть идеи?")
     assert result["replies"] == result["from_first"] == 0
     assert result["first_reply_s"] is None
+
+
+def opening():
+    return dict(crowd.summary(fixture(), 8, 1, "Есть идеи?"), moved_48px=6)
+
+
+@pytest.mark.parametrize("change", [
+    dict(offers_before_1_5s=3), dict(close_offers=2), dict(replies=True), dict(first_reply_s=None),
+    dict(first_reply_s=5), dict(first_reply_s=float("nan")), dict(from_first=2), dict(visitor_heard=0),
+    dict(visitor_close=2), dict(visitor_close=1, listeners_with_close=0), dict(listeners_with_close=9),
+    dict(moved_48px=8), dict(name="QuietSecret")])
+def test_listener_totals_do_not_turn_into_author_counts_or_vice_versa(change):
+    from vigil_home_results import crowd_opening
+    assert crowd_opening(opening())
+    assert crowd_opening(dict(opening(), replies=0, first_reply_s=None, from_first=0, visitor_heard=0))
+    assert not crowd_opening(dict(opening(), **change))
+
+
+@pytest.mark.parametrize("fault", ["one", "clone", "source", "profile", "both", "status", "extra", "private"])
+def test_crowd_requires_the_same_build_observers_and_interpretation(fault):
+    from copy import deepcopy
+    import vigil_home_results as public
+
+    config = dict(study="vigil.crowd.v1", build=dict(assembly="a"*64, executable="b"*64),
+                  profiles=[str(i)*64 for i in range(7)], seed=2632, guests=8, channels="personal",
+                  seconds=5, prompts=["open", "named"], close_s=.6)
+    report = dict(config_sha256=crowd.files.digest(config), results=dict(open=opening(), named=opening()))
+    source = {k: "d"*64 for k in public.CROWD_SOURCES}
+    manifest = dict(files_sha256={"config.json": "e"*64, "report.json": "f"*64}, source_sha256=source)
+    first, second = public.CROWD
+    entries, manifests, configs, reports = [{name: deepcopy(row) for name in public.CROWD}
+                                           for row in (dict(status="pilot"), manifest, config, report)]
+    b = manifests[second]["source_sha256"]
+    b.update({k: "c"*64 for k in public.CROWD_POLICY})
+    public.verify_crowd(entries, manifests, configs, reports)
+    match fault:
+        case "one": del configs[first]
+        case "clone": b.update(source)
+        case "source": b["__main__"] = "c"*64
+        case "profile": configs[first]["profiles"].reverse()
+        case "both":
+            for name in public.CROWD:
+                configs[name]["seconds"] = 4
+                reports[name]["config_sha256"] = crowd.files.digest(configs[name])
+        case "status": entries[first]["status"] = "panel"
+        case "extra": manifests[second]["files_sha256"]["route.json"] = "f"*64
+        case "private": reports[second]["results"]["named"]["words"] = "QuietSecret"
+    with pytest.raises(ValueError, match="eight-seat"):
+        public.verify_crowd(entries, manifests, configs, reports)

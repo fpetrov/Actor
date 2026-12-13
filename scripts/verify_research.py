@@ -122,6 +122,7 @@ def inventory(root, registry):
                 raise ValueError("Incomplete native checks or mismatched runner")
             vigil_results.digest(report["logs_sha256"])
         manifests[name], configs[name], reports[name] = manifest, config, report
+    vigil_home_results.verify_crowd(entries, manifests, configs, reports)
     return manifests, configs, reports, legacy
 
 
