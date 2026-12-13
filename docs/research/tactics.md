@@ -308,3 +308,23 @@ In the earlier rotating-profession series the marked side spent a total of 819.9
 **Primary outcome per assigned watch** is a successful first-day quiet false report with a matching receipt in the addressed traveller's log. Require the same speaker, recipient, voice, subject and day. Include all silent and failed games with zero. Do not reconstruct another person's hearing from coordinates. Use paired sign flips on 16 whole starts with Holm adjustment for the two main effects and their interaction. Keep the repeat separate. Track whispers overheard by others and reject a leaked aside.
 
 **Secondary checks** include starts of trips, confirmed arrivals, marked daytime waits with three runes, all waits for that role during field activity including delays and retired goals, and the listener's suspicion and vote. Distinguish a shift at receipt from the eventual ballot. The latter cannot be attributed to the message in isolation. A new default would need both a credible increase in delivered lines and independent evidence of playing better. Neither busyness nor the number of lies alone is a success criterion.
+
+### Four checks before comparing visits
+
+Revision `67aa79e` ran four local checks with muted clients. All sixteen guests and four authorities passed log review. The starting roles differ. These rooms check the measurement only and do not enter the comparison.
+
+| Draw | Conduct | Trip started | Recorded time on trip (s) | Arrival confirmed | Quiet report in addressee's ear |
+| --- | --- | --- | ---: | ---: | ---: |
+| [2796](results/vigil-visit-pilot-0/report.json) | `stay` | None | 0 | 0 | 0 |
+| [2797](results/vigil-visit-pilot-1/report.json) | `visit` | Bell | 8.116 | 0 | 0 |
+| [2798](results/vigil-visit-pilot-2/report.json) | `linger` | None | 0 | 0 | 0 |
+| [2799](results/vigil-visit-pilot-3/report.json) | `visit_late` | Person | 0.817 | 0 | 1 |
+
+A trip has an eight-second movement budget. The measured interval includes the final return from the task. At 2799 the addressed player heard a quiet report and later cast a ballot. Neither the recorded leading suspicion at receipt nor the eventual ballot switched to the named person. The game did not confirm arrival on that trip. A receipt by itself cannot establish which action brought two players within earshot.
+
+To repeat a row use the matching seed and conduct from the table with the recorded version of the scripts and package.
+
+```sh
+python scripts/vigil_social.py --player "$PLAYER" --seats 4 --seeds 2799 --seconds 360 \
+  --channels personal --trade-cycle --conduct visit_late --output build/visit-2799
+```

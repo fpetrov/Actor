@@ -1153,6 +1153,26 @@
       "entry": "scripts/vigil_audit.py",
       "status": "companion"
     },
+    "vigil-visit-pilot-0": {
+      "code": "67aa79e5f30e0026621e27182b45591a58912f7f",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-visit-pilot-1": {
+      "code": "67aa79e5f30e0026621e27182b45591a58912f7f",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-visit-pilot-2": {
+      "code": "67aa79e5f30e0026621e27182b45591a58912f7f",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
+    "vigil-visit-pilot-3": {
+      "code": "67aa79e5f30e0026621e27182b45591a58912f7f",
+      "entry": "scripts/vigil_social.py",
+      "status": "pilot"
+    },
     "vigil-waiting-coordination": {
       "code": "7baa879f13d91dccdb33932fa62c197f8e4f12c2",
       "entry": "scripts/vigil_waiting.py",
