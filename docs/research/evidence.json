@@ -343,6 +343,11 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-cutoff-sharing": {
+      "code": "da5aee5f4ae32763a0ff4de1cba5c234f293a911",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-cutoff-timing": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",
@@ -550,6 +555,11 @@
     },
     "vigil-later-routes": {
       "code": "3f2d2b52425ad11a2d56c6bb3e10c75c01e92dad",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-sharing": {
+      "code": "da5aee5f4ae32763a0ff4de1cba5c234f293a911",
       "entry": "scripts/vigil_later.py",
       "status": "field"
     },
@@ -798,6 +808,21 @@
       "entry": "scripts/vigil_study.py",
       "status": "pilot"
     },
+    "vigil-sharing": {
+      "code": "0cdeed13ac572070cb017e5edcacb312a336cb6c",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-sharing-beliefs": {
+      "code": "da5aee5f4ae32763a0ff4de1cba5c234f293a911",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-sharing-logs": {
+      "code": "da5aee5f4ae32763a0ff4de1cba5c234f293a911",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
     "vigil-social-fit": {
       "code": "bc4c238497d5cca634a8074b0c0b272beb416afe",
       "entry": "scripts/vigil_guides.py",
@@ -1036,6 +1061,10 @@
     "routes": {
       "beliefs": "vigil-routes-beliefs",
       "logs": "vigil-routes-logs"
+    },
+    "sharing": {
+      "beliefs": "vigil-sharing-beliefs",
+      "logs": "vigil-sharing-logs"
     },
     "timing": {
       "beliefs": "vigil-timing-beliefs",

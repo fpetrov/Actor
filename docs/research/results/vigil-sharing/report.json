@@ -1,0 +1,8519 @@
+{
+  "config_sha256": "39040b42fc06c49a74aa8ad2b5257f1bec33c77c02476bacfded2ff75f2f3f1e",
+  "exchange": {
+    "arms": [
+      "open",
+      "open_share",
+      "personal",
+      "personal_share"
+    ],
+    "contrasts": {
+      "abstentions_per_civilian": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "adjusted_ballots": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "agreements": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "alternatives": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "audience_forecasts": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "avoided": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "backup_wait_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "ballot_successes": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "belief_brier": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.060096,
+            0.003162
+          ],
+          "delta": -0.018978
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.006323,
+            0.035035
+          ],
+          "delta": 0.00957
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.077614,
+            0.006323
+          ],
+          "delta": -0.023763
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.042579,
+            0.0
+          ],
+          "delta": -0.014193
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.003162,
+            0.017517
+          ],
+          "delta": 0.004785
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.006323,
+            0.035035
+          ],
+          "delta": 0.00957
+        }
+      },
+      "belief_errors": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "cancel_approach": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.5,
+            1.125
+          ],
+          "delta": -0.208333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.916667,
+            2.41875
+          ],
+          "delta": 0.75
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.083333,
+            0.666667
+          ],
+          "delta": -0.583333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.333333,
+            1.916667
+          ],
+          "delta": 0.166667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.791667,
+            -0.25
+          ],
+          "delta": -1.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.666667,
+            0.666667
+          ],
+          "delta": -0.666667
+        }
+      },
+      "civilian_confirmed_per_minute": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.664633,
+            -0.021921
+          ],
+          "delta": -0.342514
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.410078,
+            0.668753
+          ],
+          "delta": 0.12507
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.873158,
+            0.056348
+          ],
+          "delta": -0.405049
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.678839,
+            0.103177
+          ],
+          "delta": -0.279979
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.08633,
+            0.394414
+          ],
+          "delta": 0.153175
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.137929,
+            0.608873
+          ],
+          "delta": 0.21571
+        }
+      },
+      "civilian_eligible": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -2.916667,
+            1.416667
+          ],
+          "delta": -0.833333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -3.66875,
+            3.25
+          ],
+          "delta": -0.333333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.75,
+            1.25
+          ],
+          "delta": -0.666667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -4.085417,
+            2.583333
+          ],
+          "delta": -1.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.708333,
+            0.583333
+          ],
+          "delta": -0.666667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -3.25,
+            2.083333
+          ],
+          "delta": -0.833333
+        }
+      },
+      "civilian_finished": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.125,
+            0.208333
+          ],
+          "delta": 0.041667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.916667,
+            0.333333
+          ],
+          "delta": -0.25
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.166667,
+            0.583333
+          ],
+          "delta": 0.166667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.25
+          ],
+          "delta": -0.083333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.166667,
+            0.416667
+          ],
+          "delta": 0.125
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.5,
+            0.5
+          ],
+          "delta": 0.0
+        }
+      },
+      "civilian_recovery_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            6.457602,
+            25.480909
+          ],
+          "delta": 14.936883
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -3.79669,
+            22.437855
+          ],
+          "delta": 8.655196
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.048547,
+            22.665072
+          ],
+          "delta": 10.609284
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            8.196593,
+            32.155052
+          ],
+          "delta": 19.264481
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -25.704963,
+            0.212926
+          ],
+          "delta": -12.139359
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -22.22098,
+            4.580217
+          ],
+          "delta": -7.811761
+        }
+      },
+      "civilian_retired_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -8.360102,
+            0.300765
+          ],
+          "delta": -3.090655
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -5.811268,
+            2.101421
+          ],
+          "delta": -1.505233
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -8.313647,
+            1.999247
+          ],
+          "delta": -2.338039
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -9.038104,
+            -0.004476
+          ],
+          "delta": -3.843271
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.463949,
+            1.558302
+          ],
+          "delta": 0.015458
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -2.768291,
+            0.697277
+          ],
+          "delta": -0.737159
+        }
+      },
+      "civilian_retried": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.833333,
+            0.5
+          ],
+          "delta": -0.583333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.666667,
+            1.5
+          ],
+          "delta": -0.166667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -1.75,
+            0.666667
+          ],
+          "delta": -0.5
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -2.416667,
+            0.833333
+          ],
+          "delta": -0.666667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.375,
+            0.333333
+          ],
+          "delta": -0.5
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.666667,
+            0.5
+          ],
+          "delta": -0.583333
+        }
+      },
+      "civilian_survival": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.375,
+            -0.083333
+          ],
+          "delta": -0.208333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.305556,
+            0.138889
+          ],
+          "delta": -0.083333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.361111,
+            0.0
+          ],
+          "delta": -0.166667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.472222,
+            -0.083333
+          ],
+          "delta": -0.25
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.027431,
+            0.430556
+          ],
+          "delta": 0.208333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.027778,
+            0.388889
+          ],
+          "delta": 0.166667
+        }
+      },
+      "civilian_waiting_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.254331,
+            12.297505
+          ],
+          "delta": 5.6725
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -11.257281,
+            2.667077
+          ],
+          "delta": -3.690138
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            1.330264,
+            14.331744
+          ],
+          "delta": 7.517569
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -4.464708,
+            11.659085
+          ],
+          "delta": 3.827431
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -4.591421,
+            3.297198
+          ],
+          "delta": -0.689015
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -9.292849,
+            2.667543
+          ],
+          "delta": -2.534084
+        }
+      },
+      "close_pairs": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "confirmed_per_minute": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.535647,
+            0.104734
+          ],
+          "delta": -0.215987
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.345661,
+            0.717617
+          ],
+          "delta": 0.173127
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.738505,
+            0.179938
+          ],
+          "delta": -0.30255
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.483276,
+            0.265623
+          ],
+          "delta": -0.129423
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.271025,
+            0.224348
+          ],
+          "delta": -0.033398
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.308625,
+            0.417041
+          ],
+          "delta": 0.053166
+        }
+      },
+      "correct_ballots_per_civilian": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "covert_claims": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "direct_interventions": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.833333,
+            0.208333
+          ],
+          "delta": -0.75
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.166667,
+            2.833333
+          ],
+          "delta": 0.833333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.916667,
+            0.583333
+          ],
+          "delta": -1.166667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.335417,
+            0.833333
+          ],
+          "delta": -0.333333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.166667,
+            0.833333
+          ],
+          "delta": -0.083333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.333333,
+            1.916667
+          ],
+          "delta": 0.333333
+        }
+      },
+      "exchange_addressed": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "exchange_overheard": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "exchange_private": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "exchange_wait_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "give_attempts": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "helper_heard_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "helper_visible_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "ineligible_share": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "initiated": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.334375,
+            1.376042
+          ],
+          "delta": 0.458333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.166667,
+            2.333333
+          ],
+          "delta": 0.416667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.916667,
+            1.583333
+          ],
+          "delta": 0.25
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            2.0
+          ],
+          "delta": 0.666667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.541667,
+            1.375
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.66875,
+            1.752083
+          ],
+          "delta": 0.166667
+        }
+      },
+      "interruptions": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -3.875,
+            1.792708
+          ],
+          "delta": -1.125
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -4.752083,
+            3.833333
+          ],
+          "delta": -0.916667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -3.333333,
+            1.833333
+          ],
+          "delta": -0.666667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -5.502083,
+            3.16875
+          ],
+          "delta": -1.583333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -2.833333,
+            0.875
+          ],
+          "delta": -1.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -4.75,
+            2.5
+          ],
+          "delta": -1.5
+        }
+      },
+      "kits_shown": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "lay_replies": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "lines": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.791667,
+            1.75
+          ],
+          "delta": 0.416667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -2.0,
+            4.083333
+          ],
+          "delta": 0.833333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -1.833333,
+            2.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.75,
+            2.916667
+          ],
+          "delta": 0.833333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -2.125,
+            1.708333
+          ],
+          "delta": -0.083333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -2.335417,
+            2.666667
+          ],
+          "delta": 0.333333
+        }
+      },
+      "live_tokens": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "local_lines": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.791667,
+            1.75
+          ],
+          "delta": 0.416667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -2.0,
+            4.083333
+          ],
+          "delta": 0.833333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -1.833333,
+            2.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.75,
+            2.916667
+          ],
+          "delta": 0.833333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -2.125,
+            1.708333
+          ],
+          "delta": -0.083333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -2.335417,
+            2.666667
+          ],
+          "delta": 0.333333
+        }
+      },
+      "marked_confirmed_per_minute": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.35571,
+            0.703462
+          ],
+          "delta": 0.16347
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.209429,
+            0.929114
+          ],
+          "delta": 0.31752
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.628716,
+            0.690594
+          ],
+          "delta": 0.00471
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.161802,
+            0.899041
+          ],
+          "delta": 0.32223
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.284873,
+            -0.001002
+          ],
+          "delta": -0.593236
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.137434,
+            0.145648
+          ],
+          "delta": -0.434476
+        }
+      },
+      "marked_eligible": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.041667,
+            0.541667
+          ],
+          "delta": -0.291667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.666667,
+            1.0
+          ],
+          "delta": -0.416667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.75,
+            0.666667
+          ],
+          "delta": -0.083333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.583333,
+            0.916667
+          ],
+          "delta": -0.5
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.0,
+            0.291667
+          ],
+          "delta": -0.375
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.583333,
+            0.416667
+          ],
+          "delta": -0.583333
+        }
+      },
+      "marked_finished": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.125,
+            0.0
+          ],
+          "delta": -0.041667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.25,
+            0.0
+          ],
+          "delta": -0.083333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.25,
+            0.0
+          ],
+          "delta": -0.083333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.25,
+            0.083333
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.25,
+            0.0
+          ],
+          "delta": -0.083333
+        }
+      },
+      "marked_overheard": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "marked_recovery_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.274605,
+            14.506233
+          ],
+          "delta": 6.221807
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.509923,
+            16.808854
+          ],
+          "delta": 7.129587
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.235318,
+            7.914745
+          ],
+          "delta": 2.657013
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.72773,
+            22.50212
+          ],
+          "delta": 9.7866
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.768334,
+            10.12938
+          ],
+          "delta": 3.808836
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.911987,
+            18.348765
+          ],
+          "delta": 7.373629
+        }
+      },
+      "marked_retired_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -17.927481,
+            -2.290299
+          ],
+          "delta": -9.541694
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -26.971572,
+            0.609923
+          ],
+          "delta": -11.933992
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -10.658034,
+            0.0
+          ],
+          "delta": -3.574698
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -29.811498,
+            -2.986646
+          ],
+          "delta": -15.50869
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            1.766983,
+            20.967274
+          ],
+          "delta": 10.217061
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            12.750195
+          ],
+          "delta": 4.250065
+        }
+      },
+      "marked_retried": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.041667,
+            0.5
+          ],
+          "delta": -0.333333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.75,
+            0.916667
+          ],
+          "delta": -0.5
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.75,
+            0.666667
+          ],
+          "delta": -0.083333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.666667,
+            0.833333
+          ],
+          "delta": -0.583333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.083333,
+            0.291667
+          ],
+          "delta": -0.416667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.666667,
+            0.416667
+          ],
+          "delta": -0.666667
+        }
+      },
+      "marked_switches": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "marked_waiting_s": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -4.366262,
+            6.262067
+          ],
+          "delta": 0.862941
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -8.259658,
+            7.017958
+          ],
+          "delta": 0.321289
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -4.86311,
+            6.125068
+          ],
+          "delta": 0.702296
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -6.888765,
+            8.341892
+          ],
+          "delta": 1.023585
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            1.160481,
+            8.427951
+          ],
+          "delta": 4.678869
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.732446,
+            9.918179
+          ],
+          "delta": 4.839513
+        }
+      },
+      "matched_exchanges": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mean_longest_rest": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.331528,
+            10.89819
+          ],
+          "delta": 4.567842
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -13.079806,
+            7.562104
+          ],
+          "delta": -1.891422
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -1.236589,
+            12.503418
+          ],
+          "delta": 5.513553
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -6.090105,
+            12.258059
+          ],
+          "delta": 3.622131
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -4.887462,
+            3.365518
+          ],
+          "delta": -0.653025
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -9.124841,
+            4.981643
+          ],
+          "delta": -1.598736
+        }
+      },
+      "mirror_alibi": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_attempts": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_before_vote": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_checks": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_clear": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_coins": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_marks": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_trades": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_unchanged": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_unconfirmed": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_unconfirmed_coins": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_unconfirmed_items": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_unexplained": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirror_witness": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mirrors": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "mistaken_ballots_per_civilian": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "next_attempt": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.708333,
+            0.208333
+          ],
+          "delta": -0.208333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.333333,
+            0.5
+          ],
+          "delta": 0.083333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.833333,
+            0.166667
+          ],
+          "delta": -0.25
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.666667,
+            0.333333
+          ],
+          "delta": -0.166667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.291667
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.5
+          ],
+          "delta": 0.0
+        }
+      },
+      "next_missing": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.041667,
+            0.833333
+          ],
+          "delta": 0.375
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.583333,
+            0.916667
+          ],
+          "delta": 0.083333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.333333,
+            1.0
+          ],
+          "delta": 0.333333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.916667
+          ],
+          "delta": 0.416667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.625,
+            0.25
+          ],
+          "delta": -0.208333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.833333,
+            0.583333
+          ],
+          "delta": -0.166667
+        }
+      },
+      "next_other": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.125,
+            0.75
+          ],
+          "delta": 0.25
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.333333,
+            0.75
+          ],
+          "delta": 0.166667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.5,
+            0.833333
+          ],
+          "delta": 0.166667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "delta": 0.333333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.958333,
+            -0.125
+          ],
+          "delta": -0.5
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.916667,
+            0.083333
+          ],
+          "delta": -0.416667
+        }
+      },
+      "next_other_success": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.125,
+            0.0
+          ],
+          "delta": -0.041667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.25
+          ],
+          "delta": 0.083333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.25,
+            0.0
+          ],
+          "delta": -0.083333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.125,
+            0.0
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "next_same_success": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.333333,
+            0.25
+          ],
+          "delta": -0.041667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.916667,
+            0.252083
+          ],
+          "delta": -0.25
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.583333
+          ],
+          "delta": 0.083333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.5,
+            0.25
+          ],
+          "delta": -0.166667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.083333,
+            0.5
+          ],
+          "delta": 0.208333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.5
+          ],
+          "delta": 0.083333
+        }
+      },
+      "next_shelter": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.75,
+            0.541667
+          ],
+          "delta": -0.541667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.666667,
+            1.833333
+          ],
+          "delta": 0.583333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.333333,
+            0.5
+          ],
+          "delta": -0.833333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.416667,
+            1.0
+          ],
+          "delta": -0.25
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.125,
+            0.291667
+          ],
+          "delta": -0.458333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.083333,
+            0.833333
+          ],
+          "delta": -0.166667
+        }
+      },
+      "no_goal_share": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.006811,
+            0.115626
+          ],
+          "delta": 0.053553
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.042801,
+            0.060294
+          ],
+          "delta": 0.009354
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.007487,
+            0.115601
+          ],
+          "delta": 0.048876
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.004518,
+            0.12185
+          ],
+          "delta": 0.05823
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.04834,
+            0.019721
+          ],
+          "delta": -0.013317
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.058046,
+            0.035387
+          ],
+          "delta": -0.00864
+        }
+      },
+      "offers_spoken": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "orders": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "overheard_used": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.375,
+            0.0
+          ],
+          "delta": -0.166667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "delta": 0.333333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.75,
+            0.0
+          ],
+          "delta": -0.333333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.375,
+            0.0
+          ],
+          "delta": -0.166667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "overlap_visits": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.708333,
+            0.459375
+          ],
+          "delta": -0.625
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.0,
+            2.0
+          ],
+          "delta": 0.583333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.416667,
+            0.75
+          ],
+          "delta": -0.916667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.333333,
+            0.666667
+          ],
+          "delta": -0.333333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -1.458333,
+            0.416667
+          ],
+          "delta": -0.458333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.5,
+            0.916667
+          ],
+          "delta": -0.166667
+        }
+      },
+      "patient_visits": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -2.375,
+            1.0
+          ],
+          "delta": -0.666667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.0,
+            3.25
+          ],
+          "delta": 1.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -3.252083,
+            0.75
+          ],
+          "delta": -1.166667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.835417,
+            2.0
+          ],
+          "delta": -0.166667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -2.333333,
+            0.125
+          ],
+          "delta": -1.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -2.0,
+            1.25
+          ],
+          "delta": -0.5
+        }
+      },
+      "player_rescues": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.875,
+            0.375
+          ],
+          "delta": -0.208333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.833333,
+            2.083333
+          ],
+          "delta": 0.583333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -1.833333,
+            0.75
+          ],
+          "delta": -0.5
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.166667,
+            0.333333
+          ],
+          "delta": 0.083333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.625,
+            0.375
+          ],
+          "delta": -0.125
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.835417,
+            1.25
+          ],
+          "delta": 0.166667
+        }
+      },
+      "reclaimed": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "redirected": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "redirected_ok": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "rescues": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.375,
+            0.208333
+          ],
+          "delta": -0.541667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.25,
+            2.166667
+          ],
+          "delta": 0.416667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.25,
+            0.75
+          ],
+          "delta": -0.75
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.083333,
+            0.416667
+          ],
+          "delta": -0.333333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.791667,
+            0.75
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.166667,
+            1.583333
+          ],
+          "delta": 0.166667
+        }
+      },
+      "resident_rescues": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.916667,
+            0.166667
+          ],
+          "delta": -0.333333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.666667,
+            0.416667
+          ],
+          "delta": -0.166667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.916667,
+            0.333333
+          ],
+          "delta": -0.25
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.0,
+            0.166667
+          ],
+          "delta": -0.416667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.375,
+            0.5
+          ],
+          "delta": 0.083333
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.5,
+            0.583333
+          ],
+          "delta": 0.0
+        }
+      },
+      "retired_share": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.055234,
+            -0.006835
+          ],
+          "delta": -0.026231
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.052952,
+            0.000142
+          ],
+          "delta": -0.024117
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.048432,
+            0.008605
+          ],
+          "delta": -0.014173
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.067049,
+            -0.013781
+          ],
+          "delta": -0.03829
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.001873,
+            0.035655
+          ],
+          "delta": 0.01502
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.010498,
+            0.019262
+          ],
+          "delta": 0.002962
+        }
+      },
+      "spare_calls": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "speech_changes": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "stock_pairs": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "subsequent_help": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "successful_attacks": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.208333,
+            1.583333
+          ],
+          "delta": 0.166667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.583333,
+            2.75
+          ],
+          "delta": 1.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.0,
+            1.416667
+          ],
+          "delta": -0.333333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.75,
+            2.333333
+          ],
+          "delta": 0.666667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -3.0,
+            0.0
+          ],
+          "delta": -1.416667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -2.583333,
+            0.583333
+          ],
+          "delta": -0.916667
+        }
+      },
+      "successful_collections": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "successful_drops": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "successful_rescues": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -1.375,
+            0.208333
+          ],
+          "delta": -0.541667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -1.25,
+            2.166667
+          ],
+          "delta": 0.416667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -2.25,
+            0.75
+          ],
+          "delta": -0.75
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -1.083333,
+            0.416667
+          ],
+          "delta": -0.333333
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.791667,
+            0.75
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -1.166667,
+            1.583333
+          ],
+          "delta": 0.166667
+        }
+      },
+      "suspect_switches": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.125
+          ],
+          "delta": 0.041667
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.25,
+            0.0
+          ],
+          "delta": -0.083333
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.25
+          ],
+          "delta": 0.083333
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.125,
+            0.0
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.25,
+            0.0
+          ],
+          "delta": -0.083333
+        }
+      },
+      "take_attempts": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "talk_pairs": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        }
+      },
+      "unsuccessful_aid": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.708333,
+            0.208333
+          ],
+          "delta": -0.208333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.16875,
+            1.0
+          ],
+          "delta": 0.416667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -1.083333,
+            0.083333
+          ],
+          "delta": -0.416667
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.5,
+            0.583333
+          ],
+          "delta": 0.0
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.541667,
+            0.416667
+          ],
+          "delta": -0.041667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.75
+          ],
+          "delta": 0.166667
+        }
+      },
+      "village_win": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.208333,
+            0.0
+          ],
+          "delta": -0.083333
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.0
+          ],
+          "delta": -0.166667
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "delta": 0.0
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.416667,
+            0.0
+          ],
+          "delta": -0.166667
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.375
+          ],
+          "delta": 0.166667
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            0.0,
+            0.25
+          ],
+          "delta": 0.083333
+        }
+      },
+      "work_share": {
+        "first": {
+          "blocks": 12,
+          "ci95": [
+            -0.057256,
+            0.006597
+          ],
+          "delta": -0.024134
+        },
+        "interaction": {
+          "blocks": 12,
+          "ci95": [
+            -0.018134,
+            0.059153
+          ],
+          "delta": 0.015341
+        },
+        "open": {
+          "blocks": 12,
+          "ci95": [
+            -0.065335,
+            -0.000657
+          ],
+          "delta": -0.031805
+        },
+        "personal": {
+          "blocks": 12,
+          "ci95": [
+            -0.05691,
+            0.029873
+          ],
+          "delta": -0.016464
+        },
+        "second": {
+          "blocks": 12,
+          "ci95": [
+            -0.021764,
+            0.015062
+          ],
+          "delta": -0.003381
+        },
+        "sharing": {
+          "blocks": 12,
+          "ci95": [
+            -0.023473,
+            0.039939
+          ],
+          "delta": 0.00429
+        }
+      }
+    },
+    "first": "sharing",
+    "second": "personal"
+  },
+  "paired": {
+    "open_share": {
+      "abstentions_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "adjusted_ballots": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "alternatives": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "audience_forecasts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "avoided": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "backup_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ballot_successes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 12,
+        "ci95": [
+          -0.077614,
+          0.006323
+        ],
+        "delta": -0.023763
+      },
+      "belief_errors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "cancel_approach": {
+        "blocks": 12,
+        "ci95": [
+          -2.083333,
+          0.666667
+        ],
+        "delta": -0.583333
+      },
+      "civilian_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.873158,
+          0.056348
+        ],
+        "delta": -0.405049
+      },
+      "civilian_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -2.75,
+          1.25
+        ],
+        "delta": -0.666667
+      },
+      "civilian_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.583333
+        ],
+        "delta": 0.166667
+      },
+      "civilian_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          0.048547,
+          22.665072
+        ],
+        "delta": 10.609284
+      },
+      "civilian_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -8.313647,
+          1.999247
+        ],
+        "delta": -2.338039
+      },
+      "civilian_retried": {
+        "blocks": 12,
+        "ci95": [
+          -1.75,
+          0.666667
+        ],
+        "delta": -0.5
+      },
+      "civilian_survival": {
+        "blocks": 12,
+        "ci95": [
+          -0.361111,
+          0.0
+        ],
+        "delta": -0.166667
+      },
+      "civilian_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          1.330264,
+          14.331744
+        ],
+        "delta": 7.517569
+      },
+      "close_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.738505,
+          0.179938
+        ],
+        "delta": -0.30255
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "covert_claims": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "direct_interventions": {
+        "blocks": 12,
+        "ci95": [
+          -2.916667,
+          0.583333
+        ],
+        "delta": -1.166667
+      },
+      "exchange_addressed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_overheard": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_private": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "give_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_heard_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_visible_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ineligible_share": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "initiated": {
+        "blocks": 12,
+        "ci95": [
+          -0.916667,
+          1.583333
+        ],
+        "delta": 0.25
+      },
+      "interruptions": {
+        "blocks": 12,
+        "ci95": [
+          -3.333333,
+          1.833333
+        ],
+        "delta": -0.666667
+      },
+      "kits_shown": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lay_replies": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lines": {
+        "blocks": 12,
+        "ci95": [
+          -1.833333,
+          2.0
+        ],
+        "delta": 0.0
+      },
+      "live_tokens": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "local_lines": {
+        "blocks": 12,
+        "ci95": [
+          -1.833333,
+          2.0
+        ],
+        "delta": 0.0
+      },
+      "marked_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.628716,
+          0.690594
+        ],
+        "delta": 0.00471
+      },
+      "marked_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.666667
+        ],
+        "delta": -0.083333
+      },
+      "marked_finished": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_overheard": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.235318,
+          7.914745
+        ],
+        "delta": 2.657013
+      },
+      "marked_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -10.658034,
+          0.0
+        ],
+        "delta": -3.574698
+      },
+      "marked_retried": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.666667
+        ],
+        "delta": -0.083333
+      },
+      "marked_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -4.86311,
+          6.125068
+        ],
+        "delta": 0.702296
+      },
+      "matched_exchanges": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mean_longest_rest": {
+        "blocks": 12,
+        "ci95": [
+          -1.236589,
+          12.503418
+        ],
+        "delta": 5.513553
+      },
+      "mirror_alibi": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_before_vote": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_checks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_clear": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_marks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_trades": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unchanged": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_items": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unexplained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_witness": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirrors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_attempt": {
+        "blocks": 12,
+        "ci95": [
+          -0.833333,
+          0.166667
+        ],
+        "delta": -0.25
+      },
+      "next_missing": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          1.0
+        ],
+        "delta": 0.333333
+      },
+      "next_other": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.833333
+        ],
+        "delta": 0.166667
+      },
+      "next_other_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "next_same_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          0.583333
+        ],
+        "delta": 0.083333
+      },
+      "next_shelter": {
+        "blocks": 12,
+        "ci95": [
+          -2.333333,
+          0.5
+        ],
+        "delta": -0.833333
+      },
+      "no_goal_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.007487,
+          0.115601
+        ],
+        "delta": 0.048876
+      },
+      "offers_spoken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.0
+        ],
+        "delta": -0.333333
+      },
+      "overlap_visits": {
+        "blocks": 12,
+        "ci95": [
+          -2.416667,
+          0.75
+        ],
+        "delta": -0.916667
+      },
+      "patient_visits": {
+        "blocks": 12,
+        "ci95": [
+          -3.252083,
+          0.75
+        ],
+        "delta": -1.166667
+      },
+      "player_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.833333,
+          0.75
+        ],
+        "delta": -0.5
+      },
+      "reclaimed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected_ok": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 12,
+        "ci95": [
+          -2.25,
+          0.75
+        ],
+        "delta": -0.75
+      },
+      "resident_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.916667,
+          0.333333
+        ],
+        "delta": -0.25
+      },
+      "retired_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.048432,
+          0.008605
+        ],
+        "delta": -0.014173
+      },
+      "spare_calls": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "speech_changes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "stock_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "subsequent_help": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_attacks": {
+        "blocks": 12,
+        "ci95": [
+          -2.0,
+          1.416667
+        ],
+        "delta": -0.333333
+      },
+      "successful_collections": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_drops": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -2.25,
+          0.75
+        ],
+        "delta": -0.75
+      },
+      "suspect_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "take_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "talk_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "unsuccessful_aid": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          0.083333
+        ],
+        "delta": -0.416667
+      },
+      "village_win": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "work_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.065335,
+          -0.000657
+        ],
+        "delta": -0.031805
+      }
+    },
+    "personal": {
+      "abstentions_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "adjusted_ballots": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "alternatives": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "audience_forecasts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "avoided": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "backup_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ballot_successes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_errors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "cancel_approach": {
+        "blocks": 12,
+        "ci95": [
+          -2.666667,
+          -0.414583
+        ],
+        "delta": -1.416667
+      },
+      "civilian_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.226396,
+          0.45975
+        ],
+        "delta": 0.09064
+      },
+      "civilian_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -1.75,
+          0.75
+        ],
+        "delta": -0.5
+      },
+      "civilian_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.083333,
+          0.583333
+        ],
+        "delta": 0.25
+      },
+      "civilian_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -33.328468,
+          -1.362672
+        ],
+        "delta": -16.466957
+      },
+      "civilian_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -2.069978,
+          3.85514
+        ],
+        "delta": 0.768074
+      },
+      "civilian_retried": {
+        "blocks": 12,
+        "ci95": [
+          -1.666667,
+          0.833333
+        ],
+        "delta": -0.416667
+      },
+      "civilian_survival": {
+        "blocks": 12,
+        "ci95": [
+          0.027778,
+          0.527778
+        ],
+        "delta": 0.25
+      },
+      "civilian_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -3.461245,
+          6.009479
+        ],
+        "delta": 1.156054
+      },
+      "close_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.467038,
+          0.255671
+        ],
+        "delta": -0.119962
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "covert_claims": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "direct_interventions": {
+        "blocks": 12,
+        "ci95": [
+          -1.666667,
+          0.583333
+        ],
+        "delta": -0.5
+      },
+      "exchange_addressed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_overheard": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_private": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "give_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_heard_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_visible_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ineligible_share": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "initiated": {
+        "blocks": 12,
+        "ci95": [
+          -1.916667,
+          1.333333
+        ],
+        "delta": -0.25
+      },
+      "interruptions": {
+        "blocks": 12,
+        "ci95": [
+          -2.252083,
+          1.166667
+        ],
+        "delta": -0.583333
+      },
+      "kits_shown": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lay_replies": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.833333,
+          1.666667
+        ],
+        "delta": -0.5
+      },
+      "live_tokens": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "local_lines": {
+        "blocks": 12,
+        "ci95": [
+          -2.833333,
+          1.666667
+        ],
+        "delta": -0.5
+      },
+      "marked_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -1.558589,
+          -0.066275
+        ],
+        "delta": -0.751996
+      },
+      "marked_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -1.0,
+          0.666667
+        ],
+        "delta": -0.166667
+      },
+      "marked_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.25
+        ],
+        "delta": 0.0
+      },
+      "marked_overheard": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -4.265731,
+          4.997858
+        ],
+        "delta": 0.244042
+      },
+      "marked_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          3.22795,
+          32.501585
+        ],
+        "delta": 16.184057
+      },
+      "marked_retried": {
+        "blocks": 12,
+        "ci95": [
+          -1.0,
+          0.666667
+        ],
+        "delta": -0.166667
+      },
+      "marked_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -0.418463,
+          9.878522
+        ],
+        "delta": 4.518225
+      },
+      "matched_exchanges": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mean_longest_rest": {
+        "blocks": 12,
+        "ci95": [
+          -6.167739,
+          6.304589
+        ],
+        "delta": 0.292686
+      },
+      "mirror_alibi": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_before_vote": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_checks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_clear": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_marks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_trades": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unchanged": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_items": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unexplained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_witness": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirrors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_attempt": {
+        "blocks": 12,
+        "ci95": [
+          -0.5,
+          0.25
+        ],
+        "delta": -0.083333
+      },
+      "next_missing": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.166667
+        ],
+        "delta": -0.25
+      },
+      "next_other": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          -0.166667
+        ],
+        "delta": -0.583333
+      },
+      "next_other_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "next_same_success": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.666667
+        ],
+        "delta": 0.333333
+      },
+      "next_shelter": {
+        "blocks": 12,
+        "ci95": [
+          -1.666667,
+          0.166667
+        ],
+        "delta": -0.75
+      },
+      "no_goal_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.057231,
+          0.020849
+        ],
+        "delta": -0.017994
+      },
+      "offers_spoken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.0
+        ],
+        "delta": -0.333333
+      },
+      "overlap_visits": {
+        "blocks": 12,
+        "ci95": [
+          -1.916667,
+          0.333333
+        ],
+        "delta": -0.75
+      },
+      "patient_visits": {
+        "blocks": 12,
+        "ci95": [
+          -3.166667,
+          0.0
+        ],
+        "delta": -1.5
+      },
+      "player_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          0.166667
+        ],
+        "delta": -0.416667
+      },
+      "reclaimed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected_ok": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.166667,
+          0.666667
+        ],
+        "delta": -0.25
+      },
+      "resident_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.333333,
+          0.666667
+        ],
+        "delta": 0.166667
+      },
+      "retired_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.000471,
+          0.058934
+        ],
+        "delta": 0.027079
+      },
+      "spare_calls": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "speech_changes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "stock_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "subsequent_help": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_attacks": {
+        "blocks": 12,
+        "ci95": [
+          -3.916667,
+          -0.166667
+        ],
+        "delta": -1.916667
+      },
+      "successful_collections": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_drops": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.166667,
+          0.666667
+        ],
+        "delta": -0.25
+      },
+      "suspect_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "take_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "talk_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "unsuccessful_aid": {
+        "blocks": 12,
+        "ci95": [
+          -0.833333,
+          0.333333
+        ],
+        "delta": -0.25
+      },
+      "village_win": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "delta": 0.25
+      },
+      "work_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.030643,
+          0.010298
+        ],
+        "delta": -0.011051
+      }
+    },
+    "personal_share": {
+      "abstentions_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "adjusted_ballots": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "agreements": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "alternatives": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "audience_forecasts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "avoided": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "backup_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ballot_successes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "belief_brier": {
+        "blocks": 12,
+        "ci95": [
+          -0.042579,
+          0.0
+        ],
+        "delta": -0.014193
+      },
+      "belief_errors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "cancel_approach": {
+        "blocks": 12,
+        "ci95": [
+          -2.833333,
+          0.583333
+        ],
+        "delta": -1.25
+      },
+      "civilian_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.641799,
+          0.232286
+        ],
+        "delta": -0.189339
+      },
+      "civilian_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -4.166667,
+          1.583333
+        ],
+        "delta": -1.5
+      },
+      "civilian_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.5
+        ],
+        "delta": 0.166667
+      },
+      "civilian_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -14.899255,
+          21.417648
+        ],
+        "delta": 2.797523
+      },
+      "civilian_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -8.694694,
+          0.667631
+        ],
+        "delta": -3.075197
+      },
+      "civilian_retried": {
+        "blocks": 12,
+        "ci95": [
+          -2.916667,
+          0.5
+        ],
+        "delta": -1.083333
+      },
+      "civilian_survival": {
+        "blocks": 12,
+        "ci95": [
+          -0.277778,
+          0.277778
+        ],
+        "delta": 0.0
+      },
+      "civilian_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          -3.659147,
+          14.143946
+        ],
+        "delta": 4.983485
+      },
+      "close_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -0.642358,
+          0.092
+        ],
+        "delta": -0.249385
+      },
+      "correct_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "covert_claims": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "direct_interventions": {
+        "blocks": 12,
+        "ci95": [
+          -2.666667,
+          0.583333
+        ],
+        "delta": -0.833333
+      },
+      "exchange_addressed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_overheard": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_private": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "exchange_wait_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "give_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_heard_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "helper_visible_s": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "ineligible_share": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "initiated": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          1.5
+        ],
+        "delta": 0.416667
+      },
+      "interruptions": {
+        "blocks": 12,
+        "ci95": [
+          -5.666667,
+          2.0
+        ],
+        "delta": -2.166667
+      },
+      "kits_shown": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lay_replies": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "lines": {
+        "blocks": 12,
+        "ci95": [
+          -1.666667,
+          2.333333
+        ],
+        "delta": 0.333333
+      },
+      "live_tokens": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "local_lines": {
+        "blocks": 12,
+        "ci95": [
+          -1.666667,
+          2.333333
+        ],
+        "delta": 0.333333
+      },
+      "marked_confirmed_per_minute": {
+        "blocks": 12,
+        "ci95": [
+          -1.081825,
+          0.202766
+        ],
+        "delta": -0.429766
+      },
+      "marked_eligible": {
+        "blocks": 12,
+        "ci95": [
+          -1.666667,
+          0.333333
+        ],
+        "delta": -0.666667
+      },
+      "marked_finished": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "marked_overheard": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_recovery_s": {
+        "blocks": 12,
+        "ci95": [
+          -1.029646,
+          23.133782
+        ],
+        "delta": 10.030643
+      },
+      "marked_retired_s": {
+        "blocks": 12,
+        "ci95": [
+          -10.591974,
+          12.684135
+        ],
+        "delta": 0.675367
+      },
+      "marked_retried": {
+        "blocks": 12,
+        "ci95": [
+          -1.75,
+          0.333333
+        ],
+        "delta": -0.75
+      },
+      "marked_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "marked_waiting_s": {
+        "blocks": 12,
+        "ci95": [
+          0.11123,
+          11.275796
+        ],
+        "delta": 5.54181
+      },
+      "matched_exchanges": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mean_longest_rest": {
+        "blocks": 12,
+        "ci95": [
+          -4.007852,
+          12.720321
+        ],
+        "delta": 3.914817
+      },
+      "mirror_alibi": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_before_vote": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_checks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_clear": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_marks": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_trades": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unchanged": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_coins": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unconfirmed_items": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_unexplained": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirror_witness": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mirrors": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "mistaken_ballots_per_civilian": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "next_attempt": {
+        "blocks": 12,
+        "ci95": [
+          -1.0,
+          0.416667
+        ],
+        "delta": -0.25
+      },
+      "next_missing": {
+        "blocks": 12,
+        "ci95": [
+          -0.416667,
+          0.833333
+        ],
+        "delta": 0.166667
+      },
+      "next_other": {
+        "blocks": 12,
+        "ci95": [
+          -0.835417,
+          0.333333
+        ],
+        "delta": -0.25
+      },
+      "next_other_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.25,
+          0.0
+        ],
+        "delta": -0.083333
+      },
+      "next_same_success": {
+        "blocks": 12,
+        "ci95": [
+          -0.166667,
+          0.5
+        ],
+        "delta": 0.166667
+      },
+      "next_shelter": {
+        "blocks": 12,
+        "ci95": [
+          -2.583333,
+          0.5
+        ],
+        "delta": -1.0
+      },
+      "no_goal_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.028657,
+          0.121795
+        ],
+        "delta": 0.040236
+      },
+      "offers_spoken": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "orders": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "overheard_used": {
+        "blocks": 12,
+        "ci95": [
+          -0.75,
+          0.0
+        ],
+        "delta": -0.333333
+      },
+      "overlap_visits": {
+        "blocks": 12,
+        "ci95": [
+          -2.25,
+          -0.083333
+        ],
+        "delta": -1.083333
+      },
+      "patient_visits": {
+        "blocks": 12,
+        "ci95": [
+          -4.083333,
+          0.666667
+        ],
+        "delta": -1.666667
+      },
+      "player_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -0.916667,
+          0.25
+        ],
+        "delta": -0.333333
+      },
+      "reclaimed": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "redirected_ok": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.583333,
+          0.166667
+        ],
+        "delta": -0.583333
+      },
+      "resident_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          0.416667
+        ],
+        "delta": -0.25
+      },
+      "retired_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.04762,
+          0.016165
+        ],
+        "delta": -0.011211
+      },
+      "spare_calls": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "speech_changes": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "stock_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "subsequent_help": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_attacks": {
+        "blocks": 12,
+        "ci95": [
+          -3.083333,
+          0.416667
+        ],
+        "delta": -1.25
+      },
+      "successful_collections": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_drops": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "successful_rescues": {
+        "blocks": 12,
+        "ci95": [
+          -1.583333,
+          0.166667
+        ],
+        "delta": -0.583333
+      },
+      "suspect_switches": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "take_attempts": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "talk_pairs": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta": 0.0
+      },
+      "unsuccessful_aid": {
+        "blocks": 12,
+        "ci95": [
+          -1.083333,
+          0.5
+        ],
+        "delta": -0.25
+      },
+      "village_win": {
+        "blocks": 12,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "delta": 0.083333
+      },
+      "work_share": {
+        "blocks": 12,
+        "ci95": [
+          -0.070844,
+          0.014955
+        ],
+        "delta": -0.027515
+      }
+    }
+  },
+  "totals": {
+    "open": {
+      "counts": {
+        "abstain": 20,
+        "accepted": 24,
+        "active_s": 3248.339404,
+        "addressed": 118,
+        "agreements": 24,
+        "aid_requests": 34,
+        "audience_ambiguous": 10,
+        "audience_exact": 246,
+        "audience_forecasts": 0,
+        "audience_guessed": 706,
+        "audience_heard": 756,
+        "audience_lines": 297,
+        "audience_matched": 705,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 62,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 358,
+        "civilian_eligible": 107,
+        "civilian_finished": 2,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 1079.930506,
+        "civilian_retired_s": 130.168353,
+        "civilian_retried": 33,
+        "civilian_seconds": 5640.161443,
+        "civilian_survivors": 16,
+        "civilian_waiting_s": 3037.64772,
+        "claims": 99,
+        "close_pairs": 0,
+        "confirmed": 511,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 16,
+        "correct_switch": 12,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 33,
+        "economy": 48,
+        "evicted": 0,
+        "exchange_addressed": 0,
+        "exchange_overheard": 0,
+        "exchange_private": 0,
+        "exchange_wait_s": 0.0,
+        "extra_bystanders": 51,
+        "failed_lines": 6,
+        "false": 62,
+        "false_flag": 23,
+        "fulfilled": 17,
+        "games": 12,
+        "give_attempts": 0,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 21,
+        "influential": 29,
+        "initiated": 128,
+        "interruptions": 203,
+        "kits_shown": 0,
+        "lay_replies": 0,
+        "lines": 307,
+        "local_exact": 118,
+        "local_predictions": 169,
+        "longest_rest_sum": 1833.503725,
+        "marked_confirmed": 153,
+        "marked_eligible": 59,
+        "marked_finished": 1,
+        "marked_overheard": 0,
+        "marked_recovery_s": 63.567052,
+        "marked_retired_s": 42.896375,
+        "marked_retried": 50,
+        "marked_seconds": 1880.042922,
+        "marked_survivors": 8,
+        "marked_waiting_s": 1228.032131,
+        "matched_exchanges": 0,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 6,
+        "next_missing": 6,
+        "next_other": 11,
+        "next_other_success": 1,
+        "next_same_success": 4,
+        "next_shelter": 34,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 325,
+        "ops": 738,
+        "overheard": 134,
+        "overheard_used": 6,
+        "overlap_visits": 44,
+        "patient_visits": 78,
+        "pause_backoff": 94.643336,
+        "pause_cooldown": 26.673236,
+        "pause_no_goal": 3971.29855,
+        "pause_retired": 173.064728,
+        "people": 48,
+        "person_s": 7518.593693,
+        "persuaded_by_player": 12,
+        "player_brier_sum": 23.010508,
+        "player_claims": 99,
+        "player_rescues": 15,
+        "profiled": 48,
+        "projection_ns": 5451748685,
+        "protection": 16,
+        "reached": 118,
+        "received": 782,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 129,
+        "request_in_reach_s": 211.811234,
+        "rescues": 24,
+        "resident_rescues": 9,
+        "responded": 118,
+        "retired_lunge": 42.896375,
+        "retired_rescue": 123.480623,
+        "retired_salvage": 6.687729,
+        "role_brier_sum": 9.570384,
+        "routed": 48,
+        "seconds": 7520.204365,
+        "self_defence": 21,
+        "silence": 12,
+        "snapshots": 72094,
+        "social_goals": 18,
+        "source_brier_sum": 23.010508,
+        "spare_calls": 0,
+        "speech_s": 54.143148,
+        "stock_games": 12,
+        "stock_pairs": 0,
+        "stories": 8,
+        "subsequent_help": 0,
+        "successful_attacks": 74,
+        "successful_collections": 0,
+        "successful_drops": 0,
+        "successful_rescues": 24,
+        "switched": 12,
+        "take_attempts": 0,
+        "talk_pairs": 0,
+        "true_flag": 0,
+        "unsuccessful_aid": 9,
+        "village_orders": 38,
+        "village_wins": 3,
+        "villagers": 36,
+        "voted_switch": 10,
+        "wait_ceremony": 607.16282,
+        "wait_council": 1349.455364,
+        "wait_listen": 8.607548,
+        "wait_lookout": 352.155099,
+        "wait_nightfall": 321.346778,
+        "wait_no_kit": 100.657795,
+        "wait_recovery": 1143.497558,
+        "wait_watch": 382.796894
+      },
+      "goals": {
+        "answer": 1,
+        "approach": 14,
+        "assemble": 23,
+        "attune": 12,
+        "change": 9,
+        "collect": 5,
+        "cover": 12,
+        "craft": 3,
+        "lamp": 21,
+        "light": 6,
+        "lunge": 74,
+        "meal": 2,
+        "observe": 6,
+        "order": 38,
+        "pledged_kit": 11,
+        "provision": 23,
+        "rescue": 24,
+        "reserve": 26,
+        "search": 28,
+        "seek": 9,
+        "shelter": 71,
+        "survey": 4,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 24,
+        "alarm": 25,
+        "ask": 32,
+        "challenge": 12,
+        "change": 3,
+        "confirm": 12,
+        "danger": 26,
+        "defend": 16,
+        "deny": 21,
+        "follow_up": 2,
+        "healed": 6,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 12,
+        "object": 14,
+        "relay": 4,
+        "report": 20,
+        "request": 4,
+        "respond": 13,
+        "stay": 8,
+        "summon": 5
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.012585,
+        "belief_brier": 0.265844,
+        "civilian_survival": 0.444444,
+        "commitments_kept": 0.708333,
+        "confirmed_per_op": 0.692412,
+        "consistency": 1.0,
+        "cooldown_share": 0.003547,
+        "correct_ballots": 0.444444,
+        "delivery_precision": 0.998584,
+        "delivery_recall": 0.93254,
+        "detected": 0.370968,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.292929,
+        "line_success": 0.944615,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 25.583333,
+        "mean_longest_rest": 38.197994,
+        "mean_projection_ns": 75620.005618,
+        "nearby_forecast": 0.698225,
+        "no_goal_share": 0.528084,
+        "player_reliability_brier": 0.232429,
+        "receipts_per_line": 2.547231,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.023013,
+        "source_brier": 0.232429,
+        "survival_seconds": 156.637369,
+        "tokens_per_used": null,
+        "use_overheard": 0.044776,
+        "village_win": 0.25,
+        "voluntary_silence": 0.036923,
+        "voted_after_shift": 0.833333,
+        "work_share": 0.431948
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 14,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 27,
+        "endorse": 16,
+        "inquire": 12,
+        "introduction": 24,
+        "no_kit": 9,
+        "protect": 16,
+        "recovered": 6,
+        "regroup": 9,
+        "reply": 50,
+        "share": 4,
+        "testimony": 9,
+        "unprompted": 8,
+        "warning": 26,
+        "witness": 6,
+        "wounded": 25
+      },
+      "voices": {
+        "call": 68,
+        "council": 128,
+        "talk": 56,
+        "whisper": 55
+      }
+    },
+    "open_share": {
+      "counts": {
+        "abstain": 20,
+        "accepted": 24,
+        "active_s": 2969.239125,
+        "addressed": 119,
+        "agreements": 24,
+        "aid_requests": 31,
+        "audience_ambiguous": 15,
+        "audience_exact": 241,
+        "audience_forecasts": 0,
+        "audience_guessed": 695,
+        "audience_heard": 747,
+        "audience_lines": 292,
+        "audience_matched": 695,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 55,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 313,
+        "civilian_eligible": 99,
+        "civilian_finished": 4,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 1461.864741,
+        "civilian_retired_s": 45.998967,
+        "civilian_retried": 27,
+        "civilian_seconds": 5639.658508,
+        "civilian_survivors": 10,
+        "civilian_waiting_s": 3308.280201,
+        "claims": 98,
+        "close_pairs": 0,
+        "confirmed": 466,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 16,
+        "correct_switch": 13,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 19,
+        "economy": 48,
+        "evicted": 0,
+        "exchange_addressed": 0,
+        "exchange_overheard": 0,
+        "exchange_private": 0,
+        "exchange_wait_s": 0.0,
+        "extra_bystanders": 52,
+        "failed_lines": 6,
+        "false": 62,
+        "false_flag": 23,
+        "fulfilled": 17,
+        "games": 12,
+        "give_attempts": 0,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 23,
+        "influential": 29,
+        "initiated": 131,
+        "interruptions": 195,
+        "kits_shown": 0,
+        "lay_replies": 0,
+        "lines": 307,
+        "local_exact": 113,
+        "local_predictions": 164,
+        "longest_rest_sum": 2098.15429,
+        "marked_confirmed": 153,
+        "marked_eligible": 58,
+        "marked_finished": 1,
+        "marked_overheard": 0,
+        "marked_recovery_s": 95.45121,
+        "marked_retired_s": 0.0,
+        "marked_retried": 49,
+        "marked_seconds": 1879.970628,
+        "marked_survivors": 6,
+        "marked_waiting_s": 1236.459689,
+        "matched_exchanges": 0,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 3,
+        "next_missing": 10,
+        "next_other": 13,
+        "next_other_success": 0,
+        "next_same_success": 5,
+        "next_shelter": 24,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 325,
+        "ops": 671,
+        "overheard": 133,
+        "overheard_used": 2,
+        "overlap_visits": 33,
+        "patient_visits": 64,
+        "pause_backoff": 72.085785,
+        "pause_cooldown": 20.431173,
+        "pause_no_goal": 4406.223962,
+        "pause_retired": 45.998967,
+        "people": 48,
+        "person_s": 7518.075875,
+        "persuaded_by_player": 13,
+        "player_brier_sum": 22.696041,
+        "player_claims": 98,
+        "player_rescues": 9,
+        "profiled": 48,
+        "projection_ns": 5788458236,
+        "protection": 16,
+        "reached": 119,
+        "received": 785,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 129,
+        "request_in_reach_s": 284.29645,
+        "rescues": 15,
+        "resident_rescues": 6,
+        "responded": 116,
+        "retired_rescue": 27.225253,
+        "retired_salvage": 7.37929,
+        "retired_search": 11.296981,
+        "retired_shelter": 0.097443,
+        "role_brier_sum": 8.7149,
+        "routed": 48,
+        "seconds": 7519.629136,
+        "self_defence": 21,
+        "silence": 12,
+        "snapshots": 71999,
+        "social_goals": 19,
+        "source_brier_sum": 22.696041,
+        "spare_calls": 0,
+        "speech_s": 54.767363,
+        "stock_games": 12,
+        "stock_pairs": 0,
+        "stories": 8,
+        "subsequent_help": 0,
+        "successful_attacks": 70,
+        "successful_collections": 0,
+        "successful_drops": 0,
+        "successful_rescues": 15,
+        "switched": 13,
+        "take_attempts": 0,
+        "talk_pairs": 0,
+        "true_flag": 0,
+        "unsuccessful_aid": 4,
+        "village_orders": 38,
+        "village_wins": 3,
+        "villagers": 36,
+        "voted_switch": 10,
+        "wait_ceremony": 606.73531,
+        "wait_council": 1348.990002,
+        "wait_listen": 7.830906,
+        "wait_lookout": 329.550599,
+        "wait_nightfall": 321.038741,
+        "wait_no_kit": 62.969336,
+        "wait_recovery": 1557.315951,
+        "wait_watch": 310.309045
+      },
+      "goals": {
+        "accompany": 1,
+        "approach": 9,
+        "assemble": 23,
+        "attune": 12,
+        "change": 9,
+        "collect": 5,
+        "cover": 12,
+        "craft": 3,
+        "lamp": 21,
+        "light": 4,
+        "lunge": 70,
+        "meal": 2,
+        "observe": 7,
+        "order": 38,
+        "pledged_kit": 11,
+        "provision": 23,
+        "rescue": 15,
+        "reserve": 26,
+        "search": 25,
+        "seek": 13,
+        "shelter": 45,
+        "survey": 3,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 24,
+        "alarm": 29,
+        "along": 1,
+        "ask": 33,
+        "challenge": 12,
+        "change": 3,
+        "confirm": 12,
+        "danger": 26,
+        "defend": 16,
+        "deny": 21,
+        "follow_up": 2,
+        "healed": 3,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 13,
+        "object": 14,
+        "relay": 4,
+        "relieved": 1,
+        "report": 19,
+        "request": 2,
+        "respond": 15,
+        "stay": 9
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.009586,
+        "belief_brier": 0.242081,
+        "civilian_survival": 0.277778,
+        "commitments_kept": 0.708333,
+        "confirmed_per_op": 0.694486,
+        "consistency": 1.0,
+        "cooldown_share": 0.002717,
+        "correct_ballots": 0.444444,
+        "delivery_precision": 1.0,
+        "delivery_recall": 0.930388,
+        "detected": 0.370968,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.295918,
+        "line_success": 0.944615,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 25.583333,
+        "mean_longest_rest": 43.711548,
+        "mean_projection_ns": 80396.369894,
+        "nearby_forecast": 0.689024,
+        "no_goal_share": 0.585963,
+        "player_reliability_brier": 0.231592,
+        "receipts_per_line": 2.557003,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.006117,
+        "source_brier": 0.231592,
+        "survival_seconds": 156.626581,
+        "tokens_per_used": null,
+        "use_overheard": 0.015038,
+        "village_win": 0.25,
+        "voluntary_silence": 0.036923,
+        "voted_after_shift": 0.769231,
+        "work_share": 0.394865
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 14,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 26,
+        "endorse": 16,
+        "inquire": 12,
+        "introduction": 24,
+        "no_kit": 2,
+        "protect": 16,
+        "recovered": 3,
+        "regroup": 10,
+        "relief": 1,
+        "reply": 54,
+        "share": 4,
+        "testimony": 10,
+        "unprompted": 8,
+        "warning": 26,
+        "witness": 6,
+        "wounded": 29
+      },
+      "voices": {
+        "call": 63,
+        "council": 128,
+        "talk": 62,
+        "whisper": 54
+      }
+    },
+    "personal": {
+      "counts": {
+        "abstain": 20,
+        "accepted": 24,
+        "active_s": 3152.585241,
+        "addressed": 115,
+        "agreements": 24,
+        "aid_requests": 22,
+        "audience_ambiguous": 8,
+        "audience_exact": 254,
+        "audience_forecasts": 0,
+        "audience_guessed": 650,
+        "audience_heard": 688,
+        "audience_lines": 293,
+        "audience_matched": 649,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 45,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 366,
+        "civilian_eligible": 101,
+        "civilian_finished": 5,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 487.120036,
+        "civilian_retired_s": 157.819023,
+        "civilian_retried": 28,
+        "civilian_seconds": 5639.527645,
+        "civilian_survivors": 25,
+        "civilian_waiting_s": 3079.265655,
+        "claims": 100,
+        "close_pairs": 0,
+        "confirmed": 493,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 16,
+        "correct_switch": 12,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 27,
+        "economy": 48,
+        "evicted": 0,
+        "exchange_addressed": 0,
+        "exchange_overheard": 0,
+        "exchange_private": 0,
+        "exchange_wait_s": 0.0,
+        "extra_bystanders": 39,
+        "failed_lines": 7,
+        "false": 62,
+        "false_flag": 23,
+        "fulfilled": 19,
+        "games": 12,
+        "give_attempts": 0,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 21,
+        "influential": 29,
+        "initiated": 125,
+        "interruptions": 196,
+        "kits_shown": 0,
+        "lay_replies": 0,
+        "lines": 301,
+        "local_exact": 100,
+        "local_predictions": 139,
+        "longest_rest_sum": 1847.552652,
+        "marked_confirmed": 127,
+        "marked_eligible": 57,
+        "marked_finished": 1,
+        "marked_overheard": 0,
+        "marked_recovery_s": 66.495559,
+        "marked_retired_s": 237.105061,
+        "marked_retried": 48,
+        "marked_seconds": 1879.987655,
+        "marked_survivors": 7,
+        "marked_waiting_s": 1282.250828,
+        "matched_exchanges": 0,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 5,
+        "next_missing": 3,
+        "next_other": 4,
+        "next_other_success": 0,
+        "next_same_success": 8,
+        "next_shelter": 25,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 320,
+        "ops": 711,
+        "overheard": 74,
+        "overheard_used": 2,
+        "overlap_visits": 35,
+        "patient_visits": 60,
+        "pause_backoff": 104.331617,
+        "pause_cooldown": 30.252126,
+        "pause_no_goal": 3832.008654,
+        "pause_retired": 394.924084,
+        "people": 48,
+        "person_s": 7518.133678,
+        "persuaded_by_player": 12,
+        "player_brier_sum": 23.020508,
+        "player_claims": 100,
+        "player_rescues": 10,
+        "profiled": 48,
+        "projection_ns": 5086969335,
+        "protection": 16,
+        "reached": 115,
+        "received": 708,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 123,
+        "request_in_reach_s": 235.786328,
+        "rescues": 21,
+        "resident_rescues": 11,
+        "responded": 114,
+        "retired_assemble": 0.070252,
+        "retired_lamp": 0.070252,
+        "retired_light": 56.091404,
+        "retired_lunge": 237.105061,
+        "retired_rescue": 95.173007,
+        "retired_salvage": 6.48436,
+        "role_brier_sum": 9.570384,
+        "routed": 48,
+        "seconds": 7519.5153,
+        "self_defence": 21,
+        "silence": 12,
+        "snapshots": 72034,
+        "social_goals": 27,
+        "source_brier_sum": 23.020508,
+        "spare_calls": 0,
+        "speech_s": 57.224836,
+        "stock_games": 12,
+        "stock_pairs": 0,
+        "stories": 8,
+        "subsequent_help": 0,
+        "successful_attacks": 51,
+        "successful_collections": 0,
+        "successful_drops": 0,
+        "successful_rescues": 21,
+        "switched": 12,
+        "take_attempts": 0,
+        "talk_pairs": 0,
+        "true_flag": 0,
+        "unsuccessful_aid": 6,
+        "village_orders": 38,
+        "village_wins": 6,
+        "villagers": 36,
+        "voted_switch": 10,
+        "wait_ceremony": 608.892157,
+        "wait_council": 1348.184391,
+        "wait_listen": 7.543177,
+        "wait_lookout": 404.303701,
+        "wait_nightfall": 320.507277,
+        "wait_no_kit": 185.911791,
+        "wait_recovery": 553.615595,
+        "wait_watch": 932.558389
+      },
+      "goals": {
+        "accompany": 1,
+        "answer": 7,
+        "approach": 15,
+        "assemble": 24,
+        "attune": 12,
+        "change": 9,
+        "collect": 5,
+        "cover": 12,
+        "craft": 3,
+        "lamp": 21,
+        "light": 5,
+        "lunge": 51,
+        "meal": 2,
+        "observe": 8,
+        "order": 38,
+        "pledged_kit": 11,
+        "provision": 23,
+        "pursue": 1,
+        "rescue": 21,
+        "reserve": 26,
+        "search": 29,
+        "seek": 5,
+        "shelter": 62,
+        "survey": 3,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 24,
+        "alarm": 16,
+        "ask": 34,
+        "challenge": 12,
+        "change": 3,
+        "confirm": 12,
+        "danger": 27,
+        "defend": 16,
+        "deny": 21,
+        "follow_up": 2,
+        "healed": 9,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 12,
+        "object": 14,
+        "recognize": 1,
+        "relay": 4,
+        "report": 20,
+        "request": 6,
+        "respond": 12,
+        "stay": 8
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.013875,
+        "belief_brier": 0.265844,
+        "civilian_survival": 0.694444,
+        "commitments_kept": 0.791667,
+        "confirmed_per_op": 0.69339,
+        "consistency": 1.0,
+        "cooldown_share": 0.004023,
+        "correct_ballots": 0.444444,
+        "delivery_precision": 0.998462,
+        "delivery_recall": 0.943314,
+        "detected": 0.370968,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.29,
+        "line_success": 0.940625,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 25.083333,
+        "mean_longest_rest": 38.49068,
+        "mean_projection_ns": 70619.004012,
+        "nearby_forecast": 0.719424,
+        "no_goal_share": 0.509608,
+        "player_reliability_brier": 0.230205,
+        "receipts_per_line": 2.352159,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.05252,
+        "source_brier": 0.230205,
+        "survival_seconds": 156.627785,
+        "tokens_per_used": null,
+        "use_overheard": 0.027027,
+        "village_win": 0.5,
+        "voluntary_silence": 0.0375,
+        "voted_after_shift": 0.833333,
+        "work_share": 0.419254
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 14,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 28,
+        "endorse": 16,
+        "inquire": 12,
+        "introduction": 24,
+        "no_kit": 6,
+        "protect": 16,
+        "recovered": 9,
+        "regroup": 10,
+        "reply": 50,
+        "share": 4,
+        "testimony": 10,
+        "unprompted": 8,
+        "warning": 27,
+        "witness": 6,
+        "wounded": 16
+      },
+      "voices": {
+        "aside": 26,
+        "call": 52,
+        "council": 128,
+        "talk": 66,
+        "whisper": 29
+      }
+    },
+    "personal_share": {
+      "counts": {
+        "abstain": 20,
+        "accepted": 24,
+        "active_s": 3003.513136,
+        "addressed": 117,
+        "agreements": 24,
+        "aid_requests": 32,
+        "audience_ambiguous": 10,
+        "audience_exact": 244,
+        "audience_forecasts": 0,
+        "audience_guessed": 666,
+        "audience_heard": 723,
+        "audience_lines": 301,
+        "audience_matched": 666,
+        "audience_replays": 0,
+        "backup_due_s": 0,
+        "backup_wait_s": 0.0,
+        "bell_delegated_s": 0,
+        "cancel_approach": 47,
+        "care_games": 12,
+        "changed_story": 0,
+        "civilian_ballots": 36,
+        "civilian_confirmed": 335,
+        "civilian_eligible": 89,
+        "civilian_finished": 4,
+        "civilian_pairs": 12,
+        "civilian_recovery_s": 1180.641343,
+        "civilian_retired_s": 19.46126,
+        "civilian_retried": 20,
+        "civilian_seconds": 5640.269268,
+        "civilian_survivors": 16,
+        "civilian_waiting_s": 3217.053165,
+        "claims": 100,
+        "close_pairs": 0,
+        "confirmed": 473,
+        "contact_avoidance_s": 0,
+        "correct_ballots": 16,
+        "correct_switch": 12,
+        "covering_post_s": 0,
+        "deceived_into_switch": 0,
+        "detailed_stories": 8,
+        "direct_interventions": 23,
+        "economy": 48,
+        "evicted": 0,
+        "exchange_addressed": 0,
+        "exchange_overheard": 0,
+        "exchange_private": 0,
+        "exchange_wait_s": 0.0,
+        "extra_bystanders": 57,
+        "failed_lines": 5,
+        "false": 62,
+        "false_flag": 23,
+        "fulfilled": 19,
+        "games": 12,
+        "give_attempts": 0,
+        "helper_heard_s": 0.0,
+        "helper_visible_s": 0.0,
+        "identified": 22,
+        "influential": 29,
+        "initiated": 133,
+        "interruptions": 177,
+        "kits_shown": 0,
+        "lay_replies": 0,
+        "lines": 311,
+        "local_exact": 91,
+        "local_predictions": 148,
+        "longest_rest_sum": 2021.414954,
+        "marked_confirmed": 138,
+        "marked_eligible": 51,
+        "marked_finished": 0,
+        "marked_overheard": 0,
+        "marked_recovery_s": 183.934763,
+        "marked_retired_s": 51.00078,
+        "marked_retried": 41,
+        "marked_seconds": 1880.218316,
+        "marked_survivors": 5,
+        "marked_waiting_s": 1294.533848,
+        "matched_exchanges": 0,
+        "mirror_alibi": 0,
+        "mirror_attempts": 0,
+        "mirror_before_vote": 0,
+        "mirror_checks": 0,
+        "mirror_clear": 0,
+        "mirror_coins": 0,
+        "mirror_marks": 0,
+        "mirror_trades": 0,
+        "mirror_unchanged": 0,
+        "mirror_unconfirmed": 0,
+        "mirror_unconfirmed_coins": 0,
+        "mirror_unconfirmed_items": 0,
+        "mirror_unexplained": 0,
+        "mirror_witness": 0,
+        "mirrors": 0,
+        "next_attempt": 3,
+        "next_missing": 8,
+        "next_other": 8,
+        "next_other_success": 0,
+        "next_same_success": 6,
+        "next_shelter": 22,
+        "npc": 96,
+        "offers_spoken": 0,
+        "opportunities": 328,
+        "ops": 666,
+        "overheard": 84,
+        "overheard_used": 2,
+        "overlap_visits": 31,
+        "patient_visits": 58,
+        "pause_backoff": 80.467798,
+        "pause_cooldown": 21.574997,
+        "pause_no_goal": 4339.082178,
+        "pause_retired": 70.46204,
+        "people": 48,
+        "person_s": 7519.291773,
+        "persuaded_by_player": 12,
+        "player_brier_sum": 23.020508,
+        "player_claims": 100,
+        "player_rescues": 11,
+        "profiled": 48,
+        "projection_ns": 5700240847,
+        "protection": 16,
+        "reached": 117,
+        "received": 749,
+        "reclaimed": 0,
+        "redirected": 0,
+        "redirected_ok": 0,
+        "replies": 126,
+        "request_in_reach_s": 261.279707,
+        "rescues": 17,
+        "resident_rescues": 6,
+        "responded": 115,
+        "retired_assemble": 0.050377,
+        "retired_lamp": 0.050377,
+        "retired_light": 11.922756,
+        "retired_lunge": 51.00078,
+        "retired_reserve": 0.050377,
+        "retired_salvage": 7.404578,
+        "retired_shelter": 0.083549,
+        "role_brier_sum": 9.059434,
+        "routed": 48,
+        "seconds": 7520.487584,
+        "self_defence": 21,
+        "silence": 12,
+        "snapshots": 71844,
+        "social_goals": 21,
+        "source_brier_sum": 23.020508,
+        "spare_calls": 0,
+        "speech_s": 51.287627,
+        "stock_games": 12,
+        "stock_pairs": 0,
+        "stories": 8,
+        "subsequent_help": 0,
+        "successful_attacks": 59,
+        "successful_collections": 0,
+        "successful_drops": 0,
+        "successful_rescues": 17,
+        "switched": 12,
+        "take_attempts": 0,
+        "talk_pairs": 0,
+        "true_flag": 0,
+        "unsuccessful_aid": 6,
+        "village_orders": 38,
+        "village_wins": 4,
+        "villagers": 36,
+        "voted_switch": 10,
+        "wait_ceremony": 607.594093,
+        "wait_council": 1349.374267,
+        "wait_listen": 7.652751,
+        "wait_lookout": 299.43827,
+        "wait_nightfall": 320.418129,
+        "wait_no_kit": 112.280914,
+        "wait_recovery": 1364.576106,
+        "wait_watch": 450.252487
+      },
+      "goals": {
+        "accompany": 1,
+        "answer": 1,
+        "approach": 10,
+        "assemble": 22,
+        "attune": 12,
+        "change": 9,
+        "collect": 5,
+        "cover": 12,
+        "craft": 3,
+        "lamp": 21,
+        "light": 5,
+        "lunge": 59,
+        "meal": 2,
+        "observe": 8,
+        "order": 38,
+        "pledged_kit": 11,
+        "provision": 23,
+        "pursue": 1,
+        "rescue": 17,
+        "reserve": 26,
+        "search": 26,
+        "seek": 8,
+        "shelter": 55,
+        "survey": 2,
+        "vote": 48
+      },
+      "intents": {
+        "accept_kit": 12,
+        "accept_watch": 12,
+        "accuse": 24,
+        "alarm": 25,
+        "ask": 32,
+        "challenge": 12,
+        "change": 3,
+        "confirm": 12,
+        "danger": 26,
+        "defend": 16,
+        "deny": 21,
+        "follow_up": 3,
+        "healed": 8,
+        "invite_kit": 12,
+        "invite_watch": 12,
+        "nothing": 14,
+        "object": 14,
+        "recognize": 1,
+        "relay": 4,
+        "report": 20,
+        "request": 7,
+        "respond": 12,
+        "stay": 9
+      },
+      "rates": {
+        "agreement_quality": 0.5,
+        "backoff_share": 0.0107,
+        "belief_brier": 0.251651,
+        "civilian_survival": 0.444444,
+        "commitments_kept": 0.791667,
+        "confirmed_per_op": 0.71021,
+        "consistency": 1.0,
+        "cooldown_share": 0.002869,
+        "correct_ballots": 0.444444,
+        "delivery_precision": 1.0,
+        "delivery_recall": 0.921162,
+        "detected": 0.370968,
+        "false_positive": 0.0,
+        "ineligible_share": 0.0,
+        "influence": 0.29,
+        "line_success": 0.948171,
+        "live_coverage": null,
+        "mean_latency": null,
+        "mean_lines_per_match": 25.916667,
+        "mean_longest_rest": 42.112812,
+        "mean_projection_ns": 79341.919256,
+        "nearby_forecast": 0.614865,
+        "no_goal_share": 0.576968,
+        "player_reliability_brier": 0.230205,
+        "receipts_per_line": 2.40836,
+        "recipe_share": 0.0,
+        "recipient_reach": 1.0,
+        "retired_share": 0.009369,
+        "source_brier": 0.230205,
+        "survival_seconds": 156.651912,
+        "tokens_per_used": null,
+        "use_overheard": 0.02381,
+        "village_win": 0.333333,
+        "voluntary_silence": 0.036585,
+        "voted_after_shift": 0.833333,
+        "work_share": 0.399377
+      },
+      "topics": {
+        "challenge": 12,
+        "clarify": 12,
+        "contradiction": 14,
+        "cover": 12,
+        "defence": 20,
+        "divert": 8,
+        "encounter": 26,
+        "endorse": 16,
+        "inquire": 12,
+        "introduction": 24,
+        "no_kit": 7,
+        "protect": 16,
+        "recovered": 8,
+        "regroup": 11,
+        "reply": 51,
+        "share": 4,
+        "testimony": 10,
+        "unprompted": 8,
+        "warning": 26,
+        "witness": 6,
+        "wounded": 25
+      },
+      "voices": {
+        "aside": 25,
+        "call": 62,
+        "council": 128,
+        "talk": 65,
+        "whisper": 31
+      }
+    }
+  }
+}

@@ -409,3 +409,24 @@ python scripts/vigil_progress.py --batch --root build/response-check
 ```
 
 Use the 1.3 client and `fe11b7c` for collection. The second command runs from the current checkout.
+
+## No eligible exchange in 48 watches
+
+[Paired scores](results/vigil-sharing/report.json) · [Player logs audit](results/vigil-sharing-logs/report.json) · [Rescues by start](explorer/index.html#sharing/successful_rescues/open_share) · [Role totals](results/vigil-sharing-beliefs/report.json)
+
+Starts 1900–1911, four assignments each. All 192 guest records and 48 hosts passed. An aborted connection before the third guest joined on 1905 was repeated with the same settings. The first attempt did not reach play.
+
+| Channels | Offer a spare | Confirmed treatments | For controlled players | For residents | Watches with treatment | Civilians surviving / 36 | Village wins / 12 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local and council | No | 24 | 15 | 9 | 7 | 16 | 3 |
+| Local and council | Yes | 15 | 9 | 6 | 6 | 10 | 3 |
+| Also private | No | 21 | 10 | 11 | 8 | 25 | 6 |
+| Also private | Yes | 17 | 11 | 6 | 7 | 16 | 4 |
+
+Enabling the exchange routine changed confirmed treatments by **−0.542 per room**, paired 95% interval [−1.375, +0.208]. Without asides the difference was −0.750 [−2.250, +0.750], with asides −0.333 [−1.083, +0.417]. The difference between those effects was +0.417 [−1.250, +2.167]. Exact two-sided swaps of the paired differences gave Holm-adjusted probabilities 0.531 and 0.734 for the main effect and interaction respectively. The corresponding exploratory differences averaged over channels were −20.8 percentage points for civilian survival [−37.5, −8.3] and −8.3 points for a village win [−20.8, 0]. These two secondary intervals have no adjustment for multiple testing.
+
+**No one initiated a hand-off.** Across the 48 watches there were no shared revisions with a qualified supplier and borrower, no eligible pairs within speech or pickup distance, no exchange requests, replies, waiting time, drops, collections or subsequent treatments by recipients. Addressed, private, bystander and marked receipts of the two exchange intents were all zero. Without any exchange lines the probability of interception is undefined. The differences above concern running the policy under live timing. They cannot establish a benefit or harm from transferring a bandage. Keep the feature optional. The [physical transfer checks](#delivery-and-interception) answer a separate question about what can happen when players do agree.
+
+```sh
+python scripts/vigil_contrasts.py --panel sharing
+```

@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "open": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "open_share": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "personal": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    },
+    "personal_share": {
+      "affected_rooms": 0,
+      "authority_errors": 0,
+      "guest_errors": 0,
+      "guests": 48,
+      "rooms": 12
+    }
+  },
+  "logs_sha256": "53c81007b6c3d4f3a5281a048b13ae5a63348da1f86cc826f58d0b93ba026d18",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 192,
+    "rooms": 48
+  }
+}

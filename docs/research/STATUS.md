@@ -799,3 +799,8 @@ The [witness transfer](witnesses.md#первая-проверка-на-новы�
 
 - Offline replay reconstructed the selected files for all 103 registered calculations at `5a5d437`. One shared-supply room (`1905-open`) failed before guest three joined the bridge, exit status −13. Only two guests were ready. There were no decisions and no completed outcome. Retained the attempt separately in `quarantine-sharingpanel-1905-open-guest-3-sigpipe-01` and resumed the same shard without overwriting any finished room.
 - The [two response checks](care.md#two-checks-of-rescue-timing-before-the-comparison) retained 8 confirmations and separated an ambiguous spend from an observation timeout. All 8 guest records and both rooms verified. The held-out comparison keeps all 12 planned starts. No tuning based on preliminary outcomes.
+
+## 2026-12-13 · Carrying and offering supplies
+
+- The [48-watch comparison](care.md#no-eligible-exchange-in-48-watches) recorded 77 treatments. Exchange brought no eligible pairs at the same revision. No items were transferred. The adjusted paired test gave 0.531 for the effect on treatments. This leaves the effect of a physical hand-off unknown.
+- Of 144 civilian histories, 108 had later evidence. In the [post-vote reconstruction](results/vigil-later-sharing/report.json) subsequent testimony alone moved nine predictions from undecided to correct, direct observations alone moved fourteen. None of those changes preceded a second ballot. The public index now has 932 complete games. Next check whether opportunities were missing on the supply or the demand side.
