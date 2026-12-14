@@ -1311,6 +1311,23 @@ All 131 offline studies matched the specified deterministic files. The private a
 
 [Paired opening observations](listening.md#восемь-участников-на-площади) now include the original five-second window for one public and one named question per policy. The first two attempts with `226c9d7` each ended with an early controller stop, one in the second room and one in the first. They retain private logs and no manifest. Another diagnostic got `WatchChanged` at the owner's start. Both questions also ran separately with all seven controllers cleanly cancelled. No proof that the owner rejection caused the earlier stops. The diagnostic observations remain outside the comparison.
 
-At `ceab5e5` the collector requires one newer view of the same full lobby after selecting trades, before the visitor speaks. A stop still fails the study and now reports only a fixed set of aggregate lifecycle codes. After 83 checks re-ran both eight-seat designs from scratch, one room at a time. The first question went from four short gaps to zero in the visitor's own timeline. The named question had two short gaps in both conditions. The visitor heard one direct answer in every room. No universal speed or legibility claim. An independent scan passed all 32 guest and four authority logs. The browser check of the home debrief also passed at four widths with 12 invalid inputs, incomplete speech and observer mode.
+At `ceab5e5` the collector requires one newer view of the same full lobby after selecting trades, before the visitor speaks. A stop still fails the study and now reports only a fixed set of aggregate lifecycle codes. After 83 checks passed, we ran both eight-seat designs again from scratch, one room at a time. The first question went from four short gaps to zero in the visitor's own timeline. The named question had two short gaps in both conditions. The visitor heard one direct answer in every room. No universal speed or legibility claim. An independent scan passed all 32 guest and four authority logs. The browser check of the home debrief also passed at four widths with 12 invalid inputs, incomplete speech and observer mode.
 
 The first history check correctly objected to a new `__main__` on the old policy revision. The two pilots record the identical measurement entry revision separately. The verifier still checks every other source against the original policy with no new exceptions. The register now contains 279 archives and 784 published files with two legacy development gaps.
+
+## 2026-12-14 · Local verification before sharing the branch
+
+The [coverage check](reproduce.md) with `--require-complete` returned zero. All 22 registered comparisons have records for all 1,388 watches in 282 groups of starts. The [installed client](acceptance.md) checks cover 38 earlier rooms and 164 guest seats. The separate [home trials](acceptance.md#что-показали-37-сцен-с-игроком) cover 37 rooms and 148 guest seats on `+vigil.14`. A script took the human seat for those trials. Keep the cohorts separate when evaluating changes. The [eight-seat comparison](listening.md#восемь-участников-на-площади) is a pilot and contributes to none of these totals.
+
+| Check | Local result |
+| --- | --- |
+| Python checkout with optional dependencies, Runtime, scripts, Ford deployment tools and MiniLM | 6,398 tests and 120 subtests passed in 286.09 s |
+| [Installed wheel](reproduce.md#установка-из-wheel) with full dependencies | 4,613 passed, no skips |
+| .NET Release | 409 SDK and 42 Control Plane tests passed |
+| Generated protocol | 66 files matched |
+| `scripts/vigil_results.py --check` | 293,817 bytes of paired scores matched |
+| `scripts/verify_research.py --history` | 279 archives, 784 files, 3,365 module matches and 32 runner trees |
+
+These suites overlap. The two older `local-cpu` and `local-mps` development records still lack the exact intermediate source for `actor_research.live`. They remain outside the registered comparisons. The local macOS 0.14.0 app passed strict signature verification. This check covers neither Apple notarization nor Windows execution. No public server was changed.
+
+For another play session start with the [first watch](../vigil-agents.md#что-попробовать-в-первой-партии). The remaining questions concern [players' own impressions](impressions.md) and closely spaced messages heard after a named question. Keep private logs on the host. The first human watch predates the new counters and cannot supply a baseline for individual line counts.
