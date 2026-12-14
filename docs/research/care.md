@@ -638,3 +638,26 @@ python scripts/vigil_recipients.py --group initial \
 ```
 
 For collection from the matching private records, replace `--replay …` with one `--panel NAME FOLDER` per series in `GROUPS["initial"]`. Both paths bind to every original score and host audit. The second group covers the six other scheduled comparisons separately.
+
+## Treatment targets in the remaining 408 watches
+
+[Follow-up audit](results/vigil-recipients-followup/report.json) · [Per-room counts](results/vigil-recipients-followup/blocks.json)
+
+The six remaining series have 2,314 approaches and 849 direct interventions. The 664 completed treatments include four where the observer could see an appearance but could not identify the recipient. The home practice scenes, short training rooms and interrupted launches are outside these counts.
+
+| Series | Watches | Interventions | Guest treated | Resident treated | Unidentified |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standby | 48 | 102 | 38 | 37 | 3 |
+| Local models | 56 | 146 | 59 | 55 | 1 |
+| Warnings | 96 | 199 | 77 | 82 | 0 |
+| One-minute accusation | 80 | 133 | 61 | 53 | 0 |
+| Listener visits | 80 | 178 | 65 | 63 | 0 |
+| Shared readiness | 48 | 91 | 37 | 33 | 0 |
+| **Follow-up** | **408** | **849** | **337** | **323** | **4** |
+
+Combining the two disjoint groups of watches gives 2,055 completed treatments in 2,588 interventions. The target was a guest in 1,098 completions, a resident in 925 and unidentified in 32. The same recipient can appear repeatedly. In particular, summing all off-roster appearances as residents would overstate that count by 32. These are a second reading of the same 1,388 watches.
+
+```sh
+python scripts/vigil_recipients.py --group followup \
+  --replay docs/research/results/vigil-recipients-followup --output build/recheck-recipients-followup
+```

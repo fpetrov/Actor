@@ -938,6 +938,11 @@
       "entry": "scripts/vigil_receipts.py",
       "status": "pilot"
     },
+    "vigil-recipients-followup": {
+      "code": "a1bbeda82299031185ad8aeae4c2f2cff3baf0e3",
+      "entry": "scripts/vigil_recipients.py",
+      "status": "field"
+    },
     "vigil-recipients-initial": {
       "code": "4082dc8ab937a6d0f3ca574671e37896d7197a2b",
       "entry": "scripts/vigil_recipients.py",

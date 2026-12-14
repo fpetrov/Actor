@@ -1,0 +1,31 @@
+{
+  "group": "followup",
+  "panels": {
+    "families-live": {
+      "logs": "8ad8cd266de31c7d14af1c8d10383033a06a378dced8deb5c6a1169edf9ad4dd",
+      "scores": "4130e3a8b6e8e5b230186aa3cb19a015583a5bd2ff833c91b7d2c97716b60dac"
+    },
+    "standby": {
+      "logs": "a4fccaa844385f9afb60ae8e288e6ed692be51c62f2a731ba4bd1aa2d6017bec",
+      "scores": "f8e0a6a7a82ef31190310cec6e267181ec0ec5a13ff81a7a1db7a62d24e4c5b5"
+    },
+    "steward": {
+      "logs": "0f34b7e825065386d98a3bc33de5fe9c75f7456262833694efc2e35eef318029",
+      "scores": "929bbf5c0cc4c78330ac7ddd20fdbc8a21d933c15535cac5731a29b35b832062"
+    },
+    "verdict-minute": {
+      "logs": "b75a896cff68f7935a6704b87e707d6ef218c0228186f45f5164c343b8cff09d",
+      "scores": "7068b382f965997f18eb25537e3839a1bdc54c173829028dfc9c7589153a7e70"
+    },
+    "visits": {
+      "logs": "8fb731cdf849576d486501c53d21fea93339f91d26a0847d0de67e010e647750",
+      "scores": "3811054defaebc63a350fb346c54095c69b96b8c3f549475de4a378c57a4efa4"
+    },
+    "warnings": {
+      "logs": "88f6059ca7f4d61222e24b737307a453661b0e92f06404782bad4e74fe3bdadc",
+      "scores": "2d8aadf43b3a918222e9868fe173a64b0fb992c61b2eb813d172985dfb4dde9d"
+    }
+  },
+  "study": "vigil.recipients.v1",
+  "window": 24
+}
