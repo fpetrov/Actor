@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 import sys
 
@@ -56,6 +57,59 @@ def test_historical_rows_collapsed_and_refitted_without_observer_identifiers(tmp
     study.save(tmp_path / "tampered", cfg, report, files)
     with pytest.raises(ValueError, match="reproduce"):
         study.load(tmp_path / "tampered")
+
+
+def test_replay_keeps_the_local_fit_but_export_uses_the_verified_policy(tmp_path, monkeypatch, capsys):
+    reference = tmp_path / "original"
+    replay = tmp_path / "replay"
+    public = study.PLANS.parents[1] / "docs/research/results/vigil-claims-fit"
+    cfg = study.artifacts.read_json(public / "config.json")
+    report, data = study.fit(cfg, study.artifacts.read_json(public / "patterns.json"))
+    study.save(reference, cfg, report, data)
+    original = study.load(reference)
+    refit = study.fit
+
+    def other_libm(config, histogram):
+        summary, files = refit(config, histogram)
+        values = files["weights.json"]["attributed"]["weights"]
+        values[0] = math.nextafter(values[0], math.inf, steps=8)
+        return summary, files
+
+    monkeypatch.setattr(study, "fit", other_libm)
+    assert study.load(reference) == original
+    study.replay(reference, replay)
+    assert "maximum difference 8 ULP" in capsys.readouterr().out
+    assert study.match_fit(reference, replay) == 3
+    assert study.match_fit(replay, replay) == 4
+    actual = study.load(replay)["attributed"].weights
+    assert actual[0] == math.nextafter(original["attributed"].weights[0], math.inf, steps=8)
+    with pytest.raises(ValueError, match="differs"):
+        study.artifacts.match(reference, replay, include=("weights.json",))
+    # Even whitespace-only corruption must fail the manifest check.
+    with (reference / "weights.json").open("ab") as f:
+        f.write(b" ")
+    with pytest.raises(ValueError, match="artifact mismatch"):
+        study.load(reference)
+
+
+@pytest.mark.parametrize("weight", [
+    math.nextafter(1., math.inf, steps=9), -1., 0., 1, True, float("nan"), float("inf"),
+])
+def test_refit_rejects_drift_or_invalid_coefficients(weight):
+    model = study.conditional.Model(("a",), (1.,))
+    with pytest.raises(ValueError):
+        study._refit_distance({"x": model}, {"x": study.conditional.Model(("a",), (weight,))})
+
+
+def test_refit_preserves_model_names_feature_order_and_structural_zeros():
+    def table(weights, columns=("a", "b")):
+        return {"x": study.conditional.Model(columns, weights)}
+
+    expected = table((0., -1.))
+    assert study._refit_distance(expected, table((0., math.nextafter(-1., 0.)))) == 1
+    for other in ({}, table((math.ulp(0.), -1.)), table((0., -1.), ("b", "a"))):
+        with pytest.raises(ValueError, match="reproduce"):
+            study._refit_distance(expected, other)
 
 
 def test_paired_exposure_and_missing_starts_are_not_a_vote():

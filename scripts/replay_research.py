@@ -186,7 +186,11 @@ def execute(output, selected):
             print(f"Starting {case.name}", flush=True)
             subprocess.run([sys.executable, *case.command, "--output", result], check=True,
                            env=env, timeout=1800)
-            checked = artifacts.match(reference, result, include=case.include)
+            if case.name == "vigil-claims-fit":
+                from vigil_claims import match_fit
+                checked = match_fit(reference, result)
+            else:
+                checked = artifacts.match(reference, result, include=case.include)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             failed.append(case.name)
             print(f"Failed {case.name}. {error}", file=sys.stderr, flush=True)

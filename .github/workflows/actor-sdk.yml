@@ -32,6 +32,11 @@ jobs:
         run: python -m pytest runtime/tests scripts/tests -q -o asyncio_mode=auto
       - name: Verify paired measurements in the offline Vigil report
         run: python scripts/vigil_results.py --check
+      - name: Refit the Vigil witness model and reproduce the three held-out vote comparisons
+        run: |
+          python scripts/replay_research.py --output "$RUNNER_TEMP/vigil-witness" \
+            --only vigil-claims-fit --only vigil-corroboration-agents \
+            --only vigil-corroboration-coordination --only vigil-corroboration-timing
       - name: Auth-free cooperative fault acceptance self-test
         run: python spikes/cooperation/runtime_faults.py --self-test
       - name: Auth-free investigation fixture guard self-test

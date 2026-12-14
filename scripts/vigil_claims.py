@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import struct
 import sys
 
 from actor_autonomy import conditional
@@ -20,6 +21,9 @@ TEST = "vigil.claims.test.v1"
 MODULES = (verify_research, vigil_audit, vigil_debrief, vigil_matrix, witnesses, claims, conditional, artifacts, stats,
            perspectives, dialogue, events, social_memory)
 NAMES = ("channels", "agents", "coordination", "timing")
+# exp() is supplied by the platform's libm. The public 320-step fit moved
+# by up to four binary64 steps under one-step perturbations of exp().
+MAX_REFIT_ULPS = 8
 
 
 def reference(path):
@@ -72,17 +76,70 @@ def fit(config, histogram):
     return report, {"patterns.json": histogram, "weights.json": {k: m.export() for k, m in models.items()}}
 
 
-def load(path):
-    meta = artifacts.verify(path)
+def _models(data):
+    if type(data) is not dict:
+        raise ValueError("Expected a witness model table")
+    return {name: conditional.Model.restore(packet) for name, packet in data.items()}
+
+
+def _refit_distance(stored, fitted):
+    """Compare validated logit tables. Never use this allowance for a vote or a file hash."""
+    if stored.keys() != fitted.keys():
+        raise ValueError("Witness models did not reproduce")
+    largest = 0
+    for name, model in stored.items():
+        other = fitted[name]
+        if model.columns != other.columns:
+            raise ValueError("Witness columns did not reproduce")
+        for x, y in zip(model.weights, other.weights, strict=True):
+            if type(x) is not float or type(y) is not float:
+                raise ValueError("Expected floating-point witness coefficients")
+            if x == y:
+                continue
+            # Same-sign finite binary64 encodings are monotone, even across
+            # powers of two. A structural zero must remain exactly zero.
+            if x == 0 or y == 0 or (x < 0) != (y < 0):
+                raise ValueError("Witness coefficient sign or zero did not reproduce")
+            a, b = struct.unpack(">QQ", struct.pack(">dd", x, y))
+            largest = max(largest, abs(a - b))
+            if largest > MAX_REFIT_ULPS:
+                raise ValueError(f"Witness model did not reproduce at {name} ({largest} ULP)")
+    return largest
+
+
+def _checked_fit(path, meta, cfg):
     if not {"patterns.json", "weights.json"} <= meta["files_sha256"].keys():
         raise ValueError("Expected a model with anonymous training counts")
-    cfg = artifacts.read_json(path / "config.json")
     report, data = fit(cfg, artifacts.read_json(path / "patterns.json"))
-    weights = artifacts.read_json(path / "weights.json")
-    if (data["weights.json"] != weights
-            or dict(config_sha256=meta["config_sha256"], **report) != artifacts.read_json(path / "report.json")):
-        raise ValueError("Witness model did not reproduce from the public observations")
-    return {k: conditional.Model.restore(v) for k, v in weights.items()}
+    expected = dict(config_sha256=meta["config_sha256"], **report)
+    if artifacts.canonical(expected) != artifacts.canonical(artifacts.read_json(path / "report.json")):
+        raise ValueError("Witness report did not reproduce from the public observations")
+    stored = _models(artifacts.read_json(path / "weights.json"))
+    _refit_distance(stored, _models(data["weights.json"]))
+    return stored, report, data
+
+
+def load(path):
+    meta = artifacts.verify(path)
+    # Keep the exact archived policy for use in games and strategy exports.
+    stored, _, _ = _checked_fit(path, meta, artifacts.read_json(path / "config.json"))
+    return stored
+
+
+def match_fit(reference, replay):
+    """Return the exact file count and separately identify any numerical refit."""
+    count = artifacts.match(reference, replay, include=("patterns.json",))
+    hashes = [artifacts.verify(p)["files_sha256"].get("weights.json") for p in (reference, replay)]
+    if None in hashes:
+        raise ValueError("Missing witness weights")
+    if hashes[0] == hashes[1]:
+        return count + 1
+    distance = _refit_distance(*(_models(artifacts.read_json(p / "weights.json"))
+                                 for p in (reference, replay)))
+    if not distance:
+        raise ValueError("Unexpected change to witness weight encoding")
+    print(f"Witness weights matched numerically, maximum difference {distance} ULP", flush=True)
+    return count
 
 
 def evaluate(config, data):
@@ -155,8 +212,7 @@ def replay(path, output):
     meta = artifacts.verify(path)
     cfg = artifacts.read_json(path / "config.json")
     if cfg["study"] == FIT:
-        load(path)
-        report, files = fit(cfg, artifacts.read_json(path / "patterns.json"))
+        _, report, files = _checked_fit(path, meta, cfg)
     else:
         if "blocks.json" not in meta["files_sha256"]:
             raise ValueError("Missing paired observations")
@@ -165,7 +221,10 @@ def replay(path, output):
             dict(config_sha256=meta["config_sha256"], **report)):
         raise ValueError("Unexpected witness score")
     save(output, cfg, report, files)
-    artifacts.match(path, output, include=files)
+    if cfg["study"] == FIT:
+        match_fit(path, output)
+    else:
+        artifacts.match(path, output, include=files)
 
 
 if __name__ == "__main__":
