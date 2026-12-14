@@ -109,6 +109,11 @@ def inventory(root, registry):
         if (meta.get("status") not in STATUSES or not re.fullmatch(r"[0-9a-f]{40}", meta["code"])
                 or "unresolved" in meta and meta["status"] != "development"):
             raise ValueError(f"Invalid source or status for {name}")
+        if "entry_code" in meta:
+            if (meta["status"] != "pilot" or not isinstance(meta["entry_code"], str)
+                    or not re.fullmatch(r"[0-9a-f]{40}", meta["entry_code"])):
+                raise ValueError(f"Invalid measurement revision for {name}")
+            research_sources.module_path("__main__", meta)
         folder = root / name
         if folder.is_symlink():
             raise ValueError("Linked archives are outside this inventory")

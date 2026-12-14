@@ -333,6 +333,18 @@
       "entry": "scripts/vigil_coverage.py",
       "status": "field"
     },
+    "vigil-crowd-early": {
+      "code": "226c9d7181a529fa4f90768232f249553ea243b5",
+      "entry": "scripts/vigil_crowd_check.py",
+      "entry_code": "ceab5e5482c50a54d3d97b7e8a9dbbccd53b888b",
+      "status": "pilot"
+    },
+    "vigil-crowd-slots": {
+      "code": "0a56fe23666a9748bf4b3db278eda3b8e9f715bb",
+      "entry": "scripts/vigil_crowd_check.py",
+      "entry_code": "ceab5e5482c50a54d3d97b7e8a9dbbccd53b888b",
+      "status": "pilot"
+    },
     "vigil-cutoff-agents": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",

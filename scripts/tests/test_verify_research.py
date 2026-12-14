@@ -99,6 +99,27 @@ def test_history_reads_blobs_without_importing_versioned_modules(monkeypatch):
         src.module_path("__main__", {"entry": "../scripts/example.py"})
 
 
+def test_a_pilot_can_pin_its_measuring_script_without_substituting_the_policy(monkeypatch):
+    src = lab.research_sources
+    policy, collector = "e" * 40, "f" * 40
+    entry = dict(code=policy, entry_code=collector, status="pilot", entry="scripts/example.py")
+    data = {"__main__": "1" * 64, "actor_vigil.neighbours": "2" * 64}
+    snapshots = {policy: {"scripts/example.py": "old", "runtime/actor_vigil/neighbours.py": "policy"},
+                 collector: {"scripts/example.py": "new", "runtime/actor_vigil/neighbours.py": "other"}}
+    monkeypatch.setattr(src, "tree", snapshots.__getitem__)
+    hashes = {"new": "1" * 64, "policy": "2" * 64, "old": "3" * 64, "other": "4" * 64}
+    monkeypatch.setattr(src, "digests", lambda ids: {k: hashes[k] for k in ids})
+
+    def check(**changes):
+        return src.check({"x": dict(entry, **changes)}, {"x": {"source_sha256": data}}, {})
+
+    assert check()["modules"] == 2
+    for change in (dict(code=collector), dict(entry_code=policy), dict(status="panel"),
+                   dict(entry="../bad.py"), dict(entry="scripts/absent.py")):
+        with pytest.raises(ValueError):
+            check(**change)
+
+
 @pytest.mark.parametrize(("method", "panel"), [
     ("horizons", "channels"), ("intentions", "coordination"), ("overlap", "agents"), ("waiting", "inquiry"),
     ("findings", "inquiry"), ("findings", "professions"), ("waiting", "professions"), ("intentions", "professions"),

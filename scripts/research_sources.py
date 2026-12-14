@@ -79,6 +79,13 @@ def digests(oids):
 
 def check(entries, manifests, configs):
     snapshots = {entry["code"]: None for entry in entries.values()}
+    # A common measuring script can be newer than both frozen pilot policies.
+    # Only that script is read from the second tree. Check every hash as usual.
+    for entry in entries.values():
+        if "entry_code" in entry:
+            if entry["status"] != "pilot" or not entry.get("entry"):
+                raise ValueError("Expected a pilot entry point")
+            snapshots[entry["entry_code"]] = None
     for code in snapshots:
         snapshots[code] = tree(code)
     modules, panels, oids = {}, {}, set()
@@ -94,10 +101,11 @@ def check(entries, manifests, configs):
             if key is None:
                 external += 1
                 continue
-            if key not in paths:
+            source = snapshots[meta["entry_code"]] if mod == "__main__" and "entry_code" in meta else paths
+            if key not in source:
                 raise ValueError(f"{name} missing {key}")
-            modules[name][mod] = paths[key]
-            oids.add(paths[key])
+            modules[name][mod] = source[key]
+            oids.add(source[key])
         if meta["status"] == "panel" or configs.get(name, {}).get("study") in (
                 "vigil.checks.v1", "vigil.morning.v1", "vigil.practice.v1"):
             panels[name] = {key: paths[key] for key in panel_source(paths)}

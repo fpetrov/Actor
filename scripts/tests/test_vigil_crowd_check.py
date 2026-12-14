@@ -91,7 +91,7 @@ def test_listener_totals_do_not_turn_into_author_counts_or_vice_versa(change):
     assert not crowd_opening(dict(opening(), **change))
 
 
-@pytest.mark.parametrize("fault", ["one", "clone", "source", "profile", "both", "status", "extra", "private"])
+@pytest.mark.parametrize("fault", ["one", "clone", "source", "entry", "profile", "both", "status", "extra", "private"])
 def test_crowd_requires_the_same_build_observers_and_interpretation(fault):
     from copy import deepcopy
     import vigil_home_results as public
@@ -112,6 +112,7 @@ def test_crowd_requires_the_same_build_observers_and_interpretation(fault):
         case "one": del configs[first]
         case "clone": b.update(source)
         case "source": b["__main__"] = "c"*64
+        case "entry": entries[first]["entry_code"] = "c"*40
         case "profile": configs[first]["profiles"].reverse()
         case "both":
             for name in public.CROWD:

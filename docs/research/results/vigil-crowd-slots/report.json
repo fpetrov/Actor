@@ -1,0 +1,29 @@
+{
+  "config_sha256": "33b5757bed89dbef71186efab250730e1191486091422b9d5a53eeb4c8f5a3f6",
+  "results": {
+    "named": {
+      "close_offers": 0,
+      "first_reply_s": 0.62,
+      "from_first": 1,
+      "listeners_with_close": 6,
+      "moved_48px": 6,
+      "offers": 3,
+      "offers_before_1_5s": 0,
+      "replies": 1,
+      "visitor_close": 2,
+      "visitor_heard": 4
+    },
+    "open": {
+      "close_offers": 0,
+      "first_reply_s": 0.97,
+      "from_first": 0,
+      "listeners_with_close": 0,
+      "moved_48px": 6,
+      "offers": 1,
+      "offers_before_1_5s": 0,
+      "replies": 1,
+      "visitor_close": 0,
+      "visitor_heard": 1
+    }
+  }
+}

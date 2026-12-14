@@ -171,7 +171,8 @@ def verify_crowd(entries, manifests, configs, reports):
     if not names:
         return
     first, second = CROWD
-    if names != set(CROWD) or artifacts.digest(configs[first]) != artifacts.digest(configs[second]):
+    if (names != set(CROWD) or artifacts.digest(configs[first]) != artifacts.digest(configs[second])
+            or entries[first].get("entry_code") != entries[second].get("entry_code")):
         raise ValueError("Missing or mismatched eight-seat comparison")
     for name in names:
         config, report, manifest = configs[name], reports[name], manifests[name]
