@@ -403,6 +403,11 @@
       "entry": "scripts/vigil_cutoff.py",
       "status": "field"
     },
+    "vigil-cutoff-steward": {
+      "code": "3b7d75fc6c27ca96afef896a90ddecbf277d2745",
+      "entry": "scripts/vigil_cutoff.py",
+      "status": "field"
+    },
     "vigil-cutoff-timing": {
       "code": "d288020f5397db42e47062c93e31ce4efd6da8c0",
       "entry": "scripts/vigil_cutoff.py",
@@ -705,6 +710,11 @@
     },
     "vigil-later-standby": {
       "code": "603602ce01995e99660c402b5a9dfef636441dfe",
+      "entry": "scripts/vigil_later.py",
+      "status": "field"
+    },
+    "vigil-later-steward": {
+      "code": "3b7d75fc6c27ca96afef896a90ddecbf277d2745",
       "entry": "scripts/vigil_later.py",
       "status": "field"
     },
@@ -1053,6 +1063,11 @@
       "entry": "scripts/vigil_spillover.py",
       "status": "field"
     },
+    "vigil-spillover-steward": {
+      "code": "3b7d75fc6c27ca96afef896a90ddecbf277d2745",
+      "entry": "scripts/vigil_spillover.py",
+      "status": "field"
+    },
     "vigil-standby": {
       "code": "100c4facb0b120ef95af0ee1ddfd1483e0064c08",
       "entry": "scripts/vigil_matrix.py",
@@ -1070,6 +1085,21 @@
     },
     "vigil-standby-logs": {
       "code": "603602ce01995e99660c402b5a9dfef636441dfe",
+      "entry": "scripts/vigil_audit.py",
+      "status": "companion"
+    },
+    "vigil-steward": {
+      "code": "20eeb0f338cf707699d00d31ad99364759415270",
+      "entry": "scripts/vigil_matrix.py",
+      "status": "panel"
+    },
+    "vigil-steward-beliefs": {
+      "code": "3b7d75fc6c27ca96afef896a90ddecbf277d2745",
+      "entry": "scripts/vigil_debrief.py",
+      "status": "companion"
+    },
+    "vigil-steward-logs": {
+      "code": "3b7d75fc6c27ca96afef896a90ddecbf277d2745",
       "entry": "scripts/vigil_audit.py",
       "status": "companion"
     },
@@ -1412,6 +1442,10 @@
     "standby": {
       "beliefs": "vigil-standby-beliefs",
       "logs": "vigil-standby-logs"
+    },
+    "steward": {
+      "beliefs": "vigil-steward-beliefs",
+      "logs": "vigil-steward-logs"
     },
     "timing": {
       "beliefs": "vigil-timing-beliefs",

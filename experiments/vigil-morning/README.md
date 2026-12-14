@@ -191,3 +191,47 @@ python scripts/vigil_matrix.py score --config build/shared-plan.json --opening "
 ```
 
 `--team-opening` selects the reward when compiling an agent. `--opening` on the matrix commands supplies the evidence for either design. The runner and scorer derive the required reward from the signed-off plan, recompute both checksums and reject modified starts, assignments and builds. The only data sent to the decision code are the first actions. `opening_purchases` counts initial purchase **decisions**. A failed trip can still count as a decision. The kit and readiness metrics require observations of an actual bandage.
+
+### Shared readiness in 48 new watches
+
+**Keep the regular agenda.** On the 16 new starts, buying early only as a Lamplighter improved joint readiness over taking an order. It did not reliably improve on buying for everyone who could choose. Civilian survival was also lower. Both observations matter for the [decision rule](#next-test-of-a-shared-reward) fixed before this comparison.
+
+[Paired observations](../../docs/research/results/vigil-steward/cells.json) · [Scoring report](../../docs/research/results/vigil-steward/report.json) · [Explore by start](../../docs/research/explorer/index.html#steward/morning_ready_s/selective) · [Native checks](../../docs/research/results/vigil-steward-logs/report.json)
+
+Time is the mean over the three civilian agents, including those with no opening choice. The window lasts 45 s on day one. Joint readiness counts only time when the village has met both work requirements and that individual has a bandage. The chooser counts and purchases are decisions. A decision to buy counts even if the trip fails.
+
+| Assignment | Decisions | Buy decisions | With bandage, s | Work complete, s | Both, s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Order | 23 | 0 | 12.76 | 17.59 | 7.09 |
+| Buy | 23 | 23 | 27.63 | 12.28 | 9.10 |
+| Lamplighter buys | 25 | 12 | 19.87 | 16.99 | 9.60 |
+
+| Lamplighter policy compared with | Higher / tied / lower | Paired mean, s | 95% resampling interval, s | Exact sign p | Holm p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Order | 14 / 0 / 2 | +2.50 | +1.02 to +4.20 | .00418 | .00836 |
+| Buy | 7 / 0 / 9 | +0.50 | −1.49 to +2.79 | .80362 | .80362 |
+
+The sign and mean comparisons answer different questions. Against buying, on start 2939 the selective rule led by 12.37 s. The **total** lead summed over all 16 starts was only 7.97 s. The mean was positive despite losses on nine starts. Rounding can also obscure a win of a single 0.1 s bin for one civilian, worth 1/30 s to the room. `python scripts/vigil_contrasts.py --panel steward` restores the integer bins before counting directions.
+
+| Comparator | Starts where selective was lower | Ties |
+| --- | --- | --- |
+| Order | 2913, 2927 | None |
+| Buy | 2901, 2903, 2907, 2909, 2913, 2921, 2927, 2933, 2945 | None |
+
+All remaining scheduled starts favoured selective. In the [contribution analysis](../../docs/research/results/vigil-spillover-steward/report.json), civilians with a choice contributed 2.588, 5.423 and 5.448 s per village in table order. The remaining civilians contributed 4.504, 3.675 and 4.148 s. Their sum recovers the joint measure before rounding. The groups changed size. On start 2927 the selective assignment produced three choices while the others produced one each. We kept this start. As a secondary check, on the 15 starts with matching counts, the selective lead was 2.77 s over orders and 0.86 s over buying. Matching counts alone cannot isolate what a particular teammate did.
+
+| Assignment | Completed orders | Correct votes / 48 | Civilians left / 48 | Rescues of players / all | Village wins / 16 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Order | 55 | 28 | 33 | 13 / 25 | 9 |
+| Buy | 46 | 24 | 26 | 13 / 27 | 6 |
+| Lamplighter buys | 49 | 24 | 22 | 11 / 18 | 5 |
+
+Every remaining civilian ballot was an abstention. These outcomes are secondary and concern rosters deliberately enriched for one profession. They do not establish that giving a Lamplighter a bandage causes a death.
+
+| Assignment | Confirmed operations | Snapshots | Projection µs per snapshot | Mean active job share |
+| --- | ---: | ---: | ---: | ---: |
+| Order | 623 | 110,222 | 112.37 | 36.10% |
+| Buy | 623 | 116,554 | 127.48 | 35.02% |
+| Lamplighter buys | 601 | 117,009 | 99.53 | 34.38% |
+
+Projection time is summed across snapshots, then divided by their number. Active job share gives each watch equal weight. All three arms recorded zero live model requests and zero live tokens. All 192 guest and 48 authority logs passed. Use the [frozen policy code](../../docs/research/reproduce.md#параметры-длинных-серий) at `20eeb0f` with the one-minute council when repeating this comparison. The later change to who rings after an open invitation was absent here.

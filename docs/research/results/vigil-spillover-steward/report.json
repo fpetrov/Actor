@@ -1,0 +1,318 @@
+{
+  "arms": {
+    "order": {
+      "all": {
+        "eligible": {
+          "people": 23,
+          "per_member_s": {
+            "kit": 5.3625,
+            "ready": 5.1,
+            "work": 17.6
+          },
+          "per_village_s": {
+            "kit": 2.7625,
+            "ready": 2.5875,
+            "work": 8.691667
+          },
+          "starts": 16
+        },
+        "others": {
+          "people": 25,
+          "per_member_s": {
+            "kit": 18.584375,
+            "ready": 8.053125,
+            "work": 17.58125
+          },
+          "per_village_s": {
+            "kit": 9.99375,
+            "ready": 4.504167,
+            "work": 8.897917
+          },
+          "starts": 16
+        }
+      },
+      "by_eligible": {
+        "1": {
+          "eligible": {
+            "people": 9,
+            "per_member_s": {
+              "kit": 4.333333,
+              "ready": 4.333333,
+              "work": 16.222222
+            },
+            "per_village_s": {
+              "kit": 1.444444,
+              "ready": 1.444444,
+              "work": 5.407407
+            },
+            "starts": 9
+          },
+          "others": {
+            "people": 18,
+            "per_member_s": {
+              "kit": 20.261111,
+              "ready": 9.705556,
+              "work": 16.2
+            },
+            "per_village_s": {
+              "kit": 13.507407,
+              "ready": 6.47037,
+              "work": 10.8
+            },
+            "starts": 9
+          }
+        },
+        "2": {
+          "eligible": {
+            "people": 14,
+            "per_member_s": {
+              "kit": 6.685714,
+              "ready": 6.085714,
+              "work": 19.371429
+            },
+            "per_village_s": {
+              "kit": 4.457143,
+              "ready": 4.057143,
+              "work": 12.914286
+            },
+            "starts": 7
+          },
+          "others": {
+            "people": 7,
+            "per_member_s": {
+              "kit": 16.428571,
+              "ready": 5.928571,
+              "work": 19.357143
+            },
+            "per_village_s": {
+              "kit": 5.47619,
+              "ready": 1.97619,
+              "work": 6.452381
+            },
+            "starts": 7
+          }
+        }
+      }
+    },
+    "provision": {
+      "all": {
+        "eligible": {
+          "people": 23,
+          "per_member_s": {
+            "kit": 36.53125,
+            "ready": 11.65,
+            "work": 12.275
+          },
+          "per_village_s": {
+            "kit": 17.610417,
+            "ready": 5.422917,
+            "work": 5.63125
+          },
+          "starts": 16
+        },
+        "others": {
+          "people": 25,
+          "per_member_s": {
+            "kit": 18.49375,
+            "ready": 6.134375,
+            "work": 12.278125
+          },
+          "per_village_s": {
+            "kit": 10.014583,
+            "ready": 3.675,
+            "work": 6.645833
+          },
+          "starts": 16
+        }
+      },
+      "by_eligible": {
+        "1": {
+          "eligible": {
+            "people": 9,
+            "per_member_s": {
+              "kit": 35.966667,
+              "ready": 12.5,
+              "work": 13.611111
+            },
+            "per_village_s": {
+              "kit": 11.988889,
+              "ready": 4.166667,
+              "work": 4.537037
+            },
+            "starts": 9
+          },
+          "others": {
+            "people": 18,
+            "per_member_s": {
+              "kit": 20.533333,
+              "ready": 8.694444,
+              "work": 13.616667
+            },
+            "per_village_s": {
+              "kit": 13.688889,
+              "ready": 5.796296,
+              "work": 9.077778
+            },
+            "starts": 9
+          }
+        },
+        "2": {
+          "eligible": {
+            "people": 14,
+            "per_member_s": {
+              "kit": 37.257143,
+              "ready": 10.557143,
+              "work": 10.557143
+            },
+            "per_village_s": {
+              "kit": 24.838095,
+              "ready": 7.038095,
+              "work": 7.038095
+            },
+            "starts": 7
+          },
+          "others": {
+            "people": 7,
+            "per_member_s": {
+              "kit": 15.871429,
+              "ready": 2.842857,
+              "work": 10.557143
+            },
+            "per_village_s": {
+              "kit": 5.290476,
+              "ready": 0.947619,
+              "work": 3.519048
+            },
+            "starts": 7
+          }
+        }
+      }
+    },
+    "selective": {
+      "all": {
+        "eligible": {
+          "people": 25,
+          "per_member_s": {
+            "kit": 20.338542,
+            "ready": 10.146875,
+            "work": 16.989583
+          },
+          "per_village_s": {
+            "kit": 10.529167,
+            "ready": 5.447917,
+            "work": 9.260417
+          },
+          "starts": 16
+        },
+        "others": {
+          "people": 23,
+          "per_member_s": {
+            "kit": 18.766667,
+            "ready": 7.97,
+            "work": 16.48
+          },
+          "per_village_s": {
+            "kit": 9.339583,
+            "ready": 4.147917,
+            "work": 7.729167
+          },
+          "starts": 15
+        }
+      },
+      "by_eligible": {
+        "1": {
+          "eligible": {
+            "people": 8,
+            "per_member_s": {
+              "kit": 19.7,
+              "ready": 8.925,
+              "work": 15.475
+            },
+            "per_village_s": {
+              "kit": 6.566667,
+              "ready": 2.975,
+              "work": 5.158333
+            },
+            "starts": 8
+          },
+          "others": {
+            "people": 16,
+            "per_member_s": {
+              "kit": 20.85,
+              "ready": 9.94375,
+              "work": 15.475
+            },
+            "per_village_s": {
+              "kit": 13.9,
+              "ready": 6.629167,
+              "work": 10.316667
+            },
+            "starts": 8
+          }
+        },
+        "2": {
+          "eligible": {
+            "people": 14,
+            "per_member_s": {
+              "kit": 22.235714,
+              "ready": 11.821429,
+              "work": 17.628571
+            },
+            "per_village_s": {
+              "kit": 14.82381,
+              "ready": 7.880952,
+              "work": 11.752381
+            },
+            "starts": 7
+          },
+          "others": {
+            "people": 7,
+            "per_member_s": {
+              "kit": 16.385714,
+              "ready": 5.714286,
+              "work": 17.628571
+            },
+            "per_village_s": {
+              "kit": 5.461905,
+              "ready": 1.904762,
+              "work": 5.87619
+            },
+            "starts": 7
+          }
+        },
+        "3": {
+          "eligible": {
+            "people": 3,
+            "per_member_s": {
+              "kit": 12.166667,
+              "ready": 8.2,
+              "work": 24.633333
+            },
+            "per_village_s": {
+              "kit": 12.166667,
+              "ready": 8.2,
+              "work": 24.633333
+            },
+            "starts": 1
+          },
+          "others": {
+            "people": 0,
+            "per_member_s": {
+              "kit": null,
+              "ready": null,
+              "work": null
+            },
+            "per_village_s": {
+              "kit": 0.0,
+              "ready": 0.0,
+              "work": 0.0
+            },
+            "starts": 0
+          }
+        }
+      }
+    }
+  },
+  "config_sha256": "b1ea0d03e47cab9cb04e2fd0728cb760a16a029174cdc1a50f23befcd2e7ce5b",
+  "equal_counts": 15
+}
