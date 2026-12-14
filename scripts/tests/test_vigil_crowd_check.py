@@ -122,3 +122,42 @@ def test_crowd_requires_the_same_build_observers_and_interpretation(fault):
         case "private": reports[second]["results"]["named"]["words"] = "QuietSecret"
     with pytest.raises(ValueError, match="eight-seat"):
         public.verify_crowd(entries, manifests, configs, reports)
+
+
+def test_only_safe_aggregate_reasons_reach_a_failed_opening():
+    from types import SimpleNamespace as Data
+    def event(status, reason):
+        return Data(result=Data(status=status, reason=reason))
+    reports = [event("failed", "session_disconnected"), event("failed", "session_disconnected"),
+               event("cancelled", "participation_cancelled"), Data(result=None),
+               event("failed", "a private reason"), event("failed", "a_name")]
+    assert crowd.stopped(reports) == {"session_disconnected": 2, "missing": 1, "other": 2}
+
+
+@pytest.mark.parametrize("change", ("normal", "fewer", "round", "phase", "owner"))
+async def test_host_must_observe_the_same_full_lobby_again_after_seating(monkeypatch, change):
+    from types import SimpleNamespace as Data
+    def lobby(revision, host=True):
+        return Data(host=host, players=8, stamp=Data(round=1, phase="lobby", revision=revision))
+    current = lobby(10)
+    updated = lobby(11)
+    if change == "fewer":
+        updated.players = 7
+    if change == "round":
+        updated.stamp.round += 1
+    if change == "phase":
+        updated.stamp.phase = "day"
+    if change == "owner":
+        updated.host = False
+
+    async def observe(session, predicate, *, timeout):
+        assert session == 3 and timeout == 4
+        assert not predicate(current) and predicate(updated)
+        return updated
+    monkeypatch.setattr(crowd.local, "state", lambda s: current if s == 3 else lobby(20, False))
+    monkeypatch.setattr(crowd.local, "wait_watch", observe)
+    if change == "normal":
+        await crowd.ready_owner(range(8))
+    else:
+        with pytest.raises(RuntimeError):
+            await crowd.ready_owner(range(8))

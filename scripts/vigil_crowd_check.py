@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from collections import Counter
 import math
 from pathlib import Path
 import sys
@@ -87,9 +88,39 @@ def summary(guests, caller, named, prompt):
                 listeners_with_close=sum(int(n > 0) for _, n in heard.values()))
 
 
+async def ready_owner(sessions):
+    """Use a host observation received after the last profession selection."""
+    host, = [s for s in sessions if local.state(s).host]
+    prior = local.state(host).stamp
+    if prior.phase != "lobby":
+        raise RuntimeError("Expected the lobby before the opening")
+    w = await local.wait_watch(host, lambda w: w.stamp.phase != "lobby"
+                               or w.stamp.round != prior.round or w.stamp.revision > prior.revision, timeout=4)
+    if (not w.host or w.players != len(sessions) or w.stamp.phase != "lobby"
+            or w.stamp.round != prior.round):
+        raise RuntimeError("The lobby changed before the opening")
+
+
+def stopped(controllers):
+    """Include only aggregate lifecycle codes in a failed local check."""
+    allowed = {"session_disconnected", "participation_failure", "event_routing_degraded",
+               "participation_episode_limit", "participation_decision_limit", "participation_usage_limit",
+               "participation_timeout", "brain_timeout", "brain_error", "cleanup_failed", "watch_result",
+               "match_identity_missing", "vigil_strategy_changed"}
+    codes = Counter()
+    for controller in controllers:
+        report = controller.result
+        if report is None:
+            codes["missing"] += 1
+        elif report.status != "cancelled":
+            codes[report.reason if report.reason in allowed else "other"] += 1
+    return dict(codes)
+
+
 async def opening(sessions, case):
     agents, guest = sessions[:-1], sessions[-1]
     await play_vigil.seats(agents)
+    await ready_owner(sessions)
     await local.start_watch(sessions)
     origin = [local.state(s).position for s in agents]
     book = local.state(guest).earshot
@@ -107,9 +138,15 @@ async def opening(sessions, case):
         r = anchor(w, book.self, prompt)
         return r and r.age >= WINDOW + .5
 
-    async with field.autonomous(agents):
-        await asyncio.gather(*(local.wait_watch(s, enough, timeout=9) for s in sessions))
-        end = [local.state(s) for s in sessions]
+    controllers = ()
+    try:
+        async with field.autonomous(agents) as controllers:
+            await asyncio.gather(*(local.wait_watch(s, enough, timeout=9) for s in sessions))
+            end = [local.state(s) for s in sessions]
+    except (RuntimeError, TimeoutError):
+        if reasons := stopped(controllers):
+            print("Early stops", reasons, flush=True)
+        raise
     result = summary(end, book.self, named, prompt)
     result["moved_48px"] = sum(distance(a, w.position) >= 48 for a, w in zip(origin, end[:-1], strict=True))
     return result
