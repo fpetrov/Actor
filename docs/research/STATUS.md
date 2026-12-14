@@ -1298,3 +1298,11 @@ Registered all 22 panels with 1,388 original comparisons, including the repeated
 ## 2026-12-14 · Final recipient audit
 
 The [remaining six series](care.md#treatment-targets-in-the-remaining-408-watches) contributed 408 watches. The private check and public replay agree on 849 interventions, with 337 completed on guests, 323 on residents and four on an unidentified appearance. Of 2,055 completed treatments in both groups, 32 still have an unidentified target. No identity recovered from an appearance. The archived inputs passed history verification.
+
+## 2026-12-14 · Home acceptance on the corrected wheel
+
+The [37-case plan](acceptance.md#что-показали-37-сцен-с-игроком) completed at `f76cdda` on one `0.8.0+vigil.14` installation. Regraded every encounter and its logs from disk. All 37 hosts and 148 guest processes passed. A new council receipt identified the actual volunteer. The scripted guest's three general prompts drew recognisable replies on both starts. Each guest had three lines, the agents 1/2/1 and ordinary residents two. The first matching answers came 1.21–1.86 s after the prompts. No count was reconstructed for the earlier human game.
+
+Observed all three rune cases, including the journey to an invitation, a move past the herbalist's door, flight from the door and a separate patrol assembly. In the three pursuits, movement over five pixels began within 0.242 s. In the two encounters at the door no stop there was recorded. The tests cover about twelve seconds each. The two-turn greeting worked with both a short and a longer typing pause. A whispered request for a spare produced a verified handoff with two bandages and a refusal with one. All checks on earlier failed attempts remain separate.
+
+All 131 offline studies matched the specified deterministic files. The private audit matched 5,552 guest records across 1,388 watches and 282 starting blocks. The results viewer passed 22 comparisons at each of 320, 375, 768 and 1,280 pixels.

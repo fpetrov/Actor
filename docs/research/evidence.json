@@ -873,6 +873,11 @@
       "entry": "scripts/vigil_position.py",
       "status": "field"
     },
+    "vigil-practice": {
+      "code": "f76cddac06f1472051062dfe7b503f3bc5b43c50",
+      "entry": "scripts/vigil_practice.py",
+      "status": "field"
+    },
     "vigil-prefix-cpu": {
       "code": "692842bd286d76ac3f3cdb7ccb5c098335c1cde8",
       "entry": "scripts/vigil_prefix.py",

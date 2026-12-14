@@ -1,0 +1,228 @@
+{
+  "build": {
+    "assembly": "78d2ce6094ad53cfadddc35707b3a501f044450b91ac2c45bd2b3670e5333b4a",
+    "executable": "2d11eec7e036fc552a6a69bdb902387a402d3ced657188e9c87a35fe6bb245da"
+  },
+  "cases": {
+    "basis-after": [
+      "floor",
+      "basis",
+      2632
+    ],
+    "basis-before": [
+      "floor",
+      "basis",
+      2632
+    ],
+    "bell": [
+      "street",
+      "bell",
+      2632
+    ],
+    "cancel": [
+      "street",
+      "cancel",
+      2632
+    ],
+    "chat": [
+      "street",
+      "chat",
+      2632
+    ],
+    "detour": [
+      "street",
+      "detour",
+      2632
+    ],
+    "first-vampire-kit": [
+      "street",
+      "kit",
+      2609
+    ],
+    "first-vampire-walk": [
+      "street",
+      "walk",
+      2609
+    ],
+    "first-wolf-kit": [
+      "street",
+      "kit",
+      2607
+    ],
+    "first-wolf-walk": [
+      "street",
+      "walk",
+      2607
+    ],
+    "hello": [
+      "street",
+      "hello",
+      2632
+    ],
+    "herbalist-patrol": [
+      "escape",
+      "patrol",
+      2614
+    ],
+    "herbalist-shop": [
+      "escape",
+      "shop",
+      2632
+    ],
+    "herbalist-workshop": [
+      "escape",
+      "workshop",
+      2620
+    ],
+    "kit": [
+      "street",
+      "kit",
+      2632
+    ],
+    "kit-funded": [
+      "street",
+      "kit",
+      2632
+    ],
+    "kit-packed": [
+      "street",
+      "packed",
+      2632
+    ],
+    "kit-short": [
+      "street",
+      "short",
+      2632
+    ],
+    "mill": [
+      "street",
+      "mill",
+      2632
+    ],
+    "named": [
+      "street",
+      "named",
+      2632
+    ],
+    "opinion-after": [
+      "floor",
+      "opinion",
+      2632
+    ],
+    "opinion-before": [
+      "floor",
+      "opinion",
+      2632
+    ],
+    "order": [
+      "street",
+      "order",
+      2632
+    ],
+    "passing": [
+      "street",
+      "passing",
+      2632
+    ],
+    "questions-first": [
+      "rehearsal",
+      "questions",
+      2602
+    ],
+    "questions-second": [
+      "rehearsal",
+      "questions",
+      2614
+    ],
+    "quick": [
+      "street",
+      "quick",
+      2632
+    ],
+    "resume": [
+      "street",
+      "resume",
+      2632
+    ],
+    "share-last": [
+      "share",
+      "last",
+      2632
+    ],
+    "share-spare": [
+      "share",
+      "spare",
+      2632
+    ],
+    "sight-far": [
+      "sighting",
+      "far",
+      2632
+    ],
+    "sight-invited": [
+      "sighting",
+      "invited",
+      2614
+    ],
+    "sight-near": [
+      "sighting",
+      "near",
+      2614
+    ],
+    "walk": [
+      "street",
+      "walk",
+      2632
+    ],
+    "where-mill": [
+      "where",
+      "mill",
+      2632
+    ],
+    "where-public": [
+      "where",
+      "public",
+      2632
+    ],
+    "where-spawn": [
+      "where",
+      "spawn",
+      2632
+    ]
+  },
+  "channels": "personal",
+  "controls": [
+    "61dc315403b0b5e5b22706a578238b4c175fe3226b99c1501e57907e7fabbe95",
+    "827e93cc1ac7fbebb083d5d382b30a11e7c3a5806653d6ffa90d6d9e0ae84295",
+    "057ef6832c77912545783a37de388a4210cf2aa5d2b6224107f19312bb2e2521"
+  ],
+  "helpers": {
+    "actor_research.artifacts": "8500a4abc489066147529fd033d9cfb6e4e3c499623b7b7ef843ced571f5cef3",
+    "actor_vigil.strategy": "1264f7783c4e5572d268ee30810342c8be337f9fa431d898e4445793eaf5281f",
+    "play_vigil": "8bb218c40e39566d4506bf164f5535250018158a4d5ba26a8c7d1fa72dfd0ad7",
+    "vigil_audit": "7a7dfefe717ad0d1c4eaf6b460e37cc36e1e0d59148b8978cd2c0c4ef0140bdc",
+    "vigil_checks": "2dec80a15b0850c0b5ec843ee0276a3c9ca32ebfece3f0ebe98c8655ed0a668c",
+    "vigil_conversation_check": "d4a26c4548da46e7e286b8adf6ed81446203196ddcdfb9c7bf0c1b361679270f",
+    "vigil_escape_check": "35e1d1cb13be57f246bd9595bb03f68f9f09b16e1c07538677c593a10d116436",
+    "vigil_floor_check": "abcce8ce1ee09c9055b697743cd73ba731b744c5feab6fc89d78d92f4c65550b",
+    "vigil_matrix": "66440bb98903873a76e934d2a6c41c34052d22eae77e09045dd796d1c7aaace5",
+    "vigil_play_stats": "62e8b18318a25153ec4bdb980f2b2553c6c27840c270d2a6b9bbbc6f3a974c09",
+    "vigil_room": "d7188329adb1348877dcb08f1c2740d38ea7739c6d35b0a0477b47017b963a69",
+    "vigil_share_check": "a2c978883c0afeeb4f1d8c5afc416653abca624fbb233048c5b4e1a513545484",
+    "vigil_sighting_check": "42d62da56d1da2e1383e998ea8f763f31d4d00136233ba225212d22d188b3041",
+    "vigil_street_check": "1f542c3ff5a2dd60bb7cb5923993386224c701af61a1c841f220a203406250d6",
+    "vigil_study": "c080d0946eaff9e6fc9c68d05b09f59b24993612a377e9aed425775a3cc46ab8",
+    "vigil_where_check": "00db76cd4bb6e1a9b48bd1f6d498c80b523011ef31099f54e6458e3337443b73"
+  },
+  "profiles": [
+    "4f420f7b3149cbbcca2e06edffdf97368fe71cc8184c03de209b66269ed1de6d",
+    "79f53eb94da5c28467fa48616831c36419e40814248a6e0b99f34ccfc45b50a5",
+    "75ce4b04af578c54e6d502949cd5cff7f343bb6648e204bab96231726c2d2c75"
+  ],
+  "runner": "9b8faa4f0c03b51ae343f49e035a26416e34a2bf0ca7f160cc95fde6f24ce696",
+  "runtime": "0.8.0+vigil.14",
+  "seats": 4,
+  "source": "f0258c4fce7fb43a731b6147c10ce8d0bb736b887e3268381503384390a99968",
+  "study": "vigil.practice.v1",
+  "timeout_seconds": 420
+}

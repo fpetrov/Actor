@@ -1,0 +1,481 @@
+{
+  "checks": {
+    "basis-after": {
+      "delay_s": 1.37,
+      "question_s": 25.91,
+      "questions": 1,
+      "quiet_s": 22.3,
+      "reply": "basis_guess",
+      "shortest_s": 1.15,
+      "speakers": 3,
+      "turns": 5
+    },
+    "basis-before": {
+      "questions": 0,
+      "shortest_s": 0.49,
+      "speakers": 3,
+      "turns": 3
+    },
+    "bell": {
+      "accepted": 1,
+      "answers": 0,
+      "caller": true,
+      "contact_px": 6,
+      "delay_s": 0.58,
+      "first_replied": false,
+      "local_effects": [
+        "bell"
+      ]
+    },
+    "cancel": {
+      "accepted": 1,
+      "answers": 0,
+      "contact_px": 6,
+      "delay_s": 0.63,
+      "first_replied": false,
+      "local_effects": [],
+      "released_px": 158,
+      "start_px": 316
+    },
+    "chat": {
+      "accepted": 1,
+      "answers": 1,
+      "contact_px": 6,
+      "delay_s": 0.57,
+      "first_replied": false,
+      "gap_px": 43,
+      "leader_px": 99,
+      "local_effects": [
+        "walked"
+      ],
+      "released": true,
+      "same_speaker": true,
+      "typing_px": 0,
+      "volunteer_px": 62,
+      "waited_s": 3.03
+    },
+    "detour": {
+      "accepted": 2,
+      "answers": 0,
+      "caller_px": 33,
+      "contact_px": 6,
+      "delay_s": 0.67,
+      "first_replied": false,
+      "local_effects": [
+        "at_place"
+      ],
+      "same_speaker": true,
+      "start_px": 316,
+      "volunteer_px": 37
+    },
+    "first-vampire-kit": {
+      "accepted": 1,
+      "answers": 0,
+      "carried_kit": false,
+      "contact_px": 7,
+      "declined": 0,
+      "delay_s": 0.52,
+      "first_replied": true,
+      "local_effects": [
+        "bandage"
+      ],
+      "ready": 0,
+      "reported": true,
+      "starting_coins": 3,
+      "stocked": true
+    },
+    "first-vampire-walk": {
+      "accepted": 1,
+      "answers": 0,
+      "contact_px": 9,
+      "delay_s": 0.57,
+      "first_replied": true,
+      "gap_px": 38,
+      "leader_px": 99,
+      "local_effects": [
+        "walked"
+      ],
+      "released": true,
+      "volunteer_px": 70
+    },
+    "first-wolf-kit": {
+      "accepted": 1,
+      "answers": 0,
+      "carried_kit": false,
+      "contact_px": 7,
+      "declined": 0,
+      "delay_s": 0.5,
+      "first_replied": true,
+      "local_effects": [
+        "bandage"
+      ],
+      "ready": 0,
+      "reported": true,
+      "starting_coins": 3,
+      "stocked": true
+    },
+    "first-wolf-walk": {
+      "accepted": 1,
+      "answers": 0,
+      "contact_px": 9,
+      "delay_s": 0.58,
+      "first_replied": true,
+      "gap_px": 41,
+      "leader_px": 94,
+      "local_effects": [
+        "walked"
+      ],
+      "released": true,
+      "volunteer_px": 61
+    },
+    "hello": {
+      "accepted": 0,
+      "answers": 1,
+      "contact_px": 6,
+      "delay_s": 0.6,
+      "first_replied": false,
+      "local_effects": []
+    },
+    "herbalist-patrol": {
+      "briefing": true,
+      "first_motion_s": 0.242,
+      "initial_px": 45,
+      "max_motion_px": 434,
+      "mobile": {
+        "longest_still_s": 0.0,
+        "observed_s": 12.008
+      },
+      "near_beast": {
+        "longest_still_s": 0.0,
+        "observed_s": 5.942
+      },
+      "near_workshop": {
+        "longest_still_s": 0.0,
+        "observed_s": 0.0
+      },
+      "start_to_door_px": 313.37,
+      "visible_pursuit_px": 285
+    },
+    "herbalist-shop": {
+      "briefing": false,
+      "first_motion_s": 0.09,
+      "initial_px": 90,
+      "max_motion_px": 499,
+      "mobile": {
+        "longest_still_s": 0.005,
+        "observed_s": 12.206
+      },
+      "near_beast": {
+        "longest_still_s": 0.005,
+        "observed_s": 6.107
+      },
+      "near_workshop": {
+        "longest_still_s": 0.0,
+        "observed_s": 1.068
+      },
+      "start_to_door_px": 208.31,
+      "visible_pursuit_px": 387
+    },
+    "herbalist-workshop": {
+      "briefing": false,
+      "first_motion_s": 0.119,
+      "initial_px": 90,
+      "max_motion_px": 544,
+      "mobile": {
+        "longest_still_s": 0.0,
+        "observed_s": 12.018
+      },
+      "near_beast": {
+        "longest_still_s": 0.0,
+        "observed_s": 6.002
+      },
+      "near_workshop": {
+        "longest_still_s": 0.0,
+        "observed_s": 0.503
+      },
+      "start_to_door_px": 15.74,
+      "visible_pursuit_px": 400
+    },
+    "kit": {
+      "accepted": 1,
+      "answers": 0,
+      "contact_px": 6,
+      "delay_s": 0.54,
+      "first_replied": false,
+      "local_effects": [
+        "bandage"
+      ],
+      "reported": true,
+      "stocked": true
+    },
+    "kit-funded": {
+      "accepted": 1,
+      "answers": 0,
+      "carried_kit": false,
+      "contact_px": 7,
+      "declined": 0,
+      "delay_s": 0.55,
+      "first_replied": true,
+      "local_effects": [
+        "bandage"
+      ],
+      "ready": 0,
+      "reported": true,
+      "starting_coins": 3,
+      "stocked": true
+    },
+    "kit-packed": {
+      "accepted": 0,
+      "answers": 0,
+      "carried_kit": true,
+      "contact_px": 7,
+      "declined": 0,
+      "delay_s": 0.52,
+      "first_replied": true,
+      "local_effects": [],
+      "ready": 1,
+      "starting_coins": 0
+    },
+    "kit-short": {
+      "accepted": 0,
+      "answers": 0,
+      "carried_kit": false,
+      "contact_px": 7,
+      "declined": 1,
+      "delay_s": 0.51,
+      "first_replied": true,
+      "local_effects": [],
+      "ready": 0,
+      "starting_coins": 1
+    },
+    "mill": {
+      "accepted": 1,
+      "answers": 0,
+      "caller_px": 33,
+      "contact_px": 6,
+      "delay_s": 0.53,
+      "first_replied": false,
+      "local_effects": [
+        "at_place"
+      ],
+      "start_px": 316,
+      "volunteer_px": 35
+    },
+    "named": {
+      "accepted": 1,
+      "answers": 0,
+      "contact_px": 9,
+      "delay_s": 0.58,
+      "first_replied": true,
+      "gap_px": 38,
+      "leader_px": 96,
+      "local_effects": [
+        "walked"
+      ],
+      "released": true,
+      "volunteer_px": 67
+    },
+    "opinion-after": {
+      "delay_s": 1.18,
+      "question_s": 25.2,
+      "questions": 1,
+      "quiet_s": 18.15,
+      "reply": "caution",
+      "shortest_s": 1.04,
+      "speakers": 3,
+      "turns": 7
+    },
+    "opinion-before": {
+      "questions": 0,
+      "shortest_s": 0.05,
+      "speakers": 3,
+      "turns": 5
+    },
+    "order": {
+      "accepted": 1,
+      "answers": 0,
+      "contact_px": 6,
+      "delay_s": 0.59,
+      "delivered": true,
+      "first_replied": false,
+      "local_effects": [
+        "order"
+      ]
+    },
+    "passing": {
+      "accepted": 0,
+      "answers": 1,
+      "contact_px": 66,
+      "delay_s": 3.26,
+      "first_replied": false,
+      "local_effects": []
+    },
+    "questions-first": {
+      "agents": [
+        1,
+        2,
+        1
+      ],
+      "guest": 3,
+      "next_s": [
+        1.3,
+        1.83,
+        1.72
+      ],
+      "reply_phrases": 3,
+      "residents": 2
+    },
+    "questions-second": {
+      "agents": [
+        1,
+        2,
+        1
+      ],
+      "guest": 3,
+      "next_s": [
+        1.21,
+        1.86,
+        1.75
+      ],
+      "reply_phrases": 3,
+      "residents": 2
+    },
+    "quick": {
+      "accepted": 1,
+      "answers": 1,
+      "contact_px": 6,
+      "delay_s": 0.55,
+      "first_replied": false,
+      "gap_px": 40,
+      "leader_px": 99,
+      "local_effects": [
+        "walked"
+      ],
+      "released": true,
+      "same_speaker": true,
+      "typing_px": 0,
+      "volunteer_px": 65,
+      "waited_s": 1.95
+    },
+    "resume": {
+      "accepted": 0,
+      "answers": 1,
+      "contact_px": 6,
+      "delay_s": 0.53,
+      "first_replied": false,
+      "local_effects": [],
+      "resumed_px": 53,
+      "typing_px": 0
+    },
+    "share-last": {
+      "contact_px": 5.26,
+      "delay_s": 0.51,
+      "heard": 2,
+      "kept": 1,
+      "laid": 0,
+      "received": 0,
+      "replies": 1,
+      "start": 1
+    },
+    "share-spare": {
+      "contact_px": 5.26,
+      "delay_s": 0.48,
+      "heard": 2,
+      "kept": 1,
+      "laid": 1,
+      "received": 1,
+      "replies": 1,
+      "start": 2
+    },
+    "sight-far": {
+      "day": "call",
+      "delay_s": 1.45,
+      "distances_px": [
+        12,
+        215,
+        472
+      ],
+      "other_sights": 0,
+      "private_sights": 1,
+      "public_council": 1,
+      "witness_called": false
+    },
+    "sight-invited": {
+      "day": "talk",
+      "delay_s": 1.37,
+      "distances_px": [
+        29,
+        116,
+        375
+      ],
+      "other_sights": 0,
+      "private_sights": 1,
+      "public_council": 1,
+      "trip": {
+        "accepted": 1,
+        "altar": 1,
+        "moved_px": 87,
+        "start_px": 122,
+        "waited_s": 2.03
+      },
+      "witness_called": true
+    },
+    "sight-near": {
+      "day": "talk",
+      "delay_s": 1.5,
+      "distances_px": [
+        13,
+        114,
+        375
+      ],
+      "other_sights": 0,
+      "private_sights": 1,
+      "public_council": 1,
+      "witness_called": true
+    },
+    "walk": {
+      "accepted": 1,
+      "answers": 0,
+      "contact_px": 6,
+      "delay_s": 0.6,
+      "first_replied": false,
+      "gap_px": 38,
+      "leader_px": 94,
+      "local_effects": [
+        "walked"
+      ],
+      "released": true,
+      "volunteer_px": 62
+    },
+    "where-mill": {
+      "delay_s": 2.49,
+      "heard": 2,
+      "near_frames": 31,
+      "replies": 1,
+      "stop_confirmed": true
+    },
+    "where-public": {
+      "delay_s": 1.5,
+      "heard": 4,
+      "near_frames": 18,
+      "replies": 1,
+      "stop_confirmed": true
+    },
+    "where-spawn": {
+      "delay_s": 0.6,
+      "heard": 2,
+      "near_frames": 0,
+      "replies": 1,
+      "stop_confirmed": false
+    }
+  },
+  "config_sha256": "4acd976948812724abd82f4f457c6499e06d9eb6e49d986903421df0b5368fdf",
+  "logs_sha256": "9a4fd2e264949537c7db260f2d264557003952875e425967e44d4b8e8fde5056",
+  "totals": {
+    "affected_rooms": 0,
+    "authority_errors": 0,
+    "guest_errors": 0,
+    "guests": 148,
+    "rooms": 37
+  }
+}
