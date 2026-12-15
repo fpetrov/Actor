@@ -1,6 +1,20 @@
-# Agents Arena website
+# Vigil and Agents Arena
 
-The Ford game is published at [agents.looksmaxxing.win](https://agents.looksmaxxing.win/). Its title screen, Android, Windows and Mac downloads, and signed desktop update feed have their own [release procedure](../deploy/ford/website-release.md). The room portal documented below is available at [/arena/](https://agents.looksmaxxing.win/arena/).
+## Vigil
+
+[Vigil](https://agents.looksmaxxing.win/) serves its title screen from `frontend/ford/`. The
+[release procedure](../deploy/ford/website-release.md) covers the game server, Android,
+Windows and macOS downloads, and signed desktop update feeds.
+
+For a local preview run `python3 -m http.server 8080 --bind 127.0.0.1 --directory web/frontend/ford`
+from the repository root. The public server provides the downloads and the room portal.
+Check the primary download on each platform, the three gallery frames, both help
+dialogs, and the bell at dusk and at night. The bell responds to a click or the
+physical C key. Escape closes a dialog. Arrow keys and swipes change the gallery frame.
+
+## Agents Arena room portal
+
+The separate [room portal](https://agents.looksmaxxing.win/arena/) uses the Agents Arena client.
 
 `frontend/` is a small static room list/create page. It uses same-origin public
 Control Plane endpoints; gameplay runs in the ordinary Unity application. It
