@@ -6,9 +6,11 @@ import re
 import runpy
 import struct
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "Agents Arena/Assets/FordFlat"
+SITE = ROOT / "web/frontend/ford"
 
 
 class DownloadLinks(HTMLParser):
@@ -52,7 +54,7 @@ def test_exported_building_scene_carries_the_public_name():
 
 def test_website_client_and_release_share_download_channel():
     links = DownloadLinks()
-    html = (ROOT / "web/frontend/ford/index.html").read_text()
+    html = (SITE / "index.html").read_text()
     links.feed(html)
     assert links.files == {
         "android": "/downloads/ford/vigil-android.apk",
@@ -67,3 +69,16 @@ def test_website_client_and_release_share_download_channel():
         assert all(stem in source for source in (signer, updater, nginx))
     assert "vigil-stable/$1" in nginx
     assert links.files["android"] in nginx
+
+
+def test_download_page_identifies_the_shipped_game():
+    source = (GAME / "FordRelease.cs").read_text()
+    version = re.search(r'const string VersionName = "([^"]+)";', source)[1]
+    product = re.search(r'const string Product = "([^"]+)";', source)[1]
+    html = (SITE / "index.html").read_text()
+    assert f'<span class="version">{version}</span>' in html
+    assert f'<title>{product} ' in html
+    for asset in ("vigil-wordmark.svg", "vigil.svg"):
+        assert f'"./art/{asset}"' in html
+        svg = ElementTree.parse(SITE / "art" / asset)
+        assert svg.findtext("{http://www.w3.org/2000/svg}title") == product

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="324" height="108" viewBox="0 0 108 36" shape-rendering="crispEdges">
+  <title>Vigil</title>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff0bd"/>
+      <stop offset=".42" stop-color="#e9bc7d"/>
+      <stop offset=".43" stop-color="#ffd998"/>
+      <stop offset="1" stop-color="#d39759"/>
+    </linearGradient>
+    <path id="i" d="M0 0h13v1h-2v1H9v19h2v1h2v1H0v-1h2v-1h2V2H2V1H0Z"/>
+    <g id="letters">
+      <path d="M0 0h12v1h-2v1H9v2h1v3h1v3h1v3h1v3h1v1h1v-3h1v-3h1V8h1V5h1V2h-1V1h-2V0h10v1h-2v1h-1v2h-1v2h-1v3h-1v2h-1v3h-1v2h-1v3h-1v2h-1v2h-1v1h-2v-1h-1v-2h-1v-3H9v-2H8v-3H7v-2H6V8H5V6H4V3H3V2H2V1H0Z"/>
+      <use xlink:href="#i" x="28"/>
+      <path d="M52 0h9v1h3V0h1v8h-1V6h-1V5h-1V4h-1V3h-2V2h-6v1h-2v2h-1v3h-1v8h1v3h1v1h1v1h2v1h4v-1h2v-7h-2v-1h-3v-1h13v1h-2v1h-1v8h-3v1h-3v1h-7v-1h-3v-1h-2v-2h-2v-2h-1v-3h-1V9h1V6h1V4h2V2h2V1h3Z"/>
+      <use xlink:href="#i" x="70"/>
+      <path d="M85 0h13v1h-2v1h-2v19h6v-1h2v-1h1v-1h1v-2h1v-2h1v9H85v-1h2v-1h2V2h-2V1h-2Z"/>
+    </g>
+    <g id="rule">
+      <path fill="#846342" d="M5 32h38v1H5z"/>
+      <path fill="#d9a15e" d="M2 32h1v-1h1v1h1v1H4v1H3v-1H2zm24 0h16v-1h3v1h2v1h-2v1h-3v-1H26z"/>
+    </g>
+  </defs>
+  <use xlink:href="#letters" x="2" y="5" fill="#151917"/>
+  <use xlink:href="#letters" x="1" y="3" fill="#834529"/>
+  <use xlink:href="#letters" x="1" y="2" fill="url(#gold)"/>
+  <path fill="#fff2c9" d="M1 2h10v1H1zm4 3h1v3H5zm24-3h12v1H29zm4 2h1v17h-1zm15 2h1v2h-1zm2-2h2v1h-2zm3-2h6v1h-6zm-9 9h1v5h-1zm12 3h10v1H56zm5 2h1v6h-1zM71 2h12v1H71zm4 2h1v17h-1zm11-2h12v1H86zm4 2h1v17h-1zm12 18h2v1h-2z"/>
+  <use xlink:href="#rule"/>
+  <use xlink:href="#rule" transform="translate(108 0) scale(-1 1)"/>
+  <path fill="#d9954c" d="M53 28h2v2h1v1h2v2h-2v1h-1v2h-2v-2h-1v-1h-2v-2h2v-1h1z"/>
+  <path fill="#fff0b6" d="M53 30h2v1h1v1h-2v2h-1v-2h-1v-1h1z"/>
+</svg>
