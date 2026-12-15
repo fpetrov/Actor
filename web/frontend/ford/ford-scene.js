@@ -1,28 +1,59 @@
 (() => {
-  const guide = document.getElementById('guide');
-  const guideLink = document.getElementById('open-guide');
-  const closeGuide = document.getElementById('close-guide');
-  if (typeof guide.showModal === 'function') {
-    guideLink.addEventListener('click', event => {
+  for (const dialog of document.querySelectorAll('dialog')) {
+    if (typeof dialog.showModal !== 'function') continue;
+    const link = document.getElementById('open-' + dialog.id);
+    const open = () => {
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+    link.addEventListener('click', event => {
       event.preventDefault();
-      guide.showModal();
+      open();
     });
-    closeGuide.addEventListener('click', event => {
-      if (guide.open) {
-        event.preventDefault();
-        guide.close();
-      }
+    dialog.querySelector('.close').addEventListener('click', event => {
+      event.preventDefault();
+      dialog.close();
     });
-    guide.addEventListener('click', event => {
-      const rect = guide.getBoundingClientRect();
-      if (event.target === guide && (event.clientX < rect.left || event.clientX > rect.right ||
-          event.clientY < rect.top || event.clientY > rect.bottom)) guide.close();
+    dialog.addEventListener('click', event => {
+      const rect = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
     });
-    if (location.hash === '#guide') {
+    if (location.hash === '#' + dialog.id) {
       history.replaceState(null,'',location.pathname + location.search);
-      guide.showModal();
+      open();
     }
   }
+
+  const gallery = document.getElementById('gallery');
+  const slides = gallery.querySelectorAll('figure');
+  const controls = gallery.querySelector('footer');
+  let current = 0;
+  function step(direction) {
+    current = (current + direction + slides.length) % slides.length;
+    slides.forEach((slide, i) => { slide.hidden = i !== current; });
+    controls.querySelector('span').textContent = (current + 1) + ' / ' + slides.length;
+  }
+  step(0);
+  controls.hidden = false;
+  controls.firstElementChild.addEventListener('click', () => step(-1));
+  controls.lastElementChild.addEventListener('click', () => step(1));
+  gallery.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') step(-1);
+    if (event.key === 'ArrowRight') step(1);
+  });
+  const strip = gallery.querySelector('.slides');
+  let touch;
+  strip.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive:true});
+  strip.addEventListener('touchend', event => {
+    if (!touch) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(44, Math.abs(dy))) step(dx < 0 ? 1 : -1);
+    touch = null;
+  }, {passive:true});
 
   const platforms = document.querySelector('.downloads');
   const onMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
@@ -92,12 +123,11 @@
       const pane=lit[i]/255*amber;
       const glow=lit[i+1]/255*amber;
       const neutral=.25*r+.5*g+.25*blue;
-      // The unlit panes keep their mullions. The night pass brings back the
-      // original panes and their pixel highlights at the same world coordinates.
+      // Dim the window light at dusk, keeping the mullions and the lantern visible.
       const ground=glow*(1-pane);
-      a[i]=r+(neutral*.80-r)*pane-r*.17*ground;
-      a[i+1]=g+(neutral*.74-g)*pane-g*.09*ground;
-      a[i+2]=blue+(neutral*.70-blue)*pane+7*ground;
+      a[i]=r+(neutral*.80-r)*pane*.35-r*.10*ground;
+      a[i+1]=g+(neutral*.74-g)*pane*.35-g*.07*ground;
+      a[i+2]=blue+(neutral*.70-blue)*pane*.35+7*ground;
       b[i]=r*.51+3+glow*(r*.54+10)+pane*16;
       b[i+1]=g*.58+4+glow*(g*.38+6)+pane*9;
       b[i+2]=blue*.76+9+glow*(blue*.11-5);
@@ -159,12 +189,19 @@
     }
     painting.insertBefore(hinge,ring);
     ring.hidden=false;
+    const phase = document.getElementById('phase');
+    phase.hidden = false;
+    phase.addEventListener('click', () => ring.click());
+    document.addEventListener('keydown', event => {
+      if (event.code === 'KeyC' && !event.repeat && !event.metaKey && !event.ctrlKey &&
+          !event.altKey && !event.isComposing && !document.querySelector('dialog[open]')) ring.click();
+    });
     let animation;
     ring.addEventListener('click',() => {
       const night=painting.classList.toggle('is-night');
       ring.setAttribute('aria-pressed',String(night));
       ring.setAttribute('aria-label',night?'Позвонить в колокол и вернуть сумерки':'Позвонить в колокол и зажечь огни в деревне');
-      ring.firstElementChild.textContent=night?'Вернуть сумерки':'Позвонить';
+      phase.querySelector('span').textContent=night?'Вернуть сумерки':'Позвонить в колокол';
       status.textContent=night?'Наступила ночь. В домах зажглись огни.':'Над деревней снова сумерки.';
       if (animation) animation.cancel();
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && hinge.animate) {

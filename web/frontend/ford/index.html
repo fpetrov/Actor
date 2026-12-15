@@ -3,50 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1c2024">
-  <meta name="description" content="Vigil — сетевая игра о деревне, где один из жителей скрывает облик оборотня или вампира. Играйте вместе на Android, Windows и macOS.">
+  <meta name="theme-color" content="#101420">
+  <meta name="description" content="Vigil — сетевая игра со скрытыми ролями для 2–8 игроков. Днём вы вместе оберегаете деревню. Ночью один из вас выходит на охоту.">
   <title>Vigil — скачать игру</title>
   <link rel="icon" href="./art/bell.png" type="image/png">
   <link rel="icon" href="./art/vigil.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="./art/ford-dusk.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./ford.css?v=vigil2">
-  <script src="./ford-scene.js?v=android1" defer></script>
+  <link rel="stylesheet" href="./ford.css?v=watch1">
+  <script src="./ford-scene.js?v=watch1" defer></script>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
 <main class="title-screen">
   <div class="painting" id="painting">
-    <img class="landscape" id="village" src="./art/ford-dusk.webp" width="1400" height="788" fetchpriority="high" alt="Сумерки у мельницы. Звонарь подходит с фонарём к колоколу на берегу.">
-    <button class="bell-target" id="ring" type="button" aria-label="Позвонить в колокол и зажечь огни в деревне" aria-pressed="false" hidden>
-      <span class="bell-prompt" aria-hidden="true">Позвонить</span>
-    </button>
+    <img class="landscape" id="village" src="./art/ford-dusk.webp" width="1400" height="788" fetchpriority="high" alt="Звонарь с фонарём у деревенского колокола. За рекой видна мельница.">
+    <button class="bell-target" id="ring" type="button" aria-label="Позвонить в колокол и зажечь огни в деревне" aria-pressed="false" aria-keyshortcuts="C" hidden></button>
+    <div class="lantern" aria-hidden="true"></div>
   </div>
-  <div class="pennant">
-    <div class="fastenings" aria-hidden="true"></div>
-    <div class="pennant-face">
-      <h1 lang="en"><img src="./art/vigil-wordmark.svg" width="324" height="108" alt="Vigil"></h1>
-      <p class="party"><span class="version">0.14.0</span> · 2–8 игроков по сети</p>
-      <div class="downloads" aria-label="Скачать игру">
-        <a class="game-action" data-platform="windows" href="/downloads/ford/vigil-windows-x64.zip" download aria-label="Скачать для Windows"><span class="down-glyph" aria-hidden="true"></span><span><span class="download-prefix">Скачать для </span>Windows</span></a>
-        <a class="game-action" data-platform="macos" href="/downloads/ford/vigil-macos.zip" download aria-label="Скачать для macOS"><span class="down-glyph" aria-hidden="true"></span><span><span class="download-prefix">Скачать для </span>macOS</span></a>
-        <a class="game-action" data-platform="android" href="/downloads/ford/vigil-android.apk" download aria-label="Скачать для Android"><span class="down-glyph" aria-hidden="true"></span><span><span class="download-prefix">Скачать для </span>Android</span></a>
-      </div>
-      <a class="guide-link" id="open-guide" href="#guide">Установка и управление</a>
+  <div class="shade" aria-hidden="true"></div>
+  <nav class="top" aria-label="Навигация">
+    <a class="arena" href="/arena/" aria-label="Перейти в Agents Arena">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M13 0 26 13 13 26 0 13zm0 3L3 13l10 10 10-10zM13 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>
+      <span lang="en">Agents Arena</span>
+      <svg class="icon external" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+    <a href="#gallery" id="open-gallery" aria-haspopup="dialog">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
+      <span>Кадры<span class="wide"> из игры</span></span>
+    </a>
+    <a href="#guide" id="open-guide" aria-haspopup="dialog">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+      Как играть
+    </a>
+  </nav>
+  <section class="hero" aria-labelledby="title">
+    <p class="party">Скрытые роли <span aria-hidden="true"></span> 2–8 игроков по сети</p>
+    <h1 id="title" lang="en"><img src="./art/vigil-wordmark.svg" width="324" height="108" alt="Vigil"></h1>
+    <p class="tagline">Днём вы вместе оберегаете деревню.<br>Ночью один из вас выходит на охоту.</p>
+    <div class="downloads" role="group" aria-label="Скачать игру">
+      <a class="game-action" data-platform="windows" href="/downloads/ford/vigil-windows-x64.zip" download aria-label="Скачать для Windows">
+        <svg class="platform" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5 10 3.8V11H2zm9.5-1.5L22 2v9H11.5zM2 12.5h8v7.7L2 19zm9.5 0H22V22l-10.5-1.5z"/></svg>
+        <span><span class="download-prefix">Скачать для </span>Windows</span>
+        <svg class="icon" aria-hidden="true"><use href="#download"/></svg>
+      </a>
+      <a class="game-action" data-platform="macos" href="/downloads/ford/vigil-macos.zip" download aria-label="Скачать для macOS">
+        <svg class="platform" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.8 1.1c.1 2.4-1.8 5-4.6 5 .1-2.6 2.2-4.8 4.6-5ZM20.7 8c-3.7 2.1-3.2 7.2.6 8.7-1 2.7-3.1 6.2-5.1 6.2-1.3 0-2-1-4.1-1-2 0-2.8 1-4.1 1C5.1 22.9.5 14.6 3.4 9.5c1.1-2.1 3-3.1 5.1-3.1 1.3 0 2.9 1.1 3.9 1.1 1.4 0 2.6-1.3 4.5-1.3 1.6 0 2.9.6 3.8 1.8Z"/></svg>
+        <span><span class="download-prefix">Скачать для </span>macOS</span>
+        <svg class="icon" aria-hidden="true"><use href="#download"/></svg>
+      </a>
+      <a class="game-action" data-platform="android" href="/downloads/ford/vigil-android.apk" download aria-label="Скачать для Android">
+        <svg class="platform" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M1 18a11 11 0 0 1 5.6-9.2L4.5 5.2q-.4-.8.3-1.1.6-.3 1 .4L8 8.1a11 11 0 0 1 8 0l2.2-3.6q.4-.7 1-.4.7.3.3 1.1l-2.1 3.6A11 11 0 0 1 23 18zm6-3a1.2 1.2 0 1 0 0-2.4A1.2 1.2 0 1 0 7 15zm10 0a1.2 1.2 0 1 0 0-2.4A1.2 1.2 0 1 0 17 15z"/></svg>
+        <span><span class="download-prefix">Скачать для </span>Android</span>
+        <svg class="icon" aria-hidden="true"><use href="#download"/></svg>
+      </a>
     </div>
-  </div>
-  <a class="arena" href="/arena/">Agents Arena <span aria-hidden="true">↗</span></a>
+    <p class="help"><a href="#install" id="open-install" aria-haspopup="dialog">Как установить</a><span aria-hidden="true">·</span><span>Версия <span class="version">0.14.0</span></span></p>
+  </section>
+  <button id="phase" class="phase glass" type="button" aria-controls="painting" hidden>
+    <img src="./art/bell.png" width="24" height="24" alt="">
+    <span>Позвонить в колокол</span><kbd>C</kbd>
+  </button>
   <span id="bell-status" role="status" class="sr"></span>
 </main>
 <dialog id="guide" aria-labelledby="guide-title">
-  <div class="guide-heading"><h2 id="guide-title">Памятка путника</h2><a id="close-guide" href="#" aria-label="Закрыть памятку">×</a></div>
+  <header><h2 id="guide-title">Как играть</h2><a class="close" href="#" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></a></header>
+  <dl>
+    <dt>Соберитесь в деревне</dt><dd>Откройте «Сеть» или нажмите <kbd>F4</kbd>. Создайте комнату и сообщите друзьям её код. Когда соберутся хотя бы двое, хозяин комнаты может нажать «Начать дозор».</dd>
+    <dt>Днём</dt><dd>Займитесь ремеслом, торгуйте и следите за тем, кто снимает руны. За привычным лицом одного из жителей скрывается оборотень или вампир.</dd>
+    <dt>На закате</dt><dd>Нажмите <kbd>C</kbd> у звонницы, чтобы созвать сход. У костра есть минута на обсуждение. Скажите, что видели, выберите подозреваемого или воздержитесь от голосования.</dd>
+    <dt>Ночью</dt><dd>С тремя рунами оборотень или вампир может сменить облик. Держитесь вместе и помогайте раненым до рассвета.</dd>
+    <dt>На компьютере</dt><dd><kbd>WASD</kbd> или стрелки для ходьбы, <kbd>Q</kbd> и <kbd>E</kbd> для поворота камеры. Нажмите <kbd>Enter</kbd>, чтобы заговорить, и <kbd>Tab</kbd>, чтобы сменить громкость речи. Все команды доступны по <kbd>F1</kbd>.</dd>
+    <dt>На телефоне</dt><dd>Держите телефон горизонтально. Слева находится джойстик, справа — повороты камеры и кнопки действий. Для разговора нажмите «Речь».</dd>
+  </dl>
+</dialog>
+<dialog id="install" aria-labelledby="install-title">
+  <header><h2 id="install-title">Установка Vigil</h2><a class="close" href="#" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></a></header>
   <dl>
     <dt>Переход на Vigil</dt><dd>Для игры в одной комнате обновитесь до версии 0.14.0. Если у вас версия 0.13.0 или более ранняя, скачайте игру заново с этой страницы. На компьютере распакуйте её в отдельную папку.</dd>
-    <dt>Android 8 и новее · ARM64</dt><dd>Требуется OpenGL ES 3.1. Откройте скачанный APK и подтвердите установку. Если Android попросит разрешить установку из этого браузера, разрешение можно отозвать сразу после установки. Играйте, держа телефон горизонтально.</dd>
-    <dt>Windows x64</dt><dd>Распакуйте ZIP целиком и запустите игру из папки «Vigil».</dd>
+    <dt>Android 8 и новее · ARM64</dt><dd>Требуется OpenGL ES 3.1. Откройте скачанный APK и подтвердите установку. Если Android попросит разрешить установку из этого браузера, разрешение можно отозвать сразу после установки.</dd>
+    <dt>Windows x64</dt><dd>Распакуйте ZIP целиком и запустите Vigil.exe из папки «Vigil».</dd>
     <dt>macOS 12 и новее</dt><dd>Для Intel и Apple Silicon. Распакуйте ZIP и перенесите игру в «Программы». При первом запуске может появиться предупреждение о разработчике. <a href="https://support.apple.com/ru-ru/102445">Справка Apple</a></dd>
-    <dt>Играть вместе</dt><dd>Нажмите «Сеть» или <kbd>F4</kbd>. Создайте комнату и сообщите её код друзьям на любой платформе. Когда соберётся хотя бы двое, нажмите «Начать дозор».</dd>
-    <dt>В деревне</dt><dd>На телефоне ходите джойстиком слева. Справа две стрелки поворачивают камеру на 45°, под ними находятся кнопки действий. На компьютере ходите клавишами <kbd>WASD</kbd> или стрелками, поворачивайте камеру клавишами <kbd>Q</kbd> и <kbd>E</kbd>. Памятка открывается по <kbd>F1</kbd>.</dd>
-    <dt>Обновления</dt><dd>До входа в комнату откройте «Сеть» и выберите «Обновить APK» на телефоне или «Обновления» на компьютере. Сверить загрузку можно по SHA-256 для <a href="/downloads/ford/vigil-android.apk.sha256" download>APK</a> и <a href="/downloads/ford/SHA256SUMS" download>архивов</a>.</dd>
+    <dt>Обновления</dt><dd>До входа в комнату откройте «Сеть» и выберите «Обновить APK» на телефоне или «Обновления» на компьютере. Доступны контрольные суммы SHA-256 для <a href="/downloads/ford/vigil-android.apk.sha256" download>APK</a> и <a href="/downloads/ford/SHA256SUMS" download>архивов</a>.</dd>
   </dl>
+</dialog>
+<dialog id="gallery" aria-labelledby="gallery-title">
+  <header><h2 id="gallery-title">Кадры из игры</h2><a class="close" href="#" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></a></header>
+  <div class="slides" aria-live="polite">
+    <figure><img src="./scenes/square.png" loading="lazy" width="960" height="640" alt="Деревенская площадь рядом с мостом и пекарней."><figcaption>У деревенской звонницы</figcaption></figure>
+    <figure><img src="./scenes/mill.png" loading="lazy" width="960" height="540" alt="Двое путников освещают дорогу факелом у мельницы."><figcaption>В метель у мельницы</figcaption></figure>
+    <figure><img src="./scenes/council.png" loading="lazy" width="960" height="640" alt="Дозорные собрались в круг у огня на опушке."><figcaption>Сход у костра</figcaption></figure>
+  </div>
+  <footer hidden><button type="button" aria-label="Предыдущий кадр"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button><span></span><button type="button" aria-label="Следующий кадр"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></footer>
 </dialog>
 </body>
 </html>

@@ -17,9 +17,20 @@ class DownloadLinks(HTMLParser):
     def __init__(self):
         super().__init__()
         self.files = {}
+        self.assets = set()
+        self.dialogs = set()
+        self.openers = set()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        for attr in ("src", "href"):
+            link = attrs.get(attr, "")
+            if link.startswith("./"):
+                self.assets.add(urlsplit(link).path)
+        if tag == "dialog":
+            self.dialogs.add(attrs["id"])
+        if tag == "a" and attrs.get("aria-haspopup") == "dialog":
+            self.openers.add(urlsplit(attrs["href"]).fragment)
         if tag == "a" and "data-platform" in attrs:
             self.files[attrs["data-platform"]] = urlsplit(attrs["href"]).path
 
@@ -82,3 +93,12 @@ def test_download_page_identifies_the_shipped_game():
         assert f'"./art/{asset}"' in html
         svg = ElementTree.parse(SITE / "art" / asset)
         assert svg.findtext("{http://www.w3.org/2000/svg}title") == product
+
+
+def test_download_page_ships_its_dialogs_and_artwork():
+    links = DownloadLinks()
+    links.feed((SITE / "index.html").read_text())
+    assert links.dialogs == links.openers == {"guide", "gallery", "install"}
+    assert {"./scenes/square.png", "./scenes/mill.png", "./scenes/council.png"} <= links.assets
+    for path in links.assets:
+        assert (SITE / path).is_file(), path
