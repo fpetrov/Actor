@@ -58,7 +58,7 @@ namespace Actor.Presentation
                 foreach(Rect area in protectedAreas)
                     foreach(Rect button in thumbControls)
                         Check(!area.Overlaps(button),"turn/action control overlaps the HUD at "+safe+" / "+area);
-                var fields=new List<Rect>{lobby.Name,lobby.Room,lobby.Code,lobby.Seats,lobby.Create,lobby.Join,
+                var fields=new List<Rect>{lobby.Name,lobby.Room,lobby.Code,lobby.Seats,lobby.InitialAgents,lobby.Create,lobby.Join,
                     lobby.Refresh,lobby.Download,lobby.Close,lobby.Next};
                 for (int i=0;i<lobby.Count;i++) fields.Add(lobby.RoomAt(i));
                 Group(page,fields);
