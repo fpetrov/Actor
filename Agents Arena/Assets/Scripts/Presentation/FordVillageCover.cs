@@ -25,7 +25,7 @@ namespace Actor.Presentation
 
         private void TrackTravellerInk()
         {
-            var focus = flatView && CouncilSpectating ? ObservedSurvivor() : localResident;
+            var focus = flatView && WatchSpectating ? ObservedSurvivor() : localResident;
             var figure = flatView && CouncilClearingOccupied ? CouncilPortraitFigure(focus) : focus?.figure;
             if (!figure) figure = player;
             var pose = figure.sprite;

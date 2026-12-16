@@ -47,7 +47,7 @@ def covering(view, owner, receipt):
     hand = view.pocket(w.selected)
     return (view.phase == "day" and .56 <= w.clock < handbook().bellStart + .02
             and w.role == "villager" and not (w.out or w.wounded or w.bleeding or w.changing)
-            and w.works >= 2 and not w.field_order_required
+            and w.works >= handbook().watchWorkGoal and not w.field_order_required
             and hand is not None and hand.item == "Bandage" and view.total("Bandage") >= 2
             and view.patient() is None and view.person(BEAST) is None and view.work.HasField("belfry")
             and owner > 0 and w.earshot.self == owner and bool(w.earshot.recent)

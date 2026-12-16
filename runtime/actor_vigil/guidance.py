@@ -125,8 +125,8 @@ def rule_card(q: Question, v: View):
                 f"Meetings stop the clock. After an ordinary verdict the watch may resume at {clock.afterCouncil:g}. "
                 "Patrol and other travellers can cut travel short. Check the current phase before resuming."}
         if v.phase == "day":
-            card.update(secondsUntilBellWindow=round(max(0., book.bellStart - w.clock) * clock.daySeconds, 2),
-                        secondsUntilBellCloses=round(max(0., book.bellEnd - w.clock) * clock.daySeconds, 2))
+            card.update(secondsUntilBellWindow=round(book.seconds_to(w.clock, book.bellStart), 2),
+                        secondsUntilBellCloses=round(book.seconds_to(w.clock, book.bellEnd), 2))
         if v.phase == "night":
             card["secondsUntilDawn"] = round(clock.until_dawn(w.clock), 2)
         return card
@@ -216,8 +216,7 @@ def rule_card(q: Question, v: View):
                          "Each speaker's latest formal accusation counts once. Cast your private vote separately. "
                          "Voting can finish early after everyone votes. "
                          "The top total must beat white stones including missed votes. "
-                         "Tied leaders above white are decided by lot. A civilian exile with at most 3 "
-                         "seats loses for the village. Reported ballots are unverified."}
+                         "Tied leaders above white are decided by lot. The monster wins when no villager remains alive. Reported ballots are unverified."}
     if q.topic == "night":
         return {"roosts": list(book.roosts), "flightSeconds": book.flightSeconds,
                 "flightCooldown": book.flightCooldown, "roostReach": book.roostReach,
@@ -230,7 +229,7 @@ def rule_card(q: Question, v: View):
                          "For manual flight choose a different open index and wait until fly is offered. "
                          f"No hand use while changed. Patrol can interrupt dusk. Night ends {clock.dawn:g}. "
                          "Visible targets can disappear. A changing form masks civilian identity."}
-    return {"watch": "One hidden monster. Reach 2 shared works including a field order. "
+    return {"watch": f"One hidden monster. Reach {book.watchWorkGoal} shared works including a field order. "
                      "Only village workers contribute. Rescue civilians before dawn. "
                      "Expel the monster once or stop it twice in changed form. Only the room resolves victory.",
             "daySeconds": clock.daySeconds, "pockets": book.pockets, "ordersPerDay": book.dailyOrders,

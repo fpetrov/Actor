@@ -372,6 +372,9 @@ class MatchEpisodeController:
                 await self._bounded_cleanup(self._stop_runner(active, reason), "participation_episode_close", timeout=12)
                 if self._reactions.spec:
                     await self._bounded_cleanup(self._reactions.close(), "participation_reaction_close")
+                close_policy = getattr(self.policy, "close", None)
+                if inspect.iscoroutinefunction(close_policy):
+                    await self._bounded_cleanup(close_policy(), "participation_policy_close")
                 self.scheduler.execution_guard = None
                 if self.runner is not None:
                     final_status = ObjectiveStatus.CANCELLED if status == "cancelled" or self._cancel.is_set() else (

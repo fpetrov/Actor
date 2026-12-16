@@ -1,6 +1,8 @@
 """A deterministic local baseline. Reads the same bounded snapshots as a remote Brain."""
 from __future__ import annotations
 
+from .handbook import handbook
+
 import math
 
 from actor_runtime.brains import SkillCall
@@ -65,7 +67,7 @@ class VigilPilot:
         if phase in ("discussion", "voting"):
             if phase == "discussion" and not self.spoken and "speak" in available:
                 self.spoken = True
-                if w.get("works", 0) < 2:
+                if w.get("works", 0) < handbook().watchWorkGoal:
                     return act("speak", text="Работа ещё есть. Кто возьмёт полевое поручение?")
                 return act("speak", text="Дела сделаны. У кого есть повязка на ночь?")
             if phase == "voting" and "vote" in available and not council.get("voted"):
@@ -109,7 +111,7 @@ class VigilPilot:
         if phase == "day":
             if w.get("fieldOrderRequired") and ready("field_order"):
                 return call("field_order")
-            if w.get("works", 0) < 2:
+            if w.get("works", 0) < handbook().watchWorkGoal:
                 if ready("craft"):
                     return call("craft")
                 if ready("field_order"):

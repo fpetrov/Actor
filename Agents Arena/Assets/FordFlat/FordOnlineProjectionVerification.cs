@@ -136,12 +136,29 @@ namespace Actor.Presentation
                 room.AsControlledGuest(() =>
                 {
                     var result = client.VigilWatch();
-                    room.Check(result.Result == (expelMarked ? "village" : "monster") &&
-                        result.ResultText == (expelMarked ? "На сходе изгнали монстра" :
-                            "После изгнания деревня потеряла перевес голосов") &&
-                        client.WatchCaption == (expelMarked ? "Деревня устояла" : "Деревня пала") &&
+                    room.Check(result.Result == (expelMarked ? "village" : "") &&
+                        result.ResultText == (expelMarked ? "На сходе изгнали монстра" : "") &&
                         !client.vampireNight && result.Role == "villager",
-                        "Council reports the actual outcome without naming a hidden form, vampire=" + vampire);
+                        "Council leaves the last civilian in play, or reports a monster exile without naming its form, vampire=" + vampire);
+                });
+                if (expelMarked) continue;
+
+                room.Check(WoundResident(civilian), "The last civilian can be wounded");
+                CheckWatchAfterLoss();
+                room.Check(WatchRunning, "A wound does not eliminate the last civilian before the healing deadline");
+                ClearWound(civilian);
+                ResolveWatchDawn();
+                room.Check(WatchRunning && !ResidentFallen(civilian), "A healed last civilian survives dawn and keeps playing");
+
+                room.Check(WoundResident(civilian), "The last civilian can be wounded again after treatment");
+                ResolveWatchDawn();
+                room.Project(guest);
+                room.AsControlledGuest(() =>
+                {
+                    var result = client.VigilWatch();
+                    room.Check(result.Result == "monster" && result.Out && client.WatchCaption == "Деревня пала" &&
+                        result.ResultText == "В деревне не осталось мирных жителей" && !client.vampireNight,
+                        "The last untreated civilian dies at dawn and the guest sees the monster win without learning its form");
                 });
             }
         }
@@ -433,6 +450,9 @@ namespace Actor.Presentation
                            "Vigil bridge fails closed while snapshots are stale");
                 client.vigilLastSnapshot = last;
             });
+            room.AsClient(() => room.Check(client.CanShowTravellerNickname(client.localResident) &&
+                           !client.CanShowTravellerNickname(remote),
+                       "Nickname labels do not expose a distant traveller"));
             room.Check(!client.netInSight.Contains(remote) && !client.NetActorWolf(remote) &&
                            client.Owner(remote).bag.Equipped == FordItem.None && !client.carriesWolfMark &&
                            client.runeCount == 0,
@@ -468,6 +488,8 @@ namespace Actor.Presentation
                 // These fixture snapshots do not replay the motion stream.
                 var prior = client.feet;
                 client.feet = civilian.at;
+                room.Check(!client.CanShowTravellerNickname(remote),
+                           "The visible monster has no traveller nickname");
                 var visible = client.VigilNearby();
                 room.Check(visible.People.Any(p => p.Ref == BeastHandle) &&
                            !visible.People.Any(p => p.Ref == client.NetResidentId(remote)),
@@ -521,6 +543,9 @@ namespace Actor.Presentation
             room.Project(2);
             room.AsClient(() => room.Check(client.VigilCouncil().CalledBySelf,
                               "The caller has an owner-only receipt at the phase transition"));
+            room.AsClient(() => room.Check(client.CanShowTravellerNickname(remote) &&
+                                          !string.IsNullOrWhiteSpace(client.VillageName(remote)),
+                                           "A visible traveller in civilian form can display a public nickname"));
             councilPhase = CouncilPhase.Voting;
             SeatFor(wolf).ballot = 4;
             SeatFor(civilian).ballot = 2;

@@ -127,8 +127,11 @@ namespace Actor.Presentation
             rivalTraveller = null;
             RecordWatchCraft();
             RecordWatchCraft();
+            Require(!WatchOrderReady(false) && !WatchOrderReady(true),
+                    "Two completed jobs are insufficient in the long watch");
+            RecordWatchCraft();
             Require(WatchOrderReady(false) && !WatchOrderReady(true),
-                    "Two indoor jobs should only satisfy the solo watch");
+                    "Three indoor jobs satisfy the solo watch, while the network watch still needs a field order");
             int lastStage = OrderFor(packetCard).stops.Length;
             for (int stage = 1; stage < lastStage; stage++)
             {
@@ -138,7 +141,7 @@ namespace Actor.Presentation
             }
             Require(WatchOrderReady(true) && villageFieldOrderDone,
                     "The network watch should accept a completed field route");
-            report("The network watch needs a completed field order; the solo watch keeps its old threshold.");
+            report("The network watch needs three completed works, including a field order.");
         }
     }
 }

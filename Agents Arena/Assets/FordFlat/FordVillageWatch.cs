@@ -9,6 +9,7 @@ namespace Actor.Presentation
         private enum Vigil { Free, OnWatch, VillageWins, WolfWins }
         private Vigil vigil;
         private string watchResult;
+        private const int WatchWorkGoal = 3;
         private int watchJobs, watchDay, hunterRunes, hunterWaypoint;
         private bool hunterIsWolf, hunterMoving;
         private Resident watchHunter, rivalTraveller;
@@ -41,15 +42,15 @@ namespace Actor.Presentation
             {
                 if (WatchFinished) return watchResult+" · "+NextWatchHint;
                 if (!WatchRunning) return "";
-                if (CouncilSpectating)
+                if (WatchSpectating)
                 {
                     if (MobileTouchActive) return "Наблюдение · Смените путника, чтобы осмотреть деревню.";
                     return NetGuest ? "Наблюдение · F2 — другой житель" : "Наблюдение · F2 — другой житель · F3 — новый дозор";
                 }
-                if (rivalTraveller == localResident) return "Сними 3 руны. Раненый должен не дожить до утра.";
+                if (rivalTraveller == localResident) return "Сними 3 руны. Монстр победит, если в деревне не останется мирных.";
                 return FieldOrderRequired
-                    ? "Заказы " + WatchOrdersShown + "/2 · Нужно одно полевое поручение. Спаси раненых."
-                    : "Заказы " + watchJobs + "/2 · Спаси раненых. Монстра можно изгнать или дважды остановить.";
+                    ? "Заказы " + WatchOrdersShown + "/" + WatchWorkGoal + " · Нужно одно полевое поручение. Спаси раненых."
+                    : "Заказы " + watchJobs + "/" + WatchWorkGoal + " · Спаси раненых. Монстра можно изгнать или дважды остановить.";
             }
         }
 
@@ -122,12 +123,12 @@ namespace Actor.Presentation
                 hunterIsWolf = false;
                 hunterLastLunge=hunterTransform=-1000;
             }
-            TellRunes("Дозор начался · два заказа и вся деревня живой к рассвету", Time.timeSinceLevelLoad);
+            TellRunes("Дозор начался · три общих дела и рассвет без новых смертей от ран", Time.timeSinceLevelLoad);
         }
 
         private bool FieldOrderRequired => (NetAuthority || NetGuest) && !villageFieldOrderDone;
-        private int WatchOrdersShown => FieldOrderRequired ? Mathf.Min(watchJobs, 1) : watchJobs;
-        private bool WatchOrderReady(bool networked) => watchJobs == 2 && (!networked || villageFieldOrderDone);
+        private int WatchOrdersShown => FieldOrderRequired ? Mathf.Min(watchJobs, WatchWorkGoal - 1) : watchJobs;
+        private bool WatchOrderReady(bool networked) => watchJobs >= WatchWorkGoal && (!networked || villageFieldOrderDone);
 
         private void RecordWatchFieldOrder()
         {
@@ -137,7 +138,7 @@ namespace Actor.Presentation
 
         private void RecordWatchCraft()
         {
-            if (WatchRunning && localResident != rivalTraveller) watchJobs = Mathf.Min(2, watchJobs + 1);
+            if (WatchRunning && localResident != rivalTraveller) watchJobs = Mathf.Min(WatchWorkGoal, watchJobs + 1);
         }
 
         private void EndWatch(Vigil outcome, string result)
@@ -159,18 +160,35 @@ namespace Actor.Presentation
                 EndWatch(Vigil.VillageWins, "Дозор дважды остановил монстра");
         }
 
+        private void CheckWatchAfterLoss()
+        {
+            CheckWatchVictory();
+            var monster = rivalTraveller ?? watchHunter;
+            if (WatchRunning && monster != null && !residents.Exists(person => person != monster && !ResidentFallen(person)))
+                EndWatch(Vigil.WolfWins, "В деревне не осталось мирных жителей");
+        }
+
+        private void SwitchFromFallenTraveller()
+        {
+            if (!WatchSpectating || secondTraveller == null || ResidentFallen(secondTraveller)) return;
+            ChangeTraveller();
+            previousFeet = feet;
+        }
+
         private void ResolveWatchDawn()
         {
             EndPatrols();
+            var monster = rivalTraveller ?? watchHunter;
+            bool villagersDied = WatchRunning && residents.Exists(person => person != monster &&
+                !ResidentFallen(person) && IsWoundedResident(person));
             SatchelDawn();
             VillageJobsAtDawn();
             CouncilDawn();
+            CheckWatchAfterLoss();
             if (!WatchRunning) return;
-            var enemy = rivalTraveller ?? watchHunter;
-            if (residents.Exists(r => r != enemy && ResidentFallen(r) && !councilExiles.Contains(r)))
-                EndWatch(Vigil.WolfWins, "К рассвету в деревне остались неперевязанные раны");
-            else if (WatchOrderReady(NetAuthority))
-                EndWatch(Vigil.VillageWins, "Заказы готовы, все жители пережили ночь");
+            SwitchFromFallenTraveller();
+            if (!villagersDied && WatchOrderReady(NetAuthority))
+                EndWatch(Vigil.VillageWins, "Заказы готовы, утром нет новых погибших от ран");
             else
             {
                 watchDay++;
@@ -184,7 +202,8 @@ namespace Actor.Presentation
                     hunterRepath = 0;
                     hunterPath.Clear();
                 }
-                TellRunes("Рассвет · дозор продолжается до готовности двух заказов", Time.timeSinceLevelLoad);
+                TellRunes(villagersDied ? "Рассвет · есть погибшие от ран, дозор продолжается" :
+                    "Рассвет · дозор продолжается до готовности трех общих дел", Time.timeSinceLevelLoad);
             }
         }
 

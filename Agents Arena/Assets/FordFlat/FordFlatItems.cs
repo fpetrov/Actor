@@ -339,8 +339,7 @@ namespace Actor.Presentation
                     ? MobileTouchActive ? "Кровотечение · перевязка" : "R  Перевязать себя"
                     : "Кровотечение · нужна повязка до рассвета";
                 if (IsWoundedResident(localResident)) return "Ранение · нужна повязка до рассвета";
-                if (CouncilSpectating) return "Наблюдение · F2 — следующий житель";
-                if (ResidentFallen(localResident)) return "Погиб на рассвете";
+            if (WatchSpectating) return "Наблюдение · F2 — следующий житель";
                 if (IsSnaredResident(localResident)) return "Путы держат ноги";
                 var nearest=NearestLooseItem();
                 var owner=Owner(localResident);
@@ -440,7 +439,7 @@ namespace Actor.Presentation
                 case FordItem.AshSeal:
                     var victim=Owner(a.focus);
                     victim.lost=true; victim.wounded=victim.patrolBleeding=false; victim.hurtAt=now; victim.bag.Stow();
-                    ItemNotice("Пепельная печать погасила жизнь"); CheckWatchVictory(); break;
+                    ItemNotice("Пепельная печать погасила жизнь"); CheckWatchAfterLoss(); break;
                 case FordItem.MirrorCharm:
                     RememberReflection(a.focus);
                     ItemNotice(IsMarkedMonster(a.focus)

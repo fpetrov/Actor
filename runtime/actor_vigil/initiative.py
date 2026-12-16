@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+import os
 
 from actor_autonomy.inference import PENDING
 
-from . import appeals, clarification, discussion, neighbours, pb, visits
+from . import appeals, clarification, conversation, discussion, neighbours, pb, visits
 from .actions import Utterance
 from .audience import Audience
 from .counsel import INVITES
@@ -102,6 +103,15 @@ class Initiative:
         self.early_cover, self.informal = early_cover, informal
         self.follow_up = follow_up
         self.visit_end = visits.end(late_visit)
+        self.chat = None
+        if os.environ.get("VIGIL_COUNCIL_CHAT") == "1":
+            from .council_chat import CouncilChat
+            from .council_model import configured
+
+            model = configured()
+            if model:
+                model.prepare()
+            self.chat = CouncilChat(ledger, model)
 
     def _opportunities(self, frame, v, now):
         b, w = self.book, v.watch
@@ -109,7 +119,25 @@ class Initiative:
                 or w.out or w.changing or w.transformed or w.flight_remaining > 0
                 or not w.HasField("earshot") or now - self.last_try < .45):
             return
-        if v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK):
+        at_fire = v.phase == "discussion" and v.available(pb.ACTION_KIND_SPEAK)
+        outside = v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY)
+        local_lines = sum(b.channels_used.values()) - b.channels_used["council"]
+        if ((at_fire and b.channels_used["council"] < 8) or (outside and local_lines < 12)) and now - b.last_send >= 2.4:
+            if answer := conversation.reply(b, v, now):
+                yield Choice("addressed_reply", answer.reply, (answer,))
+                return
+            if at_fire and v.discussion_seconds >= 100:
+                pending = {r.number for r in b.turns if r.day == b.day and r.mode == "council"
+                           and r.intent in ("ask", "ask_where", "ask_basis", "ask_opinion", "challenge")
+                           and r.subject == b.me and r.speaker in b.others and not r.target
+                           and r.number not in b.replied and 0 <= now - r.when <= 8}
+                if pending:
+                    for choice in self.at_fire(v, now):
+                        response = next((p for p in choice.options if p and p.reply in pending), None)
+                        if response:
+                            yield Choice("addressed_reply", response.reply, (response,))
+                            return
+        if at_fire:
             if b.channels_used["council"] >= 4 or now - b.last_send < 2.4:
                 return
             paced = self.follow_up and v.discussion_seconds >= 55
@@ -140,13 +168,29 @@ class Initiative:
                 if proposal:
                     question, link = proposal
                     yield Choice("follow_up", 0, (Proposal(question, "council", reply=link), None))
-        elif v.phase in ("day", "night") and v.available(pb.ACTION_KIND_SAY):
-            if sum(b.channels_used.values()) - b.channels_used["council"] >= 9:
+        elif outside:
+            if local_lines >= 9:
                 return
             yield from self.outside(frame, v, now)
 
     def voice(self, frame, v, now):
         b, w = self.book, v.watch
+        if self.chat:
+            if v.phase == "discussion":
+                if frame.status != "playing" or not v.available(pb.ACTION_KIND_SPEAK):
+                    return None
+                line = self.chat.turn(v, now)
+                if line is not None:
+                    self.chat.sent(line, now)
+                    self.log.append({
+                        "day": b.day, "phase": v.phase, "topic": "council_" + line.topic,
+                        "revision": w.stamp.revision, "status": "proposed", "reply": line.reply,
+                        "voice": "council", "text": line.text,
+                        "discussion_ms": round(1000 * (v.discussion_seconds - w.phase_seconds_left)),
+                    })
+                    return {"voice": "council", "text": line.text}
+                return None
+            self.chat.close()
         if v.phase == "day" and self.opening_day != b.day:
             self.opening_day, self.opening_since = b.day, now
         # Keep the contact clock running through a cooldown, but not
@@ -162,7 +206,7 @@ class Initiative:
             if key in self.handled:
                 continue
             offers = choice.labels
-            label = self.select(frame, choice) if self.select else None
+            label = self.select(frame, choice) if self.select and choice.topic != "addressed_reply" else None
             if label is PENDING:
                 return
             self.handled.add(key)
@@ -473,7 +517,8 @@ class Initiative:
         # the opening stagger. Stacking the two clocks can bunch replies.
         answered = self.follow_up and length >= 55 and any(
             r.day == b.day and r.mode == "council" and r.speaker in b.names and not r.target for r in b.turns)
-        if not answered and elapsed < .5 + (.85 if extended else .42) * self.index:
+        opening_delay = 3. + self.index * 1.35 if length >= 100 else .5 + (.85 if extended else .42) * self.index
+        if not answered and elapsed < opening_delay:
             return
         opening = 15 if extended else 6
         def spoken_against(who):
@@ -493,6 +538,9 @@ class Initiative:
             # A vocative can return the floor to an earlier witness. Only
             # stand by a public first-hand claim, never a subsequent rumour.
             latest = next((r for r in reversed(floor) if r.speaker == b.me and r.note.concern), None)
+            if latest is None:
+                latest = next((r for r in reversed(b.public_accounts)
+                               if r.day == b.day and r.speaker == b.me and r.note.first_hand), None)
         if (check and latest and latest.note.first_hand and latest.speaker == b.me and latest.number < check.number
                 and check.speaker != b.me and "confirm" not in public):
             yield Choice("clarify", 0, (line("confirm", reply=check.number), None))

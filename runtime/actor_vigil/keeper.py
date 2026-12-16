@@ -1,6 +1,8 @@
 """Owner-scoped observations for the watch and a field-care alternative to Duties."""
 from __future__ import annotations
 
+from .handbook import handbook
+
 from collections import Counter
 from dataclasses import replace
 import time
@@ -193,7 +195,7 @@ class Keeper(duties.Duties):
         return Agenda(tuple(goals), "watch" if x["item.bandage"] else "no_kit", 3.)
 
     def prepare(self, x, goals):
-        if x["clock"] >= .70 or x["need_field"] or x["works"] < 2:
+        if x["clock"] >= .70 or x["need_field"] or x["works"] < handbook().watchWorkGoal:
             return
         coins = x["coins"]
         if x["item.bandage"] == 1 and coins >= 3:

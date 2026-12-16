@@ -432,7 +432,7 @@ namespace Actor.Presentation
                 if(keys.tKey.wasPressedThisFrame) NetSendCommand(NetTransform);
                 if(keys.fKey.wasPressedThisFrame) NetSendCommand(NetTorch);
             }
-            if(CouncilSpectating && keys?.f2Key.wasPressedThisFrame==true && !CouncilTyping) CycleCouncilObserver();
+            if(WatchSpectating && keys?.f2Key.wasPressedThisFrame==true && !CouncilTyping) CycleCouncilObserver();
             UpdateView(dt,HudConsumesInput || CouncilTyping || CraftOpen ? null : keys);
             NetStepMovement(time,dt,canInput);
             if(!CouncilActive) flatView.Zoom(villageCamera,canInput?(Mouse.current?.scroll.ReadValue().y??0):0,dt);

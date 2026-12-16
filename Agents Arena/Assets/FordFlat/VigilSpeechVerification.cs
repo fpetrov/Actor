@@ -220,8 +220,8 @@ namespace Actor.Presentation
             room.AsControlledGuest(() =>
             {
                 var opened = client.VigilWatch();
-                room.Check(opened.PhaseDurationSeconds == 60 && opened.PhaseSecondsLeft == 60,
-                           "A remote player starts with a full minute for discussion");
+                room.Check(opened.PhaseDurationSeconds == 120 && opened.PhaseSecondsLeft == 120,
+                           "A remote player starts with two full minutes for discussion");
                 var receipt = opened.Earshot;
                 room.Check(receipt.Recent.Count == 1 && receipt.Recent[0].Kind == "council" &&
                            receipt.Recent[0].Person == NetResidentId(Person(2)) &&
@@ -230,15 +230,15 @@ namespace Actor.Presentation
             });
             using (var legacy = new BinaryReader(new MemoryStream(Array.Empty<byte>())))
                 room.Check(ReadDiscussionLength(legacy) == 23, "A legacy snapshot keeps the former discussion clock");
-            StepCouncil(55f);
+            StepCouncil(115f);
             WithNetPeer(3, () => room.Check(CouncilSpeak("Скажите, кто видел?"),
-                       "A different player may still speak after 55 seconds"));
+                       "A different player may still speak after 115 seconds"));
             room.Project(5);
             room.AsControlledGuest(() =>
             {
                 var late = client.VigilWatch();
                 room.Check(late.Stamp.Phase == "discussion" && late.PhaseSecondsLeft == 5 &&
-                           late.PhaseDurationSeconds == 60 &&
+                           late.PhaseDurationSeconds == 120 &&
                            client.CouncilSeats.Exists(s => s.spoken == "Скажите, кто видел?"),
                            "A guest receives a late message with five seconds still on the clock");
             });

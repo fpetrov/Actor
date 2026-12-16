@@ -116,7 +116,7 @@ PROMISE = (said(3, "invite_bell", target=2, mode="whisper", age=50.),
 
 
 def daytime(*, owner=3, rows=PROMISE, stock=2, equipped=True, **kw):
-    selection = dict(works=2, inventory=[dict(KIT, count=stock)], selected=int(equipped), start=.58)
+    selection = dict(works=3, inventory=[dict(KIT, count=stock)], selected=int(equipped), start=.58)
     v = scene(*rows, me=owner, **{**selection, **kw})
     v.watch.available.append(pb.ACTION_KIND_SELECT)
     return v

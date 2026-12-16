@@ -1,6 +1,8 @@
 """Select optional short-lived speech acts without interrupting field work."""
 from __future__ import annotations
 
+from .handbook import handbook
+
 from actor_autonomy.inference import Cue, Opportunity
 from .counsel import SITUATIONS, key
 
@@ -24,7 +26,7 @@ class LiveSpeaker:
         # identities. The exact candidate and receipt stay in the guard.
         return Cue(name, scene.actions, {
             "field": x["phase"] in ("day", "night"), "marked": x["role"] != "villager",
-            "work": x["works"] >= 2 and not x["need_field"], "aid": bool(x["item.bandage"]),
+            "work": x["works"] >= handbook().watchWorkGoal and not x["need_field"], "aid": bool(x["item.bandage"]),
             "partners": bool(x["allies"]), "sight": x["private_sighting"],
             "suspicion": bool(x["suspected"]), "conflict": bool(x["distrust"]),
         })

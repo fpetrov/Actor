@@ -35,6 +35,7 @@ class Receipt:
     issued: bool = False
     restated: bool = False
     called: int = 0
+    words: str = ""
 
     @property
     def intent(self):
@@ -80,6 +81,8 @@ class Ledger:
             self.model = cls(person(self.me), episode, tuple(map(person, self.others)), known=fixed)
         self.last = 0
         self.day = 0
+        self.encounters = set()
+        self.treatments = set()
         # A fresh bounded Brain may recover a first-hand identification
         # after eviction. It is never a fresh local alarm or a new receipt.
         sightings = tuple(sightings)
@@ -88,6 +91,7 @@ class Ledger:
         self.cleared = {ref for ref, kind in sightings if ref in self.others and kind == "sight_clear"}
         self.current = deque(maxlen=4)
         self.turns = deque(maxlen=48)
+        self.public_accounts = deque(maxlen=64)
         self.events = deque(maxlen=512)
         self.counts = Counter()
         self.estimates = {}
@@ -115,11 +119,17 @@ class Ledger:
 
     def _reset_day(self, day):
         self.day = day
+        self.encounters = {item for item in self.encounters if item[0] >= day - 1}
+        self.treatments = {item for item in self.treatments if item[0] >= day - 1}
         self.pending_offers = {}
         self.volunteered = None
         self.finished = None
         self.activity = ""
         self.stop = LastStop()
+        self.order_progress = ""
+        self.order_title = ""
+        self.completed_title = ""
+        self.stops = []
         self.group_invitation = False
         self.group_ringer = 0
         self.draft = None
@@ -423,6 +433,21 @@ class Ledger:
         if self.day != w.stamp.day:
             self._reset_day(w.stamp.day)
         self.stop.observe(v, now)
+        if self.stop.place and (not self.stops or self.stops[-1] != self.stop.place):
+            self.stops.append(self.stop.place)
+        if v.phase == "day" and v.work.HasField("order"):
+            order = v.work.order
+            if order.completed_today and self.order_progress != "Поручение закончил.":
+                self.order_progress = "Поручение закончил."
+                self.completed_title = self.order_title
+            elif order.stage and not self.order_progress:
+                self.order_progress = "Успел выполнить часть поручения."
+            if order.HasField("destination") and order.title:
+                self.order_title = order.title
+        if v.phase in ("day", "night"):
+            self.encounters.update((self.day, v.phase, p.ref)
+                                   for p in v.nearby.people
+                                   if p.ref in self.others and "talk" in p.addressable)
         if self.draft and now - self.draft.when > 4:
             self.draft = None
         if not b.recent or b.recent[-1].number <= self.last:
@@ -453,8 +478,10 @@ class Ledger:
                     note = Statement("deny", row.person)
             r = Receipt(row.number, row.day, now - row.age, row.kind, row.person, row.target, note,
                         note.intent == "unknown" and row.target == self.me and question(row.words),
-                        row.words.isascii(), issued, restated, called)
+                        row.words.isascii(), issued, restated, called, row.words)
             self.turns.append(r)
+            if r.mode == "council" and not r.target and (r.note.first_hand or r.intent == "defend"):
+                self.public_accounts.append(r)
             self._social(r, attendees)
             self._record(r)
             self.events[-1].update(revision=w.stamp.revision, phase=v.phase)

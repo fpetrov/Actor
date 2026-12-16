@@ -21,7 +21,7 @@ POSTS = {"shop": {"x": 600, "y": 100}, "engineer": {"x": 20, "y": 720},
 
 
 async def setup(guest, *, phase="night", **kwargs):
-    await observe(guest, phase, **{"work": POSTS, "can_move": True, "inventory": KIT, "works": 2, **kwargs})
+    await observe(guest, phase, **{"work": POSTS, "can_move": True, "inventory": KIT, "works": 3, **kwargs})
 
 
 def inspect(outlook, guest):

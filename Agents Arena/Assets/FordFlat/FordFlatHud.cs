@@ -48,7 +48,7 @@ namespace Actor.Presentation
         private Vector2 hudPress;
         private float pocketFocus = -1, pocketHighlight, runeImprint;
         private Resident hudTraveller;
-        private bool HudConsumesInput => OnlineMenuOpen || MarketOpen || hudHelp || voicePage || hudClosedOn == Time.frameCount;
+        private bool HudConsumesInput => OnlineMenuOpen || MarketOpen || hudHelp || hudChart || voicePage || hudClosedOn == Time.frameCount;
 
         // The letterforms and world props both use their original integer grid. Very small
         // editor previews may use a reduced canvas; standalone's minimum window fits at 1x.
@@ -77,7 +77,7 @@ namespace Actor.Presentation
         private static Rect HelpWindow(float w, float h)
         {
             float width = Mathf.Min(482, w - 16);
-            return new Rect(Mathf.Floor((w - width) * .5f), Mathf.Floor((h - 254) * .5f), width, 254);
+            return new Rect(Mathf.Floor((w - width) * .5f), Mathf.Floor((h - 275) * .5f), width, 275);
         }
         private static int PocketUnder(Rect belt, Vector2 pointer)
         {
@@ -114,12 +114,18 @@ namespace Actor.Presentation
             var key = Keyboard.current;
             var mouse = Mouse.current;
             float scale = HudScale, w = HudSurface.width / scale, h = HudSurface.height / scale;
-            if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { CloseVoicePage(); CloseMarket(); ForgetHudPress(); return; }
-            if (UpdateVoiceInput(key,mouse,w,h,scale)) { ForgetHudPress(); return; }
-            if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { CloseMarket(); hudHelp=false; ForgetHudPress(); return; }
-            if (CraftOpen) { CloseMarket(); hudHelp = false; ForgetHudPress(); return; }
+            if (HandleOnlineMenu(FordNetSession.Active,w,h,key,mouse)) { hudChart=false; CloseVoicePage(); CloseMarket(); ForgetHudPress(); return; }
             var pointer = mouse == null ? new Vector2(-1000, -1000) : HudPoint(mouse.position.ReadValue(),scale);
             bool press = mouse?.leftButton.wasPressedThisFrame == true;
+            if (hudChart)
+            {
+                if (!CouncilActive && !CraftOpen && UpdateVillageChart(w,h,pointer,key,press)) { ForgetHudPress(); return; }
+                hudChart = false;
+            }
+            if (UpdateVoiceInput(key,mouse,w,h,scale)) { ForgetHudPress(); return; }
+            if (UpdateCouncilHudInput(key,mouse,w,h,scale)) { CloseMarket(); hudHelp=false; ForgetHudPress(); return; }
+            if (CraftOpen) { CloseMarket(); hudHelp=false; ForgetHudPress(); return; }
+            if (!MarketOpen && UpdateVillageChart(w,h,pointer,key,press)) { ForgetHudPress(); return; }
             if (UpdateMarketInput(w,h,pointer,key,press)) { ForgetHudPress(); return; }
             bool helpClick = press && (hudHelp ? !HelpWindow(w,h).Contains(pointer) || HelpCloseRect(HelpWindow(w,h)).Contains(pointer) : HelpTab(w).Contains(pointer));
             if (key?.f1Key.wasPressedThisFrame == true || (hudHelp && key?.escapeKey.wasPressedThisFrame == true) || helpClick)
@@ -280,6 +286,7 @@ namespace Actor.Presentation
                 var mouse = Mouse.current;
                 var pointer=mouse==null ? new Vector2(-1000,-1000) : HudPoint(mouse.position.ReadValue(),scale);
                 tipName=tipDescription=null;
+                nicknamePanels.Clear();
                 if (OnlineMenuOpen && FordNetSession.Active) { DrawOnlineMenu(w,h,FordNetSession.Active,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (WaitingForOnlineWorld(FordNetSession.Active))
                 {
@@ -293,6 +300,8 @@ namespace Actor.Presentation
                 if (CouncilActive) { DrawCouncilHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (CraftOpen) { DrawCraftGame(w,h); return; }
                 if (MarketOpen) { DrawMarketHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
+                if (hudChart) { DrawVillageChart(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
+                if (!hudHelp && WatchRunning) DrawTravellerNicknames(w,h);
                 DrawWindRose(w,pointer);
                 DrawDuty(w,h,pointer);
                 DrawTravelPurse(pointer);
@@ -306,21 +315,28 @@ namespace Actor.Presentation
                 }
                 if (!hudHelp && WatchRunning && localResident != null && !ResidentFallen(localResident))
                     DrawVigilVoices(w,h,pointer);
-                if (hudHelp) DrawHearthGuide(w,h); else DrawHoverNote(w,h,pointer);
+                if (hudHelp) DrawHearthGuide(w,h,pointer); else DrawHoverNote(w,h,pointer);
             }
             finally
             {
 #if UNITY_ANDROID || UNITY_EDITOR
                 if (mobileTouch!=null) DrawMobileControls();
 #endif
+                if (WatchFinished) DrawWatchOutcome(w,h);
                 GUI.matrix=matrix; GUI.color=tint;
-                DrawBatLens();
+                if (!WatchFinished) DrawBatLens();
             }
         }
 
         // Map y grows south; camera yaw rotates this painted page in the same direction as its actors.
         private static float CompassDeviation(float yaw, Vector2 mapOffset) =>
             Mathf.DeltaAngle(-yaw, Mathf.Atan2(mapOffset.x,-mapOffset.y)*Mathf.Rad2Deg);
+
+        private const int CompassMarkerSpacing = 8;
+        private readonly (int x, Color color, int turn, bool bell)[] compassMarks = new (int, Color, int, bool)[6];
+
+        private static int CompassMarkerSlot(int target, int left, int right, int remaining) =>
+            Mathf.Clamp(target, left, right - remaining * CompassMarkerSpacing);
 
         private void DrawWindRose(float w,Vector2 pointer)
         {
@@ -338,30 +354,66 @@ namespace Actor.Presentation
                 Bar(x,top+span-(major?8:6),1,major?3:2,major ? HudMuted : HudRim);
                 if (major && Mathf.Abs(delta)<81) HudCenter(x,top+5,WindNames[tick/4],tick==0?HudGold:HudPaper);
             }
-            void Marker(Vector2 target, Color color,int y,bool bell)
+            int count = 0;
+            void Marker(Vector2 target, Color color, bool bell = false)
             {
                 var d=target-feet;
                 if (d.sqrMagnitude<.001f) return;
                 float delta=CompassDeviation(viewAngle,d);
                 int x=Mathf.RoundToInt(middle+Mathf.Clamp(delta/90f,-1,1)*half);
-                if (Mathf.Abs(delta)>90)
+                int turn = delta < -90 ? -1 : delta > 90 ? 1 : 0;
+                int index = count++;
+                while (index > 0 && compassMarks[index - 1].x > x)
                 {
-                    int s=delta<0 ? -1 : 1;
-                    Bar(x,y-1,1,3,color); Bar(x+s,y,1,1,color);
-                    Bar(x-2*s,y-2,1,5,color);
+                    compassMarks[index] = compassMarks[index - 1];
+                    index--;
                 }
-                else if (bell) { Bar(x-2,y-1,5,2,color); Bar(x-1,y-3,3,2,color); Bar(x,y+1,1,1,color); }
-                else { Diamond(x,y,color); Bar(x-1,y,2,1,HudInk); }
+                compassMarks[index] = (x, color, turn, bell);
             }
-            if (!CraftOpen && !wolfForm) Marker(CraftWaypoint,HudGold,top+span-4,false);
-            if (VillageJobWaypoint(out var jobPoint)) Marker(jobPoint,HudJade,top+span-1,false);
+            if (!CraftOpen && !wolfForm) Marker(CraftWaypoint, HudGold);
+            if (VillageJobWaypoint(out var jobPoint)) Marker(jobPoint, HudJade);
             if (VampireForm && ClosestRoost(feet) is int roost && roost>=0)
-                Marker(roosts[roost],HudJade,top+span-4,false);
-            if (CouncilBellOpen) Marker(CouncilBellDoor,HudGold,top+span+3,true);
+                Marker(roosts[roost], HudJade);
+            if (CouncilBellOpen) Marker(CouncilBellDoor, HudGold, true);
             bool signal=CraftBellSignal(out Vector2 signalPoint,out string signalLabel);
-            if (signal) Marker(signalPoint,HudJade,top+span+3,true);
-            if (plate.Contains(pointer)) Hover("Ветровая роза",signal ? signalLabel+" · "+CraftDestination : "Золотая метка — "+CraftDestination);
+            if (signal) Marker(signalPoint, HudJade, true);
+            if (chartPin.HasValue) Marker(chartPin.Value, ChartPinInk);
+
+            // Keep every marker inside the compass, above the order card, even if several point to the same door.
+            int left = middle - half;
+            const int y = top + span - 3;
+            for (int i = 0; i < count; i++)
+            {
+                var mark = compassMarks[i];
+                int x = CompassMarkerSlot(mark.x, left, middle + half, count - i - 1);
+                left = x + CompassMarkerSpacing;
+                if (mark.turn != 0)
+                {
+                    Bar(x, y - 1, 1, 3, mark.color);
+                    Bar(x + mark.turn, y, 1, 1, mark.color);
+                    Bar(x - 2 * mark.turn, y - 2, 1, 5, mark.color);
+                }
+                else if (mark.bell)
+                {
+                    Bar(x - 2, y - 1, 5, 2, mark.color);
+                    Bar(x - 1, y - 3, 3, 2, mark.color);
+                    Bar(x, y + 1, 1, 1, mark.color);
+                }
+                else { Diamond(x, y, mark.color); Bar(x - 1, y, 2, 1, HudInk); }
+            }
+            if (plate.Contains(pointer))
+                Hover(VampireForm ? "Зелёная · место взлёта" : "Золотая · мастерская     Зелёная · поручение",
+                    chartPin.HasValue ? "Фиолетовая · " + chartPinTitle : signal ? signalLabel : CraftDestination);
         }
+        private void DrawWatchOutcome(float w, float h)
+        {
+            float wide=Mathf.Min(w-20,Mathf.Max(192,HudMeasure(watchResult)+28));
+            float x=Mathf.Floor((w-wide)/2), y=Mathf.Max(68,Mathf.Floor(h*.23f));
+            HudPanel(new Rect(x,y,wide,59));
+            HudCenter(w/2,y+5,WatchCaption,HudGold); HudCenter(w/2,y+22,FitInk(watchResult,wide-14),HudPaper);
+            HudCenter(w/2,y+39,FitInk(NextWatchHint,wide-14),HudMuted);
+        }
+
         private void DrawDuty(float w,float h,Vector2 pointer)
         {
             DrawFitting(FaceFittings[wolfForm?6:profession],8,6);
@@ -377,20 +429,15 @@ namespace Actor.Presentation
             DrawFitting("Book",book.x+2,book.y);
             KeyCap(book.center.x,book.y+25,"F1");
             if (book.Contains(pointer)) Hover("Путевая книжка","F1   Ремесло, снаряжение и управление");
-            if (WatchFinished)
-            {
-                float wide=Mathf.Min(w-20,Mathf.Max(192,HudMeasure(watchResult)+28));
-                float x=Mathf.Floor((w-wide)/2), y=Mathf.Max(68,Mathf.Floor(h*.23f));
-                HudPanel(new Rect(x,y,wide,59));
-                HudCenter(w/2,y+5,WatchCaption,HudGold); HudCenter(w/2,y+22,FitInk(watchResult,wide-14),HudPaper);
-                HudCenter(w/2,y+39,FitInk(NextWatchHint,wide-14),HudMuted);
-            }
-            else if (WatchRunning)
+            var chart=ChartTab(w);
+            DrawChartTab(chart);
+            if (chart.Contains(pointer)) Hover("Карта деревни","F6 · Места, поручение и метка пути");
+            if (WatchRunning)
             {
                 DrawCouncilBellDial(w,pointer);
                 float x=w-81,y=78;
                 DrawFitting(carriesWolfMark?"Rune":"Book",x,y);
-                string progress=carriesWolfMark ? $"{runeCount}/3" : $"{WatchOrdersShown}/2";
+                string progress=carriesWolfMark ? $"{runeCount}/3" : $"{WatchOrdersShown}/{WatchWorkGoal}";
                 Tag(x+23,y+3,progress,HudGold);
                 if (new Rect(x,y,70,27).Contains(pointer)) Hover(WatchCaption,WatchObjective);
             }
@@ -625,9 +672,10 @@ namespace Actor.Presentation
             }
         }
         private static Rect HelpCloseRect(Rect p) => new(p.xMax-43,p.y+(MobileTouchActive?7:10),34,MobileTouchActive?34:21);
+        private static Rect GuideChartButton(Rect p) => new(p.x+17,p.yMax-29,p.width/2-34,21);
         private static Rect LeafTab(Rect p,int i) => new(p.x+p.width/2+10+i*55,p.y+13,53,MobileTouchActive?32:21);
         private static readonly Color32 FolioPaper = new(204,178,140,255), FolioInk = new(63,46,47,255), FolioRust = new(119,72,56,255);
-        private void DrawHearthGuide(float w,float h)
+        private void DrawHearthGuide(float w,float h,Vector2 pointer)
         {
             HudFill(new Rect(0,0,w,h),new Color32(26,22,28,140));
             var p=HelpWindow(w,h); float spine=Mathf.Floor(p.center.x);
@@ -652,7 +700,8 @@ namespace Actor.Presentation
                 DrawWrapped(p.x+17,p.y+190,WatchObjective,maxLeft,FolioInk);
             }
             else DrawWrapped(p.x+17,p.y+171,MobileTouchActive ? "У верстака коснитесь знака ремесла." : "G у места работы открывает ремесло.",maxLeft,FolioInk);
-            string[] pages={"Дозор","Сумка",MobileTouchActive?"Сход":NetGuest?"Комната":"Вдвоём"};
+            DrawChartButton(GuideChartButton(p), MobileTouchActive ? "Карта деревни" : "F6 · Карта деревни", pointer);
+            string[] pages={"Основы","Вещи","Дозор"};
             for (int i=0;i<3;i++)
             {
                 var t=LeafTab(p,i);
@@ -693,45 +742,47 @@ namespace Actor.Presentation
                 }
                 return;
             }
+            void KeyRow(string art, string keys, string action)
+            {
+                DrawFitting(art,textX,y+3);
+                float x=textX+26;
+                foreach (string key in keys.Split('|'))
+                {
+                    float width=Mathf.Max(12,HudMeasure(key)+5);
+                    KeyCap(x+width/2,y,key);
+                    x+=width+4;
+                }
+                HudText(textX+26,y+13,FitInk(action,p.xMax-textX-42),FolioInk);
+                y+=28;
+            }
             if (guideLeaf==0)
             {
-                Row("WASD  ·  Q / E","Шагать · Повернуть карту");
-                Row("Tab  ·  G","Сменить ремесло · Работать");
-                Row("F  ·  Пробел  ·  T","Факел · Руна · Облик");
-                if (NetGuest)
-                {
-                    Row("C","Сход с 14:53 до 18:00");
-                    Row("F4","Открыть комнату");
-                }
-                else
-                {
-                    Row("F3   ·   C","Дозор · Сход с 14:53 до 18:00");
-                    Row("N  ·  P","В прогулке — время и погода");
-                }
+                KeyRow("Focus","W|A|S|D","Движение · или стрелками");
+                KeyRow("Focus","Q|E|Колесо","Поворот · масштаб");
+                KeyRow("Hand","M","Текущий шаг поручения");
+                KeyRow("Hand","G","Работа в мастерской");
+                KeyRow("Trade","Enter","Открыть лавку у прилавка");
+                KeyRow("Focus","F6","Карта деревни и метки");
+                KeyRow("Hand","Tab","Выбрать ремесло в лобби");
             }
             else if (guideLeaf==1)
             {
-                Row("1–5","Взять в руки · Убрать");
-                Row("Мышь","Тянуть в карман или на землю");
-                Row("Z  ·  B","Поднять · Бросить одну вещь");
-                Row("V  ·  X","Выбрать цель · Применить");
-                Row("R","Перевязать раненого рядом");
-            }
-            else if (NetGuest)
-            {
-                Row("F4","Участники и код комнаты");
-                Row("F3","Хозяин начинает дозор");
-                Row("Enter  ·  Tab","Говорить · Выбрать голос");
-                Row("1–9  ·  0","Житель · Воздержаться");
-                Row("Enter","Запечатать свой голос");
+                KeyRow("Hand","1–5","Взять или убрать предмет");
+                KeyRow("Hand","Z|B","Поднять · бросить предмет");
+                KeyRow("Focus","V|X","Выбрать цель · применить");
+                KeyRow("Bandage","R","Перевязать раненого");
+                KeyRow("Flame","F","Зажечь или потушить факел");
+                KeyRow("Salvage","F5","Осмотреть ближайший тайник");
             }
             else
             {
-                Row("F2  ·  IJKL","Сменить героя · Вести второго");
-                Row("H  ·  U  ·  O","Карман · Поднять · Применить");
-                Row("Y  ·  ,","Выбрать цель · Бросить вещь");
-                Row("F3","Вместе вести ночной дозор");
-                Row("Shift + F3","Один из двоих станет монстром");
+                KeyRow("Hand","Shift + Enter|Tab","Открыть речь · сменить голос");
+                KeyRow("Focus","C","Созвать сход у звонницы");
+                KeyRow("Hand","1–9|0|Enter","Выбор · воздержаться · голос");
+                KeyRow("Rune","Пробел","Руна · удар в облике");
+                KeyRow("Fang","T","Облик ночью с 3 рунами");
+                KeyRow("Focus","F2","Сменить героя или обзор");
+                KeyRow("Focus","F4","Открыть список комнат");
             }
         }
         private static readonly Color32 FolioRule = new(158,119,86,255);

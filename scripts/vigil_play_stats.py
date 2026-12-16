@@ -1,4 +1,4 @@
-"""Post-game counters for a private local table. No transcript or trajectory on disk."""
+"""Post-game counters and public speech timing for a private local table."""
 from __future__ import annotations
 
 import asyncio
@@ -271,6 +271,7 @@ class Seat:
         self.me = self.last = self.sequence = 0
         self.roster = set()
         self.councils = defaultdict(Counter)
+        self.council_times = defaultdict(list)
         self.exchanges = defaultdict(Exchanges)
         self.street = Street()
         self.after = AfterAcceptance()
@@ -325,6 +326,11 @@ class Seat:
                 self.after.hear(row, agreed, view, self.words(book))
             if row.kind == "council":
                 self.councils[row.day][row.person] += 1
+                if view.phase == "discussion" and row.day == day and not row.target:
+                    duration, remaining = w.phase_duration_seconds, w.phase_seconds_left
+                    if 0 <= remaining <= duration and 0 < duration <= 120 and 0 <= row.age <= duration:
+                        seconds = round(max(0., duration - remaining - row.age), 2)
+                        self.council_times[day].append((row.person, seconds))
                 if row.person in self.roster:
                     note = interpret(row.words, self.words(book))
                     self.exchanges[row.day].turn(book.recent, row, note)
@@ -373,7 +379,8 @@ def summary(seats, human):
              and all(s.roster == seats[0].roster for s in seats)
              and owners <= seats[0].roster and len(seats[0].roster - owners) == int(human))
     player = next(iter(seats[0].roster - owners)) if human and known else None
-    rows, exchanges = [], []
+    rows, exchanges, timeline = [], [], []
+    speaker_numbers = {s.me: i for i, s in enumerate(seats, 1)}
     for day in sorted({d for s in seats for d in s.councils}):
         # Receipt numbers are local to each ear. Reconcile by speaker
         # multiplicity, even if the same words occurred twice.
@@ -389,12 +396,26 @@ def summary(seats, human):
                          human=counts[player] if player else None,
                          agents=[counts[s.me] if s.me else None for s in seats],
                          residents=sum(n for ref, n in counts.items() if ref not in seats[0].roster) if known else None))
+        if confirmed and counts:
+            source = max(complete, key=lambda s: len(s.council_times[day]))
+            times = source.council_times[day]
+            seen = {ref for ref, _ in times}
+            # Relative times come from a single listener, without merging
+            # differently timed copies of the same utterance.
+            if times and len(times) == counts.total() and seen <= set(counts):
+                turns = [dict(speaker="human", at_s=at) if ref == player
+                         else dict(speaker="agent", agent=speaker_numbers[ref], at_s=at) if ref in owners
+                         else dict(speaker="resident", at_s=at) for ref, at in times]
+                timeline.append(dict(day=day, turns=turns))
         if player is not None:
             copies = [s.exchanges[day].counts(player) for s in complete]
             agree = confirmed and all(c == copies[0] for c in copies)
             exchanges.append(dict(day=day, confirmed=agree, **(copies[0] if agree else {})))
-    return dict(schema="vigil.local-debrief.v1", councils=rows, exchanges=exchanges,
-                agents=[s.counts(player) for s in seats])
+    report = dict(schema="vigil.local-debrief.v1", councils=rows, exchanges=exchanges,
+                  agents=[s.counts(player) for s in seats])
+    if timeline:
+        report["council_timeline"] = timeline
+    return report
 
 
 @asynccontextmanager
@@ -419,7 +440,12 @@ async def observe(sessions, human, play):
         if not seats:
             print("Часть наблюдений недоступна. Сводка не сохранена.", flush=True)
             return result, None
-        return result, summary(seats, human)
+        report = summary(seats, human)
+        if result.get("winner") in ("village", "monster"):
+            report["outcome"] = dict(winner=result["winner"], elapsed_s=result["elapsed"])
+            if reason := result.get("result_text"):
+                report["outcome"]["reason"] = reason
+        return result, report
     return result, None
 
 

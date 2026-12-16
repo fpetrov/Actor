@@ -23,7 +23,7 @@ namespace Actor.Presentation
             mobileTouch.Dispose(); mobileTouch=null; MobileTouchActive=false;
         }
         private const int TouchWorld=0, TouchMenu=1, TouchBench=2;
-        private int TouchMode => OnlineMenuOpen || WaitingForOnlineWorld(FordNetSession.Active) || hudHelp || CouncilActive || MarketOpen || voicePage
+        private int TouchMode => OnlineMenuOpen || WaitingForOnlineWorld(FordNetSession.Active) || hudHelp || hudChart || CouncilActive || MarketOpen || voicePage
             ? TouchMenu : CraftOpen ? TouchBench+work.bench.trade : TouchWorld;
         private int laidOutMode;
         private void PollMobileControls()
@@ -58,10 +58,10 @@ namespace Actor.Presentation
                 mobileTouch.Add(new Rect(5,4,50,44),Key.Tab); // Existing profession portrait.
             int count=WatchFinished ? 0 : CollectVillageActions();
             bool canRestart=!NetGuest || net.LocalPeer==net.OwnerPeer && net.Peers.Length>=2;
-            if((!WatchRunning || CouncilSpectating && !NetGuest) && canRestart)
+            if((!WatchRunning || WatchSpectating && !NetGuest) && canRestart)
                 hearthActions[count++]=new HearthAction("F3","Book","Дозор");
-            if(!WatchFinished && (!NetGuest || CouncilSpectating) && !ChangingShape)
-                hearthActions[count++]=new HearthAction("F2","Focus",CouncilSpectating?"Обзор":secondTraveller!=null?"Смена":"Вдвоём");
+            if(!WatchFinished && (!NetGuest || WatchSpectating) && !ChangingShape)
+                hearthActions[count++]=new HearthAction("F2","Focus",WatchSpectating?"Обзор":secondTraveller!=null?"Смена":"Вдвоём");
 
             const int perPage=3;
             bool pages=count>4;

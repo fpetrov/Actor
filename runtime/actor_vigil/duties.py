@@ -220,7 +220,7 @@ class Duties:
                 return
         if clock > .72:
             return
-        if not marked and x["works"] < 2:
+        if not marked and x["works"] < handbook().watchWorkGoal:
             value = 10 if x["need_field"] or x["trade"] % 2 == 0 else 7
             goals.append(objective("order", value, action("field_order")))
             if not x["need_field"]:

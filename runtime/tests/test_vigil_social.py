@@ -94,6 +94,22 @@ def test_no_double_counting_relay_replay_or_duplicate_witness():
     assert p.book.events[-1]["suspect_before"] == 0
 
 
+def test_delivered_public_testimony_stays_available_after_busy_council():
+    p = social.Perspective()
+    update(p, scene(said(1, "report", 3, mode="council", age=9.), said(2, "report", 4, target=1, mode="aside"),
+                    phase="discussion"))
+    for rev in (2, 3, 4):
+        noise = [dict(person=2, kind="council", words="Я ещё думаю.")] * 20
+        update(p, scene(*noise, phase="discussion", seq=rev, offset=2 + (rev - 2) * 20))
+    assert all(r.number > 2 for r in p.book.turns)
+    account, = p.book.public_accounts
+    assert account.number == 1 and account.subject == 3
+    reply = speak(p, scene(dict(person=2, kind="council", words="Лев, ты сам это видел?"),
+                            phase="discussion", seq=5, offset=62,
+                            phase_seconds_left=20., phase_duration_seconds=60.), now=p.clock())
+    assert reply and interpret(reply["text"], p.book.lexicon) == Statement("confirm")
+
+
 def test_personal_ledger_is_scoped_compact_and_counts_gaps():
     v = scene(said(2, "report", 3), offset=7)
     ledger = Ledger(v.watch, "A")

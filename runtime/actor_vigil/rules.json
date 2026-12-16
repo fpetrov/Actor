@@ -8,7 +8,7 @@
   "bellStart": 0.62,
   "bellEnd": 0.75,
   "bellCooldown": 90.0,
-  "discussionSeconds": 60.0,
+  "discussionSeconds": 120.0,
   "votingSeconds": 18.0,
   "flightSeconds": 1.8,
   "flightCooldown": 42.0,
@@ -16,7 +16,7 @@
   "walkSpeed": 78.0,
   "changedSpeed": 94.0,
   "clock": {
-    "daySeconds": 180.0,
+    "daySeconds": 240.0,
     "start": 0.3,
     "night": 0.755,
     "dawn": 0.25,
@@ -1686,5 +1686,7 @@
         }
       ]
     }
-  ]
+  ],
+  "watchWorkGoal": 3,
+  "preparationScale": 1.56
 }

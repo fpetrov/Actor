@@ -133,10 +133,10 @@ namespace Actor.Presentation.FordFlat.Editor
                 "Escape folds the unfinished letter and restores camera control");
             action=KeyTap(keys,Key.Enter); while(action.MoveNext()) yield return null;
             InputSystem.QueueTextEvent(keys,'Н'); yield return null; yield return null;
-            Call(v,"StepCouncil",24f); yield return null; yield return null;
+            Call(v,"StepCouncil",61f); yield return null; yield return null;
             Expect(Phase()=="Discussion" && (bool)Read(v,"CouncilTyping") && (string)Read(v,"councilDraft")=="Н"
-                && (float)Read(v,"CouncilPhaseLength")==60,
-                "A player still owns their draft past the old 23 second discussion limit");
+                && (float)Read(v,"CouncilPhaseLength")==120,
+                "A player still owns their draft past the old sixty-second discussion limit");
             var history=(Rect)Call(v,"CouncilJournalTab",width);
             action=KeyTap(keys,Key.PageUp); while(action.MoveNext()) yield return null;
             int latest=(int)Read(v,"voiceReading");

@@ -7,6 +7,8 @@ import math
 import random
 import time
 
+from .handbook import handbook
+
 from actor_autonomy.director import Decision
 from actor_autonomy.learning import Credit, Demonstration, Experience, Imitation, Values
 
@@ -17,7 +19,7 @@ TEAMS = {"villager": "village", "werewolf": "monster", "vampire": "monster"}
 def state_key(frame):
     """No positions, text, person/seat identifiers or another player's assignment."""
     x = frame.facts
-    need = "order" if x["need_field"] else "done" if x["works"] >= 2 else "work"
+    need = "order" if x["need_field"] else "done" if x["works"] >= handbook().watchWorkGoal else "work"
     health = "hurt" if x["bleeding"] else "help" if x["patient"] else "ready"
     risk = "danger" if x["danger"] else "warning" if x.get("heard_danger") else "quiet"
     return ":".join((SPEC, TEAMS[x["role"]], x["phase"], need, health, risk,

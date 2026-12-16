@@ -96,12 +96,12 @@ namespace Actor.Presentation
             if (keys == null || CraftOpen) return;
             if (keys.f3Key.wasPressedThisFrame)
             {
-                if (WatchFinished || !WatchRunning || CouncilSpectating)
+                if (WatchFinished || !WatchRunning || WatchSpectating)
                     ReplayWatch(secondTraveller != null && (keys.shiftKey.isPressed || WatchFinished && rivalTraveller != null));
                 return;
             }
             if (!keys.f2Key.wasPressedThisFrame || ChangingShape || WatchFinished) return;
-            if (CouncilSpectating) { CycleCouncilObserver(); return; }
+            if (WatchSpectating) { CycleCouncilObserver(); return; }
             if (secondTraveller != null && ResidentFallen(secondTraveller)) return;
             if (secondTraveller == null) AddSecondTraveller();
             ChangeTraveller();
@@ -117,7 +117,7 @@ namespace Actor.Presentation
 
         private Vector2 PartyCameraTarget(float dt)
         {
-            if (CouncilSpectating) return ObservedSurvivor()?.at ?? feet;
+            if (WatchSpectating) return ObservedSurvivor()?.at ?? feet;
             if (secondTraveller == null || ResidentFallen(secondTraveller)) return feet;
             Vector2 offset = ToScreen(secondTraveller.at-feet);
             bool together = Time.timeSinceLevelLoad-lastSecondStep < 2.4f &&

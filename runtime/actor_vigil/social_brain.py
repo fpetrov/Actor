@@ -104,6 +104,7 @@ class SocialBrain:
     name = "vigil-social"
     seat = None
     scope = ""
+    ballot = None
 
     def new_perspective(self, sightings=()):
         return Perspective(sightings=sightings)
@@ -112,6 +113,7 @@ class SocialBrain:
         self.agenda = Company(convene=True)
         self.perspective, self.pending = self.seat, None
         self.closed = False
+        self.pending_treatment = None
         self.counts = Counter()
         self.cooldown = {}
         self.blocked = set()
@@ -124,13 +126,19 @@ class SocialBrain:
         if seat and seat.book:
             seat.book.activity = neighbours.ACTIVITY.get(goal, "")
 
-    def feedback(self, ctx, now):
+    def feedback(self, ctx, now, view=None):
         self.activity()
+        treatment, self.pending_treatment = self.pending_treatment, None
+        result = ctx.previous_skill_result or {}
+        if treatment and view and result.get("status") == "succeeded":
+            day, phase, ref, stock = treatment
+            patient = view.person(ref)
+            if patient and not patient.wounded and view.total("Bandage") == stock - 1:
+                self.perspective.book.treatments.add((day, phase, ref))
         pending, self.pending = self.pending, None
         if pending is None:
             return
         key, delay = pending
-        result = ctx.previous_skill_result or {}
         if ctx.validation_error or result.get("status") != "succeeded":
             self.failures[key] += 1
             # If a partial plan or an interrupted action could have
@@ -158,7 +166,7 @@ class SocialBrain:
                 or perspective.view.watch.stamp.round != v.watch.stamp.round)):
             self.counts["rejected"] += 1
             return idle(skills, "recovery", 1.)
-        self.feedback(context, now)
+        self.feedback(context, now, v)
         frame = perspective.observe(sequence, v)
         agenda = self.agenda(frame)
         # All current Company recipes contain 1..3 unconditional calls.
@@ -182,6 +190,13 @@ class SocialBrain:
             # to every new line without restarting the foreground objective.
             return idle(skills, agenda.wait_reason, agenda.reconsider,
                         parallel_voice=self.seat is not None and v.phase == "discussion")
+        if goal.name == "vote" and self.ballot is not None:
+            decision = await self.ballot.choose(self.scope, v, context.working_knowledge)
+            if decision is None:
+                return idle(skills, "council", .25)
+            self.pending = goal.key, goal.cooldown
+            self.counts[f"ballot_{decision.source}"] += 1
+            return SkillCall(skill_id="vigil.interact", arguments={"operation": "vote", "index": decision.index})
         opening = getattr(perspective, "first_job", None)
         if opening is not None and not opening.decided:
             # Share the watch's one opportunity across ObjectiveRunner restarts.
@@ -194,6 +209,10 @@ class SocialBrain:
                 self.counts["first_" + chosen] += 1
         self.pending = goal.key, goal.cooldown
         self.activity(goal.name)
+        if goal.name == "rescue" and perspective.book:
+            patient = v.patient()
+            if patient:
+                self.pending_treatment = v.watch.stamp.day, v.phase, patient.ref, v.total("Bandage")
         if goal.name == "visit":
             self.counts["visit_plans"] += 1
         steps = []
@@ -220,6 +239,7 @@ class SocialBrain:
         self.activity()
         self.closed = True
         self.seat = self.perspective = self.pending = None
+        self.ballot = None
         self.scope = ""
 
     def report(self):

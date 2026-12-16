@@ -552,7 +552,8 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=No
         controller = MatchEpisodeController(session, SkillRegistry.discover(),
             lambda: brains.create(provider, **options),
             MatchPolicyRegistry.create("vigil"),
-            limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15))
+            limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15,
+                                 max_decisions=800 if os.environ.get("VIGIL_COUNCIL_CHAT") == "1" else 160))
         result = await controller.run()
         print("Participation", result.status, result.reason, result.decisions, flush=True)
         return result, controller.report()
@@ -579,6 +580,11 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=No
             "winner": next(iter(winners)) if completed and len(winners) == 1 else None,
             "decisions": 0, "terminal": 0, "reasons": Counter(),
             "skills": Counter(), "non_success": Counter()}
+    if report["passed"]:
+        endings = {w.result_text for session in sessions if (w := state(session)) is not None
+                   and w.stamp.phase == "ended" and w.result == report["winner"] and w.result_text}
+        if len(endings) == 1:
+            report["result_text"] = endings.pop()
     for i, (_, participant) in enumerate(results):
         expected = lineup[i].sha256 if lineup is not None and completed else None
         include_participant(report, participant, expected_strategy=expected)

@@ -11,8 +11,12 @@ from actor_vigil.play import View
     ("На сходе изгнали оборотня", "На сходе изгнали монстра", ("village", "expelled")),
     ("Оборотень сравнялся с деревней числом голосов", "После изгнания деревня потеряла перевес голосов",
      ("monster", "parity")),
+    ("К рассвету в деревне остались неперевязанные раны", "В деревне не осталось мирных жителей",
+     ("monster", "fallen")),
+    ("Заказы готовы, все жители пережили ночь", "Заказы готовы, утром нет новых погибших от ран",
+     ("village", "ready")),
 ])
-def test_council_ending_keeps_previous_receipts_without_assuming_species(old, neutral, expected):
+def test_ending_keeps_previous_receipts_without_assuming_species(old, neutral, expected):
     assert verdict.ENDINGS[old] == verdict.ENDINGS[neutral] == expected
     assert verdict.METRICS.count("ending_" + expected[1]) == 1
 

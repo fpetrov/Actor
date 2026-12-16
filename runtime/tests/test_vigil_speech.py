@@ -101,6 +101,51 @@ async def test_memory_separates_a_direct_sighting_from_hearsay_and_own_words(gue
     assert next_store.context()[0]["content"]["words"] == "У площади."
 
 
+async def test_memory_keeps_sources_after_phase_change_and_cites_inferences(guest):
+    policy = VigilMatchPolicy()
+    names = [dict(ref=ref, name=name) for ref, name in enumerate(("Ян", "Марта", "Лев", "Влас"), 1)]
+    await observe(guest, **hearing(line(kind="sight_rune", person=3, target=0, words="", age=2),
+        line(kind="aside", target=1, words="Давай пойдём вместе.", age=1),
+        line(kind="aside", person=1, target=2, words="Хорошо, держимся вместе."), participants=names))
+    store = WorkingKnowledge(policy.evaluate(guest).scope_id)
+    policy.observe(guest, store)
+    first = {r["id"]: r for r in store.context()}
+    assert first["sighting-1"]["observed_at_unix_ms"] == first["claim-3"]["observed_at_unix_ms"] - 2000
+    assert first["claim-3"]["content"]["memory_type"] == "agreement"
+    assert first["claim-3"]["evidence_refs"] == ["claim-2"]
+
+    rows = [dict(number=i, kind="council", day=1, person=person, words=words)
+        for i, person, words in ((4, 2, "Я видела, как Влас снял руну."),
+                                 (5, 4, "Марта сказала, что Влас снял руну."),
+                                 (6, 3, "Ян сказал, что Марта сняла руну."))]
+    await observe(guest, "discussion", **hearing(voices=(), participants=names, recent=rows))
+    policy.observe(guest, store)
+    note_id = store.hypothesize("Версии относятся к разным участникам", .75, ["sighting-1", "claim-4"])
+    memory = {r["id"]: r for r in store.context()}
+    assert memory["sighting-1"] == first["sighting-1"]
+    assert memory["claim-4"]["kind"] == "player_claim" and memory["claim-4"]["content"]["account"] == "claimed_witness"
+    assert memory["claim-5"]["content"]["original_claim_id"] == "claim-4"
+    assert memory["claim-5"]["evidence_refs"] == ["claim-4"]
+    assert memory["claim-5"]["content"]["reported_source"] == 2
+    assert memory["claim-5"]["source_actor_id"] == "person-4"
+    assert memory["claim-6"]["content"]["account"] == "relay"
+    assert "original_claim_id" not in memory["claim-6"]["content"]
+    assert memory[note_id]["kind"] == "hypothesis" and len(memory[note_id]["evidence_refs"]) == 2
+
+    await observe(guest, "verdict", council={"self": 1, "condemned": 2, "seats": [
+        {"number": 1, "person_ref": 1}, {"number": 2, "person_ref": 4}]})
+    policy.observe(guest, store)
+    await observe(guest, "night")
+    policy.observe(guest, store)
+    assert any(r["content"].get("condemned") == 4 for r in store.context())
+    assert any(r["id"] == note_id for r in store.context())
+
+    await observe(guest, round=2, **hearing(line(kind="aside", target=1, words="Хорошо, держимся вместе.")))
+    fresh = WorkingKnowledge(policy.evaluate(guest).scope_id)
+    policy.observe(guest, fresh)
+    assert len(fresh.context()) == 1 and fresh.context()[0]["content"]["memory_type"] == "claim"
+
+
 async def test_hearing_requests_review_without_cancelling_a_workshop(guest):
     stamp = await observe(guest, **hearing())
     rule = next(r for r in event_rules() if r.capability_id == CHANGE)

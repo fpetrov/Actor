@@ -487,3 +487,40 @@ def test_a_promise_alone_is_insufficient_to_confirm_a_drop(before, after):
     counts = seat.counts(8)
     assert counts["street"]["accepted"] == 1
     assert not any(counts["after_accepting"].values())
+
+
+
+def test_council_timeline_stores_relative_times_without_chat_text():
+    seats = [stats.Seat(), stats.Seat()]
+    for seat, ref in zip(seats, (2, 5)):
+        rows = [turn(1, 8, words="кто у нас там под подозрением"), turn(2, 2)]
+        rows[0].age = 2.5
+        rows[1].age = 1.
+        view = observation(1, ref, rows=rows)
+        view.watch.phase_duration_seconds = 120
+        view.watch.phase_seconds_left = 50
+        seat.see(view, 75.)
+        seat.see(observation(2, ref, "voting", rows), 130.)
+    report = stats.summary(seats, True)
+    assert report["council_timeline"] == [dict(day=1, turns=[
+        dict(speaker="human", at_s=67.5),
+        dict(speaker="agent", agent=1, at_s=69.),
+    ])]
+    assert "под подозрением" not in json.dumps(report, ensure_ascii=False)
+
+
+async def test_verified_monster_win_is_kept_in_debrief(monkeypatch):
+    from contextlib import asynccontextmanager
+
+    @asynccontextmanager
+    async def listening(_sessions):
+        yield [stats.Seat()]
+
+    async def completed():
+        return {"passed": True, "winner": "monster", "elapsed": 113.5,
+                "result_text": "В деревне не осталось мирных жителей"}
+
+    monkeypatch.setattr(stats, "listening", listening)
+    _, report = await stats.observe([], True, completed())
+    assert report["outcome"] == {"winner": "monster", "elapsed_s": 113.5,
+                                 "reason": "В деревне не осталось мирных жителей"}

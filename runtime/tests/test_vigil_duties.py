@@ -37,6 +37,8 @@ async def test_goals_respect_current_work_and_daylight(guest):
     await observe(guest, work=work, field_order_required=True)
     assert "craft" not in tasks(guest)[1]
     await observe(guest, work=work, works=2)
+    assert "order" in tasks(guest)[1]
+    await observe(guest, work=work, works=3)
     assert tasks(guest)[1].keys() == {"provision"}
     await observe(guest, work=work, clock=.67, available=[pb.ACTION_KIND_RING])
     assert tasks(guest, True)[1]["convene"].priority == 60

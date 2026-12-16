@@ -5679,7 +5679,7 @@ MonoBehaviour:
   renderedVillage: {fileID: 0}
   villageGeometry: {fileID: 0}
   joinery: {fileID: 0}
-  dayLengthSeconds: 180
+  dayLengthSeconds: 240
   timeOfDay: 0.756
   burningTorches:
   - {x: 965, y: 758}

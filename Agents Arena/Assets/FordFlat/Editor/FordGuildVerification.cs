@@ -170,6 +170,7 @@ namespace Actor.Presentation.FordFlat.Editor
             }
             CheckEmptyStart("Fresh village");
             run=Picture("01-square"); while(run.MoveNext()) yield return null;
+            run=VerifyVillageChart(); while(run.MoveNext()) yield return null;
             run=Tap(Key.F1); while(run.MoveNext()) yield return null;
             Check((bool)V("HudConsumesInput"),"F1 opens control sheet");
             run=Picture("02-controls"); while(run.MoveNext()) yield return null;
@@ -218,6 +219,58 @@ namespace Actor.Presentation.FordFlat.Editor
         {
             Check(EmptyPockets() && ((IList)V("looseItems")).Count==0,
                 stage+" starts with empty hands, five empty pockets and no loose items");
+        }
+
+        static IEnumerator VerifyVillageChart()
+        {
+            var type = typeof(FordVillage);
+            object Geometry(string name, params object[] args) =>
+                type.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, args);
+            float scale = (float)type.GetProperty("HudScale", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            float w = Screen.width / scale, h = Screen.height / scale;
+            IEnumerator Click(Vector2 gui)
+            {
+                mouse.MakeCurrent();
+                var screen = new Vector2(gui.x * scale, (h - gui.y) * scale);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = screen }.WithButton(MouseButton.Left));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = screen });
+                yield return null; yield return null;
+            }
+
+            var run = Click(((Rect)Geometry("ChartTab", w)).center);
+            while (run.MoveNext()) yield return null;
+            Check((bool)V("hudChart") && (bool)V("HudConsumesInput"), "The chart button opens a map and blocks world input");
+            var places = (IList)V("chartPlaces");
+            Check(places.Count >= 20, "The chart includes field stops, workshops, the witch and the engineer");
+            var window = (Rect)Geometry("ChartWindow", w, h);
+            var picture = (Rect)Geometry("ChartPicture", window);
+            var details = (Rect)Geometry("ChartDetails", window);
+            var engineer = V("engineerKeeper");
+            var counter = (Vector2)Get(engineer, "counter");
+            run = Click((Vector2)Call("ChartPoint", picture, counter));
+            while (run.MoveNext()) yield return null;
+            Check(ReferenceEquals(Get(places[(int)V("chartSelection")], "market"), engineer), "Clicking the engineer's marker opens the matching recipe catalog");
+            int rows = (int)Geometry("ChartOfferRows", details);
+            int offers = ((Array)Get(engineer, "wares")).Length;
+            run = Click(((Rect)Geometry("ChartOfferRow", details, 1)).center);
+            while (run.MoveNext()) yield return null;
+            Check((int)V("chartOffer") == 1, "A recipe can be inspected without buying or crafting anything");
+            if (rows < offers)
+            {
+                run = Click(((Rect)Geometry("ChartOfferArrow", details, true)).center);
+                while (run.MoveNext()) yield return null;
+                Check((int)V("chartOffer") == rows, "The recipe catalog can be paged in a smaller window");
+            }
+            run = Click(((Rect)Geometry("ChartPinButton", details)).center);
+            while (run.MoveNext()) yield return null;
+            Check(V("chartPin") is Vector2 pin && pin == counter, "Pinning a landmark puts its actual world position on the compass");
+            run = Picture("02a-village-chart"); while (run.MoveNext()) yield return null;
+            run = Click(((Rect)Geometry("ChartPinButton", details)).center);
+            while (run.MoveNext()) yield return null;
+            Check(V("chartPin") == null, "Clicking the pin button again removes the marker");
+            run = Tap(Key.F6); while (run.MoveNext()) yield return null;
+            Check(!(bool)V("HudConsumesInput"), "F6 closes the chart and returns control to the village");
         }
 
         static IEnumerator WatchAndSeats()
@@ -283,9 +336,13 @@ namespace Actor.Presentation.FordFlat.Editor
             Set(village,"timeOfDay",.80f);
             for(int i=0;i<1200 && !AnyWound();i++) Call("StepWatchHunter",sim+=.1f,.1f);
             Check((bool)V("hunterIsWolf") && AnyWound(),"Wolf transforms at night, navigates to a resident and wounds them");
+            Set(village, "watchJobs", 3);
             Call("ResolveWatchDawn");
-            Check(V("vigil").ToString()=="WolfWins","An untreated wound at dawn wins the watch for the wolf");
+            Check((bool)V("WatchRunning") && (int)V("watchDay") == 2 && (int)V("watchJobs") == 3,
+                "A death postpones the work victory without ending the watch or clearing finished work");
             run=Picture("05-dawn"); while(run.MoveNext()) yield return null;
+            Call("ResolveWatchDawn");
+            Check(V("vigil").ToString() == "VillageWins", "A clean dawn with finished work wins despite an earlier death");
         }
 
         static IEnumerator WarmHandsAtTorch()

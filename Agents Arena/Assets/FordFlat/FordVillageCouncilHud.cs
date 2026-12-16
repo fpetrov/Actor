@@ -385,6 +385,13 @@ namespace Actor.Presentation
             float bottom=h-14;
             if (MeetingsHeard && stage==CouncilPhase.Discussion && me!=null) bottom=CouncilBark(w,h).y-4;
             if (stage==CouncilPhase.Voting) bottom=CouncilTray(w,h,CouncilSeats.Count).y-4;
+            if (NetGuest)
+                foreach (var seat in CouncilSeats)
+                {
+                    if (!CanShowTravellerNickname(seat.person) || !CouncilPortraitFigure(seat.person)) continue;
+                    CouncilHead(seat,out var playerHead,out _);
+                    if (playerHead.y < bottom) DrawTravellerNickname(seat.name,seat == me,w,playerHead);
+                }
             DrawCouncilSpeech(w,h,bottom,stage,pointer);
             if (stage==CouncilPhase.Discussion && !MeetingsHeard)
                 FloatingCaption(w/2,h-40,"Сход без реплик · затем голосование",HudMuted,w-20);
@@ -575,6 +582,7 @@ namespace Actor.Presentation
                 float tall=Mathf.Max(10,feetAt.y-head.y);
                 voiceFaces.Add(new Rect(head.x-tall*.37f-2,head.y-3,tall*.74f+4,tall*.85f+4));
             }
+            voiceFaces.AddRange(nicknamePanels);
             var screen=CouncilScreenPoint(World(councilFireAt));
             float fireHeight=Screen.height*1.4f/(2*villageCamera.orthographicSize*HudScale);
             var basePoint=HudPoint(screen,HudScale);

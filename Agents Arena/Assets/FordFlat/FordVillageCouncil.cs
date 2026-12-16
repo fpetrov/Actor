@@ -29,7 +29,7 @@ namespace Actor.Presentation
         private const int Uncast = -2, Abstain = -1;
         private const float BellOpens = .62f, BellCloses = .75f, BellCooldown = 90f;
         private const float BellReach = 32, MinimumVoteSeconds = 2;
-        private const float RingSeconds = 3f, TalkSeconds = 60f, VoteSeconds = 18f, VerdictSeconds = 6f;
+        private const float RingSeconds = 3f, TalkSeconds = 120f, VoteSeconds = 18f, VerdictSeconds = 6f;
         private const float LegacyTalkSeconds = 23f;
         private float netTalkSeconds = TalkSeconds;
         private const float HuntStarts = .82f;
@@ -429,16 +429,15 @@ namespace Actor.Presentation
             pocket.wounded = pocket.patrolBleeding = false; pocket.lost = true;
             exile.figure.enabled = exile.breath.enabled = false;
             if (pocket.hand) pocket.hand.enabled = false;
-            if (exile == localResident && secondTraveller != null && !ResidentFallen(secondTraveller))
-            {
-                ChangeTraveller();
-                previousFeet = feet;
-            }
+            SwitchFromFallenTraveller();
             if (exile == (rivalTraveller ?? watchHunter))
                 EndWatch(Vigil.VillageWins, "На сходе изгнали монстра");
-            else if (CouncilSeats.Count <= 3)
-                EndWatch(Vigil.WolfWins, "После изгнания деревня потеряла перевес голосов");
-            else TellRunes(CouncilCondemned.name + " изгнан со схода · начинается охота", Time.timeSinceLevelLoad);
+            else
+            {
+                CheckWatchAfterLoss();
+                if (WatchRunning)
+                    TellRunes(CouncilCondemned.name + " изгнан со схода · начинается охота", Time.timeSinceLevelLoad);
+            }
         }
 
         private void CouncilDawn()
@@ -448,7 +447,7 @@ namespace Actor.Presentation
             // First-hand testimony remains useful the following evening, including attacks during the intervening night.
         }
 
-        private bool CouncilSpectating => councilExiles.Contains(localResident);
+        private bool WatchSpectating => ResidentFallen(localResident);
         private Resident ObservedSurvivor()
         {
             for (int i = 0; i < residents.Count; i++)

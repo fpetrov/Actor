@@ -8,7 +8,8 @@ namespace Actor.Presentation
     {
         [Serializable] public struct LightSource { public int x, y; }
 
-        private const float DefaultDaySeconds = 180, WatchStart = .30f, WatchDawn = .25f, Moonrise = .755f;
+        private const float DefaultDaySeconds = 240, WatchStart = .30f, WatchDawn = .25f, Moonrise = .755f;
+        private const float WatchPreparationScale = 1.56f;
         [SerializeField, Min(4)] private float dayLengthSeconds = DefaultDaySeconds;
         private float CycleSeconds => Mathf.Max(4, dayLengthSeconds);
         [SerializeField, Range(0, 1)] private float timeOfDay = 1f / 3f;
@@ -131,6 +132,13 @@ namespace Actor.Presentation
 
         private void AdvanceDay(float delta, bool skip)
         {
+            if (flatView && WatchRunning && timeOfDay >= WatchDawn && timeOfDay < BellOpens)
+            {
+                float preparationSeconds = CycleSeconds * WatchPreparationScale;
+                float timeSpent = Mathf.Min(delta, (BellOpens - timeOfDay) * preparationSeconds);
+                timeOfDay += timeSpent / preparationSeconds;
+                delta -= timeSpent;
+            }
             timeOfDay = Mathf.Repeat(timeOfDay + delta / CycleSeconds, 1);
             if (skip)
             {
@@ -203,9 +211,9 @@ namespace Actor.Presentation
                 reflection.color = new Color(1, 1, 1, darkness);
             Vector4 sky = new(ambient.r, ambient.g, ambient.b, darkness);
             Vector2 shadowAt = feet;
-            if (flatView && (CouncilSpectating || CouncilClearingOccupied))
+            if (flatView && (WatchSpectating || CouncilClearingOccupied))
             {
-                var subject = CouncilSpectating ? ObservedSurvivor() : localResident;
+                var subject = WatchSpectating ? ObservedSurvivor() : localResident;
                 var figure = CouncilClearingOccupied ? CouncilPortraitFigure(subject) : subject?.figure;
                 if (figure && figure.enabled)
                 {

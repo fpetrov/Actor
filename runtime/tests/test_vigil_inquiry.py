@@ -34,11 +34,11 @@ def test_eligible_turn_takes_two_orders_and_rechecks_after_payment(mode):
     assert f.facts["contract"] and jobs["order"].priority == 28
     f, jobs = options(p, make(completed=1, coins=7, seq=2, works=2))
     assert f.facts["contract"] and "order" in jobs
-    _, jobs = options(p, make(completed=2, coins=13, seq=3, works=2))
+    _, jobs = options(p, make(completed=2, coins=13, seq=3, works=3))
     assert "order" not in jobs
     assert jobs["procure"].recipe.steps[0].action.arguments == dict(
         operation="buy", item="MirrorCharm", max_spend=13)
-    _, jobs = options(p, make(completed=2, coins=13, seq=4, works=2))
+    _, jobs = options(p, make(completed=2, coins=13, seq=4, works=3))
     assert p.inquiry.queries == 3
 
 

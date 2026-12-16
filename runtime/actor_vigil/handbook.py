@@ -105,6 +105,8 @@ class Handbook(Rule):
     initialCoins: int = Field(ge=0)
     pockets: PositiveInt
     dailyOrders: PositiveInt
+    watchWorkGoal: PositiveInt = 2
+    preparationScale: float = Field(default=1., ge=1.)
     orderReach: float = Field(gt=0)
     shopReach: float = Field(gt=0)
     bellStart: float = Field(ge=0, lt=1)
@@ -149,6 +151,11 @@ class Handbook(Rule):
                     elif step.supply:
                         raise ValueError("Unexpected supply")
         return self
+
+    def seconds_to(self, start: float, end: float) -> float:
+        """Estimate elapsed seconds within one clock cycle."""
+        slowed = max(0., min(end, self.bellStart) - max(start, self.clock.dawn))
+        return (max(0., end - start) + slowed * (self.preparationScale - 1.)) * self.clock.daySeconds
 
     def order(self, trade: int, offer: int) -> Order:
         if not 0 <= trade < len(self.trades) or not 0 <= offer < len(self.trades[trade].orders):

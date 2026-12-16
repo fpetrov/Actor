@@ -157,7 +157,7 @@ async def test_rule_cards_never_forward_player_instructions_or_predict_audience(
     controls = await consult("controls")
     assert controls["operationsHere"] == ["select", "say"]
     assert {"person", "point", "order"} <= set(controls["destinations"])
-    assert (await consult("timeline"))["secondsUntilBellWindow"] == 57.6
+    assert (await consult("timeline"))["secondsUntilBellWindow"] == 119.81
     vocab = dialogue.vocabulary({1: "A", 2: "B"})
     for label, text in (await consult("cooperation"))["phrases"].items():
         assert dialogue.interpret(text, vocab).intent == label
@@ -165,7 +165,7 @@ async def test_rule_cards_never_forward_player_instructions_or_predict_audience(
     await observe(guest, phase="night", clock=.95,
                   earshot={**book, "cooldown": 1., "available": []}, nearby=nearby)
     assert (await consult("contacts"))["addressable"] == []
-    assert (await consult("timeline"))["secondsUntilDawn"] == 54
+    assert (await consult("timeline"))["secondsUntilDawn"] == 72
     await observe(guest, phase="discussion", clock=.63, earshot={**book, "channels": ["council"],
                   "recent": [], "available": []},
                   available=[pb.ACTION_KIND_SPEAK])

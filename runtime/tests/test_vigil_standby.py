@@ -126,7 +126,7 @@ async def willing(guest, new=False, **overrides):
     recent = [dict(invitation, day=1, number=1), dict(agreement, day=1, number=2)]
     if new:
         recent.append(dict(said(3, "alarm", mode="call"), day=1, number=3))
-    state = dict(work=dict(belfry=dict(x=400, y=100)), coins=0, clock=.58, works=2, selected=1,
+    state = dict(work=dict(belfry=dict(x=400, y=100)), coins=0, clock=.58, works=3, selected=1,
                  inventory=[dict(KIT, count=2)], earshot=book(*recent))
     return await observe(guest, **{**state, **overrides})
 

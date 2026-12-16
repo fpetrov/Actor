@@ -78,8 +78,8 @@ namespace Actor.Presentation
         [Serializable] private sealed class Handbook
         {
             public int version = 3, pockets = FordSatchel.Size, initialCoins = StartingCoins,
-                dailyOrders = DailyOrderLimit;
-            public float orderReach = VillageJobReach, shopReach = MarketReach,
+                dailyOrders = DailyOrderLimit, watchWorkGoal = WatchWorkGoal;
+            public float orderReach = VillageJobReach, shopReach = MarketReach, preparationScale = WatchPreparationScale,
                 bellStart = BellOpens, bellEnd = BellCloses, bellCooldown = BellCooldown,
                 discussionSeconds = TalkSeconds, votingSeconds = VoteSeconds,
                 flightSeconds = BatFlightSeconds, flightCooldown = BatCooldown,

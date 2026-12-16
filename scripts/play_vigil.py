@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 from pathlib import Path
 import signal
 import sys
@@ -21,6 +22,7 @@ import vigil_room as local
 # Both streams pick the last peer at every table size from 2 through 8.
 # Only the private broker gets the seed. Agent profiles stay unchanged.
 PRACTICE_SEEDS = {"werewolf": 2632, "vampire": 2614}
+RESULT_DISPLAY_SECONDS = 5
 
 
 def options(argv=None):
@@ -146,8 +148,9 @@ async def follow(sessions, args):
             print("Окно закрыто или игрок вышел. Локальная комната остановлена.")
             return
         result = playing.result()
-        print("Победила деревня." if result["winner"] == "village" else "Победил монстр.", flush=True)
-        await asyncio.wait({watching}, timeout=12)
+        winner = "Победила деревня." if result["winner"] == "village" else "Победил монстр."
+        print(f"{winner} Игровое окно закроется автоматически через {RESULT_DISPLAY_SECONDS} с.", flush=True)
+        await asyncio.wait({watching}, timeout=RESULT_DISPLAY_SECONDS)
         return result
     finally:
         for t in tasks:
@@ -201,6 +204,7 @@ async def play_once(args, directory):
 
 def main():
     args = options()
+    os.environ.setdefault("VIGIL_COUNCIL_CHAT", "1")
     try:
         asyncio.run(run(args))
     except KeyboardInterrupt:

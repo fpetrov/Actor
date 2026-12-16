@@ -67,10 +67,11 @@ def test_website_client_and_release_share_download_channel():
     links = DownloadLinks()
     html = (SITE / "index.html").read_text()
     links.feed(html)
+    version = re.search(r'const string VersionName = "([^"]+)";', (GAME / "FordRelease.cs").read_text())[1]
     assert links.files == {
         "android": "/downloads/ford/vigil-android.apk",
         "windows": "/downloads/ford/vigil-windows-x64.zip",
-        "macos": "/downloads/ford/vigil-macos.zip",
+        "macos": f"/macos/{version}/vigil-macos.zip",
     }
     assert links.files["android"] in (GAME / "FordOnlineLobby.cs").read_text()
     signer = (ROOT / "deploy/ford/sign_release.py").read_text()
@@ -80,6 +81,8 @@ def test_website_client_and_release_share_download_channel():
         assert all(stem in source for source in (signer, updater, nginx))
     assert "vigil-stable/$1" in nginx
     assert links.files["android"] in nginx
+    assert f'{links.files["macos"]}.sha256' in html
+    assert "root /srv/ford-web/site-current;" in nginx
 
 
 def test_download_page_identifies_the_shipped_game():

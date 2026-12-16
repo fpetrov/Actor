@@ -44,7 +44,7 @@ class Partners:
         # Use only the two halves of an exchange this owner actually heard.
         # Bystanders may prepare a kit, but do not all converge on the bell.
         sponsor = book.sponsors.get(delegated, 0)
-        free = bool(delegated and .56 <= x["clock"] and x["works"] >= 2 and not x["need_field"]
+        free = bool(delegated and .56 <= x["clock"] and x["works"] >= handbook().watchWorkGoal and not x["need_field"]
                     and x["item.bandage"] and not x["patient"] and not x["danger"] and not x["wounded"]
                     and not x["bleeding"] and not y["heard_request"] and not y["heard_danger"])
         prepare = (self.mode in ("equipped", "standby") and free and not x["active"] and x["can.select"])

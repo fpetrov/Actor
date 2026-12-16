@@ -26,7 +26,8 @@ namespace Actor.Presentation
         private readonly List<VoiceLabel> voicePanelOrder = new(Earshot.Limit);
         private float voiceLayoutAt;
         private int voiceLayoutFrame;
-        private readonly List<Rect> voiceFaces = new(24);
+        private readonly List<Rect> voiceFaces = new(32);
+        private readonly List<Rect> nicknamePanels = new(8);
         private readonly Stack<VoiceLabel> voicePool = new(Earshot.Limit);
         private Resident voiceReader;
         private Earshot voiceRecord;
@@ -119,11 +120,50 @@ namespace Actor.Presentation
             return true;
         }
 
+        private bool CanShowTravellerNickname(Resident person) =>
+            person != null && NetIsHuman(person) && !ResidentFallen(person) &&
+            (person == localResident || netInSight.Contains(person)) &&
+            !NetActorWolf(person) && !NetMorphing(person) && !IsBatFlying(person);
+
+        private void DrawTravellerNicknames(float w, float h)
+        {
+            if (!NetGuest) return;
+            foreach (var person in residents)
+                if (CanShowTravellerNickname(person) && VisibleHead(person,w,h,out var head,out _) &&
+                    (person == localResident || WatchSpectating || OpenSegment(feet,person.at)))
+                    DrawTravellerNickname(VillageName(person),person == localResident,w,head);
+        }
+
+        private void DrawTravellerNickname(string nickname, bool own, float w, Vector2 head)
+        {
+            if (string.IsNullOrWhiteSpace(nickname)) return;
+            string name = FitInk(nickname,116);
+            float width = Mathf.Ceil(HudMeasure(name)) + 10;
+            if (width > w - 8 || head.x < 0 || head.x > w) return;
+            float x = Mathf.Round(Mathf.Clamp(head.x - width / 2,4,w - width - 4));
+            var panel = new Rect(x,Mathf.Round(head.y) - 17,width,13);
+            for (int lane = 0; lane < 3 && panel.y >= 4; ++lane)
+            {
+                bool overlaps = false;
+                foreach (var other in nicknamePanels)
+                    if (other.Overlaps(panel)) { overlaps = true; break; }
+                if (!overlaps)
+                {
+                    HudPanel(panel);
+                    HudCenter(panel.center.x,panel.y + 2,name,own ? HudJade : HudPaper);
+                    nicknamePanels.Add(panel);
+                    return;
+                }
+                panel.y -= 14;
+            }
+        }
+
         private void ProtectVoiceArea(float w, float h)
         {
             voiceFaces.Clear();
             foreach (var p in residents)
                 if (VisibleHead(p,w,h,out _,out var face)) voiceFaces.Add(face);
+            voiceFaces.AddRange(nicknamePanels);
             voiceFaces.Add(new Rect(0,40,135,44));
             voiceFaces.Add(new Rect(w/2-140,36,280,44));
             voiceFaces.Add(new Rect(w-108,45,108,64));

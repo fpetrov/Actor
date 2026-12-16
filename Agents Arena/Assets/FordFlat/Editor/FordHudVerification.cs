@@ -125,6 +125,20 @@ namespace Actor.Presentation.FordFlat.Editor
                     if (Mathf.Abs(Mathf.DeltaAngle(result,expected))>.001f) throw new InvalidDataException("Compass marker diverged at "+angle+"/"+target);
                 }
             report("Compass matches projected directions for 1,728 yaw/target pairs, including intermediate camera angles");
+            foreach (int direction in new[] { -69, 0, 69 })
+            {
+                int left = -69;
+                for (int i = 0; i < 6; i++)
+                {
+                    int marker = (int)Call("CompassMarkerSlot", direction, left, 69, 5 - i);
+                    if (marker < left || marker > 69) throw new InvalidDataException("Compass markers overlap in direction " + direction);
+                    left = marker + 8;
+                }
+            }
+            report("Overlapping markers fit at the left edge, center and right edge of the compass");
+            var mapTab = (Rect)Call("ChartTab", w);
+            Assert(mapTab.yMax < 38 && mapTab.xMax < Mathf.Floor(w / 2) - 88,
+                "The complete map shortcut fits above the order card and beside the compass");
             test=Pointer(floor,false); while(test.MoveNext()) yield return null;
         }
     }

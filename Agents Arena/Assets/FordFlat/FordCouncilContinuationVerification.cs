@@ -130,7 +130,7 @@ namespace Actor.Presentation
                 "The traveller's exile hides the living figure and prevents world interactions");
             if (pair)
             {
-                Check(localResident == partner && secondTraveller == original && !CouncilSpectating,
+                Check(localResident == partner && secondTraveller == original && !WatchSpectating,
                     "A surviving companion immediately receives control");
                 NextEvening();
                 Check(TryRingCouncil() && SeatFor(original) == null && !CouncilSwitchTraveller(),
@@ -141,7 +141,7 @@ namespace Actor.Presentation
                 StepCouncil(VoteSeconds + .01f);
                 StepCouncil(VerdictSeconds + .01f);
                 Check(councilBays.Count == 1 && councilBays[0].bones, "A night of abstentions preserves the previous memorial without adding a bay");
-                // Let every remaining council choose a civilian until the wolf reaches parity.
+                // Leave just the wolf and one villager after successive wrong verdicts.
                 int maximum = residents.Count - 2;
                 for (int length = 2; length <= maximum; length++)
                 {
@@ -167,15 +167,15 @@ namespace Actor.Presentation
                     }
                     StepCouncil(VerdictSeconds + .01f);
                 }
-                Check(vigil == Vigil.WolfWins && councilBays.Count == maximum,
-                    $"The seven-person watch retains all {maximum} memorials when the wolf reaches parity");
+                Check(WatchRunning && councilBays.Count == maximum,
+                    $"The seven-person watch retains all {maximum} memorials and continues with one villager left");
             }
             else
             {
                 var first = ObservedSurvivor();
                 CycleCouncilObserver();
                 var second = ObservedSurvivor();
-                Check(CouncilSpectating && first != null && second != first && !ResidentFallen(second) &&
+                Check(WatchSpectating && first != null && second != first && !ResidentFallen(second) &&
                     PartyCameraTarget(0) == second.at, "A solo outcast can spectate and cycle among living villagers");
                 NextEvening();
                 Check(!TryRingCouncil() && !CouncilVote(0), "A solo spectator cannot summon or vote in another council");
