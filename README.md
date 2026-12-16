@@ -20,7 +20,7 @@
 
 ## Локальный запуск через Docker
 
-Понадобятся Docker с Compose, интернет для загрузки Linux-сборки и модели, а также клиент Vigil для macOS или Windows. Контейнеры запускают сервер и агентов, а окно игры открывается на компьютере. Unity-сервер использует Linux x86-64. На Mac с Apple Silicon Docker Desktop запускает его через эмуляцию `amd64`, поэтому первый старт может быть дольше. Qwen использует CPU внутри отдельного контейнера.
+Понадобятся Docker с Compose, интернет для загрузки Linux-сборки и модели, а также клиент Vigil для macOS или Windows. Контейнеры запускают сервер и агентов, а окно игры открывается на компьютере. Эта конфигурация рассчитана на **Docker на x86-64**. На Apple Silicon используйте [нативный вариант](#локальный-запуск-на-apple-silicon). Qwen использует CPU внутри отдельного контейнера.
 
 ### 1. Подготовьте сервер
 
@@ -72,6 +72,42 @@ open -n -a /Applications/Vigil.app --args --ford-api http://127.0.0.1:8790
 Откроется обычное лобби. Создайте комнату на три места и выберите двух агентов. Для проверки с двумя окнами выберите четыре места, двух агентов и войдите во втором окне по коду. Локальная конфигурация публикует порты только на loopback компьютера. Для игры с друзьями с разных устройств используйте публичный сервер.
 
 Остановить сервер можно командой `docker compose down`. Вход в Codex и скачанные веса останутся в локальных Docker-томах. Чтобы выйти из Codex, после остановки выполните `docker compose run --rm --no-deps vigil codex logout`.
+
+## Локальный запуск на Apple Silicon
+
+В проверке под Docker Desktop эмуляция Linux x86-64 прерывала запуск Unity Mono. Нативный клиент macOS можно использовать и как сервер. Ниже Unity и агенты работают на Mac, а Qwen работает в Docker как ARM64-процесс. Нужны Python 3.12 и `Vigil.app` в «Программах». [Отчёт о похожем сбое Mono под эмуляцией](https://github.com/game-ci/docker/issues/243#issuecomment-2265767023)
+
+Из корня клонированного репозитория подготовьте Runtime и войдите в свой аккаунт:
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install './runtime[codex]'
+VIGIL_CODEX=$(.venv/bin/python -c 'import codex_cli_bin; print(codex_cli_bin.bundled_codex_path())')
+"$VIGIL_CODEX" login --device-auth
+"$VIGIL_CODEX" login status
+```
+
+Запустите Qwen и дождитесь готовности по `curl -fsS http://127.0.0.1:8791/health`:
+
+```sh
+docker run -d --rm --name vigil-qwen-mac -p 127.0.0.1:8791:8791 \
+  -e LLAMA_CACHE=/models -v vigil-qwen-mac-weights:/models \
+  ghcr.io/ggml-org/llama.cpp:server@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca \
+  --hf-repo unsloth/Qwen3.5-2B-GGUF:Q4_K_M --no-mmproj --alias vigil-qwen \
+  --host 0.0.0.0 --port 8791 --ctx-size 4096 --parallel 2 --threads 3 --reasoning-budget 0 --no-webui
+```
+
+Запустите брокер с нативным клиентом Vigil и этим аккаунтом Codex:
+
+```sh
+FORD_SERVER=/Applications/Vigil.app/Contents/MacOS/Vigil \
+FORD_PUBLIC_HOST=127.0.0.1 FORD_LOOPBACK_ONLY=1 FORD_QUIET=1 \
+FORD_AGENT_PYTHON="$PWD/.venv/bin/python" FORD_AGENT_TERRA_BALLOT=1 \
+FORD_AGENT_QWEN_URL=http://127.0.0.1:8791 FORD_LOG_DIR="$PWD/build/vigil-mac-logs" \
+  .venv/bin/python deploy/ford/room_broker.py
+```
+
+В другом окне терминала запустите `open -n -a /Applications/Vigil.app --args --ford-api http://127.0.0.1:8790` и создайте комнату. Брокер останавливается по `Ctrl+C`, контейнер модели — командой `docker stop vigil-qwen-mac`.
 
 ## Репозиторий
 
