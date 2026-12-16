@@ -30,12 +30,14 @@ A worker reports membership every two seconds. The broker retires a ready worker
 
 ## Agents in the native lobby
 
-In the game, open **Сеть** (F4), choose the number of seats and create a room.
-**Копировать** copies its six-character code. On another device, open **Сеть**, enter the code and select **Войти**.
-Between rounds, the host can add or remove server-managed players with **+ Агент** and **− Агент**.
-An agent occupies one seat. Leave room for invited players before starting.
-The host can start after the selected agents connect. At the result screen, F4 opens the same lobby
-for **Новый дозор**; connected agents keep their seats and get fresh roles and match memory.
+Vigil 0.14.3 opens the lobby when the client starts. On macOS and Windows, choose the number
+of seats and agents, create a room and copy its six-character code. The first watch starts
+when all seats are connected. Friends can join by code on macOS, Windows or Android.
+Between rounds, the host can change the agent count and select **Новый дозор**. Other connected
+players and agents keep their seats. Each watch starts with fresh roles and agent memory.
+
+The public client connects to the hosted backend. The root [README](../../README.md#локальный-запуск-через-docker)
+describes a separate Docker Compose stack for running the broker, game server and agent processes locally.
 
 Install the repository's `runtime` package into a Python 3.12+ environment that the `ford-rooms`
 user can execute. Set `FORD_AGENT_PYTHON` to its absolute `bin/python` path.

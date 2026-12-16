@@ -1,0 +1,20 @@
+{
+  "crafted": {
+    "crossbow": 1,
+    "bolts": 3,
+    "bandage": 1
+  },
+  "victim_wounded": true,
+  "first_shot_restrained": true,
+  "stun_left_when_observed": 3.916,
+  "shot_to_stun_seconds": 0.299,
+  "bandage_spent": true,
+  "victim_recovered": true,
+  "victim_can_move": true,
+  "rescue_seconds": 0.289,
+  "rescue_before_release": true,
+  "second_shot_consumed": true,
+  "second_shot_restrained": true,
+  "winner": "village",
+  "authoritative_result": "Дозор дважды остановил монстра"
+}

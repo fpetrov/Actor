@@ -1,0 +1,36 @@
+[
+  {
+    "kind": "model",
+    "mode": "frequent",
+    "call": 1,
+    "goals": [
+      "shoot"
+    ],
+    "error": null,
+    "wall_s": 2.758,
+    "provider_s": 2.7581393749569543,
+    "usage": {
+      "input_tokens": 2725,
+      "cached_input_tokens": 0,
+      "output_tokens": 17,
+      "total_tokens": 2742
+    }
+  },
+  {
+    "kind": "model",
+    "mode": "frequent",
+    "call": 2,
+    "goals": [
+      "help"
+    ],
+    "error": null,
+    "wall_s": 2.875,
+    "provider_s": 2.8750375829986297,
+    "usage": {
+      "input_tokens": 2717,
+      "cached_input_tokens": 2304,
+      "output_tokens": 17,
+      "total_tokens": 2734
+    }
+  }
+]

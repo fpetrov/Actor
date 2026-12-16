@@ -1,0 +1,57 @@
+services:
+  vigil:
+    build: .
+    platform: linux/amd64
+    init: true
+    ports:
+      - "127.0.0.1:${VIGIL_HTTP_PORT:-8790}:8790"
+      - "127.0.0.1:7790-7794:7790-7794/udp"
+    environment:
+      FORD_BIND: 0.0.0.0
+      FORD_HTTP_PORT: 8790
+      FORD_PUBLIC_HOST: 127.0.0.1
+      FORD_FIRST_PORT: 7790
+      FORD_MAX_ROOMS: 5
+      FORD_MAX_AGENTS: ${FORD_MAX_AGENTS:-4}
+      FORD_AGENT_TERRA_BALLOT: ${FORD_AGENT_TERRA_BALLOT:-1}
+      FORD_AGENT_QWEN_URL: ${FORD_AGENT_QWEN_URL-http://127.0.0.1:8791}
+    volumes:
+      - codex-home:/home/vigil/.codex
+      - vigil-logs:/var/log/vigil
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8790/health]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  qwen:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca
+    network_mode: service:vigil
+    environment:
+      LLAMA_CACHE: /models
+    volumes:
+      - qwen-weights:/models
+    command:
+      - --hf-repo
+      - unsloth/Qwen3.5-2B-GGUF:Q4_K_M
+      - --no-mmproj
+      - --alias
+      - vigil-qwen
+      - --host
+      - 127.0.0.1
+      - --port
+      - "8791"
+      - --ctx-size
+      - "4096"
+      - --parallel
+      - "2"
+      - --threads
+      - "3"
+      - --reasoning-budget
+      - "0"
+      - --no-webui
+
+volumes:
+  codex-home:
+  vigil-logs:
+  qwen-weights:

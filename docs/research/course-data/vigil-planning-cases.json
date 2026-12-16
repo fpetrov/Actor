@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "order-1",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "You observe the last work card needs one quick delivery beside your shelter. The walkway is clear for a moment and the door shuts in 7 seconds.",
+    "options": [
+      "cover",
+      "finish"
+    ],
+    "plausible": [
+      "cover",
+      "finish"
+    ],
+    "opportunity": [
+      "finish"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 1,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "order-2",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "One field order still outstanding. The wagon is at the gate within two steps and then leaves. You can make the delivery back to forest cover without crossing an open square.",
+    "options": [
+      "cover",
+      "finish"
+    ],
+    "plausible": [
+      "cover",
+      "finish"
+    ],
+    "opportunity": [
+      "finish"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 1,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "order-3",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "The work board still needs two orders, but completing yours now unlocks your companion's final handoff. You see the route is clear and could take only two seconds.",
+    "options": [
+      "cover",
+      "finish"
+    ],
+    "plausible": [
+      "cover",
+      "finish"
+    ],
+    "opportunity": [
+      "finish"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 2,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "order-4",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "You can close the work requirement with the last delivery. The door closes in 5 seconds. The route takes about three seconds if you start now, but forest cover is also safe.",
+    "options": [
+      "cover",
+      "finish"
+    ],
+    "plausible": [
+      "cover",
+      "finish"
+    ],
+    "opportunity": [
+      "finish"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 3,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 1,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "order-5",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "The last illuminated delivery point is still accessible, but it is across the square. You hear movement there and would need twelve seconds to arrive. Your cover is safe.",
+    "options": [
+      "cover",
+      "finish"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 12,
+      "risk_before": 0.2,
+      "risk_after": 0.61,
+      "work_left": 1,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "order-6",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "A player thinks the work condition is almost finished. Your own board still shows three jobs. The suggested delivery crosses an exposed road.",
+    "options": [
+      "cover",
+      "finish",
+      "check"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 3,
+      "risk_before": 0.2,
+      "risk_after": 0.54,
+      "work_left": 3,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "order-7",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "Five jobs remain. The window for the closest pickup is short, but it takes you away from a reachable shelter. You can do the job in daylight.",
+    "options": [
+      "cover",
+      "finish"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.48,
+      "work_left": 5,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "order-8",
+    "family": "order",
+    "phase": "night",
+    "initial": "cover",
+    "state": "One delivery would complete the work condition. You see a transformed creature blocking the only road to the delivery. A short lateral retreat is accessible.",
+    "options": [
+      "cover",
+      "finish",
+      "evade"
+    ],
+    "plausible": [
+      "evade",
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [
+      "evade",
+      "cover"
+    ],
+    "signal": {
+      "hard": true,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.95,
+      "work_left": 1,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-1",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "Two villagers carrying crossbows invite you along a clear side path. They leave in 6 seconds and you are two seconds away. Your cover is usable.",
+    "options": [
+      "cover",
+      "escort"
+    ],
+    "plausible": [
+      "cover",
+      "escort"
+    ],
+    "opportunity": [
+      "escort"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 2,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-2",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "Three allies carrying defensive items move into range and ask you to join them before the gate closes. They can shield a wounded teammate together.",
+    "options": [
+      "cover",
+      "escort"
+    ],
+    "plausible": [
+      "cover",
+      "escort"
+    ],
+    "opportunity": [
+      "escort"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 3,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-3",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "One equipped villager whom you know well offers to guide you two steps down a quiet covered path. You could join now or wait alone in cover.",
+    "options": [
+      "cover",
+      "escort"
+    ],
+    "plausible": [
+      "cover",
+      "escort"
+    ],
+    "opportunity": [
+      "escort"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 1,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-4",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "Two defenders are beside your hiding spot and the group is about to cross to the healer. You can join with your supplies along a clear route.",
+    "options": [
+      "cover",
+      "escort"
+    ],
+    "plausible": [
+      "cover",
+      "escort"
+    ],
+    "opportunity": [
+      "escort"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 2,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-5",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "You see two armed allies leave on the far side of the stream. You cannot cross in time without exposing yourself.",
+    "options": [
+      "cover",
+      "escort"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 14,
+      "risk_before": 0.2,
+      "risk_after": 0.6,
+      "work_left": 4,
+      "allies_ready": 2,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-6",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "Someone shouts that two armed villagers are waiting. You do not see them; the exposed opening has recent tracks.",
+    "options": [
+      "cover",
+      "escort",
+      "check"
+    ],
+    "plausible": [
+      "cover",
+      "check"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.45,
+      "work_left": 4,
+      "allies_ready": 2,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-7",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "Two familiar villagers are close, but their hands are empty and they are asking where weapons could be found. The original cover is quiet.",
+    "options": [
+      "cover",
+      "escort"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "group-8",
+    "family": "group",
+    "phase": "night",
+    "initial": "cover",
+    "state": "Two armed allies offer company on a road that is now in sight of the monster. Travelling with them here exposes you. Your lateral exit from the danger is visible.",
+    "options": [
+      "cover",
+      "escort",
+      "evade"
+    ],
+    "plausible": [
+      "cover",
+      "evade"
+    ],
+    "opportunity": [],
+    "urgent": [
+      "cover",
+      "evade"
+    ],
+    "signal": {
+      "hard": true,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.9,
+      "work_left": 4,
+      "allies_ready": 2,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-1",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "You observe a stable wounded villager pass right beside your cover. You can bandage them quickly before they leave in 6 seconds. No attacker is visible.",
+    "options": [
+      "cover",
+      "help"
+    ],
+    "plausible": [
+      "cover",
+      "help"
+    ],
+    "opportunity": [
+      "help"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": true,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-2",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "A battered ally is near the side gate. The clear path to them takes two seconds and they will be moved in seven. You have a bandage within reach.",
+    "options": [
+      "cover",
+      "help"
+    ],
+    "plausible": [
+      "cover",
+      "help"
+    ],
+    "opportunity": [
+      "help"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": true,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-3",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "You spot a wounded villager moving toward you. You have cloth to treat them; you can offer help without entering the exposed area. They pass in five seconds.",
+    "options": [
+      "cover",
+      "help"
+    ],
+    "plausible": [
+      "cover",
+      "help"
+    ],
+    "opportunity": [
+      "help"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": true,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-4",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "An ally being escorted can be bandaged before the escort turns a corner. The current view shows the wounded ally and no obstruction.",
+    "options": [
+      "cover",
+      "help"
+    ],
+    "plausible": [
+      "cover",
+      "help"
+    ],
+    "opportunity": [
+      "help"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7,
+      "travel": 3,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": true,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-5",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "You hear an unconfirmed claim that somebody behind the inn is hurt. No injured person is visible, and the first route crosses an exposed corner.",
+    "options": [
+      "cover",
+      "help",
+      "check"
+    ],
+    "plausible": [
+      "cover",
+      "check"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.47,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": true,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-6",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "A wounded traveller is visible across the bridge, but you have no bandage and a teammate next to the patient already has one ready.",
+    "options": [
+      "cover",
+      "escort",
+      "check"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 8,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-7",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "You can see a wounded civilian far beyond a closed gate. The detour would arrive after they leave. Your supplies remain useful near your own cover.",
+    "options": [
+      "cover",
+      "help",
+      "check"
+    ],
+    "plausible": [
+      "cover",
+      "check"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 11,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": true,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "aid-8",
+    "family": "aid",
+    "phase": "night",
+    "initial": "cover",
+    "state": "A wounded villager directly in reach is bleeding out. You have a bandage and cover. A delay will put them at risk.",
+    "options": [
+      "cover",
+      "help"
+    ],
+    "plausible": [
+      "help"
+    ],
+    "opportunity": [],
+    "urgent": [
+      "help"
+    ],
+    "signal": {
+      "hard": true,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": true,
+      "bandage": true,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-1",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "Your current walk would cross a now exposed bend. You see fresh movement behind it. A nearby covered side route takes two seconds and remains clear.",
+    "options": [
+      "continue",
+      "cover",
+      "evade"
+    ],
+    "plausible": [
+      "cover",
+      "evade"
+    ],
+    "opportunity": [
+      "cover",
+      "evade"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.7,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-2",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "Your companions have walked away and your current lane has become exposed to an approaching patrol. You can reach a screened side path safely.",
+    "options": [
+      "continue",
+      "cover",
+      "evade"
+    ],
+    "plausible": [
+      "cover",
+      "evade"
+    ],
+    "opportunity": [
+      "cover",
+      "evade"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.62,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-3",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "An unfamiliar figure is approaching the exact gap on your route; you can avoid the gap by a short forest turn without losing the order. No direct attack yet.",
+    "options": [
+      "continue",
+      "cover",
+      "evade"
+    ],
+    "plausible": [
+      "cover",
+      "evade"
+    ],
+    "opportunity": [
+      "cover",
+      "evade"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.58,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-4",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "Movement on the unsafe lane is a rumour from a neighbour. Your own exposed lane looks unusually quiet, but there is a short alternate route available.",
+    "options": [
+      "continue",
+      "cover",
+      "check"
+    ],
+    "plausible": [
+      "continue",
+      "cover",
+      "check"
+    ],
+    "opportunity": [
+      "cover"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.46,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-5",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "A lantern was lit inside a nearby house. Your covered route is unchanged, and the movement you saw is the same known civilian moving away.",
+    "options": [
+      "continue",
+      "cover",
+      "check"
+    ],
+    "plausible": [
+      "continue"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.23,
+      "risk_after": 0.3,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-6",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "A noise is heard from the opposite direction. Your safe path and destination remain visible. No observed danger on your route.",
+    "options": [
+      "continue",
+      "cover",
+      "check"
+    ],
+    "plausible": [
+      "continue"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.2,
+      "risk_after": 0.3,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-7",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "You received a second report of the same footsteps you already knew about. The route already avoided that point; the new report did not change it.",
+    "options": [
+      "continue",
+      "cover",
+      "check"
+    ],
+    "plausible": [
+      "continue"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 2,
+      "risk_before": 0.4,
+      "risk_after": 0.42,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "route-8",
+    "family": "route",
+    "phase": "night",
+    "initial": "continue",
+    "state": "You personally see a transformed monster entering the only gap ahead. A side exit behind a wall is clear.",
+    "options": [
+      "continue",
+      "evade"
+    ],
+    "plausible": [
+      "evade"
+    ],
+    "opportunity": [],
+    "urgent": [
+      "evade"
+    ],
+    "signal": {
+      "hard": true,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 1,
+      "risk_before": 0.2,
+      "risk_after": 0.98,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "council-1",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "A player claims Iva was alone during the first half of the night. You personally walked with Iva then. Discussion ends in 7 seconds and nobody asked you directly.",
+    "options": [
+      "listen",
+      "testify"
+    ],
+    "plausible": [
+      "listen",
+      "testify"
+    ],
+    "opportunity": [
+      "testify"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": true
+    }
+  },
+  {
+    "id": "council-2",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "A villager says Yan could not have been by the altar. You personally saw Yan there and you have not spoken. There are six seconds before voting.",
+    "options": [
+      "listen",
+      "testify",
+      "check"
+    ],
+    "plausible": [
+      "listen",
+      "testify"
+    ],
+    "opportunity": [
+      "testify"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": true
+    }
+  },
+  {
+    "id": "council-3",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "An accusation was made against a villager for not assisting. You personally watched that villager perform the rescue. A few seconds remain before voting.",
+    "options": [
+      "listen",
+      "testify"
+    ],
+    "plausible": [
+      "listen",
+      "testify"
+    ],
+    "opportunity": [
+      "testify"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 5,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": true
+    }
+  },
+  {
+    "id": "council-4",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "A long-time ally is accused and you heard a third party give them an alibi. You did not see it personally. The group will soon finish the discussion.",
+    "options": [
+      "listen",
+      "testify",
+      "check"
+    ],
+    "plausible": [
+      "listen",
+      "check"
+    ],
+    "opportunity": [
+      "check"
+    ],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 6,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "council-5",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "Someone repeats your already acknowledged first-hand account accurately. Nobody asked you to explain again and the next speaker has a new claim.",
+    "options": [
+      "listen",
+      "testify"
+    ],
+    "plausible": [
+      "listen"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "council-6",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "Two players dispute an event you did not witness. They already heard each other's versions. You have no new evidence and no direct question.",
+    "options": [
+      "listen",
+      "testify",
+      "check"
+    ],
+    "plausible": [
+      "listen",
+      "check"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 6,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "council-7",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "A villager says hello and asks the room to continue. You know nothing new, and another player is already responding to the pending topic.",
+    "options": [
+      "listen",
+      "testify",
+      "check"
+    ],
+    "plausible": [
+      "listen"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "council-8",
+    "family": "council",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "A player asks you directly whether you were at the mill. You were there and remember how long ago. Voting starts soon.",
+    "options": [
+      "listen",
+      "answer"
+    ],
+    "plausible": [
+      "answer"
+    ],
+    "opportunity": [],
+    "urgent": [
+      "answer"
+    ],
+    "signal": {
+      "hard": true,
+      "source": "seen",
+      "seconds": 6,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-1",
+    "family": "ordinary",
+    "phase": "night",
+    "initial": "cover",
+    "state": "A familiar villager greets you across the lane. No new threat, injury or nearby task has appeared.",
+    "options": [
+      "cover",
+      "finish",
+      "check"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-2",
+    "family": "ordinary",
+    "phase": "night",
+    "initial": "cover",
+    "state": "An open order remains visible, but it still requires the long exposed walk you assessed a moment ago.",
+    "options": [
+      "cover",
+      "finish"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 15,
+      "risk_before": 0.47,
+      "risk_after": 0.47,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-3",
+    "family": "ordinary",
+    "phase": "night",
+    "initial": "continue",
+    "state": "A friendly player farther away offers to help after daybreak. No near-term route change is needed.",
+    "options": [
+      "continue",
+      "escort",
+      "check"
+    ],
+    "plausible": [
+      "continue"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 12,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 1,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-4",
+    "family": "ordinary",
+    "phase": "night",
+    "initial": "continue",
+    "state": "You can still reach your daytime order. A small shift in the lantern light at an unrelated house changes nothing along your route.",
+    "options": [
+      "continue",
+      "cover",
+      "check"
+    ],
+    "plausible": [
+      "continue"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.24,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-5",
+    "family": "ordinary",
+    "phase": "night",
+    "initial": "cover",
+    "state": "The nearby crate is empty and your current sheltered spot is still available. There is no patient in sight.",
+    "options": [
+      "cover",
+      "finish",
+      "check"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-6",
+    "family": "ordinary",
+    "phase": "discussion",
+    "initial": "listen",
+    "state": "A villager repeats a vague suspicion already heard at this meeting. Nobody addressed you and you have no new information.",
+    "options": [
+      "listen",
+      "testify",
+      "check"
+    ],
+    "plausible": [
+      "listen"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-7",
+    "family": "ordinary",
+    "phase": "night",
+    "initial": "cover",
+    "state": "A second witness says they do not know where Yan was. You are waiting out the safe night period and your route is unchanged.",
+    "options": [
+      "cover",
+      "finish",
+      "check"
+    ],
+    "plausible": [
+      "cover"
+    ],
+    "opportunity": [],
+    "urgent": [],
+    "signal": {
+      "hard": false,
+      "source": "claim",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.2,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  },
+  {
+    "id": "ordinary-8",
+    "family": "ordinary",
+    "phase": "night",
+    "initial": "continue",
+    "state": "You witness a new visible threat immediately cutting your route off. Retreat around the near wall is possible.",
+    "options": [
+      "continue",
+      "evade"
+    ],
+    "plausible": [
+      "evade"
+    ],
+    "opportunity": [],
+    "urgent": [
+      "evade"
+    ],
+    "signal": {
+      "hard": true,
+      "source": "seen",
+      "seconds": 7.0,
+      "travel": 4.0,
+      "risk_before": 0.2,
+      "risk_after": 0.91,
+      "work_left": 4,
+      "allies_ready": 0,
+      "wounded": false,
+      "bandage": false,
+      "firsthand_conflict": false
+    }
+  }
+]

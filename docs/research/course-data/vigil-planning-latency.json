@@ -1,0 +1,116 @@
+{
+  "+0 s": {
+    "short": {
+      "plausible": 45,
+      "opportunity": 0,
+      "urgent": 6,
+      "asked": 6,
+      "changed": 6,
+      "late": 0,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 17338
+    },
+    "frequent": {
+      "plausible": 44,
+      "opportunity": 18,
+      "urgent": 6,
+      "asked": 48,
+      "changed": 28,
+      "late": 0,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 138888
+    },
+    "adaptive": {
+      "plausible": 47,
+      "opportunity": 15,
+      "urgent": 6,
+      "asked": 23,
+      "changed": 21,
+      "late": 0,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 66462
+    }
+  },
+  "+1 s": {
+    "short": {
+      "plausible": 45,
+      "opportunity": 0,
+      "urgent": 6,
+      "asked": 6,
+      "changed": 6,
+      "late": 0,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 17338
+    },
+    "frequent": {
+      "plausible": 44,
+      "opportunity": 18,
+      "urgent": 6,
+      "asked": 48,
+      "changed": 28,
+      "late": 0,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 138888
+    },
+    "adaptive": {
+      "plausible": 47,
+      "opportunity": 15,
+      "urgent": 6,
+      "asked": 23,
+      "changed": 21,
+      "late": 0,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 66462
+    }
+  },
+  "+2 s": {
+    "short": {
+      "plausible": 45,
+      "opportunity": 0,
+      "urgent": 6,
+      "asked": 6,
+      "changed": 6,
+      "late": 0,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 17338
+    },
+    "frequent": {
+      "plausible": 44,
+      "opportunity": 16,
+      "urgent": 6,
+      "asked": 48,
+      "changed": 26,
+      "late": 3,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 138888
+    },
+    "adaptive": {
+      "plausible": 47,
+      "opportunity": 14,
+      "urgent": 6,
+      "asked": 23,
+      "changed": 20,
+      "late": 1,
+      "cases": 48,
+      "opportunities_total": 20,
+      "urgent_total": 6,
+      "estimated_tokens": 66462
+    }
+  }
+}
