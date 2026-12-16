@@ -129,7 +129,7 @@ class VigilMatchPolicy:
                 nearby = views[2].payload if len(views) > 2 else pb.NearbyObservation()
                 self.planner.observe(View(entry.sequence, w, work, nearby, pb.CouncilObservation()))
             if stamp.phase in FIELD:
-                key += f":plan-{self.planner.revision}"
+                key += f":plan-{self.planner.execution_key()}"
         # A volunteer may have accepted new work while walking. Keep the
         # same private watch memory, but release the earlier objective.
         if stamp.phase in FIELD and self._perspective is not None and self._perspective.review:

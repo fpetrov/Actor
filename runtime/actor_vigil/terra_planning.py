@@ -7,6 +7,8 @@ import json
 import logging
 import time
 
+from actor_runtime.brains import SkillCall
+
 from . import pb
 from .events import FIELD
 from .play import BEAST, distance, identified
@@ -73,6 +75,8 @@ class TerraPlanner:
         self.pending = None
         self.last_result = None
         self.revision = 0
+        self.activation = 0
+        self.provisional = False
         self.sequence = -1
         self.phase = None
         self.last_sighting = 0
@@ -86,6 +90,7 @@ class TerraPlanner:
 
     def review(self, reason):
         self.queue.clear()
+        self.provisional = False
         self.revision += 1
         self.last_review = reason
         self.counts["reviews"] += 1
@@ -131,6 +136,16 @@ class TerraPlanner:
             self.review("opening")
         self.wounded, self.threat, self.patient, self.opportunity = w.wounded, threat, aid, opportunity
 
+    def execution_key(self):
+        # A plausible ready plan takes over from an interruptible provisional route.
+        if self.provisional and self.pending is not None:
+            revision, task, _ = self.pending
+            if task.done() and revision == self.revision:
+                self.provisional = False
+                if task.result():
+                    self.activation += 1
+        return f"{self.revision}:{self.activation}"
+
     def completed(self, goal, result, successful):
         self.last_result = {"goal": goal, "status": result.get("status", "unknown"),
                             "reason": result.get("reason", "")}
@@ -161,6 +176,7 @@ class TerraPlanner:
         # Let urgent treatment, defence and evasion complete inside the action window.
         if default.name in {"rescue", "defend", "retreat", "evade", "break_free"} and default.priority >= 70:
             self.queue.clear()
+            self.provisional = False
             return default
         if self.queue:
             name = self.queue.popleft()
@@ -170,7 +186,12 @@ class TerraPlanner:
         if self.pending is not None:
             revision, task, started = self.pending
             if not task.done():
-                return default if self.clock() - started >= 3.5 else None
+                action = default.recipe.steps[0].action if default.recipe.steps else None
+                if self.clock() - started >= 3.5 and action is not None and action.name == "vigil.navigate":
+                    self.provisional = True
+                    return SkillCall(skill_id=action.name, arguments=action.arguments)
+                return None
+            self.provisional = False
             self.pending = None
             names = task.result()
             if revision == self.revision and names and names[0] in goals:

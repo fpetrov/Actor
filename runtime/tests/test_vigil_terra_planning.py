@@ -80,6 +80,35 @@ async def test_model_plan_waits_for_current_phase_and_never_delays_rescue():
     await planner.close()
 
 
+async def test_ready_plan_interrupts_only_the_provisional_walk():
+    done = asyncio.Event()
+    now = 0.
+
+    class Delayed(Model):
+        async def choose(self, payload):
+            await done.wait()
+            return ["craft"]
+
+    planner = TerraPlanner(Delayed([]), clock=lambda: now)
+    route, craft = goal("work"), goal("craft")
+    route.recipe.steps = (SimpleNamespace(action=SimpleNamespace(
+        name="vigil.navigate", arguments={"place": "workshop"})),)
+    context = SimpleNamespace(working_knowledge=[])
+    options = [route, craft]
+    assert planner.choose(view(1), options, route, context) is None
+    now = 4.
+    provisional = planner.choose(view(2), options, route, context)
+    assert provisional.skill_id == "vigil.navigate"
+    key = planner.execution_key()
+    done.set()
+    await asyncio.sleep(0)
+    assert planner.execution_key() != key
+    key = planner.execution_key()
+    assert planner.choose(view(3), options, route, context) is craft
+    assert planner.execution_key() == key
+    await planner.close()
+
+
 async def test_runtime_revokes_current_episode_on_direct_rune_sighting(registry):
     session = await connection(registry)
     policy = VigilMatchPolicy(planner=TerraPlanner(Model([])))

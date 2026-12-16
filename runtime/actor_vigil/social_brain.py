@@ -200,6 +200,8 @@ class SocialBrain:
             goal = self.planner.choose(v, candidates, goal, context)
             if goal is None:
                 return idle(skills, "safety", .5)
+            if isinstance(goal, SkillCall):
+                return goal
         if goal.name == "vote" and self.ballot is not None:
             decision = await self.ballot.choose(self.scope, v, context.working_knowledge)
             if decision is None:
