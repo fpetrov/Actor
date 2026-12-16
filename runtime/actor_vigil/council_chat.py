@@ -304,7 +304,7 @@ class CouncilChat:
         if known or intent in ("opening", "defence"):
             context["проверенный контекст"] = known or fallback.text
         loop = asyncio.get_running_loop()
-        budget = min(3.3, left - .65)
+        budget = min(getattr(model, "budget", 3.3), left - .65)
         self.requests += 1
         task = loop.create_task(model.ask(context, loop.time() + budget))
         self.pending = Pending(focus, fallback, task, now + budget, floor[-1].number if floor else 0, reply)

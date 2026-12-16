@@ -20,6 +20,7 @@ ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CODE = re.compile(r"^[A-Z2-9]{6}$")
 GRACE = 45
 TICKET_TTL = 35
+AGENT_START_TIMEOUT = 30
 
 
 class Failure(Exception):
@@ -55,6 +56,8 @@ class Seat:
     ticket_until: float = 0
     online: bool = False
     generation: int = 0
+    agent: object = None
+    guest_only: bool = False
 
 
 @dataclass
@@ -73,15 +76,20 @@ class Room:
     retired: set = field(default_factory=set)
     expired: dict = field(default_factory=dict)
     empty_since: float = 0
+    owner: int = 0
+    agent_error: str = ""
 
-    def public(self):
-        return dict(code=self.code, name=self.name, capacity=self.capacity, players=len(self.seats),
+    def public(self, agents_enabled):
+        agents = [seat for seat in self.seats.values() if seat.agent is not None]
+        return dict(agentsEnabled=agents_enabled, agents=len(agents), agentError=self.agent_error,
+                    pendingAgents=sum(not seat.online for seat in agents),
+                    agentPeers=[seat.number for seat in agents], code=self.code, name=self.name, capacity=self.capacity, players=len(self.seats),
                     ready=self.ready, started=self.started)
 
 
 class Broker:
     def __init__(self, executable, public_host, callback, first_port, max_rooms, log_dir,
-                 launch=subprocess.Popen, clock=time.monotonic):
+                 launch=subprocess.Popen, clock=time.monotonic, *, agent_python=None, agent_api=None, max_agents=4, agent_terra=False, agent_qwen=None):
         if not 1 <= max_rooms <= 64 or not 0 < first_port <= 65536 - max_rooms:
             raise ValueError("Invalid Ford UDP port range")
         self.exe, self.host, self.callback = executable, public_host, callback
@@ -91,6 +99,17 @@ class Broker:
         self.rooms, self.rate = {}, {}
         self.lock = threading.RLock()
         self.stopping = []
+        self.stopping_agents = []
+        self.agent_python, self.agent_api = agent_python, agent_api
+        self.max_agents = max_agents
+        self.agent_terra = agent_terra
+        self.agent_qwen = agent_qwen
+        if not 0 <= max_agents <= 32:
+            raise ValueError("Invalid Ford agent limit")
+
+    @property
+    def agents_enabled(self):
+        return bool(self.agent_python and self.max_agents)
 
     def limit(self, remote, creation):
         now = self.now()
@@ -110,14 +129,14 @@ class Broker:
                     ticket=token, resumeToken=resume, ready=room.ready, protocol=VERSION,
                     secure=bool(os.getenv("FORD_DTLS_CERT")), serverName=os.getenv("FORD_DTLS_NAME", "ford.actor"))
 
-    def join(self, room, name):
+    def join(self, room, name, guest_only=False):
         if room.started:
             reject(409, "Дозор уже начался")
         peer = next((n for n in range(1, room.capacity + 1) if n not in room.seats and n not in room.retired and n not in room.expired), None)
         if peer is None:
             reject(409, "В комнате нет мест")
         resume = secrets.token_urlsafe(32)
-        seat = Seat(peer, name, digest(resume), self.now() + GRACE)
+        seat = Seat(peer, name, digest(resume), self.now() + GRACE, guest_only=guest_only)
         room.seats[peer] = seat
         room.empty_since = 0
         return self.issue(room, seat, resume)
@@ -163,7 +182,53 @@ class Broker:
                 return seat
         reject(403, "Время возвращения истекло")
 
+    def change_agents(self, room, data, add):
+        owner = self.find_seat(room, data)
+        if owner.number != room.owner or not owner.online or owner.agent is not None or owner.guest_only:
+            reject(403, "Агентами управляет хозяин комнаты")
+        if room.started:
+            reject(409, "Состав меняется между дозорами")
+        if not self.agents_enabled:
+            reject(503, "Агенты на сервере недоступны")
+        if add:
+            count = sum(seat.agent is not None for r in self.rooms.values() for seat in r.seats.values())
+            if count + len(self.stopping_agents) >= self.max_agents:
+                reject(503, "Все агенты сейчас заняты")
+            number = next((n for n in range(1, room.capacity + 1)
+                           if "Агент " + str(n) not in {seat.name for seat in room.seats.values()}), room.capacity)
+            grant = self.join(room, "Агент " + str(number))
+            seat = room.seats[grant["peer"]]
+            seat.expires = self.now() + AGENT_START_TIMEOUT
+            env = {key: os.environ[key] for key in ("PATH", "HOME", "LANG", "TMPDIR") if key in os.environ}
+            env["FORD_AGENT_ADMISSION"] = json.dumps(grant)
+            env["VIGIL_COUNCIL_CHAT"] = "1"
+            if self.agent_terra:
+                env["VIGIL_TERRA_BALLOT"] = "1"
+                env["VIGIL_TERRA_PLANNING"] = "1"
+            if self.agent_qwen:
+                env["VIGIL_QWEN_URL"] = self.agent_qwen
+            api = self.agent_api or self.callback
+            stem = self.logs / (room.code + "-agent-" + str(seat.number))
+            args = [self.agent_python, "-m", "actor_vigil.room_agent", self.exe, api, str(stem)]
+            try:
+                with stem.with_suffix(".log").open("ab") as log:
+                    seat.agent = self.launch(args, env=env, cwd=str(Path(self.exe).resolve().parent),
+                                             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+            except OSError:
+                del room.seats[seat.number]
+                reject(503, "Не удалось запустить агента")
+        else:
+            seat = next((seat for seat in reversed(room.seats.values()) if seat.agent is not None), None)
+            if seat is None:
+                reject(409, "В комнате нет агентов")
+            self.expire(room, seat)
+        room.agent_error = ""
+        return room.public(self.agents_enabled)
+
     def expire(self, room, seat):
+        if seat.agent is not None and seat.agent.poll() is None:
+            seat.agent.terminate()
+            self.stopping_agents.append((seat.agent, self.now()))
         room.expired[seat.number] = seat.generation
         if room.started:
             room.retired.add(seat.number)
@@ -182,13 +247,27 @@ class Broker:
                     seat.online = True
                     seat.expires = now + GRACE
                     seat.generation += 1
-                    return dict(peer=seat.number, name=seat.name, generation=seat.generation)
+                    return dict(peer=seat.number, name=seat.name, generation=seat.generation,
+                                agent=seat.agent is not None, guestOnly=seat.guest_only)
             reject(403, "Билет истёк или уже использован")
+        if method == "start":
+            present = {v.get("peer"): v.get("generation") for v in data.get("seats", []) if isinstance(v, dict)}
+            owner = room.seats.get(data.get("owner"))
+            if (owner is None or owner.agent is not None or owner.guest_only or present.get(owner.number) != owner.generation
+                    or owner.generation == 0):
+                reject(403, "Дозор созывает хозяин")
+            if (room.started or len(present) < 2 or any(
+                    not seat.online or present.get(seat.number) != seat.generation
+                    for seat in room.seats.values() if seat.agent is not None)):
+                reject(409, "Подождите, пока игроки подключатся")
+            room.started = True
+            return {}
         if method != "beat":
             reject(404, "Нет такого действия")
         room.alive = now
         room.ready = True
         room.started = bool(data.get("started"))
+        room.owner = data.get("owner", 0)
         if not room.started:
             room.retired.clear()
         present = {v.get("peer"): v.get("generation") for v in data.get("seats", []) if isinstance(v, dict)}
@@ -210,7 +289,7 @@ class Broker:
             if verb == "GET" and parts == ["health"]:
                 return dict(status="ok", rooms=len(self.rooms), limit=len(self.ports), protocol=VERSION)
             if verb == "GET" and parts == ["rooms"]:
-                return dict(rooms=[r.public() for r in self.rooms.values()], protocol=VERSION)
+                return dict(rooms=[r.public(self.agents_enabled) for r in self.rooms.values()], protocol=VERSION)
             if len(parts) >= 2 and not CODE.fullmatch(parts[1]):
                 reject(404, "Комната не найдена")
             if parts[:1] == ["internal"] and len(parts) == 3 and verb == "POST":
@@ -230,10 +309,12 @@ class Broker:
             if r is None:
                 reject(404, "Комната закрылась")
             if len(parts) == 2 and verb == "GET":
-                return r.public()
+                return r.public(self.agents_enabled)
             if verb == "POST" and len(parts) == 3:
+                if parts[2] in ("add-agent", "remove-agent"):
+                    return self.change_agents(r, data, parts[2] == "add-agent")
                 if parts[2] == "join":
-                    return self.join(r, label(data, "playerName", 18))
+                    return self.join(r, label(data, "playerName", 18), data.get("guestOnly") is True)
                 if parts[2] in ("resume", "leave"):
                     seat = self.find_seat(r, data)
                     if parts[2] == "resume":
@@ -248,13 +329,21 @@ class Broker:
             self.rate = {k: v for k, v in self.rate.items() if now-v[0] < 60}
             for r in list(self.rooms.values()):
                 for seat in list(r.seats.values()):
-                    if not seat.online and now >= seat.expires:
+                    if (seat.agent is not None and seat.agent.poll() is not None
+                            or not seat.online and now >= seat.expires):
+                        if seat.agent is not None:
+                            r.agent_error = {78: "Terra недоступна на сервере",
+                                             79: "Qwen недоступен на сервере"}.get(seat.agent.poll(),
+                                                                                   "Агент отключился")
                         self.expire(r, seat)
-                if not r.seats and not r.empty_since:
+                if not any(seat.agent is None for seat in r.seats.values()) and not r.empty_since:
                     r.empty_since = now
                 if (r.process.poll() is not None or now-r.alive > (18 if r.ready else 65)
                         or r.empty_since and now-r.empty_since > 4):
                     del self.rooms[r.code]
+                    for seat in list(r.seats.values()):
+                        if seat.agent is not None:
+                            self.expire(r, seat)
                     if r.process.poll() is None:
                         r.process.terminate()
                         self.stopping.append((r, now))
@@ -265,10 +354,20 @@ class Broker:
                         r.process.kill()
                     keep.append((r, since))
             self.stopping = keep
+            keep_agents = []
+            for proc, since in self.stopping_agents:
+                if proc.poll() is None:
+                    if now - since > 8:
+                        proc.kill()
+                    keep_agents.append((proc, since))
+            self.stopping_agents = keep_agents
 
     def close(self):
         with self.lock:
             processes = [r.process for r in self.rooms.values()] + [r.process for r, _ in self.stopping]
+            processes += [seat.agent for room in self.rooms.values()
+                          for seat in room.seats.values() if seat.agent is not None]
+            processes += [proc for proc, _ in self.stopping_agents]
             for proc in processes:
                 if proc.poll() is None:
                     proc.terminate()
@@ -331,7 +430,12 @@ def main():
                 raise ValueError("Public Ford rooms require readable "+key)
     broker = Broker(os.environ["FORD_SERVER"], os.environ["FORD_PUBLIC_HOST"], f"http://127.0.0.1:{port}",
                     int(os.getenv("FORD_FIRST_PORT", "7790")), int(os.getenv("FORD_MAX_ROOMS", "5")),
-                    os.getenv("FORD_LOG_DIR", "/var/log/ford-rooms"))
+                    os.getenv("FORD_LOG_DIR", "/var/log/ford-rooms"),
+                    agent_python=os.getenv("FORD_AGENT_PYTHON"),
+                    agent_api=os.getenv("FORD_AGENT_API"),
+                    max_agents=int(os.getenv("FORD_MAX_AGENTS", "4")),
+                    agent_terra=os.getenv("FORD_AGENT_TERRA_BALLOT", "1") == "1",
+                    agent_qwen=os.getenv("FORD_AGENT_QWEN_URL"))
     server = ThreadingHTTPServer((os.getenv("FORD_BIND", "127.0.0.1"), port), Handler)
     server.broker = broker
     server.timeout = .4

@@ -24,9 +24,46 @@ Vigil with personal voice delivery uses room protocol 4. Upgrade the broker, wor
 
 ## Room lifetime
 
-A room holds 2–8 seats. The broker reserves a port before launching Unity and advertises readiness once its worker responds. A join returns a one-use, room-scoped admission ticket and a separate resume token. A broken connection gets a 45-second seat reservation. The client attempts to resume during that window, recovering its original identity. Explicit departure releases the reservation. During a started watch, the broker admits returning players and reserves vacated seat identities for the rest of that watch. The lowest connected seat takes ownership after the previous owner disconnects.
+A room holds 2–8 seats. The broker reserves a port before launching Unity and advertises readiness once its worker responds. A join returns a one-use, room-scoped admission ticket and a separate resume token. A broken connection gets a 45-second seat reservation. The client attempts to resume during that window, recovering its original identity. Explicit departure releases the reservation. During a started watch, the broker admits returning players and reserves vacated seat identities for the rest of that watch. The lowest connected human seat takes ownership after the previous owner disconnects.
 
 A worker reports membership every two seconds. The broker retires a ready worker after 18 seconds without a heartbeat, or a still-starting one after 65 seconds. An empty room is cleaned up after its last reservation expires and four more seconds elapse. Restarting the service closes its in-memory rooms.
+
+## Agents in the native lobby
+
+In the game, open **Сеть** (F4), choose the number of seats and create a room.
+**Копировать** copies its six-character code. On another device, open **Сеть**, enter the code and select **Войти**.
+Between rounds, the host can add or remove server-managed players with **+ Агент** and **− Агент**.
+An agent occupies one seat. Leave room for invited players before starting.
+The host can start after the selected agents connect. At the result screen, F4 opens the same lobby
+for **Новый дозор**; connected agents keep their seats and get fresh roles and match memory.
+
+Install the repository's `runtime` package into a Python 3.12+ environment that the `ford-rooms`
+user can execute. Set `FORD_AGENT_PYTHON` to its absolute `bin/python` path.
+Set `FORD_AGENT_API=https://185.114.157.174/ford-api` in production, so the same TLS trust
+and admission path are used as by ordinary clients. For a loopback-only room, the internal HTTP
+base URL is the default. `FORD_MAX_AGENTS` caps concurrent agents across all rooms (default 4).
+Each agent uses one headless Unity player and one local ACTOR runtime. The broker retains
+the existing one-use admission and reconnect protocol. It stops agents after the last human
+reservation is gone or when the room worker exits.
+
+Hosted agents run GPT-6.1 Terra for field plans and votes. A field plan contains up to three goals chosen
+from applicable Vigil skills. Runtime executes and validates the goals, then asks for a fresh plan when
+the queue is exhausted, a step fails, the phase changes or an important private observation changes the
+situation. A new direct sighting, nearby threat or patient can cancel an ongoing route. Urgent care
+and immediate defence use built-in actions. Ordinary movement and routine speech leave the plan intact.
+During a council, Qwen writes brief replies from each seat's own context and Terra selects a valid ballot.
+
+Install the runtime with its `codex` extra. Sign in to the chosen account as the service user
+`ford-rooms` with the service HOME `/var/lib/ford-rooms`. Install the matching llama.cpp Linux CPU
+binary at `/opt/actor/ford/qwen/engine/llama-server` and place verified Qwen3.5-2B-Q4_K_M weights in
+`/opt/actor/ford/qwen`. Install and start `ford-qwen.service`, then set
+`FORD_AGENT_QWEN_URL=http://127.0.0.1:8791` in the room service environment. Keep the Qwen port local.
+A new agent checks the Codex account and configured Qwen health before joining.
+Set `FORD_AGENT_TERRA_BALLOT=0` for provider-free transport tests. This disables both Terra stages.
+
+The macOS and Windows clients host rooms and add agents. The Android client joins by code or from the
+room list. It cannot start a room, manage agents, or inherit hosting when the desktop owner leaves.
+Players only need the compatible app and room code.
 
 ## Verification
 

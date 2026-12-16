@@ -105,6 +105,7 @@ class SocialBrain:
     seat = None
     scope = ""
     ballot = None
+    planner = None
 
     def new_perspective(self, sightings=()):
         return Perspective(sightings=sightings)
@@ -166,6 +167,11 @@ class SocialBrain:
                 or perspective.view.watch.stamp.round != v.watch.stamp.round)):
             self.counts["rejected"] += 1
             return idle(skills, "recovery", 1.)
+        uses_planner = self.planner is not None and v.phase in FIELD
+        if uses_planner and self.pending is not None:
+            result = context.previous_skill_result or {}
+            self.planner.completed(self.pending[0][0], result,
+                                   result.get("status") == "succeeded" and not context.validation_error)
         self.feedback(context, now, v)
         frame = perspective.observe(sequence, v)
         agenda = self.agenda(frame)
@@ -190,6 +196,10 @@ class SocialBrain:
             # to every new line without restarting the foreground objective.
             return idle(skills, agenda.wait_reason, agenda.reconsider,
                         parallel_voice=self.seat is not None and v.phase == "discussion")
+        if uses_planner:
+            goal = self.planner.choose(v, candidates, goal, context)
+            if goal is None:
+                return idle(skills, "safety", .5)
         if goal.name == "vote" and self.ballot is not None:
             decision = await self.ballot.choose(self.scope, v, context.working_knowledge)
             if decision is None:
@@ -198,7 +208,7 @@ class SocialBrain:
             self.counts[f"ballot_{decision.source}"] += 1
             return SkillCall(skill_id="vigil.interact", arguments={"operation": "vote", "index": decision.index})
         opening = getattr(perspective, "first_job", None)
-        if opening is not None and not opening.decided:
+        if not uses_planner and opening is not None and not opening.decided:
             # Share the watch's one opportunity across ObjectiveRunner restarts.
             # Apply it after speech, filtering and priority selection, as in Director.
             tier = sorted((g for g in candidates if g.priority == goal.priority), key=lambda g: -g.utility)
@@ -252,8 +262,9 @@ class CompanyBrain(SocialBrain):
     name = "vigil-company"
     advisor = None
 
-    def __init__(self, profile=None):
+    def __init__(self, profile=None, *, planner=None):
         self.profile = profile
+        self.planner = planner
         self.strategy_id = profile.sha256 if profile else None
         self._sources = {}
 

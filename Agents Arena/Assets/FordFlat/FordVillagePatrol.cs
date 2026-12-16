@@ -284,6 +284,7 @@ namespace Actor.Presentation
             if (guard.look.sqrMagnitude < .001f) guard.look = Vector2.down;
             guard.shotPoint = guard.lastSeen;
             SetPatrolPhase(guard, PatrolPhase.Fire, now);
+            PlayCombat(CombatCue.PatrolShot, guard.position);
         }
 
         private void StepPatrolChase(PatrolGuard guard, PatrolRoute route, float now, float dt)
@@ -461,6 +462,8 @@ namespace Actor.Presentation
                 guard.from = guard.position;
                 guard.to = to;
                 guard.toLook = look;
+                if (netReceived && phase == PatrolPhase.Fire && guard.phase != PatrolPhase.Fire && age <= 12)
+                    PlayCombat(CombatCue.PatrolShot, to);
                 guard.phaseAt = now - age / 60f;
                 guard.phase = phase;
                 guard.moving = (state & 128) != 0;

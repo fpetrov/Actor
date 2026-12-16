@@ -76,7 +76,8 @@ namespace Actor.Presentation
             private float ColWidth => Mathf.Floor((p.width-36)/2);
             private float Left => p.x+12;
             private float Right => p.xMax-12-ColWidth;
-            public LobbyLayout(Rect page) { p=page; }
+            private readonly bool guestOnly;
+            public LobbyLayout(Rect page,bool guestOnly=false) { p=page; this.guestOnly=guestOnly; }
 
             private Rect Form(float y,float x,float width) => new(Left+x,p.y+y,width,34);
             private Rect List(float y,float x,float width) => new(Right+x,p.y+y,width,34);
@@ -84,10 +85,10 @@ namespace Actor.Presentation
 
             public Rect Name => MobileTouchActive ? Form(64,0,ColWidth) : Slice(35,62,62);
             public Rect Room => MobileTouchActive ? Form(122,0,ColWidth) : Slice(62,62,172);
-            public Rect Code => MobileTouchActive ? Form(218,0,ColWidth-85) : Slice(89,62,143);
+            public Rect Code => MobileTouchActive ? Form(guestOnly?122:218,0,ColWidth-85) : Slice(89,62,143);
             public Rect Seats => MobileTouchActive ? Form(160,0,78) : LobbyCol(LobbyRow(p,62),p.width-129,28);
             public Rect Create => MobileTouchActive ? Form(160,82,ColWidth-82) : LobbyCol(LobbyRow(p,62),p.width-97,73);
-            public Rect Join => MobileTouchActive ? Form(218,ColWidth-81,81) : LobbyCol(LobbyRow(p,89),p.width-97,73);
+            public Rect Join => MobileTouchActive ? Form(guestOnly?122:218,ColWidth-81,81) : LobbyCol(LobbyRow(p,89),p.width-97,73);
             public Rect Header => MobileTouchActive ? List(45,0,ColWidth) : LobbyRow(p,120);
             public Rect Refresh => MobileTouchActive ? List(45,ColWidth-82,82) : LobbyCol(Header,Header.width-79,79);
             public Rect RoomAt(int i) => MobileTouchActive ? List(83+i*36,0,ColWidth) : LobbyRow(p,147+i*24);
@@ -95,6 +96,8 @@ namespace Actor.Presentation
             public Rect Download => new(p.xMax-167,p.y+5,118,35);
             public Rect Close => MobileTouchActive ? new Rect(p.xMax-43,p.y+5,36,35) : new Rect(p.xMax-30,p.y+6,23,20);
             public Rect Invite => MobileTouchActive ? Form(57,0,ColWidth) : LobbyRow(p,55);
+            public Rect AgentAdd => MobileTouchActive ? Form(164,0,ColWidth) : Slice(p.height-132,0,(p.width-20)*.5f);
+            public Rect AgentRemove => MobileTouchActive ? List(164,0,ColWidth) : Slice(p.height-132,(p.width-20)*.5f,(p.width-20)*.5f);
             public Rect Start => MobileTouchActive ? Form(p.height-75,0,ColWidth) : LobbyRow(p,p.height-78);
             public Rect Leave => MobileTouchActive ? List(p.height-75,0,ColWidth) : LobbyRow(p,p.height-50);
             public int Count => MobileTouchActive ? 4 : Mathf.Clamp(Mathf.FloorToInt((p.height-199)/24),1,4);
@@ -102,7 +105,7 @@ namespace Actor.Presentation
             public Vector2 Label(LobbyField field)
             {
                 if (!MobileTouchActive) return LobbyRow(p,field==LobbyField.Name?35:field==LobbyField.Room?62:89).position+Vector2.up*2;
-                return new Vector2(Left,p.y+(field==LobbyField.Name?46:field==LobbyField.Room?104:200));
+                return new Vector2(Left,p.y+(field==LobbyField.Name?46:field==LobbyField.Room || guestOnly?104:200));
             }
         }
 

@@ -49,7 +49,8 @@ class VigilMatchPolicy:
         "Use the live timer. Vote by seat, never self, or 0 to abstain. Only the room declares a winner."
     )
 
-    def __init__(self):
+    def __init__(self, *, planner=None):
+        self.planner = planner
         self.last_sequence = 0
         self.last_card = None
         self.heard = {}
@@ -85,6 +86,8 @@ class VigilMatchPolicy:
         return self._voice
 
     async def close(self):
+        if self.planner is not None:
+            await self.planner.close()
         if self._perspective and self._perspective.initiative:
             chat = self._perspective.initiative.chat
             if chat:
@@ -116,6 +119,17 @@ class VigilMatchPolicy:
         w, stamp = entry.payload, entry.payload.stamp
         identity = scope(session, stamp)
         key = f"{stamp.day}:{stamp.phase}"
+        if self.planner is not None:
+            views = [entry]
+            if stamp.phase in FIELD:
+                views.extend(session.world.latest_entry(cls, capability_id=cap)
+                             for cap, cls in ((WORK, pb.WorkObservation), (NEARBY, pb.NearbyObservation)))
+            if all(row is not None and row.sequence == entry.sequence and row.payload.stamp == stamp for row in views):
+                work = views[1].payload if len(views) > 1 else pb.WorkObservation()
+                nearby = views[2].payload if len(views) > 2 else pb.NearbyObservation()
+                self.planner.observe(View(entry.sequence, w, work, nearby, pb.CouncilObservation()))
+            if stamp.phase in FIELD:
+                key += f":plan-{self.planner.revision}"
         # A volunteer may have accepted new work while walking. Keep the
         # same private watch memory, but release the earlier objective.
         if stamp.phase in FIELD and self._perspective is not None and self._perspective.review:

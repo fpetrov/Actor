@@ -200,13 +200,58 @@ namespace Actor.Presentation.FordFlat.Editor
             Call(village, "StepCouncil", 4f);
             Call(village, "StepCouncil", 9f);
             Check(Rows(village).Cast<object>().Count() == 12, "the second event rebuilds the six districts");
+            time += 35;
             Write(village, "wolfForm", true);
-            Call(village, "ApplyPatrolWound", me);
-            Check((bool)Call(village, "IsWoundedResident", me), "a transformed traveller can bleed after a patrol hit");
+            Write(village, "morph", 1f);
+            Write(village, "vampireNight", false);
+            VerifyMonsterShot(village, me, lane, stand, target, time, seed, "grounded werewolf");
+            Call(village, "ClearWound", me);
+
+            Write(village, "vampireNight", true);
+            Check((bool)Read(village, "VampireForm"), "the traveller is fully transformed into a vampire at night");
+            var monster = Call(village, "Owner", me);
+            Write(monster, "flightUntil", Time.timeSinceLevelLoad + 4);
+            Check(!(bool)Call(village, "PatrolTargetable", me), "a vampire in flight is deliberately immune");
+            Write(monster, "flightUntil", 0f);
+            VerifyMonsterShot(village, me, lane, stand, target, time + 10, seed + 1, "grounded vampire");
+            VerifyCombatClips(village);
             Write(village, "timeOfDay", .25f);
             Call(village, "ResolveWatchDawn");
             Check(!Rows(village).Cast<object>().Any() && (bool)Call(village, "ResidentFallen", me),
                 "an untreated patrol wound kills at dawn");
+        }
+
+        private static void VerifyMonsterShot(FordVillage village, object monster, object lane, Vector2 stand,
+            Vector2 target, float time, int seed, string form)
+        {
+            Call(village, "StartPatrols", seed, time - 12);
+            var guard = Guard(village, 4);
+            Write(guard, "position", stand);
+            Write(guard, "look", (target - stand).normalized);
+            Write(monster, "at", target);
+            Call(village, "StepPatrolWalk", guard, lane, time, 0f);
+            bool acquired = Phase(guard) == "Aim" && ReferenceEquals(Read(guard, "target"), monster);
+            Call(village, "StepPatrolAim", guard, lane, time + 1.26f, .05f);
+            bool fired = Phase(guard) == "Fire";
+            Call(village, "StepPatrolShot", guard, lane, time + 1.51f);
+            Check(acquired && fired && (bool)Read(Call(village, "Owner", monster), "patrolBleeding"),
+                "a guard spots, shoots and wounds a " + form);
+        }
+
+        private static void VerifyCombatClips(FordVillage village)
+        {
+            var cueType = typeof(FordVillage).GetNestedType("CombatCue", BindingFlags.NonPublic);
+            foreach (object cue in Enum.GetValues(cueType))
+            {
+                var clip = (AudioClip)Call(village, "MakeCombatClip", cue);
+                try
+                {
+                    var pcm = new float[clip.samples];
+                    Check(clip.GetData(pcm, 0) && pcm.All(float.IsFinite) && pcm.Max(Mathf.Abs) > .08f,
+                        cue + " has an audible in-range combat waveform");
+                }
+                finally { UnityEngine.Object.Destroy(clip); }
+            }
         }
 
         private static void CheckArc(FordVillage village, Vector2 from, Vector2 to, int zone)

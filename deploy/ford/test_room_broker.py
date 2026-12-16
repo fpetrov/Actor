@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+import json
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -76,6 +77,111 @@ class RoomBrokerTest(unittest.TestCase):
         self.assertEqual(second["peer"], 2)
         self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Илья"}))
         self.assertNotIn("resumeToken", str(self.call("GET", "/rooms")))
+
+    def test_agent_seats_are_owner_managed_and_survive_rounds(self):
+        launches = []
+
+        def launch(argv, **kwargs):
+            launches.append((argv, kwargs, FakeWorker()))
+            return launches[-1][2]
+
+        self.b.launch = launch
+        self.b.agent_python = "/vigil/bin/python"
+        self.b.max_agents = 1
+        self.b.agent_terra = True
+        self.b.agent_qwen = "http://127.0.0.1:8791"
+        host = self.create(capacity=3)
+        path = "/rooms/" + host["code"]
+        guest = self.call("POST", path + "/join", dict(protocol=room_broker.VERSION, playerName="Марта"))
+
+        def member(grant):
+            return self.worker(host["code"], "redeem", dict(ticket=grant["ticket"]))
+
+        h, g = member(host), member(guest)
+        def beat(started, *seats):
+            return self.worker(host["code"], "beat", dict(started=started, seats=seats, owner=h["peer"]))
+
+        def change(grant, action="add-agent"):
+            return self.call("POST", path + "/" + action,
+                             dict(protocol=room_broker.VERSION, resumeToken=grant["resumeToken"]))
+
+        beat(False, h, g)
+        self.fail(403, lambda: change(guest))
+        with patch.dict("os.environ", FORD_WORKER_KEY="protected", FORD_DTLS_KEY="protected"):
+            room = change(host)
+        self.assertEqual((room["players"], room["agents"], room["pendingAgents"]), (3, 1, 1))
+        self.assertEqual(room["agentPeers"], [3])
+        self.assertNotIn("resumeToken", str(room))
+        cmd, config, agent = launches[-1]
+        self.assertEqual(cmd[1:3], ["-m", "actor_vigil.room_agent"])
+        self.assertNotIn("FORD_DTLS_KEY", config["env"])
+        self.assertNotIn("FORD_WORKER_KEY", config["env"])
+        self.assertEqual(config["env"]["VIGIL_TERRA_BALLOT"], "1")
+        self.assertEqual(config["env"]["VIGIL_COUNCIL_CHAT"], "1")
+        self.assertEqual(config["env"]["VIGIL_TERRA_PLANNING"], "1")
+        self.assertEqual(config["env"]["VIGIL_QWEN_URL"], "http://127.0.0.1:8791")
+        self.fail(503, lambda: change(host))
+        def start(*seats):
+            return self.worker(host["code"], "start", dict(owner=h["peer"], seats=seats))
+
+        self.fail(409, lambda: start(h, g))
+        grant = json.loads(config["env"]["FORD_AGENT_ADMISSION"])
+        bot = member(grant)
+        self.assertTrue(bot["agent"])
+        self.fail(409, lambda: start(h, g))
+        start(h, g, bot)
+        self.fail(409, lambda: change(host, "remove-agent"))
+        beat(True, h, g, bot)
+        beat(False, h, g, bot)
+        self.assertEqual(self.call("GET", path)["pendingAgents"], 0)
+        self.assertTrue(agent.alive)
+        self.assertEqual(change(host, "remove-agent")["agents"], 0)
+        self.assertFalse(agent.alive)
+        self.assertEqual(beat(False, h, g)["expired"], [dict(peer=3, generation=1)])
+
+    def test_phone_can_join_but_cannot_inherit_hosting(self):
+        room = self.create(capacity=3)
+        code = room["code"]
+        phone = self.call("POST", f"/rooms/{code}/join",
+                          dict(protocol=room_broker.VERSION, playerName="Телефон", guestOnly=True))
+        joined = self.worker(code, "redeem", {"ticket": phone["ticket"]})
+        self.assertTrue(joined["guestOnly"])
+        self.worker(code, "beat", dict(owner=phone["peer"], seats=[joined]))
+        self.fail(403, lambda: self.call(
+            "POST", f"/rooms/{code}/add-agent",
+            dict(protocol=room_broker.VERSION, resumeToken=phone["resumeToken"])))
+        self.fail(403, lambda: self.worker(code, "start", dict(owner=phone["peer"], seats=[joined])))
+
+    def test_agent_failure_releases_place_and_empty_room_stops_agents(self):
+        launches = []
+
+        def launch(*args, **kwargs):
+            launches.append(FakeWorker())
+            return launches[-1]
+
+        self.b.launch = launch
+        self.b.agent_python = "/vigil/bin/python"
+        host = self.create()
+        code = host["code"]
+        path = "/rooms/" + code
+        body = dict(protocol=room_broker.VERSION, resumeToken=host["resumeToken"])
+        h = self.worker(code, "redeem", dict(ticket=host["ticket"]))
+        self.worker(code, "beat", dict(owner=h["peer"], seats=[h]))
+        self.call("POST", path + "/add-agent", body)
+        launches[-1].terminate()
+        self.b.sweep()
+        room = self.call("GET", path)
+        self.assertEqual(room["agents"], 0)
+        self.assertTrue(room["agentError"])
+        self.worker(code, "beat", dict(owner=h["peer"], seats=[h], ack=[dict(peer=2, generation=0)]))
+        self.call("POST", path + "/add-agent", body)
+        agent = launches[-1]
+        self.call("POST", path + "/leave", body)
+        self.b.sweep()
+        self.clock += 5
+        self.b.sweep()
+        self.fail(404, lambda: self.call("GET", path))
+        self.assertFalse(agent.alive)
 
     def test_ticket_redeemed_once_and_resume_fenced(self):
         a = self.create()

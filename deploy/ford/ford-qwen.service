@@ -1,0 +1,19 @@
+[Unit]
+Description=Vigil shared Qwen discussion model
+After=network.target
+
+[Service]
+Type=simple
+User=ford-rooms
+Group=ford-rooms
+WorkingDirectory=/opt/actor/ford/qwen
+ExecStart=/opt/actor/ford/qwen/engine/llama-server --model /opt/actor/ford/qwen/Qwen3.5-2B-Q4_K_M.gguf --alias vigil-qwen --host 127.0.0.1 --port 8791 --threads 3 --threads-batch 3 --ctx-size 4096 --parallel 2 --reasoning-budget 0 --no-webui
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -427,6 +427,7 @@ namespace Actor.Presentation
             var pocket = Owner(exile);
             pocket.bag.Stow();
             pocket.wounded = pocket.patrolBleeding = false; pocket.lost = true;
+            PlayCombat(CombatCue.Death, exile.at);
             exile.figure.enabled = exile.breath.enabled = false;
             if (pocket.hand) pocket.hand.enabled = false;
             SwitchFromFallenTraveller();

@@ -208,6 +208,13 @@ namespace Actor.Presentation
                 end=victim.at,fired=now,ink=Place("Тупой болт",flightBolt,shooter.at,0,false)};
             bolt.duration=Mathf.Max(.06f,Vector2.Distance(bolt.start,bolt.end)/300);
             watchBolts.Add(bolt);
+            PlayCombat(CombatCue.Crossbow, shooter.at);
+            if (NetAuthority)
+                foreach (var seat in netSeats)
+                {
+                    Vector2? eye = NetViewpoint(seat.Value);
+                    if (NetInRange(eye,bolt.start) && NetInRange(eye,bolt.end)) netUrgent.Add(seat.Key);
+                }
         }
         void Restrain(Resident person,Resident setter,FordItem cause,float now,float duration)
         {

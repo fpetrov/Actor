@@ -17,8 +17,10 @@ namespace Actor.Presentation
     public sealed class FordLobbyInfo
     {
         public string code,name;
-        public int players,capacity;
-        public bool ready,started;
+        public int players,capacity,agents,pendingAgents;
+        public int[] agentPeers;
+        public bool ready,started,agentsEnabled;
+        public string agentError;
     }
 
     // One authority per village. Reliable gameplay and unreliable movement use separate UTP pipelines.
@@ -39,6 +41,15 @@ namespace Actor.Presentation
         public string Status { get; private set; } = "";
         public string RoomCode { get; private set; } = "";
         public IReadOnlyList<FordLobbyInfo> Rooms { get; private set; } = Array.Empty<FordLobbyInfo>();
+        public FordLobbyInfo RoomInfo { get; private set; }
+        public bool ChangingAgents { get; private set; }
+        public static bool CanHostRooms => Application.platform!=RuntimePlatform.Android;
+        public bool CanManageAgents => CanHostRooms && IsClientReady && LocalPeer==OwnerPeer && !RoundStarted &&
+            !ChangingAgents && RoomInfo?.agentsEnabled==true;
+        public bool CanStartLobby => CanHostRooms && IsClientReady && LocalPeer==OwnerPeer && !RoundStarted && !ChangingAgents &&
+            Peers.Length>=2 && (RoomInfo==null || RoomInfo.pendingAgents==0 &&
+                Peers.Length<=RoomInfo.players && (RoomInfo.agentPeers==null ||
+                    Array.TrueForAll(RoomInfo.agentPeers,peer=>Array.IndexOf(Peers,peer)>=0)));
         public ulong RttMs => IsClientReady ? transport.GetCurrentRtt(NetworkManager.ServerClientId) : 0;
         public event Action<int,string> PeerJoined;
         public event Action<int> PeerLeft, PeerExpired;
@@ -50,7 +61,9 @@ namespace Actor.Presentation
         private int capacity,epoch,pendingAdmissions,admissionBurst;
         private float admissionWindow;
         private bool quitting,refreshing,scheduledBeat,creatorReleased;
-        private float nextBeat;
+        private float nextBeat,nextRoomRefresh;
+        private bool readingRoom,authorizingStart;
+        private int roomRequestVersion;
         private readonly HashSet<int> formerlyAdmitted = new();
         private readonly Dictionary<ulong,Member> members = new();
         private readonly Dictionary<int,ulong> links = new();
@@ -60,13 +73,13 @@ namespace Actor.Presentation
         private const string RosterTag="ford/r", CommandTag="ford/c", StateTag="ford/s", InputTag="ford/i", MotionTag="ford/m";
 
         private const int RoomProtocol=4;
-        [Serializable] private class Request { public int protocol=RoomProtocol,capacity; public string name,playerName,resumeToken,ticket; }
+        [Serializable] private class Request { public int protocol=RoomProtocol,capacity; public string name,playerName,resumeToken,ticket; public bool guestOnly; }
         [Serializable] private class Admission { public string code,host,ticket,resumeToken,serverName; public int peer,port,protocol; public bool ready,secure; }
         [Serializable] private class Listings { public FordLobbyInfo[] rooms; }
         [Serializable] private class Problem { public string error; }
         [Serializable] private class Receipt { public int peer,generation; }
-        [Serializable] private sealed class Member:Receipt { public string name; [NonSerialized] public float since; [NonSerialized] public int movements,commands; }
-        [Serializable] private class Heartbeat { public bool started; public Member[] seats; public Receipt[] ack; }
+        [Serializable] private sealed class Member:Receipt { public string name; public bool agent,guestOnly; [NonSerialized] public float since; [NonSerialized] public int movements,commands; }
+        [Serializable] private class Heartbeat { public bool started; public int owner; public Member[] seats; public Receipt[] ack; }
         [Serializable] private class BeatResult { public Receipt[] expired; }
         [Serializable] private class Roster { public bool started; public Member[] seats; public int owner; }
         internal static string Arg(string name,string fallback="")
@@ -115,6 +128,18 @@ namespace Actor.Presentation
                 yield break;
             }
             yield return null;
+            if(Application.isBatchMode && Arg("--control-mode")=="actor")
+            {
+                string admission=Environment.GetEnvironmentVariable("FORD_AGENT_ADMISSION");
+                if(!string.IsNullOrEmpty(admission))
+                {
+                    Environment.SetEnvironmentVariable("FORD_AGENT_ADMISSION",null);
+                    Busy=true;
+                    yield return AcceptGrant(++epoch,JsonUtility.FromJson<Admission>(admission));
+                    if(!IsClientReady) Application.Quit(4);
+                    yield break;
+                }
+            }
             string join=Arg("--ford-join"), create=Arg("--ford-create"), name=Arg("--ford-name","Путник");
             if(join.Length!=0) JoinRoom(join,name);
             else if(create.Length!=0) CreateRoom(create,name,int.TryParse(Arg("--ford-capacity"),out int n)?n:8);
@@ -252,6 +277,7 @@ namespace Actor.Presentation
                 return;
             }
             if(!IsClientReady) return;
+            ResetRoomInfo();
             ResetRoster();
             if(!Busy && !string.IsNullOrEmpty(RoomCode) && !string.IsNullOrEmpty(resumeToken))
                 StartCoroutine(Resume(++epoch));
@@ -267,7 +293,16 @@ namespace Actor.Presentation
         {
             Peers=new int[names.Count]; names.Keys.CopyTo(Peers,0); Array.Sort(Peers);
             if(IsAuthority && !creatorReleased && !formerlyAdmitted.Contains(1)) OwnerPeer=1;
-            else if(!names.ContainsKey(OwnerPeer)) OwnerPeer=Peers.Length==0?0:Peers[0];
+            else if(!names.ContainsKey(OwnerPeer))
+            {
+                OwnerPeer=0;
+                foreach(int peer in Peers)
+                {
+                    if(IsAuthority && (members[links[peer]].agent || members[links[peer]].guestOnly)) continue;
+                    OwnerPeer=peer;
+                    break;
+                }
+            }
         }
         private Member[] OnlineMembers()
         {
@@ -284,14 +319,34 @@ namespace Actor.Presentation
 
         private void Update()
         {
-            if(IsAuthority && !scheduledBeat && Time.realtimeSinceStartup>=nextBeat) StartCoroutine(Beat());
+            if(IsAuthority && !scheduledBeat && !authorizingStart && Time.realtimeSinceStartup>=nextBeat) StartCoroutine(Beat());
         }
+        internal void AuthorizeWatchStart(int peer,Action begin)
+        {
+            if(!IsAuthority || RoundStarted || authorizingStart || peer!=OwnerPeer || Peers.Length<2) return;
+            StartCoroutine(ReserveWatchStart(peer,begin));
+        }
+        private IEnumerator ReserveWatchStart(int peer,Action begin)
+        {
+            authorizingStart=true;
+            while(scheduledBeat) yield return null;
+            if(peer==OwnerPeer && Peers.Length>=2)
+            {
+                var body=new Heartbeat{owner=peer,seats=OnlineMembers()};
+                yield return Http(callbackUrl+"/start",body,true,(json,_)=>{
+                    if(json!=null && OwnerPeer==peer) begin();
+                });
+            }
+            authorizingStart=false;
+            nextBeat=0;
+        }
+
         private IEnumerator Beat()
         {
             scheduledBeat=true;
             nextBeat=Time.realtimeSinceStartup+2;
             var acks=expiredAcks.ToArray();
-            var body=new Heartbeat{started=RoundStarted,seats=OnlineMembers(),ack=acks};
+            var body=new Heartbeat{started=RoundStarted,owner=OwnerPeer,seats=OnlineMembers(),ack=acks};
             yield return Http(callbackUrl+"/beat",body,true,(json,_)=>{
                 if(json==null) return;
                 foreach(var a in acks) expiredAcks.Remove(a);
@@ -355,14 +410,51 @@ namespace Actor.Presentation
             });
             refreshing=false;
         }
+        public void RefreshRoom()
+        {
+            if(IsClientReady && !readingRoom && !ChangingAgents && Time.realtimeSinceStartup>=nextRoomRefresh)
+                StartCoroutine(ReadRoom(epoch,RoomCode));
+        }
+        private IEnumerator ReadRoom(int serial,string room)
+        {
+            readingRoom=true;
+            int requestVersion=roomRequestVersion;
+            nextRoomRefresh=Time.realtimeSinceStartup+1;
+            yield return Http(BaseUrl.TrimEnd('/')+"/rooms/"+room,null,false,(json,_)=>{
+                if(serial==epoch && requestVersion==roomRequestVersion && !ChangingAgents && json!=null) RoomInfo=JsonUtility.FromJson<FordLobbyInfo>(json);
+            });
+            if(serial==epoch) readingRoom=false;
+        }
+        public void ChangeAgents(bool add)
+        {
+            if(CanManageAgents) StartCoroutine(UpdateAgents(epoch,RoomCode,resumeToken,add));
+        }
+        private IEnumerator UpdateAgents(int serial,string room,string token,bool add)
+        {
+            ChangingAgents=true;
+            roomRequestVersion++;
+            Status=add?"Приглашаем агента…":"Освобождаем место…";
+            string route=add?"add-agent":"remove-agent";
+            yield return Http(BaseUrl.TrimEnd('/')+"/rooms/"+room+"/"+route,new Request{resumeToken=token},false,(json,error)=>{
+                if(serial!=epoch) return;
+                if(json!=null) RoomInfo=JsonUtility.FromJson<FordLobbyInfo>(json);
+                Status=error??"В деревне";
+            });
+            if(serial==epoch)
+            {
+                ChangingAgents=false;
+                nextRoomRefresh=0;
+            }
+        }
+
         public void CreateRoom(string lobbyName,string playerName,int maxPlayers)
         {
-            BeginAdmission("rooms",new Request{name=lobbyName,playerName=playerName,capacity=maxPlayers});
+            if(CanHostRooms) BeginAdmission("rooms",new Request{name=lobbyName,playerName=playerName,capacity=maxPlayers});
         }
         public void JoinRoom(string code,string playerName)
         {
             if(string.IsNullOrWhiteSpace(code)) { Status="Введите код комнаты"; return; }
-            BeginAdmission("rooms/"+UnityWebRequest.EscapeURL(code.Trim().ToUpperInvariant())+"/join",new Request{playerName=playerName});
+            BeginAdmission("rooms/"+UnityWebRequest.EscapeURL(code.Trim().ToUpperInvariant())+"/join",new Request{playerName=playerName,guestOnly=!CanHostRooms});
         }
         private void BeginAdmission(string route,Request body)
         {
@@ -383,17 +475,19 @@ namespace Actor.Presentation
                 if(grant!=null) yield return Discard(grant.code,grant.resumeToken);
                 yield break;
             }
-            if(grant!=null)
+            if(grant!=null) yield return AcceptGrant(serial,grant);
+            else Busy=false;
+        }
+        private IEnumerator AcceptGrant(int serial,Admission grant)
+        {
+            RoomCode=grant.code; LocalPeer=grant.peer; resumeToken=grant.resumeToken;
+            yield return Connect(serial,grant);
+            if(serial!=epoch) yield break;
+            if(!IsClientReady)
             {
-                RoomCode=grant.code; LocalPeer=grant.peer; resumeToken=grant.resumeToken;
-                yield return Connect(serial,grant);
-                if(serial!=epoch) yield break;
-                if(!IsClientReady)
-                {
-                    string room=RoomCode, secret=resumeToken;
-                    ResetClient();
-                    yield return Discard(room,secret);
-                }
+                string room=RoomCode, secret=resumeToken;
+                ResetClient();
+                yield return Discard(room,secret);
             }
             if(serial==epoch) Busy=false;
         }
@@ -477,8 +571,15 @@ namespace Actor.Presentation
         private void ResetClient()
         {
             RoomCode=""; resumeToken=null; LocalPeer=0;
+            ResetRoomInfo();
             ResetRoster();
             if(manager && manager.IsListening) manager.Shutdown();
+        }
+
+        private void ResetRoomInfo()
+        {
+            RoomInfo=null; ChangingAgents=readingRoom=false; nextRoomRefresh=0;
+            roomRequestVersion++;
         }
 
         private void RegisterMessages()

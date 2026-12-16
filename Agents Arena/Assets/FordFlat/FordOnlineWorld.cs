@@ -36,7 +36,8 @@ namespace Actor.Presentation
             foreach(int i in rows)
             { var f=hearthPrints[i]; NetPoint(w,f.at); NetPoint(w,f.direction); w.Write(f.paw); w.Write(f.rightBoot); w.Write((byte)f.kind); w.Write(t-f.born); }
         }
-        private void NetReadGround(BinaryReader r,float t)
+        private readonly List<(Vector2 Start,Vector2 End,float Fired)> previousBolts=new();
+        private void NetReadGround(BinaryReader r,float t,bool initial)
         {
             int count=r.ReadUInt16();
             for(int i=0;i<count;i++)
@@ -68,10 +69,15 @@ namespace Actor.Presentation
                 dustCircles[i].at=at; dustCircles[i].sown=t-age;
             }
             while(dustCircles.Count>count) { int i=dustCircles.Count-1; Destroy(dustCircles[i].ink.gameObject); dustCircles.RemoveAt(i); }
+            previousBolts.Clear();
+            foreach (var bolt in watchBolts) previousBolts.Add((bolt.start,bolt.end,bolt.fired));
             count=r.ReadUInt16();
             for(int i=0;i<count;i++)
             {
                 var start=NetPoint(r); var end=NetPoint(r); float age=r.ReadSingle(), duration=r.ReadSingle();
+                if (!initial && age>=0 && age<.25f &&
+                    !previousBolts.Exists(b=>b.Start==start && b.End==end && Mathf.Abs(b.Fired-(t-age))<.22f))
+                    PlayCombat(CombatCue.Crossbow,start);
                 if(i==watchBolts.Count) watchBolts.Add(new WatchBolt{ink=Place("Тупой болт",flightBolt,start,0,false)});
                 var b=watchBolts[i]; b.start=start; b.end=end; b.fired=t-age; b.duration=duration;
             }

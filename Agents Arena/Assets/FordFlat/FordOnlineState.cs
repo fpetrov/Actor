@@ -118,8 +118,15 @@ namespace Actor.Presentation
 
                 netPoses.TryGetValue(p,out var pose); pose.job=job; pose.wolf=r.ReadByte()!=0; pose.morph=r.ReadByte()/255f;
                 byte condition=r.ReadByte(); bool visible=(condition&8)!=0;
+                bool stayedVisible=visible && netInSight.Contains(p);
                 if(visible) { if(netInSight.Add(p) || initial) p.at=position; } else netInSight.Remove(p);
-                var a=Owner(p); a.wounded=(condition&1)!=0; a.patrolBleeding=(condition&32)!=0; a.lost=(condition&2)!=0;
+                var a=Owner(p);
+                if (!initial && (me || stayedVisible))
+                {
+                    if ((condition&2)!=0 && !a.lost) PlayCombat(CombatCue.Death,position);
+                    else if ((condition&1)!=0 && !a.wounded) PlayCombat(CombatCue.Wound,position);
+                }
+                 a.wounded=(condition&1)!=0; a.patrolBleeding=(condition&32)!=0; a.lost=(condition&2)!=0;
                 if((condition&4)!=0) councilExiles.Add(p); else councilExiles.Remove(p);
                 a.snareEnd=t+r.ReadSingle(); a.snareLength=r.ReadSingle(); a.restraint=(FordItem)r.ReadByte(); a.hurtAt=t-r.ReadSingle();
                 FordItem equipped=(FordItem)r.ReadByte(); string actionName=r.ReadString(); pose.actionAt=t-r.ReadSingle();
@@ -168,7 +175,7 @@ namespace Actor.Presentation
                 if(s.remains) s.remains.enabled=s.debris;
             }
             IndexSolidAltars();
-            NetReadGround(r,t); NetReadCouncil(r,t); NetReadFauna(r); NetReadCraftState(r);
+            NetReadGround(r,t,initial); NetReadCouncil(r,t); NetReadFauna(r); NetReadCraftState(r);
             if (fromPatrolBriefing && !CouncilActive && localResident != null && !ResidentFallen(localResident))
             {
                 localResident.at = feet = previousFeet = predictedGround = cameraFocus = arrival;

@@ -255,7 +255,9 @@ namespace Actor.Presentation
         {
             if (victim==null || !satchelReady || IsWoundedResident(victim) || ResidentFallen(victim) || IsBatFlying(victim)) return false;
             var owner=Owner(victim);
-            owner.wounded=true; owner.hurtAt=Time.timeSinceLevelLoad; owner.bag.Stow(); return true;
+            owner.wounded=true; owner.hurtAt=Time.timeSinceLevelLoad; owner.bag.Stow();
+            PlayCombat(CombatCue.Wound, victim.at);
+            return true;
         }
         bool WolfCanLunge => satchelReady && wolfForm && !ChangingShape && ResidentCanAct(localResident) &&
             pocketOwners.TryGetValue(localResident,out var hunter) && hunter.lungeReady<=Time.timeSinceLevelLoad;
@@ -322,10 +324,12 @@ namespace Actor.Presentation
         void SatchelDawn()
         {
             if (!satchelReady) return;
-            foreach (var a in pocketOwners.Values)
+            foreach (var entry in pocketOwners)
             {
+                var a = entry.Value;
                 if (!a.wounded) continue;
                 a.wounded=a.patrolBleeding=false; a.lost=true;
+                PlayCombat(CombatCue.Death, entry.Key.at);
             }
         }
 
@@ -439,6 +443,7 @@ namespace Actor.Presentation
                 case FordItem.AshSeal:
                     var victim=Owner(a.focus);
                     victim.lost=true; victim.wounded=victim.patrolBleeding=false; victim.hurtAt=now; victim.bag.Stow();
+                    PlayCombat(CombatCue.Death, a.focus.at);
                     ItemNotice("Пепельная печать погасила жизнь"); CheckWatchAfterLoss(); break;
                 case FordItem.MirrorCharm:
                     RememberReflection(a.focus);

@@ -525,6 +525,7 @@ namespace Actor.Presentation
         private void DisposeCrafts()
         {
             foreach (var tone in tones) if (tone) Destroy(tone);
+            foreach (var clip in combatClips) if (clip) Destroy(clip);
         }
     }
 }

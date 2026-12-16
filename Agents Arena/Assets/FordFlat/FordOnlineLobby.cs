@@ -93,7 +93,7 @@ namespace Actor.Presentation
             }
             if (!onlineMenu) return false;
             var p=LobbyPage(w,h);
-            var layout=new LobbyLayout(p);
+            var layout=new LobbyLayout(p,!FordNetSession.CanHostRooms);
 #if (UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN) && !UNITY_EDITOR && !UNITY_SERVER
             if (UpdateInput(p,false,click,point,s)) return true;
 #endif
@@ -122,8 +122,15 @@ namespace Actor.Presentation
             if (!string.IsNullOrEmpty(s.RoomCode))
             {
                 EditLobbyField(LobbyField.None);
+                s.RefreshRoom();
+                var room=s.RoomInfo;
                 if (hit(layout.Invite)) GUIUtility.systemCopyBuffer=s.RoomCode;
-                if (hit(layout.Start) && NetGuest && s.IsClientReady && s.Peers.Length>=2 && s.LocalPeer==s.OwnerPeer && !WatchRunning)
+                if (!WatchRunning && s.CanManageAgents)
+                {
+                    if (hit(layout.AgentAdd) && room.players<room.capacity) s.ChangeAgents(true);
+                    if (hit(layout.AgentRemove) && room.agents>0) s.ChangeAgents(false);
+                }
+                if (hit(layout.Start) && NetGuest && s.CanStartLobby && !WatchRunning)
                 { NetSendCommand(NetStart); CloseOnlineMenu(); }
                 if (hit(layout.Leave)) { s.LeaveRoom(); lobbyPage=0; }
                 return true;
@@ -137,11 +144,11 @@ namespace Actor.Presentation
 
             var seats=layout.Seats;
             if (hit(layout.Name)) EditLobbyField(LobbyField.Name);
-            else if (hit(layout.Room)) EditLobbyField(LobbyField.Room);
+            else if (FordNetSession.CanHostRooms && hit(layout.Room)) EditLobbyField(LobbyField.Room);
             else if (hit(layout.Code)) EditLobbyField(LobbyField.Code);
             else if (click) EditLobbyField(LobbyField.None);
-            if (hit(seats)) lobbyCapacity=lobbyCapacity==8?2:lobbyCapacity+1;
-            if (hit(layout.Create) && lobbyName.Trim().Length>0 && newRoomName.Trim().Length>0)
+            if (FordNetSession.CanHostRooms && hit(seats)) lobbyCapacity=lobbyCapacity==8?2:lobbyCapacity+1;
+            if (FordNetSession.CanHostRooms && hit(layout.Create) && lobbyName.Trim().Length>0 && newRoomName.Trim().Length>0)
                 s.CreateRoom(newRoomName.Trim(),lobbyName.Trim(),lobbyCapacity);
             if (hit(layout.Join) && joinCode.Length==6 && lobbyName.Trim().Length>0)
                 s.JoinRoom(joinCode,lobbyName.Trim());
@@ -177,7 +184,7 @@ namespace Actor.Presentation
         private void DrawOnlineMenu(float w,float h,FordNetSession s,Vector2 pointer)
         {
             var p=LobbyPage(w,h);
-            var layout=new LobbyLayout(p);
+            var layout=new LobbyLayout(p,!FordNetSession.CanHostRooms);
             HudPanel(p);
 #if (UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN) && !UNITY_EDITOR && !UNITY_SERVER
             if (updatePage) { DrawUpdate(p); return; }
@@ -190,14 +197,35 @@ namespace Actor.Presentation
             {
                 HudText(p.x+13,p.y+35,"Код для друзей",HudMuted);
                 LobbyButton(layout.Invite,s.RoomCode+"   ·   Копировать");
-                int y=MobileTouchActive?101:84;
+                int y=MobileTouchActive?96:81;
                 for(int i=0;i<s.Peers.Length;i++)
                 {
                     int peer=s.Peers[i]; float col=i<4?p.x+16:p.center.x+4;
-                    HudText(col,p.y+y+20*(i%4),FitInk(s.GetName(peer),p.width*.5f-22),peer==s.LocalPeer?HudJade:HudPaper);
+                    HudText(col,p.y+y+Mathf.Min(19,(layout.AgentAdd.y-p.y-y-12)/4)*(i%4),FitInk(s.GetName(peer),p.width*.5f-22),peer==s.LocalPeer?HudJade:HudPaper);
                 }
-                bool canStart=NetGuest && s.IsClientReady && !WatchRunning && s.LocalPeer==s.OwnerPeer && s.Peers.Length>=2;
-                LobbyButton(layout.Start,WatchRunning?"Дозор идёт":s.LocalPeer!=s.OwnerPeer?"Дозор созывает хозяин":s.Peers.Length<2?"Ждём второго путника":"Начать дозор",canStart);
+                var room=s.RoomInfo;
+                if (!WatchRunning && room!=null)
+                {
+                    bool owner=FordNetSession.CanHostRooms && s.LocalPeer==s.OwnerPeer;
+                    if (owner && room.agentsEnabled)
+                    {
+                        LobbyButton(layout.AgentAdd,"+ Агент",s.CanManageAgents && room.players<room.capacity);
+                        LobbyButton(layout.AgentRemove,"− Агент",s.CanManageAgents && room.agents>0);
+                    }
+                    string summary=!room.agentsEnabled?"Агенты на сервере недоступны":
+                        room.pendingAgents>0?"Подключаются агенты: "+room.pendingAgents:
+                        !string.IsNullOrEmpty(room.agentError)?room.agentError:
+                        room.agents>0?"Агентов: "+room.agents+"   ·   Серверные игроки":
+                        "Серверные игроки занимают свободные места";
+                    float yStatus=owner && room.agentsEnabled?layout.AgentAdd.yMax+2:layout.AgentAdd.y+3;
+                    HudCenter(p.center.x,yStatus,FitInk(summary,p.width-26),HudMuted);
+                }
+                bool canStart=NetGuest && s.CanStartLobby && !WatchRunning;
+                string start=WatchRunning?"Дозор идёт":s.LocalPeer!=s.OwnerPeer?"Дозор созывает хозяин":
+                    room?.pendingAgents>0 || s.ChangingAgents?"Ждём подключения агентов":
+                    s.Peers.Length<2?"Ждём второго путника":WatchFinished?"Новый дозор":"Начать дозор";
+                if (FordNetSession.CanHostRooms) LobbyButton(layout.Start,start,canStart);
+                else HudCenter(layout.Start.center.x,layout.Start.y+9,FitInk(start,layout.Start.width),HudMuted);
                 LobbyButton(layout.Leave,"Покинуть комнату");
             }
             else if (s.Busy)
@@ -208,11 +236,14 @@ namespace Actor.Presentation
             {
 
                 var label=layout.Label(LobbyField.Name); HudText(label.x,label.y,"Имя",HudMuted); LobbyEntry(layout.Name,LobbyField.Name);
-                var room=layout.Label(LobbyField.Room); HudText(room.x,room.y,"Комната",HudMuted); LobbyEntry(layout.Room,LobbyField.Room);
-                var capacity=layout.Seats;
-                LobbyButton(capacity,MobileTouchActive ? "Мест: "+lobbyCapacity : lobbyCapacity.ToString());
-                if (capacity.Contains(pointer)) Hover("Мест в комнате","Щелчок меняет вместимость · от 2 до 8");
-                LobbyButton(layout.Create,"Создать",!s.Busy && newRoomName.Trim().Length>0 && lobbyName.Trim().Length>0);
+                if (FordNetSession.CanHostRooms)
+                {
+                    var room=layout.Label(LobbyField.Room); HudText(room.x,room.y,"Комната",HudMuted); LobbyEntry(layout.Room,LobbyField.Room);
+                    var capacity=layout.Seats;
+                    LobbyButton(capacity,MobileTouchActive ? "Мест: "+lobbyCapacity : lobbyCapacity.ToString());
+                    if (capacity.Contains(pointer)) Hover("Мест в комнате","Щелчок меняет вместимость · от 2 до 8");
+                    LobbyButton(layout.Create,"Создать",!s.Busy && newRoomName.Trim().Length>0 && lobbyName.Trim().Length>0);
+                }
                 var join=layout.Label(LobbyField.Code); HudText(join.x,join.y,"Код",HudMuted); LobbyEntry(layout.Code,LobbyField.Code);
                 LobbyButton(layout.Join,"Войти",!s.Busy && joinCode.Length==6 && lobbyName.Trim().Length>0);
                 var header=layout.Header;

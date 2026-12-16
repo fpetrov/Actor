@@ -62,7 +62,12 @@ namespace Actor.Presentation
                     lobby.Refresh,lobby.Download,lobby.Close,lobby.Next};
                 for (int i=0;i<lobby.Count;i++) fields.Add(lobby.RoomAt(i));
                 Group(page,fields);
-                Group(page,new List<Rect>{lobby.Invite,lobby.Start,lobby.Leave,lobby.Close});
+                var phoneGuest=new LobbyLayout(page,true);
+                var guestFields=new List<Rect>{phoneGuest.Name,phoneGuest.Code,phoneGuest.Join,phoneGuest.Refresh,
+                    phoneGuest.Download,phoneGuest.Close,phoneGuest.Next};
+                for (int i=0;i<phoneGuest.Count;i++) guestFields.Add(phoneGuest.RoomAt(i));
+                Group(page,guestFields);
+                Group(page,new List<Rect>{lobby.Invite,lobby.AgentAdd,lobby.AgentRemove,lobby.Start,lobby.Leave,lobby.Close});
 
                 var bark=CouncilBark(w,h);
                 Group(bark,new List<Rect>{CouncilLine(bark),CouncilReply(bark,0),CouncilReply(bark,1),CouncilReply(bark,2)});

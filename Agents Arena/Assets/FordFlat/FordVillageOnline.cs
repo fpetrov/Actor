@@ -293,7 +293,7 @@ namespace Actor.Presentation
             netLastCommand[peer]=seq;
             try
             {
-                if(op==NetStart) { if(peer==net.OwnerPeer) NetStartWatch(); }
+                if(op==NetStart) { if(!WatchRunning) net.AuthorizeWatchStart(peer,NetStartWatch); }
                 else if(op==40) NetCraftCommand(peer,r);
                 else WithNetPeer(peer,()=>NetAction(peer,op,r));
                 // Voice uses the normal reliable snapshot cadence. A forced
@@ -414,7 +414,7 @@ namespace Actor.Presentation
         {
             var keys=vigilControl ? null : Keyboard.current;
             if (!vigilControl) UpdateFlatHudInput();
-            if(keys?.f3Key.wasPressedThisFrame==true && !HudConsumesInput && !CouncilActive && !CraftOpen) NetSendCommand(NetStart);
+            if(keys?.f3Key.wasPressedThisFrame==true && net.CanStartLobby && !HudConsumesInput && !CouncilActive && !CraftOpen) NetSendCommand(NetStart);
             NetCraftFrame(time,dt,!vigilControl && !OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !WatchFinished && ResidentCanAct(localResident));
             if (vigilControl) PumpVigilControl();
             bool canInput=!OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !CraftConsumesInput && !CraftOpen && !WatchFinished;

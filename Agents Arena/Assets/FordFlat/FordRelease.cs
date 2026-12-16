@@ -12,8 +12,8 @@ namespace Actor.Presentation
     public static class FordRelease
     {
         public const string Product = "Vigil";
-        public const string VersionName = "0.14.1";
-        public const int Sequence = 5;
+        public const string VersionName = "0.14.2";
+        public const int Sequence = 6;
         public const string Origin = "https://agents.looksmaxxing.win/downloads/ford/";
         private const string PublicModulus = "nvNYJ4w9njAdGb7ax0nH4u/YRkQWJrCmy8H1cBLiBn6cgZDK773XuQOVsods3lhud6guwF5+cfpmkHWYSrBxUTsyv4JVPy9rwTl5v0Bk2gsi8CxIV3saPKPzbs+WDRpY3f+8uVfI50jkTEFvV7b9K6lGII+vZP2r/za0Obw04FDA4IP5Xh2GjV5Yf5tkFIq3Re4GvAaaplYGarQco26TJUxuM7vVcfg9BsZFRHQfXfZs4tCMoAKKh1d/KPttWBFusM/O5EweQF5SO9QXdCL6pMXkg8UjWjRMRvBRdJkbr0ZjPGdsN+tlhldFdcCoVFlslGTcdZahXTw/CyjMzQRBgM6Ezw4h19nIao3q8cQxNbEAMqng7Gr+So0g2VvbDJ3BI3rdfkM0YJNYcfdOzQy+agJ5+XsP25hP2XvM128R2N0Kt+z0CpUfdsyfyVtBlusmjvdH0AvHzvWEciBPElKJb84+NMCatW1GhhvEtPyKSQ76W1wON7aupec/xfI9OQI/";
         public const long MaxArchiveBytes = 768L * 1024 * 1024;
