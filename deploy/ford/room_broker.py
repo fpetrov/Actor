@@ -78,13 +78,15 @@ class Room:
     empty_since: float = 0
     owner: int = 0
     agent_error: str = ""
+    invite_only: bool = False
+    wait_for_full: bool = False
 
     def public(self, agents_enabled):
         agents = [seat for seat in self.seats.values() if seat.agent is not None]
         return dict(agentsEnabled=agents_enabled, agents=len(agents), agentError=self.agent_error,
                     pendingAgents=sum(not seat.online for seat in agents),
                     agentPeers=[seat.number for seat in agents], code=self.code, name=self.name, capacity=self.capacity, players=len(self.seats),
-                    ready=self.ready, started=self.started)
+                    ready=self.ready, started=self.started, waitForFull=self.wait_for_full)
 
 
 class Broker:
@@ -147,6 +149,11 @@ class Broker:
         capacity = data.get("capacity")
         if type(capacity) is not int or not 2 <= capacity <= 8:
             reject(400, "В комнате могут играть от 2 до 8 путников")
+        agents = data.get("agents", 0)
+        if type(agents) is not int or not 0 <= agents < capacity:
+            reject(400, "Оставьте хотя бы одно место для хозяина")
+        if agents:
+            self.check_agent_capacity(agents)
         taken = {r.port for r in self.rooms.values()} | {r.port for r, _ in self.stopping}
         port = next((p for p in self.ports if p not in taken), None)
         if port is None:
@@ -169,8 +176,17 @@ class Broker:
         except OSError:
             reject(503, "Не удалось открыть деревню")
         now = self.now()
-        room = self.rooms[code] = Room(code, name, capacity, port, secret, now, proc, now)
-        return self.join(room, player)
+        room = Room(code, name, capacity, port, secret, now, proc, now,
+                    invite_only=data.get("inviteOnly") is True, wait_for_full=data.get("waitForFull") is True)
+        host = self.join(room, player)
+        try:
+            for _ in range(agents):
+                self.launch_agent(room)
+        except Failure:
+            self.stop_room(room, now)
+            raise
+        self.rooms[code] = room
+        return host
 
     def find_seat(self, room, data):
         token = data.get("resumeToken")
@@ -191,32 +207,8 @@ class Broker:
         if not self.agents_enabled:
             reject(503, "Агенты на сервере недоступны")
         if add:
-            count = sum(seat.agent is not None for r in self.rooms.values() for seat in r.seats.values())
-            if count + len(self.stopping_agents) >= self.max_agents:
-                reject(503, "Все агенты сейчас заняты")
-            number = next((n for n in range(1, room.capacity + 1)
-                           if "Агент " + str(n) not in {seat.name for seat in room.seats.values()}), room.capacity)
-            grant = self.join(room, "Агент " + str(number))
-            seat = room.seats[grant["peer"]]
-            seat.expires = self.now() + AGENT_START_TIMEOUT
-            env = {key: os.environ[key] for key in ("PATH", "HOME", "LANG", "TMPDIR") if key in os.environ}
-            env["FORD_AGENT_ADMISSION"] = json.dumps(grant)
-            env["VIGIL_COUNCIL_CHAT"] = "1"
-            if self.agent_terra:
-                env["VIGIL_TERRA_BALLOT"] = "1"
-                env["VIGIL_TERRA_PLANNING"] = "1"
-            if self.agent_qwen:
-                env["VIGIL_QWEN_URL"] = self.agent_qwen
-            api = self.agent_api or self.callback
-            stem = self.logs / (room.code + "-agent-" + str(seat.number))
-            args = [self.agent_python, "-m", "actor_vigil.room_agent", self.exe, api, str(stem)]
-            try:
-                with stem.with_suffix(".log").open("ab") as log:
-                    seat.agent = self.launch(args, env=env, cwd=str(Path(self.exe).resolve().parent),
-                                             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
-            except OSError:
-                del room.seats[seat.number]
-                reject(503, "Не удалось запустить агента")
+            self.check_agent_capacity(1)
+            self.launch_agent(room)
         else:
             seat = next((seat for seat in reversed(room.seats.values()) if seat.agent is not None), None)
             if seat is None:
@@ -224,6 +216,38 @@ class Broker:
             self.expire(room, seat)
         room.agent_error = ""
         return room.public(self.agents_enabled)
+
+    def check_agent_capacity(self, requested):
+        if not self.agents_enabled:
+            reject(503, "Агенты на сервере недоступны")
+        count = sum(seat.agent is not None for room in self.rooms.values() for seat in room.seats.values())
+        if count + len(self.stopping_agents) + requested > self.max_agents:
+            reject(503, "Столько агентов сейчас недоступно. Выберите меньше или попробуйте позже.")
+
+    def launch_agent(self, room):
+        number = next((n for n in range(1, room.capacity + 1)
+                       if "Агент " + str(n) not in {seat.name for seat in room.seats.values()}), room.capacity)
+        grant = self.join(room, "Агент " + str(number))
+        seat = room.seats[grant["peer"]]
+        seat.expires = self.now() + AGENT_START_TIMEOUT
+        env = {key: os.environ[key] for key in ("PATH", "HOME", "LANG", "TMPDIR") if key in os.environ}
+        env["FORD_AGENT_ADMISSION"] = json.dumps(grant)
+        env["VIGIL_COUNCIL_CHAT"] = "1"
+        if self.agent_terra:
+            env["VIGIL_TERRA_BALLOT"] = "1"
+            env["VIGIL_TERRA_PLANNING"] = "1"
+        if self.agent_qwen:
+            env["VIGIL_QWEN_URL"] = self.agent_qwen
+        api = self.agent_api or self.callback
+        stem = self.logs / (room.code + "-agent-" + str(seat.number))
+        args = [self.agent_python, "-m", "actor_vigil.room_agent", self.exe, api, str(stem)]
+        try:
+            with stem.with_suffix(".log").open("ab") as log:
+                seat.agent = self.launch(args, env=env, cwd=str(Path(self.exe).resolve().parent),
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        except OSError:
+            del room.seats[seat.number]
+            reject(503, "Не удалось запустить агента")
 
     def expire(self, room, seat):
         if seat.agent is not None and seat.agent.poll() is None:
@@ -260,6 +284,11 @@ class Broker:
                     not seat.online or present.get(seat.number) != seat.generation
                     for seat in room.seats.values() if seat.agent is not None)):
                 reject(409, "Подождите, пока игроки подключатся")
+            if room.wait_for_full and (len(present) != room.capacity or any(
+                    not seat.online or present.get(seat.number) != seat.generation for seat in room.seats.values())
+                    or len(room.seats) != room.capacity):
+                reject(409, "Подождите, пока подключатся все игроки")
+            room.wait_for_full = False
             room.started = True
             return {}
         if method != "beat":
@@ -289,7 +318,7 @@ class Broker:
             if verb == "GET" and parts == ["health"]:
                 return dict(status="ok", rooms=len(self.rooms), limit=len(self.ports), protocol=VERSION)
             if verb == "GET" and parts == ["rooms"]:
-                return dict(rooms=[r.public(self.agents_enabled) for r in self.rooms.values()], protocol=VERSION)
+                return dict(rooms=[r.public(self.agents_enabled) for r in self.rooms.values() if not r.invite_only], protocol=VERSION)
             if len(parts) >= 2 and not CODE.fullmatch(parts[1]):
                 reject(404, "Комната не найдена")
             if parts[:1] == ["internal"] and len(parts) == 3 and verb == "POST":
@@ -323,6 +352,14 @@ class Broker:
                     return {}
             reject(404, "Нет такого действия")
 
+    def stop_room(self, room, now):
+        for seat in list(room.seats.values()):
+            if seat.agent is not None:
+                self.expire(room, seat)
+        if room.process.poll() is None:
+            room.process.terminate()
+            self.stopping.append((room, now))
+
     def sweep(self):
         with self.lock:
             now = self.now()
@@ -341,12 +378,7 @@ class Broker:
                 if (r.process.poll() is not None or now-r.alive > (18 if r.ready else 65)
                         or r.empty_since and now-r.empty_since > 4):
                     del self.rooms[r.code]
-                    for seat in list(r.seats.values()):
-                        if seat.agent is not None:
-                            self.expire(r, seat)
-                    if r.process.poll() is None:
-                        r.process.terminate()
-                        self.stopping.append((r, now))
+                    self.stop_room(r, now)
             keep = []
             for r, since in self.stopping:
                 if r.process.poll() is None:

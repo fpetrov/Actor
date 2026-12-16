@@ -78,6 +78,60 @@ class RoomBrokerTest(unittest.TestCase):
         self.fail(409, lambda: self.call("POST", "/rooms/"+code+"/join", {"protocol": room_broker.VERSION, "playerName": "Илья"}))
         self.assertNotIn("resumeToken", str(self.call("GET", "/rooms")))
 
+    def test_invite_room_reserves_four_agents_and_requires_all_six_online(self):
+        admissions = []
+
+        def launch(_, **kwargs):
+            admission = kwargs["env"].get("FORD_AGENT_ADMISSION")
+            if admission:
+                admissions.append(json.loads(admission))
+            return FakeWorker()
+
+        self.b.launch = launch
+        self.b.agent_python = "/vigil/bin/python"
+        self.b.max_agents = 4
+        config = dict(protocol=room_broker.VERSION, name="Дозор", playerName="Степан",
+                      capacity=6, agents=4, inviteOnly=True, waitForFull=True)
+        host = self.call("POST", "/rooms", config)
+        code = host["code"]
+        path = "/rooms/" + code
+        self.assertEqual(self.call("GET", "/rooms")["rooms"], [])
+        lobby = self.call("GET", path)
+        self.assertEqual((lobby["players"], lobby["agents"], lobby["pendingAgents"]), (5, 4, 4))
+        self.assertTrue(lobby["waitForFull"])
+        self.fail(503, lambda: self.call("POST", "/rooms", config))
+        self.assertEqual(len(self.b.rooms), 1)
+        players = [self.worker(code, "redeem", {"ticket": grant["ticket"]}) for grant in [host, *admissions]]
+        guest = self.call("POST", path + "/join", dict(protocol=room_broker.VERSION, playerName="Марта", guestOnly=True))
+        self.assertEqual(guest["peer"], 6)
+        self.fail(409, lambda: self.worker(code, "start", dict(owner=1, seats=players)))
+        players.append(self.worker(code, "redeem", {"ticket": guest["ticket"]}))
+        self.worker(code, "start", dict(owner=1, seats=players))
+        self.assertTrue(self.call("GET", path)["started"])
+        self.worker(code, "beat", dict(started=False, owner=1, seats=players))
+        lobby = self.call("GET", path)
+        self.assertEqual(lobby["agents"], 4)
+        self.assertFalse(lobby["waitForFull"])
+        self.worker(code, "start", dict(owner=1, seats=players))
+
+    def test_failed_initial_agent_launch_cleans_up_the_room(self):
+        workers = []
+
+        def launch(*_, **kwargs):
+            if len(workers) == 2:
+                raise OSError("agent cannot start")
+            workers.append(FakeWorker())
+            return workers[-1]
+
+        self.b.launch = launch
+        self.b.agent_python = "/vigil/bin/python"
+        self.b.max_agents = 4
+        config = dict(protocol=room_broker.VERSION, name="Дозор", playerName="Степан", capacity=6, agents=4)
+        self.fail(503, lambda: self.call("POST", "/rooms", config))
+        self.assertFalse(self.b.rooms)
+        self.assertEqual(len(workers), 2)
+        self.assertFalse(any(worker.alive for worker in workers))
+
     def test_agent_seats_are_owner_managed_and_survive_rounds(self):
         launches = []
 

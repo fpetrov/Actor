@@ -410,10 +410,21 @@ namespace Actor.Presentation
             }
             if(WatchFinished && net.RoundStarted) net.SetRoundStarted(false);
         }
+        private float nextLobbyStart;
+
         private void NetClientFrame(float time,float dt)
         {
             var keys=vigilControl ? null : Keyboard.current;
             if (!vigilControl) UpdateFlatHudInput();
+            if (net.LocalPeer==net.OwnerPeer && !WatchRunning && !net.RoundStarted)
+            {
+                net.RefreshRoom();
+                if (net.RoomInfo?.waitForFull==true && net.CanStartLobby && Time.unscaledTime>=nextLobbyStart)
+                {
+                    nextLobbyStart=Time.unscaledTime+2;
+                    NetSendCommand(NetStart);
+                }
+            }
             if(keys?.f3Key.wasPressedThisFrame==true && net.CanStartLobby && !HudConsumesInput && !CouncilActive && !CraftOpen) NetSendCommand(NetStart);
             NetCraftFrame(time,dt,!vigilControl && !OnlineMenuOpen && !CouncilActive && !HudConsumesInput && !WatchFinished && ResidentCanAct(localResident));
             if (vigilControl) PumpVigilControl();

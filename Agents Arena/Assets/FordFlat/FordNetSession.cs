@@ -19,7 +19,7 @@ namespace Actor.Presentation
         public string code,name;
         public int players,capacity,agents,pendingAgents;
         public int[] agentPeers;
-        public bool ready,started,agentsEnabled;
+        public bool ready,started,agentsEnabled,waitForFull;
         public string agentError;
     }
 
@@ -48,7 +48,7 @@ namespace Actor.Presentation
             !ChangingAgents && RoomInfo?.agentsEnabled==true;
         public bool CanStartLobby => CanHostRooms && IsClientReady && LocalPeer==OwnerPeer && !RoundStarted && !ChangingAgents &&
             Peers.Length>=2 && (RoomInfo==null || RoomInfo.pendingAgents==0 &&
-                Peers.Length<=RoomInfo.players && (RoomInfo.agentPeers==null ||
+                Peers.Length<=RoomInfo.players && (!RoomInfo.waitForFull || Peers.Length==RoomInfo.capacity) && (RoomInfo.agentPeers==null ||
                     Array.TrueForAll(RoomInfo.agentPeers,peer=>Array.IndexOf(Peers,peer)>=0)));
         public ulong RttMs => IsClientReady ? transport.GetCurrentRtt(NetworkManager.ServerClientId) : 0;
         public event Action<int,string> PeerJoined;
@@ -73,7 +73,7 @@ namespace Actor.Presentation
         private const string RosterTag="ford/r", CommandTag="ford/c", StateTag="ford/s", InputTag="ford/i", MotionTag="ford/m";
 
         private const int RoomProtocol=4;
-        [Serializable] private class Request { public int protocol=RoomProtocol,capacity; public string name,playerName,resumeToken,ticket; public bool guestOnly; }
+        [Serializable] private class Request { public int protocol=RoomProtocol,capacity,agents; public string name,playerName,resumeToken,ticket; public bool guestOnly,inviteOnly,waitForFull; }
         [Serializable] private class Admission { public string code,host,ticket,resumeToken,serverName; public int peer,port,protocol; public bool ready,secure; }
         [Serializable] private class Listings { public FordLobbyInfo[] rooms; }
         [Serializable] private class Problem { public string error; }
@@ -447,9 +447,10 @@ namespace Actor.Presentation
             }
         }
 
-        public void CreateRoom(string lobbyName,string playerName,int maxPlayers)
+        public void CreateRoom(string lobbyName,string playerName,int maxPlayers,int agents=0,bool byInvitation=false)
         {
-            if(CanHostRooms) BeginAdmission("rooms",new Request{name=lobbyName,playerName=playerName,capacity=maxPlayers});
+            if(CanHostRooms) BeginAdmission("rooms",new Request{name=lobbyName,playerName=playerName,
+                capacity=maxPlayers,agents=agents,inviteOnly=byInvitation,waitForFull=byInvitation});
         }
         public void JoinRoom(string code,string playerName)
         {

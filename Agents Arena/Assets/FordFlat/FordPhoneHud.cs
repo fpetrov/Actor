@@ -84,14 +84,15 @@ namespace Actor.Presentation
             private Rect Slice(float y,float offset,float trim) => LobbyCol(LobbyRow(p,y),offset,p.width-24-trim);
 
             public Rect Name => MobileTouchActive ? Form(64,0,ColWidth) : Slice(35,62,62);
-            public Rect Room => MobileTouchActive ? Form(122,0,ColWidth) : Slice(62,62,172);
-            public Rect Code => MobileTouchActive ? Form(guestOnly?122:218,0,ColWidth-85) : Slice(89,62,143);
-            public Rect Seats => MobileTouchActive ? Form(160,0,78) : LobbyCol(LobbyRow(p,62),p.width-129,28);
-            public Rect Create => MobileTouchActive ? Form(160,82,ColWidth-82) : LobbyCol(LobbyRow(p,62),p.width-97,73);
-            public Rect Join => MobileTouchActive ? Form(guestOnly?122:218,ColWidth-81,81) : LobbyCol(LobbyRow(p,89),p.width-97,73);
-            public Rect Header => MobileTouchActive ? List(45,0,ColWidth) : LobbyRow(p,120);
+            public Rect Room => MobileTouchActive ? Form(122,0,ColWidth) : Slice(62,62,62);
+            public Rect Code => MobileTouchActive ? Form(guestOnly?122:218,0,ColWidth-85) : Slice(116,62,176);
+            public Rect Seats => MobileTouchActive ? Form(160,0,72) : LobbyCol(LobbyRow(p,89),0,70);
+            public Rect InitialAgents => MobileTouchActive ? Form(160,76,82) : LobbyCol(LobbyRow(p,89),76,84);
+            public Rect Create => MobileTouchActive ? Form(160,162,ColWidth-162) : LobbyCol(LobbyRow(p,89),p.width-144,120);
+            public Rect Join => MobileTouchActive ? Form(guestOnly?122:218,ColWidth-81,81) : LobbyCol(LobbyRow(p,116),p.width-130,106);
+            public Rect Header => MobileTouchActive ? List(45,0,ColWidth) : LobbyRow(p,147);
             public Rect Refresh => MobileTouchActive ? List(45,ColWidth-82,82) : LobbyCol(Header,Header.width-79,79);
-            public Rect RoomAt(int i) => MobileTouchActive ? List(83+i*36,0,ColWidth) : LobbyRow(p,147+i*24);
+            public Rect RoomAt(int i) => MobileTouchActive ? List(83+i*36,0,ColWidth) : LobbyRow(p,173+i*24);
             public Rect Next => MobileTouchActive ? List(229,0,ColWidth) : LobbyRow(p,p.height-49);
             public Rect Download => new(p.xMax-167,p.y+5,118,35);
             public Rect Close => MobileTouchActive ? new Rect(p.xMax-43,p.y+5,36,35) : new Rect(p.xMax-30,p.y+6,23,20);
@@ -100,11 +101,11 @@ namespace Actor.Presentation
             public Rect AgentRemove => MobileTouchActive ? List(164,0,ColWidth) : Slice(p.height-132,(p.width-20)*.5f,(p.width-20)*.5f);
             public Rect Start => MobileTouchActive ? Form(p.height-75,0,ColWidth) : LobbyRow(p,p.height-78);
             public Rect Leave => MobileTouchActive ? List(p.height-75,0,ColWidth) : LobbyRow(p,p.height-50);
-            public int Count => MobileTouchActive ? 4 : Mathf.Clamp(Mathf.FloorToInt((p.height-199)/24),1,4);
+            public int Count => MobileTouchActive ? 4 : Mathf.Clamp(Mathf.FloorToInt((p.height-223)/24),1,4);
 
             public Vector2 Label(LobbyField field)
             {
-                if (!MobileTouchActive) return LobbyRow(p,field==LobbyField.Name?35:field==LobbyField.Room?62:89).position+Vector2.up*2;
+                if (!MobileTouchActive) return LobbyRow(p,field==LobbyField.Name?35:field==LobbyField.Room?62:116).position+Vector2.up*2;
                 return new Vector2(Left,p.y+(field==LobbyField.Name?46:field==LobbyField.Room || guestOnly?104:200));
             }
         }
@@ -113,8 +114,8 @@ namespace Actor.Presentation
         {
             var tab=LobbyTab();
             HudPanel(tab);
-            if (MobileTouchActive) HudCenter(tab.center.x,tab.center.y-8,"Сеть",HudPaper);
-            else { HudText(tab.x+4,tab.y+2,"Сеть",HudPaper); KeyCap(tab.xMax-12,tab.y+4,"F4"); }
+            if (MobileTouchActive) HudCenter(tab.center.x,tab.center.y-8,"Лобби",HudPaper);
+            else { HudText(tab.x+4,tab.y+2,"Лобби",HudPaper); KeyCap(tab.xMax-12,tab.y+4,"F4"); }
         }
     }
 }

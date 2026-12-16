@@ -23,7 +23,7 @@ namespace Actor.Presentation.FordFlat.Editor
             PlayerSettings.SetApplicationIdentifier(android, "com.actor.ford.flat");
             PlayerSettings.productName = FordRelease.Product;
             PlayerSettings.bundleVersion = FordRelease.VersionName;
-            PlayerSettings.Android.bundleVersionCode = 7;
+            PlayerSettings.Android.bundleVersionCode = 8;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);

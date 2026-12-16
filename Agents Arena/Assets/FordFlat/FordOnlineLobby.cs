@@ -6,11 +6,11 @@ namespace Actor.Presentation
     public sealed partial class FordVillage
     {
         private enum LobbyField { None, Name, Room, Code }
-        private bool onlineMenu;
+        private bool onlineMenu, enteredLobby, previousRound, returnedToLobby;
         private LobbyField writingField;
         private Keyboard lobbyKeyboard;
         private string lobbyName = "Путник", newRoomName = "Вечер у брода", joinCode = "";
-        private int lobbyCapacity = 8, lobbyPage;
+        private int lobbyCapacity = 6, lobbyAgents = 0, lobbyPage;
         private bool OnlineMenuOpen => onlineMenu;
 
         private Rect LobbyTab() => new(secondTraveller==null?57:89,8,59,MobileTouchActive?35:22);
@@ -18,6 +18,32 @@ namespace Actor.Presentation
         {
             float w=Mathf.Min(MobileTouchActive?548:372,width-12), h=Mathf.Min(294,height-10);
             return new Rect(Mathf.Floor((width-w)*.5f),Mathf.Floor((height-h)*.5f),w,h);
+        }
+
+        private void OpenOnlineMenu(FordNetSession session)
+        {
+            CloseCouncilDraft();
+            hudHelp=false;
+            onlineMenu=true;
+            if (string.IsNullOrEmpty(session.RoomCode) && !session.Busy) session.RefreshRooms();
+        }
+
+        private void FollowOnlineLobby(FordNetSession session)
+        {
+            if (!enteredLobby)
+            {
+                enteredLobby=true;
+                if (!Application.isBatchMode && !Application.isEditor && string.IsNullOrEmpty(session.RoomCode))
+                    OpenOnlineMenu(session);
+            }
+            if (session.RoundStarted && !previousRound && OnlineMenuOpen) CloseOnlineMenu();
+            previousRound=session.RoundStarted;
+            if (!WatchFinished || !session.IsClientReady) returnedToLobby=false;
+            else if (!session.RoundStarted && !returnedToLobby)
+            {
+                returnedToLobby=true;
+                OpenOnlineMenu(session);
+            }
         }
 
         private void CloseOnlineMenu()
@@ -74,6 +100,7 @@ namespace Actor.Presentation
         private bool HandleOnlineMenu(FordNetSession s,float w,float h,Keyboard k,Mouse m)
         {
             if (!s || s.IsAuthority) return false;
+            FollowOnlineLobby(s);
             Vector2 point=m==null ? new Vector2(-1000,-1000) : HudPoint(m.position.ReadValue(),HudScale);
             if (onlineMenu && PollPhoneKeyboard(false)) return true;
             bool click=m?.leftButton.wasPressedThisFrame==true;
@@ -84,11 +111,7 @@ namespace Actor.Presentation
             if (k?.f4Key.wasPressedThisFrame==true || !onlineMenu && (WaitingForOnlineWorld(s) || !CouncilActive && !CraftOpen) && click && LobbyTab().Contains(point))
             {
                 if (onlineMenu) CloseOnlineMenu();
-                else
-                {
-                    CloseCouncilDraft(); hudHelp=false; onlineMenu=true;
-                    if (string.IsNullOrEmpty(s.RoomCode) && !s.Busy) s.RefreshRooms();
-                }
+                else OpenOnlineMenu(s);
                 return true;
             }
             if (!onlineMenu) return false;
@@ -130,7 +153,7 @@ namespace Actor.Presentation
                     if (hit(layout.AgentAdd) && room.players<room.capacity) s.ChangeAgents(true);
                     if (hit(layout.AgentRemove) && room.agents>0) s.ChangeAgents(false);
                 }
-                if (hit(layout.Start) && NetGuest && s.CanStartLobby && !WatchRunning)
+                if (hit(layout.Start) && NetGuest && s.CanStartLobby && room?.waitForFull!=true && !WatchRunning)
                 { NetSendCommand(NetStart); CloseOnlineMenu(); }
                 if (hit(layout.Leave)) { s.LeaveRoom(); lobbyPage=0; }
                 return true;
@@ -147,9 +170,17 @@ namespace Actor.Presentation
             else if (FordNetSession.CanHostRooms && hit(layout.Room)) EditLobbyField(LobbyField.Room);
             else if (hit(layout.Code)) EditLobbyField(LobbyField.Code);
             else if (click) EditLobbyField(LobbyField.None);
-            if (FordNetSession.CanHostRooms && hit(seats)) lobbyCapacity=lobbyCapacity==8?2:lobbyCapacity+1;
-            if (FordNetSession.CanHostRooms && hit(layout.Create) && lobbyName.Trim().Length>0 && newRoomName.Trim().Length>0)
-                s.CreateRoom(newRoomName.Trim(),lobbyName.Trim(),lobbyCapacity);
+            if (FordNetSession.CanHostRooms)
+            {
+                if (hit(seats))
+                {
+                    lobbyCapacity=lobbyCapacity==8?2:lobbyCapacity+1;
+                    lobbyAgents=Mathf.Min(lobbyAgents,lobbyCapacity-1);
+                }
+                if (hit(layout.InitialAgents)) lobbyAgents=(lobbyAgents+1)%lobbyCapacity;
+                if (hit(layout.Create) && lobbyName.Trim().Length>0 && newRoomName.Trim().Length>0)
+                    s.CreateRoom(newRoomName.Trim(),lobbyName.Trim(),lobbyCapacity,lobbyAgents,byInvitation:true);
+            }
             if (hit(layout.Join) && joinCode.Length==6 && lobbyName.Trim().Length>0)
                 s.JoinRoom(joinCode,lobbyName.Trim());
             if (hit(layout.Refresh)) s.RefreshRooms();
@@ -220,11 +251,14 @@ namespace Actor.Presentation
                     float yStatus=owner && room.agentsEnabled?layout.AgentAdd.yMax+2:layout.AgentAdd.y+3;
                     HudCenter(p.center.x,yStatus,FitInk(summary,p.width-26),HudMuted);
                 }
-                bool canStart=NetGuest && s.CanStartLobby && !WatchRunning;
-                string start=WatchRunning?"Дозор идёт":s.LocalPeer!=s.OwnerPeer?"Дозор созывает хозяин":
+                bool waitForFull=room?.waitForFull==true;
+                bool canStart=NetGuest && s.CanStartLobby && !waitForFull && !WatchRunning;
+                string start=WatchRunning?"Дозор идёт":waitForFull?
+                    (s.Peers.Length==room.capacity?"Начинаем дозор…":$"Ждём игроков · {s.Peers.Length}/{room.capacity}"):
+                    s.LocalPeer!=s.OwnerPeer?"Дозор созывает хозяин":
                     room?.pendingAgents>0 || s.ChangingAgents?"Ждём подключения агентов":
                     s.Peers.Length<2?"Ждём второго путника":WatchFinished?"Новый дозор":"Начать дозор";
-                if (FordNetSession.CanHostRooms) LobbyButton(layout.Start,start,canStart);
+                if (FordNetSession.CanHostRooms && !waitForFull) LobbyButton(layout.Start,start,canStart);
                 else HudCenter(layout.Start.center.x,layout.Start.y+9,FitInk(start,layout.Start.width),HudMuted);
                 LobbyButton(layout.Leave,"Покинуть комнату");
             }
@@ -240,12 +274,14 @@ namespace Actor.Presentation
                 {
                     var room=layout.Label(LobbyField.Room); HudText(room.x,room.y,"Комната",HudMuted); LobbyEntry(layout.Room,LobbyField.Room);
                     var capacity=layout.Seats;
-                    LobbyButton(capacity,MobileTouchActive ? "Мест: "+lobbyCapacity : lobbyCapacity.ToString());
+                    LobbyButton(capacity,"Мест "+lobbyCapacity);
+                    LobbyButton(layout.InitialAgents,"Агентов "+lobbyAgents);
                     if (capacity.Contains(pointer)) Hover("Мест в комнате","Щелчок меняет вместимость · от 2 до 8");
-                    LobbyButton(layout.Create,"Создать",!s.Busy && newRoomName.Trim().Length>0 && lobbyName.Trim().Length>0);
+                    if (layout.InitialAgents.Contains(pointer)) Hover("Серверные игроки","Щелчок меняет число агентов");
+                    LobbyButton(layout.Create,"Создать комнату",!s.Busy && newRoomName.Trim().Length>0 && lobbyName.Trim().Length>0);
                 }
                 var join=layout.Label(LobbyField.Code); HudText(join.x,join.y,"Код",HudMuted); LobbyEntry(layout.Code,LobbyField.Code);
-                LobbyButton(layout.Join,"Войти",!s.Busy && joinCode.Length==6 && lobbyName.Trim().Length>0);
+                LobbyButton(layout.Join,MobileTouchActive?"Войти":"Войти по коду",!s.Busy && joinCode.Length==6 && lobbyName.Trim().Length>0);
                 var header=layout.Header;
                 HudText(header.x,header.y+3,"Открытые комнаты",HudGold);
                 LobbyButton(layout.Refresh,"Обновить",!s.Busy);
