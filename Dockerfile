@@ -7,7 +7,8 @@ RUN apt-get update \
 WORKDIR /src
 COPY runtime/ runtime/
 COPY generated/python/ generated/python/
-RUN pip install --no-cache-dir './runtime[codex]' \
+RUN python -m pip install --no-cache-dir 'pip==26.3.1' \
+    && python -m pip install --no-cache-dir --resume-retries 8 './runtime[codex]' \
     && ln -s "$(python -c 'import codex_cli_bin; print(codex_cli_bin.bundled_codex_path())')" /usr/local/bin/codex
 
 FROM runtime AS vigil

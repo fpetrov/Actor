@@ -30,13 +30,13 @@
 GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/fpetrov/Actor.git
 cd Actor
 mkdir -p build/vigil-docker
-curl -fL https://github.com/fpetrov/Actor/releases/download/vigil-v0.14.3/vigil-linux-x64.tar.gz \
+curl -fL -C - https://github.com/fpetrov/Actor/releases/download/vigil-v0.14.3/vigil-linux-x64.tar.gz \
   -o build/vigil-docker/vigil-linux-x64.tar.gz
 test -f .env || cp .env.example .env
 docker compose build vigil
 ```
 
-Docker сверяет SHA‑256 архива с контрольной суммой из репозитория. Скачать клиент можно на [сайте Vigil](https://agents.looksmaxxing.win/).
+Если загрузка прервётся, повторите команду `curl` для докачки. Docker сверяет SHA‑256 архива с контрольной суммой из репозитория. Скачать клиент можно на [сайте Vigil](https://agents.looksmaxxing.win/).
 
 ### 2. Войдите в свой аккаунт Codex
 
@@ -57,7 +57,7 @@ docker compose exec -T vigil curl -fsS http://127.0.0.1:8791/health
 
 При первом запуске Qwen скачает около 1,3 ГБ весов. Дождитесь ответа `{"status":"ok"}` от последней команды. Ход загрузки показывается в `docker compose logs -f qwen`. Сервер комнат отвечает на `http://127.0.0.1:8790/health`. Если вы поменяли `VIGIL_HTTP_PORT` в `.env`, используйте выбранный порт в адресе клиента.
 
-**macOS**
+**macOS.** Перенесите `Vigil.app` в «Программы» или подставьте свой путь.
 
 ```sh
 open -n -a /Applications/Vigil.app --args --ford-api http://127.0.0.1:8790
