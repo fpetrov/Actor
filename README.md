@@ -75,7 +75,7 @@ open -n -a /Applications/Vigil.app --args --ford-api http://127.0.0.1:8790
 
 ## Локальный запуск на Apple Silicon
 
-В проверке под Docker Desktop эмуляция Linux x86-64 прерывала запуск Unity Mono. Нативный клиент macOS можно использовать и как сервер. Ниже Unity и агенты работают на Mac, а Qwen работает в Docker как ARM64-процесс. Нужны Python 3.12 и `Vigil.app` в «Программах». [Отчёт о похожем сбое Mono под эмуляцией](https://github.com/game-ci/docker/issues/243#issuecomment-2265767023)
+В проверке под Docker Desktop эмуляция Linux x86-64 прерывала запуск Unity Mono. Нативный клиент macOS можно использовать и как сервер. Ниже Unity и агенты работают на Mac, а Qwen работает в Docker как ARM64-процесс. Нужны Python 3.12 и `Vigil.app` в «Программах». [Отчёт о похожем сбое Mono под эмуляцией](https://github.com/game-ci/docker/issues/243#issuecomment-2264920515)
 
 Из корня клонированного репозитория подготовьте Runtime и войдите в свой аккаунт:
 

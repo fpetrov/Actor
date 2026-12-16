@@ -17,7 +17,7 @@ COPY build/vigil-docker/vigil-linux-x64.tar.gz /tmp/vigil-linux-x64.tar.gz
 COPY deploy/ford/vigil-linux-x64.tar.gz.sha256 /tmp/vigil-linux-x64.tar.gz.sha256
 RUN cd /tmp && sha256sum -c vigil-linux-x64.tar.gz.sha256 \
     && mkdir -p /opt/vigil \
-    && tar -xzf vigil-linux-x64.tar.gz -C /opt/vigil \
+    && tar --warning=no-unknown-keyword --exclude='._*' -xzf vigil-linux-x64.tar.gz -C /opt/vigil \
     && test -x /opt/vigil/Vigil.x86_64 \
     && rm vigil-linux-x64.tar.gz vigil-linux-x64.tar.gz.sha256 \
     && useradd --create-home --uid 10001 vigil \
