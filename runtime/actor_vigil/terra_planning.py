@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from collections import Counter, deque
 import json
+import logging
 import time
 
 from . import pb
@@ -11,6 +12,8 @@ from .events import FIELD
 from .play import BEAST, distance, identified
 from .terra_ballot import MODEL
 
+
+LOG = logging.getLogger(__name__)
 
 WITNESSED = {"sight_rune", "sight_attack", "sight_change", "sight_marked", "sight_clear"}
 SCHEMA = {
@@ -136,13 +139,18 @@ class TerraPlanner:
 
     async def _request(self, payload, available):
         try:
-            async with asyncio.timeout(9):
+            async with asyncio.timeout(18):
                 goals = await self.model.choose(payload)
                 return legal_plan(goals, available)
-        except Exception:
+        except Exception as error:
+            code = getattr(error, "code", None) or type(error).__name__
             self.counts["provider_failures"] += 1
-            await self.model.close()
-            self.retry_after = self.clock() + 4.
+            self.counts["provider_" + code] += 1
+            LOG.warning("Terra field planner request failed (%s)", code)
+            try:
+                await self.model.close()
+            finally:
+                self.retry_after = self.clock() + 4.
             return []
 
     def choose(self, view, candidates, default, context):
@@ -160,9 +168,9 @@ class TerraPlanner:
                 return goals[name]
             self.queue.clear()
         if self.pending is not None:
-            revision, task = self.pending
+            revision, task, started = self.pending
             if not task.done():
-                return None
+                return default if self.clock() - started >= 3.5 else None
             self.pending = None
             names = task.result()
             if revision == self.revision and names and names[0] in goals:
@@ -192,12 +200,13 @@ class TerraPlanner:
                         for name, goal in goals.items()],
         }
         self.counts["requests"] += 1
-        self.pending = self.revision, asyncio.create_task(self._request(payload, frozenset(goals)))
+        self.pending = (self.revision, asyncio.create_task(self._request(payload, frozenset(goals))),
+                        self.clock())
         return None
 
     async def close(self):
         if self.pending is not None:
-            _, task = self.pending
+            _, task, _ = self.pending
             self.pending = None
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
