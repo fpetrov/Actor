@@ -738,6 +738,7 @@ def test_agent_cannot_attribute_an_invented_statement_to_a_player(player):
     floor = chat._floor()
     assert chat._quotes_public_record("андрей говорил, что был у мельницы.", floor, None)
     assert not chat._quotes_public_record("андрей говорил, что был у инженера.", floor, None)
+    assert not chat._quotes_public_record("андрей говорит, что был у инженера.", floor, None)
     assert chat._quotes_public_record("а я видел андрея у инженера.", floor, None)
 
 
