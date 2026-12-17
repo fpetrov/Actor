@@ -3,7 +3,7 @@
 ## Vigil
 
 [Vigil](https://agents.looksmaxxing.win/) serves its title screen from `frontend/ford/`. The
-[release procedure](../deploy/ford/website-release.md) covers the game server, Android,
+[release procedure](../deploy/ford/website-release.md) covers the game server,
 Windows and macOS downloads, and signed desktop update feeds.
 
 For a local preview run `python3 -m http.server 8080 --bind 127.0.0.1 --directory web/frontend/ford`

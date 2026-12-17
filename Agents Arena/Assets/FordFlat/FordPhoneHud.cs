@@ -94,7 +94,6 @@ namespace Actor.Presentation
             public Rect Refresh => MobileTouchActive ? List(45,ColWidth-82,82) : LobbyCol(Header,Header.width-79,79);
             public Rect RoomAt(int i) => MobileTouchActive ? List(83+i*36,0,ColWidth) : LobbyRow(p,173+i*24);
             public Rect Next => MobileTouchActive ? List(229,0,ColWidth) : LobbyRow(p,p.height-49);
-            public Rect Download => new(p.xMax-167,p.y+5,118,35);
             public Rect Close => MobileTouchActive ? new Rect(p.xMax-43,p.y+5,36,35) : new Rect(p.xMax-30,p.y+6,23,20);
             public Rect Invite => MobileTouchActive ? Form(57,0,ColWidth) : LobbyRow(p,55);
             public Rect AgentAdd => MobileTouchActive ? Form(164,0,ColWidth) : Slice(p.height-132,0,(p.width-20)*.5f);

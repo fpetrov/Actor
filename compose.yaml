@@ -14,7 +14,7 @@ services:
       FORD_MAX_ROOMS: 5
       FORD_MAX_AGENTS: ${FORD_MAX_AGENTS:-4}
       FORD_AGENT_TERRA_BALLOT: ${FORD_AGENT_TERRA_BALLOT:-1}
-      FORD_AGENT_QWEN_URL: ${FORD_AGENT_QWEN_URL-http://127.0.0.1:8791}
+      FORD_AGENT_CHAT_URL: ${FORD_AGENT_CHAT_URL-http://127.0.0.1:8791}
     volumes:
       - codex-home:/home/vigil/.codex
       - vigil-logs:/var/log/vigil
@@ -24,34 +24,32 @@ services:
       timeout: 3s
       retries: 12
 
-  qwen:
+  gemma:
     image: ghcr.io/ggml-org/llama.cpp:server@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca
     network_mode: service:vigil
     environment:
       LLAMA_CACHE: /models
     volumes:
-      - qwen-weights:/models
+      - gemma-weights:/models
     command:
       - --hf-repo
-      - unsloth/Qwen3.5-2B-GGUF:Q4_K_M
+      - ggml-org/gemma-3-4b-it-GGUF:Q4_K_M
       - --no-mmproj
       - --alias
-      - vigil-qwen
+      - vigil-gemma
       - --host
       - 127.0.0.1
       - --port
       - "8791"
       - --ctx-size
-      - "4096"
+      - "6144"
       - --parallel
       - "2"
       - --threads
       - "3"
-      - --reasoning-budget
-      - "0"
       - --no-webui
 
 volumes:
   codex-home:
   vigil-logs:
-  qwen-weights:
+  gemma-weights:

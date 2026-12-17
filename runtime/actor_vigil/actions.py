@@ -14,7 +14,7 @@ from . import travel
 
 Operation = Literal["trade", "select", "swap", "drop", "pickup", "use", "rescue", "interact",
                     "transform", "torch", "fly", "salvage", "buy", "make", "job", "begin",
-                    "tool", "close", "ring", "speak", "vote", "say"]
+                    "tool", "close", "ring", "speak", "vote", "say", "ready_to_vote"]
 
 
 def printable(text: str) -> bool:
@@ -255,6 +255,10 @@ def changed(action: Action, before: View, after: View) -> bool:
                             and row.words == action.text.strip() for row in now.earshot.recent))
         case "speak":
             return any(s.number == after.council.self and s.words == action.text.strip() for s in after.council.seats)
+        case "ready_to_vote":
+            # The last confirmation can move the authority directly to voting.
+            return (old.stamp.round == now.stamp.round and old.stamp.day == now.stamp.day
+                    and (after.council.ready_to_vote or after.phase == "voting"))
         case "vote":
             return after.council.voted and after.council.own_choice == action.index
     return False
@@ -274,4 +278,5 @@ async def perform(player: Player, action: Action) -> View:
 
     return await player.until(received,
         seconds=4 if action.operation in ("transform", "fly") else 2,
-        allow_phase=action.operation in ("ring", "vote"))
+        allow_phase=(action.operation in ("ring", "vote", "ready_to_vote")
+                     or action.operation == "use" and action.item == "AshSeal"))

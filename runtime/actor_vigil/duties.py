@@ -8,20 +8,69 @@ from actor_autonomy.director import Agenda, Director, Goal
 from actor_runtime.job_port import SkillPort
 from actor_runtime.skills import SkillRegistry, SkillScheduler
 
-from . import jobs, travel
+from . import hunting, jobs, travel
+from .actions import affordable
 from .handbook import handbook
 from .play import BEAST, View, distance
+from .supplies import Bag
 
 
 def read(session) -> Frame:
     return enrich(*jobs.read_view(session))
 
 
+def equipment_offer(view: View):
+    """Choose one purchasable step towards the team's combat equipment."""
+    w = view.watch
+    bag = Bag.read(w)
+    book = handbook()
+
+    def offer(item, operation):
+        return next((rule for op, _, rule in book.source(item) if op == operation), None)
+
+    def legal(item, operation):
+        rule = offer(item, operation)
+        counter = "engineer" if operation == "make" else "shop"
+        if rule and view.work.HasField(counter) and affordable(view, rule, bag=bag):
+            return item, operation, rule.coins
+        return "", "", 0
+
+    def prepare(item):
+        if (crafted := legal(item, "make"))[0]:
+            return crafted
+        if view.work.HasField("shop") and view.work.HasField("engineer"):
+            recipe = offer(item, "make")
+            needed = [(part.item, part.count - bag.total(part.item)) for part in recipe.ingredients
+                      if part.count > bag.total(part.item)]
+            cost, stocked = recipe.coins, bag
+            for material, count in needed:
+                stock = offer(material, "buy")
+                cost += stock.coins * count
+                for _ in range(count):
+                    if stocked is not None:
+                        stocked = stocked.trade(stock)
+            if needed and cost <= w.coins and stocked and stocked.trade(recipe):
+                return legal(needed[0][0], "buy")
+        return legal(item, "buy")
+
+    if bag.total("Crossbow") and not bag.total("Bolt"):
+        crafted = legal("Bolt", "make")
+        supply = crafted if crafted[0] else legal("Bolt", "buy")
+        if supply[0]:
+            return supply
+    if not bag.total("AshSeal") and (bag.total("SilverDust") or w.coins >= 15):
+        if (seal := prepare("AshSeal"))[0]:
+            return seal
+    if not bag.total("Crossbow") and (w.trade == 5 or bag.total("Copper")):
+        return prepare("Crossbow")
+    return "", "", 0
+
+
 def enrich(frame: Frame, v: View) -> Frame:
     w, around, council = v.watch, v.nearby, v.council
     # Nearest-first ordering is part of this adapter. No agency, mark or
     # persistent identity is inferred from a profession or an appearance.
-    targets = sorted((p for p in around.people if not p.wounded and not p.flying),
+    targets = sorted(v.prey(),
                      key=lambda p: distance(p.at, w.position))
     nearest = targets[0] if targets else None
     transfer = False
@@ -32,9 +81,25 @@ def enrich(frame: Frame, v: View) -> Frame:
         transfer = travel.plan(v, goal) is not None
     beast = v.person(BEAST)
     patient = v.patient()
+    seal_range = next(i.focusRadius for i in handbook().items if i.id == "AshSeal")
+    seal_distance = distance(w.position, beast.at) if beast and not beast.flying else None
+    gear = (equipment_offer(v) if w.monster_removal_required and w.role == "villager"
+            and v.phase == "day" and w.clock < .64 else ("", "", 0))
+    weapon = hunting.equipped_for_hunt(v)
+    partner = hunting.visible_partner(v, weapon) if v.phase == "night" else None
     facts = dict(frame.facts)
     facts.update({
+        "hunt_weapon": weapon,
+        "hunt_partner": partner.ref if partner else 0,
+        "hunt_close": partner is not None and hunting.can_close_with_bow(v, partner.ref)
+                      and not beast.targetable and seal_distance > hunting.BOW_DISTANCE,
+        "hunt_cover": partner is not None and hunting.can_cover(v, partner.ref),
+        "hunt_gap": distance(w.position, partner.at) if partner else 0.,
         "need_field": w.field_order_required, "changing": w.changing,
+        "removal_rule": w.monster_removal_required, "order_available": v.work.order.HasField("destination"),
+        "seal_reach": seal_distance is not None and seal_distance <= seal_range,
+        "seal_approach": seal_distance is not None and seal_range < seal_distance and hunting.finish_opening(v),
+        "gear_item": gear[0], "gear_operation": gear[1], "gear_cost": gear[2],
         "cooling": w.lunge_cooldown > 0, "busy": w.flight_remaining > 0,
         "can_travel": transfer,
         "work_done": v.work.workshop_orders, "voted": council.voted, "council": council.self,
@@ -105,6 +170,11 @@ def urgency(frame):
     x = frame.facts
     if x["bleeding"] and x["can.rescue"]:
         return 100
+    if x.get("removal_rule") and x.get("seal_reach") and x["item.ashseal"] and (
+            x["active"] != "AshSeal" or x["in_reach"] and x["can.use"]):
+        return 96
+    if x.get("seal_approach") and x["item.ashseal"]:
+        return 94
     if x["role"] == "villager" and x["patient"] and x["item.bandage"]:
         return 90
     if x["night_form"] and x["can.interact"] and not x["cooling"]:
@@ -172,14 +242,14 @@ class Duties:
     def marked(self, x, goals):
         if x["night_form"]:
             movement = "travel" if x.get("can_travel") else "navigate"
-            if x["cooling"]:
-                return
-            if x["can.interact"]:
+            if x["can.interact"] and not x["cooling"]:
                 goals.append(objective("lunge", 1, interact("interact"), priority=85, cooldown=.5))
-            elif x["closest"] and not x["close"]:
-                step = action(movement, place="person", within=10., target=x["closest"])
-                goals.append(objective("pursue", 9, step, cooldown=.4))
-            elif not x["visible"] and not x["bell_near"]:
+            elif x["closest"] and (not x["cooling"] or not x["close"]):
+                target = x["closest"]
+                step = action(movement, place="person", within=4. if x["close"] else 10., target=target)
+                hunt = objective("pursue", 9, step, cooldown=.4)
+                goals.append(replace(hunt, incident=f"prey.{target}"))
+            elif not x["cooling"] and not x["visible"] and not x["bell_near"]:
                 goals.append(objective("seek", 2, action(movement, place="belfry", within=18.), cooldown=8.))
         elif x["can.transform"]:
             goals.append(objective("change", 1, interact("transform"), priority=80))
@@ -189,8 +259,21 @@ class Duties:
     def resident(self, x, goals):
         if x["patient"] and x["item.bandage"]:
             goals.append(objective("rescue", 1, action("rescue", target=x["patient"]), priority=90))
+        if x.get("removal_rule") and x["item.ashseal"]:
+            if x["seal_reach"]:
+                if x["active"] != "AshSeal":
+                    goals.append(objective("equip_seal", 1, interact("select", item="AshSeal",
+                                           slot=pocket(x, "AshSeal")), priority=96))
+                elif x["in_reach"] and x["can.use"]:
+                    goals.append(objective("seal_monster", 1, *use(x, "AshSeal", target=BEAST), priority=96))
+                if any(g.priority == 96 for g in goals):
+                    return
+            elif x["seal_approach"]:
+                goals.append(objective("approach_restrained_monster", 8,
+                                       approach("person", 18., target=BEAST, hunt_finish=True),
+                                       priority=94, cooldown=2.))
         if x["danger"]:
-            for item in ("SunPowder", "Crossbow"):
+            for item in ("Crossbow", "SunPowder") if x.get("removal_rule") else ("SunPowder", "Crossbow"):
                 if not pocket(x, item) or item == "Crossbow" and not x["item.bolt"]:
                     continue
                 if x["active"] != item:
@@ -220,7 +303,16 @@ class Duties:
                 return
         if clock > .72:
             return
-        if not marked and x["works"] < handbook().watchWorkGoal:
+        if not marked and x.get("removal_rule"):
+            if x["gear_item"]:
+                name = "craft_equipment" if x["gear_operation"] == "make" else "buy_equipment"
+                goals.append(objective(name, 12, action("market", item=x["gear_item"],
+                                       operation=x["gear_operation"], max_spend=x["gear_cost"])))
+            if x["order_available"] and x["orders"] < handbook().dailyOrders:
+                goals.append(objective("order", 9 if x["trade"] == 5 else 7, action("field_order")))
+            if x["coins"] < 12 and x.get("work_done", 0) == 0:
+                goals.append(objective("craft", 5, action("craft"), cooldown=12.))
+        elif not marked and x["works"] < handbook().watchWorkGoal:
             value = 10 if x["need_field"] or x["trade"] % 2 == 0 else 7
             goals.append(objective("order", value, action("field_order")))
             if not x["need_field"]:

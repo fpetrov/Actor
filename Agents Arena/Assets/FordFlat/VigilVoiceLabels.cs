@@ -96,8 +96,8 @@ namespace Actor.Presentation
                 }
                 var label = voicePool.Count > 0 ? voicePool.Pop() : new VoiceLabel();
                 label.row = entry;
-                label.words = LetterText(entry);
-                label.heading = council ? entry.name : LetterHeading(entry);
+                label.words = LetterText(entry, council);
+                label.heading = council ? entry.name : LetterHeading(entry, false);
                 voiceLabels.Add(label);
             }
             voiceCursor = book.serial;
@@ -124,15 +124,6 @@ namespace Actor.Presentation
             person != null && NetIsHuman(person) && !ResidentFallen(person) &&
             (person == localResident || netInSight.Contains(person)) &&
             !NetActorWolf(person) && !NetMorphing(person) && !IsBatFlying(person);
-
-        private void DrawTravellerNicknames(float w, float h)
-        {
-            if (!NetGuest) return;
-            foreach (var person in residents)
-                if (CanShowTravellerNickname(person) && VisibleHead(person,w,h,out var head,out _) &&
-                    (person == localResident || WatchSpectating || OpenSegment(feet,person.at)))
-                    DrawTravellerNickname(VillageName(person),person == localResident,w,head);
-        }
 
         private void DrawTravellerNickname(string nickname, bool own, float w, Vector2 head)
         {

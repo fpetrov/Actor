@@ -532,10 +532,13 @@ async def activities(sessions, scenario):
             "attempts": rows, "passed": bool(rows) and all(row["status"] == "succeeded" for row in rows)}
 
 
-async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=None, share_model=False):
+async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=None, share_model=False,
+                terra_planning=False):
     """One bounded participation per seat. Only the evaluator aggregates outcomes."""
     from actor_vigil.strategy import Profile
     from actor_vigil.local_advisor import SharedScorer
+    if terra_planning and brain != "vigil-company":
+        raise ValueError("Terra planning requires the vigil-company provider")
     if type(share_model) is not bool or share_model and (brain != "vigil-local" or lineup is not None):
         raise ValueError("Only local participants may use a shared scorer")
     shared = SharedScorer(model, len(sessions)) if share_model else None
@@ -549,11 +552,21 @@ async def match(sessions, seconds, *, brain="vigil-pilot", model=None, lineup=No
         selected = str(profile) if profile is not None and type(profile) is not Profile else profile
         options = ({"shared": shared} if shared is not None else
                    {"model": selected} if selected is not None else {})
+        if terra_planning:
+            from actor_vigil.match import VigilMatchPolicy
+            from actor_vigil.terra_planning import TerraPlanner
+
+            planner = TerraPlanner()
+            options["planner"] = planner
+            policy = VigilMatchPolicy(planner=planner)
+            limits = EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15,
+                                   max_episodes=160, max_decisions=2400)
+        else:
+            policy = MatchPolicyRegistry.create("vigil")
+            limits = EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15,
+                                   max_decisions=800 if os.environ.get("VIGIL_COUNCIL_CHAT") == "1" else 160)
         controller = MatchEpisodeController(session, SkillRegistry.discover(),
-            lambda: brains.create(provider, **options),
-            MatchPolicyRegistry.create("vigil"),
-            limits=EpisodeLimits(duration_seconds=seconds, restart_cooldown_seconds=.15,
-                                 max_decisions=800 if os.environ.get("VIGIL_COUNCIL_CHAT") == "1" else 160))
+            lambda: brains.create(provider, **options), policy, limits=limits)
         result = await controller.run()
         print("Participation", result.status, result.reason, result.decisions, flush=True)
         return result, controller.report()

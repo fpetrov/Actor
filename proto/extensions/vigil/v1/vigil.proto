@@ -61,6 +61,7 @@ message WatchObservation {
   int32 route_remaining = 36;
   Earshot earshot = 37; // personal to this seat, only while participating
   float phase_duration_seconds = 38; // complete length of the current timed council phase, zero otherwise
+  bool monster_removal_required = 39; // village wins by eliminating or exiling the monster
 }
 
 // This directory uses admission names and stable civilian handles. It
@@ -185,6 +186,9 @@ message CouncilObservation {
   bool tied = 7;
   float speech_cooldown = 8;
   bool called_by_self = 9; // server attributed this village council to this guest
+  bool ready_to_vote = 10;
+  int32 ready_count = 11;
+  int32 ready_total = 12;
 }
 
 message ChangeEvent {
@@ -233,6 +237,7 @@ enum ActionKind {
   ACTION_KIND_SPEAK = 21;
   ACTION_KIND_VOTE = 22;
   ACTION_KIND_SAY = 23;
+  ACTION_KIND_READY_TO_VOTE = 24;
 }
 
 message ActionCommand {

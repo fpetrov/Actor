@@ -301,7 +301,6 @@ namespace Actor.Presentation
                 if (CraftOpen) { DrawCraftGame(w,h); return; }
                 if (MarketOpen) { DrawMarketHud(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
                 if (hudChart) { DrawVillageChart(w,h,pointer); DrawHoverNote(w,h,pointer); return; }
-                if (!hudHelp && WatchRunning) DrawTravellerNicknames(w,h);
                 DrawWindRose(w,pointer);
                 DrawDuty(w,h,pointer);
                 DrawTravelPurse(pointer);
@@ -419,27 +418,29 @@ namespace Actor.Presentation
             DrawFitting(FaceFittings[wolfForm?6:profession],8,6);
             if (new Rect(8,6,49,42).Contains(pointer))
                 Hover(wolfForm?MonsterTitle:CraftRole,wolfForm?"До рассвета":CraftTitle+" · "+CraftDestination);
-            float cx=w-70, cy=26;
-            DrawFitting("Dial",cx-18,cy-20);
+            var chart = ChartDial(w);
+            float cx = chart.center.x, cy = chart.y + 20;
+            DrawFitting("Dial", chart.x, chart.y);
             float turn=timeOfDay*2*Mathf.PI;
             float sx=Mathf.Round(cx+Mathf.Sin(turn)*7),sy=Mathf.Round(cy+Mathf.Cos(turn)*7);
             MoonIcon(sx-4,sy-4,MoonIsUp);
-            if (new Rect(cx-18,cy-20,36,39).Contains(pointer)) Hover(DayCaption(),"Солнечный круг");
+            bool chartHovered = chart.Contains(pointer);
+            if (!MobileTouchActive)
+                HudText(chart.x - HudMeasure("F6") - 6, cy - 7, "F6", chartHovered ? HudGold : HudPaper);
+            if (chartHovered)
+                Hover("Карта деревни", DayCaption() + (MobileTouchActive ? " · Коснуться" : " · F6 или щелчок"));
             var book=HelpTab(w);
             DrawFitting("Book",book.x+2,book.y);
             KeyCap(book.center.x,book.y+25,"F1");
             if (book.Contains(pointer)) Hover("Путевая книжка","F1   Ремесло, снаряжение и управление");
-            var chart=ChartTab(w);
-            DrawChartTab(chart);
-            if (chart.Contains(pointer)) Hover("Карта деревни","F6 · Места, поручение и метка пути");
             if (WatchRunning)
             {
                 DrawCouncilBellDial(w,pointer);
-                float x=w-81,y=78;
-                DrawFitting(carriesWolfMark?"Rune":"Book",x,y);
-                string progress=carriesWolfMark ? $"{runeCount}/3" : $"{WatchOrdersShown}/{WatchWorkGoal}";
-                Tag(x+23,y+3,progress,HudGold);
-                if (new Rect(x,y,70,27).Contains(pointer)) Hover(WatchCaption,WatchObjective);
+                float x = w - (MobileTouchActive ? 76 : 59), y = 84;
+                if (carriesWolfMark) DrawFitting("Rune", x, y);
+                string progress = carriesWolfMark ? $"{runeCount}/3" : $"Дела {watchJobs}";
+                Tag(x + (carriesWolfMark ? 22 : 0), y + 2, progress, HudGold);
+                if (new Rect(x, y, w - x, 22).Contains(pointer)) Hover(WatchCaption, WatchObjective);
             }
             if (secondTraveller!=null)
             {

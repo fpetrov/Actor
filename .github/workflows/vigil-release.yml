@@ -1,0 +1,70 @@
+name: Vigil desktop release
+on:
+  push:
+    branches: [codex/vigil-defense-release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORD_AGENT_TERRA_BALLOT: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Get and verify the matching Linux player
+        run: |
+          version=$(sed -n 's/.*VersionName = "\([^"]*\)";/\1/p' 'Agents Arena/Assets/FordFlat/FordRelease.cs')
+          mkdir -p build/vigil-docker
+          gh release download "vigil-v$version" --pattern vigil-linux-x64.tar.gz --dir build/vigil-docker
+          (cd build/vigil-docker && sha256sum -c ../../deploy/ford/vigil-linux-x64.tar.gz.sha256)
+          mkdir -p "$RUNNER_TEMP/player"
+          tar -xzf build/vigil-docker/vigil-linux-x64.tar.gz -C "$RUNNER_TEMP/player"
+          python -m pip install ./runtime
+      - name: Start the Linux broker and Gemma using the documented Compose stack
+        run: |
+          docker compose build vigil
+          docker compose up -d --wait
+          for retry in $(seq 1 90); do
+            if docker compose exec -T vigil curl -fsS http://127.0.0.1:8791/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Join by code and start a match with one server-side agent
+        run: python scripts/verify-vigil-lobby.py "$RUNNER_TEMP/lobby" --player "$RUNNER_TEMP/player/Vigil.x86_64"
+      - name: Stop the verification project
+        if: always()
+        run: docker compose down --volumes
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Start the packaged Windows player and join over DTLS
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((Get-Content 'Agents Arena/Assets/FordFlat/FordRelease.cs' -Raw), 'VersionName = "([^"]+)";').Groups[1].Value
+          $sequence = [regex]::Match((Get-Content 'Agents Arena/Assets/FordFlat/FordRelease.cs' -Raw), 'Sequence = (\d+);').Groups[1].Value
+          $web = 'https://agents.looksmaxxing.win'
+          curl.exe -fsSL --retry 90 --retry-delay 4 --retry-all-errors "$web/macos/$version/SHA256SUMS" -o "$env:RUNNER_TEMP/SHA256SUMS"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          curl.exe -fsSL --retry 5 --retry-delay 2 --retry-all-errors "$web/downloads/ford/releases/$sequence/vigil-windows-x64.zip" -o "$env:RUNNER_TEMP/vigil-windows-x64.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $expected = ((Get-Content "$env:RUNNER_TEMP/SHA256SUMS" | Select-String 'vigil-windows-x64.zip') -split '\s+')[0]
+          if ((Get-FileHash "$env:RUNNER_TEMP/vigil-windows-x64.zip").Hash -ne $expected) { throw 'Windows archive checksum mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/vigil-windows-x64.zip" "$env:RUNNER_TEMP/player"
+          $api = [regex]::Match((Get-Content 'Agents Arena/Assets/FordFlat/FordNetSession.cs' -Raw), 'ProductionUrl = "([^"]+)";').Groups[1].Value
+          python scripts/verify-ford-room.py motion "$env:RUNNER_TEMP/motion" --player "$env:RUNNER_TEMP/player/Vigil/Vigil.exe" --api "$api" --seconds 10
+          exit $LASTEXITCODE

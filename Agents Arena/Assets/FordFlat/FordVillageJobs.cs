@@ -316,8 +316,7 @@ namespace Actor.Presentation
 
             var order = OrderFor(card);
             var stop = StopFor(card);
-            string prefix = WatchRunning && FieldOrderRequired && !carriesWolfMark ? "Дозор · " : "";
-            string caption = prefix + order.title + " · " + (card.stage + 1) + "/" + order.stops.Length + " · +" + order.wage;
+            string caption = order.title + " · " + (card.stage + 1) + "/" + order.stops.Length + " · +" + order.wage;
             HudCenter(width * .5f, y + 4, FitInk(caption, panelWidth - 14), HudGold);
             bool nearby = JobCanApproach(feet, JobWaypoint(stop));
             string prompt;

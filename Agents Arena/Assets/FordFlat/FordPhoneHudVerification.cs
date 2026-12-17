@@ -43,7 +43,7 @@ namespace Actor.Presentation
                 var thumbControls=new List<Rect>{turnLeft,turnRight};
                 for(int i=0;i<4;i++) thumbControls.Add(WorldActionCell(w,h,i));
                 Group(canvas,thumbControls);
-                Group(canvas,new List<Rect>{VoiceTab(),LobbyTab(),HelpTab(w)});
+                Group(canvas,new List<Rect>{VoiceTab(),LobbyTab(),HelpTab(w),ChartDial(w)});
                 var voice = new VoiceLayout(w,h,true);
                 Group(voice.page,new List<Rect>{voice.Mode(0),voice.Mode(1),voice.Mode(2),voice.Mode(3),
                     voice.close,voice.audience,voice.history,voice.field,voice.send});
@@ -53,18 +53,18 @@ namespace Actor.Presentation
                 Check(turnLeft.xMin>w*.5f && turnRight.xMin>turnLeft.xMax,"turns must sit side-by-side on the right");
                 Check(turnRight.y==turnLeft.y && WorldActionCell(w,h,3).yMin-turnLeft.yMax>=6,"action and rotation rows need a thumb gap");
                 Check(turnLeft.width>=48 && turnLeft.height>=40 && w-turnLeft.xMin<=126,"turn controls must remain reachable");
-                var protectedAreas=new[]{HelpTab(w),BellDial(w),new Rect(w-90,5,40,43),
+                var protectedAreas=new[]{HelpTab(w),BellDial(w),ChartDial(w),
                     new Rect(w-81,78,78,28),new Rect(w/2-88,6,177,29),BeltBounds(w,h),new Rect(1,h-112,108,108)};
                 foreach(Rect area in protectedAreas)
                     foreach(Rect button in thumbControls)
                         Check(!area.Overlaps(button),"turn/action control overlaps the HUD at "+safe+" / "+area);
                 var fields=new List<Rect>{lobby.Name,lobby.Room,lobby.Code,lobby.Seats,lobby.InitialAgents,lobby.Create,lobby.Join,
-                    lobby.Refresh,lobby.Download,lobby.Close,lobby.Next};
+                    lobby.Refresh,lobby.Close,lobby.Next};
                 for (int i=0;i<lobby.Count;i++) fields.Add(lobby.RoomAt(i));
                 Group(page,fields);
                 var phoneGuest=new LobbyLayout(page,true);
                 var guestFields=new List<Rect>{phoneGuest.Name,phoneGuest.Code,phoneGuest.Join,phoneGuest.Refresh,
-                    phoneGuest.Download,phoneGuest.Close,phoneGuest.Next};
+                    phoneGuest.Close,phoneGuest.Next};
                 for (int i=0;i<phoneGuest.Count;i++) guestFields.Add(phoneGuest.RoomAt(i));
                 Group(page,guestFields);
                 Group(page,new List<Rect>{lobby.Invite,lobby.AgentAdd,lobby.AgentRemove,lobby.Start,lobby.Leave,lobby.Close});

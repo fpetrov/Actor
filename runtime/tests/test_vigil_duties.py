@@ -45,6 +45,32 @@ async def test_goals_respect_current_work_and_daylight(guest):
     assert "convene" not in tasks(guest)[1]
 
 
+async def test_hunt_keeps_reward_orders_and_uses_crafted_seal(guest):
+    work = {"order": {"destination": {"x": 350, "y": 12}}, "engineer": {"x": 100, "y": 110}}
+    materials = [{"slot": 1, "item": "SilverDust", "count": 2},
+                 {"slot": 2, "item": "Resin", "count": 1},
+                 {"slot": 3, "item": "Cloth", "count": 1}]
+    await observe(guest, work=work, monster_removal_required=True, works=8,
+                  inventory=materials, coins=3)
+    _, goals = tasks(guest)
+    assert "order" in goals
+    craft = goals["craft_equipment"].recipe.steps[0].action.arguments
+    assert craft == {"item": "AshSeal", "operation": "make", "max_spend": 3}
+
+    shop = {**work, "shop": {"x": 120, "y": 110}}
+    await observe(guest, work=shop, monster_removal_required=True, trade=5, coins=12)
+    first_material = tasks(guest)[1]["buy_equipment"].recipe.steps[0].action.arguments
+    assert first_material == {"item": "Copper", "operation": "buy", "max_spend": 3}
+
+    beast = {"ref": duties.BEAST, "at": {"x": 115, "y": 100}, "targetable": True, "restrained": True}
+    seal = [{"slot": 1, "item": "AshSeal", "count": 1}]
+    await observe(guest, "night", monster_removal_required=True, can_move=True, inventory=seal, selected=1,
+                  nearby={"people": [beast]}, available=[pb.ACTION_KIND_USE])
+    frame, goals = tasks(guest)
+    assert duties.urgency(frame) == 96
+    assert goals["seal_monster"].recipe.steps[0].action.arguments["target"] == duties.BEAST
+
+
 async def test_rescue_interrupt_only_with_means_and_current_target(guest):
     people = {"people": [{"ref": 12, "wounded": True, "at": {"x": 30, "y": 50}}]}
     await observe(guest, nearby=people)

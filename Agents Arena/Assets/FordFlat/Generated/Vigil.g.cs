@@ -28,7 +28,7 @@ namespace Actor.Protocol.Vigil.V1 {
             "bnNpb25zLnZpZ2lsLnYxIkQKBVN0YW1wEg0KBXJvdW5kGAEgASgFEgsKA2Rh",
             "eRgCIAEoBRINCgVwaGFzZRgDIAEoCRIQCghyZXZpc2lvbhgEIAEoBSIdCgVQ",
             "b2ludBIJCgF4GAEgASgCEgkKAXkYAiABKAIiMwoGUG9ja2V0EgwKBHNsb3QY",
-            "ASABKAUSDAoEaXRlbRgCIAEoCRINCgVjb3VudBgDIAEoBSKWBwoQV2F0Y2hP",
+            "ASABKAUSDAoEaXRlbRgCIAEoCRINCgVjb3VudBgDIAEoBSK4BwoQV2F0Y2hP",
             "YnNlcnZhdGlvbhIvCgVzdGFtcBgBIAEoCzIgLmFjdG9yLmV4dGVuc2lvbnMu",
             "dmlnaWwudjEuU3RhbXASDQoFY2xvY2sYAiABKAISGgoScGhhc2Vfc2Vjb25k",
             "c19sZWZ0GAMgASgCEg4KBnJlc3VsdBgEIAEoCRITCgtyZXN1bHRfdGV4dBgF",
@@ -49,92 +49,95 @@ namespace Actor.Protocol.Vigil.V1 {
             "bmQSDwoHd2VhdGhlchgiIAEoCRIOCgZtYXJrZWQYIyABKAISFwoPcm91dGVf",
             "cmVtYWluaW5nGCQgASgFEjMKB2VhcnNob3QYJSABKAsyIi5hY3Rvci5leHRl",
             "bnNpb25zLnZpZ2lsLnYxLkVhcnNob3QSHgoWcGhhc2VfZHVyYXRpb25fc2Vj",
-            "b25kcxgmIAEoAiIoCgtQYXJ0aWNpcGFudBILCgNyZWYYASABKAUSDAoEbmFt",
-            "ZRgCIAEoCSJ+CgdQZXJjZXB0Eg4KBm51bWJlchgBIAEoBRILCgNkYXkYAiAB",
-            "KAUSCwoDYWdlGAMgASgCEgwKBGtpbmQYBCABKAkSDgoGcGVyc29uGAUgASgF",
-            "EgwKBG5hbWUYBiABKAkSDQoFd29yZHMYByABKAkSDgoGdGFyZ2V0GAggASgF",
-            "IsABCgdFYXJzaG90EgwKBHNlbGYYASABKAUSPAoMcGFydGljaXBhbnRzGAIg",
-            "AygLMiYuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5QYXJ0aWNpcGFudBIQ",
-            "CghjaGFubmVscxgDIAMoCRIRCglhdmFpbGFibGUYBCADKAkSEAoIY29vbGRv",
-            "d24YBSABKAISMgoGcmVjZW50GAYgAygLMiIuYWN0b3IuZXh0ZW5zaW9ucy52",
-            "aWdpbC52MS5QZXJjZXB0IvkBCgZQZXJzb24SCwoDcmVmGAEgASgFEiwKAmF0",
-            "GAIgASgLMiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5Qb2ludBISCgph",
-            "cHBlYXJhbmNlGAMgASgJEg8KB3dvdW5kZWQYBCABKAgSEAoIYmxlZWRpbmcY",
-            "BSABKAgSEgoKcmVzdHJhaW5lZBgGIAEoCBIPCgdpbl9oYW5kGAcgASgJEhIK",
-            "CnRhcmdldGFibGUYCCABKAgSDgoGbW92aW5nGAkgASgIEg4KBmZseWluZxgK",
-            "IAEoCBIPCgdkYXp6bGVkGAsgASgIEhMKC2FkZHJlc3NhYmxlGAwgAygJInEK",
-            "BFNpdGUSDAoEa2luZBgBIAEoCRIsCgJhdBgCIAEoCzIgLmFjdG9yLmV4dGVu",
-            "c2lvbnMudmlnaWwudjEuUG9pbnQSDQoFaW5kZXgYAyABKAUSDAoEaXRlbRgE",
-            "IAEoCRIQCghxdWFudGl0eRgFIAEoBSK4AQoRTmVhcmJ5T2JzZXJ2YXRpb24S",
-            "LwoFc3RhbXAYASABKAsyIC5hY3Rvci5leHRlbnNpb25zLnZpZ2lsLnYxLlN0",
-            "YW1wEjEKBnBlb3BsZRgCIAMoCzIhLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwu",
-            "djEuUGVyc29uEi4KBXNpdGVzGAMgAygLMh8uYWN0b3IuZXh0ZW5zaW9ucy52",
-            "aWdpbC52MS5TaXRlEg8KB3BhcnRpYWwYBCABKAgihgIKCkZpZWxkT3JkZXIS",
-            "DQoFb2ZmZXIYASABKAUSDQoFc3RhZ2UYAiABKAUSFwoPY29tcGxldGVkX3Rv",
-            "ZGF5GAMgASgFEjUKC2Rlc3RpbmF0aW9uGAQgASgLMiAuYWN0b3IuZXh0ZW5z",
-            "aW9ucy52aWdpbC52MS5Qb2ludBIOCgZhY3Rpb24YBSABKAkSDgoGc3VwcGx5",
-            "GAYgASgJEhMKC2luc3RydWN0aW9uGAcgASgJEhEKCW1lYXN1cmluZxgIIAEo",
-            "CBIUCgxzZWNvbmRzX2xlZnQYCSABKAISDQoFdGl0bGUYCiABKAkSDgoGcmV3",
-            "YXJkGAsgASgJEg0KBWNvaW5zGAwgASgFIuMBCgZQdXp6bGUSDQoFc3RhZ2UY",
-            "ASABKAUSDQoFZ2F1Z2UYAiABKAISDgoGdGFyZ2V0GAMgASgCEhAKCHByb2dy",
-            "ZXNzGAQgASgCEg4KBmNob2ljZRgFIAEoBRINCgVzaG93bhgGIAMoBRIOCgZw",
-            "bGFjZWQYByADKAUSFAoMcGxheWluZ19ub3RlGAggASgFEhIKCm5vdGVfaW5k",
-            "ZXgYCSABKAUSEQoJbGlzdGVuaW5nGAogASgIEhEKCWFsdGVybmF0ZRgLIAEo",
-            "CBIMCgRoZWxwGAwgASgIEgwKBGhpbnQYDSABKAki3QMKD1dvcmtPYnNlcnZh",
-            "dGlvbhIvCgVzdGFtcBgBIAEoCzIgLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwu",
-            "djEuU3RhbXASNAoFb3JkZXIYAiABKAsyJS5hY3Rvci5leHRlbnNpb25zLnZp",
-            "Z2lsLnYxLkZpZWxkT3JkZXISMgoId29ya3Nob3AYAyABKAsyIC5hY3Rvci5l",
-            "eHRlbnNpb25zLnZpZ2lsLnYxLlBvaW50EhkKEXdvcmtzaG9wX2Nvb2xkb3du",
-            "GAQgASgCEhcKD3dvcmtzaG9wX29yZGVycxgFIAEoBRIxCgZwdXp6bGUYBiAB",
-            "KAsyIS5hY3Rvci5leHRlbnNpb25zLnZpZ2lsLnYxLlB1enpsZRIwCgZiZWxm",
-            "cnkYByABKAsyIC5hY3Rvci5leHRlbnNpb25zLnZpZ2lsLnYxLlBvaW50Ei4K",
-            "BHNob3AYCCABKAsyIC5hY3Rvci5leHRlbnNpb25zLnZpZ2lsLnYxLlBvaW50",
-            "EjIKCGVuZ2luZWVyGAkgASgLMiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52",
-            "MS5Qb2ludBIyCgliZWxsX2NsdWUYCiABKAsyHy5hY3Rvci5leHRlbnNpb25z",
-            "LnZpZ2lsLnYxLlNpdGUiZQoEU2VhdBIOCgZudW1iZXIYASABKAUSDAoEbmFt",
-            "ZRgCIAEoCRINCgV0cmFkZRgDIAEoCRINCgV3b3JkcxgEIAEoCRINCgV2b3Rl",
-            "cxgFIAEoBRISCgpwZXJzb25fcmVmGAYgASgFIvgBChJDb3VuY2lsT2JzZXJ2",
-            "YXRpb24SLwoFc3RhbXAYASABKAsyIC5hY3Rvci5leHRlbnNpb25zLnZpZ2ls",
-            "LnYxLlN0YW1wEi4KBXNlYXRzGAIgAygLMh8uYWN0b3IuZXh0ZW5zaW9ucy52",
-            "aWdpbC52MS5TZWF0EgwKBHNlbGYYAyABKAUSDQoFdm90ZWQYBCABKAgSEgoK",
-            "b3duX2Nob2ljZRgFIAEoBRIRCgljb25kZW1uZWQYBiABKAUSDAoEdGllZBgH",
-            "IAEoCBIXCg9zcGVlY2hfY29vbGRvd24YCCABKAISFgoOY2FsbGVkX2J5X3Nl",
-            "bGYYCSABKAgiTgoLQ2hhbmdlRXZlbnQSLwoFc3RhbXAYASABKAsyIC5hY3Rv",
-            "ci5leHRlbnNpb25zLnZpZ2lsLnYxLlN0YW1wEg4KBnJlYXNvbhgCIAEoCSKa",
-            "AQoPTmF2aWdhdGVDb21tYW5kEjIKCGV4cGVjdGVkGAEgASgLMiAuYWN0b3Iu",
-            "ZXh0ZW5zaW9ucy52aWdpbC52MS5TdGFtcBI1CgtkZXN0aW5hdGlvbhgCIAEo",
-            "CzIgLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuUG9pbnQSDgoGd2l0aGlu",
-            "GAMgASgCEgwKBHN0b3AYBCABKAgibwoMVm9pY2VDb21tYW5kEjIKCGV4cGVj",
-            "dGVkGAEgASgLMiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5TdGFtcBIN",
-            "CgV2b2ljZRgCIAEoCRIMCgR0ZXh0GAMgASgJEg4KBnRhcmdldBgEIAEoBSLG",
-            "AgoNQWN0aW9uQ29tbWFuZBIyCghleHBlY3RlZBgBIAEoCzIgLmFjdG9yLmV4",
-            "dGVuc2lvbnMudmlnaWwudjEuU3RhbXASMwoEa2luZBgCIAEoDjIlLmFjdG9y",
-            "LmV4dGVuc2lvbnMudmlnaWwudjEuQWN0aW9uS2luZBIMCgRzbG90GAMgASgF",
-            "EhIKCm90aGVyX3Nsb3QYBCABKAUSEwoLd2hvbGVfc3RhY2sYBSABKAgSDgoG",
-            "dGFyZ2V0GAYgASgFEg0KBWluZGV4GAcgASgFEgwKBHRleHQYCCABKAkSDQoF",
-            "b2ZmZXIYCSABKAUSDQoFc3RhZ2UYCiABKAUSEQoJbWVhc3VyaW5nGAsgASgI",
-            "EgwKBHRvb2wYDCABKAkSDAoEaG9sZBgNIAEoCRIMCgRpdGVtGA4gASgJEg0K",
-            "BXZvaWNlGA8gASgJKrYECgpBY3Rpb25LaW5kEhsKF0FDVElPTl9LSU5EX1VO",
-            "U1BFQ0lGSUVEEAASFQoRQUNUSU9OX0tJTkRfU1RBUlQQARIVChFBQ1RJT05f",
-            "S0lORF9UUkFERRACEhYKEkFDVElPTl9LSU5EX1NFTEVDVBADEhQKEEFDVElP",
-            "Tl9LSU5EX1NXQVAQBBIUChBBQ1RJT05fS0lORF9EUk9QEAUSFgoSQUNUSU9O",
-            "X0tJTkRfUElDS1VQEAYSEwoPQUNUSU9OX0tJTkRfVVNFEAcSFgoSQUNUSU9O",
-            "X0tJTkRfUkVTQ1VFEAgSGAoUQUNUSU9OX0tJTkRfSU5URVJBQ1QQCRIZChVB",
-            "Q1RJT05fS0lORF9UUkFOU0ZPUk0QChIVChFBQ1RJT05fS0lORF9UT1JDSBAL",
-            "EhMKD0FDVElPTl9LSU5EX0ZMWRAMEhcKE0FDVElPTl9LSU5EX1NBTFZBR0UQ",
-            "DRITCg9BQ1RJT05fS0lORF9CVVkQDhIUChBBQ1RJT05fS0lORF9NQUtFEA8S",
-            "EwoPQUNUSU9OX0tJTkRfSk9CEBASFQoRQUNUSU9OX0tJTkRfQkVHSU4QERIU",
-            "ChBBQ1RJT05fS0lORF9UT09MEBISFQoRQUNUSU9OX0tJTkRfQ0xPU0UQExIU",
-            "ChBBQ1RJT05fS0lORF9SSU5HEBQSFQoRQUNUSU9OX0tJTkRfU1BFQUsQFRIU",
-            "ChBBQ1RJT05fS0lORF9WT1RFEBYSEwoPQUNUSU9OX0tJTkRfU0FZEBdCGqoC",
-            "F0FjdG9yLlByb3RvY29sLlZpZ2lsLlYxYgZwcm90bzM="));
+            "b25kcxgmIAEoAhIgChhtb25zdGVyX3JlbW92YWxfcmVxdWlyZWQYJyABKAgi",
+            "KAoLUGFydGljaXBhbnQSCwoDcmVmGAEgASgFEgwKBG5hbWUYAiABKAkifgoH",
+            "UGVyY2VwdBIOCgZudW1iZXIYASABKAUSCwoDZGF5GAIgASgFEgsKA2FnZRgD",
+            "IAEoAhIMCgRraW5kGAQgASgJEg4KBnBlcnNvbhgFIAEoBRIMCgRuYW1lGAYg",
+            "ASgJEg0KBXdvcmRzGAcgASgJEg4KBnRhcmdldBgIIAEoBSLAAQoHRWFyc2hv",
+            "dBIMCgRzZWxmGAEgASgFEjwKDHBhcnRpY2lwYW50cxgCIAMoCzImLmFjdG9y",
+            "LmV4dGVuc2lvbnMudmlnaWwudjEuUGFydGljaXBhbnQSEAoIY2hhbm5lbHMY",
+            "AyADKAkSEQoJYXZhaWxhYmxlGAQgAygJEhAKCGNvb2xkb3duGAUgASgCEjIK",
+            "BnJlY2VudBgGIAMoCzIiLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuUGVy",
+            "Y2VwdCL5AQoGUGVyc29uEgsKA3JlZhgBIAEoBRIsCgJhdBgCIAEoCzIgLmFj",
+            "dG9yLmV4dGVuc2lvbnMudmlnaWwudjEuUG9pbnQSEgoKYXBwZWFyYW5jZRgD",
+            "IAEoCRIPCgd3b3VuZGVkGAQgASgIEhAKCGJsZWVkaW5nGAUgASgIEhIKCnJl",
+            "c3RyYWluZWQYBiABKAgSDwoHaW5faGFuZBgHIAEoCRISCgp0YXJnZXRhYmxl",
+            "GAggASgIEg4KBm1vdmluZxgJIAEoCBIOCgZmbHlpbmcYCiABKAgSDwoHZGF6",
+            "emxlZBgLIAEoCBITCgthZGRyZXNzYWJsZRgMIAMoCSJxCgRTaXRlEgwKBGtp",
+            "bmQYASABKAkSLAoCYXQYAiABKAsyIC5hY3Rvci5leHRlbnNpb25zLnZpZ2ls",
+            "LnYxLlBvaW50Eg0KBWluZGV4GAMgASgFEgwKBGl0ZW0YBCABKAkSEAoIcXVh",
+            "bnRpdHkYBSABKAUiuAEKEU5lYXJieU9ic2VydmF0aW9uEi8KBXN0YW1wGAEg",
+            "ASgLMiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5TdGFtcBIxCgZwZW9w",
+            "bGUYAiADKAsyIS5hY3Rvci5leHRlbnNpb25zLnZpZ2lsLnYxLlBlcnNvbhIu",
+            "CgVzaXRlcxgDIAMoCzIfLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuU2l0",
+            "ZRIPCgdwYXJ0aWFsGAQgASgIIoYCCgpGaWVsZE9yZGVyEg0KBW9mZmVyGAEg",
+            "ASgFEg0KBXN0YWdlGAIgASgFEhcKD2NvbXBsZXRlZF90b2RheRgDIAEoBRI1",
+            "CgtkZXN0aW5hdGlvbhgEIAEoCzIgLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwu",
+            "djEuUG9pbnQSDgoGYWN0aW9uGAUgASgJEg4KBnN1cHBseRgGIAEoCRITCgtp",
+            "bnN0cnVjdGlvbhgHIAEoCRIRCgltZWFzdXJpbmcYCCABKAgSFAoMc2Vjb25k",
+            "c19sZWZ0GAkgASgCEg0KBXRpdGxlGAogASgJEg4KBnJld2FyZBgLIAEoCRIN",
+            "CgVjb2lucxgMIAEoBSLjAQoGUHV6emxlEg0KBXN0YWdlGAEgASgFEg0KBWdh",
+            "dWdlGAIgASgCEg4KBnRhcmdldBgDIAEoAhIQCghwcm9ncmVzcxgEIAEoAhIO",
+            "CgZjaG9pY2UYBSABKAUSDQoFc2hvd24YBiADKAUSDgoGcGxhY2VkGAcgAygF",
+            "EhQKDHBsYXlpbmdfbm90ZRgIIAEoBRISCgpub3RlX2luZGV4GAkgASgFEhEK",
+            "CWxpc3RlbmluZxgKIAEoCBIRCglhbHRlcm5hdGUYCyABKAgSDAoEaGVscBgM",
+            "IAEoCBIMCgRoaW50GA0gASgJIt0DCg9Xb3JrT2JzZXJ2YXRpb24SLwoFc3Rh",
+            "bXAYASABKAsyIC5hY3Rvci5leHRlbnNpb25zLnZpZ2lsLnYxLlN0YW1wEjQK",
+            "BW9yZGVyGAIgASgLMiUuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5GaWVs",
+            "ZE9yZGVyEjIKCHdvcmtzaG9wGAMgASgLMiAuYWN0b3IuZXh0ZW5zaW9ucy52",
+            "aWdpbC52MS5Qb2ludBIZChF3b3Jrc2hvcF9jb29sZG93bhgEIAEoAhIXCg93",
+            "b3Jrc2hvcF9vcmRlcnMYBSABKAUSMQoGcHV6emxlGAYgASgLMiEuYWN0b3Iu",
+            "ZXh0ZW5zaW9ucy52aWdpbC52MS5QdXp6bGUSMAoGYmVsZnJ5GAcgASgLMiAu",
+            "YWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5Qb2ludBIuCgRzaG9wGAggASgL",
+            "MiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5Qb2ludBIyCghlbmdpbmVl",
+            "chgJIAEoCzIgLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuUG9pbnQSMgoJ",
+            "YmVsbF9jbHVlGAogASgLMh8uYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5T",
+            "aXRlImUKBFNlYXQSDgoGbnVtYmVyGAEgASgFEgwKBG5hbWUYAiABKAkSDQoF",
+            "dHJhZGUYAyABKAkSDQoFd29yZHMYBCABKAkSDQoFdm90ZXMYBSABKAUSEgoK",
+            "cGVyc29uX3JlZhgGIAEoBSK5AgoSQ291bmNpbE9ic2VydmF0aW9uEi8KBXN0",
+            "YW1wGAEgASgLMiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5TdGFtcBIu",
+            "CgVzZWF0cxgCIAMoCzIfLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuU2Vh",
+            "dBIMCgRzZWxmGAMgASgFEg0KBXZvdGVkGAQgASgIEhIKCm93bl9jaG9pY2UY",
+            "BSABKAUSEQoJY29uZGVtbmVkGAYgASgFEgwKBHRpZWQYByABKAgSFwoPc3Bl",
+            "ZWNoX2Nvb2xkb3duGAggASgCEhYKDmNhbGxlZF9ieV9zZWxmGAkgASgIEhUK",
+            "DXJlYWR5X3RvX3ZvdGUYCiABKAgSEwoLcmVhZHlfY291bnQYCyABKAUSEwoL",
+            "cmVhZHlfdG90YWwYDCABKAUiTgoLQ2hhbmdlRXZlbnQSLwoFc3RhbXAYASAB",
+            "KAsyIC5hY3Rvci5leHRlbnNpb25zLnZpZ2lsLnYxLlN0YW1wEg4KBnJlYXNv",
+            "bhgCIAEoCSKaAQoPTmF2aWdhdGVDb21tYW5kEjIKCGV4cGVjdGVkGAEgASgL",
+            "MiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52MS5TdGFtcBI1CgtkZXN0aW5h",
+            "dGlvbhgCIAEoCzIgLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuUG9pbnQS",
+            "DgoGd2l0aGluGAMgASgCEgwKBHN0b3AYBCABKAgibwoMVm9pY2VDb21tYW5k",
+            "EjIKCGV4cGVjdGVkGAEgASgLMiAuYWN0b3IuZXh0ZW5zaW9ucy52aWdpbC52",
+            "MS5TdGFtcBINCgV2b2ljZRgCIAEoCRIMCgR0ZXh0GAMgASgJEg4KBnRhcmdl",
+            "dBgEIAEoBSLGAgoNQWN0aW9uQ29tbWFuZBIyCghleHBlY3RlZBgBIAEoCzIg",
+            "LmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuU3RhbXASMwoEa2luZBgCIAEo",
+            "DjIlLmFjdG9yLmV4dGVuc2lvbnMudmlnaWwudjEuQWN0aW9uS2luZBIMCgRz",
+            "bG90GAMgASgFEhIKCm90aGVyX3Nsb3QYBCABKAUSEwoLd2hvbGVfc3RhY2sY",
+            "BSABKAgSDgoGdGFyZ2V0GAYgASgFEg0KBWluZGV4GAcgASgFEgwKBHRleHQY",
+            "CCABKAkSDQoFb2ZmZXIYCSABKAUSDQoFc3RhZ2UYCiABKAUSEQoJbWVhc3Vy",
+            "aW5nGAsgASgIEgwKBHRvb2wYDCABKAkSDAoEaG9sZBgNIAEoCRIMCgRpdGVt",
+            "GA4gASgJEg0KBXZvaWNlGA8gASgJKtUECgpBY3Rpb25LaW5kEhsKF0FDVElP",
+            "Tl9LSU5EX1VOU1BFQ0lGSUVEEAASFQoRQUNUSU9OX0tJTkRfU1RBUlQQARIV",
+            "ChFBQ1RJT05fS0lORF9UUkFERRACEhYKEkFDVElPTl9LSU5EX1NFTEVDVBAD",
+            "EhQKEEFDVElPTl9LSU5EX1NXQVAQBBIUChBBQ1RJT05fS0lORF9EUk9QEAUS",
+            "FgoSQUNUSU9OX0tJTkRfUElDS1VQEAYSEwoPQUNUSU9OX0tJTkRfVVNFEAcS",
+            "FgoSQUNUSU9OX0tJTkRfUkVTQ1VFEAgSGAoUQUNUSU9OX0tJTkRfSU5URVJB",
+            "Q1QQCRIZChVBQ1RJT05fS0lORF9UUkFOU0ZPUk0QChIVChFBQ1RJT05fS0lO",
+            "RF9UT1JDSBALEhMKD0FDVElPTl9LSU5EX0ZMWRAMEhcKE0FDVElPTl9LSU5E",
+            "X1NBTFZBR0UQDRITCg9BQ1RJT05fS0lORF9CVVkQDhIUChBBQ1RJT05fS0lO",
+            "RF9NQUtFEA8SEwoPQUNUSU9OX0tJTkRfSk9CEBASFQoRQUNUSU9OX0tJTkRf",
+            "QkVHSU4QERIUChBBQ1RJT05fS0lORF9UT09MEBISFQoRQUNUSU9OX0tJTkRf",
+            "Q0xPU0UQExIUChBBQ1RJT05fS0lORF9SSU5HEBQSFQoRQUNUSU9OX0tJTkRf",
+            "U1BFQUsQFRIUChBBQ1RJT05fS0lORF9WT1RFEBYSEwoPQUNUSU9OX0tJTkRf",
+            "U0FZEBcSHQoZQUNUSU9OX0tJTkRfUkVBRFlfVE9fVk9URRAYQhqqAhdBY3Rv",
+            "ci5Qcm90b2NvbC5WaWdpbC5WMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Actor.Protocol.Vigil.V1.ActionKind), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Stamp), global::Actor.Protocol.Vigil.V1.Stamp.Parser, new[]{ "Round", "Day", "Phase", "Revision" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Point), global::Actor.Protocol.Vigil.V1.Point.Parser, new[]{ "X", "Y" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Pocket), global::Actor.Protocol.Vigil.V1.Pocket.Parser, new[]{ "Slot", "Item", "Count" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.WatchObservation), global::Actor.Protocol.Vigil.V1.WatchObservation.Parser, new[]{ "Stamp", "Clock", "PhaseSecondsLeft", "Result", "ResultText", "Host", "Players", "Works", "FieldOrderRequired", "BellOpen", "BridgeMended", "Role", "Trade", "Position", "Coins", "Inventory", "Selected", "Runes", "Transformed", "Changing", "Wounded", "Bleeding", "Out", "CanMove", "Restrained", "Fed", "Dazzled", "FlightRemaining", "FlightCooldown", "LungeCooldown", "ItemCooldown", "Notice", "Available", "Weather", "Marked", "RouteRemaining", "Earshot", "PhaseDurationSeconds" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.WatchObservation), global::Actor.Protocol.Vigil.V1.WatchObservation.Parser, new[]{ "Stamp", "Clock", "PhaseSecondsLeft", "Result", "ResultText", "Host", "Players", "Works", "FieldOrderRequired", "BellOpen", "BridgeMended", "Role", "Trade", "Position", "Coins", "Inventory", "Selected", "Runes", "Transformed", "Changing", "Wounded", "Bleeding", "Out", "CanMove", "Restrained", "Fed", "Dazzled", "FlightRemaining", "FlightCooldown", "LungeCooldown", "ItemCooldown", "Notice", "Available", "Weather", "Marked", "RouteRemaining", "Earshot", "PhaseDurationSeconds", "MonsterRemovalRequired" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Participant), global::Actor.Protocol.Vigil.V1.Participant.Parser, new[]{ "Ref", "Name" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Percept), global::Actor.Protocol.Vigil.V1.Percept.Parser, new[]{ "Number", "Day", "Age", "Kind", "Person", "Name", "Words", "Target" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Earshot), global::Actor.Protocol.Vigil.V1.Earshot.Parser, new[]{ "Self", "Participants", "Channels", "Available", "Cooldown", "Recent" }, null, null, null, null),
@@ -145,7 +148,7 @@ namespace Actor.Protocol.Vigil.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Puzzle), global::Actor.Protocol.Vigil.V1.Puzzle.Parser, new[]{ "Stage", "Gauge", "Target", "Progress", "Choice", "Shown", "Placed", "PlayingNote", "NoteIndex", "Listening", "Alternate", "Help", "Hint" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.WorkObservation), global::Actor.Protocol.Vigil.V1.WorkObservation.Parser, new[]{ "Stamp", "Order", "Workshop", "WorkshopCooldown", "WorkshopOrders", "Puzzle", "Belfry", "Shop", "Engineer", "BellClue" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.Seat), global::Actor.Protocol.Vigil.V1.Seat.Parser, new[]{ "Number", "Name", "Trade", "Words", "Votes", "PersonRef" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.CouncilObservation), global::Actor.Protocol.Vigil.V1.CouncilObservation.Parser, new[]{ "Stamp", "Seats", "Self", "Voted", "OwnChoice", "Condemned", "Tied", "SpeechCooldown", "CalledBySelf" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.CouncilObservation), global::Actor.Protocol.Vigil.V1.CouncilObservation.Parser, new[]{ "Stamp", "Seats", "Self", "Voted", "OwnChoice", "Condemned", "Tied", "SpeechCooldown", "CalledBySelf", "ReadyToVote", "ReadyCount", "ReadyTotal" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.ChangeEvent), global::Actor.Protocol.Vigil.V1.ChangeEvent.Parser, new[]{ "Stamp", "Reason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.NavigateCommand), global::Actor.Protocol.Vigil.V1.NavigateCommand.Parser, new[]{ "Expected", "Destination", "Within", "Stop" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Actor.Protocol.Vigil.V1.VoiceCommand), global::Actor.Protocol.Vigil.V1.VoiceCommand.Parser, new[]{ "Expected", "Voice", "Text", "Target" }, null, null, null, null),
@@ -181,6 +184,7 @@ namespace Actor.Protocol.Vigil.V1 {
     [pbr::OriginalName("ACTION_KIND_SPEAK")] Speak = 21,
     [pbr::OriginalName("ACTION_KIND_VOTE")] Vote = 22,
     [pbr::OriginalName("ACTION_KIND_SAY")] Say = 23,
+    [pbr::OriginalName("ACTION_KIND_READY_TO_VOTE")] ReadyToVote = 24,
   }
 
   #endregion
@@ -1082,6 +1086,7 @@ namespace Actor.Protocol.Vigil.V1 {
       routeRemaining_ = other.routeRemaining_;
       earshot_ = other.earshot_ != null ? other.earshot_.Clone() : null;
       phaseDurationSeconds_ = other.phaseDurationSeconds_;
+      monsterRemovalRequired_ = other.monsterRemovalRequired_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1569,6 +1574,21 @@ namespace Actor.Protocol.Vigil.V1 {
       }
     }
 
+    /// <summary>Field number for the "monster_removal_required" field.</summary>
+    public const int MonsterRemovalRequiredFieldNumber = 39;
+    private bool monsterRemovalRequired_;
+    /// <summary>
+    /// village wins by eliminating or exiling the monster
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool MonsterRemovalRequired {
+      get { return monsterRemovalRequired_; }
+      set {
+        monsterRemovalRequired_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1622,6 +1642,7 @@ namespace Actor.Protocol.Vigil.V1 {
       if (RouteRemaining != other.RouteRemaining) return false;
       if (!object.Equals(Earshot, other.Earshot)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PhaseDurationSeconds, other.PhaseDurationSeconds)) return false;
+      if (MonsterRemovalRequired != other.MonsterRemovalRequired) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1667,6 +1688,7 @@ namespace Actor.Protocol.Vigil.V1 {
       if (RouteRemaining != 0) hash ^= RouteRemaining.GetHashCode();
       if (earshot_ != null) hash ^= Earshot.GetHashCode();
       if (PhaseDurationSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PhaseDurationSeconds);
+      if (MonsterRemovalRequired != false) hash ^= MonsterRemovalRequired.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1831,6 +1853,10 @@ namespace Actor.Protocol.Vigil.V1 {
         output.WriteRawTag(181, 2);
         output.WriteFloat(PhaseDurationSeconds);
       }
+      if (MonsterRemovalRequired != false) {
+        output.WriteRawTag(184, 2);
+        output.WriteBool(MonsterRemovalRequired);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1987,6 +2013,10 @@ namespace Actor.Protocol.Vigil.V1 {
         output.WriteRawTag(181, 2);
         output.WriteFloat(PhaseDurationSeconds);
       }
+      if (MonsterRemovalRequired != false) {
+        output.WriteRawTag(184, 2);
+        output.WriteBool(MonsterRemovalRequired);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2106,6 +2136,9 @@ namespace Actor.Protocol.Vigil.V1 {
       }
       if (PhaseDurationSeconds != 0F) {
         size += 2 + 4;
+      }
+      if (MonsterRemovalRequired != false) {
+        size += 2 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2237,6 +2270,9 @@ namespace Actor.Protocol.Vigil.V1 {
       }
       if (other.PhaseDurationSeconds != 0F) {
         PhaseDurationSeconds = other.PhaseDurationSeconds;
+      }
+      if (other.MonsterRemovalRequired != false) {
+        MonsterRemovalRequired = other.MonsterRemovalRequired;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2419,6 +2455,10 @@ namespace Actor.Protocol.Vigil.V1 {
             PhaseDurationSeconds = input.ReadFloat();
             break;
           }
+          case 312: {
+            MonsterRemovalRequired = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -2598,6 +2638,10 @@ namespace Actor.Protocol.Vigil.V1 {
           }
           case 309: {
             PhaseDurationSeconds = input.ReadFloat();
+            break;
+          }
+          case 312: {
+            MonsterRemovalRequired = input.ReadBool();
             break;
           }
         }
@@ -7207,6 +7251,9 @@ namespace Actor.Protocol.Vigil.V1 {
       tied_ = other.tied_;
       speechCooldown_ = other.speechCooldown_;
       calledBySelf_ = other.calledBySelf_;
+      readyToVote_ = other.readyToVote_;
+      readyCount_ = other.readyCount_;
+      readyTotal_ = other.readyTotal_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -7329,6 +7376,42 @@ namespace Actor.Protocol.Vigil.V1 {
       }
     }
 
+    /// <summary>Field number for the "ready_to_vote" field.</summary>
+    public const int ReadyToVoteFieldNumber = 10;
+    private bool readyToVote_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool ReadyToVote {
+      get { return readyToVote_; }
+      set {
+        readyToVote_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "ready_count" field.</summary>
+    public const int ReadyCountFieldNumber = 11;
+    private int readyCount_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ReadyCount {
+      get { return readyCount_; }
+      set {
+        readyCount_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "ready_total" field.</summary>
+    public const int ReadyTotalFieldNumber = 12;
+    private int readyTotal_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ReadyTotal {
+      get { return readyTotal_; }
+      set {
+        readyTotal_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -7353,6 +7436,9 @@ namespace Actor.Protocol.Vigil.V1 {
       if (Tied != other.Tied) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(SpeechCooldown, other.SpeechCooldown)) return false;
       if (CalledBySelf != other.CalledBySelf) return false;
+      if (ReadyToVote != other.ReadyToVote) return false;
+      if (ReadyCount != other.ReadyCount) return false;
+      if (ReadyTotal != other.ReadyTotal) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -7369,6 +7455,9 @@ namespace Actor.Protocol.Vigil.V1 {
       if (Tied != false) hash ^= Tied.GetHashCode();
       if (SpeechCooldown != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(SpeechCooldown);
       if (CalledBySelf != false) hash ^= CalledBySelf.GetHashCode();
+      if (ReadyToVote != false) hash ^= ReadyToVote.GetHashCode();
+      if (ReadyCount != 0) hash ^= ReadyCount.GetHashCode();
+      if (ReadyTotal != 0) hash ^= ReadyTotal.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -7420,6 +7509,18 @@ namespace Actor.Protocol.Vigil.V1 {
         output.WriteRawTag(72);
         output.WriteBool(CalledBySelf);
       }
+      if (ReadyToVote != false) {
+        output.WriteRawTag(80);
+        output.WriteBool(ReadyToVote);
+      }
+      if (ReadyCount != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(ReadyCount);
+      }
+      if (ReadyTotal != 0) {
+        output.WriteRawTag(96);
+        output.WriteInt32(ReadyTotal);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -7463,6 +7564,18 @@ namespace Actor.Protocol.Vigil.V1 {
         output.WriteRawTag(72);
         output.WriteBool(CalledBySelf);
       }
+      if (ReadyToVote != false) {
+        output.WriteRawTag(80);
+        output.WriteBool(ReadyToVote);
+      }
+      if (ReadyCount != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(ReadyCount);
+      }
+      if (ReadyTotal != 0) {
+        output.WriteRawTag(96);
+        output.WriteInt32(ReadyTotal);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -7497,6 +7610,15 @@ namespace Actor.Protocol.Vigil.V1 {
       }
       if (CalledBySelf != false) {
         size += 1 + 1;
+      }
+      if (ReadyToVote != false) {
+        size += 1 + 1;
+      }
+      if (ReadyCount != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ReadyCount);
+      }
+      if (ReadyTotal != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ReadyTotal);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -7537,6 +7659,15 @@ namespace Actor.Protocol.Vigil.V1 {
       }
       if (other.CalledBySelf != false) {
         CalledBySelf = other.CalledBySelf;
+      }
+      if (other.ReadyToVote != false) {
+        ReadyToVote = other.ReadyToVote;
+      }
+      if (other.ReadyCount != 0) {
+        ReadyCount = other.ReadyCount;
+      }
+      if (other.ReadyTotal != 0) {
+        ReadyTotal = other.ReadyTotal;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -7596,6 +7727,18 @@ namespace Actor.Protocol.Vigil.V1 {
             CalledBySelf = input.ReadBool();
             break;
           }
+          case 80: {
+            ReadyToVote = input.ReadBool();
+            break;
+          }
+          case 88: {
+            ReadyCount = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            ReadyTotal = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -7652,6 +7795,18 @@ namespace Actor.Protocol.Vigil.V1 {
           }
           case 72: {
             CalledBySelf = input.ReadBool();
+            break;
+          }
+          case 80: {
+            ReadyToVote = input.ReadBool();
+            break;
+          }
+          case 88: {
+            ReadyCount = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            ReadyTotal = input.ReadInt32();
             break;
           }
         }

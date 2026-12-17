@@ -45,7 +45,7 @@ namespace Actor.Presentation
         private int netActingPeer;
         private const byte NetStart = 1, NetSelect = 2, NetMoveSlot = 3, NetDrop = 4,
             NetPickup = 5, NetUse = 6, NetInteract = 7, NetRescue = 8, NetTransform = 9,
-            NetTorch = 10, NetRing = 11, NetSpeak = 12, NetVote = 13, NetTrade = 14;
+            NetTorch = 10, NetRing = 11, NetSpeak = 12, NetVote = 13, NetTrade = 14, NetCouncilReady = 15;
         private bool NetAuthority => net && net.IsAuthority;
         private bool NetGuest => net && !net.IsAuthority && netReceived;
         private bool WaitingForOnlineWorld(FordNetSession s) => s && !s.IsAuthority &&
@@ -309,6 +309,7 @@ namespace Actor.Presentation
             if(CouncilActive)
             {
                 if(op==NetVote) CouncilVote(r.ReadSByte());
+                else if(op==NetCouncilReady) SetCouncilReady(r.ReadBoolean(),r.ReadUInt16());
                 return;
             }
             if(!NetMayAct(peer) || NetCrafting(peer)) return;

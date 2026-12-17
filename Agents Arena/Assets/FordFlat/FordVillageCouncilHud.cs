@@ -108,6 +108,8 @@ namespace Actor.Presentation
         }
         private static Rect CouncilBark(float w,float h) =>
             new(Mathf.Floor((w-Mathf.Min(w-18,472))*.5f), h-(MobileTouchActive?86:67), Mathf.Min(w-18,472), MobileTouchActive?78:57);
+        private static Rect CouncilReadyButton(float w,float h) =>
+            new(Mathf.Floor((w-172)*.5f), CouncilBark(w,h).y-(MobileTouchActive?39:29), 172, MobileTouchActive?34:24);
         private static Rect CouncilLine(Rect r) => new(r.x+7,r.y+5,r.width-14,MobileTouchActive?32:22);
         private static Rect CouncilReply(Rect r,int index)
         {
@@ -201,6 +203,11 @@ namespace Actor.Presentation
             bool enter=keys?.enterKey.wasPressedThisFrame==true || keys?.numpadEnterKey.wasPressedThisFrame==true;
             if (ReadCouncilJournal(keys,pointer,w,h,enter,click)) return true;
             var me=CouncilLocalSeat;
+            if (CanConfirmLocalCouncil && click && CouncilReadyButton(w,h).Contains(pointer))
+            {
+                SetCouncilReady(!me.readyToVote, councilDiscussionRevision);
+                return true;
+            }
             if (MeetingsHeard && councilPhase==CouncilPhase.Discussion && me!=null)
             {
                 var bark=CouncilBark(w,h);
@@ -384,6 +391,7 @@ namespace Actor.Presentation
             }
             float bottom=h-14;
             if (MeetingsHeard && stage==CouncilPhase.Discussion && me!=null) bottom=CouncilBark(w,h).y-4;
+            if (CanConfirmLocalCouncil) bottom=CouncilReadyButton(w,h).y-4;
             if (stage==CouncilPhase.Voting) bottom=CouncilTray(w,h,CouncilSeats.Count).y-4;
             if (NetGuest)
                 foreach (var seat in CouncilSeats)
@@ -398,6 +406,14 @@ namespace Actor.Presentation
             else if (stage==CouncilPhase.Discussion && me!=null) DrawCouncilBark(w,h,pointer);
             else if (stage==CouncilPhase.Voting) DrawCouncilBallots(w,h,pointer);
             else if (stage==CouncilPhase.Verdict) DrawCouncilVerdict(w,h);
+            if (CanConfirmLocalCouncil)
+            {
+                var ready = CouncilReadyButton(w,h);
+                string label = me.readyToVote ? "Готовность отменить" : "К голосованию";
+                DrawChartButton(ready, $"{label} {CouncilReadyCount}/{CouncilVoterCount}", pointer);
+                if (ready.Contains(pointer)) Hover("Досрочное голосование",
+                    "Нужно согласие всех игроков. Новая реплика сбрасывает готовность.");
+            }
         }
 
         private static Rect CouncilFaceUV(int trade,int likeness)
@@ -421,7 +437,7 @@ namespace Actor.Presentation
             var bark=CouncilBark(w,h);
             HudPanel(bark);
             if (Time.unscaledTime<councilWaitForVoice)
-                FloatingCaption(w/2,bark.y-20,"Дайте прозвучать своей реплике",HudGold,bark.width);
+                FloatingCaption(w/2,(CanConfirmLocalCouncil ? CouncilReadyButton(w,h).y : bark.y)-20,"Дайте прозвучать своей реплике",HudGold,bark.width);
             var line=CouncilLine(bark);
             Bar(line.x,line.y,line.width,line.height,HudSocket);
             Bar(line.x+1,line.y+1,line.width-2,1,HudRim);

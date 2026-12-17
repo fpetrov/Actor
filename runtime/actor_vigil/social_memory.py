@@ -9,9 +9,11 @@ from functools import cached_property
 from actor_autonomy.beliefs import Beliefs, Evidence, Incident, Mixture
 
 from .clarification import DIRECT, SIMPLE, Draft, question
+from .council_facts import near_landmark
 from .dialogue import PARTINGS, Statement, interpret, normalize, vocabulary
 from .events import IDENTIFIED, SIGHTS
 from .neighbours import OFFERS, OPEN
+from .play import BEAST, distance
 from .requests import READINGS, listen
 from .street import invitation
 from .whereabouts import LastStop
@@ -82,6 +84,9 @@ class Ledger:
         self.last = 0
         self.day = 0
         self.encounters = set()
+        self.night_events = set()
+        self.night_places = set()
+        self.sight_places = {}
         self.treatments = set()
         # A fresh bounded Brain may recover a first-hand identification
         # after eviction. It is never a fresh local alarm or a new receipt.
@@ -120,6 +125,9 @@ class Ledger:
     def _reset_day(self, day):
         self.day = day
         self.encounters = {item for item in self.encounters if item[0] >= day - 1}
+        self.night_events = {item for item in self.night_events if item[0] >= day - 1}
+        self.sight_places = {key: item for key, item in self.sight_places.items() if item[0] >= day - 1}
+        self.night_places = {item for item in self.night_places if item[0] >= day - 1}
         self.treatments = {item for item in self.treatments if item[0] >= day - 1}
         self.pending_offers = {}
         self.volunteered = None
@@ -423,6 +431,24 @@ class Ledger:
         if plan.target in self.others and plan.voice in DIRECT and plan.statement.intent in SIMPLE:
             self.draft = Draft(self.last, self.day, now, plan.voice, plan.target, text, plan.statement, again)
 
+    def _observe_night(self, view):
+        watch = view.watch
+        beast = view.person(BEAST)
+        danger = (beast is not None and not (beast.wounded or beast.flying or beast.restrained)
+                  and distance(watch.position, beast.at) <= 130)
+        for peer in view.nearby.people:
+            if peer.ref not in self.others or peer.flying or distance(watch.position, peer.at) > 80:
+                continue
+            if (danger or peer.wounded) and (place := near_landmark(view)):
+                self.night_places.add((self.day, place))
+            if danger:
+                self.night_events.add((self.day, peer.ref, "beast"))
+            if peer.wounded:
+                self.night_events.add((self.day, peer.ref, "wound"))
+
+    def last_night(self):
+        return sorted(self.night_events, key=lambda event: (-event[0], event[2] != "wound", event[1]))
+
     def observe(self, v, now):
         w = v.watch
         if not w.HasField("earshot"):
@@ -448,6 +474,8 @@ class Ledger:
             self.encounters.update((self.day, v.phase, p.ref)
                                    for p in v.nearby.people
                                    if p.ref in self.others and "talk" in p.addressable)
+        if v.phase == "night" and w.HasField("position"):
+            self._observe_night(v)
         if self.draft and now - self.draft.when > 4:
             self.draft = None
         if not b.recent or b.recent[-1].number <= self.last:
@@ -463,6 +491,9 @@ class Ledger:
             called = 0
             if row.kind in SIGHTS:
                 note = Statement(row.kind, row.person)
+                if (row.day == self.day and row.age <= .8 and v.phase in ("day", "night")
+                        and w.HasField("position") and (place := near_landmark(v))):
+                    self.sight_places[row.person, row.kind] = row.day, place
             elif row.kind in DIRECT and normalize(row.words) in PARTINGS:
                 note = Statement("part")
             elif row.person == self.me and self.draft and self.draft.accepts(row, now):

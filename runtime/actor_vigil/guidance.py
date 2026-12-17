@@ -22,7 +22,7 @@ EFFECTS = {
     "Bandage": "Rescue self from bleeding or target a wounded person before dawn.",
     "Flour": "At an oven or leave a patch for 28 s. Tracks last 6.4 s.",
     "WispSalt": "Mark a target for 27 s. Tracks last 9.5 s.",
-    "Crossbow": "Reusable game item. Requires Bolt. Stopping a changed monster twice wins.",
+    "Crossbow": "Reusable game item. Requires Bolt. A hit briefly restrains the target.",
     "Bolt": "Consumed automatically by a Crossbow use. Read the item cooldown.",
     "Snare": "A temporary restraint on the path. Stopping an already held monster adds no credit.",
     "SunPowder": "Temporary dazzle and slow. Check the target's current state.",
@@ -177,7 +177,10 @@ def rule_card(q: Question, v: View):
         return book.trades[v.watch.trade].model_dump(exclude={"orders"})
     if q.topic == "item":
         row = next(i for i in book.items if i.id == q.item)
-        return {**row.model_dump(), "effect": EFFECTS[q.item], "owned": v.total(q.item),
+        effect = EFFECTS[q.item]
+        if q.item == "Crossbow" and not v.watch.monster_removal_required:
+            effect += " Stopping a changed monster twice wins."
+        return {**row.model_dump(), "effect": effect, "owned": v.total(q.item),
                 "offers": [{"operation": op, "index": i, **stock.model_dump(mode="json")}
                            for op, i, stock in book.source(q.item)]}
     if q.topic == "market":
@@ -229,9 +232,15 @@ def rule_card(q: Question, v: View):
                          "For manual flight choose a different open index and wait until fly is offered. "
                          f"No hand use while changed. Patrol can interrupt dusk. Night ends {clock.dawn:g}. "
                          "Visible targets can disappear. A changing form masks civilian identity."}
-    return {"watch": f"One hidden monster. Reach {book.watchWorkGoal} shared works including a field order. "
-                     "Only village workers contribute. Rescue civilians before dawn. "
-                     "Expel the monster once or stop it twice in changed form. Only the room resolves victory.",
+    if v.watch.monster_removal_required:
+        rules = ("The village wins by exiling or killing the hidden monster. Orders earn resources and unlock routes. "
+                 "Use a crossbow or snare to restrain the beast, then AshSeal in reach to kill. "
+                 "Patrol wounds kill at dawn unless treated. Rescue civilians before dawn.")
+    else:
+        rules = (f"One hidden monster. Reach {book.watchWorkGoal} shared works including a field order. "
+                 "Only village workers contribute. Rescue civilians before dawn. "
+                 "Expel the monster once or stop it twice in changed form. Only the room resolves victory.")
+    return {"watch": rules,
             "daySeconds": clock.daySeconds, "pockets": book.pockets, "ordersPerDay": book.dailyOrders,
             "trade": book.trades[v.watch.trade].id, "items": list(EFFECTS)}
 

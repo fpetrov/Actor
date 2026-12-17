@@ -111,15 +111,15 @@ async def main():
             if not authenticated:
                 print("Terra requires an authenticated Codex SDK account for the room service", flush=True)
                 return 78
-        if os.environ.get("VIGIL_QWEN_URL"):
+        if os.environ.get("VIGIL_CHAT_URL") or os.environ.get("VIGIL_QWEN_URL"):
             from .council_model import configured
 
             try:
-                qwen_ready = await configured().ready()
+                chat_ready = await configured().ready()
             except (OSError, ValueError):
-                qwen_ready = False
-            if not qwen_ready:
-                print("Vigil Qwen chat service unavailable", flush=True)
+                chat_ready = False
+            if not chat_ready:
+                print("Vigil dialogue service unavailable", flush=True)
                 return 79
         await run(executable, api, Path(log_stem), admission)
     except asyncio.CancelledError:

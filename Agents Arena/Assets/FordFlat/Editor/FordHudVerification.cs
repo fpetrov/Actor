@@ -136,9 +136,10 @@ namespace Actor.Presentation.FordFlat.Editor
                 }
             }
             report("Overlapping markers fit at the left edge, center and right edge of the compass");
-            var mapTab = (Rect)Call("ChartTab", w);
-            Assert(mapTab.yMax < 38 && mapTab.xMax < Mathf.Floor(w / 2) - 88,
-                "The complete map shortcut fits above the order card and beside the compass");
+            var mapDial = (Rect)Call("ChartDial", w);
+            Assert(mapDial.yMin >= 0 && mapDial.yMax <= h && mapDial.xMin >= w - 120 && mapDial.xMax <= w &&
+                   !mapDial.Overlaps((Rect)Call("HelpTab", w)) && !mapDial.Overlaps((Rect)Call("BellDial", w)),
+                "The map dial fits in the upper right, clear of the guide and the bell");
             test=Pointer(floor,false); while(test.MoveNext()) yield return null;
         }
     }

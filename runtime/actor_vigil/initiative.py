@@ -175,6 +175,16 @@ class Initiative:
 
     def voice(self, frame, v, now):
         b, w = self.book, v.watch
+        if (frame.status == "playing" and v.available(pb.ACTION_KIND_SPEAK)
+                and now - self.last_try >= 1.5):
+            from .hunting import council_line
+
+            if text := council_line(v, b, now):
+                self.last_try = now
+                self.log.append({"day": b.day, "phase": v.phase, "topic": "hunt_agreement",
+                                 "revision": w.stamp.revision, "status": "proposed",
+                                 "voice": "council", "text": text})
+                return {"voice": "council", "text": text}
         if self.chat:
             if v.phase == "discussion":
                 if frame.status != "playing" or not v.available(pb.ACTION_KIND_SPEAK):

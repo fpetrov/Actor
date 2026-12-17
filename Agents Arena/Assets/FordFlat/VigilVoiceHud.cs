@@ -61,26 +61,30 @@ namespace Actor.Presentation
                 enabled ? HudPaper : HudMuted);
         }
 
-        private string LetterHeading(Heard row)
+        private string LetterHeading(Heard row, bool council)
         {
             if (row.mode > Voice.Council) return ModeTitle(row.mode);
-            string author = row.speaker == localResident ? "Вы" : row.name;
+            string author = row.speaker == localResident ? "Вы" : council ? row.name : "Голос рядом";
             if (row.target != null)
-                author += " › " + (row.target == localResident ? "вам" : VillageName(row.target));
+                author += " › " + (row.target == localResident ? "вам" : council ? VillageName(row.target) : "собеседнику");
             return author;
         }
 
-        private static string LetterText(Heard row) => row.mode switch
+        private static string LetterText(Heard row, bool council)
         {
-            Voice.SeenChange => row.name + " принял облик чудовища.",
-            Voice.SeenRune => row.name + " снял руну у алтаря.",
-            Voice.SeenAttack => row.name + " напал в облике чудовища.",
-            Voice.UnknownBeast => "Нападение зверя. Лица не видно.",
-            Voice.MirrorMarked => row.name + " · на отражении звериная метка.",
-            Voice.MirrorClear => row.name + " · в стекле человеческое отражение.",
-            Voice.MirrorVeiled => "В стекле звериный след. Лица не видно.",
-            _ => row.words
-        };
+            string witness = council ? row.name : "Кто-то";
+            return row.mode switch
+            {
+                Voice.SeenChange => witness + " принял облик чудовища.",
+                Voice.SeenRune => witness + " снял руну у алтаря.",
+                Voice.SeenAttack => witness + " напал в облике чудовища.",
+                Voice.UnknownBeast => "Нападение зверя. Лица не видно.",
+                Voice.MirrorMarked => council ? row.name + " · на отражении звериная метка." : "В отражении видна звериная метка.",
+                Voice.MirrorClear => council ? row.name + " · в стекле человеческое отражение." : "В стекле человеческое отражение.",
+                Voice.MirrorVeiled => "В стекле звериный след. Лица не видно.",
+                _ => row.words
+            };
+        }
 
         private void DrawVigilVoices(float w, float h, Vector2 pointer)
         {
@@ -127,9 +131,9 @@ namespace Actor.Presentation
             var entry = book.lines[index];
             VoiceSeal(entry.mode,x,y);
             string title = entry.mode > Voice.Council ? ModeTitle(entry.mode) :
-                ModeTitle(entry.mode) + " · " + LetterHeading(entry);
+                ModeTitle(entry.mode) + " · " + LetterHeading(entry, council);
             HudText(x+23,y,FitInk(title,r.write.x-x-29),VoiceTint(entry.mode));
-            var letter = WrapHearthLetter(journalLetter,LetterText(entry),r.article.width);
+            var letter = WrapHearthLetter(journalLetter,LetterText(entry, council),r.article.width);
             for (int i = 0; i < letter.lines.Count; ++i)
                 HudText(r.article.x,r.article.y+2+i*15,letter.lines[i],HudPaper);
             var footer = "День " + entry.day + "    " + (index + 1) + " / " + book.lines.Count;
@@ -153,7 +157,7 @@ namespace Actor.Presentation
             bool found = voiceTarget == null ? voiceMode != Voice.Aside : CanDirect(voiceMode,voiceTarget);
             string audience = voiceTarget == null
                 ? voiceMode == Voice.Aside ? "Выбрать собеседника" : "Всем рядом"
-                : VillageName(voiceTarget);
+                : TradeNames[CouncilTrade(voiceTarget)];
             VoiceKey(r.audience,"‹   " + audience + "   ›",pointer);
             VoiceKey(r.history,"Услышано " + book.lines.Count,pointer);
             VoiceFrame(voiceMode,r.field);

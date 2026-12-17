@@ -238,9 +238,9 @@ namespace Actor.Presentation.FordFlat.Editor
                 yield return null; yield return null;
             }
 
-            var run = Click(((Rect)Geometry("ChartTab", w)).center);
+            var run = Click(((Rect)Geometry("ChartDial", w)).center);
             while (run.MoveNext()) yield return null;
-            Check((bool)V("hudChart") && (bool)V("HudConsumesInput"), "The chart button opens a map and blocks world input");
+            Check((bool)V("hudChart") && (bool)V("HudConsumesInput"), "Clicking the round dial opens the village map and blocks world input");
             var places = (IList)V("chartPlaces");
             Check(places.Count >= 20, "The chart includes field stops, workshops, the witch and the engineer");
             var window = (Rect)Geometry("ChartWindow", w, h);
@@ -271,6 +271,10 @@ namespace Actor.Presentation.FordFlat.Editor
             Check(V("chartPin") == null, "Clicking the pin button again removes the marker");
             run = Tap(Key.F6); while (run.MoveNext()) yield return null;
             Check(!(bool)V("HudConsumesInput"), "F6 closes the chart and returns control to the village");
+            run = Tap(Key.F6); while (run.MoveNext()) yield return null;
+            Check((bool)V("hudChart"), "F6 opens the same village map");
+            run = Tap(Key.Escape); while (run.MoveNext()) yield return null;
+            Check(!(bool)V("HudConsumesInput"), "Esc closes the map");
         }
 
         static IEnumerator WatchAndSeats()
@@ -339,10 +343,18 @@ namespace Actor.Presentation.FordFlat.Editor
             Set(village, "watchJobs", 3);
             Call("ResolveWatchDawn");
             Check((bool)V("WatchRunning") && (int)V("watchDay") == 2 && (int)V("watchJobs") == 3,
-                "A death postpones the work victory without ending the watch or clearing finished work");
+                "A civilian death leaves survivors in play and preserves completed work");
             run=Picture("05-dawn"); while(run.MoveNext()) yield return null;
+            var monster = V("watchHunter");
+            Set(Call("Owner", monster), "repels", 2);
+            Call("CheckWatchVictory");
             Call("ResolveWatchDawn");
-            Check(V("vigil").ToString() == "VillageWins", "A clean dawn with finished work wins despite an earlier death");
+            Check((bool)V("WatchRunning") && (int)V("watchDay") == 3 && (int)V("watchJobs") == 3,
+                "Completed work and two successful restraints do not end the watch");
+            Call("ApplyPatrolWound", monster);
+            Call("ResolveWatchDawn");
+            Check(V("vigil").ToString() == "VillageWins" && (string)V("watchResult") == "Монстр погиб от ранения дружины",
+                "The village wins when a patrol wound kills the monster at dawn");
         }
 
         static IEnumerator WarmHandsAtTorch()
@@ -443,8 +455,29 @@ namespace Actor.Presentation.FordFlat.Editor
             Check((int)Call("WolfRepels",wolf)==1,"A bolt aimed by the second human stops the wolf");
             for(int i=0;i<170 && (bool)Call("IsSnaredResident",wolf);i++) yield return null;
             run=Tap(Key.X); while(run.MoveNext()) yield return null;
-            for(int i=0;i<30 && !(bool)V("WatchFinished");i++) yield return null;
-            Check(V("vigil").ToString()=="VillageWins","Two separate hits from another playable character win the village watch");
+            for(int i=0;i<30 && (int)Call("WolfRepels",wolf)<2;i++) yield return null;
+            Check((int)Call("WolfRepels",wolf)==2 && (bool)V("WatchRunning"),
+                "Two crossbow hits immobilize the wolf and the watch continues");
+            Call("AwardItem",FordItem.AshSeal,1);
+            int sealSlot=Array.FindIndex(new[]{0,1,2,3,4},slot=>(FordItem)Call("ItemAt",slot)==FordItem.AshSeal);
+            Check(sealSlot>=0,"The villager has a seal in the satchel");
+            Vector2 wolfAt=(Vector2)Get(wolf,"at");
+            for(int i=0;i<16;i++)
+            {
+                float angle=i*Mathf.PI/8;
+                Vector2 near=wolfAt+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*12;
+                if(!(bool)Call("OpenSegment",near,wolfAt)) continue;
+                Stand(near); break;
+            }
+            yield return null;
+            run=Tap((Key)((int)Key.Digit1+sealSlot)); while(run.MoveNext()) yield return null;
+            for(int i=0;i<12 && !ReferenceEquals(Get(holder,"focus"),wolf);i++)
+            {run=Tap(Key.V); while(run.MoveNext()) yield return null;}
+            Check((int)V("ActiveSlot")==sealSlot && ReferenceEquals(Get(holder,"focus"),wolf),
+                "The villager closes in and aims the ash seal at the restrained wolf");
+            run=Tap(Key.X); while(run.MoveNext()) yield return null;
+            Check(V("vigil").ToString()=="VillageWins" && (string)V("watchResult")=="Монстр погиб от пепельной печати",
+                "Killing the wolf with the ash seal gives the village the win");
         }
 
         static bool AnyWound()

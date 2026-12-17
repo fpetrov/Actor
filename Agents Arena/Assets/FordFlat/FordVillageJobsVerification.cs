@@ -125,13 +125,8 @@ namespace Actor.Presentation
             vigil = Vigil.OnWatch;
             watchJobs = 0;
             rivalTraveller = null;
-            RecordWatchCraft();
-            RecordWatchCraft();
-            Require(!WatchOrderReady(false) && !WatchOrderReady(true),
-                    "Two completed jobs are insufficient in the long watch");
-            RecordWatchCraft();
-            Require(WatchOrderReady(false) && !WatchOrderReady(true),
-                    "Three indoor jobs satisfy the solo watch, while the network watch still needs a field order");
+            for (int i = 0; i < 3; i++) RecordWatchCraft();
+            Require(watchJobs == 3 && WatchRunning, "Workshop jobs count as completed work while the watch continues");
             int lastStage = OrderFor(packetCard).stops.Length;
             for (int stage = 1; stage < lastStage; stage++)
             {
@@ -139,9 +134,9 @@ namespace Actor.Presentation
                 feet = JobWaypoint(StopFor(packetCard));
                 StepVillageJob(packetCard);
             }
-            Require(WatchOrderReady(true) && villageFieldOrderDone,
-                    "The network watch should accept a completed field route");
-            report("The network watch needs three completed works, including a field order.");
+            Require(watchJobs == 4 && villageFieldOrderDone && WatchRunning,
+                    "A field order still counts even when three works have already been completed");
+            report("Workshop and field orders continue counting beyond three completed works.");
         }
     }
 }

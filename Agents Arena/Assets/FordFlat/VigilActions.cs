@@ -23,6 +23,7 @@ namespace Actor.Presentation
                 var me = CouncilLocalSeat;
                 if (me == null) return;
                 if (MeetingsHeard && councilPhase == CouncilPhase.Discussion && now >= me.speechUntil - MeetingOverlap) actions.Add(Act.Speak);
+                if (CanConfirmLocalCouncil && !me.readyToVote) actions.Add(Act.ReadyToVote);
                 if (councilPhase == CouncilPhase.Voting && me.ballot == Uncast) actions.Add(Act.Vote);
                 return;
             }
@@ -185,6 +186,7 @@ namespace Actor.Presentation
                     if (command.Text.Length > MeetingLetters || command.Text.Any(c => char.IsControl(c) ||
                         char.IsSurrogate(c) || c == '<' || c == '>')) return false;
                     return CouncilSpeak(command.Text);
+                case Act.ReadyToVote: return SetCouncilReady(true, councilDiscussionRevision);
                 case Act.Vote:
                     if (index < 0 || index > CouncilSeats.Count) return false;
                     return CouncilVote(index - 1);

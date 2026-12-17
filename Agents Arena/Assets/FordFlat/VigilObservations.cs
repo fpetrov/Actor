@@ -33,7 +33,7 @@ namespace Actor.Presentation
                 Result = vigil == Vigil.VillageWins ? "village" : vigil == Vigil.WolfWins ? "monster" : "",
                 ResultText = WatchFinished ? watchResult ?? "" : "",
                 Players = net.Peers.Length, Host = net.OwnerPeer == net.LocalPeer,
-                Works = WatchOrdersShown, FieldOrderRequired = WatchRunning && FieldOrderRequired,
+                Works = watchJobs, MonsterRemovalRequired = true,
                 BellOpen = CouncilBellOpen, BridgeMended = bridgeMended,
                 Role = vigil == Vigil.Free ? "unassigned" : !carriesWolfMark ? "villager" :
                     vampireNight ? "vampire" : "werewolf",
@@ -213,6 +213,12 @@ namespace Actor.Presentation
             if (me == null) return value;
             value.Self = me.number;
             value.CalledBySelf = localResident != null && councilCaller == localResident;
+            if (councilPhase == CouncilPhase.Discussion)
+            {
+                value.ReadyToVote = me.readyToVote;
+                value.ReadyCount = CouncilReadyCount;
+                value.ReadyTotal = CouncilVoterCount;
+            }
             value.Voted = me.ballot != Uncast;
             value.OwnChoice = value.Voted ? me.ballot + 1 : 0;
             float now = Time.timeSinceLevelLoad;

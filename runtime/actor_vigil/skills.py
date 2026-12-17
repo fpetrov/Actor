@@ -6,7 +6,7 @@ from typing import Literal, Self
 from actor_runtime.skills import ActorSkill, SkillDefinition, SkillError, SkillModel
 from pydantic import Field, model_validator
 
-from . import aid, appeals, companion, pb, sharing, travel, visits
+from . import aid, appeals, companion, hunting, pb, sharing, travel, visits
 from .actions import Action, Utterance, affordable, perform
 from .craft import Craft, craft
 from .events import FIELD
@@ -22,9 +22,18 @@ class Walk(Destination):
     standby_after: int | None = Field(None, ge=1, lt=2**63)
     visit_after: int | None = Field(None, ge=0, lt=2**63)
     visit_late: bool = False
+    hunt_peer: int | None = Field(None, ge=1, le=64)
+    hunt_finish: bool = False
+    hunt_cover: bool = False
 
     @model_validator(mode="after")
     def aid_route(self) -> Self:
+        if self.hunt_peer is not None or self.hunt_finish or self.hunt_cover:
+            guards = (self.hunt_peer is not None, self.hunt_finish, self.hunt_cover)
+            if (self.place != "person" or (self.target == BEAST) == self.hunt_cover
+                    or sum(guards) != 1 or self.follow_wound or self.aid_receipt or self.companion_receipt
+                    or self.standby_after or self.visit_after is not None):
+                raise ValueError("A hunting approach needs one visible target and one tactical guard")
         if self.visit_late and self.visit_after is None:
             raise ValueError("Specify a starting receipt for a late visit")
         if self.visit_after is not None and (self.place not in ("person", "belfry") or self.follow_wound
@@ -247,6 +256,18 @@ class VigilSkill(ActorSkill):
                 def still_covering(v):
                     return covering(v, initial.watch.earshot.self, n)
                 current, effect = await player.walk(arguments, guard=still_covering), "arrived"
+            case Walk(hunt_cover=True, target=peer):
+                current = await player.walk(arguments, seconds=7, guard=lambda v: hunting.can_cover(v, peer),
+                                            confirm_stop=True)
+                effect = "arrived"
+            case Walk(hunt_finish=True):
+                current = await player.walk(arguments, seconds=5, guard=hunting.finish_opening, confirm_stop=True)
+                effect = "arrived"
+            case Walk(hunt_peer=peer) if peer is not None:
+                current = await player.walk(arguments, seconds=7,
+                                            guard=lambda v: hunting.can_close_with_bow(v, peer),
+                                            early=lambda v: v.person(BEAST).targetable, confirm_stop=True)
+                effect = "arrived"
             case Destination():
                 current, effect = await player.walk(arguments), "arrived"
             case Action():
@@ -306,7 +327,7 @@ def ready_in(model, v):
     if model is Order:
         return v.work.order.HasField("destination")
     if model is Market:
-        return v.phase != "night" and v.work.HasField("shop")
+        return v.phase != "night" and (v.work.HasField("shop") or v.work.HasField("engineer"))
     if model is Rescue:
         return w.bleeding or v.patient() is not None
     return v.work.HasField("workshop") and v.work.workshop_cooldown <= 0

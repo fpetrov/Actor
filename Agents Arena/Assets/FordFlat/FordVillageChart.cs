@@ -36,18 +36,7 @@ namespace Actor.Presentation
         private Vector2? chartPin;
         private string chartPinTitle;
 
-        private static Rect ChartTab(float w) => new(Mathf.Floor(w / 2) - 152, 7, MobileTouchActive ? 37 : 53, 24);
-
-        private static void DrawChartTab(Rect tab)
-        {
-            HudPanel(tab);
-            float x = tab.x + (MobileTouchActive ? 8 : 6), y = tab.y + 6;
-            Bar(x, y + 2, 7, 11, HudGold);
-            Bar(x + 7, y, 7, 11, HudMuted);
-            Bar(x + 14, y + 2, 7, 11, HudGold);
-            Diamond(x + 10, y + 5, HudLeather);
-            if (!MobileTouchActive) HudText(tab.x + 31, tab.y + 4, "F6", HudPaper);
-        }
+        private static Rect ChartDial(float w) => new(w - 88, 6, 36, 39);
 
         private static Rect ChartWindow(float w, float h)
         {
@@ -126,7 +115,7 @@ namespace Actor.Presentation
         {
             if (!villageJobsReady || localResident == null || WaitingForOnlineWorld(FordNetSession.Active)) return false;
             bool toggle = keys?.f6Key.wasPressedThisFrame == true || !hudChart && press &&
-                (hudHelp ? GuideChartButton(HelpWindow(w,h)).Contains(pointer) : ChartTab(w).Contains(pointer));
+                (hudHelp ? GuideChartButton(HelpWindow(w,h)).Contains(pointer) : ChartDial(w).Contains(pointer));
             if (!hudChart)
             {
                 if (!toggle) return false;
@@ -246,8 +235,9 @@ namespace Actor.Presentation
                 Bar(Mathf.Round(p.x) - 4, Mathf.Round(p.y) - 4, 9, 9, HudInk);
                 Bar(Mathf.Round(p.x) - 3, Mathf.Round(p.y) - 3, 7, 7, color);
                 if (own || hoveredPlace >= 0 || (pointer - p).sqrMagnitude > 9 * 9) continue;
-                Hover(monster ? "Существо в поле зрения" : VillageName(person),
-                    IsWoundedResident(person) ? "Ранен · нужна повязка" : "В поле зрения");
+                string label = monster ? "Существо в поле зрения" :
+                    NetIsHuman(person) ? "Игрок в поле зрения" : "Житель в поле зрения";
+                Hover(label, IsWoundedResident(person) ? "Ранен · нужна повязка" : "В поле зрения");
             }
         }
 

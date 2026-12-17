@@ -10,7 +10,7 @@ import time
 from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 
-from . import duties, jobs, retreat
+from . import duties, hunting, jobs, retreat
 from .duties import action, approach, interact, objective, use
 from .play import distance, identified
 
@@ -180,7 +180,16 @@ class Keeper(duties.Duties):
                     step = interact("rescue") if x["local_aid"] else action("rescue", target=x["patient"])
                 aid = objective("rescue", 1, step, priority=97)
             goals.append(scoped(aid, x["wound"]))
-        defence = any(g.name == "defend" for g in goals)
+        defence = any(g.name == "defend" for g in goals) or (
+            x.get("removal_rule") and x["item.crossbow"] and x["item.bolt"]
+            and any(g.name == "equip" for g in goals))
+        if x["phase"] == "night" and x.get("hunt_close"):
+            target = approach("person", hunting.BOW_DISTANCE, target=duties.BEAST, hunt_peer=x["hunt_partner"])
+            goals.append(scoped(objective("hunt_close", 8, target, priority=89, cooldown=2.),
+                                f"partner.{x['hunt_partner']}"))
+            defence = True
+        if x["phase"] == "night" and x.get("hunt_cover") and x["active"] == "AshSeal":
+            defence = True
         if x["refuge"] and not defence:
             goals.append(scoped(objective("shelter", 9, approach(x["refuge"], 36.),
                                           priority=93, cooldown=4.), x["refuge"]))
@@ -192,10 +201,15 @@ class Keeper(duties.Duties):
             self.prepare(x, goals)
         else:
             self.watch(x, goals)
+            if x.get("hunt_weapon") and (x.get("hunt_agreement") or x.get("hunt_partner")):
+                # Keep the weapon selected during a joint approach. Rescue and escape stay available.
+                goals = [g for g in goals if g.name not in {"meal", "light", "collect", "salvage", "search",
+                                                          "survey", "rounds"}]
         return Agenda(tuple(goals), "watch" if x["item.bandage"] else "no_kit", 3.)
 
     def prepare(self, x, goals):
-        if x["clock"] >= .70 or x["need_field"] or x["works"] < handbook().watchWorkGoal:
+        if x["clock"] >= .70 or (not x.get("removal_rule") and
+                                  (x["need_field"] or x["works"] < handbook().watchWorkGoal)):
             return
         coins = x["coins"]
         if x["item.bandage"] == 1 and coins >= 3:
@@ -208,6 +222,17 @@ class Keeper(duties.Duties):
             goals.append(objective("supplies", 3, action("craft"), cooldown=32.))
 
     def watch(self, x, goals):
+        weapon = x.get("hunt_weapon")
+        if weapon and not (x["danger"] or x["patient"]):
+            if x["active"] != weapon and x["can.select"] and (x["clock"] < .89 or x.get("hunt_partner")):
+                select = interact("select", item=weapon, slot=duties.pocket(x, weapon))
+                goals.append(objective("equip_hunt", 4, select, priority=48, cooldown=3.))
+            if x.get("hunt_agreement") and not x["bell_near"] and x["clock"] < .875:
+                goals.append(objective("hunt_rendezvous", 7, approach("belfry", 29.), priority=46, cooldown=6.))
+        if x.get("hunt_cover") and x["hunt_gap"] > 38:
+            target = approach("person", 34., target=x["hunt_partner"], hunt_cover=True)
+            goals.append(scoped(objective("hunt_cover", 4, target, priority=45, cooldown=3.),
+                                f"partner.{x['hunt_partner']}"))
         if x["bell_clue"] == "wounded" and not x["patient"] and x["item.bandage"] and not x["clue_close"]:
             goals.append(objective("respond", 1, approach("bell_clue"), priority=70, cooldown=8.))
         if not x["danger"] and x["item.bread"] and not x["fed"] and (x["patient"] or x["survey"]):
@@ -231,6 +256,8 @@ def urgency(frame):
     if x["role"] == "villager" and not x["bleeding"]:
         if x["local_aid"]:
             return 97
+        if x.get("seal_approach") and x["item.ashseal"]:
+            return 94
         if (x["refuge"] or x.get("escape_turn", -1) >= 0) and not (x["can.use"] and x["in_reach"]):
             return 93
         if x["patient"] and x["item.bandage"]:

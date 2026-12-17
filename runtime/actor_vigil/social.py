@@ -10,7 +10,7 @@ from actor_autonomy import Check
 from actor_autonomy.director import Agenda, Director
 from actor_runtime.skills import SkillRegistry, skill_lanes
 
-from . import (WATCH, appeals, clarification, companion, duties, inquiry, jobs, keeper,
+from . import (WATCH, appeals, clarification, companion, duties, hunting, inquiry, jobs, keeper,
                neighbours, pb, sharing, triage, visits, warnings)
 from .duties import action, approach, interact, objective
 from .handbook import handbook
@@ -178,6 +178,9 @@ class Perspective(keeper.Outlook):
                      up_after=self._hurt_after if up and not w.bleeding else -1,
                      return_x=back[2], return_y=back[3], return_id=back[1] if back[0] > 45 else 0)
         extra.update(self._social_features(v, now))
+        if self.book and v.phase == "night" and x.get("hunt_weapon"):
+            _, pairs = hunting.agreements(self.book)
+            extra["hunt_agreement"] = pairs.get(self.book.me, 0)
         if self.meeting.observe(self.book, v, x, extra, now) and w.route_remaining and v.phase == "day":
             self.review += 1
         volunteered = self.book and self.book.volunteered
@@ -426,12 +429,13 @@ class Company(keeper.Keeper):
 
     def __call__(self, frame):
         x = frame.facts
-        if x.get("awaiting_reply"):
-            return Agenda((), "conversation", .25)
-        if x.get("exchange_wait") and not x["danger"]:
-            return Agenda((), "exchange", .25)
-        if x["opening"]:
-            return Agenda((), "listen", .35)
+        if not x["night_form"]:
+            if x.get("awaiting_reply"):
+                return Agenda((), "conversation", .25)
+            if x.get("exchange_wait") and not x["danger"]:
+                return Agenda((), "exchange", .25)
+            if x["opening"]:
+                return Agenda((), "listen", .35)
         agenda = super().__call__(frame)
         if (x["role"] in ("vampire", "werewolf") and not x["out"] and x["can_move"]
                 and not (x["bench"] or x["busy"] or x["changing"] or x["bleeding"] or x["wounded"])):

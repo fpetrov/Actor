@@ -41,6 +41,7 @@ def options(argv=None):
     team.add_argument("--varied", action="store_true", help="Mix different memories and goals without model weights")
     team.add_argument("--lineup", type=Path, nargs="+", metavar="PROFILE",
                       help="One local Vigil strategy JSON per agent in lobby order, excluding the human")
+    p.add_argument("--terra", action="store_true", help="Use Codex Terra for adaptive field plans and ballots")
     p.add_argument("--size", choices=local.SIZES, default=local.SIZES[0])
     p.add_argument("--mute", action="store_true", help="Mute the visible client for this run too")
     p.add_argument("--seconds", type=int, default=600, help="Time limit after joining, 60 to 1800 seconds")
@@ -48,6 +49,8 @@ def options(argv=None):
     args = p.parse_args(argv)
     if args.watch and args.role:
         p.error("--role выбирает роль человека и несовместим с --watch")
+    if args.terra and args.local:
+        p.error("--terra и --local выбирают разные модели для действий в поле")
     if args.player is None:
         try:
             args.player, _ = resolve_client(game_profile())
@@ -123,7 +126,8 @@ async def game(sessions, args):
         print(f"Модель обработала {model['completed']} запросов. Агенты применили {usage.get('accepted', 0)} "
               f"ответов. Входных токенов {model['tokens']}.", flush=True)
     else:
-        result = await local.match(sessions, args.seconds, brain="vigil-company", lineup=args.lineup)
+        result = await local.match(sessions, args.seconds, brain="vigil-company", lineup=args.lineup,
+                                   terra_planning=args.terra)
     if not result["passed"]:
         raise RuntimeError("Нет общего подтверждённого исхода. Проверьте лимит времени и журналы.")
     return result
@@ -205,6 +209,8 @@ async def play_once(args, directory):
 def main():
     args = options()
     os.environ.setdefault("VIGIL_COUNCIL_CHAT", "1")
+    if args.terra:
+        os.environ["VIGIL_TERRA_BALLOT"] = "1"
     try:
         asyncio.run(run(args))
     except KeyboardInterrupt:

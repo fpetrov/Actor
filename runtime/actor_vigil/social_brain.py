@@ -188,6 +188,10 @@ class SocialBrain:
             if args:
                 self.counts["speech"] += 1
                 return SkillCall(skill_id="vigil.say", arguments=args)
+        chat = perspective.initiative.chat if perspective.initiative else None
+        if "vigil.interact" in skills and chat and chat.ready_to_vote(v, now):
+            self.counts["ready_to_vote"] += 1
+            return SkillCall(skill_id="vigil.interact", arguments={"operation": "ready_to_vote"})
         if not goal:
             self.counts["monitor"] += 1
             if agenda.wait_reason == "conversation":
@@ -328,11 +332,11 @@ def provider(**_):
     return SocialBrain()
 
 
-def company(*, model=None, **_):
+def company(*, model=None, planner=None, **_):
     if model is None:
-        return CompanyBrain()
+        return CompanyBrain(planner=planner)
     from .strategy import Profile, load
     try:
-        return CompanyBrain(model if type(model) is Profile else load(model))
+        return CompanyBrain(model if type(model) is Profile else load(model), planner=planner)
     except ValueError:
         raise ActorError("vigil_strategy_invalid", "Select a valid local Vigil strategy with --model") from None

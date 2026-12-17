@@ -75,7 +75,14 @@ namespace Actor.Presentation
             NetWriteSpeech(w,recipient,t);
             // Room protocol 4 already sends elapsed phase time. Keep that
             // layout intact and append the discussion length for new guests.
-            if(councilPhase==CouncilPhase.Discussion) w.Write((byte)TalkSeconds);
+            if(councilPhase==CouncilPhase.Discussion)
+            {
+                w.Write((byte)TalkSeconds);
+                w.Write((byte)CouncilReadyCount);
+                w.Write((byte)CouncilVoterCount);
+                w.Write(SeatFor(recipient)?.readyToVote == true);
+                w.Write(councilDiscussionRevision);
+            }
             net.SendState(peer,netBuffer.GetBuffer(),true,(int)netBuffer.Length);
         }
 
@@ -189,8 +196,20 @@ namespace Actor.Presentation
             if(r.BaseStream.Position<r.BaseStream.Length) NetReadPatrols(r,t);
             else EndPatrols();
             if(wire>=3) NetReadSpeech(r,t);
-            if(councilPhase==CouncilPhase.Discussion)
-                netTalkSeconds=ReadDiscussionLength(r);
+            netCouncilReady = netCouncilVoters = 0;
+            if (councilPhase == CouncilPhase.Discussion)
+            {
+                netTalkSeconds = ReadDiscussionLength(r);
+                if (CouncilLocalSeat is CouncilSeat seat) seat.readyToVote = false;
+                if (stream.Length - stream.Position >= 5)
+                {
+                    netCouncilReady = r.ReadByte();
+                    netCouncilVoters = r.ReadByte();
+                    bool ownReady = r.ReadBoolean();
+                    councilDiscussionRevision = r.ReadUInt16();
+                    if (CouncilLocalSeat is CouncilSeat own) own.readyToVote = ownReady;
+                }
+            }
             netReceived=true;
             vigilLastSnapshot=Time.realtimeSinceStartupAsDouble;
         }

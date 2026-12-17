@@ -14,9 +14,10 @@ _model = None
 
 def configured():
     global _model
-    url = os.environ.get("VIGIL_QWEN_URL")
-    if _model is None and url:
-        _model = LlamaCouncilModel(url)
+    url = os.environ.get("VIGIL_CHAT_URL")
+    legacy_url = os.environ.get("VIGIL_QWEN_URL")
+    if _model is None and (url or legacy_url):
+        _model = LlamaCouncilModel(url or legacy_url, "vigil-gemma" if url else "vigil-qwen")
     python = os.environ.get("VIGIL_CHAT_PYTHON")
     weights = os.environ.get("VIGIL_CHAT_WEIGHTS")
     if _model is None and python and weights:
@@ -25,12 +26,32 @@ def configured():
 
 
 class CouncilModel:
+    budget = 5.0
+
     def __init__(self, python, weights):
         self.python, self.weights = python, weights
         self.start = None
         self.child = None
         self.failed = False
         self.lock = asyncio.Lock()
+        self.turn = None
+        self.next_turn = 0.
+
+    @property
+    def busy(self):
+        return self.lock.locked() or (self.turn is not None and
+                                      (not self.turn.done() or asyncio.get_running_loop().time() < self.next_turn))
+
+    def start_turn(self, context, deadline):
+        # Leave time for the last message to reach the other seats.
+        loop = asyncio.get_running_loop()
+
+        def allow_next(_):
+            self.next_turn = loop.time() + .55
+
+        self.turn = loop.create_task(self.ask(context, deadline))
+        self.turn.add_done_callback(allow_next)
+        return self.turn
 
     def prepare(self):
         if self.start is None:
@@ -95,20 +116,21 @@ class CouncilModel:
 
 
 class LlamaCouncilModel:
-    """Shared Qwen service over loopback. Each request has only one seat's context."""
+    """Shared dialogue service over loopback. Each request has only one seat's context."""
 
     budget = 6.0
     failed = False
 
-    def __init__(self, url):
+    def __init__(self, url, model="vigil-qwen"):
         from urllib.parse import urlsplit
 
         address = urlsplit(url)
         if (address.scheme != "http" or address.hostname != "127.0.0.1" or address.port is None
                 or address.username or address.password or address.path not in ("", "/") or
                 address.query or address.fragment):
-            raise ValueError("Expected a loopback Qwen endpoint")
+            raise ValueError("Expected a loopback dialogue endpoint")
         self.port = address.port
+        self.model = model
 
     def prepare(self):
         """The shared service loads its own weights before admitting seats."""
@@ -133,21 +155,28 @@ class LlamaCouncilModel:
         return isinstance(answer, dict) and answer.get("status") == "ok"
 
     async def ask(self, context, deadline):
-        from .council_worker import SYSTEM, briefing, fit_reply
+        from .council_worker import fit_reply, messages
 
         clock = asyncio.get_running_loop().time
         limit = deadline - clock()
         if limit <= 0:
             return ""
-        payload = json.dumps({
-            "model": "vigil-qwen", "messages": [{"role": "system", "content": SYSTEM},
-                                               {"role": "user", "content": briefing(context)}],
+        dialogue = messages(context)
+        payload = {
+            "model": self.model, "messages": dialogue,
             "max_tokens": 40, "temperature": .28, "top_p": .9, "stream": False,
-            "chat_template_kwargs": {"enable_thinking": False},
-        }, ensure_ascii=False).encode()
+        }
+        if self.model == "vigil-gemma":
+            instructions, turn = dialogue
+            payload["messages"] = [
+                {"role": "user", "content": instructions["content"] + "\n\n" + turn["content"]},
+            ]
+        else:
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
+        body = json.dumps(payload, ensure_ascii=False).encode()
         try:
             async with asyncio.timeout(limit):
-                result = await asyncio.to_thread(self._request, "POST", "/v1/chat/completions", payload, limit)
+                result = await asyncio.to_thread(self._request, "POST", "/v1/chat/completions", body, limit)
             text = result["choices"][0]["message"]["content"]
             return fit_reply(text, MEETING_LETTERS) if isinstance(text, str) and clock() < deadline else ""
         except (TimeoutError, KeyError, IndexError, TypeError):

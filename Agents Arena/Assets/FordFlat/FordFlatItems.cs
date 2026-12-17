@@ -444,7 +444,12 @@ namespace Actor.Presentation
                     var victim=Owner(a.focus);
                     victim.lost=true; victim.wounded=victim.patrolBleeding=false; victim.hurtAt=now; victim.bag.Stow();
                     PlayCombat(CombatCue.Death, a.focus.at);
-                    ItemNotice("Пепельная печать погасила жизнь"); CheckWatchAfterLoss(); break;
+                    ItemNotice("Пепельная печать погасила жизнь");
+                    if (WatchRunning && a.focus == (rivalTraveller ?? watchHunter))
+                        EndWatch(Vigil.VillageWins, "Монстр погиб от пепельной печати");
+                    else
+                        CheckWatchAfterLoss();
+                    break;
                 case FordItem.MirrorCharm:
                     RememberReflection(a.focus);
                     ItemNotice(IsMarkedMonster(a.focus)

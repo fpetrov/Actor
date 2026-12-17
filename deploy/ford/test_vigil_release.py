@@ -47,7 +47,7 @@ def test_desktop_layout_matches_installer_and_game():
     assert f'Game = "{win["EXE"]}"' in layout
     assert f'Folder = "{win["FOLDER"]}"' in layout
     assert f'Product = @"{product}"' in (GAME / "Editor/FordMacUpdater.m.txt").read_text()
-    for platform in ["FordAndroidRelease", "FordFlatBuild"]:
+    for platform in ["FordFlatBuild"]:
         assert "FordRelease.Product" in (GAME / f"Editor/{platform}.cs").read_text()
 
 
@@ -68,19 +68,17 @@ def test_website_client_and_release_share_download_channel():
     html = (SITE / "index.html").read_text()
     links.feed(html)
     version = re.search(r'const string VersionName = "([^"]+)";', (GAME / "FordRelease.cs").read_text())[1]
+    sequence = re.search(r'const int Sequence = (\d+);', (GAME / "FordRelease.cs").read_text())[1]
     assert links.files == {
-        "android": "/downloads/ford/vigil-android.apk",
-        "windows": "/downloads/ford/vigil-windows-x64.zip",
+        "windows": f"/downloads/ford/releases/{sequence}/vigil-windows-x64.zip",
         "macos": f"/macos/{version}/vigil-macos.zip",
     }
-    assert links.files["android"] in (GAME / "FordOnlineLobby.cs").read_text()
     signer = (ROOT / "deploy/ford/sign_release.py").read_text()
     updater = (GAME / "FordGameUpdate.cs").read_text()
     nginx = (ROOT / "deploy/ford/website.conf").read_text()
     for stem in ("vigil-stable-", "vigil-"):
         assert all(stem in source for source in (signer, updater, nginx))
     assert "vigil-stable/$1" in nginx
-    assert links.files["android"] in nginx
     assert f'{links.files["macos"]}.sha256' in html
     assert "root /srv/ford-web/site-current;" in nginx
 

@@ -97,6 +97,9 @@ class View:
     def person(self, target: int):
         return next((p for p in self.nearby.people if p.ref == target), None)
 
+    def prey(self):
+        return (p for p in self.nearby.people if identified(p.ref) and not p.wounded and not p.flying)
+
     def patient(self, ref=None):
         """Use the same ordered visible candidates in the planner and the skill."""
         return next((p for p in self.nearby.people if p.wounded and not p.flying and identified(p.ref)

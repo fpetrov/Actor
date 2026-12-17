@@ -27,7 +27,7 @@ namespace Actor.Presentation
     [DefaultExecutionOrder(-900)]
     public sealed class FordNetSession : MonoBehaviour
     {
-        public const string ProductionUrl = "https://185.114.157.174/ford-api";
+        public const string ProductionUrl = "https://185.114.157.174/ford-api-v0144";
         public static FordNetSession Active { get; private set; }
         public bool IsAuthority { get; private set; }
         public bool IsClientReady { get; private set; }

@@ -48,9 +48,7 @@ namespace Actor.Presentation
                     return NetGuest ? "Наблюдение · F2 — другой житель" : "Наблюдение · F2 — другой житель · F3 — новый дозор";
                 }
                 if (rivalTraveller == localResident) return "Сними 3 руны. Монстр победит, если в деревне не останется мирных.";
-                return FieldOrderRequired
-                    ? "Заказы " + WatchOrdersShown + "/" + WatchWorkGoal + " · Нужно одно полевое поручение. Спаси раненых."
-                    : "Заказы " + watchJobs + "/" + WatchWorkGoal + " · Спаси раненых. Монстра можно изгнать или дважды остановить.";
+                return "Изгоните монстра на сходе или убейте его. Поручения дают припасы и монеты.";
             }
         }
 
@@ -123,12 +121,8 @@ namespace Actor.Presentation
                 hunterIsWolf = false;
                 hunterLastLunge=hunterTransform=-1000;
             }
-            TellRunes("Дозор начался · три общих дела и рассвет без новых смертей от ран", Time.timeSinceLevelLoad);
+            TellRunes("Дозор начался · изгоните монстра или убейте его", Time.timeSinceLevelLoad);
         }
-
-        private bool FieldOrderRequired => (NetAuthority || NetGuest) && !villageFieldOrderDone;
-        private int WatchOrdersShown => FieldOrderRequired ? Mathf.Min(watchJobs, WatchWorkGoal - 1) : watchJobs;
-        private bool WatchOrderReady(bool networked) => watchJobs >= WatchWorkGoal && (!networked || villageFieldOrderDone);
 
         private void RecordWatchFieldOrder()
         {
@@ -138,7 +132,7 @@ namespace Actor.Presentation
 
         private void RecordWatchCraft()
         {
-            if (WatchRunning && localResident != rivalTraveller) watchJobs = Mathf.Min(WatchWorkGoal, watchJobs + 1);
+            if (WatchRunning && localResident != rivalTraveller) watchJobs = Mathf.Min(byte.MaxValue, watchJobs + 1);
         }
 
         private void EndWatch(Vigil outcome, string result)
@@ -156,8 +150,6 @@ namespace Actor.Presentation
             var enemy = rivalTraveller ?? watchHunter;
             if (WatchRunning && enemy != null && ResidentFallen(enemy))
                 EndWatch(Vigil.VillageWins, "Дозор остановил монстра");
-            else if (WatchRunning && enemy != null && WolfRepels(enemy) >= 2)
-                EndWatch(Vigil.VillageWins, "Дозор дважды остановил монстра");
         }
 
         private void CheckWatchAfterLoss()
@@ -181,30 +173,30 @@ namespace Actor.Presentation
             var monster = rivalTraveller ?? watchHunter;
             bool villagersDied = WatchRunning && residents.Exists(person => person != monster &&
                 !ResidentFallen(person) && IsWoundedResident(person));
+            bool patrolWoundedMonster = WatchRunning && monster != null && IsWoundedResident(monster) &&
+                Owner(monster).patrolBleeding;
             SatchelDawn();
             VillageJobsAtDawn();
             CouncilDawn();
-            CheckWatchAfterLoss();
+            if (patrolWoundedMonster && ResidentFallen(monster))
+                EndWatch(Vigil.VillageWins, "Монстр погиб от ранения дружины");
+            else
+                CheckWatchAfterLoss();
             if (!WatchRunning) return;
             SwitchFromFallenTraveller();
-            if (!villagersDied && WatchOrderReady(NetAuthority))
-                EndWatch(Vigil.VillageWins, "Заказы готовы, утром нет новых погибших от ран");
-            else
+            watchDay++;
+            if (watchHunter != null)
             {
-                watchDay++;
-                if (watchHunter != null)
-                {
-                    watchHunter.role = hunterCivilian;
-                    watchHunter.winter = library[hunterCivilian.name + "Winter"];
-                    hunterTransform=hunterIsWolf ? Time.timeSinceLevelLoad : -1000;
-                    hunterIsWolf = false;
-                    hunterRunes = 0;
-                    hunterRepath = 0;
-                    hunterPath.Clear();
-                }
-                TellRunes(villagersDied ? "Рассвет · есть погибшие от ран, дозор продолжается" :
-                    "Рассвет · дозор продолжается до готовности трех общих дел", Time.timeSinceLevelLoad);
+                watchHunter.role = hunterCivilian;
+                watchHunter.winter = library[hunterCivilian.name + "Winter"];
+                hunterTransform = hunterIsWolf ? Time.timeSinceLevelLoad : -1000;
+                hunterIsWolf = false;
+                hunterRunes = 0;
+                hunterRepath = 0;
+                hunterPath.Clear();
             }
+            TellRunes(villagersDied ? "Рассвет · есть погибшие от ран, дозор продолжается" :
+                "Рассвет · монстр ещё в деревне", Time.timeSinceLevelLoad);
         }
 
         private void StepWatchHunter(float time, float dt)

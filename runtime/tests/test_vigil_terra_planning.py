@@ -80,6 +80,24 @@ async def test_model_plan_waits_for_current_phase_and_never_delays_rescue():
     await planner.close()
 
 
+async def test_numeric_provider_failure_falls_back_to_local_plan():
+    class Rejected(Exception):
+        code = -32603
+
+    class Broken(Model):
+        async def choose(self, payload):
+            raise Rejected()
+
+    planner = TerraPlanner(Broken([]))
+    work = goal("work")
+    context = SimpleNamespace(working_knowledge=[])
+    assert planner.choose(view(1), [work], work, context) is None
+    await asyncio.sleep(0)
+    assert planner.choose(view(2), [work], work, context) is work
+    assert planner.counts["provider_-32603"] == 1
+    await planner.close()
+
+
 async def test_ready_plan_interrupts_only_the_provisional_walk():
     done = asyncio.Event()
     now = 0.

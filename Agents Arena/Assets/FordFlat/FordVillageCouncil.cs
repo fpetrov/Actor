@@ -13,7 +13,7 @@ namespace Actor.Presentation
             public Resident person;
             public string name, spoken;
             public int trade, likeness, number, ballot = Uncast, votes;
-            public bool isTraveller;
+            public bool isTraveller, readyToVote;
             public float speechUntil;
             public int accusation = Abstain;
         }
@@ -32,6 +32,22 @@ namespace Actor.Presentation
         private const float RingSeconds = 3f, TalkSeconds = 120f, VoteSeconds = 18f, VerdictSeconds = 6f;
         private const float LegacyTalkSeconds = 23f;
         private float netTalkSeconds = TalkSeconds;
+        private ushort councilDiscussionRevision;
+        private int netCouncilReady, netCouncilVoters;
+        private int CouncilReadyCount => NetGuest ? netCouncilReady : CountCouncilConfirmations(true);
+        private int CouncilVoterCount => NetGuest ? netCouncilVoters : CountCouncilConfirmations(false);
+
+        private int CountCouncilConfirmations(bool readyOnly)
+        {
+            int count = 0;
+            foreach (var seat in CouncilSeats)
+                if (CanConfirmCouncil(seat) && (!readyOnly || seat.readyToVote)) count++;
+            return count;
+        }
+        private bool CanConfirmCouncil(CouncilSeat seat) =>
+            seat != null && seat.isTraveller && !ResidentFallen(seat.person) && (!NetAuthority || NetIsHuman(seat.person));
+        private bool CanConfirmLocalCouncil => councilPhase == CouncilPhase.Discussion &&
+            CanConfirmCouncil(CouncilLocalSeat) && CouncilVoterCount > 0;
         private const float HuntStarts = .82f;
         private static readonly string[][] CouncilNames = {
             new[] { "Илья", "Фадей", "Тихон" }, new[] { "Лука", "Тимофей", "Емельян" },
@@ -100,6 +116,8 @@ namespace Actor.Presentation
             ResetPatrolNight();
             councilPhase = CouncilPhase.None;
             councilLastDay = councilDawns = 0;
+            councilDiscussionRevision = 0;
+            netCouncilReady = netCouncilVoters = 0;
             councilTime = councilReadyAt = 0;
             councilExiles.Clear();
             councilWitnesses.Clear();
@@ -166,6 +184,7 @@ namespace Actor.Presentation
                     // The night sky belongs to the council. The hunting clock starts after the verdict.
                     timeOfDay = HuntStarts;
                     councilSpeaker = councilBallot = 0;
+                    councilDiscussionRevision = 0;
                     councilPhase = CouncilPhase.Discussion;
                     councilTime = 0;
                     var guests = new List<Resident>(CouncilSeats.Count);
@@ -179,7 +198,7 @@ namespace Actor.Presentation
                         var speaker = CouncilSeats[councilSpeaker++];
                         if (!speaker.isTraveller) SpeakAtFire(speaker);
                     }
-                    if (councilTime >= TalkSeconds)
+                    if (councilTime >= TalkSeconds || EveryoneReadyToVote())
                     {
                         councilPhase = CouncilPhase.Voting;
                         councilTime = 0;
@@ -197,6 +216,28 @@ namespace Actor.Presentation
                     if (councilTime >= VerdictSeconds) CloseCouncil();
                     break;
             }
+        }
+
+        private bool EveryoneReadyToVote()
+        {
+            bool any = false;
+            foreach (var seat in CouncilSeats)
+            {
+                if (!CanConfirmCouncil(seat)) continue;
+                if (!seat.readyToVote) return false;
+                any = true;
+            }
+            return any;
+        }
+
+        private bool SetCouncilReady(bool ready, ushort revision)
+        {
+            if (!CanConfirmLocalCouncil || revision != councilDiscussionRevision) return false;
+            if (NetGuest)
+                NetSendCommand(NetCouncilReady, w => { w.Write(ready); w.Write(revision); });
+            else
+                CouncilLocalSeat.readyToVote = ready;
+            return true;
         }
 
         private bool AllCouncilVotesCast()
@@ -247,6 +288,11 @@ namespace Actor.Presentation
         private void SayToCouncil(CouncilSeat seat, string words)
         {
             if (!MeetingsHeard || councilPhase != CouncilPhase.Discussion) return;
+            if (seat.isTraveller)
+            {
+                councilDiscussionRevision++;
+                foreach (var listener in CouncilSeats) listener.readyToVote = false;
+            }
             seat.spoken = words;
             seat.speechUntil = Time.timeSinceLevelLoad + MeetingDisplaySeconds;
             HearAtFire(seat, words);

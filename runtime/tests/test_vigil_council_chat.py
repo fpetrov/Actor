@@ -3,7 +3,9 @@ import asyncio
 import pytest
 
 from actor_vigil import social
-from test_vigil_social import scene, speak, update
+from actor_vigil.council_model import CouncilModel
+from actor_vigil.play import BEAST
+from test_vigil_social import participant, scene, speak, update
 
 
 def line(ref, words, age=2., mode="council", target=0):
@@ -49,8 +51,8 @@ def test_two_separate_group_questions_survive_unrelated_public_lines(player):
 
 def test_asks_about_specific_public_claim_without_a_human_question(player):
     _, council = player
-    words = council(line(3, "Меня сегодня можно было встретить у мельницы.", 4.))["text"]
-    assert words == "Андрей, кто может подтвердить твою версию?"
+    words = council(line(3, "У мельницы ночью ранили Яна.", 4.))["text"]
+    assert words == "Андрей, кто был рядом в момент ранения?"
 
 
 def test_an_ordinary_mention_does_not_draft_a_reply(player):
@@ -265,11 +267,11 @@ def test_new_testimony_cancels_an_old_unsent_followup(player):
 
     async def check():
         seat.initiative.chat.model = Model()
-        claim = line(3, "Меня сегодня можно было встретить у мельницы.", 4.)
+        claim = line(3, "У мельницы ночью появился зверь.", 4.)
         assert council(claim) is None
-        await started.wait()
+        await asyncio.wait_for(started.wait(), timeout=1.)
         earlier = seat.initiative.chat.pending.task
-        newer = line(2, "Я видела Андрея у мельницы.", .1)
+        newer = line(2, "Я тоже видела зверя у мельницы, он выбежал из леса.", .1)
         assert council(claim, newer) is None
         await asyncio.sleep(0)
         assert earlier.cancelled()
@@ -303,11 +305,10 @@ def test_quiet_council_does_not_start_with_an_unsolicited_route_report(player):
     assert council(elapsed=18) is None
 
 
-def test_opening_question_can_follow_a_real_encounter(player):
+def test_a_daytime_encounter_on_its_own_is_no_lead(player):
     seat, council = player
-    seat.book.stop.place = "mill"
     seat.book.encounters.add((1, "day", 4))
-    assert council(elapsed=18)["text"] == "Ян, кто ещё был рядом, когда мы встретились?"
+    assert council(elapsed=18) is None
 
 
 def test_first_hand_witness_can_start_a_council_with_their_report(player):
@@ -323,7 +324,9 @@ def test_first_hand_witness_can_start_a_council_with_their_report(player):
 
     async def check():
         seat.initiative.chat.model = Model()
-        opening = council(elapsed=12)
+        assert council(elapsed=12) is None
+        await asyncio.sleep(0)
+        opening = council(elapsed=14)
         assert opening and "Ян" in opening["text"] and "рун" in opening["text"]
         assert "мельниц" not in opening["text"]
 
@@ -395,20 +398,11 @@ def test_agents_reopen_a_specific_lead_after_other_players_have_stopped_talking(
     assert reply and "Андрей" in reply["text"] and reply["text"].endswith("?")
 
 
-def test_agent_can_initiate_a_discussion_from_two_accounts_of_the_same_place(player):
+def test_mentions_of_the_same_landmark_do_not_imply_a_conflict(player):
     _, council = player
-    reply = council(line(2, "До звона — у мельницы.", 12.),
-                    line(3, "Я забирал муку у мельницы.", 9.),
-                    line(4, "Пока не знаю.", 7.), elapsed=43)
-    assert reply and "Настя" in reply["text"] and "Андрей" in reply["text"]
-
-
-def test_quiet_table_can_get_a_real_investigation_question_without_human_input(player):
-    seat, council = player
-    seat.book.stop.place = "mill"
-    request = council(elapsed=25)
-    assert request and "у мельницы" in request["text"] and request["text"].endswith("?")
-    assert not request["text"].startswith("Я ")
+    assert council(line(2, "До звона — у мельницы.", 12.),
+                   line(3, "Я забирал муку у мельницы.", 9.),
+                   line(4, "Пока не знаю.", 7.), elapsed=43) is None
 
 
 def test_agent_answers_a_question_about_their_own_meeting_with_the_speaker(player):
@@ -460,3 +454,377 @@ def test_group_model_request_is_cancelled_to_answer_a_named_healing_question(pla
         assert task.cancelled()
 
     asyncio.run(check())
+
+
+def test_agent_uses_the_previous_nights_encounter_with_the_beast(player):
+    seat, council = player
+    update(seat, scene(seq=2, phase="night", people=(
+        participant(4, x=118), participant(BEAST, x=152, addressable=()),
+    )))
+    result = council(day=2, elapsed=19)
+    assert result and "Ян," in result["text"] and "звер" in result["text"]
+
+
+def test_an_ordinary_landmark_is_no_reason_to_interrupt_a_quiet_table(player):
+    seat, council = player
+    seat.book.stop.place = "mill"
+    assert council(elapsed=25) is None
+
+
+def test_night_question_is_answered_from_the_night_rather_than_from_a_day_stop(player):
+    seat, council = player
+    update(seat, scene(seq=2, phase="night", people=(
+        participant(2, x=118), participant(BEAST, x=152, addressable=()),
+    )))
+    seat.book.stops.append("mill")
+    result = council(line(2, "Лев, где ты был ночью, когда появился зверь?"), day=2, elapsed=19)
+    assert result and "звер" in result["text"] and "Настя" in result["text"]
+    assert "мельниц" not in result["text"]
+
+
+def test_model_cannot_replace_a_question_about_the_beast_with_a_landmark_question(player):
+    seat, council = player
+    update(seat, scene(seq=2, phase="night", people=(
+        participant(4, x=118), participant(BEAST, x=152, addressable=()),
+    )))
+    seen = []
+
+    class Model:
+        failed = False
+
+        async def ask(self, context, deadline):
+            seen.extend(context["личная память"])
+            return "Ян, ты видел кого-нибудь у звонницы перед звоном?"
+
+    async def check():
+        seat.initiative.chat.model = Model()
+        assert council(day=2, elapsed=19) is None
+        await asyncio.sleep(0)
+        message = council(day=2, elapsed=21)["text"]
+        assert "звер" in message and "звонниц" not in message
+        assert any("звер" in fact and "Ян" in fact for fact in seen)
+
+    asyncio.run(check())
+
+
+def test_first_council_starts_and_continues_after_a_real_reply(player):
+    seat, council = player
+    seen = []
+    opening = "Ян, пойдёшь ночью со мной к алтарю?"
+    answer = "Да, у меня есть повязка. Буду ждать у лавки."
+    followup = "Ян, тогда встречаемся у лавки до темноты, чтобы успеть к алтарю."
+
+    class Model:
+        failed = False
+
+        async def ask(self, context, deadline):
+            seen.append(context)
+            return opening if len(seen) == 1 else followup
+
+    async def check():
+        seat.initiative.chat.model = Model()
+        assert council(elapsed=10) is None
+        await asyncio.sleep(0)
+        assert council(elapsed=12)["text"] == opening
+        assert council(line(1, opening, 3.), line(4, answer, 1.), elapsed=14) is None
+        await asyncio.sleep(0)
+        assert council(line(1, opening, 5.), line(4, answer, 3.), elapsed=16)["text"] == followup
+        assert seen[1]["публичный разговор"] == [["Лев", opening], ["Ян", answer]]
+        assert seen[1]["реплика"] == ["Ян", answer]
+        echo = line(1, followup, 1.)
+        assert council(line(1, opening, 7.), line(4, answer, 5.), echo, elapsed=18) is None
+
+    asyncio.run(check())
+
+
+def test_opening_asks_for_cooperation_instead_of_a_daytime_roll_call(player):
+    seat, council = player
+
+    class Model:
+        failed = False
+
+        async def ask(self, context, deadline):
+            return "Ночью стоит проверить мельницу. Ян, ты там сегодня был?"
+
+    async def check():
+        seat.initiative.chat.model = Model()
+        assert council(elapsed=10) is None
+        await asyncio.sleep(0)
+        assert council(elapsed=12) is None
+        seat.initiative.chat.close()
+
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("reply", [
+    "Да, Ян, пойдём вдвоём. Ян, где встречаемся?",
+    "Держусь, Ян. Где и когда будем?",
+])
+def test_named_agent_can_accept_the_invitation_and_ask_a_question_back(player, reply):
+    seat, council = player
+
+    class Model:
+        failed = False
+
+        async def ask(self, context, deadline):
+            assert "совместное дело" in context["задача"]
+            return reply
+
+    async def check():
+        seat.initiative.chat.model = Model()
+        invitation = line(4, "Лев, пойдём ночью вместе?")
+        assert council(invitation, elapsed=10) is None
+        await asyncio.sleep(0)
+        assert council(invitation, elapsed=12)["text"] == reply
+        seat.initiative.chat.close()
+
+    asyncio.run(check())
+
+
+def test_second_local_seat_waits_for_a_shared_model_instead_of_spamming_fallback(player):
+    seat, council = player
+    model = CouncilModel("python", "weights")
+    started = asyncio.Event()
+    finish = asyncio.Event()
+    seen = []
+
+    async def ask(context, deadline):
+        seen.append(context["имя"])
+        started.set()
+        await finish.wait()
+        return "Нет улик. Пока мне некого подозревать."
+
+    async def check():
+        model.ask = ask
+        seat.initiative.chat.model = model
+        other = social.Perspective(clock=lambda: 12.)
+        direct = line(4, "Кто у нас под подозрением?", 4.)
+        assert council(direct, elapsed=18) is None
+        await asyncio.wait_for(started.wait(), 1.)
+        update(other, scene(me=2))
+        other.initiative.chat.model = model
+        view = scene(direct, me=2, phase="discussion", seq=2,
+                     phase_duration_seconds=120, phase_seconds_left=102)
+        assert speak(other, view, 12.) is None
+        assert other.initiative.chat.pending is None
+        assert seen == ["Лев"]
+        finish.set()
+        await model.turn
+        await asyncio.sleep(0)
+        model.next_turn = 0.
+        assert speak(other, view, 13.) is None
+        assert other.initiative.chat.pending is not None
+        await model.turn
+        assert seen == ["Лев", "Настя"]
+        other.initiative.chat.close()
+        seat.initiative.chat.close()
+
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("text, allowed", [
+    ("я видел, как зверь появился у звонницы.", True),
+    ("я видел, как зверь выскочил из переулка у таверны.", False),
+    ("да, ян, я перевязал тебе рану.", True),
+    ("я перевязал андрею рану, не помню когда.", False),
+    ("я перевязал янa.", False),
+])
+def test_first_person_claims_use_the_observed_place_and_patient(player, text, allowed):
+    from actor_vigil.council_facts import line_matches_observations
+
+    seat, _ = player
+    seat.book.treatments.add((1, "night", 4))
+    seat.book.sight_places[4, "sight_change"] = 1, "belfry"
+    assert line_matches_observations(text, seat.book, planning=False, address=4, inventory=()) is allowed
+
+
+def test_agreement_rejects_unavailable_equipment_and_invented_locations(player):
+    from actor_vigil.council_facts import line_matches_observations
+
+    seat, _ = player
+    args = dict(planning=True, address=4, inventory=("Bandage",))
+    assert line_matches_observations("встретимся у звонницы. я возьму повязку.", seat.book, **args)
+    assert not line_matches_observations("встретимся у старой таверны в 22:00.", seat.book, **args)
+    assert not line_matches_observations("возьми с собой связки.", seat.book, **args)
+    assert not line_matches_observations("я возьму арбалет.", seat.book, **args)
+
+
+def test_monster_can_publish_a_risky_bluff_about_an_isolated_encounter(monkeypatch):
+    monkeypatch.setenv("VIGIL_COUNCIL_CHAT", "1")
+    now = [1.]
+    seat = social.Perspective(clock=lambda: now[0])
+    opening = "Я видел, как Лев снял руну у алтаря."
+
+    class Model:
+        failed = False
+
+        async def ask(self, context, deadline):
+            assert context["роль"] == "монстр"
+            assert context["возможная цель сомнения"] == "Лев"
+            assert "стоит ли выигрыш риска" in context["тактика роли"]
+            return opening
+
+    async def check():
+        update(seat, scene(me=4, role="werewolf"))
+        update(seat, scene(me=4, role="werewolf", phase="night", seq=2, people=(participant(1, x=115),)))
+        seat.initiative.chat.model = Model()
+        now[0] = 8.
+        view = scene(me=4, role="werewolf", phase="discussion", day=2, seq=3,
+                     phase_duration_seconds=120, phase_seconds_left=98)
+        assert speak(seat, view, now[0]) is None
+        await asyncio.sleep(0)
+        now[0] = 10.
+        view = scene(me=4, role="werewolf", phase="discussion", day=2, seq=4,
+                     phase_duration_seconds=120, phase_seconds_left=96)
+        assert speak(seat, view, now[0])["text"] == opening
+
+    asyncio.run(check())
+
+
+def test_agent_confirms_after_silence_and_waits_during_a_direct_question(player):
+    from actor_vigil import pb
+
+    seat, council = player
+    council(elapsed=10)
+    chat = seat.initiative.chat
+    early = scene(phase="discussion", phase_duration_seconds=120, phase_seconds_left=105)
+    early.watch.available.append(pb.ACTION_KIND_READY_TO_VOTE)
+    assert not chat.ready_to_vote(early, 30.)
+    quiet = scene(phase="discussion", phase_duration_seconds=120, phase_seconds_left=70)
+    quiet.watch.available.append(pb.ACTION_KIND_READY_TO_VOTE)
+    assert chat.ready_to_vote(quiet, 30.)
+
+    question = line(4, "Лев, ты видел зверя?", age=13.)
+    discussion = scene(question, phase="discussion", seq=10, phase_duration_seconds=120, phase_seconds_left=70)
+    discussion.watch.available.append(pb.ACTION_KIND_READY_TO_VOTE)
+    update(seat, discussion)
+    received = seat.book.turns[-1].when
+    assert not chat.ready_to_vote(discussion, received + 14.)
+
+
+def test_monster_can_start_a_bluff_without_an_accusation_against_them(monkeypatch):
+    monkeypatch.setenv("VIGIL_COUNCIL_CHAT", "1")
+    now = [1.]
+    seat = social.Perspective(clock=lambda: now[0])
+    proposed = "У лавки был Андрей. Я бы сначала проверил его версию."
+
+    class Model:
+        failed = False
+
+        async def ask(self, context, deadline):
+            assert "Тебя сейчас не обвиняют" in context["тактика роли"]
+            assert context["возможная цель сомнения"] == "Андрей"
+            return proposed
+
+    async def check():
+        update(seat, scene(me=4, role="vampire"))
+        seat.initiative.chat.model = Model()
+        now[0] = 10.
+        state = scene(line(1, "Под подозрением — Андрей", 8.), me=4, role="vampire", phase="discussion",
+                      seq=2, phase_duration_seconds=120, phase_seconds_left=98)
+        assert speak(seat, state, now[0]) is None
+        await asyncio.sleep(0)
+        now[0] = 12.
+        assert speak(seat, state, now[0])["text"] == proposed
+
+    asyncio.run(check())
+
+
+def test_agent_cannot_attribute_an_invented_statement_to_a_player(player):
+    seat, _ = player
+    view = scene(line(3, "Я был у мельницы."), seq=3, phase="discussion")
+    update(seat, view)
+    chat = seat.initiative.chat
+    floor = chat._floor()
+    assert chat._quotes_public_record("андрей говорил, что был у мельницы.", floor, None)
+    assert not chat._quotes_public_record("андрей говорил, что был у инженера.", floor, None)
+    assert chat._quotes_public_record("а я видел андрея у инженера.", floor, None)
+
+
+@pytest.mark.parametrize("words", [
+    "Ян, я видел, как ты снял руну.",
+    "Ян, ты снял руну?",
+    "Я видел, как Ян снял руну.",
+])
+def test_named_rune_accusation_gets_a_direct_defence(monkeypatch, words):
+    monkeypatch.setenv("VIGIL_COUNCIL_CHAT", "1")
+    seat = social.Perspective(clock=lambda: 20.)
+    view = scene(line(1, words, age=1.), me=4, role="werewolf", phase="discussion",
+                 phase_duration_seconds=120, phase_seconds_left=117)
+    response = speak(seat, view)
+    assert response["text"].startswith("Я руну не снимал.")
+    assert not seat.book.direct
+
+
+def test_defence_rejects_gemma_answer_that_only_asks_questions(monkeypatch):
+    monkeypatch.setenv("VIGIL_COUNCIL_CHAT", "1")
+    seat = social.Perspective(clock=lambda: 20.)
+    accusation = line(1, "Ян, я видел, как ты снял руну.", age=1.)
+
+    class Model:
+        failed = False
+
+        async def ask(self, context, deadline):
+            assert "Тебя обвиняют лично" in context["задача"]
+            assert context["реплика"] == ["Лев", accusation["words"]]
+            assert "проверенный контекст" not in context
+            return "Лев, уверен? Кто ещё это видел?"
+
+    async def check():
+        view = scene(accusation, me=4, role="werewolf", phase="discussion",
+                     phase_duration_seconds=120, phase_seconds_left=115)
+        update(seat, view)
+        seat.initiative.chat.model = Model()
+        assert speak(seat, view, now=20.) is None
+        await asyncio.sleep(0)
+        response = speak(seat, view, now=22.)
+        assert response["text"].startswith("Я руну не снимал.")
+
+        echo = line(4, response["text"], age=1.)
+        view = scene(accusation, echo, me=4, role="werewolf", seq=2, phase="discussion",
+                     phase_duration_seconds=120, phase_seconds_left=112)
+        assert speak(seat, view, now=23.) is None
+        assert seat.book.replied == {1}
+
+    asyncio.run(check())
+
+
+def test_other_players_check_different_parts_of_the_same_accusation(monkeypatch):
+    monkeypatch.setenv("VIGIL_COUNCIL_CHAT", "1")
+    accusation = line(1, "Ян, я видел, как ты снял руну.", age=6.)
+    first = social.Perspective(clock=lambda: 20.)
+    second = social.Perspective(clock=lambda: 20.)
+    settings = dict(phase="discussion", phase_duration_seconds=120, phase_seconds_left=105)
+    detail = speak(first, scene(accusation, me=2, **settings))
+    assert detail["text"] == "Лев, у какого алтаря ты видел снятие руны?"
+    witness = speak(second, scene(accusation, line(2, detail["text"], age=1.), me=3, **settings))
+    assert witness["text"] == "Лев, кто ещё мог видеть этот момент?"
+    assert not first.book.direct and not second.book.direct
+
+
+@pytest.mark.parametrize("words", [
+    "Ян, ты видел, кто снял руну?",
+    "Ян, я не видел, как ты снял руну.",
+    "Ян, я видел, как Лев снял руну.",
+])
+def test_an_address_is_not_an_accusation_on_its_own(monkeypatch, words):
+    monkeypatch.setenv("VIGIL_COUNCIL_CHAT", "1")
+    seat = social.Perspective(clock=lambda: 20.)
+    view = scene(line(2, words, age=1.), me=4, role="werewolf", phase="discussion",
+                 phase_duration_seconds=120, phase_seconds_left=117)
+    update(seat, view)
+    chat = seat.initiative.chat
+    assert chat._unanswered_accusation(chat._floor(), 20.) is None
+
+
+def test_hunt_names_with_seat_suffix_do_not_accuse_the_unsuffixed_player(monkeypatch):
+    monkeypatch.setenv("VIGIL_COUNCIL_CHAT", "1")
+    seat = social.Perspective(clock=lambda: 20.)
+    view = scene(line(1, "Ян · 2, я видел, как ты снял руну.", age=1.), me=4, role="werewolf",
+                 phase="discussion", phase_duration_seconds=120, phase_seconds_left=117)
+    next(entry for entry in view.watch.earshot.participants if entry.ref == 3).name = "Ян · 2"
+    next(entry for entry in view.council.seats if entry.person_ref == 3).name = "Ян · 2"
+    update(seat, view)
+    chat = seat.initiative.chat
+    assert chat._accused(chat._floor()[0]) == 3
+    assert chat._unanswered_accusation(chat._floor(), 20.) is None

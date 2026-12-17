@@ -79,6 +79,6 @@
   "descriptor_set": "vigil.v1.pb",
   "extension_id": "vigil",
   "extension_version": "1.5.0",
-  "schema_hash": "50ae7925cba8538838852384c6840242db8b5350289d7c0ff5994c3209069561",
+  "schema_hash": "f266048e9a6dd87ec7bbc08a77dd479191b7f1acfdfef652c064977ddeafbddf",
   "supported_protocol_major": 1
 }

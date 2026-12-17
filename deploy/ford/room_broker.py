@@ -91,7 +91,7 @@ class Room:
 
 class Broker:
     def __init__(self, executable, public_host, callback, first_port, max_rooms, log_dir,
-                 launch=subprocess.Popen, clock=time.monotonic, *, agent_python=None, agent_api=None, max_agents=4, agent_terra=False, agent_qwen=None):
+                 launch=subprocess.Popen, clock=time.monotonic, *, agent_python=None, agent_api=None, max_agents=4, agent_terra=False, agent_chat=None, agent_qwen=None):
         if not 1 <= max_rooms <= 64 or not 0 < first_port <= 65536 - max_rooms:
             raise ValueError("Invalid Ford UDP port range")
         self.exe, self.host, self.callback = executable, public_host, callback
@@ -105,6 +105,7 @@ class Broker:
         self.agent_python, self.agent_api = agent_python, agent_api
         self.max_agents = max_agents
         self.agent_terra = agent_terra
+        self.agent_chat = agent_chat
         self.agent_qwen = agent_qwen
         if not 0 <= max_agents <= 32:
             raise ValueError("Invalid Ford agent limit")
@@ -236,7 +237,9 @@ class Broker:
         if self.agent_terra:
             env["VIGIL_TERRA_BALLOT"] = "1"
             env["VIGIL_TERRA_PLANNING"] = "1"
-        if self.agent_qwen:
+        if self.agent_chat:
+            env["VIGIL_CHAT_URL"] = self.agent_chat
+        elif self.agent_qwen:
             env["VIGIL_QWEN_URL"] = self.agent_qwen
         api = self.agent_api or self.callback
         stem = self.logs / (room.code + "-agent-" + str(seat.number))
@@ -370,7 +373,7 @@ class Broker:
                             or not seat.online and now >= seat.expires):
                         if seat.agent is not None:
                             r.agent_error = {78: "Terra недоступна на сервере",
-                                             79: "Qwen недоступен на сервере"}.get(seat.agent.poll(),
+                                             79: "Модель для разговора недоступна на сервере"}.get(seat.agent.poll(),
                                                                                    "Агент отключился")
                         self.expire(r, seat)
                 if not any(seat.agent is None for seat in r.seats.values()) and not r.empty_since:
@@ -467,6 +470,7 @@ def main():
                     agent_api=os.getenv("FORD_AGENT_API"),
                     max_agents=int(os.getenv("FORD_MAX_AGENTS", "4")),
                     agent_terra=os.getenv("FORD_AGENT_TERRA_BALLOT", "1") == "1",
+                    agent_chat=os.getenv("FORD_AGENT_CHAT_URL"),
                     agent_qwen=os.getenv("FORD_AGENT_QWEN_URL"))
     server = ThreadingHTTPServer((os.getenv("FORD_BIND", "127.0.0.1"), port), Handler)
     server.broker = broker
