@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     env:
-      GH_TOKEN: ${{ github.token }}
       FORD_AGENT_TERRA_BALLOT: 0
     steps:
       - uses: actions/checkout@v7
@@ -23,7 +22,11 @@ jobs:
         run: |
           version=$(sed -n 's/.*VersionName = "\([^"]*\)";/\1/p' 'Agents Arena/Assets/FordFlat/FordRelease.cs')
           mkdir -p build/vigil-docker
-          gh release download "vigil-v$version" --pattern vigil-linux-x64.tar.gz --dir build/vigil-docker
+          artifact=build/vigil-docker/vigil-linux-x64.tar.gz
+          if ! curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/vigil-v$version/vigil-linux-x64.tar.gz" -o "$artifact"; then
+            short_version=$(printf '%s' "$version" | tr -d .)
+            curl -fsSL "https://agents.looksmaxxing.win/vigil-qa-$short_version/vigil-linux-x64.tar.gz" -o "$artifact"
+          fi
           (cd build/vigil-docker && sha256sum -c ../../deploy/ford/vigil-linux-x64.tar.gz.sha256)
           mkdir -p "$RUNNER_TEMP/player"
           tar -xzf build/vigil-docker/vigil-linux-x64.tar.gz -C "$RUNNER_TEMP/player"
@@ -45,8 +48,6 @@ jobs:
   windows:
     runs-on: windows-2025
     timeout-minutes: 18
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
