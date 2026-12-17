@@ -79,7 +79,12 @@ def test_legacy_grid_cannot_invent_a_second_approach():
 
 
 def test_replay_projects_the_old_catalogue_but_cannot_ignore_changes_in_movement_rules():
-    book = bench.rules.handbook()
+    design_at_measurement = design()
+    live_book = bench.rules.handbook()
+    # The two archives use the measured 180-second clock and the effective
+    # defaults from before work goals and preparation pacing entered the schema.
+    archived_clock = live_book.clock.model_copy(update={"daySeconds": float(design_at_measurement.clock_rate)})
+    book = live_book.model_copy(update={"clock": archived_clock, "watchWorkGoal": 2, "preparationScale": 1.})
     prior = bench.files.read_json(Path(__file__).parents[2] /
                                   "docs/research/results/vigil-transit/config.json")["rules_sha256"]
     assert bench.rules_digest(book, 1, design()) == prior
@@ -89,6 +94,8 @@ def test_replay_projects_the_old_catalogue_but_cannot_ignore_changes_in_movement
     assert bench.rules_digest(book, 3, design()) == bench.files.digest(book.model_dump(mode="json"))
     changed = book.model_copy(update={"changedSpeed": book.changedSpeed + 1})
     assert bench.rules_digest(changed, 1, design()) != prior
+    paced = book.model_copy(update={"preparationScale": 1.5})
+    assert bench.rules_digest(paced, 1, design_at_measurement) != prior
     clock = book.clock.model_copy(update={"daySeconds": 200.})
     with pytest.raises(ValueError, match="Scene duration"):
         bench.rules_digest(book.model_copy(update={"clock": clock}), 1, design())

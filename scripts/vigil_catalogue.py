@@ -9,6 +9,12 @@ def catalogue(book, version):
         # Neither the travel cost nor the trade receipt uses the council
         # discussion length. Everything else must still match the archive.
         result["discussionSeconds"] = 23.
+        # The archived schemas predate these fields. A non-default value
+        # must still affect the digest so that it cannot pass as an old match.
+        if book.watchWorkGoal == 2:
+            result.pop("watchWorkGoal")
+        if book.preparationScale == 1.:
+            result.pop("preparationScale")
     if version == 1:
         result.pop("clock")
         result.pop("speech")
