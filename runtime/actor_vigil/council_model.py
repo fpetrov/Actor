@@ -131,6 +131,8 @@ class LlamaCouncilModel:
             raise ValueError("Expected a loopback dialogue endpoint")
         self.port = address.port
         self.model = model
+        if model == "vigil-gemma":
+            self.budget = 12.0
 
     def prepare(self):
         """The shared service loads its own weights before admitting seats."""
@@ -155,23 +157,18 @@ class LlamaCouncilModel:
         return isinstance(answer, dict) and answer.get("status") == "ok"
 
     async def ask(self, context, deadline):
-        from .council_worker import fit_reply, messages
+        from .council_worker import fit_reply, gemma_prompt, messages
 
         clock = asyncio.get_running_loop().time
         limit = deadline - clock()
         if limit <= 0:
             return ""
-        dialogue = messages(context)
-        payload = {
-            "model": self.model, "messages": dialogue,
-            "max_tokens": 40, "temperature": .28, "top_p": .9, "stream": False,
-        }
+        payload = {"model": self.model, "max_tokens": 40, "temperature": .28, "top_p": .9, "stream": False}
         if self.model == "vigil-gemma":
-            instructions, turn = dialogue
-            payload["messages"] = [
-                {"role": "user", "content": instructions["content"] + "\n\n" + turn["content"]},
-            ]
+            payload["messages"] = [{"role": "user", "content": gemma_prompt(context)}]
+            payload["max_tokens"] = 30
         else:
+            payload["messages"] = messages(context)
             payload["chat_template_kwargs"] = {"enable_thinking": False}
         body = json.dumps(payload, ensure_ascii=False).encode()
         try:

@@ -165,3 +165,28 @@ async def test_qwen_requires_loopback_and_uses_bounded_non_thinking_request(monk
     context = {"имя": "Ян", "роль": "мирный житель", "личная память": ["Был у мельницы."],
                "публичный разговор": [], "задача": "Ответь на вопрос."}
     assert await model.ask(context, asyncio.get_running_loop().time() + 5.) == "Был у мельницы."
+
+
+async def test_gemma_uses_a_short_prompt_with_the_question_and_confirmed_facts(monkeypatch):
+    import json
+
+    model = LlamaCouncilModel("http://127.0.0.1:8793", "vigil-gemma")
+
+    def request(method, path, body, timeout):
+        payload = json.loads(body)
+        assert payload["model"] == "vigil-gemma" and payload["max_tokens"] == 30
+        prompt, = payload["messages"]
+        assert prompt["role"] == "user"
+        assert "Марта: Ты меня лечил?" in prompt["content"]
+        assert "Лечил Марту у мельницы." in prompt["content"]
+        assert "Устаревшая реплика" not in prompt["content"]
+        return {"choices": [{"message": {"content": "Да, перевязал тебя у мельницы."}}]}
+
+    monkeypatch.setattr(model, "_request", request)
+    context = {
+        "имя": "Ян", "роль": "мирный житель", "задача": "Подтверди наблюдение.",
+        "личная память": ["Лечил Марту у мельницы."],
+        "публичный разговор": [["Марта", "Устаревшая реплика"]],
+        "вопрос": ["Марта", "Ты меня лечил?"],
+    }
+    assert await model.ask(context, asyncio.get_running_loop().time() + 5.) == "Да, перевязал тебя у мельницы."
