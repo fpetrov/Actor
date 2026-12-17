@@ -35,6 +35,7 @@ mkdir -p build/vigil-docker
 curl -fL -C - https://github.com/fpetrov/Actor/releases/download/vigil-v0.14.4/vigil-linux-x64.tar.gz \
   -o build/vigil-docker/vigil-linux-x64.tar.gz
 test -f .env || cp .env.example .env
+sh scripts/fetch-vigil-gemma.sh
 docker compose build vigil
 ```
 
@@ -57,7 +58,7 @@ docker compose ps
 docker compose exec -T vigil curl -fsS http://127.0.0.1:8791/health
 ```
 
-При первом запуске Gemma скачает около 2,5 ГБ весов. Дождитесь ответа `{"status":"ok"}` от последней команды. Ход загрузки показывается в `docker compose logs -f gemma`. Сервер комнат отвечает на `http://127.0.0.1:8790/health`. Если вы поменяли `VIGIL_HTTP_PORT` в `.env`, используйте выбранный порт в адресе клиента.
+Скрипт подготовки скачивает около 2,5 ГБ весов Gemma и проверяет SHA‑256. Дождитесь ответа `{"status":"ok"}` от последней команды. Ход загрузки показывается в `docker compose logs -f gemma`. Сервер комнат отвечает на `http://127.0.0.1:8790/health`. Если вы поменяли `VIGIL_HTTP_PORT` в `.env`, используйте выбранный порт в адресе клиента.
 
 **macOS.** Перенесите `Vigil.app` в «Программы» или подставьте свой путь.
 
@@ -73,7 +74,7 @@ open -n -a /Applications/Vigil.app --args --ford-api http://127.0.0.1:8790
 
 Откроется обычное лобби. Создайте комнату на три места и выберите двух агентов. Для проверки с двумя окнами выберите четыре места, двух агентов и войдите во втором окне по коду. Локальная конфигурация публикует порты только на loopback компьютера. Для игры с друзьями с разных устройств используйте публичный сервер.
 
-Остановить сервер можно командой `docker compose down`. Вход в Codex и скачанные веса останутся в локальных Docker-томах. Чтобы выйти из Codex, после остановки выполните `docker compose run --rm --no-deps vigil codex logout`.
+Остановить сервер можно командой `docker compose down`. Вход в Codex сохранится в Docker-томе. Веса останутся в `build/vigil-docker/`. Чтобы выйти из Codex, после остановки выполните `docker compose run --rm --no-deps vigil codex logout`.
 
 ## Локальный запуск на Apple Silicon
 
@@ -92,10 +93,11 @@ VIGIL_CODEX=$(.venv/bin/python -c 'import codex_cli_bin; print(codex_cli_bin.bun
 Запустите Gemma и дождитесь готовности по `curl -fsS http://127.0.0.1:8791/health`:
 
 ```sh
+sh scripts/fetch-vigil-gemma.sh
 docker run -d --rm --name vigil-gemma-mac -p 127.0.0.1:8791:8791 \
-  -e LLAMA_CACHE=/models -v vigil-gemma-mac-weights:/models \
+  -v "$PWD/build/vigil-docker/gemma-3-4b-it-Q4_K_M.gguf:/models/gemma.gguf:ro" \
   ghcr.io/ggml-org/llama.cpp:server@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca \
-  --hf-repo ggml-org/gemma-3-4b-it-GGUF:Q4_K_M --no-mmproj --alias vigil-gemma \
+  --model /models/gemma.gguf --no-mmproj --alias vigil-gemma \
   --host 0.0.0.0 --port 8791 --ctx-size 6144 --parallel 2 --threads 3 --no-webui
 ```
 

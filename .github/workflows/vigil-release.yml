@@ -34,12 +34,12 @@ jobs:
       - name: Start the Linux broker and Gemma using the documented Compose stack
         run: |
           docker compose build vigil
-          docker compose up -d --wait
-          for retry in $(seq 1 90); do
-            if docker compose exec -T vigil curl -fsS http://127.0.0.1:8791/health; then exit 0; fi
-            sleep 2
-          done
-          exit 1
+          sh scripts/fetch-vigil-gemma.sh
+          docker compose up -d --wait --wait-timeout 180
+          docker compose exec -T vigil curl -fsS http://127.0.0.1:8791/health
+      - name: Inspect Compose services on failure
+        if: failure()
+        run: docker compose logs --tail=60
       - name: Join by code and start a match with one server-side agent
         run: python scripts/verify-vigil-lobby.py "$RUNNER_TEMP/lobby" --player "$RUNNER_TEMP/player/Vigil.x86_64"
       - name: Stop the verification project

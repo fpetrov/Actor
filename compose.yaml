@@ -27,13 +27,16 @@ services:
   gemma:
     image: ghcr.io/ggml-org/llama.cpp:server@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca
     network_mode: service:vigil
-    environment:
-      LLAMA_CACHE: /models
     volumes:
-      - gemma-weights:/models
+      - type: bind
+        source: ./build/vigil-docker/gemma-3-4b-it-Q4_K_M.gguf
+        target: /models/gemma-3-4b-it-Q4_K_M.gguf
+        read_only: true
+        bind:
+          create_host_path: false
     command:
-      - --hf-repo
-      - ggml-org/gemma-3-4b-it-GGUF:Q4_K_M
+      - --model
+      - /models/gemma-3-4b-it-Q4_K_M.gguf
       - --no-mmproj
       - --alias
       - vigil-gemma
@@ -48,8 +51,13 @@ services:
       - --threads
       - "3"
       - --no-webui
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8791/health]
+      start_period: 30s
+      interval: 5s
+      timeout: 3s
+      retries: 18
 
 volumes:
   codex-home:
   vigil-logs:
-  gemma-weights:
