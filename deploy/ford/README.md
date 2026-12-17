@@ -32,7 +32,7 @@ A worker reports membership every two seconds. The broker retires a ready worker
 
 Vigil 0.14.4 opens the lobby when the client starts. On macOS and Windows, choose the number
 of seats and agents, create a room and copy its six-character code. The first watch starts
-when all seats are connected. Friends can join by code on macOS or Windows.
+when all seats are connected. Friends can join by code on macOS, Windows or Android.
 Between rounds, the host can change the agent count and select **Новый дозор**. Other connected
 players and agents keep their seats. Each watch starts with fresh roles and agent memory.
 
@@ -61,7 +61,7 @@ binary and the [Gemma 3 4B IT Q4_K_M weights](https://huggingface.co/ggml-org/ge
 A new agent checks the Codex account and model service health before joining.
 Set `FORD_AGENT_TERRA_BALLOT=0` for provider-free transport tests. This disables both Terra stages.
 
-Both clients can host rooms, add agents and join by code. Players need the same release and the room code.
+The macOS and Windows clients host rooms and add agents. Android players can join an existing room by code. The phone client cannot start a room or manage its agents. Players need the same release and the room code.
 
 ## Verification
 

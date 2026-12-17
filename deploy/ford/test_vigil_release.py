@@ -47,7 +47,7 @@ def test_desktop_layout_matches_installer_and_game():
     assert f'Game = "{win["EXE"]}"' in layout
     assert f'Folder = "{win["FOLDER"]}"' in layout
     assert f'Product = @"{product}"' in (GAME / "Editor/FordMacUpdater.m.txt").read_text()
-    for platform in ["FordFlatBuild"]:
+    for platform in ["FordAndroidRelease", "FordFlatBuild"]:
         assert "FordRelease.Product" in (GAME / f"Editor/{platform}.cs").read_text()
 
 
@@ -70,6 +70,7 @@ def test_website_client_and_release_share_download_channel():
     version = re.search(r'const string VersionName = "([^"]+)";', (GAME / "FordRelease.cs").read_text())[1]
     sequence = re.search(r'const int Sequence = (\d+);', (GAME / "FordRelease.cs").read_text())[1]
     assert links.files == {
+        "android": f"/android/{version}/vigil-android.apk",
         "windows": f"/downloads/ford/releases/{sequence}/vigil-windows-x64.zip",
         "macos": f"/macos/{version}/vigil-macos.zip",
     }
@@ -79,6 +80,9 @@ def test_website_client_and_release_share_download_channel():
     for stem in ("vigil-stable-", "vigil-"):
         assert all(stem in source for source in (signer, updater, nginx))
     assert "vigil-stable/$1" in nginx
+    mobile_update = "/downloads/ford/vigil-android.apk"
+    assert mobile_update in nginx and mobile_update in (GAME / "FordOnlineLobby.cs").read_text()
+    assert f'{links.files["android"]}.sha256' in html
     assert f'{links.files["macos"]}.sha256' in html
     assert "root /srv/ford-web/site-current;" in nginx
 

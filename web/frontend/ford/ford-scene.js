@@ -57,7 +57,7 @@
 
   const platforms = document.querySelector('.downloads');
   const onMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
-  const preferred = onMac ? 'macos' : 'windows';
+  const preferred = /Android/i.test(navigator.userAgent) ? 'android' : onMac ? 'macos' : 'windows';
   const primary = platforms.querySelector('[data-platform="' + preferred + '"]');
   if (primary) platforms.prepend(primary);
 

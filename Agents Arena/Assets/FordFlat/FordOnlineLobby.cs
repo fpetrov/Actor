@@ -123,6 +123,14 @@ namespace Actor.Presentation
             bool hit(Rect r)=>click && r.Contains(point);
             if (k?.escapeKey.wasPressedThisFrame==true || hit(layout.Close))
             { CloseOnlineMenu(); return true; }
+#if UNITY_ANDROID
+            if (MobileTouchActive && !s.Busy && string.IsNullOrEmpty(s.RoomCode) && hit(layout.Download))
+            {
+                EditLobbyField(LobbyField.None);
+                Application.OpenURL("https://agents.looksmaxxing.win/downloads/ford/vigil-android.apk");
+                return true;
+            }
+#endif
             if (k!=null && writingField!=LobbyField.None)
             {
                 string value=LobbyValue(writingField);
@@ -214,6 +222,9 @@ namespace Actor.Presentation
 #if (UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN) && !UNITY_EDITOR && !UNITY_SERVER
             if (updatePage) { DrawUpdate(p); return; }
             if (!s.Busy && string.IsNullOrEmpty(s.RoomCode)) LobbyButton(UpdateTab(p),"Обновления");
+#endif
+#if UNITY_ANDROID
+            if (MobileTouchActive && !s.Busy && string.IsNullOrEmpty(s.RoomCode)) LobbyButton(layout.Download,"Обновить APK");
 #endif
             HudText(p.x+13,p.y+9,"Комнаты дозора",HudGold);
             LobbyButton(layout.Close,"×");
