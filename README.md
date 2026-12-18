@@ -117,6 +117,8 @@ FORD_AGENT_CHAT_URL=http://127.0.0.1:8791 FORD_LOG_DIR="$PWD/build/vigil-mac-log
 
 - Степан Пламодьянов ([plmdnv](https://github.com/plmdnv))
 - Фёдор Петров ([fpetrov](https://github.com/fpetrov))
+- Анна Киселева ([kslannmnd](https://github.com/kslannmnd))
+- Арсений Титов ([famaxth](https://github.com/famaxth))
 
 ## Репозиторий
 
